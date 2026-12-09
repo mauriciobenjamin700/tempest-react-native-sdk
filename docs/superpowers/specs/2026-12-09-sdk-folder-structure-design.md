@@ -47,6 +47,7 @@
   - Export static `styles = StyleSheet.create(...)` for layout/structure and apply dynamic theme colors from `useTheme()` cleanly, **or**
   - Export a `createStyles = (theme: AppTheme) => StyleSheet.create(...)` factory consumed with `useMemo` in `index.tsx`.
   Both use pure `StyleSheet.create`; the builder should pick one consistent pattern (preferring `createStyles(theme)` for theme-dependent components and static `styles` where theme colors aren't needed, or `createStyles` uniformly).
+- **Component Size Primitive (Max 150 Lines):** Every component and screen `index.tsx` (in `src/shared/components/`, `src/layouts/`, and `src/features/*/{components,screens}/`) MUST have at most **150 lines**. If a component grows past 150 lines, split its visual sections into focused child components and extract stateful/derived logic into a dedicated hook.
 - **Verification:** `npx tsc --noEmit` and `CI=1 npx expo export --platform android` must succeed with zero errors after all structural and visual changes.
 
 ---
@@ -156,7 +157,7 @@ src/
 
 - Every component and screen component resides in a PascalCase directory (`Button/`, `HomeScreen/`, `ScreenLayout/`).
 - Each directory contains:
-  - `index.tsx` — exports the component as a named export matching the folder name (e.g. `export function Button(...)`).
+  - `index.tsx` — exports the component as a named export matching the folder name (e.g. `export function Button(...)`), strictly capped at **150 lines maximum** (extract subcomponents or hooks before exceeding this limit).
   - `styles.module.ts` — imports `StyleSheet` from `'react-native'` and tokens/types from `'@/styles'`, defining styles exclusively with `StyleSheet.create(...)`.
 - Existing `src/components/` (`themed-text.tsx`, `themed-view.tsx`, `ui/collapsible.tsx`, `external-link.tsx`), `src/constants/`, `src/hooks/`, and `src/global.css` are migrated into the new structure, while Expo starter demo files (`src/app/explore.tsx`, `animated-icon.*`, `web-badge.tsx`, `app-tabs.*`, `hint-row.tsx`) are removed so no orphaned files remain at the old locations.
 
