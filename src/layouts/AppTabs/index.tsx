@@ -1,3 +1,8 @@
+import { Home2Icon } from '@solar-icons/react-native/bold/home-2';
+import { MapIcon } from '@solar-icons/react-native/bold/map';
+import { RoundedMagnifierIcon } from '@solar-icons/react-native/bold/rounded-magnifier';
+import { SettingsIcon } from '@solar-icons/react-native/bold/settings';
+import type { Icon } from '@solar-icons/react-native/lib/types';
 import {
   TabList,
   type TabListProps,
@@ -6,7 +11,6 @@ import {
   TabTrigger,
   type TabTriggerSlotProps,
 } from 'expo-router/ui';
-import { type SFSymbol, SymbolView } from 'expo-symbols';
 import { type ComponentProps, useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -23,28 +27,16 @@ export function AppTabs() {
       <TabList asChild>
         <PillTabBar>
           <TabTrigger name="index" href="/" asChild>
-            <PillTabButton
-              label="Home"
-              icon={{ ios: 'house', android: 'home', web: 'home' }}
-            />
+            <PillTabButton label="Home" IconComponent={Home2Icon} />
           </TabTrigger>
           <TabTrigger name="search" href="/search" asChild>
-            <PillTabButton
-              label="Busca"
-              icon={{ ios: 'magnifyingglass', android: 'search', web: 'search' }}
-            />
+            <PillTabButton label="Busca" IconComponent={RoundedMagnifierIcon} />
           </TabTrigger>
           <TabTrigger name="regions" href="/regions" asChild>
-            <PillTabButton
-              label="Regiões"
-              icon={{ ios: 'map', android: 'map', web: 'map' }}
-            />
+            <PillTabButton label="Regiões" IconComponent={MapIcon} />
           </TabTrigger>
           <TabTrigger name="settings" href="/settings" asChild>
-            <PillTabButton
-              label="Config"
-              icon={{ ios: 'gearshape', android: 'settings', web: 'settings' }}
-            />
+            <PillTabButton label="Config" IconComponent={SettingsIcon} />
           </TabTrigger>
         </PillTabBar>
       </TabList>
@@ -55,14 +47,10 @@ export function AppTabs() {
 type PillTabButtonProps = Omit<TabTriggerSlotProps, 'ref' | 'children'> &
   Pick<ComponentProps<typeof Pressable>, 'ref'> & {
     label: string;
-    icon: {
-      ios: SFSymbol;
-      android: string;
-      web: string;
-    };
+    IconComponent: Icon;
   };
 
-function PillTabButton({ label, icon, isFocused, ...props }: PillTabButtonProps) {
+function PillTabButton({ label, IconComponent, isFocused, ...props }: PillTabButtonProps) {
   const theme = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
 
@@ -76,10 +64,9 @@ function PillTabButton({ label, icon, isFocused, ...props }: PillTabButtonProps)
         isFocused && styles.nativeTabItemActive,
         pressed && styles.pressed,
       ]}>
-      <SymbolView
-        name={icon as Parameters<typeof SymbolView>[0]['name']}
-        size={19}
-        tintColor={isFocused ? theme.colors.text : theme.colors.textSecondary}
+      <IconComponent
+        size={21}
+        color={isFocused ? theme.colors.text : theme.colors.textSecondary}
       />
       <ThemedText
         type="caption"

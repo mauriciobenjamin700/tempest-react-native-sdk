@@ -6,7 +6,7 @@ import {
   TabTrigger,
   type TabTriggerSlotProps,
 } from 'expo-router/ui';
-import { SymbolView } from 'expo-symbols';
+import { SquareTopDownIcon } from '@solar-icons/react-native/bold/square-top-down';
 import { type ComponentProps, useMemo } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -78,11 +78,7 @@ function CustomTabList(props: TabListProps) {
         <ExternalLink href="https://pokeapi.co/docs/v2" asChild>
           <Pressable style={styles.externalPressable}>
             <ThemedText type="link">PokéAPI</ThemedText>
-            <SymbolView
-              tintColor={theme.colors.text}
-              name={{ ios: 'arrow.up.right.square', web: 'link' }}
-              size={12}
-            />
+            <SquareTopDownIcon size={14} color={theme.colors.text} />
           </Pressable>
         </ExternalLink>
       </ThemedView>

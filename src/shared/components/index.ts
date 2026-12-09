@@ -1,4 +1,3 @@
-export { AnimatedIcon, AnimatedSplashOverlay } from './AnimatedIcon';
 export { Badge, type BadgeProps, type BadgeTone } from './Badge';
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './Button';
 export { Card, type CardPadding, type CardProps, type CardVariant } from './Card';
@@ -10,4 +9,3 @@ export { Input, type InputProps } from './Input';
 export { PokemonCard, type PokemonCardProps } from './PokemonCard';
 export { ThemedText, type ThemedTextProps, type ThemedTextType } from './ThemedText';
 export { ThemedView, type ThemedViewProps } from './ThemedView';
-export { WebBadge } from './WebBadge';

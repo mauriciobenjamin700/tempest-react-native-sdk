@@ -1,4 +1,4 @@
-import { SymbolView } from 'expo-symbols';
+import { RoundedMagnifierIcon } from '@solar-icons/react-native/bold/rounded-magnifier';
 import { useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -31,11 +31,7 @@ export function SearchScreen() {
         onChangeText={setQuery}
         placeholder="Digite o nome ou número..."
         leftSlot={
-          <SymbolView
-            name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }}
-            size={16}
-            tintColor={theme.colors.textMuted}
-          />
+          <RoundedMagnifierIcon size={18} color={theme.colors.textMuted} />
         }
       />
 

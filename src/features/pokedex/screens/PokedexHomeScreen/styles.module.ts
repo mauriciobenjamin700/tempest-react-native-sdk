@@ -41,8 +41,21 @@ export function createStyles(theme: AppTheme) {
       alignItems: 'center',
       justifyContent: 'center',
     },
+    filterButtonActive: {
+      backgroundColor: theme.colors.accentTint,
+      borderColor: theme.colors.accent,
+    },
     filterButtonPressed: {
       opacity: 0.75,
+    },
+    filterActiveDot: {
+      position: 'absolute',
+      top: 8,
+      right: 8,
+      width: 7,
+      height: 7,
+      borderRadius: theme.radius.full,
+      backgroundColor: theme.colors.accent,
     },
     listContent: {
       paddingHorizontal: theme.spacing.lg,

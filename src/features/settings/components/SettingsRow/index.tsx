@@ -1,4 +1,5 @@
-import { type SFSymbol, SymbolView } from 'expo-symbols';
+import { AltArrowRightIcon } from '@solar-icons/react-native/bold/alt-arrow-right';
+import type { Icon } from '@solar-icons/react-native/lib/types';
 import { type ReactNode, useMemo } from 'react';
 import { Pressable, type PressableProps, View } from 'react-native';
 
@@ -11,11 +12,7 @@ export type SettingsRowProps = {
   title: string;
   subtitle?: string;
   value?: string;
-  icon: {
-    ios: SFSymbol;
-    android: string;
-    web: string;
-  };
+  IconComponent: Icon;
   iconTint?: string;
   rightSlot?: ReactNode;
   showChevron?: boolean;
@@ -26,7 +23,7 @@ export function SettingsRow({
   title,
   subtitle,
   value,
-  icon,
+  IconComponent,
   iconTint,
   rightSlot,
   showChevron = false,
@@ -38,11 +35,7 @@ export function SettingsRow({
   const content = (
     <View style={styles.row}>
       <View style={styles.iconBox}>
-        <SymbolView
-          name={icon as Parameters<typeof SymbolView>[0]['name']}
-          size={18}
-          tintColor={iconTint ?? theme.colors.accent}
-        />
+        <IconComponent size={19} color={iconTint ?? theme.colors.accent} />
       </View>
 
       <View style={styles.textGroup}>
@@ -62,11 +55,7 @@ export function SettingsRow({
         ) : null}
         {rightSlot}
         {showChevron ? (
-          <SymbolView
-            name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }}
-            size={15}
-            tintColor={theme.colors.textMuted}
-          />
+          <AltArrowRightIcon size={16} color={theme.colors.textMuted} />
         ) : null}
       </View>
     </View>

@@ -1,4 +1,4 @@
-import { SymbolView } from 'expo-symbols';
+import { AltArrowRightIcon } from '@solar-icons/react-native/bold/alt-arrow-right';
 import { type PropsWithChildren, useMemo, useState } from 'react';
 import { Pressable, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
@@ -27,13 +27,9 @@ export function Collapsible({ children, title, defaultOpen = false }: Collapsibl
         style={({ pressed }) => [styles.heading, pressed && styles.pressedHeading]}
         onPress={() => setIsOpen((value) => !value)}>
         <View style={styles.iconChip}>
-          <SymbolView
-            name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }}
-            size={14}
-            weight="bold"
-            tintColor={theme.colors.textSecondary}
-            style={{ transform: [{ rotate: isOpen ? '90deg' : '0deg' }] }}
-          />
+          <View style={{ transform: [{ rotate: isOpen ? '90deg' : '0deg' }] }}>
+            <AltArrowRightIcon size={16} color={theme.colors.textSecondary} />
+          </View>
         </View>
 
         <ThemedText type="smallBold">{title}</ThemedText>

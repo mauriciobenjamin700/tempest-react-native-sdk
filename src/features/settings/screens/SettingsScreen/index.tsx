@@ -1,5 +1,14 @@
+import { Book2Icon } from '@solar-icons/react-native/bold/book-2';
+import { GlobalIcon } from '@solar-icons/react-native/bold/global';
+import { HashtagIcon } from '@solar-icons/react-native/bold/hashtag';
+import { InfoCircleIcon } from '@solar-icons/react-native/bold/info-circle';
+import { MoonIcon } from '@solar-icons/react-native/bold/moon';
+import { RefreshIcon } from '@solar-icons/react-native/bold/refresh';
+import { Server2Icon } from '@solar-icons/react-native/bold/server-2';
+import { SortVerticalIcon } from '@solar-icons/react-native/bold/sort-vertical';
+import { StarsMinimalisticIcon } from '@solar-icons/react-native/bold/stars-minimalistic';
+import { Sun2Icon } from '@solar-icons/react-native/bold/sun-2';
 import Constants from 'expo-constants';
-import { SymbolView } from 'expo-symbols';
 import { useMemo, useState } from 'react';
 import { Pressable, Switch, View } from 'react-native';
 
@@ -46,10 +55,9 @@ export function SettingsScreen() {
                 mode === 'light' && styles.themeSegmentActive,
                 pressed && styles.themeSegmentPressed,
               ]}>
-              <SymbolView
-                name={{ ios: 'sun.max', android: 'light_mode', web: 'light_mode' }}
-                size={16}
-                tintColor={mode === 'light' ? theme.colors.accent : theme.colors.textSecondary}
+              <Sun2Icon
+                size={18}
+                color={mode === 'light' ? theme.colors.accent : theme.colors.textSecondary}
               />
               <ThemedText
                 type={mode === 'light' ? 'smallBold' : 'small'}
@@ -67,10 +75,9 @@ export function SettingsScreen() {
                 mode === 'dark' && styles.themeSegmentActive,
                 pressed && styles.themeSegmentPressed,
               ]}>
-              <SymbolView
-                name={{ ios: 'moon', android: 'dark_mode', web: 'dark_mode' }}
-                size={16}
-                tintColor={mode === 'dark' ? theme.colors.accent : theme.colors.textSecondary}
+              <MoonIcon
+                size={18}
+                color={mode === 'dark' ? theme.colors.accent : theme.colors.textSecondary}
               />
               <ThemedText
                 type={mode === 'dark' ? 'smallBold' : 'small'}
@@ -86,7 +93,7 @@ export function SettingsScreen() {
         <SettingsRow
           title="Exibir numeração (#001)"
           subtitle="Mostra o código nacional nos cards"
-          icon={{ ios: 'number', android: 'tag', web: 'tag' }}
+          IconComponent={HashtagIcon}
           rightSlot={
             <Switch
               value={showNumbers}
@@ -102,7 +109,7 @@ export function SettingsScreen() {
         <SettingsRow
           title="Sprites oficiais"
           subtitle="Prioriza ilustrações nítidas na listagem"
-          icon={{ ios: 'sparkles', android: 'auto_awesome', web: 'auto_awesome' }}
+          IconComponent={StarsMinimalisticIcon}
           rightSlot={
             <Switch
               value={highResSprites}
@@ -119,7 +126,7 @@ export function SettingsScreen() {
           title="Ordenação padrão"
           subtitle="Ordem inicial da grade de Pokémon"
           value={sortOrder === 'id' ? 'Número (#001)' : 'Nome (A–Z)'}
-          icon={{ ios: 'arrow.up.arrow.down', android: 'swap_vert', web: 'swap_vert' }}
+          IconComponent={SortVerticalIcon}
           showChevron
           onPress={() => setSortOrder((prev) => (prev === 'id' ? 'name' : 'id'))}
         />
@@ -129,7 +136,7 @@ export function SettingsScreen() {
         <SettingsRow
           title="Idioma dos tipos"
           value="Português / EN"
-          icon={{ ios: 'globe', android: 'language', web: 'language' }}
+          IconComponent={GlobalIcon}
         />
 
         <Divider spacing="none" />
@@ -138,7 +145,7 @@ export function SettingsScreen() {
           title="Cache de consultas"
           subtitle={cacheCleared ? 'Cache local redefinido' : 'Armazenamento temporário de sessão'}
           value={cacheCleared ? 'Limpo' : 'Limpar'}
-          icon={{ ios: 'arrow.clockwise', android: 'refresh', web: 'refresh' }}
+          IconComponent={RefreshIcon}
           iconTint={cacheCleared ? theme.colors.success : theme.colors.accent}
           onPress={() => setCacheCleared(true)}
         />
@@ -148,7 +155,7 @@ export function SettingsScreen() {
         <SettingsRow
           title="Versão do app"
           value={`v${appVersion}`}
-          icon={{ ios: 'info.circle', android: 'info', web: 'info' }}
+          IconComponent={InfoCircleIcon}
         />
 
         <Divider spacing="none" />
@@ -156,7 +163,7 @@ export function SettingsScreen() {
         <SettingsRow
           title="Fonte de dados"
           value="pokeapi.co/api/v2"
-          icon={{ ios: 'server.rack', android: 'dns', web: 'dns' }}
+          IconComponent={Server2Icon}
         />
 
         <Divider spacing="none" />
@@ -165,7 +172,7 @@ export function SettingsScreen() {
           <SettingsRow
             title="Documentação da PokéAPI"
             subtitle="Referência oficial dos endpoints"
-            icon={{ ios: 'book', android: 'menu_book', web: 'menu_book' }}
+            IconComponent={Book2Icon}
             showChevron
           />
         </ExternalLink>

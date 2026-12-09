@@ -1,6 +1,7 @@
+import { RoundedMagnifierIcon } from '@solar-icons/react-native/bold/rounded-magnifier';
+import { Tuning2Icon } from '@solar-icons/react-native/bold/tuning-2';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { SymbolView } from 'expo-symbols';
 import { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
@@ -11,28 +12,65 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import {
+  type PokemonSortOption,
+  QuickFilterModal,
+} from '@/features/pokedex/components/QuickFilterModal';
 import { usePokemonList } from '@/features/pokedex/hooks/usePokemonList';
 import { Button, Input, PokemonCard, ThemedText } from '@/shared/components';
 import { useTheme } from '@/shared/hooks';
+import type { PokemonTypeName } from '@/shared/types';
 
 import { createStyles } from './styles.module';
 
 export function PokedexHomeScreen() {
   const [search, setSearch] = useState('');
+  const [filterVisible, setFilterVisible] = useState(false);
+  const [selectedType, setSelectedType] = useState<PokemonTypeName | null>(null);
+  const [sortBy, setSortBy] = useState<PokemonSortOption>('id-asc');
+
   const router = useRouter();
   const theme = useTheme();
   const styles = useMemo(() => createStyles(theme), [theme]);
   const { pokemons, loading, error, refetch } = usePokemonList(50);
 
+  const hasActiveFilters = selectedType !== null || sortBy !== 'id-asc';
+
   const filteredPokemons = useMemo(() => {
     const query = search.trim().toLowerCase();
-    if (!query) return pokemons;
-    return pokemons.filter(
-      (pokemon) =>
+
+    const filtered = pokemons.filter((pokemon) => {
+      const matchesQuery =
+        !query ||
         pokemon.name.toLowerCase().includes(query) ||
-        String(pokemon.id).includes(query)
-    );
-  }, [pokemons, search]);
+        String(pokemon.id).includes(query);
+
+      const matchesType =
+        !selectedType ||
+        pokemon.types.some((slot) => slot.type.name === selectedType);
+
+      return matchesQuery && matchesType;
+    });
+
+    return [...filtered].sort((a, b) => {
+      switch (sortBy) {
+        case 'id-desc':
+          return b.id - a.id;
+        case 'name-asc':
+          return a.name.localeCompare(b.name);
+        case 'name-desc':
+          return b.name.localeCompare(a.name);
+        case 'id-asc':
+        default:
+          return a.id - b.id;
+      }
+    });
+  }, [pokemons, search, selectedType, sortBy]);
+
+  function resetFilters() {
+    setSelectedType(null);
+    setSortBy('id-asc');
+  }
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
@@ -51,11 +89,7 @@ export function PokedexHomeScreen() {
             value={search}
             onChangeText={setSearch}
             leftSlot={
-              <SymbolView
-                name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }}
-                size={16}
-                tintColor={theme.colors.textMuted}
-              />
+              <RoundedMagnifierIcon size={18} color={theme.colors.textMuted} />
             }
           />
 
@@ -64,17 +98,18 @@ export function PokedexHomeScreen() {
             accessibilityLabel="Filter Pokémon"
             onPress={() => {
               Keyboard.dismiss();
-              router.navigate('/search');
+              setFilterVisible(true);
             }}
             style={({ pressed }) => [
               styles.filterButton,
+              hasActiveFilters && styles.filterButtonActive,
               pressed && styles.filterButtonPressed,
             ]}>
-            <SymbolView
-              name={{ ios: 'slider.horizontal.3', android: 'tune', web: 'tune' }}
+            <Tuning2Icon
               size={20}
-              tintColor={theme.colors.text}
+              color={hasActiveFilters ? theme.colors.accent : theme.colors.text}
             />
+            {hasActiveFilters ? <View style={styles.filterActiveDot} /> : null}
           </Pressable>
         </View>
 
@@ -103,8 +138,16 @@ export function PokedexHomeScreen() {
             ListEmptyComponent={
               <View style={styles.stateContainer}>
                 <ThemedText type="small" themeColor="textSecondary">
-                  Nenhum Pokémon encontrado para "{search}".
+                  Nenhum Pokémon encontrado com os filtros atuais.
                 </ThemedText>
+                {hasActiveFilters ? (
+                  <Button
+                    label="Limpar filtros"
+                    variant="secondary"
+                    size="sm"
+                    onPress={resetFilters}
+                  />
+                ) : null}
               </View>
             }
             renderItem={({ item }) => (
@@ -144,6 +187,17 @@ export function PokedexHomeScreen() {
           />
         )}
       </View>
+
+      <QuickFilterModal
+        visible={filterVisible}
+        selectedType={selectedType}
+        sortBy={sortBy}
+        resultCount={filteredPokemons.length}
+        onSelectType={setSelectedType}
+        onSelectSort={setSortBy}
+        onReset={resetFilters}
+        onClose={() => setFilterVisible(false)}
+      />
     </SafeAreaView>
   );
 }
