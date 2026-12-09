@@ -1,2 +1,7 @@
 export { useColorScheme } from './useColorScheme';
-export { useTheme } from './useTheme';
+export {
+  ThemeModeContext,
+  useTheme,
+  useThemeMode,
+  type ThemeContextValue,
+} from './useTheme';

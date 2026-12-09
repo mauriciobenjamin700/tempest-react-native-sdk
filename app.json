@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./src/assets/images/icon.png",
     "scheme": "tempestnativesdk",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "ios": {
       "icon": "./src/assets/expo.icon",
       "bundleIdentifier": "com.hermeson69.tempestnativesdk"
