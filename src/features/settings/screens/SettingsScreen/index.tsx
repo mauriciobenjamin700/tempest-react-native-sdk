@@ -1,13 +1,13 @@
-import { Book2Icon } from '@solar-icons/react-native/bold/book-2';
-import { GlobalIcon } from '@solar-icons/react-native/bold/global';
-import { HashtagIcon } from '@solar-icons/react-native/bold/hashtag';
-import { InfoCircleIcon } from '@solar-icons/react-native/bold/info-circle';
-import { MoonIcon } from '@solar-icons/react-native/bold/moon';
-import { RefreshIcon } from '@solar-icons/react-native/bold/refresh';
-import { Server2Icon } from '@solar-icons/react-native/bold/server-2';
-import { SortVerticalIcon } from '@solar-icons/react-native/bold/sort-vertical';
+import { BookIcon } from '@solar-icons/react-native/bold-duotone/book'
+import { GlobeIcon } from '@solar-icons/react-native/bold-duotone/globe'
+import { TagIcon } from '@solar-icons/react-native/bold-duotone/tag'
+import { InfoSquareIcon } from '@solar-icons/react-native/bold-duotone/info-square'
+import { MoonIcon } from '@solar-icons/react-native/bold-duotone/moon'
+import { RefreshIcon } from '@solar-icons/react-native/bold-duotone/refresh'
+import { ServerMinimalisticIcon } from '@solar-icons/react-native/bold-duotone/server-minimalistic'
+import { SortVerticalIcon } from '@solar-icons/react-native/linear/sort-vertical'
 import { StarsMinimalisticIcon } from '@solar-icons/react-native/bold/stars-minimalistic';
-import { Sun2Icon } from '@solar-icons/react-native/bold/sun-2';
+import { SunIcon } from '@solar-icons/react-native/bold-duotone/sun'
 import Constants from 'expo-constants';
 import { useMemo, useState } from 'react';
 import { Pressable, Switch, View } from 'react-native';
@@ -55,10 +55,7 @@ export function SettingsScreen() {
                 mode === 'light' && styles.themeSegmentActive,
                 pressed && styles.themeSegmentPressed,
               ]}>
-              <Sun2Icon
-                size={18}
-                color={mode === 'light' ? theme.colors.accent : theme.colors.textSecondary}
-              />
+              <SunIcon size={24} />
               <ThemedText
                 type={mode === 'light' ? 'smallBold' : 'small'}
                 themeColor={mode === 'light' ? 'text' : 'textSecondary'}>
@@ -93,7 +90,7 @@ export function SettingsScreen() {
         <SettingsRow
           title="Exibir numeração (#001)"
           subtitle="Mostra o código nacional nos cards"
-          IconComponent={HashtagIcon}
+          IconComponent={TagIcon}
           rightSlot={
             <Switch
               value={showNumbers}
@@ -136,7 +133,7 @@ export function SettingsScreen() {
         <SettingsRow
           title="Idioma dos tipos"
           value="Português / EN"
-          IconComponent={GlobalIcon}
+          IconComponent={GlobeIcon}
         />
 
         <Divider spacing="none" />
@@ -155,7 +152,7 @@ export function SettingsScreen() {
         <SettingsRow
           title="Versão do app"
           value={`v${appVersion}`}
-          IconComponent={InfoCircleIcon}
+          IconComponent={InfoSquareIcon}
         />
 
         <Divider spacing="none" />
@@ -163,7 +160,7 @@ export function SettingsScreen() {
         <SettingsRow
           title="Fonte de dados"
           value="pokeapi.co/api/v2"
-          IconComponent={Server2Icon}
+          IconComponent={ServerMinimalisticIcon}
         />
 
         <Divider spacing="none" />
@@ -172,7 +169,7 @@ export function SettingsScreen() {
           <SettingsRow
             title="Documentação da PokéAPI"
             subtitle="Referência oficial dos endpoints"
-            IconComponent={Book2Icon}
+            IconComponent={BookIcon}
             showChevron
           />
         </ExternalLink>

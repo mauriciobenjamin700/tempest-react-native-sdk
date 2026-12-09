@@ -37,7 +37,7 @@ export function createStyles(theme: AppTheme) {
       alignItems: 'center',
       justifyContent: 'center',
       gap: 3,
-      paddingVertical: theme.spacing.sm,
+      paddingVertical: theme.spacing.xs,
       paddingHorizontal: theme.spacing.xs,
       borderRadius: theme.radius.full,
     },

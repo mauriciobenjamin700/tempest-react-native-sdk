@@ -221,7 +221,7 @@ export function QuickFilterModal({
                 <View style={styles.grabber} />
               </View>
 
-              <View style={styles.headerRow}>
+              {/* <View style={styles.headerRow}>
                 <View style={styles.headerText}>
                   <ThemedText type="heading">Filtros rápidos</ThemedText>
                   <ThemedText type="caption" themeColor="textSecondary">
@@ -240,11 +240,11 @@ export function QuickFilterModal({
                   ]}>
                   <CloseCircleIcon size={26} color={theme.colors.textMuted} />
                 </Pressable>
-              </View>
+              </View> */}
 
               <Divider spacing="none" />
 
-              <View style={styles.section}>
+              <ScrollView style={styles.section}>
                 <ThemedText
                   type="caption"
                   themeColor="textMuted"
@@ -272,7 +272,7 @@ export function QuickFilterModal({
                     );
                   })}
                 </View>
-              </View>
+              </ScrollView>
 
               <View style={styles.section}>
                 <ThemedText

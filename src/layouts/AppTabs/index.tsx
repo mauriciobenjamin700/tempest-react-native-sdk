@@ -1,6 +1,6 @@
 import { Home2Icon } from '@solar-icons/react-native/bold/home-2';
 import { MapIcon } from '@solar-icons/react-native/bold/map';
-import { RoundedMagnifierIcon } from '@solar-icons/react-native/bold/rounded-magnifier';
+import { RoundedMagnifierIcon } from '@solar-icons/react-native/linear/rounded-magnifier'
 import { SettingsIcon } from '@solar-icons/react-native/bold/settings';
 import type { Icon } from '@solar-icons/react-native/lib/types';
 import {
