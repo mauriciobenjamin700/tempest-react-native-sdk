@@ -41,7 +41,7 @@ export function ThemedText({
 
   return (
     <Text
-      style={[resolvedColor ? { color: resolvedColor } : undefined, styles[type], style]}
+      style={[styles[type], resolvedColor ? { color: resolvedColor } : undefined, style]}
       {...rest}
     />
   );

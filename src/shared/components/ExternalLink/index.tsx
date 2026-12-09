@@ -2,7 +2,7 @@ import { type Href, Link } from 'expo-router';
 import { openBrowserAsync, WebBrowserPresentationStyle } from 'expo-web-browser';
 import type { ComponentProps } from 'react';
 
-import { styles } from './styles.module';
+import { resolveExternalLinkStyle } from './styles.module';
 
 export type ExternalLinkProps = Omit<ComponentProps<typeof Link>, 'href'> & {
   href: Href & string;
@@ -12,7 +12,7 @@ export function ExternalLink({ href, style, ...rest }: ExternalLinkProps) {
   return (
     <Link
       target="_blank"
-      style={[styles.link, style]}
+      style={resolveExternalLinkStyle(rest.asChild, style)}
       {...rest}
       href={href}
       onPress={async (event) => {
