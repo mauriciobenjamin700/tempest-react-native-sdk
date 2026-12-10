@@ -3,7 +3,15 @@ import { Platform, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { ThemeModeContext, useColorScheme } from '@/shared/hooks';
+import {
+  CameraContext,
+  ThemeModeContext,
+  useColorScheme,
+} from '@/shared/hooks';
+import {
+  createExpoImagePickerAdapter,
+  type CameraAdapter,
+} from '@/services/camera';
 import type { StorageAdapter } from '@/storage';
 import {
   UserPreferencesProvider,
@@ -54,6 +62,7 @@ export type NavigationTheme = {
 
 export type TempestProviderProps = PropsWithChildren<{
   storage?: StorageAdapter;
+  camera?: CameraAdapter;
   initialThemePreference?: ThemePreference;
   themeOverrides?: {
     light?: ThemeOverrides;
@@ -166,21 +175,29 @@ function ThemeModeBridge({
 export function TempestProvider({
   children,
   storage,
+  camera,
   initialThemePreference,
   themeOverrides,
   defaultProfile,
 }: TempestProviderProps) {
+  const resolvedCamera = useMemo<CameraAdapter>(
+    () => camera ?? createExpoImagePickerAdapter(),
+    [camera]
+  );
+
   return (
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
-        <UserPreferencesProvider
-          storage={storage}
-          initialThemePreference={initialThemePreference}
-          defaultProfile={defaultProfile}>
-          <ThemeModeBridge themeOverrides={themeOverrides}>
-            {children}
-          </ThemeModeBridge>
-        </UserPreferencesProvider>
+        <CameraContext.Provider value={resolvedCamera}>
+          <UserPreferencesProvider
+            storage={storage}
+            initialThemePreference={initialThemePreference}
+            defaultProfile={defaultProfile}>
+            <ThemeModeBridge themeOverrides={themeOverrides}>
+              {children}
+            </ThemeModeBridge>
+          </UserPreferencesProvider>
+        </CameraContext.Provider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
