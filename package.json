@@ -4,12 +4,16 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@expo/ui": "~58.1.1",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@solar-icons/react-native": "^2.8.0",
     "expo": "~58.1.2",
+    "expo-camera": "~58.0.14",
     "expo-constants": "~58.0.16",
     "expo-device": "~58.0.5",
     "expo-font": "~58.0.12",
     "expo-glass-effect": "~58.0.6",
     "expo-image": "~58.0.19",
+    "expo-image-picker": "~58.0.10",
     "expo-linking": "~58.0.17",
     "expo-router": "~58.0.35",
     "expo-splash-screen": "~58.0.15",
@@ -24,20 +28,29 @@
     "react-native-reanimated": "4.7.1",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",
+    "react-native-svg": "15.16.0",
     "react-native-web": "~0.21.4",
     "react-native-worklets": "0.13.0"
   },
   "devDependencies": {
+    "@testing-library/react-native": "^14.1.1",
+    "@types/jest": "30.0.0",
     "@types/react": "~19.3.0",
+    "jest": "~30.5.2",
+    "jest-expo": "~58.0.16",
     "typescript": "~6.0.3"
   },
   "scripts": {
     "start": "expo start",
     "reset-project": "node ./scripts/reset-project.js",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "typecheck": "tsc --noEmit",
+    "test": "jest --passWithNoTests",
+    "check:sdk-boundary": "node -e 'const fs=require(\"fs\"),path=require(\"path\");const dirs=[\"styles\",\"storage\",\"store\",\"core\",\"layouts\",\"shared\",\"services\",\"sdk\"].map(d=>path.join(\"src\",d));const bad=[],rules=[/@\\/features\\/(?:pokedex|search|regions)(?=[\\/\"\\x27\\s]|$)/,/@\\/app(?=[\\/\"\\x27\\s]|$)/,/pokeapi|pokedex/i];function walk(d){if(!fs.existsSync(d))return;for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory())walk(p);else if(/\\.tsx?$/.test(e.name)){const t=fs.readFileSync(p,\"utf8\");for(const r of rules){if(r.test(t)){bad.push(p+\" matched \"+r);break;}}}}}dirs.forEach(walk);if(bad.length){console.error(\"SDK boundary violations:\\n\"+bad.join(\"\\n\"));process.exit(1);}console.log(\"SDK boundary check passed.\");'",
+    "check:component-size": "node -e 'const fs=require(\"fs\"),path=require(\"path\");const roots=[path.join(\"src\",\"shared\",\"components\"),path.join(\"src\",\"layouts\")],feat=path.join(\"src\",\"features\");if(fs.existsSync(feat)){for(const e of fs.readdirSync(feat,{withFileTypes:true})){if(e.isDirectory())roots.push(path.join(feat,e.name,\"components\"),path.join(feat,e.name,\"screens\"));}}const bad=[];function walk(d){if(!fs.existsSync(d))return;for(const e of fs.readdirSync(d,{withFileTypes:true})){const p=path.join(d,e.name);if(e.isDirectory())walk(p);else if(e.name===\"index.tsx\"||e.name===\"index.web.tsx\"){const c=fs.readFileSync(p,\"utf8\");const n=c.length?c.replace(/\\r\\n/g,\"\\n\").replace(/\\n$/,\"\").split(\"\\n\").length:0;if(n>150)bad.push(p+\": \"+n+\" lines (max 150)\");}}}roots.forEach(walk);if(bad.length){console.error(\"Component size violations:\\n\"+bad.join(\"\\n\"));process.exit(1);}console.log(\"Component size check passed.\");'"
   },
   "private": true
 }

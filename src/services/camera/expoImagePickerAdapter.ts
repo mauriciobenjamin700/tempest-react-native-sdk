@@ -1,0 +1,237 @@
+import type * as ExpoImagePicker from 'expo-image-picker';
+import { Linking } from 'react-native';
+
+import type {
+  CameraAdapter,
+  CameraCaptureOptions,
+  CameraPermissionStatus,
+  CapturedMedia,
+} from './types';
+
+type ImagePickerModule = typeof ExpoImagePicker;
+
+type PermissionLike = {
+  granted?: boolean;
+  status?: string;
+  canAskAgain?: boolean;
+};
+
+function loadImagePicker(): ImagePickerModule | null {
+  try {
+    // Lazy require avoids crashing Jest or Web environments when native modules are absent.
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const mod = require('expo-image-picker') as ImagePickerModule;
+    if (
+      mod &&
+      typeof mod.launchCameraAsync === 'function' &&
+      typeof mod.getCameraPermissionsAsync === 'function'
+    ) {
+      return mod;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function mapExpoPermissionStatus(
+  response: PermissionLike | null | undefined
+): CameraPermissionStatus {
+  if (!response) {
+    return 'denied';
+  }
+  if (response.granted || response.status === 'granted') {
+    return 'granted';
+  }
+  if (response.canAskAgain === false) {
+    return 'blocked';
+  }
+  if (response.status === 'undetermined') {
+    return 'undetermined';
+  }
+  return 'denied';
+}
+
+function mapAssetToMedia(
+  asset: ExpoImagePicker.ImagePickerAsset
+): CapturedMedia {
+  return {
+    uri: asset.uri,
+    ...(typeof asset.width === 'number' ? { width: asset.width } : {}),
+    ...(typeof asset.height === 'number' ? { height: asset.height } : {}),
+    ...(typeof asset.mimeType === 'string' ? { mimeType: asset.mimeType } : {}),
+    ...(typeof asset.fileSize === 'number' ? { fileSize: asset.fileSize } : {}),
+    ...(typeof asset.base64 === 'string' ? { base64: asset.base64 } : {}),
+  };
+}
+
+function buildPickerOptions(
+  picker: ImagePickerModule,
+  options?: CameraCaptureOptions,
+  includeCameraType = true
+): ExpoImagePicker.ImagePickerOptions {
+  const pickerOptions: ExpoImagePicker.ImagePickerOptions = {
+    mediaTypes: ['images'],
+  };
+
+  if (options?.quality !== undefined) {
+    pickerOptions.quality = options.quality;
+  }
+  if (options?.allowsEditing !== undefined) {
+    pickerOptions.allowsEditing = options.allowsEditing;
+  }
+  if (options?.aspect !== undefined) {
+    pickerOptions.aspect = options.aspect;
+  }
+  if (options?.base64 !== undefined) {
+    pickerOptions.base64 = options.base64;
+  }
+  if (includeCameraType && options?.facing) {
+    pickerOptions.cameraType =
+      options.facing === 'front'
+        ? (picker.CameraType?.front ?? ('front' as ExpoImagePicker.CameraType))
+        : (picker.CameraType?.back ?? ('back' as ExpoImagePicker.CameraType));
+  }
+
+  return pickerOptions;
+}
+
+export function createExpoImagePickerAdapter(
+  loadModule: () => ImagePickerModule | null = loadImagePicker
+): CameraAdapter {
+  function safeLoad(): ImagePickerModule | null {
+    try {
+      return loadModule();
+    } catch {
+      return null;
+    }
+  }
+
+  return {
+    async isAvailable(): Promise<boolean> {
+      try {
+        const picker = safeLoad();
+        if (!picker) {
+          return false;
+        }
+        await picker.getCameraPermissionsAsync();
+        return true;
+      } catch {
+        return false;
+      }
+    },
+
+    async getPermissionStatus(): Promise<CameraPermissionStatus> {
+      try {
+        const picker = safeLoad();
+        if (!picker) {
+          return 'denied';
+        }
+        const response = await picker.getCameraPermissionsAsync();
+        return mapExpoPermissionStatus(response);
+      } catch {
+        return 'denied';
+      }
+    },
+
+    async requestPermission(): Promise<CameraPermissionStatus> {
+      try {
+        const picker = safeLoad();
+        if (!picker) {
+          return 'denied';
+        }
+        const response = await picker.requestCameraPermissionsAsync();
+        return mapExpoPermissionStatus(response);
+      } catch {
+        return 'denied';
+      }
+    },
+
+    async openSettings(): Promise<void> {
+      await Linking.openSettings();
+    },
+
+    async capturePhoto(
+      options?: CameraCaptureOptions
+    ): Promise<CapturedMedia | null> {
+      const picker = safeLoad();
+      if (!picker) {
+        throw new Error('Camera module is unavailable.');
+      }
+
+      const current = await picker.getCameraPermissionsAsync();
+      let mappedStatus = mapExpoPermissionStatus(current);
+
+      if (mappedStatus !== 'granted') {
+        if (mappedStatus === 'blocked') {
+          throw new Error(
+            'Camera permission is blocked. Open settings to enable access.'
+          );
+        }
+        const requested = await picker.requestCameraPermissionsAsync();
+        mappedStatus = mapExpoPermissionStatus(requested);
+        if (mappedStatus !== 'granted') {
+          throw new Error(
+            mappedStatus === 'blocked'
+              ? 'Camera permission is blocked. Open settings to enable access.'
+              : 'Camera permission was denied.'
+          );
+        }
+      }
+
+      const result = await picker.launchCameraAsync(
+        buildPickerOptions(picker, options, true)
+      );
+
+      if (result.canceled || !result.assets?.length) {
+        return null;
+      }
+
+      return mapAssetToMedia(result.assets[0]);
+    },
+
+    async pickFromLibrary(
+      options?: CameraCaptureOptions
+    ): Promise<CapturedMedia | null> {
+      const picker = safeLoad();
+      if (!picker || typeof picker.launchImageLibraryAsync !== 'function') {
+        throw new Error('Photo library module is unavailable.');
+      }
+
+      if (typeof picker.getMediaLibraryPermissionsAsync === 'function') {
+        const current = await picker.getMediaLibraryPermissionsAsync();
+        let mappedStatus = mapExpoPermissionStatus(current);
+
+        if (mappedStatus !== 'granted') {
+          if (mappedStatus === 'blocked') {
+            throw new Error(
+              'Photo library permission is blocked. Open settings to enable access.'
+            );
+          }
+          if (typeof picker.requestMediaLibraryPermissionsAsync === 'function') {
+            const requested =
+              await picker.requestMediaLibraryPermissionsAsync();
+            mappedStatus = mapExpoPermissionStatus(requested);
+            if (mappedStatus !== 'granted') {
+              throw new Error(
+                mappedStatus === 'blocked'
+                  ? 'Photo library permission is blocked. Open settings to enable access.'
+                  : 'Photo library permission was denied.'
+              );
+            }
+          }
+        }
+      }
+
+      const result = await picker.launchImageLibraryAsync(
+        buildPickerOptions(picker, options, false)
+      );
+
+      if (result.canceled || !result.assets?.length) {
+        return null;
+      }
+
+      return mapAssetToMedia(result.assets[0]);
+    },
+  };
+}
