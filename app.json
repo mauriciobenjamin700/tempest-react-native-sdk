@@ -31,8 +31,23 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#208AEF",
-          "image": "./src/assets/images/splash-icon.png",
+          "image": "./src/assets/images/image1.svg",
           "imageWidth": 76
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Permita que $(PRODUCT_NAME) acesse sua câmera para tirar fotos e escanear códigos.",
+          "microphonePermission": "Permita que $(PRODUCT_NAME) acesse seu microfone ao gravar vídeos.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Permita que $(PRODUCT_NAME) acesse sua biblioteca de fotos para selecionar imagens.",
+          "cameraPermission": "Permita que $(PRODUCT_NAME) acesse sua câmera para capturar imagens."
         }
       ]
     ],
