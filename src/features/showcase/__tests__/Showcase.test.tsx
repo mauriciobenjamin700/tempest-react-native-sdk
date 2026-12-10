@@ -1,0 +1,293 @@
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
+import type { ReactNode } from 'react';
+import * as ReactNative from 'react-native';
+
+import { TempestProvider } from '@/core/providers/TempestProvider';
+import { createMockCameraAdapter } from '@/services/camera';
+import { createMemoryStorage } from '@/storage';
+
+import {
+  ComponentDetailScreen,
+  ComponentsCatalogScreen,
+  filterShowcaseItems,
+  findShowcaseItem,
+  FlowsHubScreen,
+  groupShowcaseByCategory,
+  OverviewScreen,
+  SHOWCASE_REGISTRY,
+} from '../index';
+
+const mockPush = jest.fn();
+const mockReplace = jest.fn();
+
+jest.mock('expo-router', () => {
+  const { Pressable } = require('react-native');
+  return {
+    useRouter: () => ({
+      push: mockPush,
+      replace: mockReplace,
+      back: jest.fn(),
+    }),
+    Link: ({ children, ...rest }: { children: ReactNode }) => (
+      <Pressable {...rest}>{children}</Pressable>
+    ),
+  };
+});
+
+jest.mock('react-native-worklets', () => ({
+  scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) =>
+    fn(...args),
+}));
+
+jest.mock('react-native-reanimated', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+
+  return {
+    __esModule: true,
+    default: { View },
+    Easing: { bezier: () => (value: number) => value },
+    ReduceMotion: { System: 'system' },
+    interpolate: (value: number) => value,
+    useReducedMotion: () => false,
+    useSharedValue: (initial: number) => {
+      const ref = React.useRef(null);
+      if (ref.current === null) {
+        let current = initial;
+        ref.current = {
+          get: () => current,
+          set: (next: number) => {
+            current = next;
+          },
+        };
+      }
+      return ref.current;
+    },
+    useAnimatedStyle: (updater: () => Record<string, unknown>) => updater(),
+    withTiming: (
+      toValue: number,
+      _config?: unknown,
+      callback?: (finished?: boolean) => void
+    ) => {
+      callback?.(true);
+      return toValue;
+    },
+    withSpring: (
+      toValue: number,
+      _config?: unknown,
+      callback?: (finished?: boolean) => void
+    ) => {
+      callback?.(true);
+      return toValue;
+    },
+  };
+});
+
+jest.mock('react-native-gesture-handler', () => {
+  const { View } = require('react-native');
+  const createPan = () => {
+    const pan = {
+      onUpdate: () => pan,
+      onEnd: () => pan,
+    };
+    return pan;
+  };
+
+  return {
+    Gesture: { Pan: createPan },
+    GestureDetector: ({ children }: { children: unknown }) => children,
+    GestureHandlerRootView: View,
+  };
+});
+
+jest.mock('react-native-safe-area-context', () => {
+  const { View } = require('react-native');
+  return {
+    SafeAreaProvider: ({ children }: { children: ReactNode }) => children,
+    SafeAreaView: View,
+    useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 16, left: 0 }),
+  };
+});
+
+function renderWithProviders(
+  ui: ReactNode,
+  camera = createMockCameraAdapter({
+    available: true,
+    initialStatus: 'granted',
+    mockMedia: { uri: 'file:///mock/tempest-shot.jpg', width: 800, height: 600 },
+  })
+) {
+  const storage = createMemoryStorage();
+  return render(
+    <TempestProvider
+      storage={storage}
+      camera={camera}
+      initialThemePreference="light"
+      defaultProfile={{ displayName: 'Dev Tempest', email: 'dev@tempest.sdk' }}>
+      {ui}
+    </TempestProvider>
+  );
+}
+
+describe('Showcase feature', () => {
+  beforeEach(() => {
+    mockPush.mockClear();
+    mockReplace.mockClear();
+    jest.restoreAllMocks();
+  });
+
+  describe('Registry helpers', () => {
+    test('registers all 8 showcase items across 4 categories and supports search/lookup', () => {
+      expect(SHOWCASE_REGISTRY).toHaveLength(8);
+      expect(findShowcaseItem('camera')?.name).toBe('Hybrid Camera');
+      expect(findShowcaseItem('unknown')).toBeUndefined();
+
+      const filtered = filterShowcaseItems('cpf');
+      expect(filtered.map((item) => item.slug)).toEqual(['masks']);
+
+      const grouped = groupShowcaseByCategory(SHOWCASE_REGISTRY);
+      expect(grouped.map((g) => g.category)).toEqual([
+        'Foundations',
+        'UI Primitives',
+        'Overlays & Media',
+        'Utils',
+      ]);
+    });
+  });
+
+  describe('ComponentsCatalogScreen responsive layouts', () => {
+    test('renders desktop split-pane with ShowcaseSidebar when width >= 768 and switches demos', async () => {
+      jest.spyOn(ReactNative.Dimensions, 'get').mockReturnValue({
+        width: 1024,
+        height: 800,
+        scale: 2,
+        fontScale: 1,
+      });
+
+      const { getByTestId, getByText } = await renderWithProviders(
+        <ComponentsCatalogScreen />
+      );
+
+      expect(getByTestId('showcase-desktop-layout')).toBeTruthy();
+      expect(getByTestId('showcase-sidebar')).toBeTruthy();
+      expect(getByTestId('playground-foundations')).toBeTruthy();
+
+      await fireEvent.press(getByText('Button & Badge'));
+      expect(getByTestId('playground-button-badge')).toBeTruthy();
+
+      await fireEvent.press(getByText('Executar ação'));
+      expect(getByText('Cliques: 1')).toBeTruthy();
+    });
+
+    test('renders searchable mobile catalog when width < 768 and navigates on press', async () => {
+      jest.spyOn(ReactNative.Dimensions, 'get').mockReturnValue({
+        width: 390,
+        height: 844,
+        scale: 3,
+        fontScale: 1,
+      });
+
+      const { getByTestId, getByPlaceholderText, getByText } =
+        await renderWithProviders(<ComponentsCatalogScreen />);
+
+      expect(getByTestId('showcase-mobile-layout')).toBeTruthy();
+
+      await fireEvent.press(getByText('Button & Badge'));
+      expect(mockPush).toHaveBeenCalledWith('/components/button-badge');
+
+      const searchInput = getByPlaceholderText('Buscar componente...');
+      await fireEvent.changeText(searchInput, 'nao-existe-xyz');
+      expect(getByText('Nenhum componente encontrado')).toBeTruthy();
+
+      await fireEvent.press(getByText('Limpar busca'));
+      expect(getByText('ModalSheet')).toBeTruthy();
+    });
+  });
+
+  describe('ComponentDetailScreen & interactive demos', () => {
+    test('formats CPF and phone live in MasksDemo', async () => {
+      const { getByDisplayValue, getByText } = await renderWithProviders(
+        <ComponentDetailScreen slug="masks" />
+      );
+
+      const cpfInput = getByDisplayValue('123.456.789-01');
+      await fireEvent.changeText(cpfInput, '98765432100');
+      expect(getByDisplayValue('987.654.321-00')).toBeTruthy();
+
+      const phoneInput = getByDisplayValue('(11) 98765-4321');
+      await fireEvent.changeText(phoneInput, '1133445566');
+      expect(getByDisplayValue('(11) 3344-5566')).toBeTruthy();
+      expect(getByText('onlyDigits: 1133445566')).toBeTruthy();
+    });
+
+    test('opens ModalSheet in ModalSheetDemo and applies selected density', async () => {
+      const { getByText } = await renderWithProviders(
+        <ComponentDetailScreen slug="modal-sheet" />
+      );
+
+      expect(getByText('comfortable')).toBeTruthy();
+      await fireEvent.press(getByText('Abrir ModalSheet'));
+      expect(getByText('Selecionar densidade')).toBeTruthy();
+
+      await fireEvent.press(getByText('Compacto'));
+      await fireEvent.press(getByText('Aplicar'));
+      expect(getByText('compact')).toBeTruthy();
+    });
+
+    test('captures photo via useCamera() and toggles CameraPreview in CameraDemo', async () => {
+      const { getByText, getByTestId, queryByTestId } =
+        await renderWithProviders(<ComponentDetailScreen slug="camera" />);
+
+      await waitFor(() => {
+        expect(getByText('Permissão: granted')).toBeTruthy();
+      });
+
+      await fireEvent.press(getByText('Capturar foto'));
+
+      await waitFor(() => {
+        expect(getByTestId('camera-capture-preview')).toBeTruthy();
+        expect(getByText('file:///mock/tempest-shot.jpg')).toBeTruthy();
+      });
+
+      await fireEvent.press(getByText('Limpar'));
+      expect(queryByTestId('camera-capture-preview')).toBeNull();
+
+      await fireEvent.press(getByText('Ativar CameraPreview'));
+      expect(getByText('Pausar CameraPreview')).toBeTruthy();
+    });
+
+    test('renders EmptyState when slug is unknown', async () => {
+      const { getByText } = await renderWithProviders(
+        <ComponentDetailScreen slug="slug-invalido" />
+      );
+
+      expect(getByText('Componente não encontrado')).toBeTruthy();
+      await fireEvent.press(getByText('Voltar ao catálogo'));
+      expect(mockPush).toHaveBeenCalledWith('/(tabs)/components');
+    });
+  });
+
+  describe('OverviewScreen & FlowsHubScreen', () => {
+    test('OverviewScreen renders HomeShellScreen quick actions and navigates', async () => {
+      const { getByText } = await renderWithProviders(<OverviewScreen />);
+
+      expect(getByText('Tempest SDK')).toBeTruthy();
+      await fireEvent.press(getByText('Catálogo de Componentes'));
+      expect(mockPush).toHaveBeenCalledWith('/(tabs)/components');
+    });
+
+    test('FlowsHubScreen renders all 4 flows and launches onboarding replay', async () => {
+      const { getByText } = await renderWithProviders(<FlowsHubScreen />);
+
+      expect(getByText('Onboarding (3 Passos)')).toBeTruthy();
+      expect(getByText('HomeShell')).toBeTruthy();
+      expect(getByText('SettingsShell')).toBeTruthy();
+      expect(getByText('Hybrid Camera')).toBeTruthy();
+
+      await fireEvent.press(getByText('Resetar & Rever'));
+      await waitFor(() => {
+        expect(mockPush).toHaveBeenCalledWith('/onboarding');
+      });
+    });
+  });
+});
