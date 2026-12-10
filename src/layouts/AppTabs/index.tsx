@@ -90,7 +90,6 @@ function PillTabBar({ children, ...props }: TabListProps) {
   return (
     <View
       {...props}
-      pointerEvents="box-none"
       style={[
         styles.nativeBarWrapper,
         { paddingBottom: Math.max(insets.bottom, theme.spacing.md) },

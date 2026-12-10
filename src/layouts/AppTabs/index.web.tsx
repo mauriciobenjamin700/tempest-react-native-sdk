@@ -30,9 +30,10 @@ export type AppTabsProps = {
 };
 
 export function AppTabs({ tabs, brandName = APP_NAME, webHeaderRight }: AppTabsProps) {
+  const styles = useStyles(createStyles);
+
   return (
     <Tabs>
-      <TabSlot style={{ height: '100%' }} />
       <TabList asChild>
         <CustomTabList brandName={brandName} webHeaderRight={webHeaderRight}>
           {tabs.map((tab) => (
@@ -42,6 +43,7 @@ export function AppTabs({ tabs, brandName = APP_NAME, webHeaderRight }: AppTabsP
           ))}
         </CustomTabList>
       </TabList>
+      <TabSlot style={styles.slot} />
     </Tabs>
   );
 }

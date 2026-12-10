@@ -6,11 +6,13 @@ export const createStyles = (theme: AppTheme) =>
   StyleSheet.create({
     desktopShell: {
       flex: 1,
+      minHeight: 0,
       flexDirection: 'row',
       backgroundColor: theme.colors.background,
     },
     desktopMain: {
       flex: 1,
+      minHeight: 0,
     },
     desktopContent: {
       padding: theme.spacing.xxl,
