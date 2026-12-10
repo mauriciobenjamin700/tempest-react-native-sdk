@@ -18,29 +18,6 @@ export function createStyles(theme: AppTheme) {
       padding: theme.spacing.lg,
       gap: theme.spacing.md,
     },
-    themeSegmentedTrack: {
-      flexDirection: 'row',
-      backgroundColor: theme.colors.surfaceSubtle,
-      borderRadius: theme.radius.md,
-      padding: theme.spacing.xs,
-      gap: theme.spacing.xs,
-    },
-    themeSegment: {
-      flex: 1,
-      flexDirection: 'row',
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: theme.spacing.sm,
-      paddingVertical: theme.spacing.sm,
-      borderRadius: theme.radius.sm,
-    },
-    themeSegmentActive: {
-      backgroundColor: theme.colors.surface,
-      ...theme.shadows.sm,
-    },
-    themeSegmentPressed: {
-      opacity: 0.8,
-    },
     footerNote: {
       textAlign: 'center',
       paddingTop: theme.spacing.xs,

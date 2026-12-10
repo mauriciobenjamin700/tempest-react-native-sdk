@@ -1,3 +1,4 @@
+import type { Href } from 'expo-router';
 import {
   TabList,
   type TabListProps,
@@ -6,36 +7,39 @@ import {
   TabTrigger,
   type TabTriggerSlotProps,
 } from 'expo-router/ui';
-import { SquareTopDownIcon } from '@solar-icons/react-native/bold/square-top-down';
-import { type ComponentProps, useMemo } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { APP_NAME } from '@/core/constants/app';
-import { ExternalLink } from '@/shared/components/ExternalLink';
-import { ThemedText } from '@/shared/components/ThemedText';
-import { ThemedView } from '@/shared/components/ThemedView';
-import { useTheme } from '@/shared/hooks';
+import { ThemedText, ThemedView } from '@/shared/components/ui';
+import { useStyles } from '@/shared/hooks';
 
 import { createStyles } from './styles.module';
 
-export function AppTabs() {
+export type AppTabItem = {
+  name: string;
+  href: Href;
+  label: string;
+  renderIcon: (props: { color: string; size: number; focused: boolean }) => ReactNode;
+};
+
+export type AppTabsProps = {
+  tabs: AppTabItem[];
+  brandName?: string;
+  webHeaderRight?: ReactNode;
+};
+
+export function AppTabs({ tabs, brandName = APP_NAME, webHeaderRight }: AppTabsProps) {
   return (
     <Tabs>
       <TabSlot style={{ height: '100%' }} />
       <TabList asChild>
-        <CustomTabList>
-          <TabTrigger name="index" href="/" asChild>
-            <TabButton>Home</TabButton>
-          </TabTrigger>
-          <TabTrigger name="search" href="/search" asChild>
-            <TabButton>Busca</TabButton>
-          </TabTrigger>
-          <TabTrigger name="regions" href="/regions" asChild>
-            <TabButton>Regiões</TabButton>
-          </TabTrigger>
-          <TabTrigger name="settings" href="/settings" asChild>
-            <TabButton>Config</TabButton>
-          </TabTrigger>
+        <CustomTabList brandName={brandName} webHeaderRight={webHeaderRight}>
+          {tabs.map((tab) => (
+            <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
+              <TabButton>{tab.label}</TabButton>
+            </TabTrigger>
+          ))}
         </CustomTabList>
       </TabList>
     </Tabs>
@@ -46,11 +50,14 @@ type TabButtonProps = Omit<TabTriggerSlotProps, 'ref'> &
   Pick<ComponentProps<typeof Pressable>, 'ref'>;
 
 function TabButton({ children, isFocused, ...props }: TabButtonProps) {
-  const theme = useTheme();
-  const styles = useMemo(() => createStyles(theme), [theme]);
+  const styles = useStyles(createStyles);
 
   return (
-    <Pressable {...props} style={({ pressed }) => pressed && styles.pressed}>
+    <Pressable
+      {...props}
+      accessibilityRole="tab"
+      accessibilityState={{ selected: Boolean(isFocused) }}
+      style={({ pressed }) => pressed && styles.pressed}>
       <ThemedView
         type={isFocused ? 'surface' : 'surfaceSubtle'}
         style={[styles.webTabButtonView, isFocused && styles.webTabButtonActive]}>
@@ -62,25 +69,24 @@ function TabButton({ children, isFocused, ...props }: TabButtonProps) {
   );
 }
 
-function CustomTabList(props: TabListProps) {
-  const theme = useTheme();
-  const styles = useMemo(() => createStyles(theme), [theme]);
+type CustomTabListProps = TabListProps & {
+  brandName: string;
+  webHeaderRight?: ReactNode;
+};
+
+function CustomTabList({ brandName, webHeaderRight, children, ...props }: CustomTabListProps) {
+  const styles = useStyles(createStyles);
 
   return (
     <View {...props} style={styles.webListContainer}>
       <ThemedView type="surfaceSubtle" style={styles.webInnerContainer}>
         <ThemedText type="smallBold" style={styles.brandText}>
-          {APP_NAME}
+          {brandName}
         </ThemedText>
 
-        {props.children}
+        {children}
 
-        <ExternalLink href="https://pokeapi.co/docs/v2" asChild>
-          <Pressable style={styles.externalPressable}>
-            <ThemedText type="link">PokéAPI</ThemedText>
-            <SquareTopDownIcon size={14} color={theme.colors.text} />
-          </Pressable>
-        </ExternalLink>
+        {webHeaderRight ? <View style={styles.webHeaderRight}>{webHeaderRight}</View> : null}
       </ThemedView>
     </View>
   );

@@ -1,8 +1,4 @@
-import { Home2Icon } from '@solar-icons/react-native/bold/home-2';
-import { MapIcon } from '@solar-icons/react-native/bold/map';
-import { RoundedMagnifierIcon } from '@solar-icons/react-native/linear/rounded-magnifier'
-import { SettingsIcon } from '@solar-icons/react-native/bold/settings';
-import type { Icon } from '@solar-icons/react-native/lib/types';
+import type { Href } from 'expo-router';
 import {
   TabList,
   type TabListProps,
@@ -11,33 +7,41 @@ import {
   TabTrigger,
   type TabTriggerSlotProps,
 } from 'expo-router/ui';
-import { type ComponentProps, useMemo } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ThemedText } from '@/shared/components/ThemedText';
-import { useTheme } from '@/shared/hooks';
+import { ThemedText } from '@/shared/components/ui';
+import { useStyles, useTheme } from '@/shared/hooks';
 
 import { createStyles } from './styles.module';
 
-export function AppTabs() {
+export type AppTabItem = {
+  name: string;
+  href: Href;
+  label: string;
+  renderIcon: (props: { color: string; size: number; focused: boolean }) => ReactNode;
+};
+
+export type AppTabsProps = {
+  tabs: AppTabItem[];
+  brandName?: string;
+  webHeaderRight?: ReactNode;
+};
+
+export function AppTabs({ tabs }: AppTabsProps) {
+  const styles = useStyles(createStyles);
+
   return (
     <Tabs>
-      <TabSlot style={{ flex: 1 }} />
+      <TabSlot style={styles.slot} />
       <TabList asChild>
         <PillTabBar>
-          <TabTrigger name="index" href="/" asChild>
-            <PillTabButton label="Home" IconComponent={Home2Icon} />
-          </TabTrigger>
-          <TabTrigger name="search" href="/search" asChild>
-            <PillTabButton label="Busca" IconComponent={RoundedMagnifierIcon} />
-          </TabTrigger>
-          <TabTrigger name="regions" href="/regions" asChild>
-            <PillTabButton label="Regiões" IconComponent={MapIcon} />
-          </TabTrigger>
-          <TabTrigger name="settings" href="/settings" asChild>
-            <PillTabButton label="Config" IconComponent={SettingsIcon} />
-          </TabTrigger>
+          {tabs.map((tab) => (
+            <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
+              <PillTabButton label={tab.label} renderIcon={tab.renderIcon} />
+            </TabTrigger>
+          ))}
         </PillTabBar>
       </TabList>
     </Tabs>
@@ -47,31 +51,30 @@ export function AppTabs() {
 type PillTabButtonProps = Omit<TabTriggerSlotProps, 'ref' | 'children'> &
   Pick<ComponentProps<typeof Pressable>, 'ref'> & {
     label: string;
-    IconComponent: Icon;
+    renderIcon: AppTabItem['renderIcon'];
   };
 
-function PillTabButton({ label, IconComponent, isFocused, ...props }: PillTabButtonProps) {
+function PillTabButton({ label, renderIcon, isFocused, ...props }: PillTabButtonProps) {
   const theme = useTheme();
-  const styles = useMemo(() => createStyles(theme), [theme]);
+  const styles = useStyles(createStyles);
+  const focused = Boolean(isFocused);
+  const color = focused ? theme.colors.text : theme.colors.textSecondary;
 
   return (
     <Pressable
       {...props}
       accessibilityRole="tab"
-      accessibilityState={{ selected: Boolean(isFocused) }}
+      accessibilityState={{ selected: focused }}
       style={({ pressed }) => [
         styles.nativeTabItem,
-        isFocused && styles.nativeTabItemActive,
+        focused && styles.nativeTabItemActive,
         pressed && styles.pressed,
       ]}>
-      <IconComponent
-        size={21}
-        color={isFocused ? theme.colors.text : theme.colors.textSecondary}
-      />
+      {renderIcon({ color, size: 21, focused })}
       <ThemedText
         type="caption"
         numberOfLines={1}
-        themeColor={isFocused ? 'text' : 'textSecondary'}
+        themeColor={focused ? 'text' : 'textSecondary'}
         style={styles.nativeTabLabel}>
         {label}
       </ThemedText>
@@ -82,7 +85,7 @@ function PillTabButton({ label, IconComponent, isFocused, ...props }: PillTabBut
 function PillTabBar({ children, ...props }: TabListProps) {
   const insets = useSafeAreaInsets();
   const theme = useTheme();
-  const styles = useMemo(() => createStyles(theme), [theme]);
+  const styles = useStyles(createStyles);
 
   return (
     <View

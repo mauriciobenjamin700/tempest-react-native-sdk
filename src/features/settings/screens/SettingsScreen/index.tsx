@@ -1,36 +1,30 @@
-import { BookIcon } from '@solar-icons/react-native/bold-duotone/book'
-import { GlobeIcon } from '@solar-icons/react-native/bold-duotone/globe'
-import { TagIcon } from '@solar-icons/react-native/bold-duotone/tag'
-import { InfoSquareIcon } from '@solar-icons/react-native/bold-duotone/info-square'
-import { MoonIcon } from '@solar-icons/react-native/bold-duotone/moon'
-import { RefreshIcon } from '@solar-icons/react-native/bold-duotone/refresh'
-import { ServerMinimalisticIcon } from '@solar-icons/react-native/bold-duotone/server-minimalistic'
-import { SortVerticalIcon } from '@solar-icons/react-native/linear/sort-vertical'
-import { StarsMinimalisticIcon } from '@solar-icons/react-native/bold/stars-minimalistic';
-import { SunIcon } from '@solar-icons/react-native/bold-duotone/sun'
 import Constants from 'expo-constants';
-import { useMemo, useState } from 'react';
-import { Pressable, Switch, View } from 'react-native';
+import { View } from 'react-native';
 
-import { SettingsRow } from '@/features/settings/components/SettingsRow';
-import { SettingsSection } from '@/features/settings/components/SettingsSection';
+import { APP_NAME } from '@/core/constants/app';
 import { ScreenLayout } from '@/layouts';
-import { Divider, ExternalLink, ThemedText } from '@/shared/components';
-import { useTheme, useThemeMode } from '@/shared/hooks';
+import {
+  Divider,
+  ListRow,
+  ListSection,
+  SegmentedControl,
+  type SegmentedControlOption,
+  ThemedText,
+} from '@/shared/components/ui';
+import { useStyles, useThemeMode } from '@/shared/hooks';
+import type { ThemePreference } from '@/styles';
 
 import { createStyles } from './styles.module';
 
-type SortOrder = 'id' | 'name';
+const THEME_OPTIONS: SegmentedControlOption<ThemePreference>[] = [
+  { value: 'light', label: 'Claro' },
+  { value: 'dark', label: 'Escuro' },
+  { value: 'system', label: 'Sistema' },
+];
 
 export function SettingsScreen() {
-  const theme = useTheme();
-  const { mode, setMode } = useThemeMode();
-  const [showNumbers, setShowNumbers] = useState(true);
-  const [highResSprites, setHighResSprites] = useState(true);
-  const [sortOrder, setSortOrder] = useState<SortOrder>('id');
-  const [cacheCleared, setCacheCleared] = useState(false);
-
-  const styles = useMemo(() => createStyles(theme), [theme]);
+  const { mode, preference, setPreference } = useThemeMode();
+  const styles = useStyles(createStyles);
   const appVersion = Constants.expoConfig?.version ?? '1.0.0';
 
   return (
@@ -38,145 +32,31 @@ export function SettingsScreen() {
       <View style={styles.header}>
         <ThemedText type="title">Configurações</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
-          Personalize aparência, exibição da Pokédex e dados do aplicativo.
+          Personalize a aparência e consulte informações do {APP_NAME}.
         </ThemedText>
       </View>
 
-      <SettingsSection title="Aparência">
+      <ListSection title="Aparência">
         <View style={styles.themePickerContainer}>
           <ThemedText type="smallBold">Tema do aplicativo</ThemedText>
-          <View style={styles.themeSegmentedTrack}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ selected: mode === 'light' }}
-              onPress={() => setMode('light')}
-              style={({ pressed }) => [
-                styles.themeSegment,
-                mode === 'light' && styles.themeSegmentActive,
-                pressed && styles.themeSegmentPressed,
-              ]}>
-              <SunIcon size={24} />
-              <ThemedText
-                type={mode === 'light' ? 'smallBold' : 'small'}
-                themeColor={mode === 'light' ? 'text' : 'textSecondary'}>
-                Claro
-              </ThemedText>
-            </Pressable>
-
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ selected: mode === 'dark' }}
-              onPress={() => setMode('dark')}
-              style={({ pressed }) => [
-                styles.themeSegment,
-                mode === 'dark' && styles.themeSegmentActive,
-                pressed && styles.themeSegmentPressed,
-              ]}>
-              <MoonIcon
-                size={18}
-                color={mode === 'dark' ? theme.colors.accent : theme.colors.textSecondary}
-              />
-              <ThemedText
-                type={mode === 'dark' ? 'smallBold' : 'small'}
-                themeColor={mode === 'dark' ? 'text' : 'textSecondary'}>
-                Escuro
-              </ThemedText>
-            </Pressable>
-          </View>
-        </View>
-
-        <Divider spacing="none" />
-
-        <SettingsRow
-          title="Exibir numeração (#001)"
-          subtitle="Mostra o código nacional nos cards"
-          IconComponent={TagIcon}
-          rightSlot={
-            <Switch
-              value={showNumbers}
-              onValueChange={setShowNumbers}
-              trackColor={{ false: theme.colors.border, true: theme.colors.accent }}
-              thumbColor={theme.colors.surface}
-            />
-          }
-        />
-
-        <Divider spacing="none" />
-
-        <SettingsRow
-          title="Sprites oficiais"
-          subtitle="Prioriza ilustrações nítidas na listagem"
-          IconComponent={StarsMinimalisticIcon}
-          rightSlot={
-            <Switch
-              value={highResSprites}
-              onValueChange={setHighResSprites}
-              trackColor={{ false: theme.colors.border, true: theme.colors.accent }}
-              thumbColor={theme.colors.surface}
-            />
-          }
-        />
-      </SettingsSection>
-
-      <SettingsSection title="Pokédex & Dados">
-        <SettingsRow
-          title="Ordenação padrão"
-          subtitle="Ordem inicial da grade de Pokémon"
-          value={sortOrder === 'id' ? 'Número (#001)' : 'Nome (A–Z)'}
-          IconComponent={SortVerticalIcon}
-          showChevron
-          onPress={() => setSortOrder((prev) => (prev === 'id' ? 'name' : 'id'))}
-        />
-
-        <Divider spacing="none" />
-
-        <SettingsRow
-          title="Idioma dos tipos"
-          value="Português / EN"
-          IconComponent={GlobeIcon}
-        />
-
-        <Divider spacing="none" />
-
-        <SettingsRow
-          title="Cache de consultas"
-          subtitle={cacheCleared ? 'Cache local redefinido' : 'Armazenamento temporário de sessão'}
-          value={cacheCleared ? 'Limpo' : 'Limpar'}
-          IconComponent={RefreshIcon}
-          iconTint={cacheCleared ? theme.colors.success : theme.colors.accent}
-          onPress={() => setCacheCleared(true)}
-        />
-      </SettingsSection>
-
-      <SettingsSection title="Sobre">
-        <SettingsRow
-          title="Versão do app"
-          value={`v${appVersion}`}
-          IconComponent={InfoSquareIcon}
-        />
-
-        <Divider spacing="none" />
-
-        <SettingsRow
-          title="Fonte de dados"
-          value="pokeapi.co/api/v2"
-          IconComponent={ServerMinimalisticIcon}
-        />
-
-        <Divider spacing="none" />
-
-        <ExternalLink href="https://pokeapi.co/docs/v2" asChild>
-          <SettingsRow
-            title="Documentação da PokéAPI"
-            subtitle="Referência oficial dos endpoints"
-            IconComponent={BookIcon}
-            showChevron
+          <SegmentedControl
+            options={THEME_OPTIONS}
+            value={preference}
+            onChange={setPreference}
           />
-        </ExternalLink>
-      </SettingsSection>
+        </View>
+      </ListSection>
+
+      <ListSection title="Sobre">
+        <ListRow title="SDK" value={APP_NAME} />
+        <Divider spacing="none" />
+        <ListRow title="Versão" value={`v${appVersion}`} />
+        <Divider spacing="none" />
+        <ListRow title="Tema ativo" value={mode === 'dark' ? 'Escuro' : 'Claro'} />
+      </ListSection>
 
       <ThemedText type="caption" themeColor="textMuted" style={styles.footerNote}>
-        Tempest Native SDK • Pokédex
+        {APP_NAME}
       </ThemedText>
     </ScreenLayout>
   );

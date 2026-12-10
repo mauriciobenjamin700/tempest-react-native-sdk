@@ -1,4 +1,5 @@
 export { useColorScheme } from './useColorScheme';
+export { useStyles } from './useStyles';
 export {
   ThemeModeContext,
   useTheme,

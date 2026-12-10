@@ -1,19 +1,30 @@
 import { createContext, useContext } from 'react';
 
-import { themes, type AppTheme, type ThemeMode } from '@/styles';
+import {
+  themes,
+  type AppTheme,
+  type ThemeMode,
+  type ThemePreference,
+} from '@/styles';
 
 export type ThemeContextValue = {
   mode: ThemeMode;
+  preference: ThemePreference;
   theme: AppTheme;
   setMode: (mode: ThemeMode) => void;
+  setPreference: (preference: ThemePreference) => void;
   toggleMode: () => void;
+  toggleTheme: () => void;
 };
 
 export const ThemeModeContext = createContext<ThemeContextValue>({
   mode: 'light',
+  preference: 'system',
   theme: themes.light,
   setMode: () => {},
+  setPreference: () => {},
   toggleMode: () => {},
+  toggleTheme: () => {},
 });
 
 export function useTheme(): AppTheme {

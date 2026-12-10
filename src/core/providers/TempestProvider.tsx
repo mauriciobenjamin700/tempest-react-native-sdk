@@ -1,0 +1,193 @@
+import { type PropsWithChildren, useCallback, useMemo } from 'react';
+import { Platform, StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { ThemeModeContext, useColorScheme } from '@/shared/hooks';
+import type { StorageAdapter } from '@/storage';
+import {
+  UserPreferencesProvider,
+  useUserPreferences,
+  type UserProfile,
+} from '@/store';
+import {
+  createTheme,
+  type AppTheme,
+  type ThemeMode,
+  type ThemeOverrides,
+  type ThemePreference,
+} from '@/styles';
+
+type NavigationFontStyle = {
+  fontFamily: string;
+  fontWeight:
+    | 'normal'
+    | 'bold'
+    | '100'
+    | '200'
+    | '300'
+    | '400'
+    | '500'
+    | '600'
+    | '700'
+    | '800'
+    | '900';
+};
+
+export type NavigationTheme = {
+  dark: boolean;
+  colors: {
+    primary: string;
+    background: string;
+    card: string;
+    text: string;
+    border: string;
+    notification: string;
+  };
+  fonts: {
+    regular: NavigationFontStyle;
+    medium: NavigationFontStyle;
+    bold: NavigationFontStyle;
+    heavy: NavigationFontStyle;
+  };
+};
+
+export type TempestProviderProps = PropsWithChildren<{
+  storage?: StorageAdapter;
+  initialThemePreference?: ThemePreference;
+  themeOverrides?: {
+    light?: ThemeOverrides;
+    dark?: ThemeOverrides;
+  };
+  defaultProfile?: UserProfile;
+}>;
+
+const WEB_FONT_STACK =
+  'system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol"';
+
+const DEFAULT_NAVIGATION_FONTS: NavigationTheme['fonts'] = Platform.select({
+  web: {
+    regular: { fontFamily: WEB_FONT_STACK, fontWeight: '400' },
+    medium: { fontFamily: WEB_FONT_STACK, fontWeight: '500' },
+    bold: { fontFamily: WEB_FONT_STACK, fontWeight: '600' },
+    heavy: { fontFamily: WEB_FONT_STACK, fontWeight: '700' },
+  },
+  ios: {
+    regular: { fontFamily: 'System', fontWeight: '400' },
+    medium: { fontFamily: 'System', fontWeight: '500' },
+    bold: { fontFamily: 'System', fontWeight: '600' },
+    heavy: { fontFamily: 'System', fontWeight: '700' },
+  },
+  default: {
+    regular: { fontFamily: 'sans-serif', fontWeight: 'normal' },
+    medium: { fontFamily: 'sans-serif-medium', fontWeight: 'normal' },
+    bold: { fontFamily: 'sans-serif', fontWeight: '600' },
+    heavy: { fontFamily: 'sans-serif', fontWeight: '700' },
+  },
+});
+
+export function createNavigationTheme(appTheme: AppTheme): NavigationTheme {
+  return {
+    dark: appTheme.mode === 'dark',
+    colors: {
+      primary: appTheme.colors.accent,
+      background: appTheme.colors.background,
+      card: appTheme.colors.background,
+      text: appTheme.colors.text,
+      border: 'transparent',
+      notification: appTheme.colors.accent,
+    },
+    fonts: DEFAULT_NAVIGATION_FONTS,
+  };
+}
+
+function ThemeModeBridge({
+  children,
+  themeOverrides,
+}: PropsWithChildren<{
+  themeOverrides?: TempestProviderProps['themeOverrides'];
+}>) {
+  const systemColorScheme = useColorScheme();
+  const { themePreference, setThemePreference } = useUserPreferences();
+
+  const mode: ThemeMode =
+    themePreference === 'system'
+      ? systemColorScheme === 'dark'
+        ? 'dark'
+        : 'light'
+      : themePreference;
+
+  const lightOverrides = themeOverrides?.light;
+  const darkOverrides = themeOverrides?.dark;
+
+  const theme = useMemo(
+    () => createTheme(mode, mode === 'dark' ? darkOverrides : lightOverrides),
+    [mode, lightOverrides, darkOverrides]
+  );
+
+  const setMode = useCallback(
+    (nextMode: ThemeMode) => {
+      void setThemePreference(nextMode);
+    },
+    [setThemePreference]
+  );
+
+  const setPreference = useCallback(
+    (nextPreference: ThemePreference) => {
+      void setThemePreference(nextPreference);
+    },
+    [setThemePreference]
+  );
+
+  const toggleMode = useCallback(() => {
+    void setThemePreference(mode === 'light' ? 'dark' : 'light');
+  }, [mode, setThemePreference]);
+
+  const contextValue = useMemo(
+    () => ({
+      mode,
+      preference: themePreference,
+      theme,
+      setMode,
+      setPreference,
+      toggleMode,
+      toggleTheme: toggleMode,
+    }),
+    [mode, themePreference, theme, setMode, setPreference, toggleMode]
+  );
+
+  return (
+    <ThemeModeContext.Provider value={contextValue}>
+      {children}
+    </ThemeModeContext.Provider>
+  );
+}
+
+export function TempestProvider({
+  children,
+  storage,
+  initialThemePreference,
+  themeOverrides,
+  defaultProfile,
+}: TempestProviderProps) {
+  return (
+    <GestureHandlerRootView style={styles.root}>
+      <SafeAreaProvider>
+        <UserPreferencesProvider
+          storage={storage}
+          initialThemePreference={initialThemePreference}
+          defaultProfile={defaultProfile}>
+          <ThemeModeBridge themeOverrides={themeOverrides}>
+            {children}
+          </ThemeModeBridge>
+        </UserPreferencesProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+});

@@ -1,57 +1,34 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import { ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { type PropsWithChildren, useCallback, useMemo, useState } from 'react';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { type PropsWithChildren, useMemo } from 'react';
 
-import { ThemeModeContext } from '@/shared/hooks';
-import { themes, type ThemeMode } from '@/styles';
+import { useTheme } from '@/shared/hooks';
 
-export function AppProviders({ children }: PropsWithChildren) {
-  const [mode, setMode] = useState<ThemeMode>('light');
+import {
+  createNavigationTheme,
+  TempestProvider,
+  type TempestProviderProps,
+} from './TempestProvider';
 
-  const toggleMode = useCallback(() => {
-    setMode((current) => (current === 'light' ? 'dark' : 'light'));
-  }, []);
+export type AppProvidersProps = PropsWithChildren<TempestProviderProps>;
 
-  const appTheme = themes[mode];
+function NavigationThemeBridge({ children }: PropsWithChildren) {
+  const theme = useTheme();
 
-  const themeContextValue = useMemo(
-    () => ({
-      mode,
-      theme: appTheme,
-      setMode,
-      toggleMode,
-    }),
-    [mode, appTheme, toggleMode]
-  );
-
-  const navigationTheme = useMemo(() => {
-    const base = mode === 'dark' ? DarkTheme : DefaultTheme;
-    return {
-      ...base,
-      colors: {
-        ...base.colors,
-        primary: appTheme.colors.accent,
-        background: appTheme.colors.background,
-        card: appTheme.colors.background,
-        text: appTheme.colors.text,
-        border: 'transparent',
-        notification: appTheme.colors.accent,
-      },
-    };
-  }, [mode, appTheme]);
+  const navigationTheme = useMemo(() => createNavigationTheme(theme), [theme]);
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <SafeAreaProvider>
-        <ThemeModeContext.Provider value={themeContextValue}>
-          <ThemeProvider value={navigationTheme}>
-            <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
-            {children}
-          </ThemeProvider>
-        </ThemeModeContext.Provider>
-      </SafeAreaProvider>
-    </GestureHandlerRootView>
+    <ThemeProvider value={navigationTheme}>
+      <StatusBar style={theme.mode === 'dark' ? 'light' : 'dark'} />
+      {children}
+    </ThemeProvider>
+  );
+}
+
+export function AppProviders({ children, ...tempestProps }: AppProvidersProps) {
+  return (
+    <TempestProvider {...tempestProps}>
+      <NavigationThemeBridge>{children}</NavigationThemeBridge>
+    </TempestProvider>
   );
 }

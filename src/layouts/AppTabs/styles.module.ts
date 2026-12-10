@@ -82,7 +82,7 @@ export function createStyles(theme: AppTheme) {
     webTabButtonActive: {
       backgroundColor: theme.colors.surface,
     },
-    externalPressable: {
+    webHeaderRight: {
       flexDirection: 'row',
       justifyContent: 'center',
       alignItems: 'center',
