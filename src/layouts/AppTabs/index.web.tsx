@@ -1,4 +1,3 @@
-import type { Href } from 'expo-router';
 import {
   TabList,
   type TabListProps,
@@ -8,27 +7,26 @@ import {
   type TabTriggerSlotProps,
 } from 'expo-router/ui';
 import type { ComponentProps, ReactNode } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 
 import { APP_NAME } from '@/core/constants/app';
 import { ThemedText, ThemedView } from '@/shared/components/ui';
 import { useStyles } from '@/shared/hooks';
 
 import { createStyles } from './styles.module';
+import type { AppTabsProps } from './types';
 
-export type AppTabItem = {
-  name: string;
-  href: Href;
-  label: string;
-  renderIcon: (props: { color: string; size: number; focused: boolean }) => ReactNode;
-};
+export type { AppTabItem, AppTabsProps } from './types';
 
-export type AppTabsProps = {
-  tabs: AppTabItem[];
-  brandName?: string;
-  webHeaderRight?: ReactNode;
-};
+const COMPACT_HEADER_MAX_WIDTH = 640;
 
+/**
+ * Web tab navigator rendered as a top header with brand, tab triggers and optional actions.
+ *
+ * Below `COMPACT_HEADER_MAX_WIDTH` the brand is hidden and the tabs sit in a horizontal
+ * `ScrollView` that shrinks to the space left by `webHeaderRight`, so the header never
+ * pushes the document wider than the viewport on phones.
+ */
 export function AppTabs({ tabs, brandName = APP_NAME, webHeaderRight }: AppTabsProps) {
   const styles = useStyles(createStyles);
 
@@ -78,17 +76,34 @@ type CustomTabListProps = TabListProps & {
 
 function CustomTabList({ brandName, webHeaderRight, children, ...props }: CustomTabListProps) {
   const styles = useStyles(createStyles);
+  const { width } = useWindowDimensions();
+  const compact = width < COMPACT_HEADER_MAX_WIDTH;
 
   return (
-    <View {...props} style={styles.webListContainer}>
-      <ThemedView type="surfaceSubtle" style={styles.webInnerContainer}>
-        <ThemedText type="smallBold" style={styles.brandText}>
-          {brandName}
-        </ThemedText>
+    <View {...props} style={[styles.webListContainer, compact && styles.webListContainerCompact]}>
+      <ThemedView
+        type="surfaceSubtle"
+        style={[styles.webInnerContainer, compact && styles.webInnerContainerCompact]}>
+        {compact ? null : (
+          <ThemedText type="smallBold" style={styles.brandText}>
+            {brandName}
+          </ThemedText>
+        )}
 
-        {children}
+        <ScrollView
+          horizontal
+          testID="app-tabs-web-scroll"
+          showsHorizontalScrollIndicator={false}
+          style={[styles.webTabsScroll, compact && styles.webTabsScrollCompact]}
+          contentContainerStyle={styles.webTabsContent}>
+          {children}
+        </ScrollView>
 
-        {webHeaderRight ? <View style={styles.webHeaderRight}>{webHeaderRight}</View> : null}
+        {webHeaderRight ? (
+          <View style={[styles.webHeaderRight, compact && styles.webHeaderRightCompact]}>
+            {webHeaderRight}
+          </View>
+        ) : null}
       </ThemedView>
     </View>
   );

@@ -73,69 +73,71 @@ export function ModalSheet({
         </Animated.View>
 
         <View pointerEvents="box-none" style={styles.sheetPositioner}>
-          <GestureDetector gesture={panGesture}>
-            <Animated.View
-              onLayout={onSheetLayout}
-              style={[
-                styles.sheet,
-                maxHeight !== undefined ? { maxHeight } : undefined,
-                { paddingBottom: Math.max(insets.bottom, theme.spacing.lg) },
-                sheetAnimatedStyle,
-              ]}>
-              <View style={styles.grabberWrapper}>
-                <View style={styles.grabber} />
-              </View>
-
-              <View style={styles.headerRow}>
-                <View style={styles.headerText}>
-                  {title ? <ThemedText type="heading">{title}</ThemedText> : null}
-                  {subtitle ? (
-                    <ThemedText type="caption" themeColor="textSecondary">
-                      {subtitle}
-                    </ThemedText>
-                  ) : null}
+          <Animated.View
+            onLayout={onSheetLayout}
+            style={[
+              styles.sheet,
+              maxHeight !== undefined ? { maxHeight } : undefined,
+              { paddingBottom: Math.max(insets.bottom, theme.spacing.lg) },
+              sheetAnimatedStyle,
+            ]}>
+            <GestureDetector gesture={panGesture}>
+              <View style={styles.dragArea}>
+                <View style={styles.grabberWrapper}>
+                  <View style={styles.grabber} />
                 </View>
 
-                <View style={styles.headerActions}>
-                  {headerRight}
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel="Fechar"
-                    hitSlop={8}
-                    onPress={onClose}
-                    style={({ pressed }) => [
-                      styles.closeButton,
-                      pressed && styles.closeButtonPressed,
-                    ]}>
-                    {closeIcon ?? (
-                      <ThemedText
-                        type="heading"
-                        themeColor="textMuted"
-                        style={styles.closeGlyph}>
-                        ×
+                <View style={styles.headerRow}>
+                  <View style={styles.headerText}>
+                    {title ? <ThemedText type="heading">{title}</ThemedText> : null}
+                    {subtitle ? (
+                      <ThemedText type="caption" themeColor="textSecondary">
+                        {subtitle}
                       </ThemedText>
-                    )}
-                  </Pressable>
+                    ) : null}
+                  </View>
+
+                  <View style={styles.headerActions}>
+                    {headerRight}
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Fechar"
+                      hitSlop={8}
+                      onPress={onClose}
+                      style={({ pressed }) => [
+                        styles.closeButton,
+                        pressed && styles.closeButtonPressed,
+                      ]}>
+                      {closeIcon ?? (
+                        <ThemedText
+                          type="heading"
+                          themeColor="textMuted"
+                          style={styles.closeGlyph}>
+                          ×
+                        </ThemedText>
+                      )}
+                    </Pressable>
+                  </View>
                 </View>
               </View>
+            </GestureDetector>
 
-              {hasTitleBlock ? <Divider spacing="none" /> : null}
+            {hasTitleBlock ? <Divider spacing="none" /> : null}
 
-              {scrollable ? (
-                <ScrollView
-                  style={styles.bodyScroll}
-                  contentContainerStyle={styles.bodyContent}
-                  showsVerticalScrollIndicator={false}
-                  keyboardShouldPersistTaps="handled">
-                  {children}
-                </ScrollView>
-              ) : (
-                <View style={styles.body}>{children}</View>
-              )}
+            {scrollable ? (
+              <ScrollView
+                style={styles.bodyScroll}
+                contentContainerStyle={styles.bodyContent}
+                showsVerticalScrollIndicator={false}
+                keyboardShouldPersistTaps="handled">
+                {children}
+              </ScrollView>
+            ) : (
+              <View style={styles.body}>{children}</View>
+            )}
 
-              {footer ? <View style={styles.footer}>{footer}</View> : null}
+            {footer ? <View style={styles.footer}>{footer}</View> : null}
             </Animated.View>
-          </GestureDetector>
         </View>
       </GestureHandlerRootView>
     </Modal>
