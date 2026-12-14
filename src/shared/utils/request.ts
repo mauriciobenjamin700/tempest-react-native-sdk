@@ -6,6 +6,12 @@
  * cross-origin.
  */
 
+import {
+  buildUrl,
+  isCrossOriginAbsolute,
+  resolveCredentials,
+} from "./requestUrl";
+
 export type HttpMethod = "GET" | "HEAD" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 export type ResponseType = "auto" | "json" | "text" | "blob" | "arrayBuffer";
@@ -191,12 +197,29 @@ function sleep(ms: number, signal?: AbortSignal): Promise<void> {
 }
 
 /**
+ * isAbortError detects an abort without `instanceof DOMException`, which throws a ReferenceError on React Native runtimes that do not define DOMException.
+ * @param error - the value thrown by fetch or by an aborted wait.
+ * @returns whether the value is an AbortError.
+ */
+function isAbortError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    (error as { name?: unknown }).name === "AbortError"
+  );
+}
+
+/**
  * abortReason returns the reason an AbortSignal carries, falling back to a standard AbortError DOMException when the runtime does not populate it.
  * @param signal - the aborted signal, if any.
  * @returns the value to reject with.
  */
 function abortReason(signal: AbortSignal | undefined): unknown {
-  return signal?.reason ?? new DOMException("Aborted", "AbortError");
+  if (signal?.reason !== undefined) return signal.reason;
+  if (typeof DOMException !== "undefined") {
+    return new DOMException("Aborted", "AbortError");
+  }
+  return Object.assign(new Error("Aborted"), { name: "AbortError" });
 }
 
 /**
@@ -264,109 +287,6 @@ async function parseJsonBody<T>(
   const text = await response.text();
   if (!text.trim()) return {};
   return JSON.parse(text) as T;
-}
-
-/**
- * isAbsoluteUrl indicates whether `path` is already a complete URL (http/https) instead of a relative path.
- * @param path - the string to test.
- * @returns true if `path` start with http:// or https://.
- */
-function isAbsoluteUrl(path: string): boolean {
-  return /^https?:\/\//i.test(path);
-}
-
-/**
- * joinUrl joins `baseURL` and `path` with exactly one slash between them, so `"https://api/"` + `"/users"` never yields `"https://api//users"`.
- * Absolute paths are returned untouched; a missing/empty baseURL or path, or a path that starts with `?`/`#`, is concatenated as-is.
- * @param baseURL - the configured base URL, if any.
- * @param path - the request path or absolute URL.
- * @returns the joined URL, without query params.
- */
-function joinUrl(baseURL: string | undefined, path: string): string {
-  if (isAbsoluteUrl(path) || !baseURL) return path;
-  if (!path || path.startsWith("?") || path.startsWith("#")) {
-    return `${baseURL}${path}`;
-  }
-  return `${baseURL.replace(/\/+$/, "")}/${path.replace(/^\/+/, "")}`;
-}
-
-/**
- * buildUrl constructs a full URL by combining a base URL, a path, and optional query parameters. It handles both absolute and relative paths (joined with exactly one slash, see `joinUrl`), and appends query parameters in a URL-encoded format.
- * @param baseURL - the base URL to which the path will be appended. If the path is absolute, this parameter is ignored.
- * @param path - the path to append to the base URL. Can be absolute or relative.
- * @param params - an optional object containing query parameters to be appended to the URL. The keys and values will be URL-encoded.
- * @returns returns the constructed URL as a string.
- */
-function buildUrl(
-  baseURL: string | undefined,
-  path: string,
-  params?: RequestOptions["params"],
-): string {
-  const base = joinUrl(baseURL, path);
-
-  if (!params) return base;
-
-  const search = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value === undefined || value === null) continue;
-    search.append(key, String(value));
-  }
-  const query = search.toString();
-  if (!query) return base;
-
-  return base.includes("?") ? `${base}&${query}` : `${base}?${query}`;
-}
-
-/**
- * isCrossOriginAbsolute indicates whether `path` is an absolute URL whose origin differs from the configured `baseURL`.
- * Used to decide whether credentials, the Authorization header and the CSRF token may travel with (or be captured from) a request — it never blocks the request itself.
- * An absolute URL without a configured baseURL is treated as external, and when the origin cannot be determined the most restrictive answer (cross-origin) is returned.
- * @param path - the request path or URL.
- * @param baseURL - o baseURL configurado no client, se houver.
- * @returns true if `path` is absolute and points to an origin different from the baseURL (or no baseURL exists).
- */
-function isCrossOriginAbsolute(
-  path: string,
-  baseURL: string | undefined,
-): boolean {
-  if (!isAbsoluteUrl(path)) return false;
-  if (!baseURL) return true;
-  try {
-    const pathOrigin = new URL(path).origin;
-    const baseOrigin = new URL(
-      isAbsoluteUrl(baseURL)
-        ? baseURL
-        : `${typeof window !== "undefined" ? window.location.origin : "http://localhost"}${baseURL}`,
-    ).origin;
-    return pathOrigin !== baseOrigin;
-  } catch {
-    return true;
-  }
-}
-
-/**
- * resolveCredentials determines the request's `credentials` value. Rule: never
- * send credentials to an absolute cross-origin destination unless explicitly
- * requested (per request or through `allowCredentialsCrossOrigin` in the config).
- * Prevents leaking session cookies to a third-party API accidentally passed as
- * an absolute URL.
- * @param config - the HttpClient configuration.
- * @param perRequest - the `credentials` value passed for this specific request, if any.
- * @param path - the request path or URL.
- * @returns the RequestCredentials value to use with fetch.
- */
-function resolveCredentials(
-  config: HttpClientConfig,
-  perRequest: RequestCredentials | undefined,
-  path: string,
-): RequestCredentials {
-  if (perRequest) return perRequest;
-
-  const crossOrigin = isCrossOriginAbsolute(path, config.baseURL);
-  if (crossOrigin && !config.allowCredentialsCrossOrigin) {
-    return "same-origin";
-  }
-  return config.credentials ?? "include";
 }
 
 /**
@@ -925,7 +845,7 @@ export class HttpClient {
   ): HttpError {
     let httpError: HttpError;
 
-    if (error instanceof DOMException && error.name === "AbortError") {
+    if (isAbortError(error)) {
       if (ownController.aborted) {
         httpError = makeHttpError(
           `Tempo limite excedido (${timeout}ms) ao chamar ${method} ${url}`,

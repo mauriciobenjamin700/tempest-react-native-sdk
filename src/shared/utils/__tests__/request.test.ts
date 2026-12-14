@@ -216,12 +216,14 @@ describe('HttpClient token refresh', () => {
     const controller = new AbortController();
     const client = createHttpClient({
       baseURL: BASE_URL,
-      requestTimeoutMs: 10_000,
+      requestTimeoutMs: 200,
       auth: {
         getAccessToken: () => 'expired',
-        refreshAccessToken: () => {
+        refreshAccessToken: (signal?: AbortSignal) => {
           setTimeout(() => controller.abort(), 10);
-          return new Promise<void>(() => undefined);
+          return new Promise<void>((_, reject) => {
+            signal?.addEventListener('abort', () => reject(new Error('aborted')));
+          });
         },
       },
     });
