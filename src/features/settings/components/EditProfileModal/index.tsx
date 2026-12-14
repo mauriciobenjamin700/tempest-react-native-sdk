@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { ModalSheet } from '@/shared/components/ModalSheet';
@@ -13,6 +13,14 @@ export type EditProfileModalProps = {
   onClose: () => void;
 };
 
+/**
+ * Profile edit sheet.
+ *
+ * The form resets to the stored profile whenever the sheet opens and whenever
+ * the profile changes while it is open. The reset is done while rendering,
+ * by comparing a sync key against the last applied one, instead of in an
+ * effect, which avoids the extra cascading render.
+ */
 export function EditProfileModal({ visible, onClose }: EditProfileModalProps) {
   const { userProfile, updateProfile } = useUserPreferences();
   const styles = useStyles(createStyles);
@@ -22,13 +30,18 @@ export function EditProfileModal({ visible, onClose }: EditProfileModalProps) {
   const [nameError, setNameError] = useState<string | undefined>(undefined);
   const [isSaving, setIsSaving] = useState(false);
 
-  useEffect(() => {
-    if (visible) {
+  const syncKey = visible
+    ? JSON.stringify([userProfile.displayName, userProfile.email ?? ''])
+    : null;
+  const [syncedKey, setSyncedKey] = useState(syncKey);
+  if (syncKey !== syncedKey) {
+    setSyncedKey(syncKey);
+    if (syncKey !== null) {
       setDisplayName(userProfile.displayName);
       setEmail(userProfile.email ?? '');
       setNameError(undefined);
     }
-  }, [visible, userProfile.displayName, userProfile.email]);
+  }
 
   const handleSave = async () => {
     const trimmedName = displayName.trim();
