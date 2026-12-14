@@ -137,7 +137,7 @@ export function ModalSheet({
             )}
 
             {footer ? <View style={styles.footer}>{footer}</View> : null}
-            </Animated.View>
+          </Animated.View>
         </View>
       </GestureHandlerRootView>
     </Modal>

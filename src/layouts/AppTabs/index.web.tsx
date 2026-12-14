@@ -6,7 +6,7 @@ import {
   TabTrigger,
   type TabTriggerSlotProps,
 } from 'expo-router/ui';
-import type { ComponentProps, ReactNode } from 'react';
+import { type ComponentProps, type ReactNode, useSyncExternalStore } from 'react';
 import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 
 import { APP_NAME } from '@/core/constants/app';
@@ -74,10 +74,29 @@ type CustomTabListProps = TabListProps & {
   webHeaderRight?: ReactNode;
 };
 
+function subscribeToNothing(): () => void {
+  return () => undefined;
+}
+
+/**
+ * useIsHydrated returns false while rendering on the server and during hydration, then true on the client.
+ *
+ * The web build uses `web.output: "server"`, where react-native-web reports a window width of 0. Deriving the compact header straight from the width would render the compact markup on the server and the full markup on a wide client, a hydration mismatch. Reading the width only after hydration keeps both passes identical.
+ * @returns whether the component is past hydration on the client.
+ */
+function useIsHydrated(): boolean {
+  return useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false
+  );
+}
+
 function CustomTabList({ brandName, webHeaderRight, children, ...props }: CustomTabListProps) {
   const styles = useStyles(createStyles);
   const { width } = useWindowDimensions();
-  const compact = width < COMPACT_HEADER_MAX_WIDTH;
+  const isHydrated = useIsHydrated();
+  const compact = isHydrated && width < COMPACT_HEADER_MAX_WIDTH;
 
   return (
     <View {...props} style={[styles.webListContainer, compact && styles.webListContainerCompact]}>
