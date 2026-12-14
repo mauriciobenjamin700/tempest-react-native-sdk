@@ -1,0 +1,743 @@
+{
+  "components": {
+    "AIChat": {
+      "status": "pending"
+    },
+    "Accordion": {
+      "status": "pending"
+    },
+    "Alert": {
+      "status": "pending"
+    },
+    "AppBar": {
+      "status": "pending"
+    },
+    "AppShell": {
+      "status": "pending"
+    },
+    "AspectRatio": {
+      "status": "pending"
+    },
+    "AudioPlayer": {
+      "status": "pending"
+    },
+    "AudioRecorder": {
+      "status": "pending"
+    },
+    "AuthForm": {
+      "status": "pending"
+    },
+    "AuthPage": {
+      "status": "pending"
+    },
+    "AvatarGroup": {
+      "status": "pending"
+    },
+    "Banner": {
+      "status": "pending"
+    },
+    "BarList": {
+      "status": "pending"
+    },
+    "BarcodeScanner": {
+      "status": "pending"
+    },
+    "BottomNavigation": {
+      "status": "native-equivalent",
+      "as": "AppTabs",
+      "note": "Abas nativas do Expo Router."
+    },
+    "BottomSheet": {
+      "status": "native-equivalent",
+      "as": "ModalSheet",
+      "note": "Folha modal nativa."
+    },
+    "Breadcrumbs": {
+      "status": "not-applicable",
+      "reason": "Padrão web; no mobile a navegação é por stack com botão voltar."
+    },
+    "Calendar": {
+      "status": "pending"
+    },
+    "Carousel": {
+      "status": "pending"
+    },
+    "Center": {
+      "status": "pending"
+    },
+    "Chat": {
+      "status": "pending"
+    },
+    "Checkbox": {
+      "status": "pending"
+    },
+    "ChipInput": {
+      "status": "pending"
+    },
+    "ClickOutside": {
+      "status": "not-applicable",
+      "reason": "Conceito de DOM; no toque use Pressable/Modal com onRequestClose."
+    },
+    "CodeBlock": {
+      "status": "pending"
+    },
+    "Combobox": {
+      "status": "pending"
+    },
+    "Command": {
+      "status": "not-applicable",
+      "reason": "Paleta de comandos guiada por teclado."
+    },
+    "ConditionalWrapper": {
+      "status": "pending"
+    },
+    "ConfirmDialog": {
+      "status": "pending"
+    },
+    "ContextMenu": {
+      "status": "pending"
+    },
+    "CopyButton": {
+      "status": "pending"
+    },
+    "DataList": {
+      "status": "pending"
+    },
+    "DataTable": {
+      "status": "not-applicable",
+      "reason": "Use DataList."
+    },
+    "DatePicker": {
+      "status": "pending"
+    },
+    "DateRangePicker": {
+      "status": "pending"
+    },
+    "DescriptionList": {
+      "status": "pending"
+    },
+    "Drawer": {
+      "status": "pending"
+    },
+    "DropdownMenu": {
+      "status": "pending"
+    },
+    "Dropzone": {
+      "status": "not-applicable",
+      "reason": "Arrastar e soltar arquivos; no mobile use FileUpload/seletor de arquivos."
+    },
+    "ErrorState": {
+      "status": "pending"
+    },
+    "ErrorText": {
+      "status": "pending"
+    },
+    "FileUpload": {
+      "status": "pending"
+    },
+    "FilterBar": {
+      "status": "pending"
+    },
+    "FilterPanel": {
+      "status": "pending"
+    },
+    "FloatingActionButton": {
+      "status": "pending"
+    },
+    "Footer": {
+      "status": "not-applicable",
+      "reason": "Rodapé de site; no app use AppTabs ou ações na tela."
+    },
+    "For": {
+      "status": "pending"
+    },
+    "Form": {
+      "status": "pending"
+    },
+    "HoverCard": {
+      "status": "not-applicable",
+      "reason": "Não há hover em telas de toque."
+    },
+    "Image": {
+      "status": "pending"
+    },
+    "ImageCropper": {
+      "status": "pending"
+    },
+    "InstallBanner": {
+      "status": "not-applicable",
+      "reason": "Instalação de PWA; o app nativo vem da loja."
+    },
+    "InstallButton": {
+      "status": "not-applicable",
+      "reason": "Instalação de PWA; o app nativo vem da loja."
+    },
+    "Kanban": {
+      "status": "pending"
+    },
+    "Kbd": {
+      "status": "not-applicable",
+      "reason": "Atalhos de teclado físico não se aplicam ao mobile."
+    },
+    "Layout": {
+      "status": "pending"
+    },
+    "Lightbox": {
+      "status": "pending"
+    },
+    "ListTile": {
+      "status": "native-equivalent",
+      "as": "ListRow",
+      "note": "Linha de lista com ícone, título e ação."
+    },
+    "Markdown": {
+      "status": "pending"
+    },
+    "Masonry": {
+      "status": "pending"
+    },
+    "Menubar": {
+      "status": "not-applicable",
+      "reason": "Barra de menus de desktop; sem equivalente mobile."
+    },
+    "Modal": {
+      "status": "pending"
+    },
+    "ModalsManager": {
+      "status": "pending"
+    },
+    "Money": {
+      "status": "pending"
+    },
+    "MultiSelect": {
+      "status": "pending"
+    },
+    "NProgress": {
+      "status": "not-applicable",
+      "reason": "Barra de progresso de navegação de página web."
+    },
+    "Navbar": {
+      "status": "not-applicable",
+      "reason": "Use AppBar."
+    },
+    "NavigationMenu": {
+      "status": "not-applicable",
+      "reason": "Navegação de site; no app use Expo Router (AppTabs/stack)."
+    },
+    "NavigationRail": {
+      "status": "pending"
+    },
+    "NotificationCenter": {
+      "status": "pending"
+    },
+    "OfflineIndicator": {
+      "status": "pending"
+    },
+    "Page": {
+      "status": "pending"
+    },
+    "Pagination": {
+      "status": "pending"
+    },
+    "PasswordInput": {
+      "status": "pending"
+    },
+    "PerfHud": {
+      "status": "not-applicable",
+      "reason": "Métricas de navegador; use as ferramentas de dev do React Native."
+    },
+    "PinInput": {
+      "status": "pending"
+    },
+    "Popover": {
+      "status": "pending"
+    },
+    "Portal": {
+      "status": "not-applicable",
+      "reason": "Sem DOM; overlays usam Modal ou o host do navegador."
+    },
+    "PostInstallPrompt": {
+      "status": "not-applicable",
+      "reason": "Instalação de PWA; o app nativo vem da loja."
+    },
+    "Progress": {
+      "status": "pending"
+    },
+    "QRCode": {
+      "status": "pending"
+    },
+    "Radio": {
+      "status": "pending"
+    },
+    "RangeSlider": {
+      "status": "pending"
+    },
+    "RatingStars": {
+      "status": "pending"
+    },
+    "RefreshIndicator": {
+      "status": "pending"
+    },
+    "RelativeTime": {
+      "status": "pending"
+    },
+    "Resizable": {
+      "status": "not-applicable",
+      "reason": "Painéis redimensionáveis por ponteiro não se aplicam ao mobile."
+    },
+    "Responsive": {
+      "status": "pending"
+    },
+    "Reveal": {
+      "status": "pending"
+    },
+    "SafeArea": {
+      "status": "pending"
+    },
+    "Scheduler": {
+      "status": "pending"
+    },
+    "ScrollArea": {
+      "status": "not-applicable",
+      "reason": "ScrollView/FlatList já fazem a rolagem nativa."
+    },
+    "SearchBar": {
+      "status": "pending"
+    },
+    "SectionHeader": {
+      "status": "pending"
+    },
+    "Select": {
+      "status": "pending"
+    },
+    "ShareActions": {
+      "status": "pending"
+    },
+    "ShareButton": {
+      "status": "pending"
+    },
+    "Sidebar": {
+      "status": "pending"
+    },
+    "SignaturePad": {
+      "status": "pending"
+    },
+    "Skeleton": {
+      "status": "pending"
+    },
+    "Slider": {
+      "status": "pending"
+    },
+    "Spacer": {
+      "status": "pending"
+    },
+    "Sparkline": {
+      "status": "pending"
+    },
+    "Spinner": {
+      "status": "pending"
+    },
+    "Stat": {
+      "status": "pending"
+    },
+    "Stepper": {
+      "status": "pending"
+    },
+    "StepperInput": {
+      "status": "pending"
+    },
+    "StorageUsage": {
+      "status": "not-applicable",
+      "reason": "Depende da Storage API do navegador."
+    },
+    "Switch": {
+      "status": "pending"
+    },
+    "SyncStatusBadge": {
+      "status": "pending"
+    },
+    "Table": {
+      "status": "not-applicable",
+      "reason": "Use DataList."
+    },
+    "Tabs": {
+      "status": "pending"
+    },
+    "Tag": {
+      "status": "pending"
+    },
+    "Textarea": {
+      "status": "pending"
+    },
+    "TimePicker": {
+      "status": "pending"
+    },
+    "Timeline": {
+      "status": "pending"
+    },
+    "Toast": {
+      "status": "pending"
+    },
+    "Toggle": {
+      "status": "pending"
+    },
+    "ToggleGroup": {
+      "status": "pending"
+    },
+    "Tooltip": {
+      "status": "pending"
+    },
+    "Tour": {
+      "status": "pending"
+    },
+    "Transfer": {
+      "status": "pending"
+    },
+    "TreeView": {
+      "status": "pending"
+    },
+    "TruncateText": {
+      "status": "pending"
+    },
+    "UpdatePrompt": {
+      "status": "not-applicable",
+      "reason": "Atualização de service worker; no nativo use expo-updates."
+    },
+    "VideoPlayer": {
+      "status": "pending"
+    },
+    "VirtualList": {
+      "status": "pending"
+    },
+    "VirtualTable": {
+      "status": "not-applicable",
+      "reason": "Use DataList."
+    },
+    "VisuallyHidden": {
+      "status": "not-applicable",
+      "reason": "Use accessibilityLabel/accessibilityHint."
+    },
+    "Wizard": {
+      "status": "pending"
+    }
+  },
+  "hooks": {
+    "useAnnounce": {
+      "status": "pending"
+    },
+    "useAsync": {
+      "status": "pending"
+    },
+    "useBeforeInstallPrompt": {
+      "status": "not-applicable",
+      "reason": "Instalação de PWA."
+    },
+    "useBreakpoint": {
+      "status": "pending"
+    },
+    "useClickOutside": {
+      "status": "not-applicable",
+      "reason": "Conceito de DOM; use Pressable/Modal."
+    },
+    "useClientFilter": {
+      "status": "pending"
+    },
+    "useClipboard": {
+      "status": "pending"
+    },
+    "useCountdown": {
+      "status": "pending"
+    },
+    "useCounter": {
+      "status": "pending"
+    },
+    "useDebounce": {
+      "status": "pending"
+    },
+    "useDeepMemo": {
+      "status": "pending"
+    },
+    "useDisclosure": {
+      "status": "pending"
+    },
+    "useDocumentTitle": {
+      "status": "not-applicable",
+      "reason": "Não há título de documento; o título vem do header do Expo Router."
+    },
+    "useDocumentVisibility": {
+      "status": "pending"
+    },
+    "useDraftFilters": {
+      "status": "pending"
+    },
+    "useEventListener": {
+      "status": "not-applicable",
+      "reason": "Eventos de DOM; no nativo use as APIs de cada módulo."
+    },
+    "useFavicon": {
+      "status": "not-applicable",
+      "reason": "Não há favicon no app nativo."
+    },
+    "useFocusTrap": {
+      "status": "not-applicable",
+      "reason": "Modal nativo já isola o foco de acessibilidade."
+    },
+    "useFullscreen": {
+      "status": "not-applicable",
+      "reason": "Fullscreen API do navegador."
+    },
+    "useFullscreenElement": {
+      "status": "pending"
+    },
+    "useGeolocation": {
+      "status": "pending"
+    },
+    "useHover": {
+      "status": "not-applicable",
+      "reason": "Não há hover em telas de toque."
+    },
+    "useIdle": {
+      "status": "pending"
+    },
+    "useInstallPrompt": {
+      "status": "not-applicable",
+      "reason": "Instalação de PWA."
+    },
+    "useIntersectionObserver": {
+      "status": "not-applicable",
+      "reason": "Use onViewableItemsChanged do FlatList."
+    },
+    "useInterval": {
+      "status": "pending"
+    },
+    "useIsFirstRender": {
+      "status": "pending"
+    },
+    "useKeyboardShortcut": {
+      "status": "not-applicable",
+      "reason": "Atalhos de teclado físico não se aplicam ao mobile."
+    },
+    "useLatestRef": {
+      "status": "pending"
+    },
+    "useListState": {
+      "status": "pending"
+    },
+    "useLocalStorage": {
+      "status": "pending"
+    },
+    "useLongPress": {
+      "status": "pending"
+    },
+    "useLongPressHandlers": {
+      "status": "pending"
+    },
+    "useMap": {
+      "status": "pending"
+    },
+    "useMediaDevices": {
+      "status": "pending"
+    },
+    "useMediaPermission": {
+      "status": "pending"
+    },
+    "useMediaQuery": {
+      "status": "pending"
+    },
+    "useObjectUrl": {
+      "status": "not-applicable",
+      "reason": "Blob URLs do navegador; no nativo use URIs de arquivo."
+    },
+    "useOnline": {
+      "status": "pending"
+    },
+    "usePagination": {
+      "status": "pending"
+    },
+    "usePrevious": {
+      "status": "pending"
+    },
+    "usePushToTalk": {
+      "status": "pending"
+    },
+    "useQueue": {
+      "status": "pending"
+    },
+    "useResizeObserver": {
+      "status": "not-applicable",
+      "reason": "Use onLayout."
+    },
+    "useScrollLock": {
+      "status": "not-applicable",
+      "reason": "Use scrollEnabled no ScrollView."
+    },
+    "useScrollOverflow": {
+      "status": "not-applicable",
+      "reason": "Use onContentSizeChange/onLayout do ScrollView."
+    },
+    "useServiceWorkerUpdate": {
+      "status": "not-applicable",
+      "reason": "Service worker não existe no nativo; use expo-updates."
+    },
+    "useSet": {
+      "status": "pending"
+    },
+    "useSortable": {
+      "status": "pending"
+    },
+    "useStableCallback": {
+      "status": "pending"
+    },
+    "useStorageEstimate": {
+      "status": "not-applicable",
+      "reason": "Depende da Storage API do navegador."
+    },
+    "useThrottle": {
+      "status": "pending"
+    },
+    "useTimeout": {
+      "status": "pending"
+    },
+    "useToggle": {
+      "status": "pending"
+    },
+    "useTypewriter": {
+      "status": "pending"
+    },
+    "useWindowSize": {
+      "status": "pending"
+    }
+  },
+  "modules": {
+    "access": {
+      "status": "pending"
+    },
+    "app": {
+      "status": "pending"
+    },
+    "audio": {
+      "status": "pending"
+    },
+    "auth": {
+      "status": "pending"
+    },
+    "br": {
+      "status": "pending"
+    },
+    "capture": {
+      "status": "pending"
+    },
+    "charts": {
+      "status": "pending"
+    },
+    "data": {
+      "status": "pending"
+    },
+    "editor": {
+      "status": "not-applicable",
+      "reason": "Editor rich text baseado em DOM."
+    },
+    "error-boundary": {
+      "status": "pending"
+    },
+    "feature-flags": {
+      "status": "pending"
+    },
+    "forms": {
+      "status": "pending"
+    },
+    "geo": {
+      "status": "pending"
+    },
+    "http": {
+      "status": "pending"
+    },
+    "i18n": {
+      "status": "pending"
+    },
+    "icons": {
+      "status": "pending"
+    },
+    "imaging": {
+      "status": "pending"
+    },
+    "logger": {
+      "status": "pending"
+    },
+    "neural": {
+      "status": "pending"
+    },
+    "node-css-loader": {
+      "status": "not-applicable",
+      "reason": "Loader de CSS para Node; o app não usa CSS."
+    },
+    "oauth": {
+      "status": "pending"
+    },
+    "offline": {
+      "status": "pending"
+    },
+    "payments": {
+      "status": "pending"
+    },
+    "perf": {
+      "status": "pending"
+    },
+    "push": {
+      "status": "pending"
+    },
+    "query": {
+      "status": "pending"
+    },
+    "router": {
+      "status": "pending"
+    },
+    "share": {
+      "status": "pending"
+    },
+    "speech": {
+      "status": "pending"
+    },
+    "sse": {
+      "status": "pending"
+    },
+    "store": {
+      "status": "pending"
+    },
+    "styles": {
+      "status": "pending"
+    },
+    "sw": {
+      "status": "not-applicable",
+      "reason": "Service worker não existe no nativo."
+    },
+    "tabular": {
+      "status": "pending"
+    },
+    "telemetry": {
+      "status": "pending"
+    },
+    "testing": {
+      "status": "pending"
+    },
+    "theme": {
+      "status": "pending"
+    },
+    "utils": {
+      "status": "pending"
+    },
+    "vision": {
+      "status": "pending"
+    },
+    "vite": {
+      "status": "not-applicable",
+      "reason": "Plugin de build do Vite; o app usa Metro."
+    },
+    "webrtc": {
+      "status": "pending"
+    },
+    "ws": {
+      "status": "pending"
+    }
+  }
+}
