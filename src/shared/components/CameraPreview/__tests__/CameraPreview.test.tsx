@@ -267,4 +267,63 @@ describe('CameraPreview', () => {
       expect(screen.getByTestId('camera-preview-view')).toBeTruthy();
     });
   });
+  it('keeps the camera available when a later permission check rejects transiently', async () => {
+    mockGetCameraPermissionsAsync.mockResolvedValueOnce({
+      status: 'granted',
+      granted: true,
+      canAskAgain: true,
+    });
+
+    await render(<CameraPreview active />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('camera-preview-view')).toBeTruthy();
+    });
+
+    mockGetCameraPermissionsAsync.mockRejectedValueOnce(
+      new Error('transient permission failure')
+    );
+
+    await act(async () => {
+      appStateListener?.('background');
+    });
+    await act(async () => {
+      appStateListener?.('active');
+    });
+
+    expect(mockGetCameraPermissionsAsync).toHaveBeenCalledTimes(2);
+    await waitFor(() => {
+      expect(screen.getByTestId('camera-preview-view')).toBeTruthy();
+    });
+    expect(screen.queryByText('Câmera indisponível')).toBeNull();
+  });
+
+  it('renders the unavailable fallback when the first permission check rejects', async () => {
+    mockGetCameraPermissionsAsync.mockRejectedValueOnce(
+      new Error('native module missing')
+    );
+
+    await render(<CameraPreview />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Câmera indisponível')).toBeTruthy();
+    });
+  });
+
+  it('renders the unavailable fallback when expo-camera exposes no permission getter', async () => {
+    const { Camera } = jest.requireMock<{
+      Camera: { getCameraPermissionsAsync?: unknown };
+    }>('expo-camera');
+    const original = Camera.getCameraPermissionsAsync;
+    Camera.getCameraPermissionsAsync = undefined;
+
+    try {
+      await render(<CameraPreview />);
+
+      expect(screen.getByText('Câmera indisponível')).toBeTruthy();
+      expect(mockGetCameraPermissionsAsync).not.toHaveBeenCalled();
+    } finally {
+      Camera.getCameraPermissionsAsync = original;
+    }
+  });
 });
