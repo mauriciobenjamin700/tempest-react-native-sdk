@@ -110,6 +110,17 @@ export function createNavigationTheme(appTheme: AppTheme): NavigationTheme {
   };
 }
 
+/**
+ * Logs a failed theme preference write.
+ *
+ * `setThemePreference` rolls the preference back and rejects when storage
+ * fails; the theme setters below are fire-and-forget, so they attach this
+ * handler to avoid an unhandled promise rejection.
+ */
+function reportThemePersistError(error: unknown): void {
+  console.warn('[TempestProvider] Failed to persist theme preference.', error);
+}
+
 function ThemeModeBridge({
   children,
   themeOverrides,
@@ -136,20 +147,22 @@ function ThemeModeBridge({
 
   const setMode = useCallback(
     (nextMode: ThemeMode) => {
-      void setThemePreference(nextMode);
+      setThemePreference(nextMode).catch(reportThemePersistError);
     },
     [setThemePreference]
   );
 
   const setPreference = useCallback(
     (nextPreference: ThemePreference) => {
-      void setThemePreference(nextPreference);
+      setThemePreference(nextPreference).catch(reportThemePersistError);
     },
     [setThemePreference]
   );
 
   const toggleMode = useCallback(() => {
-    void setThemePreference(mode === 'light' ? 'dark' : 'light');
+    setThemePreference(mode === 'light' ? 'dark' : 'light').catch(
+      reportThemePersistError
+    );
   }, [mode, setThemePreference]);
 
   const contextValue = useMemo(

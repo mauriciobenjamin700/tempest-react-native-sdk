@@ -206,4 +206,170 @@ describe('UserPreferencesProvider', () => {
     expect(result.current.hasCompletedOnboarding).toBe(false);
     expect(result.current.userProfile).toEqual({ displayName: 'Safe Default' });
   });
+  test('keeps the storage captured on mount when an inline storage prop changes', async () => {
+    const first = createMemoryStorage({
+      [STORAGE_KEYS.themePreference]: JSON.stringify('dark'),
+    });
+    const firstGetItem = jest.spyOn(first, 'getItem');
+
+    let currentStorage: StorageAdapter = first;
+    const wrapper = ({ children }: PropsWithChildren) => (
+      <UserPreferencesProvider storage={currentStorage}>
+        {children}
+      </UserPreferencesProvider>
+    );
+
+    const { result, rerender } = await renderHook(() => useUserPreferences(), {
+      wrapper,
+    });
+
+    await waitFor(() => {
+      expect(result.current.isHydrated).toBe(true);
+    });
+    expect(firstGetItem).toHaveBeenCalledTimes(3);
+
+    const second = createMemoryStorage();
+    const secondGetItem = jest.spyOn(second, 'getItem');
+    const secondSetItem = jest.spyOn(second, 'setItem');
+    currentStorage = second;
+
+    await rerender({});
+
+    expect(result.current.isHydrated).toBe(true);
+    expect(result.current.themePreference).toBe('dark');
+    expect(firstGetItem).toHaveBeenCalledTimes(3);
+    expect(secondGetItem).not.toHaveBeenCalled();
+
+    await act(async () => {
+      await result.current.setThemePreference('light');
+    });
+
+    expect(secondSetItem).not.toHaveBeenCalled();
+    expect(await first.getItem(STORAGE_KEYS.themePreference)).toBe('"light"');
+  });
+
+  test('does not let a late hydration overwrite values written meanwhile', async () => {
+    const backing = createMemoryStorage({
+      [STORAGE_KEYS.themePreference]: JSON.stringify('dark'),
+      [STORAGE_KEYS.hasCompletedOnboarding]: JSON.stringify(false),
+      [STORAGE_KEYS.userProfile]: JSON.stringify({ displayName: 'Stale' }),
+    });
+
+    const gate = createDeferred<void>();
+    const delayedStorage: StorageAdapter = {
+      async getItem(key) {
+        const snapshot = await backing.getItem(key);
+        await gate.promise;
+        return snapshot;
+      },
+      setItem: backing.setItem,
+      removeItem: backing.removeItem,
+      clear: backing.clear,
+    };
+
+    const wrapper = ({ children }: PropsWithChildren) => (
+      <UserPreferencesProvider storage={delayedStorage}>
+        {children}
+      </UserPreferencesProvider>
+    );
+
+    const { result } = await renderHook(() => useUserPreferences(), { wrapper });
+
+    await act(async () => {
+      await result.current.setThemePreference('light');
+      await result.current.completeOnboarding();
+    });
+
+    await act(async () => {
+      gate.resolve();
+    });
+
+    await waitFor(() => {
+      expect(result.current.isHydrated).toBe(true);
+    });
+
+    expect(result.current.themePreference).toBe('light');
+    expect(result.current.hasCompletedOnboarding).toBe(true);
+    expect(result.current.userProfile).toEqual({ displayName: 'Stale' });
+  });
+
+  test('rolls back optimistic state and rejects when persisting fails', async () => {
+    const backing = createMemoryStorage({
+      [STORAGE_KEYS.themePreference]: JSON.stringify('dark'),
+      [STORAGE_KEYS.userProfile]: JSON.stringify({ displayName: 'Marina' }),
+    });
+    const failure = new Error('disk full');
+    const failingStorage: StorageAdapter = {
+      getItem: backing.getItem,
+      setItem: jest.fn(async () => {
+        throw failure;
+      }),
+      removeItem: jest.fn(async () => {
+        throw failure;
+      }),
+      clear: backing.clear,
+    };
+
+    const wrapper = ({ children }: PropsWithChildren) => (
+      <UserPreferencesProvider storage={failingStorage}>
+        {children}
+      </UserPreferencesProvider>
+    );
+
+    const { result } = await renderHook(() => useUserPreferences(), { wrapper });
+
+    await waitFor(() => {
+      expect(result.current.isHydrated).toBe(true);
+    });
+
+    await act(async () => {
+      await expect(result.current.setThemePreference('light')).rejects.toBe(
+        failure
+      );
+    });
+    expect(result.current.themePreference).toBe('dark');
+
+    await act(async () => {
+      await expect(
+        result.current.updateProfile({ displayName: 'Changed' })
+      ).rejects.toBe(failure);
+    });
+    expect(result.current.userProfile).toEqual({ displayName: 'Marina' });
+
+    await act(async () => {
+      await expect(result.current.resetAll()).rejects.toBe(failure);
+    });
+    expect(result.current.themePreference).toBe('dark');
+    expect(result.current.userProfile).toEqual({ displayName: 'Marina' });
+  });
+
+  test('keeps onboarding completed for the session when persisting it fails', async () => {
+    const backing = createMemoryStorage();
+    const failure = new Error('disk full');
+    const failingStorage: StorageAdapter = {
+      getItem: backing.getItem,
+      setItem: jest.fn(async () => {
+        throw failure;
+      }),
+      removeItem: backing.removeItem,
+      clear: backing.clear,
+    };
+
+    const wrapper = ({ children }: PropsWithChildren) => (
+      <UserPreferencesProvider storage={failingStorage}>
+        {children}
+      </UserPreferencesProvider>
+    );
+
+    const { result } = await renderHook(() => useUserPreferences(), { wrapper });
+
+    await waitFor(() => {
+      expect(result.current.isHydrated).toBe(true);
+    });
+
+    await act(async () => {
+      await expect(result.current.completeOnboarding()).rejects.toBe(failure);
+    });
+    expect(result.current.hasCompletedOnboarding).toBe(true);
+  });
 });
