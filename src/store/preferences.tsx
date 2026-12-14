@@ -49,10 +49,7 @@ function isThemePreference(value: unknown): value is ThemePreference {
   return value === 'light' || value === 'dark' || value === 'system';
 }
 
-function normalizeUserProfile(
-  value: unknown,
-  fallback: UserProfile
-): UserProfile {
+function parseStoredProfile(value: unknown): Partial<UserProfile> | null {
   if (
     typeof value === 'object' &&
     value !== null &&
@@ -60,7 +57,6 @@ function normalizeUserProfile(
   ) {
     const candidate = value as Partial<UserProfile>;
     return {
-      ...fallback,
       displayName: candidate.displayName as string,
       ...(typeof candidate.email === 'string' ? { email: candidate.email } : {}),
       ...(typeof candidate.avatarUri === 'string'
@@ -68,12 +64,49 @@ function normalizeUserProfile(
         : {}),
     };
   }
-  return fallback;
+  return null;
 }
+
+type StoredPreferences = {
+  themePreference: ThemePreference | null;
+  hasCompletedOnboarding: boolean | null;
+  userProfile: Partial<UserProfile> | null;
+};
+
+type PreferenceField = keyof StoredPreferences;
+
+const EMPTY_STORED_PREFERENCES: StoredPreferences = {
+  themePreference: null,
+  hasCompletedOnboarding: null,
+  userProfile: null,
+};
 
 export const UserPreferencesContext =
   createContext<UserPreferencesContextValue | null>(null);
 
+/**
+ * Hydrates and persists user preferences through a `StorageAdapter`.
+ *
+ * The `storage` prop is captured once, on mount: passing a new adapter on a
+ * later render (for example an inline `createMemoryStorage()`) is ignored, so
+ * hydration never re-runs and `isHydrated` never flips back to `false`, which
+ * would unmount route trees gated on it. Remount the provider (e.g. with a
+ * `key`) to switch storage.
+ *
+ * Only values read from storage or written by the setters are kept in state;
+ * `initialThemePreference` and `defaultProfile` are applied at render time, so
+ * changing them never requires re-hydrating.
+ *
+ * Every write bumps a per-field version. A hydration that resolves after a
+ * write skips the fields written meanwhile, so a slow initial read cannot
+ * overwrite a newer value. Setters update state optimistically; when the
+ * storage write fails, the field is rolled back to its previous value (unless
+ * a newer write superseded it) and the returned promise rejects with the
+ * storage error, so callers must handle it. `completeOnboarding` is the one
+ * exception to the rollback: the flag stays `true` for the session, because
+ * rolling it back would trap the user on the onboarding route behind the
+ * `Stack.Protected` guard; only the persistence across restarts is lost.
+ */
 export function UserPreferencesProvider({
   children,
   storage,
@@ -94,46 +127,61 @@ export function UserPreferencesProvider({
     [defaultDisplayName, defaultEmail, defaultAvatarUri]
   );
 
-  const resolvedStorage = useMemo(
-    () => storage ?? createExpoStorage(),
-    [storage]
+  const [resolvedStorage] = useState<StorageAdapter>(
+    () => storage ?? createExpoStorage()
   );
 
   const keys = useMemo(
     () => ({
-      themePreference: createStorageKey<ThemePreference>(
+      themePreference: createStorageKey<unknown>(
         STORAGE_KEYS.themePreference,
-        initialThemePreference,
+        null,
         resolvedStorage
       ),
-      hasCompletedOnboarding: createStorageKey<boolean>(
+      hasCompletedOnboarding: createStorageKey<unknown>(
         STORAGE_KEYS.hasCompletedOnboarding,
-        false,
+        null,
         resolvedStorage
       ),
-      userProfile: createStorageKey<UserProfile>(
+      userProfile: createStorageKey<unknown>(
         STORAGE_KEYS.userProfile,
-        resolvedDefaultProfile,
+        null,
         resolvedStorage
       ),
     }),
-    [initialThemePreference, resolvedDefaultProfile, resolvedStorage]
+    [resolvedStorage]
   );
 
   const [isHydrated, setIsHydrated] = useState(false);
-  const [themePreference, setThemePreferenceState] = useState<ThemePreference>(
-    initialThemePreference
-  );
-  const [hasCompletedOnboarding, setHasCompletedOnboarding] = useState(false);
-  const [userProfile, setUserProfileState] = useState<UserProfile>(
-    resolvedDefaultProfile
+  const [stored, setStored] = useState<StoredPreferences>(
+    EMPTY_STORED_PREFERENCES
   );
 
-  const userProfileRef = useRef<UserProfile>(resolvedDefaultProfile);
+  const storedRef = useRef<StoredPreferences>(EMPTY_STORED_PREFERENCES);
+  const versionsRef = useRef<Record<PreferenceField, number>>({
+    themePreference: 0,
+    hasCompletedOnboarding: 0,
+    userProfile: 0,
+  });
+
+  const themePreference = stored.themePreference ?? initialThemePreference;
+  const hasCompletedOnboarding = stored.hasCompletedOnboarding ?? false;
+  const userProfile = useMemo<UserProfile>(
+    () =>
+      stored.userProfile
+        ? { ...resolvedDefaultProfile, ...stored.userProfile }
+        : resolvedDefaultProfile,
+    [resolvedDefaultProfile, stored.userProfile]
+  );
+
+  const applyFields = useCallback((patch: Partial<StoredPreferences>) => {
+    storedRef.current = { ...storedRef.current, ...patch };
+    setStored(storedRef.current);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
-    setIsHydrated(false);
+    const startVersions = { ...versionsRef.current };
 
     async function hydrate() {
       const [storedTheme, storedOnboarding, storedProfile] = await Promise.all([
@@ -146,20 +194,21 @@ export function UserPreferencesProvider({
         return;
       }
 
-      const nextTheme = isThemePreference(storedTheme)
-        ? storedTheme
-        : initialThemePreference;
-      const nextOnboarding =
-        typeof storedOnboarding === 'boolean' ? storedOnboarding : false;
-      const nextProfile = normalizeUserProfile(
-        storedProfile,
-        resolvedDefaultProfile
-      );
+      const hydrated: StoredPreferences = {
+        themePreference: isThemePreference(storedTheme) ? storedTheme : null,
+        hasCompletedOnboarding:
+          typeof storedOnboarding === 'boolean' ? storedOnboarding : null,
+        userProfile: parseStoredProfile(storedProfile),
+      };
 
-      setThemePreferenceState(nextTheme);
-      setHasCompletedOnboarding(nextOnboarding);
-      userProfileRef.current = nextProfile;
-      setUserProfileState(nextProfile);
+      const patch: Partial<StoredPreferences> = {};
+      for (const field of Object.keys(hydrated) as PreferenceField[]) {
+        if (versionsRef.current[field] === startVersions[field]) {
+          Object.assign(patch, { [field]: hydrated[field] });
+        }
+      }
+
+      applyFields(patch);
       setIsHydrated(true);
     }
 
@@ -168,50 +217,83 @@ export function UserPreferencesProvider({
     return () => {
       cancelled = true;
     };
-  }, [initialThemePreference, keys, resolvedDefaultProfile]);
+  }, [applyFields, keys]);
 
-  const setThemePreference = useCallback(
-    async (pref: ThemePreference) => {
-      setThemePreferenceState(pref);
-      await keys.themePreference.set(pref);
+  const writeField = useCallback(
+    async <K extends PreferenceField>(
+      field: K,
+      value: StoredPreferences[K],
+      persist: () => Promise<void>,
+      rollbackOnFailure = true
+    ): Promise<void> => {
+      const previous = storedRef.current[field];
+      const version = versionsRef.current[field] + 1;
+      versionsRef.current[field] = version;
+      applyFields({ [field]: value } as Partial<StoredPreferences>);
+
+      try {
+        await persist();
+      } catch (error) {
+        if (rollbackOnFailure && versionsRef.current[field] === version) {
+          applyFields({ [field]: previous } as Partial<StoredPreferences>);
+        }
+        throw error;
+      }
     },
-    [keys]
+    [applyFields]
   );
 
-  const completeOnboarding = useCallback(async () => {
-    setHasCompletedOnboarding(true);
-    await keys.hasCompletedOnboarding.set(true);
-  }, [keys]);
+  const setThemePreference = useCallback(
+    (pref: ThemePreference) =>
+      writeField('themePreference', pref, () =>
+        keys.themePreference.set(pref)
+      ),
+    [keys, writeField]
+  );
 
-  const resetOnboarding = useCallback(async () => {
-    setHasCompletedOnboarding(false);
-    await keys.hasCompletedOnboarding.set(false);
-  }, [keys]);
+  const completeOnboarding = useCallback(
+    () =>
+      writeField(
+        'hasCompletedOnboarding',
+        true,
+        () => keys.hasCompletedOnboarding.set(true),
+        false
+      ),
+    [keys, writeField]
+  );
+
+  const resetOnboarding = useCallback(
+    () =>
+      writeField('hasCompletedOnboarding', false, () =>
+        keys.hasCompletedOnboarding.set(false)
+      ),
+    [keys, writeField]
+  );
 
   const updateProfile = useCallback(
-    async (patch: Partial<UserProfile>) => {
+    (patch: Partial<UserProfile>) => {
+      const current = storedRef.current.userProfile;
       const nextProfile: UserProfile = {
-        ...userProfileRef.current,
+        ...resolvedDefaultProfile,
+        ...current,
         ...patch,
-      };
-      userProfileRef.current = nextProfile;
-      setUserProfileState(nextProfile);
-      await keys.userProfile.set(nextProfile);
+      } as UserProfile;
+      return writeField('userProfile', nextProfile, () =>
+        keys.userProfile.set(nextProfile)
+      );
     },
-    [keys]
+    [keys, resolvedDefaultProfile, writeField]
   );
 
   const resetAll = useCallback(async () => {
-    setThemePreferenceState(initialThemePreference);
-    setHasCompletedOnboarding(false);
-    userProfileRef.current = resolvedDefaultProfile;
-    setUserProfileState(resolvedDefaultProfile);
     await Promise.all([
-      keys.themePreference.remove(),
-      keys.hasCompletedOnboarding.remove(),
-      keys.userProfile.remove(),
+      writeField('themePreference', null, () => keys.themePreference.remove()),
+      writeField('hasCompletedOnboarding', null, () =>
+        keys.hasCompletedOnboarding.remove()
+      ),
+      writeField('userProfile', null, () => keys.userProfile.remove()),
     ]);
-  }, [initialThemePreference, keys, resolvedDefaultProfile]);
+  }, [keys, writeField]);
 
   const value = useMemo<UserPreferencesContextValue>(
     () => ({
