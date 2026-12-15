@@ -665,7 +665,8 @@
       "status": "pending"
     },
     "neural": {
-      "status": "pending"
+      "status": "not-applicable",
+      "reason": "Supressor de ruído RNNoise roda em AudioWorklet + WebAssembly no navegador; o React Native não tem AudioWorklet nem um grafo de áudio programável (expo-audio não expõe DSP)."
     },
     "node-css-loader": {
       "status": "not-applicable",
@@ -727,7 +728,8 @@
       "status": "pending"
     },
     "vision": {
-      "status": "pending"
+      "status": "pending",
+      "reason": "Inferência ONNX no dispositivo exige onnxruntime-react-native (não instalado). Só os helpers puros de pré/pós-processamento foram portados (softmax, topK, nms, batchedNms, decodeYolo, BoundingBox, labels, normalização); sessão, Classifier/Detector/Segmenter e pipelines de imagem ficam pendentes."
     },
     "vite": {
       "status": "not-applicable",

@@ -218,4 +218,26 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(TempestSDK.iconAliases['alert-circle']).toBe('circle-exclamation-point');
     expect(TempestSDK.MATERIAL_SYMBOL_FALLBACK).toBe('circle-question-mark');
   });
+
+  it('exports the pure Vision pre/post-processing helpers', () => {
+    expect(typeof TempestSDK.BoundingBox).toBe('function');
+    expect(typeof TempestSDK.softmax).toBe('function');
+    expect(typeof TempestSDK.topK).toBe('function');
+    expect(typeof TempestSDK.nms).toBe('function');
+    expect(typeof TempestSDK.batchedNms).toBe('function');
+    expect(typeof TempestSDK.decodeYolo).toBe('function');
+    expect(typeof TempestSDK.decodeYoloAnchors).toBe('function');
+    expect(typeof TempestSDK.defaultLabels).toBe('function');
+    expect(typeof TempestSDK.resolveLabels).toBe('function');
+    expect(typeof TempestSDK.isUltralyticsClassifier).toBe('function');
+    expect(typeof TempestSDK.resolveNormalization).toBe('function');
+    expect(typeof TempestSDK.OrtVisionError).toBe('function');
+    expect(typeof TempestSDK.LabelMapError).toBe('function');
+    expect(TempestSDK.COCO_CLASSES).toHaveLength(80);
+    expect(TempestSDK.IMAGENET_MEAN).toEqual([0.485, 0.456, 0.406]);
+    expect(TempestSDK.IMAGENET_STD).toEqual([0.229, 0.224, 0.225]);
+    expect(TempestSDK.IDENTITY_MEAN).toEqual([0, 0, 0]);
+    expect(TempestSDK.IDENTITY_STD).toEqual([1, 1, 1]);
+    expect(TempestSDK.CUSTOM_NORMALIZATION).toBe('custom');
+  });
 });
