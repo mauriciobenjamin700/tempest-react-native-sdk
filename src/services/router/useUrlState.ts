@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useNavigation } from 'expo-router';
 import { useCallback, useMemo, useRef } from 'react';
 
 /** A value one URL parameter can hold. Its type is taken from the default. */
@@ -31,6 +31,11 @@ export interface UseUrlStateResult<T extends UrlStateDefaults> {
   reset: (keys?: (keyof T)[], options?: UrlStateWriteOptions) => void;
 }
 
+/** The slice of the route-scoped navigation object `useUrlState` writes through. */
+interface ParamsNavigation {
+  setParams: (params: Record<string, string | undefined>) => void;
+}
+
 function parseValue(raw: string | undefined, fallback: UrlStateValue): UrlStateValue {
   if (raw === undefined) return fallback;
   if (typeof fallback === 'number') {
@@ -47,8 +52,8 @@ function parseValue(raw: string | undefined, fallback: UrlStateValue): UrlStateV
 
 /**
  * Screen state kept in the route's search params (page, filters, sort), typed
- * by its defaults, on top of Expo Router's `useLocalSearchParams` and
- * `router.setParams`.
+ * by its defaults, on top of Expo Router's `useLocalSearchParams` and the
+ * route-scoped `useNavigation().setParams`.
  *
  * Same API as the web SDK: values are parsed by the type of their default, a
  * value that does not parse falls back to it, a value equal to its default is
@@ -56,6 +61,11 @@ function parseValue(raw: string | undefined, fallback: UrlStateValue): UrlStateV
  * merged into a single update. Divergence: every write updates the current
  * screen in place, because pushing the same screen again on a native stack
  * would open a second copy of it; `replace` is therefore accepted and ignored.
+ *
+ * Reads and writes target the route the hook runs in, not the globally focused
+ * one (`router.setParams` would write to the focused route), so a screen in a
+ * background tab or a layout edits its own params. In a layout those are the
+ * layout route's params, not the child screen's.
  *
  * @example
  * const { state, set } = useUrlState({ busca: '', pagina: 1 });
@@ -70,7 +80,7 @@ export function useUrlState<T extends UrlStateDefaults>(
   _options: UrlStateWriteOptions = {}
 ): UseUrlStateResult<T> {
   const params = useLocalSearchParams<Record<string, string | string[]>>();
-  const router = useRouter();
+  const navigation = useNavigation<ParamsNavigation>();
   const defaultsKey = JSON.stringify(defaults);
   const pending = useRef<Record<string, string | undefined> | null>(null);
 
@@ -96,7 +106,7 @@ export function useUrlState<T extends UrlStateDefaults>(
             const raw = params[name];
             return (Array.isArray(raw) ? raw[0] : raw) !== value;
           });
-          if (changed) router.setParams(batch);
+          if (changed) navigation.setParams(batch);
         });
       }
       const batch = pending.current;
@@ -105,7 +115,7 @@ export function useUrlState<T extends UrlStateDefaults>(
         batch[name] = value === null || value === parsedDefaults[name] ? undefined : String(value);
       }
     },
-    [params, router, defaultsKey]
+    [params, navigation, defaultsKey]
   );
 
   const reset = useCallback(

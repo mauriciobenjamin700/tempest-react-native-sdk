@@ -5,6 +5,7 @@ import { RouteGuard, useReturnTo, useUrlState } from '..';
 import { currentLocation, safeReturnPath } from '../returnPath';
 
 const mockRouter = { replace: jest.fn(), push: jest.fn(), setParams: jest.fn() };
+const mockNavigation = { setParams: jest.fn() };
 let mockParams: Record<string, string | string[]> = {};
 
 jest.mock('expo-router', () => {
@@ -12,6 +13,7 @@ jest.mock('expo-router', () => {
   return {
     useRouter: () => mockRouter,
     useLocalSearchParams: () => mockParams,
+    useNavigation: () => mockNavigation,
     useGlobalSearchParams: () => ({ id: '7', page: '2' }),
     usePathname: () => '/orders/7',
     useSegments: () => ['orders', '[id]'],
@@ -100,11 +102,12 @@ describe('useUrlState', () => {
     await act(async () => {
       fireEvent.press(getByText('filtrar'));
     });
-    expect(mockRouter.setParams).toHaveBeenCalledTimes(1);
-    expect(mockRouter.setParams).toHaveBeenCalledWith({ busca: 'abc', pagina: undefined, ativo: 'true' });
+    expect(mockNavigation.setParams).toHaveBeenCalledTimes(1);
+    expect(mockNavigation.setParams).toHaveBeenCalledWith({ busca: 'abc', pagina: undefined, ativo: 'true' });
     await act(async () => {
       fireEvent.press(getByText('limpar'));
     });
-    expect(mockRouter.setParams).toHaveBeenLastCalledWith({ busca: undefined });
+    expect(mockNavigation.setParams).toHaveBeenLastCalledWith({ busca: undefined });
+    expect(mockRouter.setParams).not.toHaveBeenCalled();
   });
 });
