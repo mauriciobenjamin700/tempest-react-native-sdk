@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
+import { renderTextChildren } from '@/shared/utils';
 
 import type { ChatLocale } from '../Chat/chatGroups';
 import { Collapsible } from '../Collapsible';
@@ -65,7 +66,7 @@ export function AIChatTurn({
   const [editing, setEditing] = useState(false);
   const { role, content, reasoning, streaming, error, model, createdAt, attachments } = message;
   const isUser = role === 'user';
-  const body = renderContent ? renderContent(message) : content ? <Text style={styles.text} selectable>{content}</Text> : null;
+  const body = renderContent ? renderTextChildren(renderContent(message), styles.text) : content ? <Text style={styles.text} selectable>{content}</Text> : null;
 
   return (
     <View

@@ -73,7 +73,7 @@ export function AuthPage({
           {subtitle !== undefined ? renderTextChildren(subtitle, styles.subtitle) : null}
         </View>
       ) : null}
-      {children}
+      {renderTextChildren(children, styles.subtitle)}
       {footer !== undefined ? <View style={styles.footer}>{renderTextChildren(footer, styles.footerText)}</View> : null}
     </View>
   );

@@ -102,4 +102,12 @@ describe('Chat', () => {
     expect(onSendError).toHaveBeenCalledWith(failure);
     expect(field.props.value).toBe('olá');
   });
+
+  test('wraps string slots in Text so they render on native', async () => {
+    const { getByText } = await render(
+      <Chat messages={[]} emptyState="Nenhuma mensagem" onSend={jest.fn()} composerActions="Anexar" />
+    );
+    expect(getByText('Nenhuma mensagem').type).toBe('Text');
+    expect(getByText('Anexar').type).toBe('Text');
+  });
 });

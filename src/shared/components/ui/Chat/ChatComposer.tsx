@@ -2,6 +2,7 @@ import type { ReactNode, Ref } from 'react';
 import { Platform, TextInput, type TextInputProps, View } from 'react-native';
 
 import { useStyles, useTheme } from '@/shared/hooks';
+import { renderTextChildren } from '@/shared/utils';
 
 import { Button } from '../Button';
 import { CHAT_STRINGS, type ChatLocale } from './chatGroups';
@@ -84,7 +85,7 @@ export function ChatComposer({
         }}
       />
       <View style={styles.composerActions}>
-        {actions}
+        {renderTextChildren(actions, styles.metaText)}
         <Button
           label={sendLabel ?? strings.send}
           size="sm"

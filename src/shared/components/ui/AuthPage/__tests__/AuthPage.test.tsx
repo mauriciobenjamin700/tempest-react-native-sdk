@@ -51,4 +51,9 @@ describe('AuthPage', () => {
     await rerender(<AuthPage back="javascript:alert(1)" locale="en" />);
     expect(queryByLabelText('Back')).toBeNull();
   });
+
+  test('wraps string children in Text so they render on native', async () => {
+    const { getByText } = await render(<AuthPage title="Entrar">Conteúdo</AuthPage>);
+    expect(getByText('Conteúdo').type).toBe('Text');
+  });
 });

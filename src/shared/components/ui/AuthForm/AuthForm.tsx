@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
+import { renderTextChildren } from '@/shared/utils';
 
 import { Alert } from '../Alert';
 import { Button } from '../Button';
@@ -73,7 +74,7 @@ export function AuthForm<TSchema extends AuthSchema<unknown>>({
           onChange={(value) => form.setValue(field.name, value)}
         />
       ))}
-      {beforeSubmit}
+      {renderTextChildren(beforeSubmit, styles.hintText)}
       <Button
         label={submitLabel ?? t.submit}
         size="lg"
@@ -84,10 +85,10 @@ export function AuthForm<TSchema extends AuthSchema<unknown>>({
       {social !== undefined ? (
         <>
           <AuthDivider label={text.divider} />
-          <View style={styles.social}>{social}</View>
+          <View style={styles.social}>{renderTextChildren(social, styles.hintText)}</View>
         </>
       ) : null}
-      {afterSubmit}
+      {renderTextChildren(afterSubmit, styles.hintText)}
     </View>
   );
 }

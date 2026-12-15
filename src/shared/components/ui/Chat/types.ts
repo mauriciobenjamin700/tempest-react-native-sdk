@@ -19,6 +19,7 @@ export type ChatProps = Omit<ViewProps, 'children'> & {
   typing?: readonly string[];
   renderAvatar?: (message: ChatMessage) => ReactNode;
   header?: ReactNode;
+  /** Shown when there are no messages. A bare string is wrapped in a `Text`. */
   emptyState?: ReactNode;
   /** Gap that still keeps consecutive messages in one run. Default 5 min. */
   groupWindowMs?: number;

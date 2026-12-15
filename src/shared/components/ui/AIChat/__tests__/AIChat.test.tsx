@@ -114,6 +114,21 @@ describe('AIChat', () => {
     expect(onEditSubmit).toHaveBeenCalledWith(failed[0], 'Quanto é 3+3?');
   });
 
+  test('wraps string slots and renderContent results in Text', async () => {
+    const { getByText } = await render(
+      <AIChat
+        messages={turns}
+        onSend={jest.fn()}
+        composerActions="Modelo"
+        renderContent={(message) => message.content.toUpperCase()}
+      />
+    );
+    expect(getByText('QUANTO É 2+2?').type).toBe('Text');
+    expect(getByText('Modelo').type).toBe('Text');
+    const empty = await render(<AIChat messages={[]} emptyState="Comece aqui" />);
+    expect(empty.getByText('Comece aqui').type).toBe('Text');
+  });
+
   test('with useAIChatStream the composer clears and the editor closes while streaming', async () => {
     const { getByLabelText, getByText, queryByLabelText } = await render(<StreamingChat />);
     const field = getByLabelText('Pergunte alguma coisa…');

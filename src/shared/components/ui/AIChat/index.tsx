@@ -90,7 +90,7 @@ export function AIChat({
           onScroll={onScroll}
           onContentSizeChange={onContentSizeChange}>
           {turns.length === 0 && !showSuggestions
-            ? (emptyState ?? <EmptyState title={strings.empty} description={strings.emptyHint} />)
+            ? (emptyState !== undefined ? renderTextChildren(emptyState, styles.text) : <EmptyState title={strings.empty} description={strings.emptyHint} />)
             : turns.map((message) => (
                 <AIChatTurn
                   key={message.id}

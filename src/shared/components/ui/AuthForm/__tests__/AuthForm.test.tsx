@@ -108,4 +108,14 @@ describe('AuthForm', () => {
     await press(getByText('Enviar'));
     expect(onSubmit).toHaveBeenCalledWith({ terms: true, code: '42' });
   });
+
+  test('wraps string slots in Text so they render on native', async () => {
+    const schema: AuthSchema<{ code: string }> = { safeParse: (input) => ({ success: true, data: input as { code: string } }) };
+    const { getByText } = await render(
+      <AuthForm schema={schema} fields={[{ name: 'code', label: 'Código' }]} onSubmit={jest.fn()} beforeSubmit="Antes" afterSubmit="Depois" social="Google" />
+    );
+    expect(getByText('Antes').type).toBe('Text');
+    expect(getByText('Depois').type).toBe('Text');
+    expect(getByText('Google').type).toBe('Text');
+  });
 });

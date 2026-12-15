@@ -70,7 +70,9 @@ export interface AuthFormProps<TSchema extends AuthSchema<unknown>> {
   submitLabel?: string;
   /** Initial values. Fields left out start as `""` (`false` for checkboxes). */
   defaultValues?: Partial<Record<AuthFieldName<TSchema>, unknown>>;
+  /** Above the submit button. A bare string is wrapped in a `Text`. */
   beforeSubmit?: ReactNode;
+  /** Below the form. A bare string is wrapped in a `Text`. */
   afterSubmit?: ReactNode;
   /** Social sign-in buttons, under a divider reading `labels.divider`. */
   social?: ReactNode;

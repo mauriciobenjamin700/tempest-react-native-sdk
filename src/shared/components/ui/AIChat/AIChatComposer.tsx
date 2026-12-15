@@ -93,7 +93,7 @@ export function AIChatComposer({
           }}
         />
         <View style={styles.composerActions}>
-          {actions}
+          {renderTextChildren(actions, styles.meta)}
           {showStop ? (
             <Button label={strings.stop} size="sm" variant="secondary" onPress={onStop} />
           ) : (

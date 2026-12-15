@@ -46,5 +46,6 @@ export type AuthPageProps = Omit<ViewProps, 'children'> & {
   /** `"main"` (default) sets `role="main"`; `"div"` sets no landmark role. */
   as?: 'main' | 'div';
   locale?: AuthLocale;
+  /** The form. Bare text is wrapped in a `Text` so it renders on native. */
   children?: ReactNode;
 };

@@ -19,9 +19,11 @@ export type AIChatProps = Omit<ViewProps, 'children'> & {
   pending?: boolean;
   suggestions?: readonly string[];
   renderAvatar?: (message: AIChatMessage) => ReactNode;
+  /** Replaces a turn's body. A bare string result is wrapped in a `Text`. */
   renderContent?: (message: AIChatMessage) => ReactNode;
   votes?: Readonly<Record<string, AIChatVote>>;
   header?: ReactNode;
+  /** Shown on an empty transcript. A bare string is wrapped in a `Text`. */
   emptyState?: ReactNode;
   showSystem?: boolean;
   defaultReasoningOpen?: boolean;

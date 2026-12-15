@@ -90,7 +90,7 @@ export function Chat({
           if (stuckToBottom.current) scroll.current?.scrollToEnd({ animated: false });
         }}>
         {messages.length === 0 ? (
-          (emptyState ?? <EmptyState title={strings.empty} />)
+          (emptyState !== undefined ? renderTextChildren(emptyState, styles.bodyText) : <EmptyState title={strings.empty} />)
         ) : (
           <ChatSections
             sections={sections}
