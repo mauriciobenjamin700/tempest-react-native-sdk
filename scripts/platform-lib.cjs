@@ -65,10 +65,23 @@ function isWithin(target, dir) {
 }
 
 /**
+ * Tells whether a file is a jest test (inside `__tests__/` or named
+ * `*.test.*`).
+ *
+ * @param {string} file Repo-relative POSIX path.
+ * @returns {boolean} `true` for test files.
+ */
+function isTestFile(file) {
+  return /(?:^|\/)__tests__\//.test(file) || /\.test\.[cm]?[jt]sx?$/.test(file);
+}
+
+/**
  * Checks one file against the platform contract.
  *
  * Rules: only `src/<platform>/**` and `src/sdk/<platform>.ts` may import
- * `src/<platform>`; the root entry never imports a platform entry.
+ * `src/<platform>`; the root entry never imports a platform entry. Test files
+ * may also import the test doubles under `src/<platform>/__mocks__`, which are
+ * jest fixtures and never part of a bundle.
  *
  * @param {string} file Repo-relative POSIX path.
  * @param {string} source File contents.
@@ -82,7 +95,10 @@ function checkFile(file, source) {
     for (const platform of PLATFORMS) {
       const platformDir = `src/${platform}`;
       const entry = `src/sdk/${platform}`;
-      const allowed = isWithin(file, platformDir) || file === `${entry}.ts`;
+      const allowed =
+        isWithin(file, platformDir) ||
+        file === `${entry}.ts` ||
+        (isTestFile(file) && isWithin(target, `${platformDir}/__mocks__`));
       if (isWithin(target, platformDir) && !allowed) {
         violations.push(
           `${file} imports '${specifier}': only ${platformDir}/ and ${entry}.ts may import ${platformDir}`,
@@ -101,6 +117,7 @@ module.exports = {
   ROOT_ENTRY,
   SOURCE_EXTENSIONS,
   checkFile,
+  isTestFile,
   extractSpecifiers,
   resolveSpecifier,
 };
