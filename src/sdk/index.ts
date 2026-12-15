@@ -37,6 +37,8 @@ export {
   type TempestProviderProps,
 } from '@/core/providers/TempestProvider';
 
+export { AppProviders, type AppProvidersProps } from '@/core/providers/AppProviders';
+
 export {
   DEFAULT_USER_PROFILE,
   UserPreferencesContext,
@@ -411,3 +413,17 @@ export {
   type ResolveLabelsOptions,
   type TopKResult,
 } from '@/services/vision';
+
+// Router (Expo Router)
+export {
+  RouteGuard,
+  useReturnTo,
+  useUrlState,
+  type RouteGuardProps,
+  type RouteGuardResult,
+  type UrlStateDefaults,
+  type UrlStatePatch,
+  type UrlStateValue,
+  type UrlStateWriteOptions,
+  type UseUrlStateResult,
+} from '@/services/router';

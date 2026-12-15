@@ -691,7 +691,9 @@
       "status": "pending"
     },
     "router": {
-      "status": "pending"
+      "status": "native-equivalent",
+      "as": "expo-router + RouteGuard / useReturnTo / useUrlState",
+      "note": "Roteamento por arquivos do Expo Router substitui AppRouter/defineRoutes e as reexportações do react-router; RouteGuard, useReturnTo e useUrlState mantêm a API (from viaja como search param, escrita sempre in-place)."
     },
     "share": {
       "status": "pending"

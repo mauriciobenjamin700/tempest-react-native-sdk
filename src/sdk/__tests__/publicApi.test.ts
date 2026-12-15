@@ -240,4 +240,12 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(TempestSDK.IDENTITY_STD).toEqual([1, 1, 1]);
     expect(TempestSDK.CUSTOM_NORMALIZATION).toBe('custom');
   });
+
+  it('exports AppProviders and the Expo Router helpers', () => {
+    expect(typeof TempestSDK.AppProviders).toBe('function');
+    expect(typeof TempestSDK.RouteGuard).toBe('function');
+    expect(typeof TempestSDK.useReturnTo).toBe('function');
+    expect(typeof TempestSDK.useUrlState).toBe('function');
+  });
+
 });
