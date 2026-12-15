@@ -160,4 +160,16 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.createHttpClient).toBe('function');
     expect(typeof TempestSDK.createInMemoryCsrfAdapter).toBe('function');
   });
+
+  it('exports Telemetry adapters, reporter and provider', () => {
+    expect(TempestSDK.consoleTelemetryAdapter).toBeDefined();
+    expect(typeof TempestSDK.createAppErrorReporter).toBe('function');
+    expect(typeof TempestSDK.createAppErrorTelemetryAdapter).toBe('function');
+    expect(typeof TempestSDK.createDeviceFacts).toBe('function');
+    expect(typeof TempestSDK.createPostHogTelemetryAdapter).toBe('function');
+    expect(typeof TempestSDK.createSentryTelemetryAdapter).toBe('function');
+    expect(typeof TempestSDK.describeAppError).toBe('function');
+    expect(typeof TempestSDK.TelemetryProvider).toBe('function');
+    expect(typeof TempestSDK.useTelemetry).toBe('function');
+  });
 });
