@@ -279,6 +279,14 @@ export {
   type KanbanProps,
 } from '@/shared/components/ui';
 
+export {
+  Scheduler,
+  type DayWindow,
+  type PlacedEvent,
+  type SchedulerEvent,
+  type SchedulerProps,
+} from '@/shared/components/ui';
+
 // Composite Overlays & Media
 export {
   CameraPreview,

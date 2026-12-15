@@ -169,3 +169,10 @@ export {
   type KanbanMove,
   type KanbanProps,
 } from './Kanban';
+export {
+  type DayWindow,
+  type PlacedEvent,
+  Scheduler,
+  type SchedulerEvent,
+  type SchedulerProps,
+} from './Scheduler';
