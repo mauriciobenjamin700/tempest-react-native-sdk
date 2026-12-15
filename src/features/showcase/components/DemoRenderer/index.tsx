@@ -9,6 +9,7 @@ import { CardsListsDemo } from '../demos/CardsListsDemo';
 import { DisplayDemo } from '../demos/DisplayDemo';
 import { FormControlsDemo } from '../demos/FormControlsDemo';
 import { FoundationsDemo } from '../demos/FoundationsDemo';
+import { LayoutDisplayDemo } from '../demos/LayoutDisplayDemo';
 import { MasksDemo } from '../demos/MasksDemo';
 import { ModalSheetDemo } from '../demos/ModalSheetDemo';
 import { createStyles } from './styles.module';
@@ -41,5 +42,7 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <CameraDemo />;
     case 'masks':
       return <MasksDemo />;
+    case 'layout-display':
+      return <LayoutDisplayDemo />;
   }
 }

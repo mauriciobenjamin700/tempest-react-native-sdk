@@ -74,6 +74,22 @@ const custom = createTheme('light', { colors: { accent: '#4F6EF7' } });`,
     tags: ['avatar', 'empty', 'text', 'view', 'link', 'typography'],
   },
   {
+    slug: 'layout-display',
+    name: 'Layout & Display',
+    category: 'UI Primitives',
+    description:
+      'Tag removível, AvatarGroup com chip +N, Spacer, Center, AspectRatio e Image com fallback sobre expo-image.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { AspectRatio, AvatarGroup, Image, Tag } from '@/shared/components/ui';
+
+<Tag variant="primary" onRemove={removeFilter}>São Paulo</Tag>
+<AvatarGroup label="Participantes" max={3} items={people} onOverflowClick={openAll} />
+<AspectRatio ratio={16 / 9}>
+  <Image src={cover} fallback={placeholder} alt="Capa" style={{ width: '100%', height: '100%' }} />
+</AspectRatio>`,
+    tags: ['tag', 'chip', 'avatar-group', 'spacer', 'center', 'aspect-ratio', 'image', 'layout'],
+  },
+  {
     slug: 'modal-sheet',
     name: 'ModalSheet',
     category: 'Overlays & Media',

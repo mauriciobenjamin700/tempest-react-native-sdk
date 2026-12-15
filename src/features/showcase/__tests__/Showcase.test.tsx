@@ -137,8 +137,8 @@ describe('Showcase feature', () => {
   });
 
   describe('Registry helpers', () => {
-    test('registers all 8 showcase items across 4 categories and supports search/lookup', () => {
-      expect(SHOWCASE_REGISTRY).toHaveLength(8);
+    test('registers all 9 showcase items across 4 categories and supports search/lookup', () => {
+      expect(SHOWCASE_REGISTRY).toHaveLength(9);
       expect(findShowcaseItem('camera')?.name).toBe('Hybrid Camera');
       expect(findShowcaseItem('unknown')).toBeUndefined();
 
@@ -218,6 +218,20 @@ describe('Showcase feature', () => {
       await fireEvent.changeText(phoneInput, '1133445566');
       expect(getByDisplayValue('(11) 3344-5566')).toBeTruthy();
       expect(getByText('onlyDigits: 1133445566')).toBeTruthy();
+    });
+
+    test('removes tags and counts overflow presses in LayoutDisplayDemo', async () => {
+      const { getAllByRole, getByRole, getByText, queryByText } = await renderWithProviders(
+        <ComponentDetailScreen slug="layout-display" />
+      );
+
+      expect(getByText('São Paulo')).toBeTruthy();
+      await fireEvent.press(getAllByRole('button', { name: 'Remover' })[0]);
+      expect(queryByText('São Paulo')).toBeNull();
+
+      await fireEvent.press(getByRole('button', { name: 'Mais 3' }));
+      expect(getByText('+N pressionado: 1')).toBeTruthy();
+      expect(getByText('Conteúdo centralizado')).toBeTruthy();
     });
 
     test('opens ModalSheet in ModalSheetDemo and applies selected density', async () => {
