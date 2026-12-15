@@ -209,6 +209,13 @@ export {
   type TruncateTextProps,
 } from '@/shared/components/ui';
 
+export {
+  DataList,
+  VirtualList,
+  type DataListProps,
+  type VirtualListProps,
+} from '@/shared/components/ui';
+
 // Composite Overlays & Media
 export {
   CameraPreview,
