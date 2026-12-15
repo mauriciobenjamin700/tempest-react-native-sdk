@@ -73,6 +73,7 @@ export function ToastProvider({
   const insets = useSafeAreaInsets();
   const [toasts, setToasts] = useState<ToastEntry[]>([]);
   const counter = useRef(0);
+  const revision = useRef(0);
 
   const dismiss = useCallback((id: string): void => {
     setToasts((current) => current.filter((toast) => toast.id !== id));
@@ -80,8 +81,7 @@ export function ToastProvider({
 
   const show = useCallback(
     (options: ToastOptions): string => {
-      counter.current += 1;
-      const id = options.id ?? `toast-${counter.current}`;
+      const id = options.id ?? `toast-${++counter.current}`;
       if (!options.title && !options.description && !rendersSomething(options.icon)) {
         return id;
       }
@@ -91,6 +91,7 @@ export function ToastProvider({
         variant: options.variant ?? 'info',
         duration: options.duration ?? defaultDuration,
         align: options.align ?? 'start',
+        revision: ++revision.current,
       };
       setToasts((current) =>
         current.some((toast) => toast.id === id)

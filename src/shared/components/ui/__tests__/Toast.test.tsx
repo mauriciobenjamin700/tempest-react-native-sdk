@@ -82,6 +82,30 @@ describe('ToastProvider / useToast', () => {
     expect(screen.queryByText('Enviado')).toBeNull();
   });
 
+  it('restarts the auto-dismiss timer when a toast is replaced by id', async () => {
+    const toast = await renderToast({ defaultDuration: 4000 });
+    await act(async () => {
+      toast.info('Enviando…', { id: 'upload' });
+    });
+    await act(async () => jest.advanceTimersByTime(3900));
+    await act(async () => {
+      toast.info('Enviado', { id: 'upload' });
+    });
+    await act(async () => jest.advanceTimersByTime(3900));
+    expect(screen.getByText('Enviado')).toBeOnTheScreen();
+    await act(async () => jest.advanceTimersByTime(100));
+    expect(screen.queryByText('Enviado')).toBeNull();
+  });
+
+  it('counts generated ids only, like the web SDK', async () => {
+    const toast = await renderToast();
+    let ids: string[] = [];
+    await act(async () => {
+      ids = [toast.info('Fixo', { id: 'fixed' }), toast.info('Gerado')];
+    });
+    expect(ids).toEqual(['fixed', 'toast-1']);
+  });
+
   it('skips a toast with no text and no renderable icon', async () => {
     const toast = await renderToast();
     await act(async () => {

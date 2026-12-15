@@ -47,6 +47,8 @@ export type ToastEntry = Omit<ToastOptions, 'id' | 'variant' | 'duration' | 'ali
   variant: ToastVariant;
   duration: number;
   align: ToastAlign;
+  /** Bumped on every `show`, so a toast replaced by id restarts its timer. */
+  revision: number;
 };
 
 type ShortcutOptions = Omit<ToastOptions, 'variant' | 'description'>;

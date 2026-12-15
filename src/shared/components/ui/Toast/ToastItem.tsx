@@ -22,7 +22,8 @@ type ToastItemProps = {
 /**
  * One toast: optional leading icon, title, description and close button.
  *
- * Auto-dismisses after `duration` ms (`0` keeps it). It fades and slides in
+ * Auto-dismisses after `duration` ms (`0` keeps it); showing it again with
+ * the same `id` restarts the countdown with the new content. It fades and slides in
  * unless the OS asks for reduced motion. Announcement: Android and web read
  * it through the stack's polite live region; iOS has no live regions, so the
  * text is announced once with `AccessibilityInfo.announceForAccessibility`.
@@ -31,7 +32,7 @@ export function ToastItem({ toast, onDismiss, fromTop }: ToastItemProps) {
   const theme = useTheme();
   const styles = useStyles(createStyles);
   const { progress } = useEnterTransition(true);
-  const { id, duration, title, description } = toast;
+  const { id, duration, revision, title, description } = toast;
 
   useEffect(() => {
     if (!duration) {
@@ -39,7 +40,7 @@ export function ToastItem({ toast, onDismiss, fromTop }: ToastItemProps) {
     }
     const timer = setTimeout(() => onDismiss(id), duration);
     return () => clearTimeout(timer);
-  }, [id, duration, onDismiss]);
+  }, [id, duration, revision, onDismiss]);
 
   useEffect(() => {
     const message = [title, description].filter(Boolean).join('. ');
