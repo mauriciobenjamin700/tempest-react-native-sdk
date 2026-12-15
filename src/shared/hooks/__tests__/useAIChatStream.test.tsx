@@ -16,6 +16,7 @@ describe('useAIChatStream', () => {
     await act(async () => {
       await result.current.onSend('oi');
     });
+    await waitFor(() => expect(result.current.generating).toBe(false));
     const [user, assistant] = result.current.messages;
     expect(user).toMatchObject({ role: 'user', content: 'oi' });
     expect(assistant).toMatchObject({ role: 'assistant', content: 'Olá, mundo', streaming: false, model: 'tiny' });
@@ -31,6 +32,7 @@ describe('useAIChatStream', () => {
     await act(async () => {
       await result.current.onSend('2+2');
     });
+    await waitFor(() => expect(result.current.generating).toBe(false));
     expect(result.current.messages[1]).toMatchObject({ content: '4', reasoning: 'pensando' });
   });
 
@@ -72,7 +74,7 @@ describe('useAIChatStream', () => {
     await act(async () => {
       await result.current.onSend('oi');
     });
-    expect(result.current.messages[1]).toMatchObject({ error: 'rate limit', streaming: false });
+    await waitFor(() => expect(result.current.messages[1]).toMatchObject({ error: 'rate limit', streaming: false }));
     expect(onError).toHaveBeenCalledTimes(1);
     await act(async () => {
       result.current.onRetry(result.current.messages[1]);
@@ -88,9 +90,64 @@ describe('useAIChatStream', () => {
     await act(async () => {
       await result.current.onSend('um');
     });
+    await waitFor(() => expect(result.current.generating).toBe(false));
     await act(async () => {
       await result.current.onEditSubmit(result.current.messages[0], 'dois');
     });
-    expect(result.current.messages.map((m) => m.content)).toEqual(['dois', 're: dois']);
+    await waitFor(() => expect(result.current.messages.map((m) => m.content)).toEqual(['dois', 're: dois']));
+  });
+
+  test('onSend and onEditSubmit resolve on commit, before the stream ends', async () => {
+    const stream = jest.fn(() => new Promise<void>(() => undefined));
+    const { result } = await renderHook(() => useAIChatStream({ stream }));
+    let settled = false;
+    await act(async () => {
+      void result.current.onSend('oi').then(() => {
+        settled = true;
+      });
+    });
+    expect(settled).toBe(true);
+    expect(result.current.generating).toBe(true);
+    let edited = false;
+    await act(async () => {
+      void result.current.onEditSubmit(result.current.messages[0], 'olá').then(() => {
+        edited = true;
+      });
+    });
+    expect(edited).toBe(true);
+    expect(result.current.messages[0].content).toBe('olá');
+    expect(result.current.generating).toBe(true);
+  });
+
+  test('aborts the turn in flight on unmount', async () => {
+    let signal: AbortSignal | undefined;
+    const stream = jest.fn((request: AIChatStreamRequest) => {
+      signal = request.signal;
+      return new Promise<void>(() => undefined);
+    });
+    const { result, unmount } = await renderHook(() => useAIChatStream({ stream }));
+    await act(async () => {
+      await result.current.onSend('oi');
+    });
+    expect(signal?.aborted).toBe(false);
+    await unmount();
+    expect(signal?.aborted).toBe(true);
+  });
+
+  test('ignores chunks a callback source emits after it resolved', async () => {
+    let late: (chunk: string) => void = () => undefined;
+    const stream = async ({ emit }: AIChatStreamRequest) => {
+      emit('a');
+      late = emit;
+    };
+    const { result } = await renderHook(() => useAIChatStream({ stream }));
+    await act(async () => {
+      await result.current.onSend('oi');
+    });
+    await waitFor(() => expect(result.current.generating).toBe(false));
+    await act(async () => {
+      late('b');
+    });
+    expect(result.current.messages[1].content).toBe('a');
   });
 });

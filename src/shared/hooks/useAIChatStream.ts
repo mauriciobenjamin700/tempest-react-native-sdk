@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import type { AIChatMessage } from '@/shared/components/ui/AIChat/aiChatTurns';
 
@@ -44,7 +44,12 @@ export interface UseAIChatStreamOptions {
 /** What {@link useAIChatStream} returns; every callback matches an `AIChat` prop. */
 export interface UseAIChatStreamResult {
   messages: readonly AIChatMessage[];
-  /** Ask a new question. */
+  /**
+   * Ask a new question. Resolves as soon as the user turn and the empty
+   * assistant turn are committed, not when the answer ends, so a composer that
+   * awaits it clears right away; the stream outcome lands in `messages` and
+   * `onError`.
+   */
   onSend: (text: string) => Promise<void>;
   /** Abort the turn in flight; what streamed so far is kept. */
   onStop: () => void;
@@ -52,7 +57,10 @@ export interface UseAIChatStreamResult {
   onRegenerate: (message: AIChatMessage) => void;
   /** Same as `onRegenerate`, for a turn that carries an `error`. */
   onRetry: (message: AIChatMessage) => void;
-  /** Replace a user turn's text, drop what followed and ask again. */
+  /**
+   * Replace a user turn's text, drop what followed and ask again. Resolves on
+   * commit, like `onSend`, so the inline editor closes right away.
+   */
   onEditSubmit: (message: AIChatMessage, text: string) => Promise<void>;
   /** Whether a turn is streaming. */
   generating: boolean;
@@ -76,6 +84,9 @@ function isAbort(error: unknown): boolean {
  * callback — with no network SDK dependency. Not in the web SDK (where the app
  * owns the transport); added here because React Native has no `EventSource`
  * and every app ended up writing this state machine.
+ *
+ * The turn in flight is aborted when the component unmounts, and chunks a
+ * callback source emits after it resolved (or after `stop()`) are ignored.
  *
  * @example
  * const chat = useAIChatStream({
@@ -102,23 +113,34 @@ export function useAIChatStream({
   const latest = useRef<readonly AIChatMessage[]>(initialMessages);
   const controller = useRef<AbortController | null>(null);
 
+  const mounted = useRef(true);
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      controller.current?.abort();
+    };
+  }, []);
+
   const commit = (next: readonly AIChatMessage[]): void => {
     latest.current = next;
-    setMessagesState(next);
+    if (mounted.current) setMessagesState(next);
   };
 
   const patch = (id: string, update: (message: AIChatMessage) => AIChatMessage): void => {
     commit(latest.current.map((message) => (message.id === id ? update(message) : message)));
   };
 
-  const generate = async (history: readonly AIChatMessage[], prompt: string): Promise<void> => {
-    controller.current?.abort();
-    const abort = new AbortController();
-    controller.current = abort;
-    const id = nextId('assistant');
-    commit([...history, { id, role: 'assistant', content: '', streaming: true, createdAt: Date.now(), model }]);
+  const run = async (
+    abort: AbortController,
+    id: string,
+    history: readonly AIChatMessage[],
+    prompt: string
+  ): Promise<void> => {
+    let done = false;
     const apply = (chunk: AIChatStreamChunk): void => {
-      if (abort.signal.aborted) return;
+      if (done || abort.signal.aborted) return;
       const delta = typeof chunk === 'string' ? { content: chunk } : chunk;
       patch(id, (message) => ({
         ...message,
@@ -134,8 +156,10 @@ export function useAIChatStream({
           apply(chunk);
         }
       }
+      done = true;
       patch(id, (message) => ({ ...message, streaming: false }));
     } catch (error) {
+      done = true;
       if (abort.signal.aborted || isAbort(error)) {
         patch(id, (message) => ({ ...message, streaming: false }));
         return;
@@ -147,8 +171,19 @@ export function useAIChatStream({
       }));
       onError?.(error);
     } finally {
+      done = true;
       if (controller.current === abort) controller.current = null;
     }
+  };
+
+  const generate = (history: readonly AIChatMessage[], prompt: string): Promise<void> => {
+    controller.current?.abort();
+    const abort = new AbortController();
+    controller.current = abort;
+    const id = nextId('assistant');
+    commit([...history, { id, role: 'assistant', content: '', streaming: true, createdAt: Date.now(), model }]);
+    void run(abort, id, history, prompt);
+    return Promise.resolve();
   };
 
   const askAgain = (message: AIChatMessage): void => {

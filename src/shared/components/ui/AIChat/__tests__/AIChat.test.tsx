@@ -2,6 +2,8 @@ import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 import * as Clipboard from 'expo-clipboard';
 import { AccessibilityInfo } from 'react-native';
 
+import { useAIChatStream } from '@/shared/hooks';
+
 import { AIChat, isGenerating, lastAssistantId, tailSignature, visibleTurns, type AIChatMessage } from '../index';
 
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(() => Promise.resolve(true)) }));
@@ -11,6 +13,18 @@ const turns: AIChatMessage[] = [
   { id: 'u1', role: 'user', content: 'Quanto é 2+2?' },
   { id: 'a1', role: 'assistant', content: '4', model: 'tiny', reasoning: 'soma simples' },
 ];
+
+function StreamingChat() {
+  const chat = useAIChatStream({ stream: () => new Promise<void>(() => undefined) });
+  return (
+    <AIChat
+      messages={chat.messages}
+      onSend={chat.onSend}
+      onStop={chat.onStop}
+      onEditSubmit={chat.onEditSubmit}
+    />
+  );
+}
 
 describe('aiChatTurns helpers', () => {
   test('filter system turns, detect streaming and find the newest answer', () => {
@@ -98,5 +112,24 @@ describe('AIChat', () => {
       fireEvent.press(getByText('Enviar edição'));
     });
     expect(onEditSubmit).toHaveBeenCalledWith(failed[0], 'Quanto é 3+3?');
+  });
+
+  test('with useAIChatStream the composer clears and the editor closes while streaming', async () => {
+    const { getByLabelText, getByText, queryByLabelText } = await render(<StreamingChat />);
+    const field = getByLabelText('Pergunte alguma coisa…');
+    await fireEvent.changeText(field, 'Oi');
+    await act(async () => {
+      fireEvent.press(getByText('Enviar'));
+    });
+    expect(getByText('Parar')).toBeTruthy();
+    expect(getByLabelText('Pergunte alguma coisa…').props.value).toBe('');
+    await fireEvent.press(getByLabelText('Editar'));
+    await fireEvent.changeText(getByLabelText('Editando a mensagem'), 'Olá');
+    await act(async () => {
+      fireEvent.press(getByText('Enviar edição'));
+    });
+    expect(queryByLabelText('Editando a mensagem')).toBeNull();
+    expect(getByText('Olá')).toBeTruthy();
+    expect(getByText('Parar')).toBeTruthy();
   });
 });
