@@ -209,6 +209,22 @@ export {
   type TruncateTextProps,
 } from '@/shared/components/ui';
 
+export {
+  AreaChart,
+  BarChart,
+  DEFAULT_CHART_COLORS,
+  LineChart,
+  PieChart,
+  useChartChrome,
+  useChartColors,
+  type CartesianAxisChartProps,
+  type CartesianChartProps,
+  type ChartChrome,
+  type ChartData,
+  type PieChartProps,
+  type ValueAxisProps,
+} from '@/shared/components/charts';
+
 // Composite Overlays & Media
 export {
   CameraPreview,

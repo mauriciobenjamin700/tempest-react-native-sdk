@@ -160,4 +160,14 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.createHttpClient).toBe('function');
     expect(typeof TempestSDK.createInMemoryCsrfAdapter).toBe('function');
   });
+
+  it('exports Data Visualization components and charts', () => {
+    expect(typeof TempestSDK.AreaChart).toBe('function');
+    expect(typeof TempestSDK.BarChart).toBe('function');
+    expect(typeof TempestSDK.LineChart).toBe('function');
+    expect(typeof TempestSDK.PieChart).toBe('function');
+    expect(Array.isArray(TempestSDK.DEFAULT_CHART_COLORS)).toBe(true);
+    expect(typeof TempestSDK.useChartColors).toBe('function');
+    expect(typeof TempestSDK.useChartChrome).toBe('function');
+  });
 });
