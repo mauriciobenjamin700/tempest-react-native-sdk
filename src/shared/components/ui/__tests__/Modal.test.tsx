@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { AccessibilityInfo, StyleSheet } from 'react-native';
 
 import { Modal, type ModalProps } from '../index';
-import { findHostAncestor } from './overlayTestUtils';
+import { findHostAncestor } from '../__testUtils__/overlay';
 
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 24, right: 0, bottom: 16, left: 0 }),

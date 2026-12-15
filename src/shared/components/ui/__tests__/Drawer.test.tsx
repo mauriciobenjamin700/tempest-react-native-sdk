@@ -3,7 +3,7 @@ import { AccessibilityInfo, StyleSheet } from 'react-native';
 
 import { getDrawerFrame } from '../Drawer/placement';
 import { Drawer, type DrawerProps } from '../index';
-import { findHostAncestor } from './overlayTestUtils';
+import { findHostAncestor } from '../__testUtils__/overlay';
 
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 30, right: 0, bottom: 20, left: 0 }),

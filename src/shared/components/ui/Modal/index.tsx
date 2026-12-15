@@ -71,9 +71,7 @@ export type ModalProps = {
  * fade is skipped when the OS asks for reduced motion.
  *
  * @example
- * <Modal open={open} onClose={close} title="Editar" footer={<Button label="Salvar" onPress={save} />}>
- *   <Input label="Nome" />
- * </Modal>
+ * <Modal open={open} onClose={close} title="Editar" footer={footer}>{form}</Modal>
  */
 export function Modal({
   open,
@@ -96,8 +94,7 @@ export function Modal({
   const reduced = usePrefersReducedMotion();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const isFullscreen =
-    fullscreen || (fullscreenOnMobile && width < MODAL_MOBILE_BREAKPOINT);
+  const isFullscreen = fullscreen || (fullscreenOnMobile && width < MODAL_MOBILE_BREAKPOINT);
   const label = textOf(title) ?? ariaLabel;
 
   return (
