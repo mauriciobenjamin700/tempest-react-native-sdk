@@ -220,6 +220,7 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.createZip).toBe('function');
     expect(typeof TempestSDK.storage.get).toBe('function');
     expect(typeof TempestSDK.writeXlsx).toBe('function');
+    expect(typeof TempestSDK.setDevBuild).toBe('function');
     expect(typeof TempestSDK.createI18n).toBe('function');
     expect(typeof TempestSDK.I18nProvider).toBe('function');
     expect(typeof TempestSDK.resolveDeviceLocale).toBe('function');
@@ -303,6 +304,17 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.useDescribeApiError).toBe('function');
     expect(typeof TempestSDK.usePoll).toBe('function');
     expect(TempestSDK.DEFAULT_API_ERROR_STRINGS).toBeDefined();
+    expect(typeof TempestSDK.createLocalUploadStorage).toBe('function');
+    expect(typeof TempestSDK.createResumableUpload).toBe('function');
+    expect(typeof TempestSDK.csrfHeaders).toBe('function');
+    expect(TempestSDK.DEFAULT_CHUNK_SIZE).toBe(5 * 1024 * 1024);
+    expect(TempestSDK.DEFAULT_CSRF_COOKIE_NAME).toBe('csrf_token');
+    expect(TempestSDK.DEFAULT_CSRF_HEADER_NAME).toBe('X-CSRF-Token');
+    expect(typeof TempestSDK.isTrustedCredentialTarget).toBe('function');
+    expect(typeof TempestSDK.ResumableUploadSupersededError).toBe('function');
+    expect(typeof TempestSDK.uploadFingerprint).toBe('function');
+    expect(typeof TempestSDK.uploadPresignedPost).toBe('function');
+    expect(typeof TempestSDK.uploadWithProgress).toBe('function');
     expect(typeof TempestSDK.Form).toBe('function');
     expect(typeof TempestSDK.FormActions).toBe('function');
     expect(typeof TempestSDK.FormRow).toBe('function');

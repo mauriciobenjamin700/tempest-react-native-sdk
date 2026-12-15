@@ -27,3 +27,24 @@ export type {
   RequestAuthContext,
   RequestOptions,
 } from './types';
+export { isTrustedCredentialTarget } from './credentialScope';
+export { csrfHeaders, DEFAULT_CSRF_COOKIE_NAME, DEFAULT_CSRF_HEADER_NAME, type CsrfHeadersInput, type CsrfOptions } from './csrf';
+export { uploadPresignedPost, type NativeUploadFile, type PresignedPost, type UploadPresignedPostOptions } from './presignedPost';
+export {
+  createLocalUploadStorage,
+  createResumableUpload,
+  DEFAULT_CHUNK_SIZE,
+  ResumableUploadSupersededError,
+  uploadFingerprint,
+  type LocalUploadStorage,
+  type ResumableUpload,
+  type ResumableUploadOptions,
+  type ResumableUploadProgress,
+  type ResumableUploadRecord,
+  type ResumableUploadResult,
+  type ResumableUploadState,
+  type ResumableUploadStorage,
+  type UploadKeyValueStore,
+} from './resumable';
+export type { UploadProgressEvent, UploadWithProgressOptions } from './uploadTypes';
+export { uploadWithProgress } from './uploadWithProgress';
