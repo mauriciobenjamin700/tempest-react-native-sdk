@@ -5,6 +5,7 @@ import { lightTheme } from '@/styles';
 
 import {
   Accordion,
+  SectionHeader,
 } from '../index';
 
 const items = [
@@ -67,6 +68,38 @@ describe('Data display primitives', () => {
       await fireEvent.press(trigger);
       expect(onChange).not.toHaveBeenCalled();
       expect(queryByText('panel-x')).toBeNull();
+    });
+  });
+
+  describe('SectionHeader', () => {
+    test('renders every slot and marks the title as header', async () => {
+      const { getByRole, getByText } = await render(
+        <SectionHeader
+          eyebrow="Soluções"
+          title="O que fazemos"
+          description="Descrição"
+          actions={<Text>Ação</Text>}
+          level={1}
+          id="heading-id"
+        />
+      );
+
+      const heading = getByRole('header', { name: 'O que fazemos' });
+      expect(heading.props['aria-level']).toBe(1);
+      expect(heading.props.nativeID).toBe('heading-id');
+      expect(getByText('Soluções')).toBeTruthy();
+      expect(getByText('Descrição')).toBeTruthy();
+      expect(getByText('Ação')).toBeTruthy();
+    });
+
+    test('renders nothing when all slots are empty and centers on align="center"', async () => {
+      const empty = await render(<SectionHeader testID="empty" />);
+      expect(empty.queryByTestId('empty')).toBeNull();
+
+      const centered = await render(<SectionHeader testID="hdr" title="T" align="center" />);
+      expect(StyleSheet.flatten(centered.getByTestId('hdr').props.style).alignItems).toBe(
+        'center'
+      );
     });
   });
 });

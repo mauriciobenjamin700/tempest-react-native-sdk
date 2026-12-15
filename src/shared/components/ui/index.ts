@@ -26,6 +26,12 @@ export { Label, type LabelProps, type LabelTone } from './Label';
 export { ListRow, type ListRowProps } from './ListRow';
 export { ListSection, type ListSectionProps } from './ListSection';
 export {
+  SectionHeader,
+  type SectionHeaderAlign,
+  type SectionHeaderLevel,
+  type SectionHeaderProps,
+} from './SectionHeader';
+export {
   SegmentedControl,
   type SegmentedControlOption,
   type SegmentedControlProps,
