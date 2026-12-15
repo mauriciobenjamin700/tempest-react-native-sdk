@@ -139,6 +139,67 @@ export {
   type UsePositionTrackerResult,
 } from '@/shared/hooks';
 
+export {
+  AccessControlProvider,
+  Can,
+  createRoleAccessControl,
+  permissionsFromToken,
+  useAccessControl,
+  useCan,
+  type AccessControl,
+  type AccessControlProviderProps,
+  type CanParams,
+  type CanProps,
+  type CanResult,
+  type PermissionsFromTokenOptions,
+  type RoleAccessControlConfig,
+  type UseCanResult,
+} from '@/services/access';
+
+export {
+  AuthGuard,
+  createAuthStore,
+  createRefreshQueue,
+  createSecureStorage,
+  decodeJWT,
+  isJWTExpired,
+  toSecureStoreKey,
+  type AuthGuardProps,
+  type AuthState,
+  type AuthStoreHook,
+  type AuthStorePersistApi,
+  type CreateAuthStoreOptions,
+  type CreateRefreshQueueOptions,
+  type DecodedJWT,
+  type RefreshQueueContext,
+  type SecureStorageOptions,
+} from '@/services/auth';
+
+export {
+  exchangeOAuthCallback,
+  OAuthCallbackError,
+  readOAuthCallbackParams,
+  useOAuthCallback,
+  type ExchangeOAuthCallbackOptions,
+  type OAuthCallbackErrorReason,
+  type OAuthCallbackParams,
+  type OAuthCredential,
+  type OAuthError,
+  type ReadOAuthCallbackOptions,
+  type UseOAuthCallbackOptions,
+  type UseOAuthCallbackResult,
+} from '@/services/oauth';
+
+export {
+  GoogleSignIn,
+  type GoogleClientId,
+  type GoogleSignInProps,
+  type GoogleSignInShape,
+  type GoogleSignInSize,
+  type GoogleSignInText,
+  type GoogleSignInTheme,
+} from '@/shared/components/ui';
+
 // Layouts
 export {
   AppTabs,

@@ -119,3 +119,12 @@ export {
   type ToggleGroupProps,
   type ToggleGroupType,
 } from './ToggleGroup';
+export {
+  GoogleSignIn,
+  type GoogleSignInProps,
+  type GoogleSignInShape,
+  type GoogleSignInSize,
+  type GoogleSignInText,
+  type GoogleSignInTheme,
+} from './GoogleSignIn';
+export type { GoogleClientId } from './GoogleSignIn/googleAuth';

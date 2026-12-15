@@ -193,4 +193,31 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.unprojectMercator).toBe('function');
     expect(typeof TempestSDK.usePositionTracker).toBe('function');
   });
+
+  it('exports the access module', () => {
+    expect(typeof TempestSDK.AccessControlProvider).toBe('function');
+    expect(typeof TempestSDK.Can).toBe('function');
+    expect(typeof TempestSDK.createRoleAccessControl).toBe('function');
+    expect(typeof TempestSDK.permissionsFromToken).toBe('function');
+    expect(typeof TempestSDK.useAccessControl).toBe('function');
+    expect(typeof TempestSDK.useCan).toBe('function');
+  });
+
+  it('exports the auth module with secure storage', () => {
+    expect(typeof TempestSDK.AuthGuard).toBe('function');
+    expect(typeof TempestSDK.createAuthStore).toBe('function');
+    expect(typeof TempestSDK.createRefreshQueue).toBe('function');
+    expect(typeof TempestSDK.createSecureStorage).toBe('function');
+    expect(typeof TempestSDK.decodeJWT).toBe('function');
+    expect(typeof TempestSDK.isJWTExpired).toBe('function');
+    expect(typeof TempestSDK.toSecureStoreKey).toBe('function');
+  });
+
+  it('exports the oauth module and GoogleSignIn', () => {
+    expect(typeof TempestSDK.exchangeOAuthCallback).toBe('function');
+    expect(typeof TempestSDK.OAuthCallbackError).toBe('function');
+    expect(typeof TempestSDK.readOAuthCallbackParams).toBe('function');
+    expect(typeof TempestSDK.useOAuthCallback).toBe('function');
+    expect(typeof TempestSDK.GoogleSignIn).toBe('function');
+  });
 });
