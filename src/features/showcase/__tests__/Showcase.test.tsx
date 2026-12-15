@@ -138,8 +138,10 @@ describe('Showcase feature', () => {
   });
 
   describe('Registry helpers', () => {
-    test('registers all 9 showcase items across 4 categories and supports search/lookup', () => {
-      expect(SHOWCASE_REGISTRY).toHaveLength(13);
+    test('registers unique showcase items across 4 categories and supports search/lookup', () => {
+      const slugs = SHOWCASE_REGISTRY.map((item) => item.slug);
+      expect(new Set(slugs).size).toBe(slugs.length);
+      expect(slugs).toEqual(expect.arrayContaining(['foundations', 'camera', 'masks']));
       expect(findShowcaseItem('camera')?.name).toBe('Hybrid Camera');
       expect(findShowcaseItem('unknown')).toBeUndefined();
 

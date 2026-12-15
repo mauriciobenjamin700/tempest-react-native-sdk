@@ -49,7 +49,12 @@
           "photosPermission": "Permita que $(PRODUCT_NAME) acesse sua biblioteca de fotos para selecionar imagens.",
           "cameraPermission": "Permita que $(PRODUCT_NAME) acesse sua câmera para capturar imagens."
         }
-      ]
+      ],
+      "expo-audio",
+      "expo-video",
+      "expo-sharing",
+      "expo-secure-store",
+      "expo-localization"
     ],
     "experiments": {
       "typedRoutes": true,
