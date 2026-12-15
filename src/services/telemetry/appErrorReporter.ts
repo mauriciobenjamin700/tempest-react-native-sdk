@@ -1,3 +1,5 @@
+import type { StorageAdapter } from '@/storage';
+
 import { ownerFingerprint } from './ownerFingerprint';
 import { createAppErrorQueue } from './appErrorQueue';
 import type { AppErrorQueueEntry, AppErrorQueueStorage, AppErrorStamp } from './appErrorQueue';
@@ -69,12 +71,15 @@ export interface CreateAppErrorReporterOptions {
   device?: () => AppErrorDeviceSchema;
   /**
    * Where the queue persists. Defaults to `localStorage` on web; on Android
-   * and iOS there is no synchronous storage, so the default is memory only
-   * (the queue survives offline stretches, not an app restart). Pass any
-   * synchronous `getItem`/`setItem`/`removeItem` store to persist it. `null`
-   * keeps it in memory.
+   * and iOS there is no `localStorage`, so the default is memory only (the
+   * queue survives offline stretches, not an app restart). To persist it on
+   * native pass an async `StorageAdapter` such as `createExpoStorage()`
+   * (native extension): the queue hydrates in the background, sends what a
+   * previous launch left behind once it is read, and writes through
+   * asynchronously. Any synchronous `getItem`/`setItem`/`removeItem` store
+   * works too. `null` keeps it in memory.
    */
-  storage?: AppErrorQueueStorage | null;
+  storage?: AppErrorQueueStorage | StorageAdapter | null;
   /** Storage key. Default `"tempest:app-errors"`. */
   storageKey?: string;
   /** Ceiling on distinct waiting reports; the oldest is evicted. Default `50`. */
@@ -269,12 +274,17 @@ function stampNow(
  * reports still waiting for an async token.
  *
  * @example
- * import { createAppErrorReporter, createDeviceFacts } from "tempest-react-native-sdk";
+ * import {
+ *     createAppErrorReporter,
+ *     createDeviceFacts,
+ *     createExpoStorage,
+ * } from "tempest-react-native-sdk";
  *
  * const reporter = createAppErrorReporter({
  *     endpoint: `${process.env.EXPO_PUBLIC_API_URL}/api/app-errors`,
  *     getToken: () => session.accessToken,
  *     device: createDeviceFacts({ appVersion: "1.4.0" }),
+ *     storage: createExpoStorage(),
  * });
  *
  * reporter.report(new Error("crop failed"), { step: "crop", size: 0 });
@@ -299,6 +309,7 @@ export function createAppErrorReporter(options: CreateAppErrorReporterOptions): 
 
   const drain = async (): Promise<AppErrorFlushResult> => {
     const send = options.fetch ?? globalThis.fetch.bind(globalThis);
+    await queue.ready;
     await Promise.all(stamping);
     const token = await readToken(getToken);
     const session = ownerFingerprint('t', token);
@@ -349,6 +360,9 @@ export function createAppErrorReporter(options: CreateAppErrorReporterOptions): 
     if (shouldSend()) void flush();
   };
   const unsubscribe = autoFlush ? subscribeToReconnect(onOnline) : () => undefined;
+  void queue.ready.then(() => {
+    if (queue.entries().length > 0 && shouldSend()) void flush();
+  });
 
   return {
     report(error, context) {

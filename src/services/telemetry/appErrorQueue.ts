@@ -1,3 +1,5 @@
+import type { StorageAdapter } from '@/storage';
+
 import type { AppErrorReportSchema } from './appErrorSchema';
 
 /**
@@ -68,6 +70,11 @@ export interface AppErrorQueue {
   remove: (entry: AppErrorQueueEntry) => void;
   /** Drop everything. */
   clear: () => void;
+  /**
+   * Settles once the persisted entries have been read: at once with a
+   * synchronous store, after the first `getItem` with an async one.
+   */
+  ready: Promise<void>;
 }
 
 /**
@@ -105,21 +112,40 @@ function holds(
 }
 
 /**
- * Read the queue back, treating anything unreadable as empty.
+ * Parse a stored queue, treating anything unreadable as empty.
  *
- * @param storage - Where the queue lives.
- * @param key - Its storage key.
+ * @param raw - The stored JSON, or `null`.
  * @returns The waiting entries.
  */
-function load(storage: AppErrorQueueStorage | null, key: string): AppErrorQueueEntry[] {
-  if (!storage) return [];
+function parseEntries(raw: string | null): AppErrorQueueEntry[] {
   try {
-    const raw = storage.getItem(key);
     const parsed: unknown = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed) ? (parsed as AppErrorQueueEntry[]) : [];
   } catch {
     return [];
   }
+}
+
+function isThenable(value: unknown): value is PromiseLike<unknown> {
+  return typeof (value as PromiseLike<unknown> | null)?.then === 'function';
+}
+
+/**
+ * Fold `later` into `earlier` (identical entries add their counts) and keep
+ * the newest `maxEntries`.
+ */
+function mergeEntries(
+  earlier: AppErrorQueueEntry[],
+  later: AppErrorQueueEntry[],
+  maxEntries: number
+): AppErrorQueueEntry[] {
+  const merged = earlier.map((entry) => ({ ...entry }));
+  for (const entry of later) {
+    const existing = merged.find((candidate) => holds(candidate, entry));
+    if (existing) existing.count += entry.count;
+    else merged.push(entry);
+  }
+  return merged.slice(Math.max(0, merged.length - maxEntries));
 }
 
 /**
@@ -137,7 +163,15 @@ function load(storage: AppErrorQueueStorage | null, key: string): AppErrorQueueE
  * Every write is best-effort: with storage unavailable or full, the queue keeps
  * working in memory for the session.
  *
- * @param storage - Backing store, or `null` to keep the queue in memory only.
+ * Native extension: `storage` may also be an async `StorageAdapter` (e.g.
+ * `createExpoStorage()`), detected by `getItem` returning a promise. The queue
+ * then works in memory at once, hydrates from the store in the background
+ * (persisted entries first, reports raised meanwhile folded in after them),
+ * and writes through asynchronously, in order. Nothing is written before
+ * hydration, so a fresh launch cannot overwrite the previous launch's queue;
+ * a `clear()` before hydration also discards what was persisted.
+ *
+ * @param storage - Backing store (sync or async), or `null` to keep the queue in memory only.
  * @param key - Storage key.
  * @param maxEntries - Ceiling on distinct waiting reports.
  * @returns The queue.
@@ -147,20 +181,58 @@ function load(storage: AppErrorQueueStorage | null, key: string): AppErrorQueueE
  * one to tell.
  */
 export function createAppErrorQueue(
-  storage: AppErrorQueueStorage | null,
+  storage: AppErrorQueueStorage | StorageAdapter | null,
   key: string,
   maxEntries: number
 ): AppErrorQueue {
-  let memory: AppErrorQueueEntry[] = load(storage, key);
+  let memory: AppErrorQueueEntry[] = [];
+  let hydrated = true;
+  let asyncStore = false;
+  let clearedEarly = false;
+  let writes: Promise<unknown> = Promise.resolve();
+  let ready: Promise<void> = Promise.resolve();
+
   const save = (): void => {
-    if (!storage) return;
+    if (!storage || !hydrated) return;
+    const snapshot = memory.length === 0 ? null : JSON.stringify(memory);
+    const write = (): unknown =>
+      snapshot === null ? storage.removeItem(key) : storage.setItem(key, snapshot);
+    if (asyncStore) {
+      writes = writes.then(write).catch(() => undefined);
+      return;
+    }
     try {
-      if (memory.length === 0) storage.removeItem(key);
-      else storage.setItem(key, JSON.stringify(memory));
+      write();
     } catch {
       return;
     }
   };
+
+  if (storage) {
+    let raw: unknown = null;
+    try {
+      raw = storage.getItem(key);
+    } catch {
+      raw = null;
+    }
+    if (isThenable(raw)) {
+      asyncStore = true;
+      hydrated = false;
+      ready = Promise.resolve(raw)
+        .then(
+          (value) => parseEntries(typeof value === 'string' ? value : null),
+          () => []
+        )
+        .then((persisted) => {
+          hydrated = true;
+          if (!clearedEarly) memory = mergeEntries(persisted, memory, maxEntries);
+          save();
+        });
+    } else {
+      memory = parseEntries(typeof raw === 'string' ? raw : null);
+    }
+  }
+
   return {
     entries: () => [...memory],
     push(report, stamp) {
@@ -186,7 +258,9 @@ export function createAppErrorQueue(
     },
     clear() {
       memory = [];
+      if (!hydrated) clearedEarly = true;
       save();
     },
+    ready,
   };
 }
