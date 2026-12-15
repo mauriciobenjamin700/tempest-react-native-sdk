@@ -74,7 +74,9 @@ export function Page({
         description={description}
         actions={actions}
       />
-      {toolbar ? <View style={styles.toolbar}>{renderTextChildren(toolbar, themedText)}</View> : null}
+      {toolbar ? (
+        <View style={styles.toolbar}>{renderTextChildren(toolbar, themedText)}</View>
+      ) : null}
       <View style={styles.content}>{renderTextChildren(children, themedText)}</View>
       {footer ? <View style={styles.footer}>{renderTextChildren(footer, themedText)}</View> : null}
     </View>

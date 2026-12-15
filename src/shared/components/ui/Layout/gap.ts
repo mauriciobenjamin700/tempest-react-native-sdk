@@ -20,14 +20,18 @@ const warnedGaps = new Set<number>();
  * @param gap - Scale step or length string.
  * @returns The gap in dp, or `undefined` when it cannot be resolved.
  */
-export function resolveGap(component: string, gap: number | string | undefined): number | undefined {
+export function resolveGap(
+  component: string,
+  gap: number | string | undefined
+): number | undefined {
   if (gap === undefined) return undefined;
   if (typeof gap === 'number') {
     if (gap > GAP_SCALE_MAX && __DEV__ && !warnedGaps.has(gap)) {
       warnedGaps.add(gap);
       console.warn(
         `[tempest-react-native-sdk] <${component} gap={${gap}}> renders a ${gap * 4}dp gap: ` +
-          `numeric gap counts 4dp steps, not pixels. For ${gap * 4}dp on purpose, pass gap="${gap * 4}px".`
+          'numeric gap counts 4dp steps, not pixels. ' +
+          `For ${gap * 4}dp on purpose, pass gap="${gap * 4}px".`
       );
     }
     return gap * 4;

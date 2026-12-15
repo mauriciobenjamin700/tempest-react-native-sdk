@@ -35,7 +35,12 @@ const ALL_EDGES: SafeAreaEdge[] = ['top', 'right', 'bottom', 'left'];
  *   <AppBar title="Perfil" />
  * </SafeArea>
  */
-export function SafeArea({ edges = ALL_EDGES, inline: _inline, children, ...props }: SafeAreaProps) {
+export function SafeArea({
+  edges = ALL_EDGES,
+  inline: _inline,
+  children,
+  ...props
+}: SafeAreaProps) {
   return (
     <SafeAreaView edges={edges} {...props}>
       {children}
