@@ -1,5 +1,6 @@
 import { act, fireEvent, render, waitFor } from '@testing-library/react-native';
 
+import { ChatActionsMenu } from '../ChatActionsMenu';
 import { Chat, type ChatMessage } from '../index';
 
 const now = new Date(2026, 4, 10, 12, 0).getTime();
@@ -109,5 +110,19 @@ describe('Chat', () => {
     );
     expect(getByText('Nenhuma mensagem').type).toBe('Text');
     expect(getByText('Anexar').type).toBe('Text');
+  });
+
+  test('the actions menu claims touches on its padding so the backdrop does not close it', async () => {
+    const onClose = jest.fn();
+    const onSelect = jest.fn();
+    const { getAllByLabelText, getByText } = await render(
+      <ChatActionsMenu visible title="Ações" onClose={onClose} items={[{ label: 'Copiar', onSelect }, { separator: true }]} />
+    );
+    const menu = getAllByLabelText('Ações')[1];
+    expect(menu.props.role).toBe('menu');
+    expect(menu.props.onStartShouldSetResponder?.()).toBe(true);
+    await fireEvent.press(getByText('Copiar'));
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

@@ -35,7 +35,7 @@ export function ChatActionsMenu({
   return (
     <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
       <Pressable style={styles.menuBackdrop} onPress={onClose} accessibilityLabel={title}>
-        <View style={styles.menu} role="menu" accessibilityLabel={title}>
+        <View style={styles.menu} role="menu" accessibilityLabel={title} onStartShouldSetResponder={() => true}>
           {items.map((item, index) => {
             if ('separator' in item) return <View key={`sep-${index}`} style={styles.menuSeparator} />;
             return (
