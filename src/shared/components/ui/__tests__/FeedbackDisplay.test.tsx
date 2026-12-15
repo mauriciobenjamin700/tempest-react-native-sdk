@@ -9,6 +9,7 @@ import {
   Button,
   ErrorState,
   Progress,
+  Skeleton,
   Spinner,
 } from '../index';
 
@@ -233,6 +234,39 @@ describe('Feedback display primitives', () => {
       expect(status.props['aria-live']).toBe('polite');
       expect(flat(status).position).toBe('absolute');
       expect(getByText('Carregando pedidos…')).toBeTruthy();
+    });
+  });
+
+  describe('Skeleton', () => {
+    test('is hidden from assistive technology and pulses', async () => {
+      const { getByTestId } = await render(<Skeleton testID="sk" />);
+      const node = getByTestId('sk', { includeHiddenElements: true });
+      expect(node.props['aria-hidden']).toBe(true);
+      expect(node.props.importantForAccessibility).toBe('no-hide-descendants');
+      expect(loopSpy).toHaveBeenCalled();
+    });
+
+    test('applies variant shapes and explicit sizes', async () => {
+      const { getByTestId, rerender } = await render(
+        <Skeleton testID="sk" variant="circle" width={40} height={40} />
+      );
+      const circle = flat(getByTestId('sk', { includeHiddenElements: true }));
+      expect(circle.width).toBe(40);
+      expect(circle.borderRadius).toBe(lightTheme.radius.full);
+
+      await rerender(<Skeleton testID="sk" variant="text" width="60%" />);
+      const text = flat(getByTestId('sk', { includeHiddenElements: true }));
+      expect(text.width).toBe('60%');
+      expect(text.height).toBe(lightTheme.typography.default.fontSize);
+    });
+
+    test('respects reduced motion by not starting the pulse', async () => {
+      reduceMotionSpy.mockResolvedValue(true);
+      const stop = jest.fn();
+      loopSpy.mockReturnValue({ start: jest.fn(), stop, reset: jest.fn() });
+      const { getByTestId } = await render(<Skeleton testID="sk" />);
+      await waitFor(() => expect(stop).toHaveBeenCalled());
+      expect(flat(getByTestId('sk', { includeHiddenElements: true })).opacity).toBe(1);
     });
   });
 });

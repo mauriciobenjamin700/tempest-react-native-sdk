@@ -38,6 +38,11 @@ export {
   type SegmentedControlOption,
   type SegmentedControlProps,
 } from './SegmentedControl';
+export {
+  Skeleton,
+  type SkeletonProps,
+  type SkeletonVariant,
+} from './Skeleton';
 export { Spinner, type SpinnerProps, type SpinnerSize } from './Spinner';
 export {
   ThemedText,
