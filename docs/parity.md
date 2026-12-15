@@ -9,7 +9,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 
 | Categoria | Total | ✅ | 🔁 | 🍎 | 🤖 | ⛔ | ⏳ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Componentes | 140 | 10 | 3 | 0 | 0 | 24 | 103 |
+| Componentes | 140 | 19 | 3 | 0 | 0 | 24 | 94 |
 | Hooks | 56 | 0 | 0 | 0 | 0 | 17 | 39 |
 | Módulos | 42 | 0 | 0 | 0 | 0 | 4 | 38 |
 
@@ -42,7 +42,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Carousel | ⏳ pendente |  |
 | Center | ⏳ pendente |  |
 | Chat | ⏳ pendente |  |
-| Checkbox | ⏳ pendente |  |
+| Checkbox | ✅ portado | exportado por `src/sdk` |
 | ChipInput | ⏳ pendente |  |
 | ClickOutside | ⛔ não se aplica | Conceito de DOM; no toque use Pressable/Modal com onRequestClose. |
 | CodeBlock | ⏳ pendente |  |
@@ -64,7 +64,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Dropzone | ⛔ não se aplica | Arrastar e soltar arquivos; no mobile use FileUpload/seletor de arquivos. |
 | EmptyState | ✅ portado | exportado por `src/sdk` |
 | ErrorState | ⏳ pendente |  |
-| ErrorText | ⏳ pendente |  |
+| ErrorText | ✅ portado | exportado por `src/sdk` |
 | FileUpload | ⏳ pendente |  |
 | FilterBar | ⏳ pendente |  |
 | FilterPanel | ⏳ pendente |  |
@@ -99,15 +99,15 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | OfflineIndicator | ⏳ pendente |  |
 | Page | ⏳ pendente |  |
 | Pagination | ⏳ pendente |  |
-| PasswordInput | ⏳ pendente |  |
+| PasswordInput | ✅ portado | exportado por `src/sdk` |
 | PerfHud | ⛔ não se aplica | Métricas de navegador; use as ferramentas de dev do React Native. |
-| PinInput | ⏳ pendente |  |
+| PinInput | ✅ portado | exportado por `src/sdk` |
 | Popover | ⏳ pendente |  |
 | Portal | ⛔ não se aplica | Sem DOM; overlays usam Modal ou o host do navegador. |
 | PostInstallPrompt | ⛔ não se aplica | Instalação de PWA; o app nativo vem da loja. |
 | Progress | ⏳ pendente |  |
 | QRCode | ⏳ pendente |  |
-| Radio | ⏳ pendente |  |
+| Radio | ✅ portado | exportado por `src/sdk` |
 | RangeSlider | ⏳ pendente |  |
 | RatingStars | ⏳ pendente |  |
 | RefreshIndicator | ⏳ pendente |  |
@@ -135,17 +135,17 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Stepper | ⏳ pendente |  |
 | StepperInput | ⏳ pendente |  |
 | StorageUsage | ⛔ não se aplica | Depende da Storage API do navegador. |
-| Switch | ⏳ pendente |  |
+| Switch | ✅ portado | exportado por `src/sdk` |
 | SyncStatusBadge | ⏳ pendente |  |
 | Table | ⛔ não se aplica | Use DataList. |
 | Tabs | ⏳ pendente |  |
 | Tag | ⏳ pendente |  |
-| Textarea | ⏳ pendente |  |
+| Textarea | ✅ portado | exportado por `src/sdk` |
 | Timeline | ⏳ pendente |  |
 | TimePicker | ⏳ pendente |  |
 | Toast | ⏳ pendente |  |
-| Toggle | ⏳ pendente |  |
-| ToggleGroup | ⏳ pendente |  |
+| Toggle | ✅ portado | exportado por `src/sdk` |
+| ToggleGroup | ✅ portado | exportado por `src/sdk` |
 | Tooltip | ⏳ pendente |  |
 | Tour | ⏳ pendente |  |
 | Transfer | ⏳ pendente |  |
