@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { type StyleProp, View, type ViewStyle } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 
@@ -48,7 +49,10 @@ const WHITE = '#ffffff';
  *
  * No dependency and no network round trip: the ISO/IEC 18004 encoder is ported
  * from the web SDK (byte-identical output). Everything is one path with
- * horizontal runs merged, so even large versions stay cheap to draw.
+ * horizontal runs merged, so even large versions stay cheap to draw. The
+ * encode and the path are memoized on `value`/`level`/`margin`, like the web
+ * SDK's `useMemo`, so a re-render that only changes colors or size does not
+ * re-run the encoder.
  *
  * The colors are **black on white in both themes, on purpose** — the one part
  * of the SDK that ignores the theme. Scanners expect dark-on-light; a symbol
@@ -77,8 +81,8 @@ export function QRCode({
   label,
   style,
 }: QRCodeProps) {
-  const matrix = encodeQR(value, { level });
-  const path = matrixToPath(matrix, margin);
+  const matrix = useMemo(() => encodeQR(value, { level }), [value, level]);
+  const path = useMemo(() => matrixToPath(matrix, margin), [matrix, margin]);
   const side = matrix.size + margin * 2;
 
   return (
