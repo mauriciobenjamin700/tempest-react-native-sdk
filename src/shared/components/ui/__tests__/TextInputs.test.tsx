@@ -1,9 +1,11 @@
 import { fireEvent, render } from '@testing-library/react-native';
+import { useState } from 'react';
 
 import {
   ErrorText,
   estimatePasswordStrength,
   PasswordInput,
+  PinInput,
   Textarea,
 } from '../index';
 
@@ -179,6 +181,120 @@ describe('Text input primitives', () => {
         disabled: true,
       });
       expect(getByText('Fraca demais')).toBeTruthy();
+      expect(queryByText('Dica')).toBeNull();
+    });
+  });
+
+  describe('PinInput', () => {
+    test('renders N labelled cells inside a labelled group', async () => {
+      const { getAllByLabelText, getByLabelText } = await render(
+        <PinInput label="Código" length={4} />
+      );
+
+      expect(getAllByLabelText(/^Dígito \d$/)).toHaveLength(4);
+      expect(getByLabelText('Código').props.role).toBe('group');
+    });
+
+    test('uncontrolled typing advances and fires onChange/onComplete', async () => {
+      const onChange = jest.fn();
+      const onComplete = jest.fn();
+      const { getByLabelText } = await render(
+        <PinInput length={3} onChange={onChange} onComplete={onComplete} />
+      );
+
+      await fireEvent.changeText(getByLabelText('Dígito 1'), '1');
+      await fireEvent.changeText(getByLabelText('Dígito 2'), '2');
+      await fireEvent.changeText(getByLabelText('Dígito 3'), '3');
+
+      expect(onChange).toHaveBeenLastCalledWith('123');
+      expect(onComplete).toHaveBeenCalledWith('123');
+      expect(getByLabelText('Dígito 2').props.value).toBe('2');
+    });
+
+    test('rejects letters in numeric mode and accepts them in alphanumeric', async () => {
+      const onChange = jest.fn();
+      const { getByLabelText, rerender } = await render(
+        <PinInput length={2} onChange={onChange} />
+      );
+
+      await fireEvent.changeText(getByLabelText('Dígito 1'), 'a');
+      expect(onChange).not.toHaveBeenCalled();
+
+      await rerender(
+        <PinInput length={2} type="alphanumeric" onChange={onChange} />
+      );
+      await fireEvent.changeText(getByLabelText('Dígito 1'), 'a');
+      expect(onChange).toHaveBeenCalledWith('a');
+    });
+
+    test('distributes pasted text across cells and completes', async () => {
+      const onComplete = jest.fn();
+      const { getByLabelText } = await render(
+        <PinInput length={4} onComplete={onComplete} />
+      );
+
+      await fireEvent.changeText(getByLabelText('Dígito 1'), '12-34');
+
+      expect(onComplete).toHaveBeenCalledWith('1234');
+      expect(getByLabelText('Dígito 4').props.value).toBe('4');
+    });
+
+    test('overwriting a filled cell keeps only the new character', async () => {
+      const onChange = jest.fn();
+      const { getByLabelText } = await render(
+        <PinInput length={3} defaultValue="12" onChange={onChange} />
+      );
+
+      await fireEvent.changeText(getByLabelText('Dígito 1'), '19');
+      expect(onChange).toHaveBeenLastCalledWith('92');
+    });
+
+    test('backspace on an empty cell clears the previous one', async () => {
+      const onChange = jest.fn();
+      const { getByLabelText } = await render(
+        <PinInput length={3} defaultValue="12" onChange={onChange} />
+      );
+
+      await fireEvent(getByLabelText('Dígito 3'), 'keyPress', {
+        nativeEvent: { key: 'Backspace' },
+      });
+      expect(onChange).toHaveBeenLastCalledWith('1');
+    });
+
+    test('controlled value is the source of truth', async () => {
+      function Controlled() {
+        const [pin, setPin] = useState('');
+        return <PinInput length={2} value={pin} onChange={setPin} />;
+      }
+      const { getByLabelText } = await render(<Controlled />);
+
+      await fireEvent.changeText(getByLabelText('Dígito 1'), '7');
+      expect(getByLabelText('Dígito 1').props.value).toBe('7');
+
+      const fixed = await render(<PinInput length={2} value="5" />);
+      await fixed.rerender(
+        <PinInput length={2} value="5" onChange={jest.fn()} />
+      );
+      expect(fixed.getAllByLabelText('Dígito 1').at(-1)?.props.value).toBe('5');
+    });
+
+    test('masked, disabled and error states', async () => {
+      const { getByLabelText, getByText, queryByText } = await render(
+        <PinInput
+          length={2}
+          masked
+          disabled
+          helperText="Dica"
+          error="Código inválido"
+        />
+      );
+
+      const cell = getByLabelText('Dígito 1');
+      expect(cell.props.secureTextEntry).toBe(true);
+      expect(cell.props.editable).toBe(false);
+      expect(cell.props.accessibilityState).toEqual({ disabled: true });
+      expect(cell.props.accessibilityHint).toBe('Código inválido');
+      expect(getByText('Código inválido')).toBeTruthy();
       expect(queryByText('Dica')).toBeNull();
     });
   });

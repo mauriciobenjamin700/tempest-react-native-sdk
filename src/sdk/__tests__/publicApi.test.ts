@@ -105,6 +105,7 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.ListRow).toBe('function');
     expect(typeof TempestSDK.ListSection).toBe('function');
     expect(typeof TempestSDK.PasswordInput).toBe('function');
+    expect(typeof TempestSDK.PinInput).toBe('function');
     expect(typeof TempestSDK.SegmentedControl).toBe('function');
     expect(typeof TempestSDK.Textarea).toBe('function');
     expect(typeof TempestSDK.ThemedText).toBe('function');
