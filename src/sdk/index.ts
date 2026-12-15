@@ -272,3 +272,16 @@ export {
   type LoggerSink,
   type LogLevel,
 } from '@/services/logger';
+
+export {
+  createSelectors,
+  createStore,
+  type CreateStoreOptions,
+  type CreateStorePersistOptions,
+  type StateCreator,
+  type StoreApi,
+  type StoreListener,
+  type StorePersistApi,
+  type UseBoundStore,
+  type WithSelectors,
+} from '@/services/store';

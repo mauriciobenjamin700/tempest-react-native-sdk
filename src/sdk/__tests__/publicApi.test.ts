@@ -164,5 +164,7 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
   it('exports the Services Core modules', () => {
     expect(typeof TempestSDK.createLogger).toBe('function');
     expect(typeof TempestSDK.consoleSink).toBe('function');
+    expect(typeof TempestSDK.createStore).toBe('function');
+    expect(typeof TempestSDK.createSelectors).toBe('function');
   });
 });
