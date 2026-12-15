@@ -216,5 +216,11 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.validateWithSchema).toBe('function');
     expect(typeof TempestSDK.withTimeout).toBe('function');
     expect(TempestSDK.ABSENT_TEXT).toBe('—');
+    expect(typeof TempestSDK.createI18n).toBe('function');
+    expect(typeof TempestSDK.I18nProvider).toBe('function');
+    expect(typeof TempestSDK.resolveDeviceLocale).toBe('function');
+    expect(typeof TempestSDK.useI18n).toBe('function');
+    expect(typeof TempestSDK.useOptionalI18n).toBe('function');
+    expect(typeof TempestSDK.useTranslate).toBe('function');
   });
 });
