@@ -29,9 +29,9 @@ export type MaterialYouColorsResult = {
   /** Material 3 palette (`#RRGGBBAA`), or `null` off Android in production. */
   colors: MaterialColors | null;
   /**
-   * `true` when the device provides wallpaper-based dynamic colors
-   * (Android 12+). `false` means the palette is the Material 3 baseline (or
-   * the `seedColor` one).
+   * `true` when `colors` comes from the wallpaper: the device provides
+   * dynamic colors (Android 12+) and no `seedColor` was given. `false` means
+   * the palette is the `seedColor` one or the Material 3 baseline.
    */
   isDynamic: boolean;
 };
@@ -60,7 +60,7 @@ export function useMaterialYouColors(options: MaterialYouColorsOptions = {}): Ma
     }
     return {
       colors: getMaterialColors({ scheme, seedColor, contrastLevel }),
-      isDynamic: isDynamicColorAvailable,
+      isDynamic: isDynamicColorAvailable && seedColor == null,
     };
   }, [supported, scheme, seedColor, contrastLevel]);
 }

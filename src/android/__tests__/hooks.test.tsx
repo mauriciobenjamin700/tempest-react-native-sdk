@@ -57,6 +57,12 @@ describe('Material You', () => {
     expect(result.current.colors?.background).toBe('#141218FF');
   });
 
+  test('a seeded palette is not reported as wallpaper colors', async () => {
+    const { result } = await renderHook(() => useMaterialYouColors({ seedColor: '#0061A4' }));
+    expect(result.current.isDynamic).toBe(false);
+    expect(result.current.colors).not.toBeNull();
+  });
+
   test('useMaterialYouThemeOverrides builds light and dark overrides', async () => {
     const { result } = await renderHook(() => useMaterialYouThemeOverrides());
     expect(result.current?.light.colors?.background).toBe(palette.background);
