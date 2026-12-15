@@ -23,15 +23,18 @@ describe('Layout & Display primitives', () => {
     });
 
     test('applies variant and size styles', async () => {
-      const { getByTestId } = await render(
+      const { getByTestId, getByText } = await render(
         <Tag testID="tag" variant="danger" size="lg">
           Erro
         </Tag>
       );
       const style = StyleSheet.flatten(getByTestId('tag').props.style);
 
-      expect(style.backgroundColor).toBeDefined();
-      expect(style.paddingHorizontal).toBe(12);
+      expect(style.backgroundColor).toBe(lightTheme.colors.dangerTint);
+      expect(style.paddingHorizontal).toBe(lightTheme.spacing.md);
+      expect(StyleSheet.flatten(getByText('Erro').props.style).color).toBe(
+        lightTheme.colors.danger
+      );
     });
 
     test('fires onRemove from an accessible remove button with custom label', async () => {
