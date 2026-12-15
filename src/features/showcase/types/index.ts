@@ -18,7 +18,9 @@ export type ShowcaseSlug =
   | 'feedback-display'
   | 'choice-controls'
   | 'layout-display'
-  | 'sliders';
+  | 'sliders'
+  | 'android-platform'
+  | 'ios-native';
 
 export type ShowcaseItem = {
   slug: ShowcaseSlug;

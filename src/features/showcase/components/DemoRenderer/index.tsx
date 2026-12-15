@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { useStyles } from '@/shared/hooks';
 
 import type { ShowcaseSlug } from '../../types';
+import { AndroidPlatformDemo } from '../demos/AndroidPlatformDemo';
 import { ButtonBadgeDemo } from '../demos/ButtonBadgeDemo';
 import { CameraDemo } from '../demos/CameraDemo';
 import { CardsListsDemo } from '../demos/CardsListsDemo';
@@ -12,6 +13,7 @@ import { DisplayDemo } from '../demos/DisplayDemo';
 import { FeedbackDisplayDemo } from '../demos/FeedbackDisplayDemo';
 import { FormControlsDemo } from '../demos/FormControlsDemo';
 import { FoundationsDemo } from '../demos/FoundationsDemo';
+import { IOSNativeDemo } from '../demos/IOSNativeDemo';
 import { LayoutDisplayDemo } from '../demos/LayoutDisplayDemo';
 import { MasksDemo } from '../demos/MasksDemo';
 import { ModalSheetDemo } from '../demos/ModalSheetDemo';
@@ -59,5 +61,9 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <LayoutDisplayDemo />;
     case 'sliders':
       return <SlidersDemo />;
+    case 'android-platform':
+      return <AndroidPlatformDemo />;
+    case 'ios-native':
+      return <IOSNativeDemo />;
   }
 }

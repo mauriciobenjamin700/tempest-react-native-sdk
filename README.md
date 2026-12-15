@@ -25,6 +25,7 @@ npm test                     # Jest unit & component test suites
 npm run typecheck            # Strict TypeScript check (tsc --noEmit)
 npm run check:sdk-boundary   # Ensures SDK layers stay 100% domain-agnostic
 npm run check:component-size # Enforces <= 150 lines per component index.tsx
+npm run check:platform       # Keeps src/ios and src/android behind their own entries
 ```
 
 ---
@@ -90,6 +91,31 @@ Consumer screens never import `expo-image-picker` or `expo-camera` directly:
    - Inject `createMockCameraAdapter()` in tests, Storybook, or emulators for deterministic permission and capture flows.
 2. **Live embedded camera & QR/barcode scanning (`<CameraPreview />`)**:
    - Lazily loads `expo-camera`, manages permission prompts (`undetermined`, `denied`, `blocked` -> `Linking.openSettings()`), and binds camera mounting to both `active` prop and `AppState === 'active'` so Android/iOS never lock the camera on background switches.
+
+---
+
+## Platform Contract
+
+Every component, hook and module lives in one of three places:
+
+| Import | Source | When |
+| --- | --- | --- |
+| `@/sdk` (future `tempest-react-native-sdk`) | `src/sdk/index.ts` | Works on Android, iOS and web with the same API. Visual differences stay internal (`index.ios.tsx` / `index.android.tsx`). |
+| `@/sdk/ios` (future `tempest-react-native-sdk/ios`) | `src/sdk/ios.ts` → `src/ios/` | Only exists, or only exists faithfully, on iOS: SwiftUI controls via `@expo/ui`, Liquid Glass, SF Symbols, iOS haptics. |
+| `@/sdk/android` (future `tempest-react-native-sdk/android`) | `src/sdk/android.ts` → `src/android/` | Only exists, or only exists faithfully, on Android: Jetpack Compose controls, Material You. |
+
+Rules, enforced by `npm run check:platform`:
+
+- Only files inside `src/ios/` and the `src/sdk/ios.ts` entry may import `src/ios` (`@/ios`); the same holds for `src/android/` and `src/sdk/android.ts`.
+- The root entry `src/sdk/index.ts` never imports `src/sdk/ios.ts` or `src/sdk/android.ts`.
+- A platform component rendered on the wrong platform throws a clear `Error` in development (`__DEV__`) and renders `null` in production. Guard the call site with `Platform.OS === 'ios'` (or `'android'`):
+
+```tsx
+import { Platform } from 'react-native';
+import { DatePicker } from '@/sdk/ios';
+
+{Platform.OS === 'ios' ? <DatePicker value={date} onChange={setDate} /> : <FallbackField />}
+```
 
 ---
 
@@ -213,5 +239,6 @@ export function InfoBox() {
 
 - **SDK Boundary Check (`npm run check:sdk-boundary`)**: Scans `src/{styles,storage,store,core,layouts,shared,services,sdk}` and fails if any file imports app routes (`@/app`) or domain-specific consumer features.
 - **Component Size Check (`npm run check:component-size`)**: Enforces a hard ceiling of **150 lines** for every component and screen `index.tsx` / `index.web.tsx`, keeping components modular and readable.
+- **Platform Contract Check (`npm run check:platform`)**: Fails when anything outside `src/ios` / `src/android` imports them (except the `src/sdk/ios.ts` / `src/sdk/android.ts` entries), or when the root entry imports a platform entry. See [Platform Contract](#platform-contract).
 - **Parity Check (`npm run check:parity`)**: Compares the public surface of `tempest-react-sdk` (path via `TEMPEST_REACT_SDK_DIR`, default `../tempest-react-sdk`; skipped when absent) with `src/sdk/index.ts` and `scripts/parity-status.json`, failing when a web component, hook or module has no status; `npm run parity:write` regenerates [`docs/parity.md`](docs/parity.md).
 - **Monorepo Readiness**: Because `src/sdk/index.ts` and all SDK layers are strictly decoupled from `src/app/` and showcase features, extracting the SDK into `packages/tempest-sdk` (with `peerDependencies` for React/React Native/Expo packages) + `apps/showcase` requires zero refactoring of internal imports.
