@@ -131,3 +131,10 @@ export {
   VideoPlayer,
   type VideoPlayerProps,
 } from './VideoPlayer';
+export {
+  createUploadFormData,
+  FileUpload,
+  type FileUploadFile,
+  type FileUploadProps,
+  type FileUploadRejection,
+} from './FileUpload';

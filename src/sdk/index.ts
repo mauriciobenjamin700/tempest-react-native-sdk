@@ -223,11 +223,16 @@ export { ModalSheet, type ModalSheetProps } from '@/shared/components/ModalSheet
 export {
   AudioPlayer,
   AudioRecorder,
+  createUploadFormData,
   DEFAULT_PLAYBACK_RATES,
+  FileUpload,
   VideoPlayer,
   type AudioPlayerProps,
   type AudioRecorderProps,
   type AudioRecording,
+  type FileUploadFile,
+  type FileUploadProps,
+  type FileUploadRejection,
   type MediaLocale,
   type VideoPlayerProps,
 } from '@/shared/components/ui';
