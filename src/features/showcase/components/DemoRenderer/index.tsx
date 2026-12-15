@@ -16,6 +16,9 @@ import { LayoutDisplayDemo } from '../demos/LayoutDisplayDemo';
 import { MasksDemo } from '../demos/MasksDemo';
 import { ModalSheetDemo } from '../demos/ModalSheetDemo';
 import { TextInputsDemo } from '../demos/TextInputsDemo';
+import { DataListsDemo } from '../demos/DataListsDemo';
+import { FiltersDemo } from '../demos/FiltersDemo';
+import { TreeTransferDemo } from '../demos/TreeTransferDemo';
 import { createStyles } from './styles.module';
 
 export type DemoRendererProps = {
@@ -56,5 +59,11 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <ChoiceControlsDemo />;
     case 'layout-display':
       return <LayoutDisplayDemo />;
+    case 'data-lists':
+      return <DataListsDemo />;
+    case 'tree-transfer':
+      return <TreeTransferDemo />;
+    case 'filters':
+      return <FiltersDemo />;
   }
 }
