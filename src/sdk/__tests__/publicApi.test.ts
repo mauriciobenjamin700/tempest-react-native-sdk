@@ -137,6 +137,14 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.SectionHeader).toBe('function');
     expect(typeof TempestSDK.Stat).toBe('function');
     expect(typeof TempestSDK.TruncateText).toBe('function');
+    expect(typeof TempestSDK.Stepper).toBe('function');
+    expect(typeof TempestSDK.Wizard).toBe('function');
+    expect(typeof TempestSDK.Pagination).toBe('function');
+    expect(typeof TempestSDK.Carousel).toBe('function');
+    expect(typeof TempestSDK.Calendar).toBe('function');
+    expect(typeof TempestSDK.DateRangePicker).toBe('function');
+    expect(typeof TempestSDK.DatePicker).toBe('function');
+    expect(typeof TempestSDK.TimePicker).toBe('function');
 
     expect(typeof TempestSDK.ModalSheet).toBe('function');
   });

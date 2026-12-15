@@ -209,6 +209,31 @@ export {
   type TruncateTextProps,
 } from '@/shared/components/ui';
 
+export {
+  Calendar,
+  Carousel,
+  DatePicker,
+  DateRangePicker,
+  Pagination,
+  Stepper,
+  TimePicker,
+  Wizard,
+  type CalendarProps,
+  type CarouselProps,
+  type DatePickerMode,
+  type DatePickerProps,
+  type DateRange,
+  type DateRangePickerProps,
+  type PaginationProps,
+  type StepItem,
+  type StepperProps,
+  type TimePickerProps,
+  type WeekStart,
+  type WizardControls,
+  type WizardProps,
+  type WizardStep,
+} from '@/shared/components/ui';
+
 // Composite Overlays & Media
 export {
   CameraPreview,
