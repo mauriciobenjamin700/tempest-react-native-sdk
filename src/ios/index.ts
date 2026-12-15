@@ -12,6 +12,7 @@ export {
 } from './DatePicker';
 export { GlassSurface, type GlassSurfaceProps } from './GlassSurface';
 export { canRenderLiquidGlass, useLiquidGlass } from './GlassSurface/useLiquidGlass';
+export { HAPTIC_PRESETS, type HapticPreset, triggerHaptic } from './haptics';
 export {
   Select,
   type SelectOption,
