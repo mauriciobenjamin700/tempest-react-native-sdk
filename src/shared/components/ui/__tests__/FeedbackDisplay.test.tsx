@@ -325,6 +325,19 @@ describe('Feedback display primitives', () => {
         )
       );
     });
+
+    test('folds a text caption into the status name so it is announced', async () => {
+      const { getByRole } = await render(
+        <Spinner label="Carregando" caption="Buscando pedidos" />
+      );
+      expect(getByRole('status', { name: 'Carregando, Buscando pedidos' })).toBeTruthy();
+    });
+
+    test('wraps an interpolated caption in Text', async () => {
+      const n = 3;
+      const { getByText } = await render(<Spinner caption={['Faltam ', n, ' itens']} />);
+      expect(getByText('Faltam 3 itens')).toBeTruthy();
+    });
   });
 
   describe('Skeleton', () => {

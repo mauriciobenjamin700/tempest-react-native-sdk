@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { Animated, type StyleProp, Text, View, type ViewStyle } from 'react-native';
+import { Animated, type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
+import { renderTextChildren } from '@/shared/utils';
 
 import { createStyles } from './styles.module';
 import { useSpinnerRotation } from './useSpinnerRotation';
@@ -21,7 +22,11 @@ export type SpinnerProps = {
   size?: SpinnerSize;
   /** Accessible label announced by screen readers. Default `"Carregando"`. */
   label?: string;
-  /** Visible caption under the spinner; wraps both in a centered column. */
+  /**
+   * Visible caption under the spinner; wraps both in a centered column.
+   * Text content (including interpolation) is wrapped in a `Text`, and a
+   * string or number caption is appended to the accessible name.
+   */
   caption?: ReactNode;
   /** Center the spinner over its parent's whole area. Implies the wrapped layout. */
   overlay?: boolean;
@@ -34,8 +39,11 @@ export type SpinnerProps = {
  * rotated by React Native `Animated`, so it looks the same on Android, iOS and web
  * (unlike `ActivityIndicator`, which ignores numeric sizes on iOS).
  *
- * Exposes `role="status"` with an accessible `label`; the wrapped layout is
- * also a polite live region so a changing `caption` is announced.
+ * Exposes `role="status"` with an accessible `label`. The wrapped layout
+ * groups ring and caption into one node named `"<label>, <caption>"` when the
+ * caption is a string or number (otherwise just `label`), and marks it as a
+ * polite live region. Android and web announce caption changes through that
+ * region; iOS has no live regions, so there the caption is read on focus.
  *
  * @example
  * <Spinner size="lg" caption="Carregando…" overlay />
@@ -57,19 +65,24 @@ export function Spinner({
       <Animated.View
         testID={testID}
         accessible
-      role="status"
+        role="status"
         accessibilityLabel={label}
         style={[ringStyle, style]}
       />
     );
   }
 
+  const name =
+    typeof caption === 'string' || typeof caption === 'number'
+      ? `${label}, ${caption}`
+      : label;
+
   return (
     <View
       testID={testID}
       accessible
       role="status"
-      accessibilityLabel={label}
+      accessibilityLabel={name}
       aria-live="polite"
       style={[styles.wrap, overlay && styles.overlay, style]}>
       <Animated.View
@@ -77,12 +90,7 @@ export function Spinner({
         importantForAccessibility="no-hide-descendants"
         style={ringStyle}
       />
-      {caption === undefined ? null : typeof caption === 'string' ||
-        typeof caption === 'number' ? (
-        <Text style={styles.caption}>{caption}</Text>
-      ) : (
-        caption
-      )}
+      {renderTextChildren(caption, styles.caption)}
     </View>
   );
 }
