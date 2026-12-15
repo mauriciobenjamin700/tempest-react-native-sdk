@@ -1,7 +1,9 @@
 import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { AccessibilityInfo, Animated, StyleSheet, Text } from 'react-native';
 
-import { lightTheme } from '@/styles';
+import { type AppTheme, darkTheme, lightTheme } from '@/styles';
+
+import { getAlertToneStyles } from '../Alert/styles.module';
 
 import {
   Alert,
@@ -15,6 +17,18 @@ import {
 
 const loopSpy = jest.spyOn(Animated, 'loop');
 const reduceMotionSpy = jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled');
+
+function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5]
+    .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
 
 function flat(node: { props: { style?: unknown } }) {
   return StyleSheet.flatten(node.props.style as never) as Record<string, unknown>;
@@ -63,6 +77,26 @@ describe('Feedback display primitives', () => {
       const outline = flat(getByTestId('alert'));
       expect(outline.backgroundColor).toBe('transparent');
       expect(outline.borderColor).toBe(lightTheme.colors.warning);
+    });
+
+    test.each([
+      ['light', lightTheme],
+      ['dark', darkTheme],
+    ] as [string, AppTheme][])(
+      'solid appearance keeps readable text on every tone in the %s theme',
+      (_mode, theme) => {
+        for (const variant of ['neutral', 'info', 'success', 'warning', 'danger'] as const) {
+          const tone = getAlertToneStyles(theme, variant, 'solid');
+          const bg = tone.container.backgroundColor as string;
+          expect(tone.text.color).toBe(tone.foreground);
+          expect(contrast(bg, tone.foreground)).toBeGreaterThanOrEqual(4.1);
+        }
+      }
+    );
+
+    test('solid appearance uses dark ink on the light dark-theme tones', () => {
+      const tone = getAlertToneStyles(darkTheme, 'warning', 'solid');
+      expect(tone.foreground).toBe(darkTheme.colors.background);
     });
 
     test('shows a close button only with onClose and calls it on press', async () => {
