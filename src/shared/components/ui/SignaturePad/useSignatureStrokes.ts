@@ -1,5 +1,6 @@
-import { type Ref, useImperativeHandle, useRef, useState } from 'react';
-import type { GestureResponderEvent, ViewProps } from 'react-native';
+import { type Ref, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
+
+import { type JsPanEvent, useJsPanGesture } from '../internal/useJsPanGesture';
 
 import { type SignaturePoint, signatureToSvg, svgToDataUrl } from './signatureSvg';
 
@@ -35,30 +36,55 @@ type Options = {
 
 const SVG_TYPE = 'image/svg+xml';
 
+const clampPoint = (x: number, y: number, size: { width: number; height: number }): SignaturePoint => ({
+  x: Math.min(size.width, Math.max(0, x)),
+  y: Math.min(size.height, Math.max(0, y)),
+});
+
+/** Test id of the drawing gesture, for `getByGestureTestId` in tests. */
+export const SIGNATURE_GESTURE_TEST_ID = 'signature-pad-gesture';
+
 /**
- * Stroke buffer of `SignaturePad`: the responder handlers that record points,
+ * Stroke buffer of `SignaturePad`: the pan gesture that records points,
  * clear/undo (which share the same array as the history), the emptiness
  * notifications and the imperative export handle.
+ *
+ * Drawing is a `react-native-gesture-handler` pan (`useJsPanGesture`), not
+ * the JS responder: an activated pan wins over the native scroll of a
+ * surrounding `ScrollView`, so a vertical stroke is not handed to the page
+ * mid-signature. The gesture is rebuilt only when `disabled` changes; every
+ * other option is read through a ref so a parent re-render never reattaches
+ * it mid-stroke. A cancelled gesture still closes the stroke and fires
+ * `onEnd`.
  */
 export function useSignatureStrokes(options: Options) {
-  const { width, height, penColor, penWidth, disabled } = options;
   const [strokes, setStrokes] = useState<SignaturePoint[][]>([]);
   const strokesRef = useRef<SignaturePoint[][]>([]);
-  const svg = (): string => signatureToSvg(strokesRef.current, { width, height, penColor, penWidth });
+  const drawing = useRef(false);
+  const live = useRef(options);
+
+  useEffect(() => {
+    live.current = options;
+  });
+
+  const svg = (): string => {
+    const { width, height, penColor, penWidth } = live.current;
+    return signatureToSvg(strokesRef.current, {
+      width,
+      height,
+      penColor,
+      penWidth,
+    });
+  };
 
   const commit = (next: SignaturePoint[][]): void => {
     const wasEmpty = strokesRef.current.length === 0;
     strokesRef.current = next;
     setStrokes(next);
     if (wasEmpty !== (next.length === 0)) {
-      options.onEmptyChange?.(next.length === 0);
+      live.current.onEmptyChange?.(next.length === 0);
     }
   };
-
-  const point = (event: GestureResponderEvent): SignaturePoint => ({
-    x: Math.min(width, Math.max(0, event.nativeEvent.locationX)),
-    y: Math.min(height, Math.max(0, event.nativeEvent.locationY)),
-  });
 
   const clear = (): void => commit([]);
   const undo = (): void => commit(strokesRef.current.slice(0, -1));
@@ -81,23 +107,56 @@ export function useSignatureStrokes(options: Options) {
     },
   }));
 
-  const responder: ViewProps = {
-    onStartShouldSetResponder: () => !disabled,
-    onMoveShouldSetResponder: () => !disabled,
-    onResponderTerminationRequest: () => false,
-    onResponderGrant: (event) => {
-      options.onBegin?.();
-      commit([...strokesRef.current, [point(event)]]);
-    },
-    onResponderMove: (event) => {
-      const current = strokesRef.current;
-      const last = current[current.length - 1] ?? [];
-      const next = [...current.slice(0, -1), [...last, point(event)]];
-      strokesRef.current = next;
-      setStrokes(next);
-    },
-    onResponderRelease: () => options.onEnd?.(svgToDataUrl(svg())),
-  };
+  const begin = useCallback(({ x, y }: JsPanEvent): void => {
+    const current = live.current;
+    if (current.disabled) {
+      return;
+    }
+    drawing.current = true;
+    current.onBegin?.();
+    const wasEmpty = strokesRef.current.length === 0;
+    strokesRef.current = [...strokesRef.current, [clampPoint(x, y, current)]];
+    setStrokes(strokesRef.current);
+    if (wasEmpty) {
+      current.onEmptyChange?.(false);
+    }
+  }, []);
 
-  return { strokes, clear, undo, responder };
+  const move = useCallback(({ x, y }: JsPanEvent): void => {
+    if (!drawing.current) {
+      return;
+    }
+    const current = strokesRef.current;
+    const last = current[current.length - 1] ?? [];
+    strokesRef.current = [...current.slice(0, -1), [...last, clampPoint(x, y, live.current)]];
+    setStrokes(strokesRef.current);
+  }, []);
+
+  const finish = useCallback((): void => {
+    if (!drawing.current) {
+      return;
+    }
+    drawing.current = false;
+    const { width, height, penColor, penWidth, onEnd } = live.current;
+    onEnd?.(
+      svgToDataUrl(
+        signatureToSvg(strokesRef.current, {
+          width,
+          height,
+          penColor,
+          penWidth,
+        })
+      )
+    );
+  }, []);
+
+  const gesture = useJsPanGesture({
+    enabled: !options.disabled,
+    testId: SIGNATURE_GESTURE_TEST_ID,
+    onBegin: begin,
+    onUpdate: move,
+    onFinalize: finish,
+  });
+
+  return { strokes, clear, undo, gesture };
 }

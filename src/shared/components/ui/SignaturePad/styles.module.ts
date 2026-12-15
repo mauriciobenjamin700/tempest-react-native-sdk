@@ -8,6 +8,9 @@ export function createStyles(theme: AppTheme) {
       gap: theme.spacing.sm,
       alignSelf: 'flex-start',
     },
+    fluid: {
+      alignSelf: 'stretch',
+    },
     surface: {
       borderRadius: theme.radius.md,
       borderWidth: 1,

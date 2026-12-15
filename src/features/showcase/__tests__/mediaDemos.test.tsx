@@ -1,5 +1,7 @@
+import 'react-native-gesture-handler/jestSetup';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { AppState, Image } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { FilesShareDemo } from '../components/demos/FilesShareDemo';
 import { MediaCaptureDemo } from '../components/demos/MediaCaptureDemo';
@@ -44,7 +46,7 @@ describe('media showcase demos', () => {
   });
 
   test('renders the files, signature and share playground', async () => {
-    await render(<FilesShareDemo />);
+    await render(<FilesShareDemo />, { wrapper: GestureHandlerRootView });
     expect(screen.getByTestId('playground-files-share')).toBeTruthy();
     expect(screen.getByText('Anexos')).toBeTruthy();
     expect(screen.getByLabelText('Área de recorte')).toBeTruthy();

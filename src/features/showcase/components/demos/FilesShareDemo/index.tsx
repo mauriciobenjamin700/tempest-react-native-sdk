@@ -65,7 +65,7 @@ export function FilesShareDemo() {
 
         <View style={styles.section}>
           <ThemedText type="smallBold">SignaturePad</ThemedText>
-          <SignaturePad ref={pad} width={300} height={140} onEmptyChange={(empty) => setSigned(!empty)} />
+          <SignaturePad ref={pad} height={140} onEmptyChange={(empty) => setSigned(!empty)} />
           <Badge label={signed ? 'Assinado' : 'Aguardando assinatura'} tone={signed ? 'success' : 'neutral'} />
         </View>
 
