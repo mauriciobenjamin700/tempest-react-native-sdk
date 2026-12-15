@@ -22,6 +22,12 @@ export { Label, type LabelProps, type LabelTone } from './Label';
 export { ListRow, type ListRowProps } from './ListRow';
 export { ListSection, type ListSectionProps } from './ListSection';
 export {
+  estimatePasswordStrength,
+  PasswordInput,
+  type PasswordInputProps,
+  type PasswordStrength,
+} from './PasswordInput';
+export {
   SegmentedControl,
   type SegmentedControlOption,
   type SegmentedControlProps,

@@ -98,11 +98,13 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.Divider).toBe('function');
     expect(typeof TempestSDK.EmptyState).toBe('function');
     expect(typeof TempestSDK.ErrorText).toBe('function');
+    expect(typeof TempestSDK.estimatePasswordStrength).toBe('function');
     expect(typeof TempestSDK.ExternalLink).toBe('function');
     expect(typeof TempestSDK.Input).toBe('function');
     expect(typeof TempestSDK.Label).toBe('function');
     expect(typeof TempestSDK.ListRow).toBe('function');
     expect(typeof TempestSDK.ListSection).toBe('function');
+    expect(typeof TempestSDK.PasswordInput).toBe('function');
     expect(typeof TempestSDK.SegmentedControl).toBe('function');
     expect(typeof TempestSDK.Textarea).toBe('function');
     expect(typeof TempestSDK.ThemedText).toBe('function');
