@@ -20,7 +20,9 @@ export type PageNumbersProps = {
  * Numbered page buttons. When `scrollable`, the row scrolls horizontally on
  * its own instead of widening the screen, and the current page is scrolled
  * into view whenever it changes — the native take on the web SDK
- * `scrollIntoView` effect of `compactOnMobile={false}`.
+ * `scrollIntoView` effect of `compactOnMobile={false}`. Offsets only exist
+ * after layout, so the first scroll happens from the current page's
+ * `onLayout` (without animation), not from the effect.
  *
  * @returns The row of page buttons.
  */
@@ -42,6 +44,12 @@ export function PageNumbers({
       scrollRef.current?.scrollTo({ x: Math.max(0, x - 48), animated: true });
   }, [page, scrollable]);
 
+  const storeOffset = (entry: number, x: number): void => {
+    offsets.current.set(entry, x);
+    if (entry === page)
+      scrollRef.current?.scrollTo({ x: Math.max(0, x - 48), animated: false });
+  };
+
   const row = pages.map((entry, index) =>
     entry === '...' ? (
       <Text key={`ellipsis-${index}`} aria-hidden style={styles.ellipsis}>
@@ -54,7 +62,7 @@ export function PageNumbers({
         accessibilityLabel={pageLabel(entry)}
         active={entry === page}
         onPress={() => onPageChange(entry)}
-        onLayoutX={scrollable ? (x) => offsets.current.set(entry, x) : undefined}
+        onLayoutX={scrollable ? (x) => storeOffset(entry, x) : undefined}
       />
     )
   );
