@@ -2,12 +2,13 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/shared/hooks';
+import { renderTextChildren } from '@/shared/utils';
 
 import { ThemedText } from '../ThemedText';
 
 /** Props of {@link ChoiceLabel}. */
 export type ChoiceLabelProps = {
-  /** Main text or node. Strings are rendered with the themed body style. */
+  /** Main text or node. Text-like values are rendered with the themed body style. */
   label?: ReactNode;
   /** Secondary text or node rendered under the label in a muted tone. */
   description?: ReactNode;
@@ -16,7 +17,8 @@ export type ChoiceLabelProps = {
 /**
  * Label/description column shared by Checkbox, Radio and Switch, matching the
  * `labelWrap` block of the web SDK. Renders nothing when both are empty;
- * non-string nodes are rendered as given.
+ * text-like values (strings, numbers, arrays mixing them) are wrapped in a
+ * themed `Text`, React elements are rendered as given.
  *
  * @param props - {@link ChoiceLabelProps}.
  * @returns The label column, or `null`.
@@ -30,18 +32,14 @@ export function ChoiceLabel({ label, description }: ChoiceLabelProps) {
 
   return (
     <View style={[styles.column, { gap: theme.spacing.xs / 2 }]}>
-      {typeof label === 'string' ? (
-        <ThemedText type="small">{label}</ThemedText>
-      ) : (
-        label
-      )}
-      {typeof description === 'string' ? (
+      {renderTextChildren(label, (text) => (
+        <ThemedText type="small">{text}</ThemedText>
+      ))}
+      {renderTextChildren(description, (text) => (
         <ThemedText type="caption" themeColor="textSecondary">
-          {description}
+          {text}
         </ThemedText>
-      ) : (
-        description
-      )}
+      ))}
     </View>
   );
 }

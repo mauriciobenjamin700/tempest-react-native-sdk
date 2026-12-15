@@ -7,6 +7,7 @@ import {
 } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
+import { renderTextChildren } from '@/shared/utils';
 
 import { ThemedText } from '../ThemedText';
 import { pressedA11yProps } from '../Toggle/a11y';
@@ -15,8 +16,9 @@ import { createStyles } from './styles.module';
 
 /**
  * Props of {@link ToggleGroupItem}. Mirrors the web SDK
- * `ToggleGroupItemProps`; `className` becomes `style`. Icon-only items need
- * an explicit `accessibilityLabel`.
+ * `ToggleGroupItemProps`; `className` becomes `style`. Text-like children
+ * (strings, numbers or arrays mixing them) are wrapped in a themed `Text`.
+ * Icon-only items need an explicit `accessibilityLabel`.
  */
 export type ToggleGroupItemProps = Omit<
   PressableProps,
@@ -64,13 +66,11 @@ export function ToggleGroupItem({
         style,
       ]}
       {...rest}>
-      {typeof children === 'string' ? (
+      {renderTextChildren(children, (text) => (
         <ThemedText style={[styles.label, selected && styles.labelSelected]}>
-          {children}
+          {text}
         </ThemedText>
-      ) : (
-        children
-      )}
+      ))}
     </Pressable>
   );
 }

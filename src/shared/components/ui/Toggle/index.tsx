@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
+import { renderTextChildren } from '@/shared/utils';
 
 import { useControllableState } from '../internal/useControllableState';
 import { ThemedText } from '../ThemedText';
@@ -22,8 +23,9 @@ export type ToggleVariant = 'default' | 'outline';
  *
  * Platform divergences: `onClick` becomes `onPress` (calling
  * `event.preventDefault()` inside it still cancels the toggle when the event
- * supports it); `className` becomes `style`; string children are wrapped in a
- * themed `Text` since React Native cannot render bare strings in a view.
+ * supports it); `className` becomes `style`; text-like children (strings,
+ * numbers or arrays mixing them) are wrapped in a themed `Text` since React
+ * Native cannot render bare text in a view.
  */
 export type ToggleProps = Omit<
   PressableProps,
@@ -98,14 +100,12 @@ export function Toggle({
         style,
       ]}
       {...rest}>
-      {typeof children === 'string' ? (
+      {renderTextChildren(children, (text) => (
         <ThemedText
           style={[styles.label, styles[`label_${size}`], isPressed && styles.labelOn]}>
-          {children}
+          {text}
         </ThemedText>
-      ) : (
-        children
-      )}
+      ))}
     </Pressable>
   );
 }
