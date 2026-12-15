@@ -6,6 +6,7 @@ import { useStyles, useTheme } from '@/shared/hooks';
 
 import { androidOnly } from '../../platform';
 import { formatPickedDate, type MaterialDatePickerMode, toSelectableDates } from './dateValue';
+import { PickerPlaceholder } from './PickerPlaceholder';
 import { createStyles } from './styles.module';
 import { usePickerSync } from './usePickerSync';
 
@@ -16,8 +17,8 @@ export type { MaterialDatePickerMode };
  * (`value`, `onChange`, `label`, `helperText`, `error`, `min`, `max`,
  * `mode`). Divergences: `mode` only supports `'date'` (`YYYY-MM-DD`) and
  * `'time'` (`HH:mm`) — Material 3 has no `datetime-local` or `month`
- * picker — and `wrapperClassName` becomes `style`. `is24Hour` is an Android
- * addition.
+ * picker — and `wrapperClassName` becomes `style`. `is24Hour` and
+ * `placeholder` (label of the empty-state button) are Android additions.
  */
 export type MaterialDatePickerProps = {
   /** `YYYY-MM-DD` in `date` mode, `HH:mm` in `time` mode, or `''`. */
@@ -36,6 +37,11 @@ export type MaterialDatePickerProps = {
   mode?: MaterialDatePickerMode;
   /** 24-hour clock in `time` mode. Defaults to the device setting. */
   is24Hour?: boolean;
+  /**
+   * Label of the button shown while `value` is empty. Default
+   * `'Selecionar data'` / `'Selecionar horário'`.
+   */
+  placeholder?: string;
   required?: boolean;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -51,6 +57,7 @@ function MaterialDatePickerImpl({
   max,
   mode = 'date',
   is24Hour,
+  placeholder,
   required = false,
   disabled = false,
   style,
@@ -73,25 +80,33 @@ function MaterialDatePickerImpl({
         accessibilityLabel={label}
         accessibilityHint={error ?? helperText}
         accessibilityState={{ disabled }}>
-        <Host matchContents>
-          <DateTimePicker
-            key={picker.key}
-            initialDate={picker.initialDate}
-            displayedComponents={mode === 'time' ? 'hourAndMinute' : 'date'}
-            is24Hour={is24Hour}
-            selectableDates={mode === 'date' ? toSelectableDates(min, max) : undefined}
-            color={error ? theme.colors.danger : theme.colors.accent}
-            onDateSelected={(date) => {
-              if (!date || disabled) {
-                return;
-              }
-              const next = formatPickedDate(date, mode);
-              if (picker.accept(next)) {
-                onChange(next);
-              }
-            }}
+        {picker.initialDate === null ? (
+          <PickerPlaceholder
+            mode={mode}
+            min={min}
+            max={max}
+            label={placeholder}
+            disabled={disabled}
+            onChange={onChange}
           />
-        </Host>
+        ) : (
+          <Host matchContents>
+            <DateTimePicker
+              key={picker.key}
+              initialDate={picker.initialDate}
+              displayedComponents={mode === 'time' ? 'hourAndMinute' : 'date'}
+              is24Hour={is24Hour}
+              selectableDates={mode === 'date' ? toSelectableDates(min, max) : undefined}
+              color={error ? theme.colors.danger : theme.colors.accent}
+              onDateSelected={(date) => {
+                const next = date ? formatPickedDate(date, mode) : null;
+                if (next !== null && picker.accept(next, disabled)) {
+                  onChange(next);
+                }
+              }}
+            />
+          </Host>
+        )}
       </View>
       {error ? (
         <ErrorText>{error}</ErrorText>
@@ -111,10 +126,18 @@ function MaterialDatePickerImpl({
  * Controlled by `value`: picking calls `onChange` and the Compose picker keeps
  * its own UI state (month page, input mode); any `value` that differs from
  * the last pick (a parent change, a reset, a rejected pick) remounts the
- * picker on it. The selection the native picker reports on mount is not
- * forwarded, so an empty `value` stays `''` until the user picks, as in the
- * web `DatePicker`. Divergence: with an empty `value` the Compose picker still
- * highlights today, because `@expo/ui` falls back to "now".
+ * picker on it. The selection the native picker reports on mount is never
+ * forwarded.
+ *
+ * Divergence from the web `DatePicker`: an empty `value` renders a
+ * `placeholder` button instead of the picker, because the Compose picker
+ * cannot show "no selection" (`@expo/ui` falls back to "now") and Material 3
+ * does not report a tap on the day that is already selected, so today could
+ * not be picked. Pressing it calls `onChange` with today (clamped into
+ * `min`/`max`) or the current `HH:mm`, and the picker opens on that value.
+ * A parent reset to `''` collapses it again. While `disabled`, a selection
+ * made anyway (e.g. through a TalkBack action) is not forwarded and the
+ * picker is remounted on `value`.
  *
  * Android-only: throws in development on other platforms and renders `null`
  * in production. Needs `@expo/ui` (in Expo Go on Android, or a dev build).

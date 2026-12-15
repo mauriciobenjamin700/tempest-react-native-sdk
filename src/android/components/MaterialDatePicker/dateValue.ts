@@ -92,7 +92,42 @@ export function toSelectableDates(
   min?: string,
   max?: string
 ): { start?: Date; end?: Date } | undefined {
-  const start = min ? parseDateValue(min, 'date') ?? undefined : undefined;
-  const end = max ? parseDateValue(max, 'date') ?? undefined : undefined;
+  const start = min ? (parseDateValue(min, 'date') ?? undefined) : undefined;
+  const end = max ? (parseDateValue(max, 'date') ?? undefined) : undefined;
   return start || end ? { start, end } : undefined;
+}
+
+/**
+ * Value the empty-state button of `MaterialDatePicker` fills the field with:
+ * today's local day in `date` mode, clamped into `min`/`max`, or the current
+ * local `HH:mm` in `time` mode.
+ *
+ * Opening the picker on a value (instead of mounting it empty) is what lets
+ * the user keep "today" or "now": `@expo/ui` falls back to "now" for a `null`
+ * `initialDate`, and Material 3 does not report a tap on the day that is
+ * already selected.
+ *
+ * @param mode - Picker mode.
+ * @param min - Lower bound `YYYY-MM-DD` (`date` mode).
+ * @param max - Upper bound `YYYY-MM-DD` (`date` mode).
+ * @param now - Current instant. Defaults to `new Date()`.
+ * @returns `YYYY-MM-DD` or `HH:mm`.
+ */
+export function defaultPickValue(
+  mode: MaterialDatePickerMode,
+  min?: string,
+  max?: string,
+  now: Date = new Date()
+): string {
+  if (mode === 'time') {
+    return `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  }
+  const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  if (min && DATE_PATTERN.test(min) && today < min) {
+    return min;
+  }
+  if (max && DATE_PATTERN.test(max) && today > max) {
+    return max;
+  }
+  return today;
 }
