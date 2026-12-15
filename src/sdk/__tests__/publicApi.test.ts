@@ -212,4 +212,16 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.clearAnnouncer).toBe('function');
     expect(typeof TempestSDK.useAnnounce).toBe('function');
   });
+
+  it('exports the ported collection hooks', () => {
+    expect(typeof TempestSDK.moveItem).toBe('function');
+    expect(typeof TempestSDK.useClientFilter).toBe('function');
+    expect(typeof TempestSDK.useDraftFilters).toBe('function');
+    expect(typeof TempestSDK.useListState).toBe('function');
+    expect(typeof TempestSDK.useMap).toBe('function');
+    expect(typeof TempestSDK.usePagination).toBe('function');
+    expect(typeof TempestSDK.useQueue).toBe('function');
+    expect(typeof TempestSDK.useSet).toBe('function');
+    expect(typeof TempestSDK.useSortable).toBe('function');
+  });
 });
