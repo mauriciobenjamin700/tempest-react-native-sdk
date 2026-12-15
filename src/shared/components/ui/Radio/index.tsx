@@ -50,7 +50,8 @@ export type RadioProps = Omit<
  * Single radio button. Inside a {@link RadioGroup}, checked/onChange are
  * managed by the group; outside, it is driven by `checked`. Exposes
  * `role="radio"` with `aria-checked` for native screen readers and web ARIA.
- * On web, Space selects it like the native `<input>` (see `spaceKeyProps`);
+ * Like a native `<input type="radio">`, activating an already-checked radio
+ * does not notify again. On web, Space selects it like the native `<input>` (see `spaceKeyProps`);
  * arrow-key navigation between the radios of a group (roving tabindex) is not
  * implemented, so each radio is its own Tab stop.
  *
@@ -76,6 +77,9 @@ export function Radio({
   const isChecked = group ? group.value === value : Boolean(checked);
 
   function handlePress(): void {
+    if (isChecked) {
+      return;
+    }
     group?.onChange(value);
     onChange?.(value);
   }

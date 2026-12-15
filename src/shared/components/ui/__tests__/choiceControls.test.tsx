@@ -113,13 +113,34 @@ describe('Choice controls', () => {
 
     test('standalone radio uses checked and reports its value', async () => {
       const onChange = jest.fn();
-      const { getByRole, getByTestId } = await render(
-        <Radio value="x" label="Solo" checked onChange={onChange} />
+      const { getByRole, getByTestId, queryByTestId, rerender } = await render(
+        <Radio value="x" label="Solo" checked={false} onChange={onChange} />
       );
 
-      expect(getByTestId('radio-dot')).toBeTruthy();
+      expect(queryByTestId('radio-dot')).toBeNull();
       await fireEvent.press(getByRole('radio'));
       expect(onChange).toHaveBeenCalledWith('x');
+
+      await rerender(<Radio value="x" label="Solo" checked onChange={onChange} />);
+      expect(getByTestId('radio-dot')).toBeTruthy();
+      await fireEvent.press(getByRole('radio'));
+      expect(onChange).toHaveBeenCalledTimes(1);
+    });
+
+    test('pressing the already-selected radio does not notify again', async () => {
+      const groupChange = jest.fn();
+      const radioChange = jest.fn();
+      const { getByRole } = await render(
+        <RadioGroup defaultValue="a" onChange={groupChange}>
+          <Radio value="a" label="A" onChange={radioChange} />
+          <Radio value="b" label="B" />
+        </RadioGroup>
+      );
+
+      await fireEvent.press(getByRole('radio', { name: 'A' }));
+
+      expect(groupChange).not.toHaveBeenCalled();
+      expect(radioChange).not.toHaveBeenCalled();
     });
   });
 
