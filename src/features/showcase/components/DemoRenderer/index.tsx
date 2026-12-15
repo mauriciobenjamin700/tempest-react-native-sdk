@@ -14,7 +14,9 @@ import { FormControlsDemo } from '../demos/FormControlsDemo';
 import { FoundationsDemo } from '../demos/FoundationsDemo';
 import { LayoutDisplayDemo } from '../demos/LayoutDisplayDemo';
 import { MasksDemo } from '../demos/MasksDemo';
+import { LayoutHelpersDemo } from '../demos/LayoutHelpersDemo';
 import { ModalSheetDemo } from '../demos/ModalSheetDemo';
+import { NavigationShellDemo } from '../demos/NavigationShellDemo';
 import { TextInputsDemo } from '../demos/TextInputsDemo';
 import { createStyles } from './styles.module';
 
@@ -56,5 +58,9 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <ChoiceControlsDemo />;
     case 'layout-display':
       return <LayoutDisplayDemo />;
+    case 'navigation-shell':
+      return <NavigationShellDemo />;
+    case 'layout-helpers':
+      return <LayoutHelpersDemo />;
   }
 }

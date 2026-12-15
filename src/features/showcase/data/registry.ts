@@ -191,6 +191,40 @@ const cpf = formatCpf('12345678901');       // "123.456.789-01"
 const phone = formatPhoneBR('11987654321'); // "(11) 98765-4321"`,
     tags: ['masks', 'cpf', 'phone', 'format', 'utils'],
   },
+  {
+    slug: 'navigation-shell',
+    name: 'Navigation Shell',
+    category: 'UI Primitives',
+    description:
+      'AppShell responsivo com AppBar, Sidebar com seções, Page, Tabs de conteúdo roláveis e NavigationRail, sem acoplar ao Expo Router.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { AppBar, AppShell, Page, Sidebar, Tabs } from '@/shared/components/ui';
+
+<AppShell
+  navbar={<AppBar title="Painel" showBack onBack={router.back} />}
+  sidebar={<Sidebar items={items} value={tab} onChange={setTab} />}>
+  <Page title="Pedidos">
+    <Tabs items={[{ id: 'a', label: 'Resumo', content: <Summary /> }]} />
+  </Page>
+</AppShell>`,
+    tags: ['app-shell', 'app-bar', 'page', 'sidebar', 'navigation-rail', 'tabs', 'safe-area', 'navigation'],
+  },
+  {
+    slug: 'layout-helpers',
+    name: 'Layout & Logic Helpers',
+    category: 'Utils',
+    description:
+      'Container, Stack e Grid com valores responsivos, Show/Hide por breakpoint, For, ConditionalWrapper e Reveal com Reanimated.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { For, Grid, Show } from '@/shared/components/ui';
+import { Reveal } from '@/shared/components/Reveal';
+
+<Grid columns={{ mobile: 2, desktop: 4 }} gap={2}>
+  <For each={cards}>{(card, index) => <Reveal delay={index * 80}><Card {...card} /></Reveal>}</For>
+</Grid>
+<Show above="md"><Sidebar items={items} /></Show>`,
+    tags: ['container', 'stack', 'grid', 'responsive', 'show', 'hide', 'for', 'conditional-wrapper', 'reveal'],
+  },
 ] as const;
 
 export function findShowcaseItem(slug?: string): ShowcaseItem | undefined {
