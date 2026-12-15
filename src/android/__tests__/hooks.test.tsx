@@ -13,20 +13,21 @@ import { palette } from '../__mocks__/jetpackCompose';
 jest.mock('@expo/ui/jetpack-compose', () => jest.requireActual('../__mocks__/jetpackCompose'));
 
 const originalOS = Platform.OS;
-const globals = globalThis as { __DEV__: boolean };
+const globals = globalThis as unknown as { __DEV__: boolean };
 
 function setOS(os: string): void {
   Object.defineProperty(Platform, 'OS', { value: os, configurable: true });
 }
 
 let backListeners: (() => boolean | null | undefined)[] = [];
+type BackEvent = Parameters<Parameters<typeof BackHandler.addEventListener>[1]>[0];
 const remove = jest.fn();
 
 beforeEach(() => {
   setOS('android');
   backListeners = [];
   jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_event, listener) => {
-    backListeners.push(listener);
+    backListeners.push(() => listener({} as BackEvent));
     return { remove };
   });
 });

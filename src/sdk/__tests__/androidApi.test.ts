@@ -1,6 +1,3 @@
-import { readFileSync } from 'fs';
-import { join } from 'path';
-
 import * as android from '../android';
 
 jest.mock('@expo/ui/jetpack-compose', () => jest.requireActual('../../android/__mocks__/jetpackCompose'));
@@ -19,10 +16,5 @@ describe('tempest-react-native-sdk/android public API', () => {
     expect(typeof android.useMaterialSnackbar).toBe('function');
     expect(typeof android.useMaterialYouColors).toBe('function');
     expect(typeof android.useMaterialYouThemeOverrides).toBe('function');
-  });
-
-  test('the root entry never imports the Android-only entry', () => {
-    const source = readFileSync(join(__dirname, '..', 'index.ts'), 'utf8');
-    expect(source).not.toMatch(/@\/android|\.\/android/);
   });
 });

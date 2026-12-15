@@ -11,7 +11,7 @@ import { snackbarCalls } from '../__mocks__/jetpackCompose';
 jest.mock('@expo/ui/jetpack-compose', () => jest.requireActual('../__mocks__/jetpackCompose'));
 
 const originalOS = Platform.OS;
-const globals = globalThis as { __DEV__: boolean };
+const globals = globalThis as unknown as { __DEV__: boolean };
 
 function setOS(os: string): void {
   Object.defineProperty(Platform, 'OS', { value: os, configurable: true });
