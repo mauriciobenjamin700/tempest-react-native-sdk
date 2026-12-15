@@ -54,6 +54,9 @@ export function createStyles(theme: AppTheme) {
       flex: 1,
       justifyContent: 'center',
       padding: theme.spacing.lg,
+    },
+    scrim: {
+      ...StyleSheet.absoluteFill,
       backgroundColor: 'rgba(0, 0, 0, 0.4)',
     },
     panel: {

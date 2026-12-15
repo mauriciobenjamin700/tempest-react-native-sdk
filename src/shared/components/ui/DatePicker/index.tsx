@@ -1,19 +1,11 @@
 import { useState } from 'react';
-import {
-  Modal,
-  Pressable,
-  type StyleProp,
-  Text,
-  View,
-  type ViewStyle,
-} from 'react-native';
+import { Pressable, type StyleProp, Text, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
 
-import { Button } from '../Button';
 import { DEFAULT_LOCALE, pickMessages } from '../internal/messages';
 import { Label } from '../Label';
-import { DatePickerPanel } from './DatePickerPanel';
+import { DatePickerDialog } from './DatePickerDialog';
 import { type DatePickerMode, displayValue } from './dateValue';
 import { DATE_PICKER_MESSAGES } from './messages';
 import { createStyles } from './styles.module';
@@ -112,38 +104,18 @@ export function DatePicker({
       ) : helperText ? (
         <Text style={styles.hint}>{helperText}</Text>
       ) : null}
-      <Modal visible={open} transparent animationType="fade" onRequestClose={close}>
-        <Pressable
-          style={styles.backdrop}
-          onPress={close}
-          accessibilityLabel={text.close}>
-          <Pressable
-            role="dialog"
-            accessibilityLabel={label}
-            style={styles.panel}
-            onPress={() => undefined}>
-            <DatePickerPanel
-              value={value}
-              mode={mode}
-              min={min}
-              max={max}
-              locale={locale}
-              labels={text}
-              onChange={onChange}
-              onCommit={close}
-            />
-            <View style={styles.actions}>
-              <Button
-                size="sm"
-                variant="ghost"
-                label={text.clear}
-                onPress={() => onChange('')}
-              />
-              <Button size="sm" label={text.done} onPress={close} />
-            </View>
-          </Pressable>
-        </Pressable>
-      </Modal>
+      <DatePickerDialog
+        open={open}
+        value={value}
+        mode={mode}
+        min={min}
+        max={max}
+        locale={locale}
+        label={label}
+        labels={text}
+        onChange={onChange}
+        onClose={close}
+      />
     </View>
   );
 }
