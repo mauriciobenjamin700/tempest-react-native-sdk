@@ -209,6 +209,33 @@ export {
   type TruncateTextProps,
 } from '@/shared/components/ui';
 
+export {
+  ALL_OPTION_VALUE,
+  ChipInput,
+  Combobox,
+  MultiSelect,
+  SearchBar,
+  Select,
+  toOptions,
+  useOptionLabels,
+  withAllOption,
+  withEmptyOption,
+  type ChipInputProps,
+  type ComboboxOption,
+  type ComboboxProps,
+  type MultiSelectOption,
+  type MultiSelectProps,
+  type OptionEntry,
+  type OptionLabels,
+  type SearchBarProps,
+  type SelectBareProps,
+  type SelectBaseProps,
+  type SelectChipProps,
+  type SelectFieldProps,
+  type SelectOption,
+  type SelectProps,
+} from '@/shared/components/ui';
+
 // Composite Overlays & Media
 export {
   CameraPreview,

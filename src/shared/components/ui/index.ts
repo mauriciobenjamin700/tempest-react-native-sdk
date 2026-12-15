@@ -32,7 +32,10 @@ export {
 } from './Card';
 export { Center, type CenterAxis, type CenterProps } from './Center';
 export { Checkbox, type CheckboxProps } from './Checkbox';
+export { ChipInput, type ChipInputProps } from './ChipInput';
 export { Collapsible, type CollapsibleProps } from './Collapsible';
+export { Combobox } from './Combobox';
+export type { ComboboxOption, ComboboxProps } from './Combobox/types';
 export { Divider, type DividerProps, type DividerSpacing } from './Divider';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { ErrorState, type ErrorStateProps } from './ErrorState';
@@ -44,6 +47,8 @@ export { Label, type LabelProps, type LabelTone } from './Label';
 export { ListRow, type ListRowProps } from './ListRow';
 export { ListSection, type ListSectionProps } from './ListSection';
 export { Money, type MoneyProps } from './Money';
+export { MultiSelect } from './MultiSelect';
+export type { MultiSelectOption, MultiSelectProps } from './MultiSelect/types';
 export {
   RatingStars,
   type RatingSize,
@@ -83,6 +88,24 @@ export {
   type PinInputSize,
   type PinInputType,
 } from './PinInput';
+export { SearchBar, type SearchBarProps } from './SearchBar';
+export { Select } from './Select';
+export {
+  ALL_OPTION_VALUE,
+  type OptionEntry,
+  toOptions,
+  withAllOption,
+  withEmptyOption,
+} from './Select/options';
+export type {
+  SelectBareProps,
+  SelectBaseProps,
+  SelectChipProps,
+  SelectFieldProps,
+  SelectOption,
+  SelectProps,
+} from './Select/types';
+export { type OptionLabels, useOptionLabels } from './Select/useOptionLabels';
 export {
   SegmentedControl,
   type SegmentedControlOption,
