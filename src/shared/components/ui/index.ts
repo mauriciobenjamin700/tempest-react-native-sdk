@@ -26,6 +26,7 @@ export {
   type SegmentedControlOption,
   type SegmentedControlProps,
 } from './SegmentedControl';
+export { Textarea, type TextareaProps } from './Textarea';
 export {
   ThemedText,
   type ThemedTextProps,
