@@ -153,3 +153,10 @@ export {
   type Token,
   type TokenKind,
 } from './CodeBlock';
+export {
+  Markdown,
+  type MarkdownAlign,
+  type MarkdownBlock,
+  type MarkdownInline,
+  type MarkdownProps,
+} from './Markdown';

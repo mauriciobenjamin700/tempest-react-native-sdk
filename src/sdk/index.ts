@@ -261,6 +261,14 @@ export {
   type TokenKind,
 } from '@/shared/components/ui';
 
+export {
+  Markdown,
+  type MarkdownAlign,
+  type MarkdownBlock,
+  type MarkdownInline,
+  type MarkdownProps,
+} from '@/shared/components/ui';
+
 // Composite Overlays & Media
 export {
   CameraPreview,

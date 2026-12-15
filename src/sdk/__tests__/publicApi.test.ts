@@ -178,5 +178,6 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.QRCapacityError).toBe('function');
     expect(typeof TempestSDK.CopyButton).toBe('function');
     expect(typeof TempestSDK.CodeBlock).toBe('function');
+    expect(typeof TempestSDK.Markdown).toBe('function');
   });
 });
