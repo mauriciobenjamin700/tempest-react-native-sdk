@@ -138,3 +138,15 @@ export {
   type FileUploadProps,
   type FileUploadRejection,
 } from './FileUpload';
+export {
+  ShareActions,
+  type ShareAction,
+  type ShareActionsLabels,
+  type ShareActionsProps,
+} from './ShareActions';
+export {
+  ShareButton,
+  type ShareButtonLabels,
+  type ShareButtonProps,
+  type ShareOutcome,
+} from './ShareButton';

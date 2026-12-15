@@ -226,6 +226,8 @@ export {
   createUploadFormData,
   DEFAULT_PLAYBACK_RATES,
   FileUpload,
+  ShareActions,
+  ShareButton,
   VideoPlayer,
   type AudioPlayerProps,
   type AudioRecorderProps,
@@ -234,6 +236,12 @@ export {
   type FileUploadProps,
   type FileUploadRejection,
   type MediaLocale,
+  type ShareAction,
+  type ShareActionsLabels,
+  type ShareActionsProps,
+  type ShareButtonLabels,
+  type ShareButtonProps,
+  type ShareOutcome,
   type VideoPlayerProps,
 } from '@/shared/components/ui';
 
