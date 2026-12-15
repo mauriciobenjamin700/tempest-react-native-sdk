@@ -50,7 +50,9 @@ function defaultStarLabel(count: number): string {
  * previews the value. As in the web SDK, `readonly` (a shown rating) and
  * `disabled` (a control you cannot use) differ: only `disabled` marks the
  * stars as disabled for assistive tech and dims them; a `readonly` star just
- * ignores presses and hover. Exposed as a `radiogroup` of `radio` stars with
+ * ignores presses and hover. The hover preview only applies while the control
+ * is interactive, so turning `readonly`/`disabled` on mid-hover (when
+ * `onHoverOut` is gone) never leaves a stuck preview. Exposed as a `radiogroup` of `radio` stars with
  * `accessibilityState.checked` and an `accessibilityValue` of `value`/`max`.
  */
 export function RatingStars({
@@ -69,7 +71,7 @@ export function RatingStars({
   const theme = useTheme();
   const [hover, setHover] = useState(0);
   const interactive = !readonly && !disabled;
-  const displayed = hover > 0 ? hover : value;
+  const displayed = interactive && hover > 0 ? hover : value;
   const px = STAR_SIZE[size];
 
   return (
