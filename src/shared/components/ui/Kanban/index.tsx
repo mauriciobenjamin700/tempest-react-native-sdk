@@ -103,7 +103,12 @@ export function Kanban({
           testID={`kanban-column-${column.id}`}
           onLayout={dragging.measureColumn(columnIndex)}
           accessibilityLabel={typeof column.title === 'string' ? column.title : column.id}
-          style={[styles.column, dragging.overColumn === columnIndex && !column.locked && styles.columnActive, column.locked && styles.columnLocked]}>
+          style={[
+            styles.column,
+            dragging.overColumn === columnIndex && !column.locked && styles.columnActive,
+            column.locked && styles.columnLocked,
+            dragging.drag?.columnIndex === columnIndex && styles.columnDragSource,
+          ]}>
           <View style={styles.columnHeader}>
             {renderTextChildren(column.title, styles.columnTitle)}
             <Text style={styles.count}>{column.cards.length}</Text>
@@ -118,7 +123,7 @@ export function Kanban({
                 messages={messages}
                 hint={cardRoleDescription ?? messages.card}
                 disabled={disabled}
-                offset={dragging.drag?.cardId === card.id ? { x: dragging.drag.dx, y: dragging.drag.dy } : null}
+                active={dragging.drag?.cardId === card.id}
                 styles={styles}
                 onAction={(action) => act(columnIndex, cardIndex, action)}
                 onLayout={dragging.measureCard(card.id)}

@@ -51,6 +51,10 @@ export function createStyles(theme: AppTheme) {
       fontSize: theme.typography.caption.fontSize,
       lineHeight: theme.typography.caption.lineHeight,
     },
+    columnDragSource: {
+      zIndex: 10,
+      elevation: 10,
+    },
     cards: {
       gap: theme.spacing.sm,
     },

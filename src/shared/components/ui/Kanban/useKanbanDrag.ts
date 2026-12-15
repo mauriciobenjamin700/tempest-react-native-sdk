@@ -28,8 +28,12 @@ type Measures = {
  * `onLayout` (columns in board-content space, card lists in column space,
  * cards in list space) and only read from gesture callbacks, never during
  * render; the active drag is mirrored in a ref so gesture callbacks never read
- * a stale closure. A release resolves through {@link kanbanDropTarget}; dropping a card
- * back where it was reports nothing.
+ * a stale closure. Pointer updates only touch that ref: React state changes
+ * when a drag starts or ends and when the column under the pointer changes,
+ * so the board does not re-render on every gesture frame (the card follows
+ * the finger through a Reanimated shared value, see `KanbanCardView`). A
+ * release resolves through {@link kanbanDropTarget}; dropping a card back
+ * where it was reports nothing.
  *
  * @param columns - Current board.
  * @param onMove - Called once per committed move.
@@ -39,11 +43,18 @@ export function useKanbanDrag(columns: KanbanColumn[], onMove: (move: KanbanMove
   const measures = useRef<Measures>({ columns: {}, containers: {}, cards: {} });
   const [drag, setDragState] = useState<Drag | null>(null);
   const dragRef = useRef<Drag | null>(null);
-  const [overColumn, setOverColumn] = useState<number | null>(null);
+  const [overColumn, setOverColumnState] = useState<number | null>(null);
+  const overRef = useRef<number | null>(null);
 
   function setDrag(next: Drag | null): void {
     dragRef.current = next;
     setDragState(next);
+  }
+
+  function setOverColumn(next: number | null): void {
+    if (overRef.current === next) return;
+    overRef.current = next;
+    setOverColumnState(next);
   }
 
   function pointerOf(current: Drag): { x: number; y: number } {
@@ -92,7 +103,7 @@ export function useKanbanDrag(columns: KanbanColumn[], onMove: (move: KanbanMove
       const current = dragRef.current;
       if (!current) return;
       const next = { ...current, dx, dy };
-      setDrag(next);
+      dragRef.current = next;
       setOverColumn(kanbanDropTarget(columns, layouts(), pointerOf(next), current.cardId)?.columnIndex ?? null);
     },
     end: (commit: boolean) => {

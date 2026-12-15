@@ -1,5 +1,6 @@
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { useState } from 'react';
+import { StyleSheet } from 'react-native';
 
 import { Kanban } from '../index';
 import {
@@ -90,6 +91,33 @@ describe('Kanban', () => {
     await act(async () => pans['kanban-card-1'].onUpdate({ translationX: 0, translationY: 70 }));
     await act(async () => pans['kanban-card-1'].onDeactivate({ canceled: false }));
     expect(onMove).toHaveBeenLastCalledWith({ cardId: '1', fromColumn: 'todo', toColumn: 'todo', toIndex: 1 });
+  });
+
+  test('pointer updates inside the same column do not re-render the board', async () => {
+    const renderCard = jest.fn((card: { content: unknown }) => card.content as string);
+    const { getByTestId } = await render(<Kanban columns={BOARD} onMove={jest.fn()} renderCard={renderCard} />);
+    await fireEvent(getByTestId('kanban-column-todo'), 'layout', layout(0, 0, 272, 400));
+    await fireEvent(getByTestId('kanban-column-doing'), 'layout', layout(284, 0, 272, 400));
+    await fireEvent(getByTestId('kanban-card-1'), 'layout', layout(0, 0, 256, 40));
+    await act(async () => pans['kanban-card-1'].onActivate({ x: 10, y: 10 }));
+    const calls = renderCard.mock.calls.length;
+    await act(async () => pans['kanban-card-1'].onUpdate({ translationX: 4, translationY: 6 }));
+    await act(async () => pans['kanban-card-1'].onUpdate({ translationX: 8, translationY: 12 }));
+    expect(renderCard).toHaveBeenCalledTimes(calls);
+    expect(StyleSheet.flatten(getByTestId('kanban-card-1').props.style).transform).toEqual([{ translateX: 8 }, { translateY: 12 }]);
+    await act(async () => pans['kanban-card-1'].onUpdate({ translationX: 300, translationY: 12 }));
+    expect(renderCard.mock.calls.length).toBeGreaterThan(calls);
+  });
+
+  test('the source column is lifted above its siblings while a card is dragged', async () => {
+    const { getByTestId } = await render(<Kanban columns={BOARD} onMove={jest.fn()} />);
+    const zIndexOf = (id: string) => StyleSheet.flatten(getByTestId(`kanban-column-${id}`).props.style).zIndex;
+    expect(zIndexOf('todo')).toBeUndefined();
+    await act(async () => pans['kanban-card-1'].onActivate({ x: 0, y: 0 }));
+    expect(zIndexOf('todo')).toBeGreaterThan(0);
+    expect(zIndexOf('doing')).toBeUndefined();
+    await act(async () => pans['kanban-card-1'].onDeactivate({ canceled: true }));
+    expect(zIndexOf('todo')).toBeUndefined();
   });
 
   test('a cancelled drag or one dropped in place reports nothing', async () => {

@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { type AccessibilityActionEvent, type LayoutChangeEvent, View } from 'react-native';
+import { type ReactNode, useState } from 'react';
+import { type AccessibilityActionEvent, Animated, type LayoutChangeEvent } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 
 import { renderTextChildren } from '@/shared/utils';
@@ -17,7 +17,7 @@ type CardProps = {
   messages: KanbanMessages;
   hint: string;
   disabled: boolean;
-  offset: { x: number; y: number } | null;
+  active: boolean;
   styles: ReturnType<typeof createStyles>;
   onAction: (action: KanbanCardAction) => void;
   onLayout: (event: LayoutChangeEvent) => void;
@@ -31,6 +31,11 @@ type CardProps = {
  * a plain swipe still scrolls the board and the column. The same moves are
  * offered as accessibility actions, which is how a screen reader user (and the
  * web keyboard path, through react-native-web) moves a card without a drag.
+ * The finger offset lives in an `Animated.ValueXY` updated with `setValue`,
+ * so following the pointer re-renders neither this card nor the board. (The
+ * core `Animated` API is used rather than Reanimated because Reanimated's
+ * worklet runtime would load with the root UI barrel and break every
+ * consumer that renders without it.)
  */
 export function KanbanCardView({
   content,
@@ -38,7 +43,7 @@ export function KanbanCardView({
   messages,
   hint,
   disabled,
-  offset,
+  active,
   styles,
   onAction,
   onLayout,
@@ -47,31 +52,37 @@ export function KanbanCardView({
   onDragEnd,
   cardId,
 }: CardProps) {
+  const [offset] = useState(() => new Animated.ValueXY({ x: 0, y: 0 }));
   const pan = usePanGesture({
     activateAfterLongPress: 250,
     enabled: !disabled,
     runOnJS: true,
-    onActivate: (event) => onDragStart({ x: event.x, y: event.y }),
-    onUpdate: (event) => onDragMove(event.translationX, event.translationY),
-    onDeactivate: (event) => onDragEnd(!event.canceled),
+    onActivate: (event) => {
+      offset.setValue({ x: 0, y: 0 });
+      onDragStart({ x: event.x, y: event.y });
+    },
+    onUpdate: (event) => {
+      offset.setValue({ x: event.translationX, y: event.translationY });
+      onDragMove(event.translationX, event.translationY);
+    },
+    onDeactivate: (event) => {
+      offset.setValue({ x: 0, y: 0 });
+      onDragEnd(!event.canceled);
+    },
   });
 
   return (
     <GestureDetector gesture={pan}>
-      <View
+      <Animated.View
         testID={`kanban-card-${cardId}`}
         onLayout={onLayout}
         accessible
         accessibilityHint={hint}
         accessibilityActions={disabled ? [] : actions.map((name) => ({ name, label: messages[name] }))}
         onAccessibilityAction={(event: AccessibilityActionEvent) => onAction(event.nativeEvent.actionName as KanbanCardAction)}
-        style={[
-          styles.card,
-          offset && styles.cardActive,
-          offset && { transform: [{ translateX: offset.x }, { translateY: offset.y }] },
-        ]}>
+        style={[styles.card, active && styles.cardActive, active && { transform: offset.getTranslateTransform() }]}>
         {renderTextChildren(content, styles.cardText)}
-      </View>
+      </Animated.View>
     </GestureDetector>
   );
 }
