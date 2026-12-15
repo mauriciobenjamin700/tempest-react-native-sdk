@@ -304,6 +304,29 @@ describe('Feedback display primitives', () => {
     });
   });
 
+  describe('Spinner motion and captions', () => {
+    const timingSpy = jest.spyOn(Animated, 'timing');
+
+    afterEach(() => timingSpy.mockClear());
+
+    test('turns every 700 ms normally and slows to 2 s under reduced motion', async () => {
+      await render(<Spinner />);
+      expect(timingSpy).toHaveBeenLastCalledWith(
+        expect.anything(),
+        expect.objectContaining({ duration: 700 })
+      );
+
+      reduceMotionSpy.mockResolvedValue(true);
+      await render(<Spinner />);
+      await waitFor(() =>
+        expect(timingSpy).toHaveBeenLastCalledWith(
+          expect.anything(),
+          expect.objectContaining({ duration: 2000 })
+        )
+      );
+    });
+  });
+
   describe('Skeleton', () => {
     test('is hidden from assistive technology and pulses', async () => {
       const { getByTestId } = await render(<Skeleton testID="sk" />);
