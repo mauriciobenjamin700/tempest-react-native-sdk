@@ -135,3 +135,8 @@ export {
   type DateRangePickerProps,
 } from './DateRangePicker';
 export { TimePicker, type TimePickerProps } from './TimePicker';
+export {
+  DatePicker,
+  type DatePickerMode,
+  type DatePickerProps,
+} from './DatePicker';
