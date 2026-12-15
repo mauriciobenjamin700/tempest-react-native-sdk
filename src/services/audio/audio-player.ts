@@ -26,12 +26,18 @@ export interface AudioPlayerHandle {
   /**
    * Play `src` (a URL, a local `file://` URI or a `require()`d asset). Resolves with
    * the underlying `expo-audio` player, or `null` when creating or starting it failed.
+   * The player is released once it finishes (when not looping), so do not replay it.
    */
   play: (src: AudioSource, options?: PlayAudioOptions) => Promise<AudioPlayer | null>;
   /** Stop the currently-playing clip and rewind it. */
   stop: () => void;
   /** Currently playing `expo-audio` player, or `null`. */
   current: () => AudioPlayer | null;
+  /**
+   * Native addition: stop and release every clip this handle still holds
+   * (overlapping and looping ones included). The handle stays usable.
+   */
+  dispose: () => void;
 }
 
 /**
@@ -39,17 +45,25 @@ export interface AudioPlayerHandle {
  * `expo-audio` (Android, iOS, web).
  *
  * Divergence from the web SDK: `play` resolves with an `expo-audio` `AudioPlayer`
- * instead of an `HTMLAudioElement`, and `sinkId` is ignored. Every replaced clip is
- * released with `remove()`, because players made by `createAudioPlayer` are not
- * garbage-collected by `expo-audio`.
+ * instead of an `HTMLAudioElement`, `sinkId` is ignored, and the handle has a
+ * `dispose()`. Players made by `createAudioPlayer` are not garbage-collected by
+ * `expo-audio`, so every clip is released with `remove()` (and its status
+ * listener removed) when it finishes without looping, when `stopPrevious`
+ * replaces it, or on `dispose()`. A looping clip lives until `stopPrevious` or
+ * `dispose()`.
  *
  * @returns The handle.
  */
 export function createAudioPlayer(): AudioPlayerHandle {
   let current: AudioPlayer | null = null;
+  const live = new Map<AudioPlayer, { remove: () => void }>();
 
   function release(player: AudioPlayer): void {
+    const subscription = live.get(player);
+    live.delete(player);
+    if (current === player) current = null;
     try {
+      subscription?.remove();
       player.pause();
       player.remove();
     } catch {
@@ -66,9 +80,12 @@ export function createAudioPlayer(): AudioPlayerHandle {
       const player = createExpoAudioPlayer(src);
       player.volume = Math.max(0, Math.min(1, volume));
       player.loop = loop;
-      player.addListener('playbackStatusUpdate', (status) => {
-        if (status.didJustFinish && !player.loop) onEnded?.();
+      const subscription = player.addListener('playbackStatusUpdate', (status) => {
+        if (!status.didJustFinish || player.loop) return;
+        release(player);
+        onEnded?.();
       });
+      live.set(player, subscription);
       current = player;
       if (autoplay) player.play();
       return player;
@@ -84,7 +101,11 @@ export function createAudioPlayer(): AudioPlayerHandle {
     void current.seekTo(0).catch(() => undefined);
   }
 
-  return { play, stop, current: () => current };
+  function dispose(): void {
+    for (const player of Array.from(live.keys())) release(player);
+  }
+
+  return { play, stop, current: () => current, dispose };
 }
 
 let defaultPlayer: AudioPlayerHandle | null = null;

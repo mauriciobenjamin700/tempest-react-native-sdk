@@ -28,7 +28,8 @@ export interface UseAudioResult {
 
 /**
  * Hook-managed audio player on `expo-audio`: each component gets its own
- * {@link AudioPlayerHandle}, and unmounting stops playback.
+ * {@link AudioPlayerHandle}, and unmounting stops and releases every clip it
+ * started (overlapping ones included) through `dispose()`.
  *
  * @returns Play/stop actions.
  */
@@ -36,7 +37,7 @@ export function useAudio(): UseAudioResult {
   const [player] = useState<AudioPlayerHandle>(() => createAudioPlayer());
   const [unlocked, setUnlocked] = useState<boolean>(false);
 
-  useEffect(() => () => player.stop(), [player]);
+  useEffect(() => () => player.dispose(), [player]);
 
   const play = useCallback(
     async (src: AudioSource, options?: PlayAudioOptions): Promise<void> => {

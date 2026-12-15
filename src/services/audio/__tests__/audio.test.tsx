@@ -25,8 +25,10 @@ interface FakePlayer {
 
 jest.mock('expo-audio', () => {
   const players: unknown[] = [];
+  const subscriptionRemove = jest.fn();
   return {
     __players: players,
+    __subscriptionRemove: subscriptionRemove,
     createAudioPlayer: jest.fn((source: unknown) => {
       if (source === 'broken') throw new Error('bad source');
       const player = {
@@ -39,6 +41,7 @@ jest.mock('expo-audio', () => {
         seekTo: jest.fn(async () => undefined),
         addListener: jest.fn(function (this: { listeners: unknown[] }, _event: string, listener: unknown) {
           player.listeners.push(listener);
+          return { remove: subscriptionRemove };
         }),
       };
       players.push(player);
@@ -50,7 +53,10 @@ jest.mock('expo-audio', () => {
   };
 });
 
-const ExpoAudio = jest.requireMock('expo-audio') as Record<string, jest.Mock> & { __players: FakePlayer[] };
+const ExpoAudio = jest.requireMock('expo-audio') as Record<string, jest.Mock> & {
+  __players: FakePlayer[];
+  __subscriptionRemove: jest.Mock;
+};
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -97,6 +103,20 @@ describe('createAudioPlayer', () => {
     expect(second.seekTo).toHaveBeenCalledWith(0);
   });
 
+  it('releases overlapping clips when they finish and on dispose', async () => {
+    const handle = createAudioPlayer();
+    const first = (await handle.play('a')) as unknown as FakePlayer;
+    const second = (await handle.play('b', { loop: true })) as unknown as FakePlayer;
+    first.listeners[0]({ didJustFinish: true });
+    expect(first.remove).toHaveBeenCalledTimes(1);
+    expect(ExpoAudio.__subscriptionRemove).toHaveBeenCalledTimes(1);
+    second.listeners[0]({ didJustFinish: true });
+    expect(second.remove).not.toHaveBeenCalled();
+    handle.dispose();
+    expect(second.remove).toHaveBeenCalledTimes(1);
+    expect(handle.current()).toBeNull();
+  });
+
   it('returns null and calls onError when the source fails', async () => {
     const onError = jest.fn();
     expect(await createAudioPlayer().play('broken', { onError })).toBeNull();
@@ -132,6 +152,15 @@ describe('microphone', () => {
 });
 
 describe('useAudio', () => {
+  it('releases every overlapping clip on unmount', async () => {
+    const { result, unmount } = await renderHook(() => useAudio());
+    await act(async () => result.current.play('a'));
+    await act(async () => result.current.play('b'));
+    await unmount();
+    expect(ExpoAudio.__players[0].remove).toHaveBeenCalled();
+    expect(ExpoAudio.__players[1].remove).toHaveBeenCalled();
+  });
+
   it('unlocks after a successful play and stops on unmount', async () => {
     const { result, unmount } = await renderHook(() => useAudio());
     expect(result.current.unlocked).toBe(false);
