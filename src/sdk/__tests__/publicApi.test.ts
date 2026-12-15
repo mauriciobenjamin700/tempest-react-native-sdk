@@ -43,6 +43,7 @@ jest.mock('react-native-gesture-handler', () => {
 });
 
 import * as TempestSDK from '@/sdk';
+import * as TempestTesting from '@/sdk/testing';
 
 describe('Tempest SDK public API contract (@/sdk)', () => {
   it('exports all Theme & Styles tokens, helpers, and hooks', () => {
@@ -248,4 +249,10 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.useUrlState).toBe('function');
   });
 
+  it('keeps the testing helpers out of the root and in the testing entry', () => {
+    expect(typeof TempestTesting.createMockHandlers).toBe('function');
+    expect(typeof TempestTesting.createTempestWrapper).toBe('function');
+    expect(typeof TempestTesting.renderWithTempestProviders).toBe('function');
+    expect('renderWithTempestProviders' in TempestSDK).toBe(false);
+  });
 });
