@@ -11,7 +11,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Componentes | 140 | 108 | 10 | 0 | 0 | 21 | 1 |
 | Hooks | 56 | 0 | 0 | 0 | 0 | 17 | 39 |
-| Módulos | 42 | 0 | 1 | 0 | 0 | 4 | 37 |
+| Módulos | 42 | 1 | 1 | 0 | 0 | 4 | 36 |
 
 ## Componentes
 
@@ -232,7 +232,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | charts | 🔁 equivalente nativo | `AreaChart, BarChart, LineChart, PieChart` — Exportados da raiz e desenhados com react-native-svg (sem recharts). RadarChart e as escalas de token CSS (sequentialScale/divergingScale) ainda não portados. |
 | data | ⏳ pendente |  |
 | editor | ⛔ não se aplica | Editor rich text baseado em DOM. |
-| error-boundary | ⏳ pendente |  |
+| error-boundary | ✅ portado |  |
 | feature-flags | ⏳ pendente |  |
 | forms | ⏳ pendente |  |
 | geo | ⏳ pendente |  |
