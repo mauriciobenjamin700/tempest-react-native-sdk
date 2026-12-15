@@ -1,5 +1,11 @@
 export { CameraContext, useCamera, type UseCameraResult } from './useCamera';
 export { useColorScheme } from './useColorScheme';
+export {
+  type NotificationItem,
+  useNotificationInbox,
+  type UseNotificationInboxOptions,
+  type UseNotificationInboxResult,
+} from './useNotificationInbox';
 export { usePrefersReducedMotion } from './usePrefersReducedMotion';
 export { useStyles } from './useStyles';
 export {
