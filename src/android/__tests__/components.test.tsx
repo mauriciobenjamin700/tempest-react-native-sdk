@@ -1,5 +1,7 @@
 import { fireEvent, render } from '@testing-library/react-native';
-import { Platform, Text } from 'react-native';
+import { Platform, StyleSheet, Text } from 'react-native';
+
+import { createTheme } from '@/styles';
 
 import { MaterialChipGroup } from '../components/MaterialChipGroup';
 import { MaterialFloatingActionButton } from '../components/MaterialFloatingActionButton';
@@ -85,6 +87,31 @@ describe('MaterialFloatingActionButton', () => {
     expect(button).toBeDisabled();
     await fireEvent.press(button);
     expect(onPress).not.toHaveBeenCalled();
+  });
+
+  test('sizes match the web FAB: lg is 72 round, label={null} is still extended', async () => {
+    const { getByRole, rerender } = await render(
+      <MaterialFloatingActionButton icon={<Text>+</Text>} accessibilityLabel="Adicionar" size="lg" />
+    );
+    expect(StyleSheet.flatten(getByRole('button').props.style)).toMatchObject({ width: 72, height: 72 });
+
+    await rerender(
+      <MaterialFloatingActionButton icon={<Text>+</Text>} accessibilityLabel="Adicionar" label={null} />
+    );
+    const extended = StyleSheet.flatten(getByRole('button').props.style);
+    expect(extended.width).toBeUndefined();
+    expect(extended.height).toBe(56);
+  });
+
+  test('the label uses the foreground of its container, as on the web', async () => {
+    const theme = createTheme('light');
+    const { getByText, rerender } = await render(
+      <MaterialFloatingActionButton icon={<Text>+</Text>} label="Novo" />
+    );
+    expect(getByText('Novo')).toHaveStyle({ color: theme.colors.accentText });
+
+    await rerender(<MaterialFloatingActionButton icon={<Text>+</Text>} label="Novo" variant="surface" />);
+    expect(getByText('Novo')).toHaveStyle({ color: theme.colors.text });
   });
 
   test('renders nothing on iOS in production', async () => {

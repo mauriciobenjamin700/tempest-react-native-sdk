@@ -24,9 +24,16 @@ export type MaterialFloatingActionButtonProps = Omit<PressableProps, 'style' | '
   label?: ReactNode;
   /** Corner placement (absolute, relative to the parent), or `'none'` for inline. Default `'bottom-right'`. */
   position?: MaterialFloatingActionButtonPosition;
-  /** Size token: 40, 56 or 96 dp round (Material 3 small/regular/large). Default `'md'`. */
+  /**
+   * Size token: 40, 56 or 72 dp round, as in the web SDK. Material 3's large
+   * FAB is 96 dp; pass `style` to get it. Default `'md'`.
+   */
   size?: MaterialFloatingActionButtonSize;
-  /** `primary` uses the accent container colors; `surface` the surface color. Default `'primary'`. */
+  /**
+   * `primary` is the accent fill with `accentText` (Material 3 `primary` /
+   * `onPrimary`, the web `--tempest-primary` pair); `surface` is the surface
+   * fill with `text`. Default `'primary'`.
+   */
   variant?: MaterialFloatingActionButtonVariant;
   style?: StyleProp<ViewStyle>;
 };
@@ -45,14 +52,15 @@ function FabImpl({
 }: MaterialFloatingActionButtonProps) {
   const styles = useStyles(createStyles);
   const theme = useTheme();
-  const extended = label !== undefined && label !== null;
+  const extended = label !== undefined;
+  const primary = variant === 'primary';
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? (extended ? textOf(label) : undefined)}
+      accessibilityLabel={accessibilityLabel ?? textOf(label)}
       accessibilityState={{ disabled: Boolean(disabled) }}
-      android_ripple={{ color: theme.colors.accent, foreground: true }}
+      android_ripple={{ color: primary ? theme.colors.accentText : theme.colors.accent, foreground: true }}
       disabled={disabled}
       onPress={disabled ? undefined : onPress}
       style={({ pressed }) => [
@@ -68,7 +76,9 @@ function FabImpl({
       ]}
       {...rest}>
       <View importantForAccessibility="no-hide-descendants">{icon}</View>
-      {extended ? renderTextChildren(label, styles.label) : null}
+      {extended
+        ? renderTextChildren(label, [styles.label, primary ? styles.labelPrimary : styles.labelSurface])
+        : null}
     </Pressable>
   );
 }
@@ -78,6 +88,10 @@ function FabImpl({
  * the web SDK `FloatingActionButton` with the same props. Round when only
  * `icon` is given, extended pill when `label` is set; ripple and elevation
  * follow Material 3.
+ *
+ * Extended whenever `label` is not `undefined` (`label={null}` included), as
+ * on the web. The `icon` is not recolored: give it `accentText` (`primary`) or
+ * `text` (`surface`) so it contrasts with the fill.
  *
  * Divergences: `position` places the FAB `absolute` inside its parent (React
  * Native has no `position: fixed`), so render it as a direct child of the
