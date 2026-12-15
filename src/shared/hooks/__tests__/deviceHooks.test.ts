@@ -142,6 +142,25 @@ describe('useOnline', () => {
     });
     expect(result.current).toBe(false);
   });
+
+  it('probes with the new state when the network comes back', async () => {
+    jest.useFakeTimers();
+    network.getNetworkStateAsync.mockResolvedValue({ isConnected: false });
+    const fetchMock = jest.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null));
+    const { result } = await renderHook(() => useOnline({ pingUrl: 'https://x.test/health' }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    await emitNetwork({ isConnected: false });
+    expect(result.current).toBe(false);
+    fetchMock.mockClear();
+    await emitNetwork({ isConnected: true, isInternetReachable: true });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(result.current).toBe(true);
+  });
 });
 
 describe('useGeolocation', () => {

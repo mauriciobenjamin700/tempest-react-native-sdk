@@ -33,7 +33,9 @@ function isOnline(state: Network.NetworkState | null | undefined): boolean {
  *
  * With `pingUrl` it also probes real reachability with a `HEAD` request on an
  * interval, and again on every network change and every return of the app to
- * the foreground (the native counterpart of `visibilitychange`).
+ * the foreground (the native counterpart of `visibilitychange`). A probe
+ * triggered by a network change reads connectivity from that event's state,
+ * not from the last render, so coming back online is probed right away.
  *
  * @param options Optional reachability-probe configuration.
  * @returns `true` when the device is online (and reachable, when probing).
@@ -64,8 +66,9 @@ export function useOnline(options: UseOnlineOptions = {}): boolean {
     if (!pingUrl) return;
     let cancelled = false;
 
-    const probe = async () => {
-      if (!connectedRef.current) {
+    const probe = async (state?: Network.NetworkState) => {
+      const online = state ? isOnline(state) : connectedRef.current;
+      if (!online) {
         if (!cancelled) setReachable(false);
         return;
       }
@@ -87,7 +90,7 @@ export function useOnline(options: UseOnlineOptions = {}): boolean {
 
     void probe();
     const id = setInterval(() => void probe(), intervalMs);
-    const network = Network.addNetworkStateListener(() => void probe());
+    const network = Network.addNetworkStateListener((state) => void probe(state));
     const appState = AppState.addEventListener('change', (state) => {
       if (state === 'active') void probe();
     });
