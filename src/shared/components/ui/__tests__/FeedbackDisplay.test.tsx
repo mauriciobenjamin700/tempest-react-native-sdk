@@ -9,6 +9,7 @@ import {
   Button,
   ErrorState,
   Progress,
+  Spinner,
 } from '../index';
 
 const loopSpy = jest.spyOn(Animated, 'loop');
@@ -210,6 +211,28 @@ describe('Feedback display primitives', () => {
         expect(fill.opacity).toBe(0.5);
       });
       expect(stop).toHaveBeenCalled();
+    });
+  });
+
+  describe('Spinner', () => {
+    test('renders a status with default and custom labels and preset sizes', async () => {
+      const { getByRole, rerender } = await render(<Spinner />);
+      const md = getByRole('status', { name: 'Carregando' });
+      expect(flat(md).width).toBe(20);
+
+      await rerender(<Spinner size="xl" label="Buscando dados" />);
+      expect(flat(getByRole('status', { name: 'Buscando dados' })).width).toBe(48);
+      expect(loopSpy).toHaveBeenCalled();
+    });
+
+    test('wraps the ring with a caption and overlay as a polite live region', async () => {
+      const { getByRole, getByText } = await render(
+        <Spinner caption="Carregando pedidos…" overlay />
+      );
+      const status = getByRole('status');
+      expect(status.props['aria-live']).toBe('polite');
+      expect(flat(status).position).toBe('absolute');
+      expect(getByText('Carregando pedidos…')).toBeTruthy();
     });
   });
 });

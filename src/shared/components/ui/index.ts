@@ -38,6 +38,7 @@ export {
   type SegmentedControlOption,
   type SegmentedControlProps,
 } from './SegmentedControl';
+export { Spinner, type SpinnerProps, type SpinnerSize } from './Spinner';
 export {
   ThemedText,
   type ThemedTextProps,
