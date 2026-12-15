@@ -209,6 +209,31 @@ export {
   type TruncateTextProps,
 } from '@/shared/components/ui';
 
+export {
+  Chat,
+  ChatBubble,
+  ChatComposer,
+  DEFAULT_GROUP_WINDOW_MS,
+  receiptLabel,
+  resolveReceiptState,
+  type ChatAttachment,
+  type ChatAttachmentKind,
+  type ChatBubbleProps,
+  type ChatComposerHandle,
+  type ChatComposerProps,
+  type ChatDay,
+  type ChatLocale,
+  type ChatMessage,
+  type ChatMessageAction,
+  type ChatProps,
+  type ChatQuote,
+  type ChatReaction,
+  type ChatReceipt,
+  type ChatReceiptState,
+  type ChatRun,
+  type ChatSection,
+} from '@/shared/components/ui';
+
 // Composite Overlays & Media
 export {
   CameraPreview,

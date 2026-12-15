@@ -137,6 +137,12 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.SectionHeader).toBe('function');
     expect(typeof TempestSDK.Stat).toBe('function');
     expect(typeof TempestSDK.TruncateText).toBe('function');
+    expect(typeof TempestSDK.Chat).toBe('function');
+    expect(typeof TempestSDK.ChatBubble).toBe('function');
+    expect(typeof TempestSDK.ChatComposer).toBe('function');
+    expect(typeof TempestSDK.receiptLabel).toBe('function');
+    expect(typeof TempestSDK.resolveReceiptState).toBe('function');
+    expect(TempestSDK.DEFAULT_GROUP_WINDOW_MS).toBe(300000);
 
     expect(typeof TempestSDK.ModalSheet).toBe('function');
   });
