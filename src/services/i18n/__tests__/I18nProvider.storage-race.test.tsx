@@ -1,0 +1,55 @@
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Pressable, Text } from 'react-native';
+
+import { I18nProvider, useI18n } from '@/services/i18n';
+import type { StorageAdapter } from '@/storage';
+
+jest.mock('expo-localization', () => ({ getLocales: () => [{ languageTag: 'en-US', languageCode: 'en' }] }));
+
+function deferredStorage(stored: string) {
+  const reads: ((value: string) => void)[] = [];
+  const adapter: StorageAdapter = {
+    getItem: jest.fn(() => new Promise<string | null>((resolve) => reads.push(resolve))),
+    setItem: jest.fn(async () => undefined),
+    removeItem: jest.fn(async () => undefined),
+  };
+  return { adapter, resolveAll: () => reads.forEach((resolve) => resolve(stored)) };
+}
+
+function Sample() {
+  const { locale, setLocale } = useI18n();
+  return (
+    <Pressable accessibilityRole="button" onPress={() => setLocale('es')}>
+      <Text>{`locale:${locale}`}</Text>
+    </Pressable>
+  );
+}
+
+describe('I18nProvider storage', () => {
+  it('keeps a setLocale made before the stored value is read', async () => {
+    const { adapter, resolveAll } = deferredStorage('pt-BR');
+    await render(
+      <I18nProvider locale="en" messages={{ en: {}, 'pt-BR': {}, es: {} }} storageKey="loc" storage={adapter}>
+        <Sample />
+      </I18nProvider>
+    );
+    await fireEvent.press(screen.getByRole('button'));
+    await act(async () => resolveAll());
+    expect(screen.getByText('locale:es')).toBeTruthy();
+  });
+
+  it('reads storage once even when messages is a new object on every render', async () => {
+    const { adapter, resolveAll } = deferredStorage('pt-BR');
+    const tree = () => (
+      <I18nProvider locale="en" messages={{ en: {}, 'pt-BR': {} }} storageKey="loc" storage={adapter}>
+        <Sample />
+      </I18nProvider>
+    );
+    const view = await render(tree());
+    await view.rerender(tree());
+    await view.rerender(tree());
+    await act(async () => resolveAll());
+    expect(adapter.getItem).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('locale:pt-BR')).toBeTruthy();
+  });
+});

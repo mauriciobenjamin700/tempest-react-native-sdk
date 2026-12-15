@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 import { createExpoStorage, type StorageAdapter } from '@/storage';
 
@@ -16,7 +16,10 @@ import { I18nContext, type I18nContextValue } from './i18nContext';
  * - `storageKey` persists the choice in AsyncStorage (default
  *   `"tempest-locale"`, `null` disables). Native storage is asynchronous, so a
  *   stored choice replaces the initial locale right after mount instead of on
- *   the first render. `storage` swaps the adapter (tests, secure store).
+ *   the first render; a `setLocale` call made before the read resolves wins
+ *   over the stored value. Storage is read once per `storageKey`/`storage`,
+ *   not on every new `messages` object. `storage` swaps the adapter (tests,
+ *   secure store).
  */
 export interface I18nProviderProps {
   children: ReactNode;
@@ -39,7 +42,9 @@ export function I18nProvider({
   storageKey = 'tempest-locale',
   storage,
 }: I18nProviderProps) {
-  const availableLocales = useMemo(() => Object.keys(messages), [messages]);
+  const localesKey = Object.keys(messages).join('\n');
+  const availableLocales = useMemo(() => (localesKey ? localesKey.split('\n') : []), [localesKey]);
+  const chosenByUser = useRef(false);
   const [locale, setLocaleState] = useState<string>(
     () =>
       initialLocale ??
@@ -59,7 +64,7 @@ export function I18nProvider({
     adapter
       .getItem(storageKey)
       .then((stored) => {
-        if (active && stored && availableLocales.includes(stored)) setLocaleState(stored);
+        if (active && !chosenByUser.current && stored && availableLocales.includes(stored)) setLocaleState(stored);
       })
       .catch((error: unknown) => console.warn('[tempest/i18n] could not read the locale', error));
     return () => {
@@ -69,6 +74,7 @@ export function I18nProvider({
 
   const setLocale = useCallback(
     (next: string) => {
+      chosenByUser.current = true;
       setLocaleState(next);
       if (adapter && storageKey) {
         adapter
