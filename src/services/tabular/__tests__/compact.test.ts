@@ -1,7 +1,7 @@
 import { CompactPredictor, SUPPORTED_COMPACT_SCHEMA } from '../compact';
 import { CompactFormatError, FeatureShapeError, ModelFetchError } from '../exceptions';
 
-import { COMPACT_EXPECTED, COMPACT_FIXTURES } from './compactFixtures';
+import { COMPACT_EXPECTED, COMPACT_FIXTURES } from '../__fixtures__/compactFixtures';
 
 function fixture(name: string): Uint8Array {
   const binary = atob(COMPACT_FIXTURES[name.replace(/\.tmc$/, '')]);
