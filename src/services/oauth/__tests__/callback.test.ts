@@ -65,6 +65,17 @@ describe('exchangeOAuthCallback', () => {
     expect(new Headers(init.headers).get('Authorization')).toBeNull();
   });
 
+  it('forwards a state cookie the app captured itself', async () => {
+    const fetchMock = jest.fn(async () => new Response('{}', { status: 200 }));
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+    await exchangeOAuthCallback(createHttpClient(), 'google', {
+      search: '?code=c1&state=s1',
+      headers: { Cookie: 'oauth_state=s1' },
+    });
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(new Headers(init.headers).get('Cookie')).toBe('oauth_state=s1');
+  });
+
   it('never calls the backend for an invalid redirect', async () => {
     const fetchMock = jest.fn();
     globalThis.fetch = fetchMock as unknown as typeof fetch;

@@ -119,6 +119,12 @@ export interface ExchangeOAuthCallbackOptions {
   scrubUrl?: boolean;
   /** Abort the exchange. */
   signal?: AbortSignal;
+  /**
+   * Native addition: extra request headers, e.g. `{ Cookie: "oauth_state=..." }`
+   * to forward a state cookie the app captured itself, for flows whose cookie
+   * lives outside React Native's cookie jar.
+   */
+  headers?: Record<string, string>;
 }
 
 /**
@@ -127,9 +133,17 @@ export interface ExchangeOAuthCallbackOptions {
  * response.
  *
  * Sent with `credentials: "include"` (the state cookie is the other half of the
- * comparison — the native networking stack keeps cookies per app), `skipAuth`
- * and `retry: false`, since a code redeems once. Native divergence: takes the
- * SDK's `HttpClient` (from `createHttpClient`) instead of the web `ApiClient`.
+ * comparison), `skipAuth` and `retry: false`, since a code redeems once.
+ * Native divergence: takes the SDK's `HttpClient` (from `createHttpClient`)
+ * instead of the web `ApiClient`.
+ *
+ * Caveat on native: the state cookie only travels when it sits in React
+ * Native's own cookie jar, i.e. when the login was started through the app's
+ * HTTP client (the request that answers with `Set-Cookie` and the provider
+ * URL). A cookie set inside the auth browser session
+ * (ASWebAuthenticationSession / Custom Tabs) lives in a separate jar and is
+ * not sent, so the backend's state check fails. Start the flow from the app's
+ * client, or pass the cookie yourself through `headers`.
  *
  * @param api - The HTTP client.
  * @param provider - The provider key registered on the backend (e.g. `"google"`).
@@ -142,7 +156,7 @@ export async function exchangeOAuthCallback<T>(
   provider: string,
   options: ExchangeOAuthCallbackOptions = {}
 ): Promise<T> {
-  const { prefix = '/auth', search, scrubUrl, signal } = options;
+  const { prefix = '/auth', search, scrubUrl, signal, headers } = options;
   const { code, state } = readOAuthCallbackParams(search, { scrubUrl });
   const base = prefix.replace(/\/+$/, '');
   return api.get<T>(`${base}/oauth/${encodeURIComponent(provider)}/callback`, {
@@ -151,5 +165,6 @@ export async function exchangeOAuthCallback<T>(
     skipAuth: true,
     retry: false,
     signal,
+    headers,
   });
 }
