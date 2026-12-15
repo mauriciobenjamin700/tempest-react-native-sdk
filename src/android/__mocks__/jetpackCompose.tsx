@@ -1,4 +1,4 @@
-import { type ReactNode, type Ref, useImperativeHandle } from 'react';
+import { type ReactNode, type Ref, useEffect, useImperativeHandle, useRef } from 'react';
 import { Text as RNText, View } from 'react-native';
 
 type AnyProps = Record<string, unknown> & { children?: ReactNode };
@@ -7,7 +7,9 @@ type AnyProps = Record<string, unknown> & { children?: ReactNode };
  * Light stand-in for `@expo/ui/jetpack-compose` in jest, where the Compose
  * native views do not exist. Each view becomes a `View` carrying its props, so
  * tests can read them and fire the native callbacks (`onClick`,
- * `onDateSelected`).
+ * `onDateSelected`). `DateTimePicker` reports its selection once on mount, as
+ * the Kotlin `LaunchedEffect` does: the UTC day of `initialDate` in date mode,
+ * the `initialDate` instant in time mode, and "now" when it is `null`.
  */
 export const snackbarCalls: unknown[] = [];
 
@@ -45,7 +47,25 @@ export function Text({ children }: AnyProps) {
   return <RNText>{children}</RNText>;
 }
 
-export function DateTimePicker(props: AnyProps) {
+type PickerProps = AnyProps & {
+  initialDate?: string | null;
+  displayedComponents?: string;
+  onDateSelected?: (date: Date | null) => void;
+};
+
+function mountSelection({ initialDate, displayedComponents }: PickerProps): Date {
+  const instant = initialDate ? new Date(initialDate).getTime() : Date.now();
+  if (displayedComponents === 'hourAndMinute') {
+    return new Date(Math.floor(instant / 60000) * 60000);
+  }
+  return new Date(Math.floor(instant / 86400000) * 86400000);
+}
+
+export function DateTimePicker(props: PickerProps) {
+  const mountProps = useRef(props);
+  useEffect(() => {
+    mountProps.current.onDateSelected?.(mountSelection(mountProps.current));
+  }, []);
   return <View testID="compose-date-picker" {...props} />;
 }
 

@@ -1,18 +1,13 @@
 import { DateTimePicker, Host } from '@expo/ui/jetpack-compose';
-import { useState } from 'react';
 import { type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { ErrorText, Label, ThemedText } from '@/shared/components/ui';
 import { useStyles, useTheme } from '@/shared/hooks';
 
 import { androidOnly } from '../../platform';
-import {
-  formatPickedDate,
-  type MaterialDatePickerMode,
-  parseDateValue,
-  toSelectableDates,
-} from './dateValue';
+import { formatPickedDate, type MaterialDatePickerMode, toSelectableDates } from './dateValue';
 import { createStyles } from './styles.module';
+import { usePickerSync } from './usePickerSync';
 
 export type { MaterialDatePickerMode };
 
@@ -46,8 +41,6 @@ export type MaterialDatePickerProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-type SyncState = { initial: string; emitted: string };
-
 function MaterialDatePickerImpl({
   value,
   onChange,
@@ -64,11 +57,7 @@ function MaterialDatePickerImpl({
 }: MaterialDatePickerProps) {
   const styles = useStyles(createStyles);
   const theme = useTheme();
-  const [sync, setSync] = useState<SyncState>({ initial: value, emitted: value });
-  if (value !== sync.initial && value !== sync.emitted) {
-    setSync({ initial: value, emitted: value });
-  }
-  const initialDate = parseDateValue(sync.initial, mode);
+  const picker = usePickerSync(value, mode);
 
   return (
     <View
@@ -86,8 +75,8 @@ function MaterialDatePickerImpl({
         accessibilityState={{ disabled }}>
         <Host matchContents>
           <DateTimePicker
-            key={`${mode}:${sync.initial}`}
-            initialDate={initialDate ? initialDate.toISOString() : null}
+            key={picker.key}
+            initialDate={picker.initialDate}
             displayedComponents={mode === 'time' ? 'hourAndMinute' : 'date'}
             is24Hour={is24Hour}
             selectableDates={mode === 'date' ? toSelectableDates(min, max) : undefined}
@@ -97,8 +86,9 @@ function MaterialDatePickerImpl({
                 return;
               }
               const next = formatPickedDate(date, mode);
-              setSync((current) => ({ ...current, emitted: next }));
-              onChange(next);
+              if (picker.accept(next)) {
+                onChange(next);
+              }
             }}
           />
         </Host>
@@ -119,8 +109,12 @@ function MaterialDatePickerImpl({
  * `TimePicker` through `@expo/ui`), with the web SDK `DatePicker` API.
  *
  * Controlled by `value`: picking calls `onChange` and the Compose picker keeps
- * its own UI state (month page, input mode); a `value` change coming from the
- * parent remounts the picker on the new date.
+ * its own UI state (month page, input mode); any `value` that differs from
+ * the last pick (a parent change, a reset, a rejected pick) remounts the
+ * picker on it. The selection the native picker reports on mount is not
+ * forwarded, so an empty `value` stays `''` until the user picks, as in the
+ * web `DatePicker`. Divergence: with an empty `value` the Compose picker still
+ * highlights today, because `@expo/ui` falls back to "now".
  *
  * Android-only: throws in development on other platforms and renders `null`
  * in production. Needs `@expo/ui` (in Expo Go on Android, or a dev build).

@@ -10,10 +10,11 @@ function pad(value: number): string {
 /**
  * Parses a web-style field value into a local `Date`.
  *
- * `date` mode reads `YYYY-MM-DD` as local midnight, because the Compose picker
- * converts the initial instant with the device time zone; a UTC midnight
- * would show the previous day west of Greenwich. `time` mode reads `HH:mm`
- * on today's date.
+ * `date` mode reads `YYYY-MM-DD` as local midnight, which is what the Kotlin
+ * side expects for `selectableDates` (it converts each bound from the local
+ * day to the UTC day). It is not the right instant for `initialDate`: use
+ * {@link toPickerInitialDate} for that. `time` mode reads `HH:mm` on today's
+ * date.
  *
  * @param value - Field value, or `''` for empty.
  * @param mode - Picker mode.
@@ -34,6 +35,32 @@ export function parseDateValue(value: string, mode: MaterialDatePickerMode): Dat
     return null;
   }
   return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+}
+
+/**
+ * Converts a field value into the `initialDate` ISO string of the Compose
+ * picker.
+ *
+ * `date` mode sends UTC midnight: the Kotlin side hands `initialDate`
+ * straight to Material 3's `DatePickerState`, which reads it as a UTC day.
+ * Local midnight would land on the previous UTC day east of Greenwich (e.g.
+ * `2026-03-04T00:00+02:00` is `2026-03-03T22:00Z`) and the picker would open,
+ * and report, one day early. `time` mode sends the local instant of `HH:mm`
+ * today, because the time picker reads hours and minutes in the device zone.
+ *
+ * @param value - Field value, or `''` for empty.
+ * @param mode - Picker mode.
+ * @returns The ISO string, or `null` when the value is empty or malformed.
+ */
+export function toPickerInitialDate(value: string, mode: MaterialDatePickerMode): string | null {
+  const local = parseDateValue(value, mode);
+  if (!local) {
+    return null;
+  }
+  if (mode === 'time') {
+    return local.toISOString();
+  }
+  return new Date(Date.UTC(local.getFullYear(), local.getMonth(), local.getDate())).toISOString();
 }
 
 /**
