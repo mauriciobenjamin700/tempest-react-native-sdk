@@ -1,10 +1,10 @@
+import type * as ExpoDevice from 'expo-device';
+
 import type { DeviceProfile } from './types';
 
-/**
- * What the browser will tell us about the machine it is running on.
- */
-
 const BYTES_PER_MIB = 1024 * 1024;
+
+const BYTES_PER_GIB = 1024 * BYTES_PER_MIB;
 
 /** `navigator.deviceMemory` is Chromium-only and absent from the DOM lib. */
 interface DeviceMemoryNavigator extends Navigator {
@@ -29,11 +29,33 @@ function readHeapUsedMb(): number | null {
 }
 
 /**
- * Sample the device capabilities the browser reports.
+ * Total device RAM from `expo-device` (`Device.totalMemory`, bytes) in GiB,
+ * rounded to one decimal. Required lazily so a host without the module reads
+ * as `null` instead of crashing.
  *
- * Safe to call during SSR: without a `navigator` every field is `null`. On
- * Android and iOS React Native exposes none of these fields, so the profile is
- * all `null` there; on web they come from the browser as in `tempest-react-sdk`.
+ * @returns The RAM in GiB, or `null` when unknown (always on web).
+ */
+function readNativeMemoryGb(): number | null {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const device = require('expo-device') as typeof ExpoDevice;
+    const bytes = device.totalMemory;
+    if (typeof bytes !== 'number' || !Number.isFinite(bytes) || bytes <= 0) return null;
+    return Math.round((bytes / BYTES_PER_GIB) * 10) / 10;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Sample the device capabilities the platform reports.
+ *
+ * On web the fields come from the browser as in `tempest-react-sdk`
+ * (`navigator.deviceMemory`, `hardwareConcurrency`, `performance.memory`).
+ * On Android and iOS `deviceMemoryGb` is the total RAM from `expo-device`
+ * (`Device.totalMemory`, rounded to one decimal GiB, not bucketed to a power
+ * of two as the browser does); `hardwareConcurrency` and `jsHeapUsedMb` stay
+ * `null` because neither React Native nor `expo-device` exposes them.
  *
  * @returns The profile, with `null` for anything this platform withholds.
  *
@@ -46,12 +68,12 @@ function readHeapUsedMb(): number | null {
  */
 export function readDeviceProfile(): DeviceProfile {
   if (typeof navigator === 'undefined') {
-    return { hardwareConcurrency: null, deviceMemoryGb: null, jsHeapUsedMb: null };
+    return { hardwareConcurrency: null, deviceMemoryGb: readNativeMemoryGb(), jsHeapUsedMb: null };
   }
   const nav = navigator as DeviceMemoryNavigator;
   return {
     hardwareConcurrency: nav.hardwareConcurrency ?? null,
-    deviceMemoryGb: nav.deviceMemory ?? null,
+    deviceMemoryGb: nav.deviceMemory ?? readNativeMemoryGb(),
     jsHeapUsedMb: readHeapUsedMb(),
   };
 }
