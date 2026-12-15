@@ -1,0 +1,110 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import type { ReactNode } from 'react';
+import { AccessibilityInfo, StyleSheet } from 'react-native';
+
+import { Modal, type ModalProps } from '../index';
+import { findHostAncestor } from './overlayTestUtils';
+
+jest.mock('react-native-safe-area-context', () => ({
+  useSafeAreaInsets: () => ({ top: 24, right: 0, bottom: 16, left: 0 }),
+}));
+
+const reduceMotionSpy = jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled');
+const HIDDEN = { includeHiddenElements: true };
+
+beforeEach(() => {
+  reduceMotionSpy.mockReset();
+  reduceMotionSpy.mockResolvedValue(false);
+});
+
+async function renderModal(props: Partial<ModalProps> = {}, body: ReactNode = 'Conteúdo') {
+  const onClose = jest.fn();
+  await render(
+    <Modal open onClose={onClose} title="Editar perfil" testID="dlg" {...props}>
+      {body}
+    </Modal>
+  );
+  return onClose;
+}
+
+function dialogStyle() {
+  return StyleSheet.flatten(screen.getByTestId('dlg').props.style);
+}
+
+describe('Modal', () => {
+  it('renders title, text body and footer while open', async () => {
+    await renderModal({ footer: 'Rodapé' });
+    expect(screen.getByRole('heading', { name: 'Editar perfil' })).toBeOnTheScreen();
+    expect(screen.getByText('Conteúdo')).toBeOnTheScreen();
+    expect(screen.getByText('Rodapé')).toBeOnTheScreen();
+    expect(screen.getByTestId('dlg').props['aria-modal']).toBe(true);
+  });
+
+  it('renders nothing while closed', async () => {
+    await renderModal({ open: false });
+    expect(screen.queryByText('Conteúdo')).toBeNull();
+  });
+
+  it('closes from the close button and the backdrop', async () => {
+    const onClose = await renderModal();
+    await fireEvent.press(screen.getByRole('button', { name: 'Fechar' }));
+    await fireEvent.press(screen.getByTestId('dlg-backdrop', HIDDEN));
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it('ignores the backdrop when closeOnBackdrop is false', async () => {
+    const onClose = await renderModal({ closeOnBackdrop: false });
+    await fireEvent.press(screen.getByTestId('dlg-backdrop', HIDDEN));
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('closes on Escape / Android back (onRequestClose)', async () => {
+    const onClose = await renderModal();
+    await fireEvent(findHostAncestor(screen.getByTestId('dlg'), 'Modal'), 'requestClose');
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps open on Escape / Android back when closeOnEsc is false', async () => {
+    const onClose = await renderModal({ closeOnEsc: false });
+    await fireEvent(findHostAncestor(screen.getByTestId('dlg'), 'Modal'), 'requestClose');
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('hides the close button with hideCloseButton', async () => {
+    await renderModal({ hideCloseButton: true, title: undefined, 'aria-label': 'Aviso' });
+    expect(screen.queryByRole('button', { name: 'Fechar' })).toBeNull();
+    expect(screen.queryByRole('heading')).toBeNull();
+  });
+
+  it('uses a custom close label', async () => {
+    const onClose = await renderModal({ closeLabel: 'Close' });
+    await fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('caps the width by size', async () => {
+    await renderModal({ size: 'sm' });
+    expect(dialogStyle().maxWidth).toBe(400);
+  });
+
+  it('goes fullscreen with safe-area padding', async () => {
+    await renderModal({ fullscreen: true });
+    expect(dialogStyle()).toMatchObject({ maxWidth: '100%', paddingTop: 24, borderRadius: 0 });
+  });
+
+  it('keeps the card with fullscreenOnMobile on a window of 640px or more', async () => {
+    await renderModal({ fullscreenOnMobile: true });
+    expect(dialogStyle().borderRadius).not.toBe(0);
+  });
+
+  it('fades by default', async () => {
+    await renderModal();
+    expect(findHostAncestor(screen.getByTestId('dlg'), 'Modal').props.animationType).toBe('fade');
+  });
+
+  it('skips the fade when the OS asks for reduced motion', async () => {
+    reduceMotionSpy.mockResolvedValue(true);
+    await renderModal();
+    expect(findHostAncestor(screen.getByTestId('dlg'), 'Modal').props.animationType).toBe('none');
+  });
+});
