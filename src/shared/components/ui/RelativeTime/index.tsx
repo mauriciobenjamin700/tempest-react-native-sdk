@@ -1,0 +1,94 @@
+import { useEffect, useState } from 'react';
+import { Text, type TextProps } from 'react-native';
+
+import { useStyles } from '@/shared/hooks';
+
+import { formatRelativeTime, type RelativeTimeLocale } from './format';
+import { createStyles } from './styles.module';
+
+export type { RelativeTimeLocale };
+
+/**
+ * Props of {@link RelativeTime}. Same API as the web SDK (`date`, `locale`,
+ * `now`, `updateEvery`).
+ *
+ * Platform divergences: the web `<time dateTime>` element has no React Native
+ * equivalent, so the text renders in a `Text` (with `TextProps` instead of
+ * HTML attributes). The wording comes from `Intl.RelativeTimeFormat`
+ * ("há 5 minutos", "ontem") instead of the web SDK's own table
+ * ("5 min atrás"), with a built-in fallback when Intl is unavailable.
+ */
+export type RelativeTimeProps = Omit<TextProps, 'children'> & {
+  /** The instant to render relative to now. */
+  date: Date | string | number;
+  /** Output language. Default `'pt'`. */
+  locale?: RelativeTimeLocale;
+  /** The app's clock (shared interval or pinned test time). Wins over `updateEvery`. */
+  now?: Date | number;
+  /**
+   * Re-render every this many milliseconds so the label keeps counting.
+   * Non-positive or non-finite values leave it off. Ignored while `now` is set.
+   * Default: off.
+   */
+  updateEvery?: number;
+};
+
+/**
+ * Returns the reference instant: the app's `now`, or an internal clock that
+ * ticks every `updateEvery` ms. The clock is opt-in because a long list where
+ * every row runs its own interval wakes the JS thread once per row per tick;
+ * one `now` from the parent is cheaper there.
+ *
+ * @param now The app's clock, when it has one.
+ * @param updateEvery Interval of the internal clock in ms.
+ * @returns The reference instant in ms, or `undefined` for "the time of the render".
+ */
+function useClock(
+  now: Date | number | undefined,
+  updateEvery: number | undefined
+): number | undefined {
+  const ticking =
+    now === undefined &&
+    updateEvery !== undefined &&
+    Number.isFinite(updateEvery) &&
+    updateEvery > 0;
+  const [tick, setTick] = useState<number>(() => Date.now());
+
+  useEffect(() => {
+    if (!ticking) return undefined;
+    const timer = setInterval(() => setTick(Date.now()), updateEvery);
+    return () => clearInterval(timer);
+  }, [ticking, updateEvery]);
+
+  if (now !== undefined) return typeof now === 'number' ? now : now.getTime();
+  return ticking ? tick : undefined;
+}
+
+/**
+ * Renders a date as a human-friendly relative time ("há 5 minutos").
+ * Without `now` or `updateEvery` the label reflects the moment it was
+ * computed and, under the React Compiler, may stay memoized across parent
+ * re-renders while `date` is unchanged; pass `updateEvery` (e.g. `15_000`) for
+ * a lone timestamp or the app's clock as `now` for lists. The absolute
+ * date-time is exposed as `accessibilityHint` so screen readers can read it.
+ */
+export function RelativeTime({
+  date,
+  locale = 'pt',
+  now,
+  updateEvery,
+  style,
+  ...rest
+}: RelativeTimeProps) {
+  const styles = useStyles(createStyles);
+  const reference = useClock(now, updateEvery);
+  const target = (date instanceof Date ? date : new Date(date)).getTime();
+  const label = formatRelativeTime(target, reference, locale);
+  const iso = Number.isNaN(target) ? undefined : new Date(target).toISOString();
+
+  return (
+    <Text accessibilityHint={iso} style={[styles.text, style]} {...rest}>
+      {label}
+    </Text>
+  );
+}

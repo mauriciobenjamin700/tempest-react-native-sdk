@@ -6,6 +6,7 @@ import { lightTheme } from '@/styles';
 import {
   Accordion,
   Money,
+  RelativeTime,
   SectionHeader,
   Stat,
 } from '../index';
@@ -139,6 +140,60 @@ describe('Data display primitives', () => {
 
       await rerender(<Money testID="m" cents={500} currency="USD" locale="en-US" />);
       expect(getByTestId('m').props.children).toBe('$5.00');
+    });
+  });
+
+  describe('RelativeTime', () => {
+    const NOW = new Date('2026-05-17T12:00:00Z').getTime();
+
+    test('formats past and future with Intl and the given locale', async () => {
+      const { getByTestId, rerender } = await render(
+        <RelativeTime testID="t" date={NOW - 5 * 60_000} now={NOW} />
+      );
+      expect(getByTestId('t').props.children).toBe('há 5 minutos');
+      expect(getByTestId('t').props.accessibilityHint).toBe(
+        new Date(NOW - 5 * 60_000).toISOString()
+      );
+
+      await rerender(<RelativeTime testID="t" date={NOW + 2 * 86_400_000} now={NOW} locale="en" />);
+      expect(getByTestId('t').props.children).toBe('in 2 days');
+
+      await rerender(<RelativeTime testID="t" date="invalid" now={NOW} />);
+      expect(getByTestId('t').props.children).toBe('');
+    });
+
+    test('falls back to the built-in table when Intl.RelativeTimeFormat is missing', async () => {
+      const original = Intl.RelativeTimeFormat;
+      Object.defineProperty(Intl, 'RelativeTimeFormat', { value: undefined, configurable: true });
+      try {
+        let formatRelativeTime: typeof import('../RelativeTime/format').formatRelativeTime =
+          () => '';
+        jest.isolateModules(() => {
+          // eslint-disable-next-line @typescript-eslint/no-require-imports
+          ({ formatRelativeTime } = require('../RelativeTime/format'));
+        });
+        expect(formatRelativeTime(NOW - 3 * 3_600_000, NOW, 'pt')).toBe('há 3 horas');
+        expect(formatRelativeTime(NOW + 60_000, NOW, 'en')).toBe('in 1 minute');
+        expect(formatRelativeTime(NOW, NOW, 'pt')).toBe('agora');
+      } finally {
+        Object.defineProperty(Intl, 'RelativeTimeFormat', { value: original, configurable: true });
+      }
+    });
+
+    test('updateEvery refreshes the label periodically', async () => {
+      jest.useFakeTimers({ now: NOW });
+      try {
+        const { getByTestId } = await render(
+          <RelativeTime testID="t" date={NOW - 60_000} updateEvery={60_000} />
+        );
+        expect(getByTestId('t').props.children).toBe('há 1 minuto');
+        await act(async () => {
+          jest.advanceTimersByTime(120_000);
+        });
+        expect(getByTestId('t').props.children).toBe('há 3 minutos');
+      } finally {
+        jest.useRealTimers();
+      }
     });
   });
 });

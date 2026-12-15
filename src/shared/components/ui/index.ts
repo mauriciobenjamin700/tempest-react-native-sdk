@@ -27,6 +27,11 @@ export { ListRow, type ListRowProps } from './ListRow';
 export { ListSection, type ListSectionProps } from './ListSection';
 export { Money, type MoneyProps } from './Money';
 export {
+  RelativeTime,
+  type RelativeTimeLocale,
+  type RelativeTimeProps,
+} from './RelativeTime';
+export {
   SectionHeader,
   type SectionHeaderAlign,
   type SectionHeaderLevel,
