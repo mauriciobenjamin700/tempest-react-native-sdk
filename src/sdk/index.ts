@@ -277,6 +277,24 @@ export {
   type UseOfflineSyncResult,
 } from '@/shared/hooks';
 
+export {
+  canPauseSpeech,
+  getSpeechVoices,
+  isSpeaking,
+  pauseSpeaking,
+  resumeSpeaking,
+  speak,
+  stopSpeaking,
+  type SpeakOptions,
+  type SpeechVoice,
+} from '@/services/speech';
+
+export {
+  useTextToSpeech,
+  type TextToSpeechStatus,
+  type UseTextToSpeechResult,
+} from '@/shared/hooks';
+
 // Layouts
 export {
   AppTabs,

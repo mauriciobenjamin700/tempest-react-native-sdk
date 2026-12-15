@@ -255,4 +255,15 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.useOfflineSync).toBe('function');
     expect(typeof TempestSDK.useSyncStatus).toBe('function');
   });
+
+  it('exports text-to-speech', () => {
+    expect(typeof TempestSDK.canPauseSpeech).toBe('function');
+    expect(typeof TempestSDK.getSpeechVoices).toBe('function');
+    expect(typeof TempestSDK.isSpeaking).toBe('function');
+    expect(typeof TempestSDK.pauseSpeaking).toBe('function');
+    expect(typeof TempestSDK.resumeSpeaking).toBe('function');
+    expect(typeof TempestSDK.speak).toBe('function');
+    expect(typeof TempestSDK.stopSpeaking).toBe('function');
+    expect(typeof TempestSDK.useTextToSpeech).toBe('function');
+  });
 });

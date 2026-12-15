@@ -35,3 +35,8 @@ export {
   type UseOfflineSyncOptions,
   type UseOfflineSyncResult,
 } from './useOfflineSync';
+export {
+  useTextToSpeech,
+  type TextToSpeechStatus,
+  type UseTextToSpeechResult,
+} from './useTextToSpeech';
