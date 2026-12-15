@@ -209,6 +209,14 @@ export {
   type TruncateTextProps,
 } from '@/shared/components/ui';
 
+export {
+  RangeSlider,
+  Slider,
+  type RangeSliderProps,
+  type RangeValue,
+  type SliderProps,
+} from '@/shared/components/ui';
+
 // Composite Overlays & Media
 export {
   CameraPreview,
