@@ -60,6 +60,20 @@ describe('Navigation showcase demos', () => {
     expect(getByText('Chega amanhã.')).toBeTruthy();
   });
 
+  test('navigation-shell: a phone window shows the bottom nav in the shell', async () => {
+    const { getByRole, getByText } = await render(<DemoRenderer slug="navigation-shell" />);
+    await fireEvent.press(getByRole('tab', { name: 'Relatórios' }));
+    expect(getByText('Seção ativa: reports')).toBeTruthy();
+  });
+
+  test('layout-helpers: the For inside Grid fills three columns per row', async () => {
+    const { getByText } = await render(<DemoRenderer slug="layout-helpers" />);
+    const rowOf = (text: string) => getByText(text).parent?.parent?.parent;
+    expect(rowOf('Um')).toBe(rowOf('Três'));
+    expect(rowOf('Um')?.children).toHaveLength(3);
+    expect(rowOf('Quatro')).not.toBe(rowOf('Um'));
+  });
+
   test('layout-helpers: renders the grid cells and the reveal list', async () => {
     const { getByText } = await render(<DemoRenderer slug="layout-helpers" />);
     expect(getByText('Cinco')).toBeTruthy();

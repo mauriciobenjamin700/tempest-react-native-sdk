@@ -96,7 +96,14 @@ export function NavigationShellDemo() {
                 actions={<Button label="Novo" size="sm" variant="ghost" />}
               />
             }
-            sidebar={<Sidebar items={SIDEBAR_ITEMS} value={section} onChange={setSection} />}>
+            sidebar={<Sidebar items={SIDEBAR_ITEMS} value={section} onChange={setSection} />}
+            bottomNav={
+              <SegmentedControl
+                value={section}
+                onChange={setSection}
+                options={SECTIONS.map(({ key, label }) => ({ value: key, label }))}
+              />
+            }>
             <Page title="Pedidos" description={`Voltar pressionado: ${backPresses}`}>
               <Tabs items={TAB_ITEMS} variant={variant} />
             </Page>
