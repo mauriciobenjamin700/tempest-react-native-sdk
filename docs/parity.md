@@ -9,227 +9,227 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 
 | Categoria | Total | ✅ | 🔁 | 🍎 | 🤖 | ⛔ | ⏳ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Componentes | 140 | 38 | 3 | 0 | 0 | 24 | 75 |
-| Hooks | 56 | 0 | 0 | 0 | 0 | 17 | 39 |
-| Módulos | 42 | 0 | 0 | 0 | 0 | 4 | 38 |
+| Componentes | 140 | 109 | 10 | 0 | 0 | 21 | 0 |
+| Hooks | 56 | 38 | 0 | 0 | 0 | 18 | 0 |
+| Módulos | 42 | 5 | 2 | 0 | 0 | 5 | 30 |
 
 ## Componentes
 
 | Item | Status | Observação |
 | --- | --- | --- |
 | Accordion | ✅ portado | exportado por `src/sdk` |
-| AIChat | ⏳ pendente |  |
+| AIChat | ✅ portado | exportado por `src/sdk` |
 | Alert | ✅ portado | exportado por `src/sdk` |
-| AppBar | ⏳ pendente |  |
-| AppShell | ⏳ pendente |  |
+| AppBar | ✅ portado | exportado por `src/sdk` |
+| AppShell | ✅ portado | exportado por `src/sdk` |
 | AspectRatio | ✅ portado | exportado por `src/sdk` |
-| AudioPlayer | ⏳ pendente |  |
-| AudioRecorder | ⏳ pendente |  |
-| AuthForm | ⏳ pendente |  |
-| AuthPage | ⏳ pendente |  |
+| AudioPlayer | ✅ portado | exportado por `src/sdk` |
+| AudioRecorder | ✅ portado | exportado por `src/sdk` |
+| AuthForm | ✅ portado | exportado por `src/sdk` |
+| AuthPage | ✅ portado | exportado por `src/sdk` |
 | Avatar | ✅ portado | exportado por `src/sdk` |
 | AvatarGroup | ✅ portado | exportado por `src/sdk` |
 | Badge | ✅ portado | exportado por `src/sdk` |
 | Banner | ✅ portado | exportado por `src/sdk` |
-| BarcodeScanner | ⏳ pendente |  |
-| BarList | ⏳ pendente |  |
+| BarcodeScanner | ✅ portado | exportado por `src/sdk` |
+| BarList | ✅ portado | exportado por `src/sdk` |
 | BottomNavigation | 🔁 equivalente nativo | `AppTabs` — Abas nativas do Expo Router. |
 | BottomSheet | 🔁 equivalente nativo | `ModalSheet` — Folha modal nativa. |
 | Breadcrumbs | ⛔ não se aplica | Padrão web; no mobile a navegação é por stack com botão voltar. |
 | Button | ✅ portado | exportado por `src/sdk` |
-| Calendar | ⏳ pendente |  |
+| Calendar | ✅ portado | exportado por `src/sdk` |
 | Card | ✅ portado | exportado por `src/sdk` |
-| Carousel | ⏳ pendente |  |
+| Carousel | ✅ portado | exportado por `src/sdk` |
 | Center | ✅ portado | exportado por `src/sdk` |
-| Chat | ⏳ pendente |  |
+| Chat | ✅ portado | exportado por `src/sdk` |
 | Checkbox | ✅ portado | exportado por `src/sdk` |
-| ChipInput | ⏳ pendente |  |
+| ChipInput | ✅ portado | exportado por `src/sdk` |
 | ClickOutside | ⛔ não se aplica | Conceito de DOM; no toque use Pressable/Modal com onRequestClose. |
-| CodeBlock | ⏳ pendente |  |
+| CodeBlock | ✅ portado | exportado por `src/sdk` |
 | Collapsible | ✅ portado | exportado por `src/sdk` |
-| Combobox | ⏳ pendente |  |
+| Combobox | ✅ portado | exportado por `src/sdk` |
 | Command | ⛔ não se aplica | Paleta de comandos guiada por teclado. |
-| ConditionalWrapper | ⏳ pendente |  |
-| ConfirmDialog | ⏳ pendente |  |
-| ContextMenu | ⏳ pendente |  |
-| CopyButton | ⏳ pendente |  |
-| DataList | ⏳ pendente |  |
-| DataTable | ⛔ não se aplica | Use DataList. |
-| DatePicker | ⏳ pendente |  |
-| DateRangePicker | ⏳ pendente |  |
-| DescriptionList | ⏳ pendente |  |
+| ConditionalWrapper | ✅ portado | exportado por `src/sdk` |
+| ConfirmDialog | ✅ portado | exportado por `src/sdk` |
+| ContextMenu | ✅ portado | exportado por `src/sdk` |
+| CopyButton | ✅ portado | exportado por `src/sdk` |
+| DataList | ✅ portado | exportado por `src/sdk` |
+| DataTable | 🔁 equivalente nativo | `DataList` — Tabela com colunas não cabe no celular; cada linha vira um item da DataList (use applyFilters/FilterBar para filtrar). |
+| DatePicker | ✅ portado | exportado por `src/sdk` |
+| DateRangePicker | ✅ portado | exportado por `src/sdk` |
+| DescriptionList | ✅ portado | exportado por `src/sdk` |
 | Divider | ✅ portado | exportado por `src/sdk` |
-| Drawer | ⏳ pendente |  |
-| DropdownMenu | ⏳ pendente |  |
+| Drawer | ✅ portado | exportado por `src/sdk` |
+| DropdownMenu | ✅ portado | exportado por `src/sdk` |
 | Dropzone | ⛔ não se aplica | Arrastar e soltar arquivos; no mobile use FileUpload/seletor de arquivos. |
 | EmptyState | ✅ portado | exportado por `src/sdk` |
 | ErrorState | ✅ portado | exportado por `src/sdk` |
 | ErrorText | ✅ portado | exportado por `src/sdk` |
-| FileUpload | ⏳ pendente |  |
-| FilterBar | ⏳ pendente |  |
-| FilterPanel | ⏳ pendente |  |
-| FloatingActionButton | ⏳ pendente |  |
+| FileUpload | ✅ portado | exportado por `src/sdk` |
+| FilterBar | ✅ portado | exportado por `src/sdk` |
+| FilterPanel | ✅ portado | exportado por `src/sdk` |
+| FloatingActionButton | ✅ portado | exportado por `src/sdk` |
 | Footer | ⛔ não se aplica | Rodapé de site; no app use AppTabs ou ações na tela. |
-| For | ⏳ pendente |  |
-| Form | ⏳ pendente |  |
+| For | ✅ portado | exportado por `src/sdk` |
+| Form | ✅ portado | exportado por `src/sdk` |
 | HoverCard | ⛔ não se aplica | Não há hover em telas de toque. |
 | Image | ✅ portado | exportado por `src/sdk` |
-| ImageCropper | ⏳ pendente |  |
+| ImageCropper | ✅ portado | exportado por `src/sdk` |
 | Input | ✅ portado | exportado por `src/sdk` |
 | InstallBanner | ⛔ não se aplica | Instalação de PWA; o app nativo vem da loja. |
 | InstallButton | ⛔ não se aplica | Instalação de PWA; o app nativo vem da loja. |
-| Kanban | ⏳ pendente |  |
+| Kanban | ✅ portado | exportado por `src/sdk` |
 | Kbd | ⛔ não se aplica | Atalhos de teclado físico não se aplicam ao mobile. |
 | Label | ✅ portado | exportado por `src/sdk` |
-| Layout | ⏳ pendente |  |
-| Lightbox | ⏳ pendente |  |
+| Layout | 🔁 equivalente nativo | `Container / Stack / Grid` — Mesmos nomes do web: a pasta Layout exporta Container, Stack e Grid. Grid usa linhas flex com peso por coluna (sem CSS grid no nativo). |
+| Lightbox | ✅ portado | exportado por `src/sdk` |
 | ListTile | 🔁 equivalente nativo | `ListRow` — Linha de lista com ícone, título e ação. |
-| Markdown | ⏳ pendente |  |
-| Masonry | ⏳ pendente |  |
+| Markdown | ✅ portado | exportado por `src/sdk` |
+| Masonry | ✅ portado | exportado por `src/sdk` |
 | Menubar | ⛔ não se aplica | Barra de menus de desktop; sem equivalente mobile. |
-| Modal | ⏳ pendente |  |
-| ModalsManager | ⏳ pendente |  |
+| Modal | ✅ portado | exportado por `src/sdk` |
+| ModalsManager | 🔁 equivalente nativo | `ModalsProvider / useModals` — A pasta web exporta ModalsProvider e useModals; mesmos nomes e mesma API aqui, cada entrada é um Modal nativo. |
 | Money | ✅ portado | exportado por `src/sdk` |
-| MultiSelect | ⏳ pendente |  |
+| MultiSelect | ✅ portado | exportado por `src/sdk` |
 | Navbar | ⛔ não se aplica | Use AppBar. |
 | NavigationMenu | ⛔ não se aplica | Navegação de site; no app use Expo Router (AppTabs/stack). |
-| NavigationRail | ⏳ pendente |  |
-| NotificationCenter | ⏳ pendente |  |
+| NavigationRail | ✅ portado | exportado por `src/sdk` |
+| NotificationCenter | ✅ portado | exportado por `src/sdk` |
 | NProgress | ⛔ não se aplica | Barra de progresso de navegação de página web. |
-| OfflineIndicator | ⏳ pendente |  |
-| Page | ⏳ pendente |  |
-| Pagination | ⏳ pendente |  |
+| OfflineIndicator | ✅ portado | exportado por `src/sdk` |
+| Page | ✅ portado | exportado por `src/sdk` |
+| Pagination | ✅ portado | exportado por `src/sdk` |
 | PasswordInput | ✅ portado | exportado por `src/sdk` |
 | PerfHud | ⛔ não se aplica | Métricas de navegador; use as ferramentas de dev do React Native. |
 | PinInput | ✅ portado | exportado por `src/sdk` |
-| Popover | ⏳ pendente |  |
+| Popover | ✅ portado | exportado por `src/sdk` |
 | Portal | ⛔ não se aplica | Sem DOM; overlays usam Modal ou o host do navegador. |
 | PostInstallPrompt | ⛔ não se aplica | Instalação de PWA; o app nativo vem da loja. |
 | Progress | ✅ portado | exportado por `src/sdk` |
-| QRCode | ⏳ pendente |  |
+| QRCode | ✅ portado | exportado por `src/sdk` |
 | Radio | ✅ portado | exportado por `src/sdk` |
-| RangeSlider | ⏳ pendente |  |
+| RangeSlider | ✅ portado | exportado por `src/sdk` |
 | RatingStars | ✅ portado | exportado por `src/sdk` |
-| RefreshIndicator | ⏳ pendente |  |
+| RefreshIndicator | ✅ portado | exportado por `src/sdk` |
 | RelativeTime | ✅ portado | exportado por `src/sdk` |
 | Resizable | ⛔ não se aplica | Painéis redimensionáveis por ponteiro não se aplicam ao mobile. |
-| Responsive | ⏳ pendente |  |
-| Reveal | ⏳ pendente |  |
-| SafeArea | ⏳ pendente |  |
-| Scheduler | ⏳ pendente |  |
+| Responsive | 🔁 equivalente nativo | `Show / Hide` — Mesmos nomes do web: a pasta Responsive exporta Show e Hide, lidos de useWindowDimensions. |
+| Reveal | ✅ portado | exportado por `src/sdk` |
+| SafeArea | ✅ portado | exportado por `src/sdk` |
+| Scheduler | ✅ portado | exportado por `src/sdk` |
 | ScrollArea | ⛔ não se aplica | ScrollView/FlatList já fazem a rolagem nativa. |
-| SearchBar | ⏳ pendente |  |
+| SearchBar | ✅ portado | exportado por `src/sdk` |
 | SectionHeader | ✅ portado | exportado por `src/sdk` |
 | SegmentedControl | ✅ portado | exportado por `src/sdk` |
-| Select | ⏳ pendente |  |
-| ShareActions | ⏳ pendente |  |
-| ShareButton | ⏳ pendente |  |
-| Sidebar | ⏳ pendente |  |
-| SignaturePad | ⏳ pendente |  |
+| Select | ✅ portado | exportado por `src/sdk` |
+| ShareActions | ✅ portado | exportado por `src/sdk` |
+| ShareButton | ✅ portado | exportado por `src/sdk` |
+| Sidebar | ✅ portado | exportado por `src/sdk` |
+| SignaturePad | ✅ portado | exportado por `src/sdk` |
 | Skeleton | ✅ portado | exportado por `src/sdk` |
-| Slider | ⏳ pendente |  |
+| Slider | ✅ portado | exportado por `src/sdk` |
 | Spacer | ✅ portado | exportado por `src/sdk` |
-| Sparkline | ⏳ pendente |  |
+| Sparkline | ✅ portado | exportado por `src/sdk` |
 | Spinner | ✅ portado | exportado por `src/sdk` |
 | Stat | ✅ portado | exportado por `src/sdk` |
-| Stepper | ⏳ pendente |  |
-| StepperInput | ⏳ pendente |  |
+| Stepper | ✅ portado | exportado por `src/sdk` |
+| StepperInput | ✅ portado | exportado por `src/sdk` |
 | StorageUsage | ⛔ não se aplica | Depende da Storage API do navegador. |
 | Switch | ✅ portado | exportado por `src/sdk` |
-| SyncStatusBadge | ⏳ pendente |  |
-| Table | ⛔ não se aplica | Use DataList. |
-| Tabs | ⏳ pendente |  |
+| SyncStatusBadge | ✅ portado | exportado por `src/sdk` |
+| Table | 🔁 equivalente nativo | `DataList` — Tabela vira lista: cada linha é um item renderizado por renderItem. |
+| Tabs | ✅ portado | exportado por `src/sdk` |
 | Tag | ✅ portado | exportado por `src/sdk` |
 | Textarea | ✅ portado | exportado por `src/sdk` |
-| Timeline | ⏳ pendente |  |
-| TimePicker | ⏳ pendente |  |
-| Toast | ⏳ pendente |  |
+| Timeline | ✅ portado | exportado por `src/sdk` |
+| TimePicker | ✅ portado | exportado por `src/sdk` |
+| Toast | 🔁 equivalente nativo | `ToastProvider / useToast` — A pasta web exporta ToastProvider e useToast; mesmos nomes e mesma API aqui, pilha sem portal. |
 | Toggle | ✅ portado | exportado por `src/sdk` |
 | ToggleGroup | ✅ portado | exportado por `src/sdk` |
-| Tooltip | ⏳ pendente |  |
-| Tour | ⏳ pendente |  |
-| Transfer | ⏳ pendente |  |
-| TreeView | ⏳ pendente |  |
+| Tooltip | ✅ portado | exportado por `src/sdk` |
+| Tour | ✅ portado | exportado por `src/sdk` |
+| Transfer | ✅ portado | exportado por `src/sdk` |
+| TreeView | ✅ portado | exportado por `src/sdk` |
 | TruncateText | ✅ portado | exportado por `src/sdk` |
 | UpdatePrompt | ⛔ não se aplica | Atualização de service worker; no nativo use expo-updates. |
-| VideoPlayer | ⏳ pendente |  |
-| VirtualList | ⏳ pendente |  |
-| VirtualTable | ⛔ não se aplica | Use DataList. |
+| VideoPlayer | ✅ portado | exportado por `src/sdk` |
+| VirtualList | ✅ portado | exportado por `src/sdk` |
+| VirtualTable | 🔁 equivalente nativo | `DataList` — Linhas viram itens de lista como na DataList; para milhares de linhas use VirtualList (FlatList). |
 | VisuallyHidden | ⛔ não se aplica | Use accessibilityLabel/accessibilityHint. |
-| Wizard | ⏳ pendente |  |
+| Wizard | ✅ portado | exportado por `src/sdk` |
 
 ## Hooks
 
 | Item | Status | Observação |
 | --- | --- | --- |
-| useAnnounce | ⏳ pendente |  |
-| useAsync | ⏳ pendente |  |
+| useAnnounce | ✅ portado | exportado por `src/sdk` |
+| useAsync | ✅ portado | exportado por `src/sdk` |
 | useBeforeInstallPrompt | ⛔ não se aplica | Instalação de PWA. |
-| useBreakpoint | ⏳ pendente |  |
+| useBreakpoint | ✅ portado | exportado por `src/sdk` |
 | useClickOutside | ⛔ não se aplica | Conceito de DOM; use Pressable/Modal. |
-| useClientFilter | ⏳ pendente |  |
-| useClipboard | ⏳ pendente |  |
-| useCountdown | ⏳ pendente |  |
-| useCounter | ⏳ pendente |  |
-| useDebounce | ⏳ pendente |  |
-| useDeepMemo | ⏳ pendente |  |
-| useDisclosure | ⏳ pendente |  |
+| useClientFilter | ✅ portado | exportado por `src/sdk` |
+| useClipboard | ✅ portado | exportado por `src/sdk` |
+| useCountdown | ✅ portado | exportado por `src/sdk` |
+| useCounter | ✅ portado | exportado por `src/sdk` |
+| useDebounce | ✅ portado | exportado por `src/sdk` |
+| useDeepMemo | ✅ portado | exportado por `src/sdk` |
+| useDisclosure | ✅ portado | exportado por `src/sdk` |
 | useDocumentTitle | ⛔ não se aplica | Não há título de documento; o título vem do header do Expo Router. |
-| useDocumentVisibility | ⏳ pendente |  |
-| useDraftFilters | ⏳ pendente |  |
+| useDocumentVisibility | ✅ portado | exportado por `src/sdk` |
+| useDraftFilters | ✅ portado | exportado por `src/sdk` |
 | useEventListener | ⛔ não se aplica | Eventos de DOM; no nativo use as APIs de cada módulo. |
 | useFavicon | ⛔ não se aplica | Não há favicon no app nativo. |
 | useFocusTrap | ⛔ não se aplica | Modal nativo já isola o foco de acessibilidade. |
 | useFullscreen | ⛔ não se aplica | Fullscreen API do navegador. |
-| useFullscreenElement | ⏳ pendente |  |
-| useGeolocation | ⏳ pendente |  |
+| useFullscreenElement | ⛔ não se aplica | Depende da Fullscreen API do navegador (document.fullscreenElement); no app nativo a tela já é cheia e o modo imersivo é configurado pelo app/StatusBar. |
+| useGeolocation | ✅ portado | exportado por `src/sdk` |
 | useHover | ⛔ não se aplica | Não há hover em telas de toque. |
-| useIdle | ⏳ pendente |  |
+| useIdle | ✅ portado | exportado por `src/sdk` |
 | useInstallPrompt | ⛔ não se aplica | Instalação de PWA. |
 | useIntersectionObserver | ⛔ não se aplica | Use onViewableItemsChanged do FlatList. |
-| useInterval | ⏳ pendente |  |
-| useIsFirstRender | ⏳ pendente |  |
+| useInterval | ✅ portado | exportado por `src/sdk` |
+| useIsFirstRender | ✅ portado | exportado por `src/sdk` |
 | useKeyboardShortcut | ⛔ não se aplica | Atalhos de teclado físico não se aplicam ao mobile. |
-| useLatestRef | ⏳ pendente |  |
-| useListState | ⏳ pendente |  |
-| useLocalStorage | ⏳ pendente |  |
-| useLongPress | ⏳ pendente |  |
-| useLongPressHandlers | ⏳ pendente |  |
-| useMap | ⏳ pendente |  |
-| useMediaDevices | ⏳ pendente |  |
-| useMediaPermission | ⏳ pendente |  |
-| useMediaQuery | ⏳ pendente |  |
+| useLatestRef | ✅ portado | exportado por `src/sdk` |
+| useListState | ✅ portado | exportado por `src/sdk` |
+| useLocalStorage | ✅ portado | exportado por `src/sdk` |
+| useLongPress | ✅ portado | exportado por `src/sdk` |
+| useLongPressHandlers | ✅ portado | exportado por `src/sdk` |
+| useMap | ✅ portado | exportado por `src/sdk` |
+| useMediaDevices | ✅ portado | exportado por `src/sdk` |
+| useMediaPermission | ✅ portado | exportado por `src/sdk` |
+| useMediaQuery | ✅ portado | exportado por `src/sdk` |
 | useObjectUrl | ⛔ não se aplica | Blob URLs do navegador; no nativo use URIs de arquivo. |
-| useOnline | ⏳ pendente |  |
-| usePagination | ⏳ pendente |  |
-| usePrevious | ⏳ pendente |  |
-| usePushToTalk | ⏳ pendente |  |
-| useQueue | ⏳ pendente |  |
+| useOnline | ✅ portado | exportado por `src/sdk` |
+| usePagination | ✅ portado | exportado por `src/sdk` |
+| usePrevious | ✅ portado | exportado por `src/sdk` |
+| usePushToTalk | ✅ portado | exportado por `src/sdk` |
+| useQueue | ✅ portado | exportado por `src/sdk` |
 | useResizeObserver | ⛔ não se aplica | Use onLayout. |
 | useScrollLock | ⛔ não se aplica | Use scrollEnabled no ScrollView. |
 | useScrollOverflow | ⛔ não se aplica | Use onContentSizeChange/onLayout do ScrollView. |
 | useServiceWorkerUpdate | ⛔ não se aplica | Service worker não existe no nativo; use expo-updates. |
-| useSet | ⏳ pendente |  |
-| useSortable | ⏳ pendente |  |
-| useStableCallback | ⏳ pendente |  |
+| useSet | ✅ portado | exportado por `src/sdk` |
+| useSortable | ✅ portado | exportado por `src/sdk` |
+| useStableCallback | ✅ portado | exportado por `src/sdk` |
 | useStorageEstimate | ⛔ não se aplica | Depende da Storage API do navegador. |
-| useThrottle | ⏳ pendente |  |
-| useTimeout | ⏳ pendente |  |
-| useToggle | ⏳ pendente |  |
-| useTypewriter | ⏳ pendente |  |
-| useWindowSize | ⏳ pendente |  |
+| useThrottle | ✅ portado | exportado por `src/sdk` |
+| useTimeout | ✅ portado | exportado por `src/sdk` |
+| useToggle | ✅ portado | exportado por `src/sdk` |
+| useTypewriter | ✅ portado | exportado por `src/sdk` |
+| useWindowSize | ✅ portado | exportado por `src/sdk` |
 
 ## Módulos
 
 | Item | Status | Observação |
 | --- | --- | --- |
 | access | ⏳ pendente |  |
-| app | ⏳ pendente |  |
+| app | ⏳ pendente | AppProviders exportado, mas parcial: compõe TempestProvider (tema, preferências, câmera, gesture/safe area), o tema de navegação do Expo Router e a status bar. As props query, theme, i18n e errorBoundary do web dependem de módulos ainda não portados e ficam pendentes. |
 | audio | ⏳ pendente |  |
 | auth | ⏳ pendente |  |
 | br | ⏳ pendente |  |
 | capture | ⏳ pendente |  |
-| charts | ⏳ pendente |  |
+| charts | 🔁 equivalente nativo | `AreaChart, BarChart, LineChart, PieChart` — Exportados da raiz e desenhados com react-native-svg (sem recharts). RadarChart e as escalas de token CSS (sequentialScale/divergingScale) ainda não portados. |
 | data | ⏳ pendente |  |
 | editor | ⛔ não se aplica | Editor rich text baseado em DOM. |
 | error-boundary | ⏳ pendente |  |
@@ -238,30 +238,30 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | geo | ⏳ pendente |  |
 | http | ⏳ pendente |  |
 | i18n | ⏳ pendente |  |
-| icons | ⏳ pendente |  |
+| icons | ✅ portado | Mesmos nomes e props (Icon, IconPicker, registerIcons, fromMaterialSymbol...). Os slugs de iconNames (inclui todo alvo de materialToLucide) são desenhados com glifos Solar; outro slug do lucide só renderiza após registerIcons/IconProvider. loadIcon/preloadIcons são no-op (ícones vêm no bundle) e size é só numérico. |
 | imaging | ⏳ pendente |  |
 | logger | ⏳ pendente |  |
-| neural | ⏳ pendente |  |
+| neural | ⛔ não se aplica | Supressor de ruído RNNoise roda em AudioWorklet + WebAssembly no navegador; o React Native não tem AudioWorklet nem um grafo de áudio programável (expo-audio não expõe DSP). |
 | node-css-loader | ⛔ não se aplica | Loader de CSS para Node; o app não usa CSS. |
 | oauth | ⏳ pendente |  |
 | offline | ⏳ pendente |  |
 | payments | ⏳ pendente |  |
-| perf | ⏳ pendente |  |
+| perf | ✅ portado | Mesma API. No Android/iOS os long frames vêm de um amostrador de gaps de requestAnimationFrame (thread JS, gaps que atravessam background são descartados) e deviceMemoryGb vem do expo-device; hardwareConcurrency e jsHeapUsedMb ficam null fora do web. |
 | push | ⏳ pendente |  |
 | query | ⏳ pendente |  |
-| router | ⏳ pendente |  |
-| share | ⏳ pendente |  |
+| router | 🔁 equivalente nativo | `expo-router + RouteGuard / useReturnTo / useUrlState` — Roteamento por arquivos do Expo Router substitui AppRouter/defineRoutes e as reexportações do react-router; RouteGuard, useReturnTo e useUrlState mantêm a API (from viaja como search param, escrita sempre in-place). |
+| share | ✅ portado | exportado por `src/sdk` |
 | speech | ⏳ pendente |  |
 | sse | ⏳ pendente |  |
 | store | ⏳ pendente |  |
 | styles | ⏳ pendente |  |
 | sw | ⛔ não se aplica | Service worker não existe no nativo. |
-| tabular | ⏳ pendente |  |
-| telemetry | ⏳ pendente |  |
-| testing | ⏳ pendente |  |
+| tabular | ⏳ pendente | Só o CompactPredictor (JS puro, sem ONNX) e as exceções foram portados. TabularPredictor, useTabularPredictor, cache de modelo, manifest/loadEdgePackage e os assets WASM do ORT dependem de onnxruntime (não instalado) e ficam pendentes. |
+| telemetry | ✅ portado | Mesma API (adapters, createAppErrorReporter, createDeviceFacts...). A reconexão vem do expo-network; a fila de erros aceita também um StorageAdapter assíncrono (createExpoStorage) para persistir no nativo; o modelo do aparelho vem do expo-device. |
+| testing | ✅ portado | createMockHandlers e renderWithTempestProviders sobre @testing-library/react-native (render é assíncrono). |
 | theme | ⏳ pendente |  |
 | utils | ⏳ pendente |  |
-| vision | ⏳ pendente |  |
+| vision | ⏳ pendente | Inferência ONNX no dispositivo exige onnxruntime-react-native (não instalado). Só os helpers puros de pré/pós-processamento foram portados (softmax, topK, nms, batchedNms, decodeYolo, BoundingBox, labels, normalização); sessão, Classifier/Detector/Segmenter e pipelines de imagem ficam pendentes. |
 | vite | ⛔ não se aplica | Plugin de build do Vite; o app usa Metro. |
 | webrtc | ⏳ pendente |  |
 | ws | ⏳ pendente |  |

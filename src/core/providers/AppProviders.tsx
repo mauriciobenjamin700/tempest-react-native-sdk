@@ -2,6 +2,7 @@ import { ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { type PropsWithChildren, useMemo } from 'react';
 
+import { ToastProvider } from '@/shared/components/ui';
 import { useTheme } from '@/shared/hooks';
 
 import {
@@ -32,7 +33,9 @@ function NavigationThemeBridge({ children }: PropsWithChildren) {
 /**
  * Every app-wide provider in one element: `TempestProvider` (theme, user
  * preferences, camera, gesture handler and safe area roots), the Expo Router
- * navigation theme derived from the Tempest theme, and the status bar style.
+ * navigation theme derived from the Tempest theme, the status bar style and a
+ * screen-wide `ToastProvider` (bottom-center), so every screen can call
+ * `useToast` with the stack positioned against the whole screen.
  * Mount it once in the root `_layout.tsx`.
  *
  * Divergence from `tempest-react-sdk`: the web `AppProviders` composes
@@ -49,7 +52,9 @@ function NavigationThemeBridge({ children }: PropsWithChildren) {
 export function AppProviders({ children, ...tempestProps }: AppProvidersProps) {
   return (
     <TempestProvider {...tempestProps}>
-      <NavigationThemeBridge>{children}</NavigationThemeBridge>
+      <NavigationThemeBridge>
+        <ToastProvider position="bottom-center">{children}</ToastProvider>
+      </NavigationThemeBridge>
     </TempestProvider>
   );
 }
