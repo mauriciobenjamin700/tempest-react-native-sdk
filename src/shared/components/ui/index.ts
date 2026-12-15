@@ -17,6 +17,7 @@ export {
   type CardProps,
   type CardVariant,
 } from './Card';
+export { Center, type CenterAxis, type CenterProps } from './Center';
 export { Collapsible, type CollapsibleProps } from './Collapsible';
 export { Divider, type DividerProps, type DividerSpacing } from './Divider';
 export { EmptyState, type EmptyStateProps } from './EmptyState';

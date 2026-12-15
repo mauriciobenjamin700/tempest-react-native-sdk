@@ -95,6 +95,7 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.Badge).toBe('function');
     expect(typeof TempestSDK.Button).toBe('function');
     expect(typeof TempestSDK.Card).toBe('function');
+    expect(typeof TempestSDK.Center).toBe('function');
     expect(typeof TempestSDK.Collapsible).toBe('function');
     expect(typeof TempestSDK.Divider).toBe('function');
     expect(typeof TempestSDK.EmptyState).toBe('function');

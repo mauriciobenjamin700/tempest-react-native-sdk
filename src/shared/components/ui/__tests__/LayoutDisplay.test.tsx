@@ -1,7 +1,7 @@
 import { fireEvent, render } from '@testing-library/react-native';
 import { StyleSheet, Text } from 'react-native';
 
-import { AvatarGroup, Spacer, Tag } from '../index';
+import { AvatarGroup, Center, Spacer, Tag } from '../index';
 
 const people = [
   { name: 'Ada Lovelace', src: 'https://example.com/ada.png' },
@@ -108,6 +108,40 @@ describe('Layout & Display primitives', () => {
       await rerender(<Spacer testID="spacer" axis="x" />);
       node = getByTestId('spacer', { includeHiddenElements: true });
       expect(StyleSheet.flatten(node.props.style)).toMatchObject({ flexGrow: 1, flexShrink: 0 });
+    });
+  });
+
+  describe('Center', () => {
+    test('centers on both axes with full width and numeric minHeight', async () => {
+      const { getByTestId, getByText } = await render(
+        <Center testID="center" minHeight={120}>
+          <Text>Conteúdo</Text>
+        </Center>
+      );
+      const style = StyleSheet.flatten(getByTestId('center').props.style);
+
+      expect(getByText('Conteúdo')).toBeTruthy();
+      expect(style).toMatchObject({
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: '100%',
+        minHeight: 120,
+      });
+    });
+
+    test('maps horizontal/vertical axes and respects fullWidth=false', async () => {
+      const { getByTestId, rerender } = await render(
+        <Center testID="center" axis="horizontal" fullWidth={false} />
+      );
+      let style = StyleSheet.flatten(getByTestId('center').props.style);
+      expect(style.alignItems).toBe('center');
+      expect(style.justifyContent).toBeUndefined();
+      expect(style.width).toBeUndefined();
+
+      await rerender(<Center testID="center" axis="vertical" />);
+      style = StyleSheet.flatten(getByTestId('center').props.style);
+      expect(style.justifyContent).toBe('center');
+      expect(style.alignItems).toBeUndefined();
     });
   });
 
