@@ -13,6 +13,7 @@ import { DisplayDemo } from '../demos/DisplayDemo';
 import { FeedbackDisplayDemo } from '../demos/FeedbackDisplayDemo';
 import { FormControlsDemo } from '../demos/FormControlsDemo';
 import { FoundationsDemo } from '../demos/FoundationsDemo';
+import { IOSNativeDemo } from '../demos/IOSNativeDemo';
 import { LayoutDisplayDemo } from '../demos/LayoutDisplayDemo';
 import { MasksDemo } from '../demos/MasksDemo';
 import { ModalSheetDemo } from '../demos/ModalSheetDemo';
@@ -59,5 +60,7 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <LayoutDisplayDemo />;
     case 'android-platform':
       return <AndroidPlatformDemo />;
+    case 'ios-native':
+      return <IOSNativeDemo />;
   }
 }

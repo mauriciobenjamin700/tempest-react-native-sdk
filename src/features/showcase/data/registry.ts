@@ -213,6 +213,24 @@ const overrides = useMaterialYouThemeOverrides();
 </TempestProvider>`,
     tags: ['android', 'material', 'material-you', 'compose', 'snackbar', 'toast', 'fab', 'back-handler', 'date-picker', 'chips'],
   },
+  {
+    slug: 'ios-native',
+    name: 'iOS Native (SwiftUI)',
+    category: 'UI Primitives',
+    description:
+      'Entrada só-iOS @/sdk/ios: DatePicker, Select, Switch e ContextMenu em SwiftUI (@expo/ui), GlassSurface com Liquid Glass, SFSymbol e presets de haptics. Fora do iOS lançam erro em dev e renderizam null em produção.',
+    importPath: '@/sdk/ios',
+    snippet: `import { Platform } from 'react-native';
+import { DatePicker, GlassSurface, triggerHaptic } from '@/sdk/ios';
+
+{Platform.OS === 'ios' ? (
+  <GlassSurface tint="accentTint">
+    <DatePicker label="Data" value={date} onChange={setDate} />
+  </GlassSurface>
+) : null}
+triggerHaptic('success');`,
+    tags: ['ios', 'swiftui', 'liquid-glass', 'sf-symbols', 'haptics', 'datepicker', 'select', 'context-menu', 'platform'],
+  },
 ] as const;
 
 export function findShowcaseItem(slug?: string): ShowcaseItem | undefined {
