@@ -221,6 +221,175 @@ const phone = formatPhoneBR('11987654321'); // "(11) 98765-4321"`,
 <TimePicker value={time} onChange={setTime} minuteStep={15} />`,
     tags: ['calendar', 'date', 'time', 'picker', 'range', 'datepicker', 'timepicker'],
   },
+  {
+    slug: 'navigation-shell',
+    name: 'Navigation Shell',
+    category: 'UI Primitives',
+    description:
+      'AppShell responsivo com AppBar, Sidebar com seções, Page, Tabs de conteúdo roláveis e NavigationRail, sem acoplar ao Expo Router.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { AppBar, AppShell, Page, Sidebar, Tabs } from '@/shared/components/ui';
+
+<AppShell
+  navbar={<AppBar title="Painel" showBack onBack={router.back} />}
+  sidebar={<Sidebar items={items} value={tab} onChange={setTab} />}>
+  <Page title="Pedidos">
+    <Tabs items={[{ id: 'a', label: 'Resumo', content: <Summary /> }]} />
+  </Page>
+</AppShell>`,
+    tags: ['app-shell', 'app-bar', 'page', 'sidebar', 'navigation-rail', 'tabs', 'safe-area', 'navigation'],
+  },
+  {
+    slug: 'layout-helpers',
+    name: 'Layout & Logic Helpers',
+    category: 'Utils',
+    description:
+      'Container, Stack e Grid com valores responsivos, Show/Hide por breakpoint, For, ConditionalWrapper e Reveal com Reanimated.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { For, Grid, Show } from '@/shared/components/ui';
+import { Reveal } from '@/shared/components/Reveal';
+
+<Grid columns={{ mobile: 2, desktop: 4 }} gap={2}>
+  <For each={cards}>{(card, index) => <Reveal delay={index * 80}><Card {...card} /></Reveal>}</For>
+</Grid>
+<Show above="md"><Sidebar items={items} /></Show>`,
+    tags: ['container', 'stack', 'grid', 'responsive', 'show', 'hide', 'for', 'conditional-wrapper', 'reveal'],
+  },
+  {
+    slug: 'overlay-popovers',
+    name: 'Popovers & Menus',
+    category: 'Overlays & Media',
+    description:
+      'Popover, Tooltip (long-press no nativo, hover/foco na web), DropdownMenu com itens checkbox, ContextMenu em JS (long-press / clique direito) e FloatingActionButton.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { ContextMenu, DropdownMenu, Popover, Tooltip } from '@/shared/components/ui';
+
+<Popover trigger={<Button label="Filtros" />}>Conteúdo</Popover>
+<Tooltip content="Copiar link"><Button label="Copiar" /></Tooltip>
+<DropdownMenu trigger={<Button label="Ações" />} items={[{ type: 'item', id: 'edit', label: 'Editar', onSelect: edit }]} />
+<ContextMenu items={[{ label: 'Apagar', danger: true, onSelect: remove }]}><Bubble /></ContextMenu>`,
+    tags: ['popover', 'tooltip', 'dropdown', 'menu', 'context-menu', 'fab', 'overlay'],
+  },
+  {
+    slug: 'overlay-status',
+    name: 'Lightbox, Tour & Status',
+    category: 'Overlays & Media',
+    description:
+      'Lightbox com swipe e miniaturas, Tour com TourTarget, RefreshIndicator sobre RefreshControl, OfflineIndicator via expo-network e SyncStatusBadge.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { Lightbox, OfflineIndicator, SyncStatusBadge, Tour, TourTarget } from '@/shared/components/ui';
+
+<Lightbox open={open} items={photos} onClose={hide} />
+<TourTarget name="novo"><Button label="Novo" /></TourTarget>
+<Tour open={tour} steps={[{ target: 'novo', body: 'Comece aqui.' }]} onClose={endTour} />
+<SyncStatusBadge tone="pending" pending={3} />
+<OfflineIndicator position="top" />`,
+    tags: ['lightbox', 'tour', 'refresh', 'offline', 'sync', 'network', 'gallery'],
+  },
+  {
+    slug: 'overlay-dialogs',
+    name: 'Modal, ConfirmDialog & Drawer',
+    category: 'Overlays & Media',
+    description:
+      'Diálogos sobre o Modal nativo: fecham pelo fundo, Escape na web e voltar do Android; ModalsProvider abre e confirma de forma imperativa.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { ConfirmDialog, Drawer, Modal, useModals } from '@/shared/components/ui';
+
+<Modal open={open} onClose={close} title="Editar">{children}</Modal>
+<ConfirmDialog open={ask} title="Excluir?" variant="danger" loading={busy} onConfirm={del} onCancel={close} />
+<Drawer open={filters} onClose={close} title="Filtros" mobilePlacement="bottom" showHandle />
+
+const modals = useModals();
+modals.confirm({ message: 'Arquivar?', onConfirm: archive });`,
+    tags: ['modal', 'dialog', 'confirm', 'drawer', 'modals-provider', 'overlay'],
+  },
+  {
+    slug: 'toast-notifications',
+    name: 'Toast & NotificationCenter',
+    category: 'Overlays & Media',
+    description:
+      'Toasts imperativos com useToast (sucesso, erro, aviso, info) e caixa de notificações com useNotificationInbox.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { NotificationCenter, ToastProvider, useToast } from '@/shared/components/ui';
+import { useNotificationInbox } from '@/shared/hooks';
+
+const toast = useToast();
+toast.success('Salvo!');
+
+const inbox = useNotificationInbox();
+<NotificationCenter items={inbox.items} onMarkRead={inbox.markRead} onDismiss={inbox.remove} />`,
+    tags: ['toast', 'snackbar', 'notification', 'inbox', 'feedback'],
+  },
+  {
+    slug: 'form-selects',
+    name: 'Selects & Search',
+    category: 'UI Primitives',
+    description:
+      'Select, Combobox, MultiSelect, ChipInput e SearchBar em JS puro: bottom sheet no Android/iOS, lista ancorada com teclado no web.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { Combobox, MultiSelect, Select, toOptions, withAllOption } from '@/shared/components/ui';
+
+<Select label="Status" options={withAllOption(toOptions(STATUS))} value={status} onChange={setStatus} />
+<Combobox label="Cidade" options={cities} value={city} onChange={setCity} />
+<MultiSelect label="Cidades" options={cities} value={selected} onChange={setSelected} maxItems={3} />
+<ChipInput label="Tags" value={tags} onChange={setTags} />
+<SearchBar value={query} onChange={setQuery} fullWidth />`,
+    tags: ['select', 'combobox', 'multiselect', 'chip-input', 'search', 'picker', 'form'],
+  },
+  {
+    slug: 'sliders',
+    name: 'Sliders & Stepper',
+    category: 'UI Primitives',
+    description:
+      'Slider e RangeSlider com toque, arraste, teclado (setas, PageUp/PageDown, Home/End) e ações de acessibilidade, mais StepperInput −/+ com limites.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { RangeSlider, Slider, StepperInput } from '@/shared/components/ui';
+
+<Slider label="Volume" value={volume} onChange={setVolume} step={5} />
+<RangeSlider label="Preço" value={price} onChange={setPrice} max={1000} step={50} />
+<StepperInput value={qty} onChange={setQty} min={1} max={10} />`,
+    tags: ['slider', 'range', 'range-slider', 'stepper', 'number', 'form'],
+  },
+  {
+    slug: 'android-platform',
+    name: 'Android (Material)',
+    category: 'Overlays & Media',
+    description:
+      'Entrada tempest-react-native-sdk/android: paleta Material You, DatePicker e chips em Jetpack Compose, Snackbar, ToastAndroid, FAB Material e botão voltar. Só renderiza no Android.',
+    importPath: 'tempest-react-native-sdk/android',
+    snippet: `import {
+  MaterialDatePicker,
+  MaterialSnackbarProvider,
+  useAndroidBackHandler,
+  useMaterialYouThemeOverrides,
+} from 'tempest-react-native-sdk/android';
+
+const overrides = useMaterialYouThemeOverrides();
+<TempestProvider themeOverrides={overrides}>
+  <MaterialSnackbarProvider>
+    <MaterialDatePicker label="Data" value={date} onChange={setDate} />
+  </MaterialSnackbarProvider>
+</TempestProvider>`,
+    tags: ['android', 'material', 'material-you', 'compose', 'snackbar', 'toast', 'fab', 'back-handler', 'date-picker', 'chips'],
+  },
+  {
+    slug: 'ios-native',
+    name: 'iOS Native (SwiftUI)',
+    category: 'UI Primitives',
+    description:
+      'Entrada só-iOS @/sdk/ios: DatePicker, Select, Switch e ContextMenu em SwiftUI (@expo/ui), GlassSurface com Liquid Glass, SFSymbol e presets de haptics. Fora do iOS lançam erro em dev e renderizam null em produção.',
+    importPath: '@/sdk/ios',
+    snippet: `import { Platform } from 'react-native';
+import { DatePicker, GlassSurface, triggerHaptic } from '@/sdk/ios';
+
+{Platform.OS === 'ios' ? (
+  <GlassSurface tint="accentTint">
+    <DatePicker label="Data" value={date} onChange={setDate} />
+  </GlassSurface>
+) : null}
+triggerHaptic('success');`,
+    tags: ['ios', 'swiftui', 'liquid-glass', 'sf-symbols', 'haptics', 'datepicker', 'select', 'context-menu', 'platform'],
+  },
 ] as const;
 
 export function findShowcaseItem(slug?: string): ShowcaseItem | undefined {
