@@ -33,6 +33,7 @@ export {
 export { Center, type CenterAxis, type CenterProps } from './Center';
 export { Checkbox, type CheckboxProps } from './Checkbox';
 export { Collapsible, type CollapsibleProps } from './Collapsible';
+export { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog';
 export { Divider, type DividerProps, type DividerSpacing } from './Divider';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { ErrorState, type ErrorStateProps } from './ErrorState';
