@@ -1,16 +1,10 @@
 import type { ReactNode } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  type StyleProp,
-  Text,
-  View,
-  type ViewStyle,
-} from 'react-native';
+import { Pressable, ScrollView, type StyleProp, Text, View, type ViewStyle } from 'react-native';
 
 import { useStyles, useTheme } from '@/shared/hooks';
 import { renderTextChildren, textOf } from '@/shared/utils';
 
+import { themedTextWrap } from '../internal/themedTextWrap';
 import { useControllableState } from '../internal/useControllableState';
 import { createStyles } from './styles.module';
 import { useRevealActiveTab } from './useRevealActiveTab';
@@ -134,11 +128,8 @@ export function Tabs({
         })}
       </ScrollView>
       {active ? (
-        <View
-          role="tabpanel"
-          nativeID={`panel-${active.id}`}
-          aria-labelledby={`tab-${active.id}`}>
-          {renderTextChildren(active.content, (text) => <Text style={styles.label}>{text}</Text>)}
+        <View role="tabpanel" nativeID={`panel-${active.id}`} aria-labelledby={`tab-${active.id}`}>
+          {renderTextChildren(active.content, themedTextWrap)}
         </View>
       ) : null}
     </View>

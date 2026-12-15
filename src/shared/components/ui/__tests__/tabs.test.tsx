@@ -1,5 +1,13 @@
 import { fireEvent, render, renderHook } from '@testing-library/react-native';
-import { type LayoutChangeEvent, Text } from 'react-native';
+import {
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  StyleSheet,
+  Text,
+} from 'react-native';
+
+import { lightTheme } from '@/styles';
 
 import { Tabs } from '../index';
 import { revealOffset, useRevealActiveTab } from '../Tabs/useRevealActiveTab';
@@ -24,6 +32,13 @@ describe('Tabs', () => {
     expect(getByRole('tab', { name: 'Docs' })).toBeSelected();
     expect(getByText('painel docs')).toBeTruthy();
     expect(queryByText('painel dados')).toBeNull();
+  });
+
+  test('plain-text panel content uses the body text, not the tab label style', async () => {
+    const { getByText } = await render(<Tabs items={items} defaultId="docs" />);
+    const style = StyleSheet.flatten(getByText('painel docs').props.style);
+    expect(style.color).toBe(lightTheme.colors.text);
+    expect(style.fontWeight).not.toBe('600');
   });
 
   test('controlled: activeId wins and a press only notifies', async () => {
@@ -69,6 +84,30 @@ describe('Tabs', () => {
     expect(scrollTo).not.toHaveBeenCalled();
     result.current.onTabLayout('docs')(layout(150, 80));
     expect(scrollTo).toHaveBeenCalledWith({ x: 146, animated: true });
+  });
+
+  test('a re-render with the same active tab keeps the user scroll position', async () => {
+    const scrollTo = jest.fn();
+    const { result, rerender } = await renderHook(
+      ({ id }: { id: string }) => useRevealActiveTab(id, 0),
+      { initialProps: { id: 'docs' } }
+    );
+    Object.assign(result.current.scrollRef, { current: { scrollTo } });
+    const layout = (x: number, width: number) =>
+      ({ nativeEvent: { layout: { x, y: 0, width, height: 40 } } }) as LayoutChangeEvent;
+    result.current.onListLayout(layout(0, 100));
+    result.current.onTabLayout('docs')(layout(150, 80));
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+
+    result.current.onScroll({
+      nativeEvent: { contentOffset: { x: 0, y: 0 } },
+    } as NativeSyntheticEvent<NativeScrollEvent>);
+    await rerender({ id: 'docs' });
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+
+    result.current.onTabLayout('info')(layout(400, 80));
+    await rerender({ id: 'info' });
+    expect(scrollTo).toHaveBeenLastCalledWith({ x: 380, animated: true });
   });
 
   test('revealOffset leaves visible tabs alone and clamps at the start', () => {

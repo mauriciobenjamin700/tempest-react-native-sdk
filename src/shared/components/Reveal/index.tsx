@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { ViewProps } from 'react-native';
 import Animated, { Keyframe, ReduceMotion, useReducedMotion } from 'react-native-reanimated';
 
+import { themedTextWrap } from '@/shared/components/ui/internal/themedTextWrap';
 import { renderTextChildren } from '@/shared/utils';
 
 import { REVEAL_DURATION, revealKeyframes, type RevealVariant } from './keyframes';
@@ -65,7 +66,7 @@ export function Reveal({
 
   return (
     <Animated.View entering={entering} {...props}>
-      {renderTextChildren(children)}
+      {renderTextChildren(children, themedTextWrap)}
     </Animated.View>
   );
 }

@@ -1,5 +1,7 @@
 import { render } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
+
+import { lightTheme } from '@/styles';
 
 import { Reveal } from '../index';
 import { revealKeyframes } from '../keyframes';
@@ -60,6 +62,13 @@ describe('Reveal', () => {
     const entering = getByTestId('r').props.entering;
     expect(entering.definition[0].transform).toEqual([{ translateY: 24 }]);
     expect(entering.config.duration).toBe(420);
+  });
+
+  test('wraps plain text in themed body text', async () => {
+    const { getByText } = await render(<Reveal>texto solto</Reveal>);
+    expect(StyleSheet.flatten(getByText('texto solto').props.style).color).toBe(
+      lightTheme.colors.text
+    );
   });
 
   test('renders without animation under reduced motion', async () => {

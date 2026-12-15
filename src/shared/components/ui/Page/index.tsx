@@ -5,8 +5,8 @@ import { useStyles } from '@/shared/hooks';
 import { renderTextChildren } from '@/shared/utils';
 
 import { MainLandmarkContext } from '../AppShell/landmark';
+import { themedTextWrap } from '../internal/themedTextWrap';
 import { SectionHeader } from '../SectionHeader';
-import { ThemedText } from '../ThemedText';
 import { createStyles } from './styles.module';
 
 /**
@@ -28,11 +28,6 @@ export type PageProps = Omit<ViewProps, 'children'> & {
   as?: 'main' | 'div';
   children?: ReactNode;
 };
-
-/** Wraps a text run of a slot in the theme's body text. */
-function themedText(text: ReactNode) {
-  return <ThemedText>{text}</ThemedText>;
-}
 
 /**
  * Screen wrapper: a level-1 `SectionHeader` (eyebrow, title, description,
@@ -75,10 +70,12 @@ export function Page({
         actions={actions}
       />
       {toolbar ? (
-        <View style={styles.toolbar}>{renderTextChildren(toolbar, themedText)}</View>
+        <View style={styles.toolbar}>{renderTextChildren(toolbar, themedTextWrap)}</View>
       ) : null}
-      <View style={styles.content}>{renderTextChildren(children, themedText)}</View>
-      {footer ? <View style={styles.footer}>{renderTextChildren(footer, themedText)}</View> : null}
+      <View style={styles.content}>{renderTextChildren(children, themedTextWrap)}</View>
+      {footer ? (
+        <View style={styles.footer}>{renderTextChildren(footer, themedTextWrap)}</View>
+      ) : null}
     </View>
   );
 }
