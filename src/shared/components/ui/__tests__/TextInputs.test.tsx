@@ -2,6 +2,7 @@ import { fireEvent, render } from '@testing-library/react-native';
 import { type ComponentRef, createRef, useState } from 'react';
 import { TextInput } from 'react-native';
 
+import { toggleA11yProps } from '../PasswordInput/toggleA11y';
 import {
   ErrorText,
   estimatePasswordStrength,
@@ -116,10 +117,37 @@ describe('Text input primitives', () => {
       );
 
       expect(getByLabelText('Senha').props.secureTextEntry).toBe(true);
-      await fireEvent.press(getByRole('button', { name: 'Mostrar senha' }));
+      await fireEvent.press(getByRole('togglebutton', { name: 'Mostrar senha' }));
       expect(getByLabelText('Senha').props.secureTextEntry).toBe(false);
-      await fireEvent.press(getByRole('button', { name: 'Esconder senha' }));
+      await fireEvent.press(getByRole('togglebutton', { name: 'Esconder senha' }));
       expect(getByLabelText('Senha').props.secureTextEntry).toBe(true);
+    });
+
+    test('toggle exposes its pressed state as checked', async () => {
+      const { getByRole } = await render(<PasswordInput label="Senha" />);
+
+      const toggle = getByRole('togglebutton', { name: 'Mostrar senha' });
+      expect(toggle.props.accessibilityState).toEqual({
+        checked: false,
+        disabled: false,
+      });
+      await fireEvent.press(toggle);
+      expect(
+        getByRole('togglebutton', { name: 'Esconder senha' }).props
+          .accessibilityState
+      ).toEqual({ checked: true, disabled: false });
+    });
+
+    test('toggle maps to role=button with aria-pressed on web', () => {
+      expect(toggleA11yProps(true, false, 'web')).toEqual({
+        role: 'button',
+        'aria-pressed': true,
+        'aria-disabled': false,
+      });
+      expect(toggleA11yProps(false, true, 'android')).toEqual({
+        accessibilityRole: 'togglebutton',
+        accessibilityState: { checked: false, disabled: true },
+      });
     });
 
     test('accepts custom toggle labels', async () => {
@@ -130,7 +158,7 @@ describe('Text input primitives', () => {
         />
       );
 
-      expect(getByRole('button', { name: 'Show' })).toBeTruthy();
+      expect(getByRole('togglebutton', { name: 'Show' })).toBeTruthy();
     });
 
     test('strength meter follows uncontrolled typing and honors overrides', async () => {
@@ -196,8 +224,9 @@ describe('Text input primitives', () => {
 
       expect(getByLabelText('Senha').props.editable).toBe(false);
       expect(
-        getByRole('button', { name: 'Mostrar senha' }).props.accessibilityState
+        getByRole('togglebutton', { name: 'Mostrar senha' }).props.accessibilityState
       ).toEqual({
+        checked: false,
         disabled: true,
       });
       expect(getByText('Fraca demais')).toBeTruthy();

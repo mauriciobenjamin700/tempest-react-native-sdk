@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, TextInput, View } from 'react-native';
+import { Platform, Pressable, TextInput, View } from 'react-native';
 
 import { useStyles, useTheme } from '@/shared/hooks';
 
@@ -13,6 +13,7 @@ import {
   estimatePasswordStrength,
 } from './strength';
 import { createStyles } from './styles.module';
+import { toggleA11yProps } from './toggleA11y';
 import type { PasswordInputProps } from './types';
 import { VisibilityIcon } from './VisibilityIcon';
 
@@ -105,9 +106,8 @@ export function PasswordInput({
           }}
         />
         <Pressable
-          accessibilityRole="button"
+          {...toggleA11yProps(revealed, isDisabled, Platform.OS)}
           accessibilityLabel={toggleLabel}
-          accessibilityState={{ disabled: isDisabled }}
           disabled={isDisabled}
           hitSlop={8}
           onPress={() => setRevealed((on) => !on)}

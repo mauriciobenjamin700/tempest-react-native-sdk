@@ -21,8 +21,10 @@ import type { PasswordStrength } from './strength';
  * - Default labels are the web SDK pt-BR strings (no i18n provider yet).
  * - `ref` (a React 19 prop) targets the inner `TextInput`, like the web
  *   `forwardRef` to `<input>`, so `ref.current.focus()` works.
- * - React Native has no `aria-invalid`/`aria-pressed`: the error is read via
- *   `accessibilityHint` and the toggle's label flips between show/hide.
+ * - React Native has no `aria-invalid`: the error is read via
+ *   `accessibilityHint`. The web `aria-pressed` toggle maps to
+ *   `accessibilityRole="togglebutton"` + `accessibilityState.checked` on
+ *   Android/iOS and stays `aria-pressed` on web (see `toggleA11yProps`).
  */
 export type PasswordInputProps = Omit<TextInputProps, 'secureTextEntry'> & {
   /** Label rendered above the input. */
