@@ -10,10 +10,13 @@ export {
   type DatePickerPresentation,
   type DatePickerProps,
 } from './DatePicker';
+export { GlassSurface, type GlassSurfaceProps } from './GlassSurface';
+export { canRenderLiquidGlass, useLiquidGlass } from './GlassSurface/useLiquidGlass';
 export {
   Select,
   type SelectOption,
   type SelectPresentation,
   type SelectProps,
 } from './Select';
+export { SFSymbol, type SFSymbolProps } from './SFSymbol';
 export { Switch, type SwitchProps } from './Switch';
