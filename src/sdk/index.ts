@@ -261,3 +261,10 @@ export {
   type ResponseType,
   type RetryOptions,
 } from '@/shared/utils/request';
+
+export {
+  ErrorBoundary,
+  useErrorHandler,
+  type ErrorBoundaryProps,
+  type ErrorBoundaryRenderProps,
+} from '@/services/error-boundary';

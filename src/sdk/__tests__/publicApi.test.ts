@@ -159,5 +159,7 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.HttpClient).toBe('function');
     expect(typeof TempestSDK.createHttpClient).toBe('function');
     expect(typeof TempestSDK.createInMemoryCsrfAdapter).toBe('function');
+    expect(typeof TempestSDK.ErrorBoundary).toBe('function');
+    expect(typeof TempestSDK.useErrorHandler).toBe('function');
   });
 });
