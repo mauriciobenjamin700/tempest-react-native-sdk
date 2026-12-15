@@ -368,6 +368,19 @@ export {
 } from '@/services/utils';
 
 export {
+  createJsonStorage,
+  createZip,
+  storage,
+  writeXlsx,
+  type CreateZipOptions,
+  type JsonStorage,
+  type StorageCodec,
+  type ZipEntry,
+  type ZipLevel,
+  type ZipProgress,
+} from '@/services/utils';
+
+export {
   createI18n,
   I18nProvider,
   resolveDeviceLocale,
