@@ -45,6 +45,12 @@ export function createStyles(theme: AppTheme) {
       lineHeight: theme.typography.heading.lineHeight,
       fontWeight: theme.typography.heading.fontWeight,
     },
+    brand: {
+      flexShrink: 0,
+      fontSize: theme.typography.heading.fontSize,
+      lineHeight: theme.typography.heading.lineHeight,
+      fontWeight: theme.typography.heading.fontWeight,
+    },
     titleCentered: {
       flex: 0,
       textAlign: 'center',

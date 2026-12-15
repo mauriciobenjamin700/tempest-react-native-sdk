@@ -14,8 +14,7 @@ export function createStyles(theme: AppTheme) {
       minHeight: 0,
     },
     sidebar: {
-      borderRightWidth: StyleSheet.hairlineWidth,
-      borderRightColor: theme.colors.border,
+      flexShrink: 0,
     },
     main: {
       flex: 1,

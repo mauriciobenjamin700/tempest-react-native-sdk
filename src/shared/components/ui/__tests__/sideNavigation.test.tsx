@@ -1,6 +1,8 @@
 import { fireEvent, render } from '@testing-library/react-native';
 import { StyleSheet, Text } from 'react-native';
 
+import { lightTheme } from '@/styles';
+
 import { activeNavKey, NavigationRail, Sidebar, type SidebarEntry } from '../index';
 
 const railItems = [
@@ -40,9 +42,37 @@ describe('Side navigation', () => {
       await fireEvent.press(off);
       expect(onChange).not.toHaveBeenCalled();
     });
+
+    test('plain-string header and footer render as themed text', async () => {
+      const { getByText } = await render(
+        <NavigationRail
+          items={railItems}
+          value="home"
+          onChange={jest.fn()}
+          header="Admin"
+          footer="v1"
+        />
+      );
+      expect(StyleSheet.flatten(getByText('Admin').props.style).color).toBe(lightTheme.colors.text);
+      expect(StyleSheet.flatten(getByText('v1').props.style).color).toBe(lightTheme.colors.text);
+    });
+
+    test('a plain-string emoji icon renders as text', async () => {
+      const { getByText } = await render(
+        <NavigationRail items={[{ key: 'a', label: 'A', icon: '🏠' }]} value="a" onChange={jest.fn()} />
+      );
+      expect(StyleSheet.flatten(getByText('🏠').props.style).color).toBe(lightTheme.colors.text);
+    });
   });
 
   describe('Sidebar', () => {
+    test('a plain-string emoji icon renders as text', async () => {
+      const { getByText } = await render(
+        <Sidebar items={[{ key: 'a', label: 'A', icon: '📦' }]} value="a" onChange={jest.fn()} />
+      );
+      expect(StyleSheet.flatten(getByText('📦').props.style).color).toBe(lightTheme.colors.text);
+    });
+
     const entries: SidebarEntry[] = [
       { key: 'overview', label: 'Visão geral', href: '/dashboard' },
       { type: 'section', key: 'mon', label: 'Monitoramento' },
@@ -78,6 +108,27 @@ describe('Side navigation', () => {
       expect(queryByText('Dicas')).toBeNull();
       expect(getByRole('button', { name: 'Dicas' })).toBeTruthy();
       expect(StyleSheet.flatten(getByTestId('sb').props.style).width).toBe(72);
+    });
+
+    test('the item list scrolls so rows past a short landscape window stay reachable', async () => {
+      const { getByLabelText, getByText } = await render(
+        <Sidebar items={entries} header={<Text>topo</Text>} footer={<Text>fim</Text>} />
+      );
+      const nav = getByLabelText('Navegação lateral');
+      expect(nav.type).toBe('RCTScrollView');
+      expect(nav.props.role).toBe('navigation');
+      expect(getByText('topo')).toBeTruthy();
+      expect(getByText('fim')).toBeTruthy();
+    });
+
+    test('plain-string header and footer render as themed text', async () => {
+      const { getByText } = await render(
+        <Sidebar items={entries} header="Admin" footer="© 2026" />
+      );
+      expect(StyleSheet.flatten(getByText('Admin').props.style).color).toBe(lightTheme.colors.text);
+      expect(StyleSheet.flatten(getByText('© 2026').props.style).color).toBe(
+        lightTheme.colors.text
+      );
     });
   });
 

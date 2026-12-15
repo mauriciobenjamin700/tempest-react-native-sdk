@@ -17,6 +17,8 @@ export function createStyles(theme: AppTheme) {
     },
     nav: {
       flex: 1,
+    },
+    navContent: {
       paddingHorizontal: theme.spacing.sm,
       gap: theme.spacing.sm,
     },

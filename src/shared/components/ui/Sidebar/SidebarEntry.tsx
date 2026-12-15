@@ -3,13 +3,15 @@ import { Pressable, Text } from 'react-native';
 import { useStyles } from '@/shared/hooks';
 import { renderTextChildren, textOf } from '@/shared/utils';
 
+import { themedTextWrap } from '../internal/themedTextWrap';
 import { createStyles } from './styles.module';
 import type { SidebarItem } from './types';
 
 /**
  * One `Sidebar` row: icon, label and badge, pressable. The active row reports
  * `accessibilityState.selected` (the native stand-in for
- * `aria-current="page"`); collapsed rows keep the label as accessible name.
+ * `aria-current="page"`); collapsed rows keep the label as accessible name. A plain-string `icon`
+ * (an emoji) is wrapped in the theme's body text.
  */
 export function SidebarEntry({
   item,
@@ -38,7 +40,7 @@ export function SidebarEntry({
         pressed && !active && styles.itemPressed,
         disabled && styles.itemDisabled,
       ]}>
-      {item.icon ?? null}
+      {renderTextChildren(item.icon, themedTextWrap)}
       {!collapsed
         ? renderTextChildren(item.label, (text) => (
             <Text numberOfLines={1} style={[styles.label, active && styles.labelActive]}>

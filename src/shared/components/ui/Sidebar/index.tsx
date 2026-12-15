@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
-import { type DimensionValue, Text, View, type ViewProps } from 'react-native';
+import { ScrollView, Text, View, type ViewProps } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
 import { renderTextChildren, textOf } from '@/shared/utils';
 
-import { activeNavIndex } from './activeNavKey';
+import { themedTextWrap } from '../internal/themedTextWrap';
 import { SidebarEntry as SidebarRow } from './SidebarEntry';
+import { resolveActiveKey, toDimension } from './resolve';
 import { createStyles } from './styles.module';
 import { type SidebarEntry, type SidebarItem, toBlocks } from './types';
 
@@ -19,7 +20,9 @@ export type { SidebarEntry, SidebarItem, SidebarSection, SidebarSeparator } from
  * `"240px"` or a percentage (other CSS lengths are not understood by React
  * Native); `href` only feeds `match="route"` (see `SidebarItem`); the
  * landmark name is `accessibilityLabel`, default the PT-BR "Navegação
- * lateral".
+ * lateral". The item list is a vertical `ScrollView` (the web `.nav` has
+ * `overflow-y: auto`) while `header` and `footer` stay pinned; plain-string
+ * `header`/`footer` are wrapped in the theme's body text.
  */
 export type SidebarProps = Omit<ViewProps, 'children'> & {
   header?: ReactNode;
@@ -32,25 +35,6 @@ export type SidebarProps = Omit<ViewProps, 'children'> & {
   width?: number | string;
   collapsedWidth?: number | string;
 };
-
-function toDimension(value: number | string): DimensionValue {
-  if (typeof value === 'number') return value;
-  return /px$/.test(value) ? Number.parseFloat(value) : (value as DimensionValue);
-}
-
-function resolveActiveKey(
-  entries: readonly SidebarEntry[],
-  value: string | undefined,
-  match: 'key' | 'route'
-): string | undefined {
-  if (match === 'key' || value === undefined) return value;
-  const items = entries.filter(
-    (entry): entry is { type?: 'item' } & SidebarItem =>
-      entry.type !== 'section' && entry.type !== 'separator'
-  );
-  const candidates = items.map((item) => item.href ?? item.key);
-  return items[activeNavIndex(value, candidates)]?.key;
-}
 
 /**
  * Side navigation for tablet and desktop windows (pair with `<Show above="md">`
@@ -100,8 +84,14 @@ export function Sidebar({
     <View
       style={[styles.sidebar, { width: toDimension(collapsed ? collapsedWidth : width) }, style]}
       {...props}>
-      {header ? <View style={styles.header}>{header}</View> : null}
-      <View role="navigation" accessibilityLabel={accessibilityLabel} style={styles.nav}>
+      {header ? (
+        <View style={styles.header}>{renderTextChildren(header, themedTextWrap)}</View>
+      ) : null}
+      <ScrollView
+        role="navigation"
+        accessibilityLabel={accessibilityLabel}
+        style={styles.nav}
+        contentContainerStyle={styles.navContent}>
         {toBlocks(items).map((block) => {
           if (block.kind === 'separator') {
             return <View key={block.key} role="separator" style={styles.separator} />;
@@ -128,8 +118,10 @@ export function Sidebar({
             </View>
           );
         })}
-      </View>
-      {footer ? <View style={styles.footer}>{footer}</View> : null}
+      </ScrollView>
+      {footer ? (
+        <View style={styles.footer}>{renderTextChildren(footer, themedTextWrap)}</View>
+      ) : null}
     </View>
   );
 }

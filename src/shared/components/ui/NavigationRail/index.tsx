@@ -4,6 +4,7 @@ import { Pressable, Text, View, type ViewProps } from 'react-native';
 import { useStyles } from '@/shared/hooks';
 import { renderTextChildren, textOf } from '@/shared/utils';
 
+import { themedTextWrap } from '../internal/themedTextWrap';
 import { createStyles } from './styles.module';
 
 /** One destination of a {@link NavigationRail}. Same shape as the web SDK. */
@@ -29,7 +30,8 @@ export type NavigationRailLabelVisibility = 'all' | 'selected' | 'none';
  * `accessibilityLabel` (default the PT-BR "Navegação lateral", no i18n
  * catalog on native); the active item reports `accessibilityState.selected`
  * instead of `aria-current="page"`. Icons do not inherit a color as in CSS:
- * tint them yourself for the active state.
+ * tint them yourself for the active state. Plain-string `header`, `footer`
+ * and `icon` (an emoji) are wrapped in the theme's body text.
  */
 export type NavigationRailProps = Omit<ViewProps, 'children'> & {
   items: NavigationRailItem[];
@@ -72,7 +74,9 @@ export function NavigationRail({
       accessibilityLabel={accessibilityLabel}
       style={[styles.rail, style]}
       {...props}>
-      {header !== undefined ? <View style={styles.header}>{header}</View> : null}
+      {header !== undefined ? (
+        <View style={styles.header}>{renderTextChildren(header, themedTextWrap)}</View>
+      ) : null}
       <View style={styles.list}>
         {items.map((item) => {
           const active = item.key === value;
@@ -93,7 +97,7 @@ export function NavigationRail({
                 disabled && styles.itemDisabled,
               ]}>
               <View style={styles.iconWrap}>
-                {item.icon ?? null}
+                {renderTextChildren(item.icon, themedTextWrap)}
                 {item.badge !== undefined ? (
                   <View style={styles.badge}>
                     {renderTextChildren(item.badge, styles.badgeText)}
@@ -111,7 +115,9 @@ export function NavigationRail({
           );
         })}
       </View>
-      {footer !== undefined ? <View style={styles.footer}>{footer}</View> : null}
+      {footer !== undefined ? (
+        <View style={styles.footer}>{renderTextChildren(footer, themedTextWrap)}</View>
+      ) : null}
     </View>
   );
 }

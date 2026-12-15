@@ -3,8 +3,10 @@ import { View, type ViewProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useStyles } from '@/shared/hooks';
+import { renderTextChildren } from '@/shared/utils';
 
 import { useViewportBreakpoint } from '../internal/breakpoints';
+import { themedTextWrap } from '../internal/themedTextWrap';
 import { MainLandmarkContext } from './landmark';
 import { createStyles } from './styles.module';
 
@@ -17,6 +19,9 @@ import { createStyles } from './styles.module';
  * `className` and the HTML attributes become `ViewProps`. The shell is a
  * visual frame only: it does not read or drive Expo Router, so pass the
  * active key and handlers to the navigation you put in the slots.
+ * `bottomNav` is a horizontal bar: the web `BottomNavigation` is not ported
+ * yet, so use a `SegmentedControl` or your own row of tabs there, never the
+ * vertical `NavigationRail`.
  */
 export type AppShellProps = Omit<ViewProps, 'children'> & {
   /** Top bar (`AppBar` or custom). Renders on every breakpoint. */
@@ -37,13 +42,14 @@ export type AppShellProps = Omit<ViewProps, 'children'> & {
  * switching on the window width with the web SDK breakpoints. On a phone the
  * sidebar is hidden and the bottom nav is shown; on a tablet or desktop
  * window it is the other way round. The content area carries the `main`
- * role, so a `Page` inside it drops its own.
+ * role, so a `Page` inside it drops its own. Every slot and the children are
+ * wrapped in the theme's body text.
  *
  * @example
  * <AppShell
  *   navbar={<AppBar title="Painel" />}
  *   sidebar={<Sidebar items={items} value={tab} onChange={setTab} />}
- *   bottomNav={<NavigationRail items={items} value={tab} onChange={setTab} />}>
+ *   bottomNav={<SegmentedControl options={tabs} value={tab} onChange={setTab} />}>
  *   <Page title="Painel">{content}</Page>
  * </AppShell>
  */
@@ -63,21 +69,23 @@ export function AppShell({
 
   return (
     <View style={[styles.shell, style]} {...props}>
-      {navbar ?? null}
+      {renderTextChildren(navbar, themedTextWrap)}
       <View style={styles.row}>
-        {sidebar && showSidebar ? <View style={styles.sidebar}>{sidebar}</View> : null}
+        {sidebar && showSidebar ? <View style={styles.sidebar}>{renderTextChildren(sidebar, themedTextWrap)}</View> : null}
         <View role="main" style={styles.main}>
-          <MainLandmarkContext.Provider value={true}>{children}</MainLandmarkContext.Provider>
+          <MainLandmarkContext.Provider value={true}>
+            {renderTextChildren(children, themedTextWrap)}
+          </MainLandmarkContext.Provider>
         </View>
       </View>
       {footer ? (
         <View role="contentinfo" style={styles.footer}>
-          {footer}
+          {renderTextChildren(footer, themedTextWrap)}
         </View>
       ) : null}
       {hasBottomNav ? (
         <SafeAreaView edges={['bottom']} style={styles.bottomNav}>
-          {bottomNav}
+          {renderTextChildren(bottomNav, themedTextWrap)}
         </SafeAreaView>
       ) : null}
     </View>

@@ -2,6 +2,10 @@ import type { ReactNode } from 'react';
 import type { ViewProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { renderTextChildren } from '@/shared/utils';
+
+import { themedTextWrap } from '../internal/themedTextWrap';
+
 export type SafeAreaEdge = 'top' | 'right' | 'bottom' | 'left';
 
 /**
@@ -28,7 +32,8 @@ const ALL_EDGES: SafeAreaEdge[] = ['top', 'right', 'bottom', 'left'];
  * `react-native-safe-area-context`'s native `SafeAreaView`, so rotation needs
  * no JS round-trip; it requires a `SafeAreaProvider` above it, which
  * `TempestProvider` and Expo Router already mount. On web under Expo Router
- * the insets are zero.
+ * the insets are zero. Plain-text children are wrapped in the theme's body
+ * text.
  *
  * @example
  * <SafeArea edges={['top']}>
@@ -43,7 +48,7 @@ export function SafeArea({
 }: SafeAreaProps) {
   return (
     <SafeAreaView edges={edges} {...props}>
-      {children}
+      {renderTextChildren(children, themedTextWrap)}
     </SafeAreaView>
   );
 }

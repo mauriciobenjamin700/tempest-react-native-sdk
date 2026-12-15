@@ -58,6 +58,34 @@ describe('App shell components', () => {
       );
     });
 
+    test('the back button reaches the 48dp touch target through hitSlop', async () => {
+      const { getByRole } = await render(<AppBar title="X" showBack onBack={jest.fn()} />);
+      expect(getByRole('button', { name: 'Voltar' }).props.hitSlop).toBe(4);
+    });
+
+    test('a plain-string actions slot renders as themed text', async () => {
+      const { getByText } = await render(<AppBar title="X" actions="Ações" safeArea={false} />);
+      expect(StyleSheet.flatten(getByText('Ações').props.style).color).toBe(lightTheme.colors.text);
+    });
+
+    test('a plain-string leading slot renders as themed text', async () => {
+      const { getByText } = await render(<AppBar title="X" leading="Menu" safeArea={false} />);
+      expect(StyleSheet.flatten(getByText('Menu').props.style).color).toBe(lightTheme.colors.text);
+    });
+
+    test('brand next to a title keeps its width and stays on one line', async () => {
+      const { getByText } = await render(<AppBar title="Pedidos" brand="Tempest" safeArea={false} />);
+      const brand = getByText('Tempest');
+      expect(StyleSheet.flatten(brand.props.style).flex).toBeUndefined();
+      expect(StyleSheet.flatten(brand.props.style).flexShrink).toBe(0);
+      expect(brand.props.numberOfLines).toBe(1);
+    });
+
+    test('on native showBack without onBack renders no dead back button', async () => {
+      const { queryByRole } = await render(<AppBar title="X" showBack safeArea={false} />);
+      expect(queryByRole('button', { name: 'Voltar' })).toBeNull();
+    });
+
     test('pads only the top safe-area edge when safeArea is on', async () => {
       const { getByTestId } = await render(<AppBar testID="bar" title="X" />);
       expect(getByTestId('bar').props.edges).toEqual(['top']);
@@ -104,6 +132,43 @@ describe('App shell components', () => {
       expect(queryByText('side')).toBeTruthy();
     });
 
+    test('plain-string navbar, footer and children render as themed text', async () => {
+      const { getByText } = await render(
+        <AppShell navbar="Topo" footer="© 2026">
+          conteúdo
+        </AppShell>
+      );
+      for (const text of ['Topo', '© 2026', 'conteúdo']) {
+        expect(StyleSheet.flatten(getByText(text).props.style).color).toBe(lightTheme.colors.text);
+      }
+    });
+
+    test('plain-string sidebar and bottomNav render as themed text', async () => {
+      const { getByText, rerender } = await render(
+        <AppShell sidebar="Lateral" bottomNav="Inferior">
+          x
+        </AppShell>
+      );
+      expect(StyleSheet.flatten(getByText('Inferior').props.style).color).toBe(
+        lightTheme.colors.text
+      );
+      await setWindowWidth(1024);
+      await rerender(
+        <AppShell sidebar="Lateral" bottomNav="Inferior">
+          x
+        </AppShell>
+      );
+      expect(StyleSheet.flatten(getByText('Lateral').props.style).color).toBe(
+        lightTheme.colors.text
+      );
+    });
+
+    test('the sidebar slot adds no border of its own (Sidebar and rail draw theirs)', async () => {
+      await setWindowWidth(1024);
+      const { toJSON } = await render(<AppShell sidebar={<Text>side</Text>}>x</AppShell>);
+      expect(JSON.stringify(toJSON())).not.toContain('borderRightWidth');
+    });
+
     test('a Page inside the shell drops its own main role', async () => {
       const { getByTestId } = await render(shell);
       expect(getByTestId('page').props.role).toBeUndefined();
@@ -111,6 +176,13 @@ describe('App shell components', () => {
   });
 
   describe('SafeArea', () => {
+    test('wraps plain-text children in themed text', async () => {
+      const { getByText } = await render(<SafeArea>área segura</SafeArea>);
+      expect(StyleSheet.flatten(getByText('área segura').props.style).color).toBe(
+        lightTheme.colors.text
+      );
+    });
+
     test('forwards the chosen edges', async () => {
       const { getByTestId } = await render(
         <SafeArea testID="safe" edges={['top', 'bottom']}>
