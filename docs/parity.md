@@ -11,7 +11,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Componentes | 140 | 109 | 10 | 0 | 0 | 21 | 0 |
 | Hooks | 56 | 38 | 0 | 0 | 0 | 18 | 0 |
-| Módulos | 42 | 5 | 1 | 0 | 0 | 4 | 32 |
+| Módulos | 42 | 26 | 2 | 0 | 0 | 4 | 10 |
 
 ## Componentes
 
@@ -223,44 +223,44 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 
 | Item | Status | Observação |
 | --- | --- | --- |
-| access | ⏳ pendente |  |
+| access | ✅ portado |  |
 | app | ⏳ pendente |  |
-| audio | ⏳ pendente |  |
-| auth | ⏳ pendente |  |
-| br | ⏳ pendente |  |
-| capture | ⏳ pendente |  |
+| audio | ✅ portado |  |
+| auth | ✅ portado | Portado em src/services/auth; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/auth/index.ts. |
+| br | ✅ portado |  |
+| capture | ✅ portado |  |
 | charts | 🔁 equivalente nativo | `AreaChart, BarChart, LineChart, PieChart` — Exportados da raiz e desenhados com react-native-svg (sem recharts). RadarChart e as escalas de token CSS (sequentialScale/divergingScale) ainda não portados. |
-| data | ⏳ pendente |  |
+| data | ✅ portado |  |
 | editor | ⛔ não se aplica | Editor rich text baseado em DOM. |
-| error-boundary | ⏳ pendente |  |
+| error-boundary | ✅ portado |  |
 | feature-flags | ✅ portado |  |
-| forms | ⏳ pendente |  |
-| geo | ⏳ pendente |  |
-| http | ⏳ pendente |  |
-| i18n | ⏳ pendente |  |
+| forms | ✅ portado |  |
+| geo | ✅ portado | Portado em src/services/geo; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/geo/index.ts. |
+| http | ✅ portado |  |
+| i18n | ✅ portado |  |
 | icons | ⏳ pendente |  |
-| imaging | ⏳ pendente |  |
-| logger | ⏳ pendente |  |
+| imaging | ✅ portado |  |
+| logger | ✅ portado |  |
 | neural | ⏳ pendente |  |
 | node-css-loader | ⛔ não se aplica | Loader de CSS para Node; o app não usa CSS. |
-| oauth | ⏳ pendente |  |
-| offline | ⏳ pendente |  |
+| oauth | ✅ portado |  |
+| offline | ✅ portado | Portado em src/services/offline; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/offline/index.ts. |
 | payments | ✅ portado |  |
 | perf | ⏳ pendente |  |
-| push | ⏳ pendente |  |
-| query | ⏳ pendente |  |
+| push | ✅ portado |  |
+| query | ✅ portado |  |
 | router | ⏳ pendente |  |
 | share | ✅ portado | exportado por `src/sdk` |
-| speech | ⏳ pendente |  |
+| speech | ✅ portado |  |
 | sse | ✅ portado |  |
-| store | ⏳ pendente |  |
-| styles | ⏳ pendente |  |
+| store | ✅ portado |  |
+| styles | 🔁 equivalente nativo | `createStyles / useStyles + tokens de src/styles` — O módulo web entrega CSS; no nativo os estilos são StyleSheet tipado a partir dos mesmos tokens. |
 | sw | ⛔ não se aplica | Service worker não existe no nativo. |
 | tabular | ⏳ pendente |  |
 | telemetry | ⏳ pendente |  |
 | testing | ⏳ pendente |  |
-| theme | ⏳ pendente |  |
-| utils | ⏳ pendente |  |
+| theme | ✅ portado | createTheme aceita o formato de override do web SDK; tokens do web SDK expostos como aliases em theme.colors. |
+| utils | ✅ portado |  |
 | vision | ⏳ pendente |  |
 | vite | ⛔ não se aplica | Plugin de build do Vite; o app usa Metro. |
 | webrtc | ⏳ pendente | Só os helpers puros (ajuste de SDP Opus, bitrate, estatísticas de link, useLinkStats). Captura e conexão de mídia exigem react-native-webrtc, que não está instalado. |
