@@ -20,7 +20,19 @@ export type ShowcaseSlug =
   | 'layout-display'
   | 'data-lists'
   | 'tree-transfer'
-  | 'filters';
+  | 'filters'
+  | 'navigation-steps'
+  | 'date-pickers'
+  | 'navigation-shell'
+  | 'layout-helpers'
+  | 'overlay-popovers'
+  | 'overlay-status'
+  | 'overlay-dialogs'
+  | 'toast-notifications'
+  | 'form-selects'
+  | 'sliders'
+  | 'android-platform'
+  | 'ios-native';
 
 export type ShowcaseItem = {
   slug: ShowcaseSlug;

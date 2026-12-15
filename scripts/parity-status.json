@@ -181,7 +181,9 @@
       "reason": "Atalhos de teclado físico não se aplicam ao mobile."
     },
     "Layout": {
-      "status": "pending"
+      "status": "native-equivalent",
+      "as": "Container / Stack / Grid",
+      "note": "Mesmos nomes do web: a pasta Layout exporta Container, Stack e Grid. Grid usa linhas flex com peso por coluna (sem CSS grid no nativo)."
     },
     "Lightbox": {
       "status": "pending"
@@ -205,7 +207,9 @@
       "status": "pending"
     },
     "ModalsManager": {
-      "status": "pending"
+      "status": "native-equivalent",
+      "as": "ModalsProvider / useModals",
+      "note": "A pasta web exporta ModalsProvider e useModals; mesmos nomes e mesma API aqui, cada entrada é um Modal nativo."
     },
     "Money": {
       "status": "pending"
@@ -287,7 +291,9 @@
       "reason": "Painéis redimensionáveis por ponteiro não se aplicam ao mobile."
     },
     "Responsive": {
-      "status": "pending"
+      "status": "native-equivalent",
+      "as": "Show / Hide",
+      "note": "Mesmos nomes do web: a pasta Responsive exporta Show e Hide, lidos de useWindowDimensions."
     },
     "Reveal": {
       "status": "pending"
@@ -378,7 +384,9 @@
       "status": "pending"
     },
     "Toast": {
-      "status": "pending"
+      "status": "native-equivalent",
+      "as": "ToastProvider / useToast",
+      "note": "A pasta web exporta ToastProvider e useToast; mesmos nomes e mesma API aqui, pilha sem portal."
     },
     "Toggle": {
       "status": "pending"
