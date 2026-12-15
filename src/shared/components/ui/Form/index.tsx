@@ -5,7 +5,7 @@ import { useStyles } from '@/shared/hooks';
 import { renderTextChildren } from '@/shared/utils';
 
 import { ThemedText } from '../ThemedText';
-import { arrangeFormChildren, resolveFormColumns, resolveFormGap, type FormActionsAlign, type FormLayout } from './layout';
+import { arrangeFormChildren, formTextSafe, resolveFormColumns, resolveFormGap, type FormActionsAlign, type FormLayout } from './layout';
 import { createStyles } from './styles.module';
 
 export type { FormActionsAlign, FormLayout } from './layout';
@@ -89,7 +89,7 @@ export function FormRow({ gap, style, children, ...rest }: FormRowProps) {
     <View style={[styles.row, { gap: resolveFormGap(gap, 3) }, style]} {...rest}>
       {Children.toArray(children).map((child, index) => (
         <View key={index} style={styles.rowItem}>
-          {child}
+          {formTextSafe(child)}
         </View>
       ))}
     </View>
@@ -108,7 +108,7 @@ export function FormActions({ align = 'end', gap, style, children, ...rest }: Fo
   const styles = useStyles(createStyles);
   return (
     <View style={[styles.actions, styles[`align_${align}`], { gap: resolveFormGap(gap, 2) }, style]} {...rest}>
-      {children}
+      {formTextSafe(children)}
     </View>
   );
 }

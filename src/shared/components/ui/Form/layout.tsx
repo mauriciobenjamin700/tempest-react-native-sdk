@@ -1,6 +1,10 @@
 import { Children, type ReactNode } from 'react';
 import { View, type ViewStyle } from 'react-native';
 
+import { renderTextChildren } from '@/shared/utils';
+
+import { ThemedText } from '../ThemedText';
+
 /** Field arrangement of `Form` / `FormSection`. */
 export type FormLayout = 'stack' | 'inline' | 'grid';
 
@@ -36,8 +40,20 @@ export function resolveFormColumns(columns: number | string | undefined): number
 }
 
 /**
+ * Wraps bare strings/numbers in a `ThemedText`, so text children of the form
+ * containers never render raw inside a `View` (which crashes on native).
+ *
+ * @param children - Any children.
+ * @returns Children safe to place in a `View`.
+ */
+export function formTextSafe(children: ReactNode): ReactNode {
+  return renderTextChildren(children, (text) => <ThemedText>{text}</ThemedText>);
+}
+
+/**
  * Lays out children for one of the three layouts. Grid wraps each child in a
- * cell sized `100% / columns`, with half-gap gutters.
+ * cell sized `100% / columns`, with half-gap gutters. Text children are
+ * wrapped with {@link formTextSafe}.
  *
  * @param children - The fields.
  * @param layout - The layout.
@@ -51,12 +67,12 @@ export function arrangeFormChildren(
   gap: number,
   columns: number
 ): { content: ReactNode; style: ViewStyle } {
-  if (layout !== 'grid') return { content: children, style: { gap } };
+  if (layout !== 'grid') return { content: formTextSafe(children), style: { gap } };
   const cell: ViewStyle = { width: `${100 / columns}%`, paddingHorizontal: gap / 2 };
   return {
     content: Children.toArray(children).map((child, index) => (
       <View key={index} style={cell}>
-        {child}
+        {formTextSafe(child)}
       </View>
     )),
     style: { rowGap: gap, marginHorizontal: -gap / 2 },
