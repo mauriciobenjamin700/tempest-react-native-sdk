@@ -2,7 +2,7 @@ import { render } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
 import { Reveal } from '../index';
-import { revealKeyframes } from '../Reveal/keyframes';
+import { revealKeyframes } from '../keyframes';
 
 const mockReduced = { value: false };
 

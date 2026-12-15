@@ -220,7 +220,6 @@ export {
   Hide,
   NavigationRail,
   Page,
-  Reveal,
   SafeArea,
   Show,
   Sidebar,
@@ -240,9 +239,6 @@ export {
   type NavigationRailProps,
   type PageProps,
   type ResponsiveValue,
-  type RevealProps,
-  type RevealState,
-  type RevealVariant,
   type SafeAreaEdge,
   type SafeAreaProps,
   type ShowProps,
@@ -267,6 +263,13 @@ export {
 } from '@/shared/components/CameraPreview';
 
 export { ModalSheet, type ModalSheetProps } from '@/shared/components/ModalSheet';
+
+export {
+  Reveal,
+  type RevealProps,
+  type RevealState,
+  type RevealVariant,
+} from '@/shared/components/Reveal';
 
 // App Flows
 export {

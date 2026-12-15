@@ -158,9 +158,3 @@ export {
   type SidebarSeparator,
 } from './Sidebar';
 export { Tabs, type TabItem, type TabsProps } from './Tabs';
-export {
-  Reveal,
-  type RevealProps,
-  type RevealState,
-  type RevealVariant,
-} from './Reveal';
