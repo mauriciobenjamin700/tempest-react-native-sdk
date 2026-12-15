@@ -225,6 +225,20 @@ export {
   type ValueAxisProps,
 } from '@/shared/components/charts';
 
+export {
+  BarList,
+  buildBarListRows,
+  Sparkline,
+  type BarListItem,
+  type BarListProps,
+  type BarListRow,
+  type BarListSort,
+  type BuildBarListRowsOptions,
+  type SparklineLocale,
+  type SparklineProps,
+  type SparklineVariant,
+} from '@/shared/components/ui';
+
 // Composite Overlays & Media
 export {
   CameraPreview,

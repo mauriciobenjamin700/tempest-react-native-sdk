@@ -119,3 +119,18 @@ export {
   type ToggleGroupProps,
   type ToggleGroupType,
 } from './ToggleGroup';
+export {
+  BarList,
+  buildBarListRows,
+  type BarListItem,
+  type BarListProps,
+  type BarListRow,
+  type BarListSort,
+  type BuildBarListRowsOptions,
+} from './BarList';
+export {
+  Sparkline,
+  type SparklineLocale,
+  type SparklineProps,
+  type SparklineVariant,
+} from './Sparkline';

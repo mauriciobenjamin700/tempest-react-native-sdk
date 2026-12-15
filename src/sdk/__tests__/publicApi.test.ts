@@ -169,5 +169,8 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(Array.isArray(TempestSDK.DEFAULT_CHART_COLORS)).toBe(true);
     expect(typeof TempestSDK.useChartColors).toBe('function');
     expect(typeof TempestSDK.useChartChrome).toBe('function');
+    expect(typeof TempestSDK.BarList).toBe('function');
+    expect(typeof TempestSDK.buildBarListRows).toBe('function');
+    expect(typeof TempestSDK.Sparkline).toBe('function');
   });
 });
