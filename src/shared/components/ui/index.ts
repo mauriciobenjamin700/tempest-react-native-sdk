@@ -29,6 +29,11 @@ export { Label, type LabelProps, type LabelTone } from './Label';
 export { ListRow, type ListRowProps } from './ListRow';
 export { ListSection, type ListSectionProps } from './ListSection';
 export {
+  Progress,
+  type ProgressProps,
+  type ProgressVariant,
+} from './Progress';
+export {
   SegmentedControl,
   type SegmentedControlOption,
   type SegmentedControlProps,

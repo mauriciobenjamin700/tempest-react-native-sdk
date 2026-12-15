@@ -1,4 +1,4 @@
-import { fireEvent, render } from '@testing-library/react-native';
+import { fireEvent, render, waitFor } from '@testing-library/react-native';
 import { AccessibilityInfo, Animated, StyleSheet, Text } from 'react-native';
 
 import { lightTheme } from '@/styles';
@@ -8,6 +8,7 @@ import {
   Banner,
   Button,
   ErrorState,
+  Progress,
 } from '../index';
 
 const loopSpy = jest.spyOn(Animated, 'loop');
@@ -155,6 +156,60 @@ describe('Feedback display primitives', () => {
 
       await rerender(<ErrorState testID="err" error={new Error('boom')} />);
       expect(queryByTestId('err')).toBeTruthy();
+    });
+  });
+
+  describe('Progress', () => {
+    test('exposes progressbar role, value range and label-derived name', async () => {
+      const { getByRole, getByText } = await render(
+        <Progress value={30} max={60} label="Enviando arquivo" showLabel />
+      );
+
+      const bar = getByRole('progressbar', { name: 'Enviando arquivo' });
+      expect(bar.props['aria-valuemin']).toBe(0);
+      expect(bar.props['aria-valuemax']).toBe(60);
+      expect(bar.props['aria-valuenow']).toBe(30);
+      expect(getByText('50%')).toBeTruthy();
+    });
+
+    test('clamps the fill width and falls back to the default name', async () => {
+      const { getByRole } = await render(<Progress value={250} variant="success" />);
+      const bar = getByRole('progressbar', { name: 'Progresso' });
+      const fill = flat(bar.children[0] as never);
+      expect(fill.width).toBe('100%');
+      expect(fill.backgroundColor).toBe(lightTheme.colors.success);
+    });
+
+    test('prefers aria-labelledby over a name', async () => {
+      const { getByTestId } = await render(
+        <Progress testID="p" aria-labelledby="title-id" aria-label="Ignorado" />
+      );
+      expect(getByTestId('p').props.accessibilityLabel).toBeUndefined();
+      expect(getByTestId('p').props['aria-labelledby']).toBe('title-id');
+    });
+
+    test('indeterminate mode drops aria-valuenow, hides the percentage and loops', async () => {
+      const { getByRole, queryByText } = await render(
+        <Progress indeterminate showLabel value={40} />
+      );
+      const bar = getByRole('progressbar');
+      expect(bar.props['aria-valuenow']).toBeUndefined();
+      expect(bar.props['aria-busy']).toBe(true);
+      expect(queryByText('40%')).toBeNull();
+      expect(loopSpy).toHaveBeenCalled();
+    });
+
+    test('indeterminate with reduced motion renders a static bar without looping', async () => {
+      reduceMotionSpy.mockResolvedValue(true);
+      const stop = jest.fn();
+      loopSpy.mockReturnValue({ start: jest.fn(), stop, reset: jest.fn() });
+      const { getByRole } = await render(<Progress indeterminate />);
+      await waitFor(() => {
+        const fill = flat(getByRole('progressbar').children[0] as never);
+        expect(fill.width).toBe('100%');
+        expect(fill.opacity).toBe(0.5);
+      });
+      expect(stop).toHaveBeenCalled();
     });
   });
 });

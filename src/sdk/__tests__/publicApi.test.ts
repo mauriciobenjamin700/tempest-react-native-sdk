@@ -105,6 +105,7 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.Label).toBe('function');
     expect(typeof TempestSDK.ListRow).toBe('function');
     expect(typeof TempestSDK.ListSection).toBe('function');
+    expect(typeof TempestSDK.Progress).toBe('function');
     expect(typeof TempestSDK.SegmentedControl).toBe('function');
     expect(typeof TempestSDK.ThemedText).toBe('function');
     expect(typeof TempestSDK.ThemedView).toBe('function');
