@@ -151,6 +151,7 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.ShareButton).toBe('function');
     expect(typeof TempestSDK.ShareActions).toBe('function');
     expect(typeof TempestSDK.SignaturePad).toBe('function');
+    expect(typeof TempestSDK.ImageCropper).toBe('function');
     expect(TempestSDK.DEFAULT_PLAYBACK_RATES).toEqual([0.5, 0.75, 1, 1.25, 1.5, 2]);
   });
 

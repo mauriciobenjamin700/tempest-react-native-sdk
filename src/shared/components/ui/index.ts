@@ -155,3 +155,10 @@ export {
   type SignaturePadHandle,
   type SignaturePadProps,
 } from './SignaturePad';
+export {
+  ImageCropper,
+  type CropOffset,
+  type ImageCropperHandle,
+  type ImageCropperProps,
+  type ImageCropResult,
+} from './ImageCropper';
