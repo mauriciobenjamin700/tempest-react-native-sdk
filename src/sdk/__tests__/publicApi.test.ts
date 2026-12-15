@@ -144,6 +144,8 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
   it('exports Media & Capture components', () => {
     expect(typeof TempestSDK.AudioPlayer).toBe('function');
     expect(typeof TempestSDK.AudioRecorder).toBe('function');
+    expect(typeof TempestSDK.VideoPlayer).toBe('function');
+    expect(TempestSDK.DEFAULT_PLAYBACK_RATES).toEqual([0.5, 0.75, 1, 1.25, 1.5, 2]);
   });
 
   it('exports App Flows and Utility / HTTP helpers', () => {

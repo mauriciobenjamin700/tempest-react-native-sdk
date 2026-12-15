@@ -221,10 +221,13 @@ export { ModalSheet, type ModalSheetProps } from '@/shared/components/ModalSheet
 export {
   AudioPlayer,
   AudioRecorder,
+  DEFAULT_PLAYBACK_RATES,
+  VideoPlayer,
   type AudioPlayerProps,
   type AudioRecorderProps,
   type AudioRecording,
   type MediaLocale,
+  type VideoPlayerProps,
 } from '@/shared/components/ui';
 
 // App Flows

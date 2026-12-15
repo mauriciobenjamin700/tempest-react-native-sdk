@@ -126,3 +126,8 @@ export {
   type AudioRecording,
 } from './AudioRecorder';
 export type { MediaLocale } from './internal/mediaLocale';
+export {
+  DEFAULT_PLAYBACK_RATES,
+  VideoPlayer,
+  type VideoPlayerProps,
+} from './VideoPlayer';
