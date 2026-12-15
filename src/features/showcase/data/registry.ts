@@ -191,6 +191,28 @@ const cpf = formatCpf('12345678901');       // "123.456.789-01"
 const phone = formatPhoneBR('11987654321'); // "(11) 98765-4321"`,
     tags: ['masks', 'cpf', 'phone', 'format', 'utils'],
   },
+  {
+    slug: 'android-platform',
+    name: 'Android (Material)',
+    category: 'Overlays & Media',
+    description:
+      'Entrada tempest-react-native-sdk/android: paleta Material You, DatePicker e chips em Jetpack Compose, Snackbar, ToastAndroid, FAB Material e botão voltar. Só renderiza no Android.',
+    importPath: 'tempest-react-native-sdk/android',
+    snippet: `import {
+  MaterialDatePicker,
+  MaterialSnackbarProvider,
+  useAndroidBackHandler,
+  useMaterialYouThemeOverrides,
+} from 'tempest-react-native-sdk/android';
+
+const overrides = useMaterialYouThemeOverrides();
+<TempestProvider themeOverrides={overrides}>
+  <MaterialSnackbarProvider>
+    <MaterialDatePicker label="Data" value={date} onChange={setDate} />
+  </MaterialSnackbarProvider>
+</TempestProvider>`,
+    tags: ['android', 'material', 'material-you', 'compose', 'snackbar', 'toast', 'fab', 'back-handler', 'date-picker', 'chips'],
+  },
 ] as const;
 
 export function findShowcaseItem(slug?: string): ShowcaseItem | undefined {
