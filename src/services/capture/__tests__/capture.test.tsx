@@ -30,6 +30,7 @@ describe('barcode helpers', () => {
     expect(ios.format).toBe('ean_13');
     expect(ios.boundingBox).toBeNull();
     expect(ios.cornerPoints).toEqual([]);
+    expect(normalizeBarcode({ type: 'com.intermec.Code93', data: 'A1' }).format).toBe('code_93');
   });
 
   it('keeps the web detector shape and rejects unknown formats', () => {

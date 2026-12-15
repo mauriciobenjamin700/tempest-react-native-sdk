@@ -136,7 +136,7 @@ function formatFromRaw(raw: DetectedBarcodeLike): BarcodeFormat | undefined {
   const key = raw.type
     .toLowerCase()
     .replace(/[^a-z0-9]/g, '')
-    .replace(/^org(iso|gs1|ansi)?/, '');
+    .replace(/^(org(iso|gs1|ansi)?|comintermec)/, '');
   return FROM_KEY[key];
 }
 
