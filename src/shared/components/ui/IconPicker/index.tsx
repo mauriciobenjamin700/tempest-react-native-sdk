@@ -1,12 +1,13 @@
-import { type ReactNode, useMemo } from 'react';
+import type { ReactNode } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
-import { iconNames, normalizeIconName, validateIconName } from '@/services/icons';
+import { normalizeIconName } from '@/services/icons';
 import { useStyles } from '@/shared/hooks';
 
 import { Icon } from '../Icon';
 import { Input, type InputProps } from '../Input';
 import { createStyles } from './styles.module';
+import { useIconPickerState } from './useIconPickerState';
 
 /** Props of {@link IconPicker}. */
 export type IconPickerProps = Omit<InputProps, 'value' | 'onChange' | 'onChangeText' | 'error'> & {
@@ -29,8 +30,9 @@ export type IconPickerProps = Omit<InputProps, 'value' | 'onChange' | 'onChangeT
  *
  * Mirrors `tempest-react-sdk`'s `IconPicker` (same props). Divergences: the
  * browser `<datalist>` becomes a horizontal row of suggestion chips, the
- * suggestions cover the slugs that render here (`iconNames` plus registered
- * ones are accepted), and invalid values are shown through the `Input` error
+ * suggestions and the validation cover every slug that renders here
+ * (`iconNames`, slugs added with `registerIcons` and the ones the nearest
+ * `<IconProvider registry>` scopes), and invalid values are shown through the `Input` error
  * text instead of native form validity, since React Native has no `<form>`.
  *
  * @example
@@ -47,13 +49,7 @@ export function IconPicker({
   ...inputProps
 }: IconPickerProps) {
   const styles = useStyles(createStyles);
-  const error = validateIconName(value, invalidMessage);
-
-  const suggestions = useMemo(() => {
-    const query = normalizeIconName(value);
-    const matches = query === '' ? iconNames : iconNames.filter((name) => name.includes(query));
-    return matches.slice(0, limit);
-  }, [value, limit]);
+  const { error, suggestions } = useIconPickerState(value, limit, invalidMessage);
 
   const preview =
     error === undefined && value.trim() !== '' ? (

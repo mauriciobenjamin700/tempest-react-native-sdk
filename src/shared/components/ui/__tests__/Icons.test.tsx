@@ -16,8 +16,16 @@ jest.mock(
   { virtual: true }
 );
 
-function Probe({ size, color, strokeWidth, testID }: IconComponentProps) {
+const probeProps = jest.fn<void, [IconComponentProps]>();
+
+function Probe(props: IconComponentProps) {
+  probeProps(props);
+  const { size, color, strokeWidth, testID } = props;
   return <Text testID={testID}>{`probe ${size} ${color} ${strokeWidth ?? '-'}`}</Text>;
+}
+
+function Other({ testID }: IconComponentProps) {
+  return <Text testID={testID}>other</Text>;
 }
 
 describe('Icon', () => {
@@ -61,13 +69,46 @@ describe('Icon', () => {
     expect(getByText('probe 12 blue -')).toBeTruthy();
   });
 
+  test('re-renders with the new component when a registered slug is replaced', async () => {
+    registerIcons({ rocket: Probe });
+    const { getByText, queryByText } = await render(<Icon name="rocket" />);
+    expect(queryByText(/probe/)).toBeTruthy();
+    await act(async () => registerIcons({ rocket: Other }));
+    expect(getByText('other')).toBeTruthy();
+  });
+
+  test('re-renders after a reset followed by a registration of the same size', async () => {
+    registerIcons({ rocket: Probe });
+    const { getByText } = await render(<Icon name="rocket" />);
+    await act(async () => {
+      resetRegisteredIcons();
+      registerIcons({ rocket: Other });
+    });
+    expect(getByText('other')).toBeTruthy();
+  });
+
   test('is hidden from screen readers unless labelled', async () => {
-    const { getByTestId } = await render(
+    probeProps.mockClear();
+    await render(
       <IconProvider registry={{ search: Probe }}>
         <Icon name="search" accessibilityLabel="Buscar" testID="labelled" />
+        <Icon name="search" testID="decorative" />
       </IconProvider>
     );
-    expect(getByTestId('labelled')).toBeTruthy();
+    const byTestId = (id: string) =>
+      probeProps.mock.calls.map(([props]) => props).find((props) => props.testID === id);
+    expect(byTestId('labelled')).toMatchObject({
+      accessible: true,
+      accessibilityLabel: 'Buscar',
+      accessibilityRole: 'image',
+    });
+    expect(byTestId('labelled')).not.toHaveProperty('accessibilityElementsHidden');
+    expect(byTestId('decorative')).toMatchObject({
+      accessible: false,
+      accessibilityElementsHidden: true,
+      importantForAccessibility: 'no-hide-descendants',
+    });
+    expect(byTestId('decorative')).not.toHaveProperty('accessibilityLabel');
   });
 });
 
@@ -103,5 +144,23 @@ describe('IconPicker', () => {
     expect(onChange).toHaveBeenLastCalledWith('arrow-left');
     expect(getByLabelText('arrow-left').props.accessibilityState).toEqual({ selected: true });
     warn.mockRestore();
+  });
+
+  test('accepts and suggests slugs registered globally or through IconProvider', async () => {
+    registerIcons({ rocket: Probe });
+    const onChange = jest.fn();
+    const { getByDisplayValue, getByLabelText, queryByText } = await render(
+      <IconProvider registry={{ 'scoped-star': Probe }}>
+        <Controlled onChange={onChange} />
+      </IconProvider>
+    );
+    await fireEvent.changeText(getByDisplayValue(''), 'scoped');
+    await fireEvent.press(getByLabelText('scoped-star'));
+    expect(onChange).toHaveBeenLastCalledWith('scoped-star');
+    expect(queryByText(/Ícone inexistente/)).toBeNull();
+    await fireEvent.changeText(getByDisplayValue('scoped-star'), 'rock');
+    await fireEvent.press(getByLabelText('rocket'));
+    expect(onChange).toHaveBeenLastCalledWith('rocket');
+    expect(queryByText(/Ícone inexistente/)).toBeNull();
   });
 });
