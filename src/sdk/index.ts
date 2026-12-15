@@ -311,6 +311,15 @@ export {
   type SignUpFormProps,
 } from '@/shared/components/ui';
 
+export {
+  AuthPage,
+  type AuthPageAside,
+  type AuthPageBackAction,
+  type AuthPageHeadingLevel,
+  type AuthPageProps,
+  type AuthPageVariant,
+} from '@/shared/components/ui';
+
 // Composite Overlays & Media
 export {
   CameraPreview,

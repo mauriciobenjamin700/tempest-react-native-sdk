@@ -209,3 +209,11 @@ export {
   type SignUpFormLinks,
   type SignUpFormProps,
 } from './AuthForm';
+export {
+  AuthPage,
+  type AuthPageAside,
+  type AuthPageBackAction,
+  type AuthPageHeadingLevel,
+  type AuthPageProps,
+  type AuthPageVariant,
+} from './AuthPage';

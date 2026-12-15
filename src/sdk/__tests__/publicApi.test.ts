@@ -171,6 +171,7 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(TempestSDK.FORGOT_PASSWORD_FIELDS).toHaveLength(1);
     expect(TempestSDK.RESET_PASSWORD_FIELDS).toHaveLength(2);
     expect(TempestSDK.DEFAULT_AUTH_FORM_LABELS.divider).toBe('ou');
+    expect(typeof TempestSDK.AuthPage).toBe('function');
 
     expect(typeof TempestSDK.ModalSheet).toBe('function');
   });
