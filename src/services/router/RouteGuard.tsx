@@ -1,4 +1,11 @@
-import { useFocusEffect, useGlobalSearchParams, usePathname, useRouter, useSegments } from 'expo-router';
+import {
+  type Href,
+  useFocusEffect,
+  useGlobalSearchParams,
+  usePathname,
+  useRouter,
+  useSegments,
+} from 'expo-router';
 import { type ReactNode, useCallback } from 'react';
 
 import { currentLocation } from './returnPath';
@@ -56,11 +63,16 @@ export function RouteGuard({
   );
 }
 
+/**
+ * Navigates to the guard target on focus. `redirectTo` is a plain string, as in
+ * the web SDK, so it is cast to `Href`: apps with Expo Router typed routes would
+ * otherwise reject any path that is not one of their own literal routes.
+ */
 function GuardRedirect({ to, replace, from }: { to: string; replace: boolean; from?: string }) {
   const router = useRouter();
   useFocusEffect(
     useCallback(() => {
-      const href = from === undefined ? to : { pathname: to, params: { from } };
+      const href = (from === undefined ? to : { pathname: to, params: { from } }) as Href;
       if (replace) router.replace(href);
       else router.push(href);
     }, [router, to, replace, from])
