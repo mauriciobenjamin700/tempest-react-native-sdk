@@ -21,6 +21,14 @@ function builtIn(slug: string): IconComponent | undefined {
   return loaded.get(slug) ?? undefined;
 }
 const listeners = new Set<() => void>();
+let version = 0;
+let names: readonly string[] = [];
+
+function notifyIconListeners(): void {
+  version += 1;
+  names = [...registered.keys()].sort();
+  for (const listener of listeners) listener();
+}
 
 /**
  * What a slug lookup failed on. Kept for API parity with `tempest-react-sdk`,
@@ -42,7 +50,7 @@ export interface IconLoadError {
  */
 export function registerIcons(icons: Readonly<Record<string, IconComponent>>): void {
   for (const [slug, component] of Object.entries(icons)) registered.set(slug, component);
-  for (const listener of listeners) listener();
+  notifyIconListeners();
 }
 
 /**
@@ -111,13 +119,32 @@ export function subscribeToIcons(listener: () => void): () => void {
   };
 }
 
-/** Snapshot version for `useSyncExternalStore`: bumps on every registration. */
-export function registeredIconCount(): number {
-  return registered.size;
+/**
+ * Snapshot for `useSyncExternalStore`: a counter bumped on every
+ * `registerIcons` and `resetRegisteredIcons`. Not the registry size, because
+ * replacing a slug's component (or a reset followed by an equal-sized
+ * registration) leaves the size unchanged and mounted icons would keep the
+ * old component.
+ *
+ * @returns The current registry version.
+ */
+export function iconRegistryVersion(): number {
+  return version;
+}
+
+/**
+ * The slugs added with `registerIcons`, sorted, for suggestion lists. The
+ * array is replaced only when the registry changes, so it is a stable
+ * `useSyncExternalStore` snapshot.
+ *
+ * @returns The registered slugs.
+ */
+export function registeredIconNames(): readonly string[] {
+  return names;
 }
 
 /** Test-only: forget every registered icon. */
 export function resetRegisteredIcons(): void {
   registered.clear();
-  for (const listener of listeners) listener();
+  notifyIconListeners();
 }

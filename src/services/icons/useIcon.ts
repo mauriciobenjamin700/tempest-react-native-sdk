@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 import { useIconContext } from './IconProvider';
-import { peekIcon, registeredIconCount, subscribeToIcons } from './registry';
+import { peekIcon, iconRegistryVersion, subscribeToIcons } from './registry';
 import type { IconComponent } from './types';
 
 /**
@@ -14,7 +14,7 @@ import type { IconComponent } from './types';
  */
 export function useIcon(slug: string | undefined): IconComponent | undefined {
   const context = useIconContext();
-  useSyncExternalStore(subscribeToIcons, registeredIconCount, registeredIconCount);
+  useSyncExternalStore(subscribeToIcons, iconRegistryVersion, iconRegistryVersion);
   if (slug === undefined) return undefined;
   return context?.registry[slug] ?? peekIcon(slug);
 }
