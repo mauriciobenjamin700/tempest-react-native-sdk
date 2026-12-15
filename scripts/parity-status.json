@@ -487,7 +487,8 @@
       "reason": "Fullscreen API do navegador."
     },
     "useFullscreenElement": {
-      "status": "pending"
+      "status": "not-applicable",
+      "reason": "Depende da Fullscreen API do navegador (document.fullscreenElement); no app nativo a tela já é cheia e o modo imersivo é configurado pelo app/StatusBar."
     },
     "useGeolocation": {
       "status": "pending"
