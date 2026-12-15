@@ -224,6 +224,7 @@ export {
   Show,
   Sidebar,
   Stack,
+  Tabs,
   type AppBarProps,
   type AppBarTone,
   type AppShellProps,
@@ -250,6 +251,8 @@ export {
   type StackDirection,
   type StackJustify,
   type StackProps,
+  type TabItem,
+  type TabsProps,
 } from '@/shared/components/ui';
 
 // Composite Overlays & Media

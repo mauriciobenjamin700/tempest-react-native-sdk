@@ -157,3 +157,4 @@ export {
   type SidebarSection,
   type SidebarSeparator,
 } from './Sidebar';
+export { Tabs, type TabItem, type TabsProps } from './Tabs';
