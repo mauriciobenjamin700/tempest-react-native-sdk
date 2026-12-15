@@ -225,6 +225,76 @@ const inbox = useNotificationInbox();
 <NotificationCenter items={inbox.items} onMarkRead={inbox.markRead} onDismiss={inbox.remove} />`,
     tags: ['toast', 'snackbar', 'notification', 'inbox', 'feedback'],
   },
+  {
+    slug: 'form-selects',
+    name: 'Selects & Search',
+    category: 'UI Primitives',
+    description:
+      'Select, Combobox, MultiSelect, ChipInput e SearchBar em JS puro: bottom sheet no Android/iOS, lista ancorada com teclado no web.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { Combobox, MultiSelect, Select, toOptions, withAllOption } from '@/shared/components/ui';
+
+<Select label="Status" options={withAllOption(toOptions(STATUS))} value={status} onChange={setStatus} />
+<Combobox label="Cidade" options={cities} value={city} onChange={setCity} />
+<MultiSelect label="Cidades" options={cities} value={selected} onChange={setSelected} maxItems={3} />
+<ChipInput label="Tags" value={tags} onChange={setTags} />
+<SearchBar value={query} onChange={setQuery} fullWidth />`,
+    tags: ['select', 'combobox', 'multiselect', 'chip-input', 'search', 'picker', 'form'],
+  },
+  {
+    slug: 'sliders',
+    name: 'Sliders & Stepper',
+    category: 'UI Primitives',
+    description:
+      'Slider e RangeSlider com toque, arraste, teclado (setas, PageUp/PageDown, Home/End) e ações de acessibilidade, mais StepperInput −/+ com limites.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { RangeSlider, Slider, StepperInput } from '@/shared/components/ui';
+
+<Slider label="Volume" value={volume} onChange={setVolume} step={5} />
+<RangeSlider label="Preço" value={price} onChange={setPrice} max={1000} step={50} />
+<StepperInput value={qty} onChange={setQty} min={1} max={10} />`,
+    tags: ['slider', 'range', 'range-slider', 'stepper', 'number', 'form'],
+  },
+  {
+    slug: 'android-platform',
+    name: 'Android (Material)',
+    category: 'Overlays & Media',
+    description:
+      'Entrada tempest-react-native-sdk/android: paleta Material You, DatePicker e chips em Jetpack Compose, Snackbar, ToastAndroid, FAB Material e botão voltar. Só renderiza no Android.',
+    importPath: 'tempest-react-native-sdk/android',
+    snippet: `import {
+  MaterialDatePicker,
+  MaterialSnackbarProvider,
+  useAndroidBackHandler,
+  useMaterialYouThemeOverrides,
+} from 'tempest-react-native-sdk/android';
+
+const overrides = useMaterialYouThemeOverrides();
+<TempestProvider themeOverrides={overrides}>
+  <MaterialSnackbarProvider>
+    <MaterialDatePicker label="Data" value={date} onChange={setDate} />
+  </MaterialSnackbarProvider>
+</TempestProvider>`,
+    tags: ['android', 'material', 'material-you', 'compose', 'snackbar', 'toast', 'fab', 'back-handler', 'date-picker', 'chips'],
+  },
+  {
+    slug: 'ios-native',
+    name: 'iOS Native (SwiftUI)',
+    category: 'UI Primitives',
+    description:
+      'Entrada só-iOS @/sdk/ios: DatePicker, Select, Switch e ContextMenu em SwiftUI (@expo/ui), GlassSurface com Liquid Glass, SFSymbol e presets de haptics. Fora do iOS lançam erro em dev e renderizam null em produção.',
+    importPath: '@/sdk/ios',
+    snippet: `import { Platform } from 'react-native';
+import { DatePicker, GlassSurface, triggerHaptic } from '@/sdk/ios';
+
+{Platform.OS === 'ios' ? (
+  <GlassSurface tint="accentTint">
+    <DatePicker label="Data" value={date} onChange={setDate} />
+  </GlassSurface>
+) : null}
+triggerHaptic('success');`,
+    tags: ['ios', 'swiftui', 'liquid-glass', 'sf-symbols', 'haptics', 'datepicker', 'select', 'context-menu', 'platform'],
+  },
 ] as const;
 
 export function findShowcaseItem(slug?: string): ShowcaseItem | undefined {

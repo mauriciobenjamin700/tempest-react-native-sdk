@@ -9,7 +9,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 
 | Categoria | Total | ✅ | 🔁 | 🍎 | 🤖 | ⛔ | ⏳ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Componentes | 140 | 38 | 3 | 0 | 0 | 24 | 75 |
+| Componentes | 140 | 50 | 5 | 0 | 0 | 24 | 61 |
 | Hooks | 56 | 0 | 0 | 0 | 0 | 17 | 39 |
 | Módulos | 42 | 0 | 0 | 0 | 0 | 4 | 38 |
 
@@ -43,14 +43,14 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Center | ✅ portado | exportado por `src/sdk` |
 | Chat | ⏳ pendente |  |
 | Checkbox | ✅ portado | exportado por `src/sdk` |
-| ChipInput | ⏳ pendente |  |
+| ChipInput | ✅ portado | exportado por `src/sdk` |
 | ClickOutside | ⛔ não se aplica | Conceito de DOM; no toque use Pressable/Modal com onRequestClose. |
 | CodeBlock | ⏳ pendente |  |
 | Collapsible | ✅ portado | exportado por `src/sdk` |
-| Combobox | ⏳ pendente |  |
+| Combobox | ✅ portado | exportado por `src/sdk` |
 | Command | ⛔ não se aplica | Paleta de comandos guiada por teclado. |
 | ConditionalWrapper | ⏳ pendente |  |
-| ConfirmDialog | ⏳ pendente |  |
+| ConfirmDialog | ✅ portado | exportado por `src/sdk` |
 | ContextMenu | ⏳ pendente |  |
 | CopyButton | ⏳ pendente |  |
 | DataList | ⏳ pendente |  |
@@ -59,7 +59,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | DateRangePicker | ⏳ pendente |  |
 | DescriptionList | ⏳ pendente |  |
 | Divider | ✅ portado | exportado por `src/sdk` |
-| Drawer | ⏳ pendente |  |
+| Drawer | ✅ portado | exportado por `src/sdk` |
 | DropdownMenu | ⏳ pendente |  |
 | Dropzone | ⛔ não se aplica | Arrastar e soltar arquivos; no mobile use FileUpload/seletor de arquivos. |
 | EmptyState | ✅ portado | exportado por `src/sdk` |
@@ -87,14 +87,14 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Markdown | ⏳ pendente |  |
 | Masonry | ⏳ pendente |  |
 | Menubar | ⛔ não se aplica | Barra de menus de desktop; sem equivalente mobile. |
-| Modal | ⏳ pendente |  |
-| ModalsManager | ⏳ pendente |  |
+| Modal | ✅ portado | exportado por `src/sdk` |
+| ModalsManager | 🔁 equivalente nativo | `ModalsProvider / useModals` — A pasta web exporta ModalsProvider e useModals; mesmos nomes e mesma API aqui, cada entrada é um Modal nativo. |
 | Money | ✅ portado | exportado por `src/sdk` |
-| MultiSelect | ⏳ pendente |  |
+| MultiSelect | ✅ portado | exportado por `src/sdk` |
 | Navbar | ⛔ não se aplica | Use AppBar. |
 | NavigationMenu | ⛔ não se aplica | Navegação de site; no app use Expo Router (AppTabs/stack). |
 | NavigationRail | ⏳ pendente |  |
-| NotificationCenter | ⏳ pendente |  |
+| NotificationCenter | ✅ portado | exportado por `src/sdk` |
 | NProgress | ⛔ não se aplica | Barra de progresso de navegação de página web. |
 | OfflineIndicator | ⏳ pendente |  |
 | Page | ⏳ pendente |  |
@@ -108,7 +108,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Progress | ✅ portado | exportado por `src/sdk` |
 | QRCode | ⏳ pendente |  |
 | Radio | ✅ portado | exportado por `src/sdk` |
-| RangeSlider | ⏳ pendente |  |
+| RangeSlider | ✅ portado | exportado por `src/sdk` |
 | RatingStars | ✅ portado | exportado por `src/sdk` |
 | RefreshIndicator | ⏳ pendente |  |
 | RelativeTime | ✅ portado | exportado por `src/sdk` |
@@ -118,22 +118,22 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | SafeArea | ⏳ pendente |  |
 | Scheduler | ⏳ pendente |  |
 | ScrollArea | ⛔ não se aplica | ScrollView/FlatList já fazem a rolagem nativa. |
-| SearchBar | ⏳ pendente |  |
+| SearchBar | ✅ portado | exportado por `src/sdk` |
 | SectionHeader | ✅ portado | exportado por `src/sdk` |
 | SegmentedControl | ✅ portado | exportado por `src/sdk` |
-| Select | ⏳ pendente |  |
+| Select | ✅ portado | exportado por `src/sdk` |
 | ShareActions | ⏳ pendente |  |
 | ShareButton | ⏳ pendente |  |
 | Sidebar | ⏳ pendente |  |
 | SignaturePad | ⏳ pendente |  |
 | Skeleton | ✅ portado | exportado por `src/sdk` |
-| Slider | ⏳ pendente |  |
+| Slider | ✅ portado | exportado por `src/sdk` |
 | Spacer | ✅ portado | exportado por `src/sdk` |
 | Sparkline | ⏳ pendente |  |
 | Spinner | ✅ portado | exportado por `src/sdk` |
 | Stat | ✅ portado | exportado por `src/sdk` |
 | Stepper | ⏳ pendente |  |
-| StepperInput | ⏳ pendente |  |
+| StepperInput | ✅ portado | exportado por `src/sdk` |
 | StorageUsage | ⛔ não se aplica | Depende da Storage API do navegador. |
 | Switch | ✅ portado | exportado por `src/sdk` |
 | SyncStatusBadge | ⏳ pendente |  |
@@ -143,7 +143,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Textarea | ✅ portado | exportado por `src/sdk` |
 | Timeline | ⏳ pendente |  |
 | TimePicker | ⏳ pendente |  |
-| Toast | ⏳ pendente |  |
+| Toast | 🔁 equivalente nativo | `ToastProvider / useToast` — A pasta web exporta ToastProvider e useToast; mesmos nomes e mesma API aqui, pilha sem portal. |
 | Toggle | ✅ portado | exportado por `src/sdk` |
 | ToggleGroup | ✅ portado | exportado por `src/sdk` |
 | Tooltip | ⏳ pendente |  |

@@ -32,8 +32,11 @@ export {
 } from './Card';
 export { Center, type CenterAxis, type CenterProps } from './Center';
 export { Checkbox, type CheckboxProps } from './Checkbox';
+export { ChipInput, type ChipInputProps } from './ChipInput';
 export { Collapsible, type CollapsibleProps } from './Collapsible';
 export { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog';
+export { Combobox } from './Combobox';
+export type { ComboboxOption, ComboboxProps } from './Combobox/types';
 export { Divider, type DividerProps, type DividerSpacing } from './Divider';
 export { Drawer, type DrawerPlacement, type DrawerProps } from './Drawer';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
@@ -55,6 +58,8 @@ export {
   useModals,
 } from './ModalsManager';
 export { Money, type MoneyProps } from './Money';
+export { MultiSelect } from './MultiSelect';
+export type { MultiSelectOption, MultiSelectProps } from './MultiSelect/types';
 export {
   NotificationCenter,
   type NotificationCenterProps,
@@ -98,6 +103,24 @@ export {
   type PinInputSize,
   type PinInputType,
 } from './PinInput';
+export { SearchBar, type SearchBarProps } from './SearchBar';
+export { Select } from './Select';
+export {
+  ALL_OPTION_VALUE,
+  type OptionEntry,
+  toOptions,
+  withAllOption,
+  withEmptyOption,
+} from './Select/options';
+export type {
+  SelectBareProps,
+  SelectBaseProps,
+  SelectChipProps,
+  SelectFieldProps,
+  SelectOption,
+  SelectProps,
+} from './Select/types';
+export { type OptionLabels, useOptionLabels } from './Select/useOptionLabels';
 export {
   SegmentedControl,
   type SegmentedControlOption,
@@ -144,3 +167,10 @@ export {
   type ToggleGroupProps,
   type ToggleGroupType,
 } from './ToggleGroup';
+export { RangeSlider, type RangeSliderProps, type RangeValue } from './RangeSlider';
+export { Slider, type SliderProps } from './Slider';
+export {
+  StepperInput,
+  type StepperInputProps,
+  type StepperInputSize,
+} from './StepperInput';

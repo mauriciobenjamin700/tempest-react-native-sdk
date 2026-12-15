@@ -19,7 +19,11 @@ export type ShowcaseSlug =
   | 'choice-controls'
   | 'layout-display'
   | 'overlay-dialogs'
-  | 'toast-notifications';
+  | 'toast-notifications'
+  | 'form-selects'
+  | 'sliders'
+  | 'android-platform'
+  | 'ios-native';
 
 export type ShowcaseItem = {
   slug: ShowcaseSlug;
