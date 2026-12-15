@@ -145,3 +145,4 @@ export {
   type QRMatrix,
   type QRMode,
 } from './QRCode';
+export { CopyButton, type CopyButtonProps } from './CopyButton';

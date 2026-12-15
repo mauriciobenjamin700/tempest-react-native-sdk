@@ -251,6 +251,8 @@ export {
   type QRMode,
 } from '@/shared/components/ui';
 
+export { CopyButton, type CopyButtonProps } from '@/shared/components/ui';
+
 // Composite Overlays & Media
 export {
   CameraPreview,
