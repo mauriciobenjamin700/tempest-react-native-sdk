@@ -8,3 +8,8 @@ export {
   useThemeMode,
   type ThemeContextValue,
 } from './useTheme';
+export {
+  useWebSocket,
+  type UseWebSocketOptions,
+  type UseWebSocketResult,
+} from './useWebSocket';

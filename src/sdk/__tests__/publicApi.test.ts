@@ -160,4 +160,11 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.createHttpClient).toBe('function');
     expect(typeof TempestSDK.createInMemoryCsrfAdapter).toBe('function');
   });
+
+  it('exports the Realtime transports', () => {
+    expect(typeof TempestSDK.createWebSocket).toBe('function');
+    expect(TempestSDK.HEARTBEAT_CLOSE_CODE).toBe(4408);
+    expect(typeof TempestSDK.isRejectionCloseCode).toBe('function');
+    expect(typeof TempestSDK.useWebSocket).toBe('function');
+  });
 });
