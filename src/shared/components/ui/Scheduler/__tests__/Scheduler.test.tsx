@@ -44,9 +44,27 @@ describe('Scheduler', () => {
     const { getAllByTestId } = await render(
       <Scheduler events={[]} anchor={MONDAY} now={MONDAY} days={1} startHour={8} endHour={12} hourHeight={60} onSlotClick={onSlotClick} />
     );
-    const [column] = getAllByTestId(/^scheduler-day-/);
-    await fireEvent.press(column, { nativeEvent: { locationY: 100 } });
+    const [slot] = getAllByTestId(/^scheduler-slot-/);
+    await fireEvent.press(slot, { nativeEvent: { locationY: 100 } });
     expect(onSlotClick).toHaveBeenCalledWith(new Date(2026, 5, 15, 9, 30));
+  });
+
+  test('the column does not group its events for screen readers', async () => {
+    const { getAllByTestId, getByRole } = await render(
+      <Scheduler events={EVENTS} anchor={MONDAY} now={MONDAY} days={1} startHour={8} endHour={12} onSlotClick={jest.fn()} onEventClick={jest.fn()} />
+    );
+    const [column] = getAllByTestId(/^scheduler-day-/);
+    expect(column.props.accessible).toBeFalsy();
+    expect(getByRole('button', { name: /^Reunião/ }).props.accessible).toBe(true);
+  });
+
+  test('a tap on an event never creates a slot, even without onEventClick', async () => {
+    const onSlotClick = jest.fn();
+    const { getByRole } = await render(
+      <Scheduler events={EVENTS} anchor={MONDAY} now={MONDAY} days={1} startHour={8} endHour={12} hourHeight={60} onSlotClick={onSlotClick} />
+    );
+    await fireEvent.press(getByRole('button', { name: /^Reunião/ }), { nativeEvent: { locationY: 5 } });
+    expect(onSlotClick).not.toHaveBeenCalled();
   });
 
   test('the now line sits on today only and can be hidden', async () => {
