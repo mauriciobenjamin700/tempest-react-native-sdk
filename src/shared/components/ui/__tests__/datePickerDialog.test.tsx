@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { TestInstance } from 'test-renderer';
 
 import { DatePicker, type DatePickerMode } from '../index';
+import { getCalendarNames } from '../internal/calendarNames';
 
 function accessibleAncestors(node: TestInstance): TestInstance[] {
   const found: TestInstance[] = [];
@@ -45,5 +46,26 @@ describe('DatePicker dialog', () => {
     await fireEvent.press(getByRole('button', { name: 'Data' }));
     await fireEvent.press(getByRole('button', { name: 'Fechar' }));
     expect(queryByRole('dialog')).toBeNull();
+  });
+
+  test('clearing a datetime-local value also clears the calendar selection', async () => {
+    const today = new Date();
+    const dayName = getCalendarNames('pt-BR').dayLabel(
+      new Date(today.getFullYear(), today.getMonth(), 15)
+    );
+    const { getByRole, getByText } = await render(<Harness mode="datetime-local" />);
+    await fireEvent.press(getByRole('button', { name: 'Data' }));
+
+    await fireEvent.press(getByRole('button', { name: dayName }));
+    expect(getByRole('button', { name: dayName }).props.accessibilityState.selected).toBe(
+      true
+    );
+
+    await fireEvent.press(getByRole('button', { name: 'Limpar' }));
+
+    expect(getByRole('button', { name: dayName }).props.accessibilityState.selected).toBe(
+      false
+    );
+    expect(getByText('Selecionar')).toBeTruthy();
   });
 });

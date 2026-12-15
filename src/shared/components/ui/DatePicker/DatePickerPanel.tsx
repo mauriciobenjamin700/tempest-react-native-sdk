@@ -71,7 +71,7 @@ export function DatePickerPanel({
   if (mode === 'date') {
     return (
       <Calendar
-        value={selected ?? undefined}
+        value={selected}
         {...bounds}
         locale={locale}
         onChange={(date) => {
@@ -85,7 +85,7 @@ export function DatePickerPanel({
   return (
     <View>
       <Calendar
-        value={selected ?? undefined}
+        value={selected}
         {...bounds}
         locale={locale}
         onChange={(date) => onChange(`${toIsoDate(date)}T${time}`)}

@@ -26,8 +26,12 @@ export type { WeekStart };
  * PT-BR/English table as fallback.
  */
 export type CalendarProps = {
-  /** Controlled selected date. */
-  value?: Date;
+  /**
+   * Controlled selected date. `null` keeps the calendar controlled with no
+   * selection (native extension; the web type is `Date | undefined`), so a
+   * parent that clears its value also clears the highlighted day.
+   */
+  value?: Date | null;
   /** Initial selected date for the uncontrolled case. */
   defaultValue?: Date;
   /** Called with the newly selected date. */
@@ -71,7 +75,7 @@ export function Calendar({
 }: CalendarProps) {
   const styles = useStyles(createStyles);
   const names = getCalendarNames(locale);
-  const [selected, setSelected] = useControllableState<Date | undefined>(
+  const [selected, setSelected] = useControllableState<Date | null | undefined>(
     value,
     defaultValue,
     (date) => {
