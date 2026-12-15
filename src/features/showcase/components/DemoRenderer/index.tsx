@@ -6,6 +6,7 @@ import type { ShowcaseSlug } from '../../types';
 import { ButtonBadgeDemo } from '../demos/ButtonBadgeDemo';
 import { CameraDemo } from '../demos/CameraDemo';
 import { CardsListsDemo } from '../demos/CardsListsDemo';
+import { DataDisplayDemo } from '../demos/DataDisplayDemo';
 import { DisplayDemo } from '../demos/DisplayDemo';
 import { FormControlsDemo } from '../demos/FormControlsDemo';
 import { FoundationsDemo } from '../demos/FoundationsDemo';
@@ -35,6 +36,8 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <CardsListsDemo />;
     case 'display':
       return <DisplayDemo />;
+    case 'data-display':
+      return <DataDisplayDemo />;
     case 'modal-sheet':
       return <ModalSheetDemo />;
     case 'camera':

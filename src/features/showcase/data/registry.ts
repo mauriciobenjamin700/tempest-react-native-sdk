@@ -74,6 +74,20 @@ const custom = createTheme('light', { colors: { accent: '#4F6EF7' } });`,
     tags: ['avatar', 'empty', 'text', 'view', 'link', 'typography'],
   },
   {
+    slug: 'data-display',
+    name: 'Data Display',
+    category: 'UI Primitives',
+    description:
+      'Accordion, SectionHeader, Stat, Money, RelativeTime, TruncateText e RatingStars para exibir dados e métricas.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { Accordion, Money, RatingStars, RelativeTime, Stat } from '@/shared/components/ui';
+
+<Stat label="Receita" value={<Money cents={1234500} />} delta="+12%" />
+<RelativeTime date={order.createdAt} updateEvery={15_000} />
+<RatingStars value={rating} onChange={setRating} />`,
+    tags: ['accordion', 'section', 'stat', 'kpi', 'money', 'currency', 'time', 'truncate', 'rating', 'stars'],
+  },
+  {
     slug: 'modal-sheet',
     name: 'ModalSheet',
     category: 'Overlays & Media',
