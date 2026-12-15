@@ -19,6 +19,10 @@ export type SelectValueState = {
  * starts on `''`; without them it starts on the first option, as an HTML
  * `<select>` does. Values are compared as strings.
  *
+ * The first-option fallback follows `options` while the uncontrolled value is
+ * still `''`: options that arrive after mount (loaded asynchronously) show
+ * their first entry, as an HTML `<select>` would, instead of an empty control.
+ *
  * @param props - The value-related props of `Select`.
  * @returns {@link SelectValueState}.
  */
@@ -35,11 +39,12 @@ export function useSelectValue({
     : options;
   const fallback =
     placeholder !== undefined || clearable ? '' : String(options[0]?.value ?? '');
-  const [current, setCurrent] = useControllableState(
+  const [stored, setCurrent] = useControllableState(
     value === undefined ? undefined : String(value),
     defaultValue === undefined ? fallback : String(defaultValue),
     onChange
   );
+  const current = value === undefined && stored === '' ? fallback : stored;
   const selectedIndex = entries.findIndex((option) => String(option.value) === current);
 
   function choose(next: string): void {

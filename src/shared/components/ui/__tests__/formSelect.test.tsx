@@ -40,6 +40,14 @@ describe('Select (native)', () => {
     expect(getByRole('combobox').props.accessibilityValue).toEqual({ text: 'Alfa' });
   });
 
+  test('options loaded after mount show their first entry when uncontrolled', async () => {
+    const { getByRole, rerender } = await render(<Select aria-label="Letra" options={[]} />);
+    expect(getByRole('combobox').props.accessibilityValue?.text).toBeFalsy();
+
+    await rerender(<Select aria-label="Letra" options={OPTIONS} />);
+    expect(getByRole('combobox').props.accessibilityValue).toEqual({ text: 'Alfa' });
+  });
+
   test('controlled value wins until the parent updates it; numbers come back as strings', async () => {
     const onChange = jest.fn();
     const { getByRole, getByText } = await render(
