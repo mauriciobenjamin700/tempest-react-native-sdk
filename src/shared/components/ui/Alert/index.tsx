@@ -2,8 +2,6 @@ import type { ReactNode } from 'react';
 import {
   Pressable,
   type StyleProp,
-  Text,
-  type TextStyle,
   View,
   type ViewProps,
   type ViewStyle,
@@ -11,6 +9,7 @@ import {
 import Svg, { Path } from 'react-native-svg';
 
 import { useStyles, useTheme } from '@/shared/hooks';
+import { renderTextChildren } from '@/shared/utils';
 
 import { createStyles, getAlertToneStyles } from './styles.module';
 
@@ -29,9 +28,9 @@ export type AlertProps = Omit<ViewProps, 'style' | 'children'> & {
   variant?: AlertVariant;
   /** Visual style: soft (tinted bg, default), solid (filled), outline (bordered). */
   appearance?: AlertAppearance;
-  /** Optional heading. Strings are wrapped in a themed `Text`. */
+  /** Optional heading. Text content (including interpolation) is wrapped in a themed `Text`. */
   title?: ReactNode;
-  /** Optional body text. Strings are wrapped in a themed `Text`. */
+  /** Optional body text. Text content (including interpolation) is wrapped in a themed `Text`. */
   description?: ReactNode;
   /** Optional leading icon. */
   icon?: ReactNode;
@@ -39,20 +38,10 @@ export type AlertProps = Omit<ViewProps, 'style' | 'children'> & {
   onClose?: () => void;
   /** Accessible name of the close button. Default `"Fechar"`. */
   closeLabel?: string;
-  /** Extra content under the description. Strings are wrapped in a `Text`. */
+  /** Extra content under the description. Text content (including interpolation) is wrapped in a `Text`. */
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
 };
-
-function renderText(node: ReactNode, style: StyleProp<TextStyle>) {
-  if (node === null || node === undefined || node === false || node === '') {
-    return null;
-  }
-  if (typeof node === 'string' || typeof node === 'number') {
-    return <Text style={style}>{node}</Text>;
-  }
-  return node;
-}
 
 /**
  * Inline alert / notice with tone (neutral/info/success/warning/danger) and
@@ -88,9 +77,9 @@ export function Alert({
       {...rest}>
       {icon ? <View style={styles.icon}>{icon}</View> : null}
       <View style={styles.content}>
-        {renderText(title, [styles.title, tone.text])}
-        {renderText(description, [styles.description, tone.text])}
-        {renderText(children, [styles.description, tone.text])}
+        {renderTextChildren(title, [styles.title, tone.text])}
+        {renderTextChildren(description, [styles.description, tone.text])}
+        {renderTextChildren(children, [styles.description, tone.text])}
       </View>
       {onClose ? (
         <Pressable

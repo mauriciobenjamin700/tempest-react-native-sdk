@@ -3,13 +3,13 @@ import {
   Pressable,
   type StyleProp,
   Text,
-  type TextStyle,
   View,
   type ViewProps,
   type ViewStyle,
 } from 'react-native';
 
 import { useStyles, useTheme } from '@/shared/hooks';
+import { renderTextChildren } from '@/shared/utils';
 
 import { getAlertToneStyles } from '../Alert/styles.module';
 import { createStyles } from './styles.module';
@@ -36,20 +36,10 @@ export type BannerProps = Omit<ViewProps, 'style' | 'children'> & {
   dismissible?: boolean;
   /** Callback fired after the dismiss button hides the banner. */
   onDismiss?: () => void;
-  /** Description. Strings are wrapped in a themed `Text`. */
+  /** Description. Text content (including interpolation) is wrapped in a themed `Text`. */
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
 };
-
-function renderText(node: ReactNode, style: StyleProp<TextStyle>) {
-  if (node === null || node === undefined || node === false || node === '') {
-    return null;
-  }
-  if (typeof node === 'string' || typeof node === 'number') {
-    return <Text style={style}>{node}</Text>;
-  }
-  return node;
-}
 
 /**
  * Top-of-screen persistent notice for environment indicators, maintenance
@@ -93,8 +83,8 @@ export function Banner({
       {...rest}>
       {icon ? <View style={styles.icon}>{icon}</View> : null}
       <View style={styles.body}>
-        {renderText(title, [styles.title, tone.text])}
-        {renderText(children, [styles.description, tone.text])}
+        {renderTextChildren(title, [styles.title, tone.text])}
+        {renderTextChildren(children, [styles.description, tone.text])}
       </View>
       {action ? <View style={styles.action}>{action}</View> : null}
       {dismissible ? (

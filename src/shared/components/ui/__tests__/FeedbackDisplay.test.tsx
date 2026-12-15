@@ -79,6 +79,18 @@ describe('Feedback display primitives', () => {
       expect(onClose).toHaveBeenCalledTimes(1);
     });
 
+    test('wraps interpolated title, description and children in Text', async () => {
+      const n = 3;
+      const { getByText } = await render(
+        <Alert title={<>Pedido {n}</>} description={['Você tem ', n, ' itens']}>
+          Restam {n} dias
+        </Alert>
+      );
+      expect(getByText('Pedido 3')).toBeTruthy();
+      expect(getByText('Você tem 3 itens')).toBeTruthy();
+      expect(getByText('Restam 3 dias')).toBeTruthy();
+    });
+
     test('uses the default PT-BR close label', async () => {
       const { getByRole } = await render(<Alert title="X" onClose={() => {}} />);
       expect(getByRole('button', { name: 'Fechar' })).toBeTruthy();
@@ -117,6 +129,15 @@ describe('Feedback display primitives', () => {
       await fireEvent.press(getByRole('button', { name: 'Fechar' }));
       expect(onDismiss).toHaveBeenCalledTimes(1);
       expect(queryByText('Manutenção às 22h')).toBeNull();
+    });
+
+    test('wraps interpolated title and children in Text', async () => {
+      const n = 2;
+      const { getByText } = await render(
+        <Banner title={['Ambiente ', n]}>Você tem {n} avisos</Banner>
+      );
+      expect(getByText('Ambiente 2')).toBeTruthy();
+      expect(getByText('Você tem 2 avisos')).toBeTruthy();
     });
 
     test('has no dismiss button unless dismissible', async () => {
