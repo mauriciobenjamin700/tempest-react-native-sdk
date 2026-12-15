@@ -1,4 +1,4 @@
-import { type ReactNode, useRef, useState } from 'react';
+import { type ReactNode, useMemo, useRef, useState } from 'react';
 import { Pressable, type StyleProp, Text, View, type ViewProps, type ViewStyle } from 'react-native';
 
 import { type BarcodeFormat, DEFAULT_BARCODE_FORMATS, toExpoBarcodeTypes } from '@/services/media';
@@ -53,6 +53,10 @@ export type BarcodeScannerProps = Omit<ViewProps, 'style' | 'children'> & {
  * Mount it when the user asks to scan, never on a screen that merely contains
  * it: mounting asks for the camera.
  *
+ * The native barcode types are memoized on the formats' content, so an
+ * inline `formats` array does not resend the scanner settings to the camera
+ * on every render (each read re-renders to show the value).
+ *
  * @example
  * <BarcodeScanner formats={['ean_13']} onScan={({ rawValue }) => addToCart(rawValue)} />
  */
@@ -75,6 +79,11 @@ export function BarcodeScanner({
   const [torchOn, setTorchOn] = useState(false);
   const [lastValue, setLastValue] = useState<string | null>(null);
   const lastRead = useRef<{ value: string; at: number } | null>(null);
+  const formatsKey = formats.join(',');
+  const barcodeTypes = useMemo(
+    () => toExpoBarcodeTypes(formatsKey ? (formatsKey.split(',') as BarcodeFormat[]) : []),
+    [formatsKey]
+  );
 
   const handleScan = (raw: CameraBarcodeResult): void => {
     const now = Date.now();
@@ -111,7 +120,7 @@ export function BarcodeScanner({
     <View style={[styles.scanner, style]} {...rest}>
       <CameraPreview
         enableBarcodeScanner={!paused}
-        barcodeTypes={toExpoBarcodeTypes(formats)}
+        barcodeTypes={barcodeTypes}
         onBarcodeScanned={handleScan}
         enableTorch={torch && torchOn}
         overlay={overlay}

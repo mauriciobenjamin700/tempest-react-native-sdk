@@ -47,6 +47,20 @@ describe('BarcodeScanner', () => {
 
   afterEach(() => jest.restoreAllMocks());
 
+  test('keeps the scanner settings stable across reads and inline formats arrays', async () => {
+    const onScan = jest.fn();
+    const view = await render(<BarcodeScanner formats={['qr_code']} onScan={onScan} />);
+    await waitFor(() => expect(screen.getByTestId('camera')).toBeTruthy());
+    const initial = mockCameraProps.barcodeScannerSettings;
+    await scan({ type: 'qr', data: 'abc' });
+    expect(screen.getByText('Código lido: abc')).toBeTruthy();
+    expect(mockCameraProps.barcodeScannerSettings).toBe(initial);
+    await view.rerender(<BarcodeScanner formats={['qr_code']} onScan={onScan} />);
+    expect(mockCameraProps.barcodeScannerSettings).toBe(initial);
+    await view.rerender(<BarcodeScanner formats={['ean_13']} onScan={onScan} />);
+    expect(mockCameraProps.barcodeScannerSettings).toEqual({ barcodeTypes: ['ean13'] });
+  });
+
   test('maps formats, normalises reads and suppresses repeats', async () => {
     const onScan = jest.fn();
     await render(<BarcodeScanner formats={['qr_code', 'ean_13']} onScan={onScan} />);
