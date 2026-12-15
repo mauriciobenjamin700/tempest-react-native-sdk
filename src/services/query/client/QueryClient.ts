@@ -1,0 +1,300 @@
+import { hashKey, matchesKey, type QueryKey } from './hashKey';
+import type {
+  DefaultOptions,
+  FetchQueryOptions,
+  QueryFilters,
+  QueryFunction,
+  QueryState,
+  RetryValue,
+} from './types';
+
+interface QueryEntry {
+  key: QueryKey;
+  state: QueryState;
+  listeners: Set<() => void>;
+  promise?: Promise<unknown>;
+  controller?: AbortController;
+  queryFn?: QueryFunction<unknown>;
+  options: FetchQueryOptions<unknown> | undefined;
+  gcTimer?: ReturnType<typeof setTimeout>;
+}
+
+const EMPTY_STATE: QueryState = {
+  data: undefined,
+  error: null,
+  status: 'pending',
+  fetchStatus: 'idle',
+  dataUpdatedAt: 0,
+  isInvalidated: false,
+};
+
+/**
+ * Whether another attempt should run after `failureCount` failures.
+ *
+ * @param retry - The `retry` option.
+ * @param failureCount - Failures so far.
+ * @param error - The last error.
+ * @returns Whether to retry.
+ */
+export function shouldRetry(retry: RetryValue | undefined, failureCount: number, error: unknown): boolean {
+  if (typeof retry === 'function') return retry(failureCount, error);
+  if (typeof retry === 'number') return failureCount <= retry;
+  return retry === true;
+}
+
+/**
+ * Runs `fn` with the retry policy.
+ *
+ * @param fn - The attempt.
+ * @param retry - Retry option.
+ * @param retryDelay - Delay option (default exponential, capped at 30s).
+ * @param signal - Abort signal that stops retrying.
+ * @returns The first successful result.
+ */
+export async function runWithRetry<T>(
+  fn: () => Promise<T> | T,
+  retry: RetryValue | undefined,
+  retryDelay: number | ((attempt: number) => number) | undefined,
+  signal?: AbortSignal
+): Promise<T> {
+  let failures = 0;
+  for (;;) {
+    try {
+      return await fn();
+    } catch (error) {
+      failures += 1;
+      if (signal?.aborted || !shouldRetry(retry, failures, error)) throw error;
+      const delay =
+        typeof retryDelay === 'function' ? retryDelay(failures) : (retryDelay ?? Math.min(1000 * 2 ** (failures - 1), 30_000));
+      await new Promise((resolve) => setTimeout(resolve, delay));
+    }
+  }
+}
+
+/**
+ * In-memory query cache with the TanStack Query `QueryClient` surface the SDK
+ * uses (`getQueryData`, `setQueryData`, `fetchQuery`, `invalidateQueries`,
+ * `cancelQueries`, `removeQueries`, `clear`). Implemented in the SDK because
+ * `@tanstack/react-query` is not a dependency of the native package.
+ */
+export class QueryClient {
+  private readonly cache = new Map<string, QueryEntry>();
+  readonly defaultOptions: DefaultOptions;
+
+  /**
+   * @param config - `{ defaultOptions }`, as in TanStack Query.
+   */
+  constructor(config: { defaultOptions?: DefaultOptions } = {}) {
+    this.defaultOptions = config.defaultOptions ?? {};
+  }
+
+  private entry(key: QueryKey): QueryEntry {
+    const hash = hashKey(key);
+    let found = this.cache.get(hash);
+    if (!found) {
+      found = { key, state: EMPTY_STATE, listeners: new Set(), options: undefined };
+      this.cache.set(hash, found);
+    }
+    return found;
+  }
+
+  private write(entry: QueryEntry, patch: Partial<QueryState>): void {
+    entry.state = { ...entry.state, ...patch };
+    entry.listeners.forEach((listener) => listener());
+  }
+
+  private scheduleGc(entry: QueryEntry): void {
+    clearTimeout(entry.gcTimer);
+    if (entry.listeners.size > 0) return;
+    const gcTime = entry.options?.gcTime ?? this.defaultOptions.queries?.gcTime ?? 5 * 60 * 1000;
+    if (!Number.isFinite(gcTime)) return;
+    entry.gcTimer = setTimeout(() => {
+      if (entry.listeners.size === 0) this.cache.delete(hashKey(entry.key));
+    }, gcTime);
+    (entry.gcTimer as { unref?: () => void }).unref?.();
+  }
+
+  /**
+   * Subscribes to one key; used by `useQuery`. Keeps the entry alive while
+   * subscribed and schedules garbage collection after the last listener.
+   *
+   * @param key - The query key.
+   * @param listener - Called on every state change.
+   * @returns Unsubscribe.
+   */
+  subscribe(key: QueryKey, listener: () => void): () => void {
+    const entry = this.entry(key);
+    clearTimeout(entry.gcTimer);
+    entry.listeners.add(listener);
+    return () => {
+      entry.listeners.delete(listener);
+      this.scheduleGc(entry);
+    };
+  }
+
+  /**
+   * @param key - The query key.
+   * @returns The cached state (a stable empty state when absent).
+   */
+  getQueryState<TData = unknown>(key: QueryKey): QueryState<TData> {
+    return (this.cache.get(hashKey(key))?.state ?? EMPTY_STATE) as QueryState<TData>;
+  }
+
+  /**
+   * @param key - The query key.
+   * @returns The cached data, if any.
+   */
+  getQueryData<TData = unknown>(key: QueryKey): TData | undefined {
+    return this.getQueryState<TData>(key).data;
+  }
+
+  /**
+   * Writes data for a key (optimistic updates, mutation results).
+   *
+   * @param key - The query key.
+   * @param updater - The new data, or a function of the current data.
+   * @returns The written data.
+   */
+  setQueryData<TData = unknown>(key: QueryKey, updater: TData | undefined | ((current: TData | undefined) => TData | undefined)): TData | undefined {
+    const entry = this.entry(key);
+    const data =
+      typeof updater === 'function'
+        ? (updater as (current: TData | undefined) => TData | undefined)(entry.state.data as TData | undefined)
+        : updater;
+    this.write(entry, { data, status: data === undefined ? entry.state.status : 'success', error: null, dataUpdatedAt: Date.now(), isInvalidated: false });
+    this.scheduleGc(entry);
+    return data;
+  }
+
+  /**
+   * Whether the cached data of a key is older than `staleTime` or invalidated.
+   *
+   * @param key - The query key.
+   * @param staleTime - Freshness window in ms.
+   * @returns Whether it is stale.
+   */
+  isStale(key: QueryKey, staleTime = this.defaultOptions.queries?.staleTime ?? 0): boolean {
+    const state = this.getQueryState(key);
+    if (state.status !== 'success' || state.isInvalidated) return true;
+    return Date.now() - state.dataUpdatedAt >= staleTime;
+  }
+
+  /**
+   * Fetches a key, deduplicating concurrent calls; serves fresh cached data
+   * without calling `queryFn`.
+   *
+   * @param options - Key, function and per-query options.
+   * @returns The data.
+   */
+  async fetchQuery<TData>(options: FetchQueryOptions<TData>): Promise<TData> {
+    const entry = this.entry(options.queryKey);
+    entry.queryFn = options.queryFn as QueryFunction<unknown>;
+    entry.options = options as FetchQueryOptions<unknown>;
+    if (!this.isStale(options.queryKey, options.staleTime ?? this.defaultOptions.queries?.staleTime ?? 0)) {
+      return entry.state.data as TData;
+    }
+    return this.run(entry) as Promise<TData>;
+  }
+
+  private run(entry: QueryEntry): Promise<unknown> {
+    if (entry.promise) return entry.promise;
+    const queryFn = entry.queryFn;
+    if (!queryFn) return Promise.resolve(entry.state.data);
+    const controller = new AbortController();
+    entry.controller = controller;
+    const defaults = this.defaultOptions.queries ?? {};
+    const retry = entry.options?.retry ?? defaults.retry ?? 3;
+    const retryDelay = entry.options?.retryDelay ?? defaults.retryDelay;
+    this.write(entry, { fetchStatus: 'fetching' });
+    const promise = runWithRetry(() => queryFn({ queryKey: entry.key, signal: controller.signal }), retry, retryDelay, controller.signal)
+      .then((data) => {
+        if (!controller.signal.aborted) {
+          this.write(entry, { data, error: null, status: 'success', fetchStatus: 'idle', dataUpdatedAt: Date.now(), isInvalidated: false });
+        }
+        return data;
+      })
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) {
+          this.write(entry, { error: error instanceof Error ? error : new Error(String(error)), status: 'error', fetchStatus: 'idle' });
+        }
+        throw error;
+      })
+      .finally(() => {
+        if (entry.promise === promise) entry.promise = undefined;
+        this.scheduleGc(entry);
+      });
+    entry.promise = promise;
+    return promise;
+  }
+
+  /**
+   * Like `fetchQuery`, but never throws.
+   *
+   * @param options - Key, function and per-query options.
+   */
+  async prefetchQuery<TData>(options: FetchQueryOptions<TData>): Promise<void> {
+    await this.fetchQuery(options).catch(() => undefined);
+  }
+
+  /**
+   * Re-runs the stored `queryFn` of a key, ignoring freshness.
+   *
+   * @param key - The query key.
+   * @returns The data.
+   */
+  refetch(key: QueryKey): Promise<unknown> {
+    return this.run(this.entry(key));
+  }
+
+  private matching(filters: QueryFilters = {}): QueryEntry[] {
+    return [...this.cache.values()].filter((entry) => matchesKey(entry.key, filters.queryKey, filters.exact));
+  }
+
+  /**
+   * Marks matching keys stale and refetches the ones being observed.
+   *
+   * @param filters - Key prefix (or exact key).
+   */
+  async invalidateQueries(filters: QueryFilters = {}): Promise<void> {
+    const pending = this.matching(filters).map((entry) => {
+      this.write(entry, { isInvalidated: true });
+      return entry.listeners.size > 0 ? this.run(entry).catch(() => undefined) : undefined;
+    });
+    await Promise.all(pending);
+  }
+
+  /**
+   * Aborts in-flight fetches of matching keys; their state is left as it was.
+   *
+   * @param filters - Key prefix (or exact key).
+   */
+  async cancelQueries(filters: QueryFilters = {}): Promise<void> {
+    for (const entry of this.matching(filters)) {
+      if (!entry.controller || entry.controller.signal.aborted) continue;
+      entry.controller.abort();
+      entry.promise = undefined;
+      this.write(entry, { fetchStatus: 'idle' });
+    }
+  }
+
+  /**
+   * Drops matching keys from the cache. Observed keys are reset to the empty
+   * state instead, so their `useQuery` stays subscribed and refetches.
+   *
+   * @param filters - Key prefix (or exact key).
+   */
+  removeQueries(filters: QueryFilters = {}): void {
+    for (const entry of this.matching(filters)) {
+      entry.controller?.abort();
+      entry.promise = undefined;
+      clearTimeout(entry.gcTimer);
+      if (entry.listeners.size === 0) this.cache.delete(hashKey(entry.key));
+      this.write(entry, EMPTY_STATE);
+    }
+  }
+
+  /** Empties the cache (sign-out). */
+  clear(): void {
+    this.removeQueries();
+  }
+}
