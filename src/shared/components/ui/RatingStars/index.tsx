@@ -47,7 +47,10 @@ function defaultStarLabel(count: number): string {
 /**
  * Star rating. Renders `max` stars and fills the first `value`; pressing a
  * star calls `onChange` unless `readonly` or `disabled`. On web, hovering
- * previews the value. Exposed as a `radiogroup` of `radio` stars with
+ * previews the value. As in the web SDK, `readonly` (a shown rating) and
+ * `disabled` (a control you cannot use) differ: only `disabled` marks the
+ * stars as disabled for assistive tech and dims them; a `readonly` star just
+ * ignores presses and hover. Exposed as a `radiogroup` of `radio` stars with
  * `accessibilityState.checked` and an `accessibilityValue` of `value`/`max`.
  */
 export function RatingStars({
@@ -86,8 +89,8 @@ export function RatingStars({
             testID={testID ? `${testID}-star-${star}` : undefined}
             accessibilityRole="radio"
             accessibilityLabel={getStarLabel(star)}
-            accessibilityState={{ checked: value === star, disabled: !interactive }}
-            disabled={!interactive}
+            accessibilityState={{ checked: value === star, disabled }}
+            disabled={disabled}
             hitSlop={4}
             onHoverIn={interactive ? () => setHover(star) : undefined}
             onHoverOut={interactive ? () => setHover(0) : undefined}

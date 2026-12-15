@@ -345,14 +345,15 @@ describe('Data display primitives', () => {
       expect(onChange).toHaveBeenCalledWith(1);
     });
 
-    test('readonly and disabled block onChange', async () => {
+    test('readonly blocks onChange without being announced as disabled; disabled does both', async () => {
       const onChange = jest.fn();
       const { getByRole, getByTestId, rerender } = await render(
         <RatingStars testID="rating" value={2} max={3} readonly onChange={onChange} label="Nota" />
       );
 
       const star = getByRole('radio', { name: '3 estrelas' });
-      expect(star.props.accessibilityState.disabled).toBe(true);
+      expect(star.props.accessibilityState.disabled).toBe(false);
+      expect(getByTestId('rating').props.accessibilityState.disabled).toBe(false);
       await fireEvent.press(star);
 
       await rerender(
@@ -360,6 +361,9 @@ describe('Data display primitives', () => {
       );
       expect(getByTestId('rating').props.accessibilityLabel).toBe('Nota');
       expect(getByTestId('rating').props.accessibilityState.disabled).toBe(true);
+      expect(getByRole('radio', { name: '1 estrela' }).props.accessibilityState.disabled).toBe(
+        true
+      );
       await fireEvent.press(getByRole('radio', { name: '1 estrela' }));
       expect(onChange).not.toHaveBeenCalled();
     });
