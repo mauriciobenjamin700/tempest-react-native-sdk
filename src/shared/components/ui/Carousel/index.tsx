@@ -16,6 +16,7 @@ import { formatMessage, pickMessages } from '../internal/messages';
 import { useControllableState } from '../internal/useControllableState';
 import { CarouselArrows, CarouselDots } from './CarouselControls';
 import { CAROUSEL_MESSAGES } from './messages';
+import { ThemedText } from '../ThemedText';
 import { createStyles } from './styles.module';
 import { useCarouselScroll } from './useCarouselScroll';
 
@@ -117,7 +118,9 @@ export function Carousel({
               })}
               aria-hidden={slideIndex !== current}
               style={[styles.slide, scroll.width > 0 && { width: scroll.width }]}>
-              {renderTextChildren(slide)}
+              {renderTextChildren(slide, (text) => (
+                <ThemedText>{text}</ThemedText>
+              ))}
             </View>
           ))}
         </ScrollView>

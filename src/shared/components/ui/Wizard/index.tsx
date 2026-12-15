@@ -9,6 +9,7 @@ import { pickMessages } from '../internal/messages';
 import { Spinner } from '../Spinner';
 import { Stepper } from '../Stepper';
 import { WIZARD_MESSAGES } from './messages';
+import { ThemedText } from '../ThemedText';
 import { createStyles } from './styles.module';
 import type { WizardControls, WizardStep } from './types';
 import { useWizardControls } from './useWizardControls';
@@ -112,11 +113,16 @@ export function Wizard({
       />
       <View role="group" accessibilityLabel={step.label} style={styles.body}>
         {renderTextChildren(
-          typeof step.content === 'function' ? step.content(controls) : step.content
+          typeof step.content === 'function' ? step.content(controls) : step.content,
+          (text) => (
+            <ThemedText>{text}</ThemedText>
+          )
         )}
       </View>
       {renderActions ? (
-        renderTextChildren(renderActions(controls))
+        renderTextChildren(renderActions(controls), (text) => (
+          <ThemedText>{text}</ThemedText>
+        ))
       ) : (
         <View style={styles.actions}>
           <Button
