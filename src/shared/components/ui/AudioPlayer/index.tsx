@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef } from 'react';
+import type { ReactNode } from 'react';
 import { Pressable, type StyleProp, Text, View, type ViewProps, type ViewStyle } from 'react-native';
 
 import { formatDuration, requireExpoAudio } from '@/services/media';
@@ -8,9 +8,10 @@ import { renderTextChildren } from '@/shared/utils';
 import { MediaIcon } from '../internal/MediaIcon';
 import type { MediaLocale } from '../internal/mediaLocale';
 import { MediaSeekBar } from '../internal/MediaSeekBar';
-import { applyAudioLoop, resolveTotalMs } from './playerControl';
+import { resolveTotalMs } from './playerControl';
 import { AUDIO_PLAYER_STRINGS } from './strings';
 import { createStyles } from './styles.module';
+import { useAudioPlayerEffects } from './useAudioPlayerEffects';
 
 /**
  * Props of {@link AudioPlayer}. Mirrors the web SDK `AudioPlayerProps`.
@@ -48,6 +49,11 @@ export type AudioPlayerProps = Omit<ViewProps, 'style' | 'children'> & {
  * Playback transport for one clip: play/pause, a seek bar, elapsed and total
  * time, built on `expo-audio` (`useAudioPlayer` + `useAudioPlayerStatus`).
  *
+ * `onEnded` fires on the rising edge of `didJustFinish` only and is read
+ * through `useEffectEvent`, so an inline callback that changes identity on
+ * every parent render never fires twice while the status still reports the
+ * finish.
+ *
  * @example
  * <AudioPlayer src={recording.uri} durationMs={recording.durationMs} />
  */
@@ -70,35 +76,12 @@ export function AudioPlayer({
   const audio = requireExpoAudio();
   const player = audio.useAudioPlayer(src);
   const status = audio.useAudioPlayerStatus(player);
-  const autoPlayed = useRef(false);
   const totalMs = resolveTotalMs(durationMs, status.duration);
   const currentMs = status.currentTime * 1000;
   const seekable = Number.isFinite(totalMs) && totalMs > 0;
   const blocked = disabled || src === null;
 
-  useEffect(() => {
-    applyAudioLoop(player, loop);
-  }, [player, loop]);
-
-  useEffect(() => {
-    autoPlayed.current = false;
-  }, [src]);
-
-  useEffect(() => {
-    if (!autoPlay || !status.isLoaded || autoPlayed.current) {
-      return;
-    }
-    autoPlayed.current = true;
-    player.play();
-  }, [autoPlay, status.isLoaded, player]);
-
-  useEffect(() => {
-    if (!status.didJustFinish || loop) {
-      return;
-    }
-    void player.seekTo(0).catch(() => undefined);
-    onEnded?.();
-  }, [status.didJustFinish, loop, player, onEnded]);
+  useAudioPlayerEffects({ player, isLoaded: status.isLoaded, didJustFinish: status.didJustFinish, src, autoPlay, loop, onEnded });
 
   const toggle = (): void => {
     try {

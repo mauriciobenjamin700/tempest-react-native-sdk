@@ -75,6 +75,22 @@ describe('AudioPlayer', () => {
     expect(mockPlayer.play).toHaveBeenCalledTimes(1);
   });
 
+  test('fires onEnded once per finish even when the parent re-renders with a new inline callback', async () => {
+    const calls: number[] = [];
+    mockStatus.didJustFinish = true;
+    const view = await render(<AudioPlayer src="x.mp3" onEnded={() => calls.push(1)} />);
+    await view.rerender(<AudioPlayer src="x.mp3" onEnded={() => calls.push(2)} />);
+    await view.rerender(<AudioPlayer src="x.mp3" onEnded={() => calls.push(3)} />);
+    expect(calls).toEqual([1]);
+    expect(mockPlayer.seekTo).toHaveBeenCalledTimes(1);
+
+    mockStatus.didJustFinish = false;
+    await view.rerender(<AudioPlayer src="x.mp3" onEnded={() => calls.push(4)} />);
+    mockStatus.didJustFinish = true;
+    await view.rerender(<AudioPlayer src="x.mp3" onEnded={() => calls.push(5)} />);
+    expect(calls).toEqual([1, 5]);
+  });
+
   test('disables the transport without a source', async () => {
     await render(<AudioPlayer src={null} />);
     expect(screen.getByRole('button', { name: 'Tocar' })).toBeDisabled();
