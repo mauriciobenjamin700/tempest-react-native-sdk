@@ -66,11 +66,6 @@ export function createStyles(theme: AppTheme) {
     controlDisabled: {
       opacity: 0.4,
     },
-    controlGlyph: {
-      color: theme.colors.text,
-      fontSize: theme.typography.heading.fontSize,
-      lineHeight: theme.typography.heading.lineHeight,
-    },
     liveRegion: {
       position: 'absolute',
       width: 1,

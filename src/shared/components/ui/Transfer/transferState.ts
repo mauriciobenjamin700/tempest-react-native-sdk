@@ -57,7 +57,7 @@ export function searchTextOf(item: TransferItem): string {
  * of `\p{Diacritic}`, which not every Hermes build supports.
  */
 function fold(text: string): string {
-  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 }
 
 /**

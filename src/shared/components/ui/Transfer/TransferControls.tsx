@@ -1,12 +1,18 @@
-import { Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
 
 import { createStyles } from './styles.module';
+import { TransferArrow, type TransferArrowDirection } from './TransferArrow';
 import type { TransferStrings } from './transferState';
 
-/** One move button: glyph, accessible name, enabled state and action. */
-type Control = { glyph: string; label: string; enabled: boolean; onPress: () => void };
+/** One move button: arrow, accessible name, enabled state and action. */
+type Control = {
+  direction: TransferArrowDirection;
+  label: string;
+  enabled: boolean;
+  onPress: () => void;
+};
 
 /** Props of the internal {@link TransferControls}. */
 export type TransferControlsProps = {
@@ -26,10 +32,10 @@ export function TransferControls(props: TransferControlsProps) {
   const styles = useStyles(createStyles);
   const { strings } = props;
   const controls: Control[] = [
-    { glyph: '⇊', label: strings.allToTarget, enabled: props.canAllToTarget, onPress: props.onAllToTarget },
-    { glyph: '↓', label: strings.toTarget, enabled: props.canToTarget, onPress: props.onToTarget },
-    { glyph: '↑', label: strings.toSource, enabled: props.canToSource, onPress: props.onToSource },
-    { glyph: '⇈', label: strings.allToSource, enabled: props.canAllToSource, onPress: props.onAllToSource },
+    { direction: 'allToTarget', label: strings.allToTarget, enabled: props.canAllToTarget, onPress: props.onAllToTarget },
+    { direction: 'toTarget', label: strings.toTarget, enabled: props.canToTarget, onPress: props.onToTarget },
+    { direction: 'toSource', label: strings.toSource, enabled: props.canToSource, onPress: props.onToSource },
+    { direction: 'allToSource', label: strings.allToSource, enabled: props.canAllToSource, onPress: props.onAllToSource },
   ];
 
   return (
@@ -47,7 +53,7 @@ export function TransferControls(props: TransferControlsProps) {
             pressed && styles.controlPressed,
             !control.enabled && styles.controlDisabled,
           ]}>
-          <Text style={styles.controlGlyph}>{control.glyph}</Text>
+          <TransferArrow direction={control.direction} />
         </Pressable>
       ))}
     </View>

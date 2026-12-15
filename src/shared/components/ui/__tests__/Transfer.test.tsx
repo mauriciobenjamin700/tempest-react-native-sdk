@@ -35,6 +35,31 @@ describe('transfer state helpers', () => {
     expect(applyMove({ value: ['rj'], moving: ['mg', 'sp'], to: 'target', items })).toEqual(['sp', 'rj']);
     expect(applyMove({ value: ['sp', 'rj'], moving: ['sp'], to: 'source', items })).toEqual(['rj']);
   });
+
+  test('the accent-folding source spells the combining-marks range with escapes', () => {
+    const fs = jest.requireActual<{ readFileSync: (file: string, encoding: 'utf8') => string }>('fs');
+    const testPath = expect.getState().testPath ?? '';
+    const source = fs.readFileSync(
+      testPath.replace(/__tests__\/Transfer\.test\.tsx$/, 'Transfer/transferState.ts'),
+      'utf8'
+    );
+
+    expect(source).not.toMatch(/[\u0300-\u036f]/);
+    expect(filterItems([{ id: 'x', label: 'Ação Ñandú' }], 'acao nandu')).toHaveLength(1);
+  });
+});
+
+describe('Transfer move buttons', () => {
+  test('draw vector arrows instead of Unicode glyphs some Android fonts lack', async () => {
+    const { queryByText, getByTestId } = await render(<Harness />);
+
+    for (const glyph of ['⇊', '↓', '↑', '⇈']) {
+      expect(queryByText(glyph)).toBeNull();
+    }
+    for (const direction of ['allToTarget', 'toTarget', 'toSource', 'allToSource']) {
+      expect(getByTestId(`transfer-arrow-${direction}`, { includeHiddenElements: true })).toBeTruthy();
+    }
+  });
 });
 
 describe('Transfer', () => {
