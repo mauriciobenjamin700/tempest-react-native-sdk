@@ -85,6 +85,14 @@ describe('Layout & Display primitives', () => {
       expect(queryByRole('button')).toBeNull();
     });
 
+    test('exposes each avatar as a focusable image named after the person', async () => {
+      const { getByRole } = await render(<AvatarGroup max={2} items={people} />);
+
+      const avatar = getByRole('image', { name: 'Ada Lovelace' });
+      expect(avatar.props.accessible).toBe(true);
+      expect(getByRole('image', { name: 'Grace Hopper' })).toBeTruthy();
+    });
+
     test('renders the overflow chip as a button when onOverflowClick is set', async () => {
       const onOverflowClick = jest.fn();
       const { getByRole } = await render(
