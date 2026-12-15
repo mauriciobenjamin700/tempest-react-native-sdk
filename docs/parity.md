@@ -11,7 +11,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Componentes | 140 | 108 | 10 | 0 | 0 | 21 | 1 |
 | Hooks | 56 | 38 | 0 | 0 | 0 | 18 | 0 |
-| Módulos | 42 | 0 | 1 | 0 | 0 | 4 | 37 |
+| Módulos | 42 | 2 | 2 | 0 | 0 | 4 | 34 |
 
 ## Componentes
 
@@ -232,7 +232,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | charts | 🔁 equivalente nativo | `AreaChart, BarChart, LineChart, PieChart` — Exportados da raiz e desenhados com react-native-svg (sem recharts). RadarChart e as escalas de token CSS (sequentialScale/divergingScale) ainda não portados. |
 | data | ⏳ pendente |  |
 | editor | ⛔ não se aplica | Editor rich text baseado em DOM. |
-| error-boundary | ⏳ pendente |  |
+| error-boundary | ✅ portado |  |
 | feature-flags | ⏳ pendente |  |
 | forms | ⏳ pendente |  |
 | geo | ⏳ pendente |  |
@@ -254,12 +254,12 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | speech | ⏳ pendente |  |
 | sse | ⏳ pendente |  |
 | store | ⏳ pendente |  |
-| styles | ⏳ pendente |  |
+| styles | 🔁 equivalente nativo | `createStyles / useStyles + tokens de src/styles` — O módulo web entrega CSS; no nativo os estilos são StyleSheet tipado a partir dos mesmos tokens. |
 | sw | ⛔ não se aplica | Service worker não existe no nativo. |
 | tabular | ⏳ pendente |  |
 | telemetry | ⏳ pendente |  |
 | testing | ⏳ pendente |  |
-| theme | ⏳ pendente |  |
+| theme | ✅ portado | createTheme aceita o formato de override do web SDK; tokens do web SDK expostos como aliases em theme.colors. |
 | utils | ⏳ pendente |  |
 | vision | ⏳ pendente |  |
 | vite | ⛔ não se aplica | Plugin de build do Vite; o app usa Metro. |

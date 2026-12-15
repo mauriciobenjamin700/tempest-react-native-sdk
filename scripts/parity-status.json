@@ -652,7 +652,7 @@
       "reason": "Editor rich text baseado em DOM."
     },
     "error-boundary": {
-      "status": "pending"
+      "status": "ported"
     },
     "feature-flags": {
       "status": "pending"
@@ -719,7 +719,9 @@
       "status": "pending"
     },
     "styles": {
-      "status": "pending"
+      "status": "native-equivalent",
+      "as": "createStyles / useStyles + tokens de src/styles",
+      "note": "O módulo web entrega CSS; no nativo os estilos são StyleSheet tipado a partir dos mesmos tokens."
     },
     "sw": {
       "status": "not-applicable",
@@ -735,7 +737,8 @@
       "status": "pending"
     },
     "theme": {
-      "status": "pending"
+      "status": "ported",
+      "note": "createTheme aceita o formato de override do web SDK; tokens do web SDK expostos como aliases em theme.colors."
     },
     "utils": {
       "status": "pending"
