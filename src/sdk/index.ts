@@ -245,6 +245,38 @@ export {
   type UseShareResult,
 } from '@/shared/hooks';
 
+export {
+  createOfflineSync,
+  higherVersionWins,
+  isNetworkStateOnline,
+  isQuotaExceededError,
+  lastWriteWins,
+  StorageFullError,
+  watchNetwork,
+  type NetworkWatcher,
+  type OfflineSync,
+  type OfflineSyncConfig,
+  type OutboxCoalesce,
+  type OutboxEntry,
+  type OutboxOp,
+  type PullPage,
+  type SyncPhase,
+  type SyncRunSummary,
+  type SyncState,
+  type SyncTrigger,
+  type WatermarkStore,
+} from '@/services/offline';
+
+export {
+  useOfflineSync,
+  useSyncStatus,
+  type SyncStatus,
+  type SyncStatusSource,
+  type SyncTone,
+  type UseOfflineSyncOptions,
+  type UseOfflineSyncResult,
+} from '@/shared/hooks';
+
 // Layouts
 export {
   AppTabs,

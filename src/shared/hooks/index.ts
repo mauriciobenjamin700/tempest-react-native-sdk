@@ -26,3 +26,12 @@ export {
   type UseShareOptions,
   type UseShareResult,
 } from './useShare';
+export {
+  useOfflineSync,
+  useSyncStatus,
+  type SyncStatus,
+  type SyncStatusSource,
+  type SyncTone,
+  type UseOfflineSyncOptions,
+  type UseOfflineSyncResult,
+} from './useOfflineSync';

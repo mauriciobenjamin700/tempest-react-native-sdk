@@ -243,4 +243,16 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.writeToClipboard).toBe('function');
     expect(typeof TempestSDK.useShare).toBe('function');
   });
+
+  it('exports the offline module and hooks', () => {
+    expect(typeof TempestSDK.createOfflineSync).toBe('function');
+    expect(typeof TempestSDK.higherVersionWins).toBe('function');
+    expect(typeof TempestSDK.isNetworkStateOnline).toBe('function');
+    expect(typeof TempestSDK.isQuotaExceededError).toBe('function');
+    expect(typeof TempestSDK.lastWriteWins).toBe('function');
+    expect(typeof TempestSDK.StorageFullError).toBe('function');
+    expect(typeof TempestSDK.watchNetwork).toBe('function');
+    expect(typeof TempestSDK.useOfflineSync).toBe('function');
+    expect(typeof TempestSDK.useSyncStatus).toBe('function');
+  });
 });
