@@ -1,0 +1,59 @@
+import { sleep, withTimeout } from '../promises';
+
+describe('sleep', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('resolves after the given delay', async () => {
+    const resolved = jest.fn();
+    const promise = sleep(500).then(resolved);
+
+    expect(resolved).not.toHaveBeenCalled();
+    await jest.advanceTimersByTimeAsync(500);
+    await promise;
+    expect(resolved).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('withTimeout', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('resolves with the value when the promise settles in time', async () => {
+    const promise = withTimeout(Promise.resolve('ok'), 1000);
+    await expect(promise).resolves.toBe('ok');
+  });
+
+  it('rejects with a TimeoutError when the promise is too slow', async () => {
+    const slow = new Promise<string>((resolve) => setTimeout(() => resolve('late'), 5000));
+    const promise = withTimeout(slow, 1000);
+
+    const assertion = expect(promise).rejects.toMatchObject({ name: 'TimeoutError' });
+    await jest.advanceTimersByTimeAsync(1000);
+    await assertion;
+  });
+
+  it('uses a custom message when provided', async () => {
+    const slow = new Promise<string>((resolve) => setTimeout(() => resolve('late'), 5000));
+    const promise = withTimeout(slow, 1000, 'too slow');
+
+    const assertion = expect(promise).rejects.toThrow('too slow');
+    await jest.advanceTimersByTimeAsync(1000);
+    await assertion;
+  });
+
+  it('propagates rejection from the wrapped promise', async () => {
+    const failing = Promise.reject(new Error('boom'));
+    await expect(withTimeout(failing, 1000)).rejects.toThrow('boom');
+  });
+});
