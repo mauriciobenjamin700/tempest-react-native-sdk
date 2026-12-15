@@ -93,6 +93,12 @@ export type ResponsiveValue<T> = T | { mobile?: T; tablet?: T; desktop?: T };
 
 type DeviceShape = 'mobile' | 'tablet' | 'desktop';
 
+/**
+ * Tells a per-device object (`{ mobile, tablet, desktop }`) from a plain value.
+ *
+ * @param value - Plain or per-device value.
+ * @returns `true` when `value` has at least one device key.
+ */
 function isResponsiveObject<T>(
   value: ResponsiveValue<T>
 ): value is { mobile?: T; tablet?: T; desktop?: T } {

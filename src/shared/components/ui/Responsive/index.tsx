@@ -26,6 +26,14 @@ export type ShowProps = {
  */
 export type HideProps = ShowProps;
 
+/**
+ * Applies the web `Show` rules: `only` wins, otherwise `above` and `below`
+ * must both hold.
+ *
+ * @param bp - Current viewport breakpoint.
+ * @param conditions - The `above`, `below` and `only` props.
+ * @returns Whether the children should render.
+ */
 function shouldRender(
   bp: ViewportBreakpoint,
   { above, below, only }: Omit<ShowProps, 'children'>
