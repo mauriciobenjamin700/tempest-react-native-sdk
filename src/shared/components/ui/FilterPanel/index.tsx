@@ -1,5 +1,5 @@
-import { Children, type ReactNode, useState } from 'react';
-import { type StyleProp, Text, View, type ViewProps, type ViewStyle } from 'react-native';
+import { Children, isValidElement, type ReactNode, useState } from 'react';
+import { Platform, type StyleProp, Text, View, type ViewProps, type ViewStyle } from 'react-native';
 
 import { useStyles, useTheme } from '@/shared/hooks';
 import { renderTextChildren, textOf } from '@/shared/utils';
@@ -64,8 +64,14 @@ export type FilterPanelProps = Omit<ViewProps, 'style' | 'children'> & {
  *
  * The column count follows the **panel's** width (measured with `onLayout`),
  * so the same panel fits a phone, a tablet and a side sheet. Cells align to
- * the top, the header wraps, and apply always comes last. Exposed as
- * `role="search"` named by the title.
+ * the top, the header wraps, and apply always comes last. Each field cell is
+ * keyed by its child's key, so a field shown conditionally never remounts
+ * the fields after it.
+ *
+ * Accessibility: on web the card is a `role="search"` landmark named by the
+ * title, like the web SDK `<form role="search">`. Native has no landmark:
+ * `accessibilityRole="search"` means "this is a search text field" on iOS
+ * and Android, so there the card carries no role, only the label.
  *
  * @example
  * <FilterPanel onApply={apply} onClear={clear} applyDisabled={!isDirty}>
@@ -96,7 +102,11 @@ export function FilterPanel({
   const cellWidth = width > 0 ? (width - gap * (count - 1)) / count : undefined;
 
   return (
-    <Card accessibilityRole="search" aria-label={textOf(heading)} style={[styles.panel, style]} {...rest}>
+    <Card
+      accessibilityRole={Platform.OS === 'web' ? 'search' : undefined}
+      aria-label={textOf(heading)}
+      style={[styles.panel, style]}
+      {...rest}>
       <View style={styles.header}>
         <View style={styles.titleCell}>
           {renderTextChildren(heading, (value) => (
@@ -117,7 +127,9 @@ export function FilterPanel({
         style={[styles.fields, { gap }]}
         onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
         {Children.toArray(children).map((child, index) => (
-          <View key={index} style={cellWidth === undefined ? styles.cellFull : { width: cellWidth }}>
+          <View
+            key={(isValidElement(child) && child.key) || index}
+            style={cellWidth === undefined ? styles.cellFull : { width: cellWidth }}>
             {renderTextChildren(child, styles.actionText)}
           </View>
         ))}

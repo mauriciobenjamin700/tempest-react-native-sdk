@@ -1,5 +1,6 @@
 import { act, fireEvent, render } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import { useEffect } from 'react';
+import { Platform, Text } from 'react-native';
 
 import { FilterPanel } from '../index';
 import { panelColumns } from '../FilterPanel/grid';
@@ -25,7 +26,6 @@ describe('FilterPanel', () => {
     );
 
     expect(getByRole('heading', { name: 'Filtros' })).toBeTruthy();
-    expect(getByTestId('panel').props.accessibilityRole).toBe('search');
     expect(getByTestId('panel').props['aria-label']).toBe('Filtros');
     expect(getByText('Campo')).toBeTruthy();
     await fireEvent.press(getByRole('button', { name: 'Limpar filtros' }));
@@ -61,5 +61,59 @@ describe('FilterPanel', () => {
       fireEvent(grid, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 336, height: 0 } } });
     });
     expect(getByText('A').parent!.props.style).toEqual({ width: 104 });
+  });
+
+  test('a field shown conditionally does not remount the fields after it', async () => {
+    const mounts = jest.fn();
+    function Field() {
+      useEffect(() => {
+        mounts();
+      }, []);
+      return <Text>Cidade</Text>;
+    }
+    function Panel({ showState }: { showState: boolean }) {
+      return (
+        <FilterPanel title="Busca">
+          {showState && <Text>Estado</Text>}
+          <Field />
+        </FilterPanel>
+      );
+    }
+    const { rerender, getByText } = await render(<Panel showState={false} />);
+
+    await rerender(<Panel showState />);
+    expect(getByText('Estado')).toBeTruthy();
+    expect(mounts).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('FilterPanel accessibility role', () => {
+  const originalOS = Platform.OS;
+
+  afterEach(() => {
+    Object.defineProperty(Platform, 'OS', { value: originalOS, configurable: true });
+  });
+
+  test('is a search landmark on web only', async () => {
+    Object.defineProperty(Platform, 'OS', { value: 'web', configurable: true });
+    const { getByTestId } = await render(
+      <FilterPanel testID="panel">
+        <Text>Campo</Text>
+      </FilterPanel>
+    );
+
+    expect(getByTestId('panel').props.accessibilityRole).toBe('search');
+  });
+
+  test('is not announced as a search field on native', async () => {
+    Object.defineProperty(Platform, 'OS', { value: 'ios', configurable: true });
+    const { getByTestId } = await render(
+      <FilterPanel testID="panel">
+        <Text>Campo</Text>
+      </FilterPanel>
+    );
+
+    expect(getByTestId('panel').props.accessibilityRole).toBeUndefined();
+    expect(getByTestId('panel').props['aria-label']).toBe('Filtros');
   });
 });
