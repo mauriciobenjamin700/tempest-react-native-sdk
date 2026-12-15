@@ -144,6 +144,10 @@ describe('microphone', () => {
     expect(result.current.status).toBe('ready');
     expect(result.current.stream).toEqual({ kind: 'microphone' });
 
+    await act(async () => result.current.stop());
+    expect(result.current.stream).toBeNull();
+    expect(ExpoAudio.setAudioModeAsync).toHaveBeenLastCalledWith({ allowsRecording: false });
+
     ExpoAudio.requestRecordingPermissionsAsync.mockResolvedValueOnce({ granted: false });
     await act(async () => result.current.start());
     expect(result.current.status).toBe('error');

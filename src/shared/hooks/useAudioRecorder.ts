@@ -28,7 +28,9 @@ function discard(recorder: { stop: () => Promise<void> }): void {
  * Record the microphone with a clock, a level meter and the web SDK's state
  * machine, on `expo-audio`.
  *
- * Pass `useMicrophone().stream`; the hook stays `ready: false` until there is one.
+ * Pass `useMicrophone().stream`; the hook stays `ready: false` until there is one,
+ * and cancels an in-flight recording when it goes back to `null` (the web SDK
+ * cancels when the stream ends).
  * Native divergences: the recording is a file `uri` (not a `Blob`) in `.m4a`
  * (`audio/mp4`) on Android/iOS; `mimeType`, `timesliceMs` and `onChunk` do not
  * exist because `expo-audio` writes one file and cannot stream chunks; the level
@@ -139,6 +141,15 @@ export function useAudioRecorder(
     setRecording(null);
     move('idle');
   }, [recorder, move]);
+
+  useEffect(() => {
+    if (ready) return;
+    if (statusRef.current === 'recording' || statusRef.current === 'paused') {
+      discard(recorder);
+      setRecording(null);
+      move('idle');
+    }
+  }, [ready, recorder, move]);
 
   useEffect(
     () => () => {

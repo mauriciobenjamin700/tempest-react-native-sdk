@@ -73,6 +73,19 @@ describe('useAudioRecorder', () => {
     expect(onRecorded).toHaveBeenCalledWith(expected);
   });
 
+  it('cancels the take when the microphone token goes away', async () => {
+    const { result, rerender } = await renderHook(
+      ({ stream }: { stream: typeof MIC | null }) => useAudioRecorder(stream),
+      { initialProps: { stream: MIC as typeof MIC | null } },
+    );
+    await act(async () => result.current.start());
+    expect(result.current.status).toBe('recording');
+    await rerender({ stream: null });
+    expect(ExpoAudio.__recorder.stop).toHaveBeenCalled();
+    expect(result.current.status).toBe('idle');
+    expect(result.current.ready).toBe(false);
+  });
+
   it('stops by itself at maxDurationMs', async () => {
     const onRecorded = jest.fn();
     const { result } = await renderHook(() => useAudioRecorder(MIC, { maxDurationMs: 1000, onRecorded, tickMs: 10 }));

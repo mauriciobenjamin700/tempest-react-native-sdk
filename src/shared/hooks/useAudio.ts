@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { AudioSource } from 'expo-audio';
+import { setAudioModeAsync, type AudioSource } from 'expo-audio';
 
 import {
   createAudioPlayer,
@@ -61,6 +61,11 @@ const MICROPHONE_TOKEN: MicrophoneStream = Object.freeze({ kind: 'microphone' as
  * `MediaStream`, and the web capture constraints (`deviceId`, `echoCancellation`,
  * `noiseSuppression`, `autoGainControl`, `constraints`) do not exist — the OS
  * applies its own voice processing. Pass `stream` to `useAudioRecorder`.
+ * `start()` switches the audio session into recording mode; `stop()` switches
+ * it back (`allowsRecording: false`), because on iOS a play-and-record session
+ * routes all later playback to the quiet earpiece. Call `stop()` once
+ * recording is over; the recorder cancels an in-flight take when `stream`
+ * goes `null`.
  *
  * @param options - `autoStart` and per-kind error messages.
  * @returns Status, token, error and actions.
@@ -103,6 +108,7 @@ export function useMicrophone(options: UseMicrophoneOptions = {}): UseMicrophone
 
   const stop = useCallback((): void => {
     setStatus('idle');
+    void setAudioModeAsync({ allowsRecording: false }).catch(() => undefined);
   }, []);
 
   useEffect(() => {
