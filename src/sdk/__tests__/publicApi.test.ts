@@ -172,5 +172,9 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.BarList).toBe('function');
     expect(typeof TempestSDK.buildBarListRows).toBe('function');
     expect(typeof TempestSDK.Sparkline).toBe('function');
+    expect(typeof TempestSDK.QRCode).toBe('function');
+    expect(typeof TempestSDK.encodeQR).toBe('function');
+    expect(typeof TempestSDK.matrixToPath).toBe('function');
+    expect(typeof TempestSDK.QRCapacityError).toBe('function');
   });
 });

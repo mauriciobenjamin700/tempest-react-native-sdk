@@ -134,3 +134,14 @@ export {
   type SparklineProps,
   type SparklineVariant,
 } from './Sparkline';
+export {
+  encodeQR,
+  matrixToPath,
+  QRCapacityError,
+  QRCode,
+  type QRCodeProps,
+  type QREncodeOptions,
+  type QRErrorCorrection,
+  type QRMatrix,
+  type QRMode,
+} from './QRCode';

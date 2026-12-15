@@ -239,6 +239,18 @@ export {
   type SparklineVariant,
 } from '@/shared/components/ui';
 
+export {
+  encodeQR,
+  matrixToPath,
+  QRCapacityError,
+  QRCode,
+  type QRCodeProps,
+  type QREncodeOptions,
+  type QRErrorCorrection,
+  type QRMatrix,
+  type QRMode,
+} from '@/shared/components/ui';
+
 // Composite Overlays & Media
 export {
   CameraPreview,
