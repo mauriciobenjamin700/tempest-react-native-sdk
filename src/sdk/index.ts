@@ -257,9 +257,9 @@ export {
   type HttpClientConfig,
   type HttpError,
   type HttpMethod,
-  type RequestOptions,
+  type RequestOptions as HttpRequestOptions,
   type ResponseType,
-  type RetryOptions,
+  type RetryOptions as HttpRetryOptions,
 } from '@/shared/utils/request';
 
 // Services Core
@@ -459,3 +459,38 @@ export {
 } from '@/services/br';
 
 export { formatCEP, formatCNPJ, unmask, validateCNPJ, validateCPF } from '@/services/forms';
+
+export {
+  API_ERROR_MESSAGES,
+  API_ERROR_OFFLINE_KEY,
+  API_ERROR_VALIDATION_KEY,
+  buildApiUrl,
+  createApiClient,
+  DEFAULT_API_ERROR_STRINGS,
+  describeApiError,
+  generateIdempotencyKey,
+  isAbortLikeError,
+  isApiError,
+  isRetriableStatus,
+  parseResponse,
+  retry,
+  SessionSupersededError,
+  TempestApiError,
+  type ApiClient,
+  type ApiClientConfig,
+  type ApiClientLogger,
+  type ApiError,
+  type ApiErrorStrings,
+  type BuildApiUrlOptions,
+  type DescribeApiErrorOptions,
+  type RequestAuthContext,
+  type RequestOptions,
+  type RetryOptions,
+} from '@/services/http';
+
+export {
+  useDescribeApiError,
+  usePoll,
+  type UsePollOptions,
+  type UsePollResult,
+} from '@/shared/hooks';

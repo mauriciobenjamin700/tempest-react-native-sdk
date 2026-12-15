@@ -8,3 +8,5 @@ export {
   useThemeMode,
   type ThemeContextValue,
 } from './useTheme';
+export { useDescribeApiError } from './useDescribeApiError';
+export { usePoll, type UsePollOptions, type UsePollResult } from './usePoll';

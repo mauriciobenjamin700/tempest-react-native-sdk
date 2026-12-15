@@ -13,10 +13,11 @@ import { randomUUID } from 'expo-crypto';
  * @returns The id.
  */
 export function randomId(prefix?: string): string {
-  let id: string;
+  let id = '';
   try {
     id = randomUUID();
-  } catch {
+  } catch {}
+  if (typeof id !== 'string' || id === '') {
     id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
   }
   return prefix ? `${prefix}-${id}` : id;
