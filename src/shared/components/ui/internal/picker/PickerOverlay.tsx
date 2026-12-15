@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentRef, ReactNode, RefObject } from 'react';
 import {
   Animated,
   KeyboardAvoidingView,
@@ -11,15 +11,23 @@ import {
 import { useStyles } from '@/shared/hooks';
 
 import { ThemedText } from '../../ThemedText';
+import type { PickerOption } from './foldText';
 import { PICKER_MESSAGES } from './messages';
+import { PickerPortal } from './PickerPortal';
 import { createPickerStyles } from './styles.module';
+import type { PickerState } from './usePickerState';
 import { useSheetSlideIn } from './useSheetSlideIn';
 import { isWebPicker } from './webAria';
+import { useWebDropdownPlacement } from './webDropdownPlacement';
 
 /** Props of {@link PickerOverlay}. */
 export type PickerOverlayProps = {
-  open: boolean;
-  onClose: () => void;
+  /** Open state, close actions and the field anchor of the picker. */
+  picker: Pick<PickerState<PickerOption>, 'open' | 'close' | 'cancelClose'>;
+  /** The field `View`: the portalled web list is placed against it. */
+  anchorRef: RefObject<ComponentRef<typeof View> | null>;
+  /** Web: lift the list out of the tree (default `true`), see the component docs. */
+  portal?: boolean;
   /** Sheet title on Android/iOS (the field label). */
   title?: string;
   /** Rendered above the list in the native sheet (the search input). */
@@ -31,10 +39,15 @@ export type PickerOverlayProps = {
 /**
  * Where the option list of the form pickers lives.
  *
- * - **Web:** a list anchored under the field (`position: absolute`), so focus
- *   stays in the field and the web SDK keyboard model applies. Unlike the web
- *   SDK `portal`, it is not lifted out of the tree, so an ancestor with
- *   `overflow: hidden` clips it.
+ * - **Web:** a list under the field, so focus stays in the field and the web
+ *   SDK keyboard model applies. With `portal` (default) it is mounted at the
+ *   end of `document.body` by {@link PickerPortal} and placed with
+ *   `position: fixed` against `anchorRef` (flipped above when there is
+ *   no room below, following scroll and resize), so no wrapper stacking
+ *   context or `ScrollView` clips it. With `portal={false}` it is anchored in
+ *   flow (`position: absolute`). A `mousedown` anywhere on the list (option,
+ *   padding, scrollbar, empty message) is `preventDefault`-ed so the field
+ *   keeps focus, and cancels any pending blur close.
  * - **Android/iOS:** a bottom sheet in a transparent `Modal`, with a backdrop
  *   and a close button that dismiss it, a title and an optional header (the
  *   search input). The hardware back button closes it via `onRequestClose`.
@@ -50,26 +63,35 @@ export type PickerOverlayProps = {
  * @returns The overlay, or `null` while closed.
  */
 export function PickerOverlay({
-  open,
-  onClose,
+  picker,
+  anchorRef,
+  portal = true,
   title,
   header,
   children,
 }: PickerOverlayProps) {
+  const { open, close: onClose } = picker;
   const styles = useStyles(createPickerStyles);
   const web = isWebPicker();
   const translateY = useSheetSlideIn(open && !web);
+  const placement = useWebDropdownPlacement(anchorRef, open && web && portal);
 
   if (!open) {
     return null;
   }
 
   if (web) {
-    return (
-      <View style={styles.dropdown}>
+    const list = (
+      <View
+        style={[
+          styles.dropdown,
+          portal ? [styles.dropdownPortal, placement ?? styles.dropdownUnmeasured] : styles.dropdownInFlow,
+        ]}
+        {...webListMouseDown(picker.cancelClose)}>
         <ScrollView keyboardShouldPersistTaps="handled">{children}</ScrollView>
       </View>
     );
+    return portal ? <PickerPortal>{list}</PickerPortal> : list;
   }
 
   return (
@@ -105,4 +127,22 @@ export function PickerOverlay({
       </KeyboardAvoidingView>
     </Modal>
   );
+}
+
+/**
+ * The web SDK `onListMouseDown`: `preventDefault` on a `mousedown` in the list
+ * keeps focus on the field, so pressing the scrollbar or the padding never
+ * blurs it, and `cancelClose` drops a close a blur already scheduled.
+ * React Native does not type `onMouseDown`; react-native-web forwards it.
+ *
+ * @param cancelClose - The picker's `cancelClose`.
+ * @returns The `onMouseDown` prop.
+ */
+function webListMouseDown(cancelClose: () => void): Record<string, unknown> {
+  return {
+    onMouseDown: (event: { preventDefault: () => void }) => {
+      event.preventDefault();
+      cancelClose();
+    },
+  };
 }

@@ -23,8 +23,9 @@ import { useSelectValue } from './useSelectValue';
  * - `"chip"` — the control alone, sized to its content, for a settings row.
  * - `"bare"` — the mechanism without border, background or height.
  *
- * The list opens in a bottom sheet on Android/iOS and anchored under the
- * control on web, where focus stays on the `role="combobox"` control
+ * The list opens in a bottom sheet on Android/iOS and under the control on
+ * web, always in a portal (like the browser popup of a native `<select>`, so
+ * a `ListRow` or a `ScrollView` never covers or clips it), where focus stays on the `role="combobox"` control
  * (`aria-activedescendant`) and the keyboard follows the APG select-only
  * combobox (Enter/Space/arrows open and choose, Escape closes, Tab leaves).
  *
@@ -56,6 +57,7 @@ export function Select(props: SelectProps) {
   const styles = useStyles(createPickerStyles);
   const listId = `${useId()}-listbox`;
   const triggerRef = useRef<ComponentRef<typeof View>>(null);
+  const anchorRef = useRef<ComponentRef<typeof View>>(null);
   const web = isWebPicker();
   const { entries, current, selectedIndex, choose } = useSelectValue(props);
   const picker = usePickerState({
@@ -75,7 +77,7 @@ export function Select(props: SelectProps) {
   const { handleKeyDown, handlePress } = useTriggerKeys(picker);
 
   const control = (
-    <View style={styles.anchor}>
+    <View ref={anchorRef} style={styles.anchor}>
       <PickerTrigger
         ref={triggerRef}
         nativeID={id}
@@ -106,7 +108,7 @@ export function Select(props: SelectProps) {
           style,
         ]}
       />
-      <PickerOverlay open={picker.open} onClose={picker.close} title={name}>
+      <PickerOverlay picker={picker} anchorRef={anchorRef} title={name}>
         <OptionList
           id={listId}
           label={name}
@@ -115,7 +117,6 @@ export function Select(props: SelectProps) {
           isSelected={(option) => String(option.value) === current}
           onPick={picker.commit}
           onActivate={picker.setActiveIndex}
-          onPressIn={picker.cancelClose}
         />
       </PickerOverlay>
     </View>

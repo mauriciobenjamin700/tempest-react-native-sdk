@@ -2,6 +2,8 @@ import { StyleSheet } from 'react-native';
 
 import type { AppTheme } from '@/styles';
 
+import { PICKER_DROPDOWN_GAP, PICKER_DROPDOWN_MAX_HEIGHT } from './webDropdownPlacement';
+
 export function createPickerStyles(theme: AppTheme) {
   return StyleSheet.create({
     frame: {
@@ -85,18 +87,29 @@ export function createPickerStyles(theme: AppTheme) {
       paddingLeft: theme.spacing.xs,
     },
     dropdown: {
-      position: 'absolute',
-      top: '100%',
-      left: 0,
-      right: 0,
-      marginTop: theme.spacing.xs,
-      maxHeight: 280,
+      maxHeight: PICKER_DROPDOWN_MAX_HEIGHT,
       backgroundColor: theme.colors.surface,
       borderRadius: theme.radius.md,
       borderWidth: 1,
       borderColor: theme.colors.border,
       ...theme.shadows.md,
+    },
+    dropdownInFlow: {
+      position: 'absolute',
+      top: '100%',
+      left: 0,
+      right: 0,
+      marginTop: PICKER_DROPDOWN_GAP,
       zIndex: 1000,
+    },
+    dropdownPortal: {
+      zIndex: 10000,
+    },
+    dropdownUnmeasured: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      opacity: 0,
     },
     sheetRoot: {
       flex: 1,

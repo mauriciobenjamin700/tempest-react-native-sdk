@@ -6,10 +6,11 @@ import { useStyles } from '@/shared/hooks';
 import { comboboxAria } from '../internal/picker/comboboxAria';
 import { FieldFrame } from '../internal/picker/FieldFrame';
 import { defaultPickerFilter } from '../internal/picker/foldText';
-import { PICKER_MESSAGES, sheetSearchLabel } from '../internal/picker/messages';
+import { PICKER_MESSAGES } from '../internal/picker/messages';
 import { OptionList } from '../internal/picker/OptionList';
 import { PickerInput } from '../internal/picker/PickerInput';
 import { PickerOverlay } from '../internal/picker/PickerOverlay';
+import { PickerSheetSearch } from '../internal/picker/PickerSheetSearch';
 import { PickerTrigger } from '../internal/picker/PickerTrigger';
 import { SelectedChips } from '../internal/picker/SelectedChips';
 import { createPickerStyles } from '../internal/picker/styles.module';
@@ -44,6 +45,7 @@ export function MultiSelect({
   maxItems,
   filter = defaultPickerFilter,
   emptyMessage = PICKER_MESSAGES.empty,
+  portal = true,
   style,
   testID,
 }: MultiSelectProps) {
@@ -51,6 +53,7 @@ export function MultiSelect({
   const id = useId();
   const listId = `${id}-listbox`;
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const anchorRef = useRef<ComponentRef<typeof View>>(null);
   const web = isWebPicker();
   const selection = useMultiSelectValue(options, value, onChange, maxItems);
   const picker = usePickerState({
@@ -84,7 +87,7 @@ export function MultiSelect({
       error={error}
       raised={picker.open}
       style={style}>
-      <View style={styles.anchor}>
+      <View ref={anchorRef} style={styles.anchor}>
         <View testID={testID} style={fieldStyle}>
           <SelectedChips
             options={selection.selectedOptions}
@@ -116,20 +119,12 @@ export function MultiSelect({
           )}
         </View>
         <PickerOverlay
-          open={picker.open}
-          onClose={picker.close}
+          picker={picker}
+          anchorRef={anchorRef}
+          portal={portal}
           title={label}
           header={
-            <PickerInput
-              ref={inputRef}
-              role="searchbox"
-              picker={picker}
-              autoFocus
-              accessibilityLabel={sheetSearchLabel(label)}
-              placeholder={PICKER_MESSAGES.search}
-              onKey={onKey}
-              style={styles.sheetSearch}
-            />
+            <PickerSheetSearch ref={inputRef} picker={picker} label={label} onKey={onKey} />
           }>
           <OptionList
             id={listId}
@@ -142,7 +137,6 @@ export function MultiSelect({
             isDisabled={selection.isDisabled}
             onPick={picker.commit}
             onActivate={picker.setActiveIndex}
-            onPressIn={picker.cancelClose}
           />
         </PickerOverlay>
       </View>

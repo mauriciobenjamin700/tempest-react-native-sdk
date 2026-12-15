@@ -7,10 +7,11 @@ import { CaretIcon } from '../internal/picker/CaretIcon';
 import { comboboxAria } from '../internal/picker/comboboxAria';
 import { FieldFrame } from '../internal/picker/FieldFrame';
 import { defaultPickerFilter } from '../internal/picker/foldText';
-import { PICKER_MESSAGES, sheetSearchLabel } from '../internal/picker/messages';
+import { PICKER_MESSAGES } from '../internal/picker/messages';
 import { OptionList } from '../internal/picker/OptionList';
 import { PickerInput } from '../internal/picker/PickerInput';
 import { PickerOverlay } from '../internal/picker/PickerOverlay';
+import { PickerSheetSearch } from '../internal/picker/PickerSheetSearch';
 import { PickerTrigger } from '../internal/picker/PickerTrigger';
 import { createPickerStyles } from '../internal/picker/styles.module';
 import { usePickerState } from '../internal/picker/usePickerState';
@@ -44,6 +45,7 @@ export function Combobox({
   disabled = false,
   filter = defaultPickerFilter,
   emptyMessage = PICKER_MESSAGES.empty,
+  portal = true,
   style,
   testID,
 }: ComboboxProps) {
@@ -52,6 +54,7 @@ export function Combobox({
   const id = useId();
   const listId = `${id}-listbox`;
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const anchorRef = useRef<ComponentRef<typeof View>>(null);
   const web = isWebPicker();
   const picker = usePickerState({
     options,
@@ -76,7 +79,6 @@ export function Combobox({
       isSelected={(option) => option.value === value}
       onPick={picker.commit}
       onActivate={picker.setActiveIndex}
-      onPressIn={picker.cancelClose}
       emptyMessage={emptyMessage}
     />
   );
@@ -89,7 +91,7 @@ export function Combobox({
       error={error}
       raised={picker.open}
       style={style}>
-      <View style={styles.anchor}>
+      <View ref={anchorRef} style={styles.anchor}>
         {web ? (
           <View
             testID={testID}
@@ -126,19 +128,11 @@ export function Combobox({
           />
         )}
         <PickerOverlay
-          open={picker.open}
-          onClose={picker.close}
+          picker={picker}
+          anchorRef={anchorRef}
+          portal={portal}
           title={label}
-          header={
-            <PickerInput
-              role="searchbox"
-              picker={picker}
-              autoFocus
-              accessibilityLabel={sheetSearchLabel(label)}
-              placeholder={PICKER_MESSAGES.search}
-              style={styles.sheetSearch}
-            />
-          }>
+          header={<PickerSheetSearch picker={picker} label={label} />}>
           {list}
         </PickerOverlay>
       </View>

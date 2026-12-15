@@ -11,9 +11,8 @@ export type MultiSelectOption = {
  * Props of `MultiSelect`. Same API as the web SDK `MultiSelectProps`;
  * divergences:
  * - `className` → `style` (outer wrapper).
- * - `portal` is accepted for source compatibility and ignored: the native
- *   list is a bottom sheet (a `Modal`, never clipped) and the web list is
- *   anchored in flow.
+ * - `portal` only applies on web. Android/iOS always open a bottom sheet in
+ *   a `Modal`, which is never clipped.
  */
 export type MultiSelectProps = {
   options: MultiSelectOption[];
@@ -31,7 +30,15 @@ export type MultiSelectProps = {
   filter?: (option: MultiSelectOption, query: string) => boolean;
   /** Message shown when no option matches. Default `'Nenhuma opção encontrada'`; `''` hides it. */
   emptyMessage?: string;
-  /** Ignored on React Native, see {@link MultiSelectProps}. */
+  /**
+   * Web: render the list in a portal at the end of `document.body`, placed
+   * under the field with `position: fixed`. Default `true`. It escapes the
+   * stacking context of every wrapper `View` (react-native-web gives each one
+   * `z-index: 0`) and the clip of an ancestor `ScrollView`, takes the field's
+   * width, flips above the field when there is no room below, and follows it
+   * on scroll, resize and when the field changes size. `false` anchors it in
+   * flow. Ignored on Android/iOS (bottom sheet).
+   */
   portal?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;

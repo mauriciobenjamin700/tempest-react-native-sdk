@@ -12,6 +12,18 @@ const CITIES = [
   { value: 'rj', label: 'Rio de Janeiro' },
 ];
 
+function listBox(container: Awaited<ReturnType<typeof render>>['container']) {
+  const [list] = container.queryAll((node) => typeof node.props.onMouseDown === 'function');
+  if (!list) {
+    throw new Error('missing web list');
+  }
+  return list;
+}
+
+function mouseDown() {
+  return { preventDefault: jest.fn() };
+}
+
 function keyEvent(key: string) {
   return { nativeEvent: { key }, preventDefault: jest.fn() };
 }
@@ -112,15 +124,15 @@ describe('pickers (web mouse)', () => {
     });
   }
 
-  test('Combobox: blur, pressIn, delay, press commits and focus returns to the input', async () => {
+  test('Combobox: blur, mouseDown, delay, press commits and focus returns to the input', async () => {
     const onChange = jest.fn();
-    const { getByRole, queryByRole } = await render(
+    const { container, getByRole, queryByRole } = await render(
       <Combobox label="Cidade" options={CITIES} value="" onChange={onChange} />
     );
 
     await fireEvent(getByRole('combobox'), 'focus');
     await fireEvent(getByRole('combobox'), 'blur');
-    await fireEvent(getByRole('option', { name: 'Rio de Janeiro' }), 'pressIn');
+    await fireEvent(listBox(container), 'mouseDown', mouseDown());
     await pastCloseDelay();
     focusSpy.mockClear();
     await fireEvent.press(getByRole('option', { name: 'Rio de Janeiro' }));
@@ -132,11 +144,11 @@ describe('pickers (web mouse)', () => {
 
   test('MultiSelect: the mouse pick toggles and keeps the list open', async () => {
     const onChange = jest.fn();
-    const { getByRole } = await render(<Multi onChange={onChange} />);
+    const { container, getByRole } = await render(<Multi onChange={onChange} />);
 
     await fireEvent(getByRole('combobox'), 'focus');
     await fireEvent(getByRole('combobox'), 'blur');
-    await fireEvent(getByRole('option', { name: 'São Paulo' }), 'pressIn');
+    await fireEvent(listBox(container), 'mouseDown', mouseDown());
     await pastCloseDelay();
     await fireEvent.press(getByRole('option', { name: 'São Paulo' }));
 
@@ -144,15 +156,15 @@ describe('pickers (web mouse)', () => {
     expect(getByRole('option', { name: 'Rio de Janeiro' })).toBeTruthy();
   });
 
-  test('Select: blur, pressIn, delay, press still commits', async () => {
+  test('Select: blur, mouseDown, delay, press still commits', async () => {
     const onChange = jest.fn();
-    const { getByRole } = await render(
+    const { container, getByRole } = await render(
       <Select label="Cidade" options={CITIES} value="" onChange={onChange} />
     );
 
     await fireEvent.press(getByRole('combobox'));
     await fireEvent(getByRole('combobox'), 'blur');
-    await fireEvent(getByRole('option', { name: 'São Paulo' }), 'pressIn');
+    await fireEvent(listBox(container), 'mouseDown', mouseDown());
     await pastCloseDelay();
     await fireEvent.press(getByRole('option', { name: 'São Paulo' }));
 

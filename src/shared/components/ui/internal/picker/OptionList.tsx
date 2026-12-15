@@ -20,8 +20,6 @@ export type OptionListProps<O extends PickerOption> = {
   onPick: (option: O) => void;
   /** Hover on web makes the option active, like the web SDK. */
   onActivate: (index: number) => void;
-  /** Fired when a press starts, before the field blurs. */
-  onPressIn?: () => void;
   /** Shown when `options` is empty; empty string hides it. */
   emptyMessage?: string;
   /** Marks the listbox `aria-multiselectable`. */
@@ -46,9 +44,11 @@ export function pickerOptionId(id: string, index: number): string {
  * The listbox of the form pickers (`role="listbox"` on web; React Native has
  * no `listbox` role, so Android/iOS get `list`): one `role="option"` per entry
  * with `selected`/`disabled` state (`aria-selected` on web), a check mark on
- * the chosen ones and the empty message when nothing matches. Options are
- * kept out of the web tab order because focus stays on the field
- * (active-descendant pattern).
+ * the chosen ones and the empty message when nothing matches. Options get
+ * `tabIndex={-1}` on web, so they are not Tab stops: focus stays on the field
+ * (active-descendant pattern). `focusable={false}` would not do it, because
+ * react-native-web `Pressable` always passes an explicit `tabIndex` (`0`),
+ * which wins over `focusable`.
  *
  * @param props - {@link OptionListProps}.
  * @returns The listbox.
@@ -61,7 +61,6 @@ export function OptionList<O extends PickerOption>({
   isDisabled,
   onPick,
   onActivate,
-  onPressIn,
   emptyMessage,
   multiple = false,
   label,
@@ -91,9 +90,8 @@ export function OptionList<O extends PickerOption>({
             aria-selected={selected}
             aria-disabled={disabled}
             disabled={disabled}
-            focusable={web ? false : undefined}
+            tabIndex={web ? -1 : undefined}
             onHoverIn={() => onActivate(index)}
-            onPressIn={onPressIn}
             onPress={() => onPick(option)}
             style={({ pressed }) => [
               styles.option,

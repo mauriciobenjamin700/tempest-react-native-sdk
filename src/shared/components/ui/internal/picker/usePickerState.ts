@@ -3,8 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import type { PickerOption } from './foldText';
 
 /**
- * Delay before a blur closes the web list, long enough for a press on an
- * option (which moves focus away from the field first) to cancel it.
+ * Delay before a blur closes the web list, long enough for a press in the
+ * list to cancel it when the blur still happens (a touch screen, an assistive
+ * technology that moves focus itself).
  */
 export const PICKER_BLUR_CLOSE_DELAY = 150;
 
@@ -47,9 +48,11 @@ export type PickerState<O extends PickerOption> = {
  * the ends, Enter commits the active option, Escape closes, Tab closes and lets
  * focus leave.
  *
- * `scheduleClose`/`cancelClose` replace the web SDK `mousedown` +
- * `preventDefault` trick, which React Native cannot express: the field's blur
- * schedules the close and a press on an option cancels it.
+ * On web the field's blur schedules the close (`scheduleClose`) and an outside
+ * press closes the list that way. A press inside the list never blurs the
+ * field: `PickerOverlay` calls `preventDefault` on its `mousedown` (the web SDK
+ * `onListMouseDown`) and `cancelClose`, so the scrollbar, the padding and the
+ * empty message are safe to press, not only the options.
  *
  * @param options - {@link UsePickerStateOptions}.
  * @returns {@link PickerState}.
