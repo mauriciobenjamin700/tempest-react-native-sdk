@@ -97,6 +97,7 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.Collapsible).toBe('function');
     expect(typeof TempestSDK.Divider).toBe('function');
     expect(typeof TempestSDK.EmptyState).toBe('function');
+    expect(typeof TempestSDK.ErrorText).toBe('function');
     expect(typeof TempestSDK.ExternalLink).toBe('function');
     expect(typeof TempestSDK.Input).toBe('function');
     expect(typeof TempestSDK.Label).toBe('function');

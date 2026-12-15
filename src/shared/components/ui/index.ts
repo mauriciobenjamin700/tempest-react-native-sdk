@@ -15,6 +15,7 @@ export {
 export { Collapsible, type CollapsibleProps } from './Collapsible';
 export { Divider, type DividerProps, type DividerSpacing } from './Divider';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
+export { ErrorText, type ErrorTextProps } from './ErrorText';
 export { ExternalLink, type ExternalLinkProps } from './ExternalLink';
 export { Input, type InputProps } from './Input';
 export { Label, type LabelProps, type LabelTone } from './Label';
