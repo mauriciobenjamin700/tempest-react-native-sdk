@@ -60,7 +60,9 @@ export function MultiSelect({
     closeOnCommit: false,
     onCommit: (option) => {
       selection.toggle(option.value);
-      inputRef.current?.focus();
+      if (web) {
+        inputRef.current?.focus();
+      }
     },
   });
   const onKey = (key: string): void => {

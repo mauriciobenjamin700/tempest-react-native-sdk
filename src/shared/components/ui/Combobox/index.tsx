@@ -1,5 +1,5 @@
-import { useId } from 'react';
-import { View } from 'react-native';
+import { type ComponentRef, useId, useRef } from 'react';
+import { type TextInput, View } from 'react-native';
 
 import { useStyles, useTheme } from '@/shared/hooks';
 
@@ -51,13 +51,19 @@ export function Combobox({
   const styles = useStyles(createPickerStyles);
   const id = useId();
   const listId = `${id}-listbox`;
+  const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const web = isWebPicker();
   const picker = usePickerState({
     options,
     filter,
     disabled,
     closeOnCommit: true,
-    onCommit: (option) => onChange(option.value),
+    onCommit: (option) => {
+      onChange(option.value);
+      if (web) {
+        inputRef.current?.focus();
+      }
+    },
   });
   const selectedLabel = options.find((option) => option.value === value)?.label ?? '';
 
@@ -94,6 +100,7 @@ export function Combobox({
               disabled && styles.fieldDisabled,
             ]}>
             <PickerInput
+              ref={inputRef}
               role="combobox"
               picker={picker}
               nativeID={id}

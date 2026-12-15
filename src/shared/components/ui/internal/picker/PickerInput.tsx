@@ -39,8 +39,15 @@ export type PickerInputProps = {
 /**
  * The text field of `Combobox` and `MultiSelect`: typing filters the list
  * (`picker.setQuery`) and keys go through the picker keyboard model, with
- * `preventDefault` on the handled ones so Enter neither submits nor blurs.
- * On web focus opens the list and blur schedules its close.
+ * `preventDefault` on the handled ones.
+ *
+ * - **Web field (`combobox`):** Enter is always `preventDefault`-ed, handled
+ *   or not, like the web SDK, so react-native-web neither submits nor blurs
+ *   the single-line input. Focus opens the list and blur schedules its close.
+ * - **Native sheet (`searchbox`):** Return picks the active option through
+ *   `onSubmitEditing` with `submitBehavior="submit"`, which keeps the keyboard
+ *   up. `onKeyPress` is not used for Enter there: Android soft keyboards
+ *   rarely report it and iOS would report it on top of the submit.
  *
  * @param props - {@link PickerInputProps}.
  * @returns The input.
@@ -65,10 +72,17 @@ export function PickerInput({
 
   function handleKeyPress(event: TextInputKeyPressEvent): void {
     const { key } = event.nativeEvent;
+    if (!inField && key === 'Enter') {
+      return;
+    }
     onKey?.(key);
-    if (picker.handleKey(key)) {
+    if (picker.handleKey(key) || (inField && key === 'Enter')) {
       event.preventDefault();
     }
+  }
+
+  function handleSubmit(): void {
+    picker.handleKey('Enter');
   }
 
   return (
@@ -88,6 +102,8 @@ export function PickerInput({
       placeholderTextColor={theme.colors.textMuted}
       onChangeText={picker.setQuery}
       onKeyPress={handleKeyPress}
+      onSubmitEditing={inField ? undefined : handleSubmit}
+      submitBehavior={inField ? undefined : 'submit'}
       onFocus={inField ? () => picker.openList() : undefined}
       onBlur={inField ? picker.scheduleClose : undefined}
       style={[styles.input, style]}

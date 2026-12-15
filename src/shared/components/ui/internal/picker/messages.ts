@@ -11,6 +11,8 @@ export const PICKER_MESSAGES = {
   chipInputPlaceholder: 'Adicionar e pressionar Enter…',
   searchBarPlaceholder: 'Buscar...',
   searchBarClear: 'Limpar busca',
+  sheetBackdrop: 'Fechar lista',
+  sheetClose: 'Fechar',
 } as const;
 
 /**
