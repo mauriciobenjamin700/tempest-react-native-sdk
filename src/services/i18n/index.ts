@@ -10,3 +10,4 @@ export {
 export { resolveDeviceLocale } from './deviceLocale';
 export { I18nProvider, useI18n, useTranslate, type I18nProviderProps } from './I18nProvider';
 export { I18nContext, useOptionalI18n, type I18nContextValue } from './i18nContext';
+export { TEMPEST_MESSAGES, type TempestMessageKey } from './tempestMessages';

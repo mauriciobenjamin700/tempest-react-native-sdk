@@ -384,6 +384,8 @@ export {
   type TranslateOptions,
 } from '@/services/i18n';
 
+export { TEMPEST_MESSAGES, type TempestMessageKey } from '@/services/i18n';
+
 export {
   addBusinessDays,
   administrativeRegionsByUf,

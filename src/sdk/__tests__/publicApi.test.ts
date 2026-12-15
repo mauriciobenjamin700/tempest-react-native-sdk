@@ -222,6 +222,7 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.useI18n).toBe('function');
     expect(typeof TempestSDK.useOptionalI18n).toBe('function');
     expect(typeof TempestSDK.useTranslate).toBe('function');
+    expect(TempestSDK.TEMPEST_MESSAGES.en['tempest.spinner.label']).toBe('Loading');
     expect(typeof TempestSDK.addBusinessDays).toBe('function');
     expect(typeof TempestSDK.administrativeRegionsByUf).toBe('function');
     expect(typeof TempestSDK.boletoDueDate).toBe('function');
