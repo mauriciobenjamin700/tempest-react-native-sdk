@@ -194,4 +194,28 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.UnsupportedGraphError).toBe('function');
     expect(TempestSDK.SUPPORTED_COMPACT_SCHEMA).toBe(1);
   });
+
+  it('exports the Icon components, registry and name helpers', () => {
+    expect(typeof TempestSDK.Icon).toBe('function');
+    expect(typeof TempestSDK.IconPicker).toBe('function');
+    expect(typeof TempestSDK.IconProvider).toBe('function');
+    expect(typeof TempestSDK.createIconRegistry).toBe('function');
+    expect(typeof TempestSDK.useIcon).toBe('function');
+    expect(typeof TempestSDK.useIconContext).toBe('function');
+    expect(typeof TempestSDK.registerIcons).toBe('function');
+    expect(typeof TempestSDK.peekIcon).toBe('function');
+    expect(typeof TempestSDK.iconStatus).toBe('function');
+    expect(typeof TempestSDK.loadIcon).toBe('function');
+    expect(typeof TempestSDK.preloadIcons).toBe('function');
+    expect(typeof TempestSDK.subscribeToIconErrors).toBe('function');
+    expect(typeof TempestSDK.isIconName).toBe('function');
+    expect(typeof TempestSDK.normalizeIconName).toBe('function');
+    expect(typeof TempestSDK.resolveIconAlias).toBe('function');
+    expect(typeof TempestSDK.validateIconName).toBe('function');
+    expect(typeof TempestSDK.fromMaterialSymbol).toBe('function');
+    expect(TempestSDK.materialToLucide.build).toBe('wrench');
+    expect(TempestSDK.iconNames).toContain('house');
+    expect(TempestSDK.iconAliases['alert-circle']).toBe('circle-exclamation-point');
+    expect(TempestSDK.MATERIAL_SYMBOL_FALLBACK).toBe('circle-question-mark');
+  });
 });

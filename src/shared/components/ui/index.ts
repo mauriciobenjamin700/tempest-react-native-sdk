@@ -119,3 +119,5 @@ export {
   type ToggleGroupProps,
   type ToggleGroupType,
 } from './ToggleGroup';
+export { Icon, type IconProps } from './Icon';
+export { IconPicker, type IconPickerProps } from './IconPicker';
