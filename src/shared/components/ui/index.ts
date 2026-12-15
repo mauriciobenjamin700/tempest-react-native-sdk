@@ -146,3 +146,10 @@ export {
   type QRMode,
 } from './QRCode';
 export { CopyButton, type CopyButtonProps } from './CopyButton';
+export {
+  CodeBlock,
+  type CodeBlockProps,
+  type CodeLanguage,
+  type Token,
+  type TokenKind,
+} from './CodeBlock';

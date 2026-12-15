@@ -253,6 +253,14 @@ export {
 
 export { CopyButton, type CopyButtonProps } from '@/shared/components/ui';
 
+export {
+  CodeBlock,
+  type CodeBlockProps,
+  type CodeLanguage,
+  type Token,
+  type TokenKind,
+} from '@/shared/components/ui';
+
 // Composite Overlays & Media
 export {
   CameraPreview,
