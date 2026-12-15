@@ -41,7 +41,9 @@ export type ProgressProps = {
  * Exposes `role="progressbar"` with `aria-valuemin/max/now`, which React
  * Native maps to `accessibilityValue` on native and react-native-web to ARIA.
  * The indeterminate sweep stops and becomes a static half-opacity bar when
- * the OS requests reduced motion. The web SDK has no circular variant, so
+ * the OS requests reduced motion; the preference resolves asynchronously,
+ * so the app's first animated mount may sweep for a frame before stopping
+ * (see `usePrefersReducedMotion`). The web SDK has no circular variant, so
  * none is offered here.
  */
 export function Progress({

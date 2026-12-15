@@ -54,7 +54,9 @@ function resolveSize(
 
 /**
  * Loading placeholder block with a pulsing opacity animation that stops when
- * the OS requests reduced motion.
+ * the OS requests reduced motion. The preference resolves asynchronously, so
+ * the app's first animated mount may pulse for a frame before stopping (see
+ * `usePrefersReducedMotion`).
  *
  * Hidden from assistive technology (`aria-hidden` on web, hidden descendants
  * on Android, `accessibilityElementsHidden` on iOS): announce loading with a

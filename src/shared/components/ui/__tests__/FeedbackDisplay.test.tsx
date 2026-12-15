@@ -270,15 +270,16 @@ describe('Feedback display primitives', () => {
 
     test('indeterminate with reduced motion renders a static bar without looping', async () => {
       reduceMotionSpy.mockResolvedValue(true);
+      const start = jest.fn();
       const stop = jest.fn();
-      loopSpy.mockReturnValue({ start: jest.fn(), stop, reset: jest.fn() });
+      loopSpy.mockReturnValue({ start, stop, reset: jest.fn() });
       const { getByRole } = await render(<Progress indeterminate />);
       await waitFor(() => {
         const fill = flat(getByRole('progressbar').children[0] as never);
         expect(fill.width).toBe('100%');
         expect(fill.opacity).toBe(0.5);
       });
-      expect(stop).toHaveBeenCalled();
+      expect(stop).toHaveBeenCalledTimes(start.mock.calls.length);
     });
   });
 
@@ -375,12 +376,26 @@ describe('Feedback display primitives', () => {
       expect(byHeight).toMatchObject({ width: 'auto', height: 24, aspectRatio: 1 });
     });
 
+    test('later mounts start static once reduced motion is known', async () => {
+      reduceMotionSpy.mockResolvedValue(true);
+      const first = await render(<Skeleton testID="sk" />);
+      await waitFor(() => expect(reduceMotionSpy).toHaveBeenCalled());
+      await first.unmount();
+
+      loopSpy.mockClear();
+      await render(<Progress indeterminate />);
+      await render(<Skeleton testID="sk2" />);
+      expect(loopSpy).not.toHaveBeenCalled();
+    });
+
     test('respects reduced motion by not starting the pulse', async () => {
       reduceMotionSpy.mockResolvedValue(true);
+      const start = jest.fn();
       const stop = jest.fn();
-      loopSpy.mockReturnValue({ start: jest.fn(), stop, reset: jest.fn() });
+      loopSpy.mockReturnValue({ start, stop, reset: jest.fn() });
       const { getByTestId } = await render(<Skeleton testID="sk" />);
-      await waitFor(() => expect(stop).toHaveBeenCalled());
+      await waitFor(() => expect(reduceMotionSpy).toHaveBeenCalled());
+      expect(stop).toHaveBeenCalledTimes(start.mock.calls.length);
       expect(flat(getByTestId('sk', { includeHiddenElements: true })).opacity).toBe(1);
     });
   });
