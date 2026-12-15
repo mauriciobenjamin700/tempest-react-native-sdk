@@ -152,6 +152,7 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.filtersToQueryParams).toBe('function');
     expect(typeof TempestSDK.filtersToSearchParams).toBe('function');
     expect(typeof TempestSDK.operatorsFor).toBe('function');
+    expect(typeof TempestSDK.FilterPanel).toBe('function');
 
     expect(typeof TempestSDK.ModalSheet).toBe('function');
   });

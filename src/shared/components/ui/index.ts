@@ -156,3 +156,8 @@ export {
   type FiltersToQueryParamsOptions,
   type FilterWords,
 } from './FilterBar';
+export {
+  FilterPanel,
+  type FilterPanelLabels,
+  type FilterPanelProps,
+} from './FilterPanel';
