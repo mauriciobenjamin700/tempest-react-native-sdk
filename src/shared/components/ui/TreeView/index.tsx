@@ -1,0 +1,134 @@
+import { useMemo, useRef, useState } from 'react';
+import { type StyleProp, View, type ViewStyle } from 'react-native';
+
+import { useStyles } from '@/shared/hooks';
+
+import { useControllableState } from '../internal/useControllableState';
+import { type FlatTreeNode, flattenTree, type TreeNode } from './flatten';
+import { createStyles } from './styles.module';
+import { handleTreeKey } from './treeKeys';
+import { TreeRow, type TreeRowElement } from './TreeRow';
+
+export type { TreeNode } from './flatten';
+
+/**
+ * Props of {@link TreeView}. Mirrors the web SDK `TreeViewProps`.
+ *
+ * Platform divergence: `className` becomes `style`.
+ */
+export type TreeViewProps = {
+  /** Root nodes. */
+  nodes: TreeNode[];
+  /** Controlled expanded ids. */
+  expandedIds?: string[];
+  /** Uncontrolled initial expanded ids. */
+  defaultExpandedIds?: string[];
+  onExpandedChange?: (expandedIds: string[]) => void;
+  /** Controlled selected id. `null` means nothing selected. */
+  selectedId?: string | null;
+  /** Uncontrolled initial selection. */
+  defaultSelectedId?: string | null;
+  onSelect?: (node: TreeNode) => void;
+  /** Selecting a branch also toggles it. Default `true`. */
+  toggleOnSelect?: boolean;
+  /** Accessible name for the tree. */
+  label?: string;
+  style?: StyleProp<ViewStyle>;
+};
+
+/**
+ * Accessible tree for hierarchical data — categories, permissions, folders.
+ *
+ * Exposes `role="tree"` with `treeitem` rows carrying `selected`, `expanded`
+ * and `aria-level`. Rows rove focus like the web SDK (one tabbable row, arrow
+ * keys move) on web and hardware keyboards; screen-reader users on Android
+ * and iOS get expand/collapse as accessibility actions, and the chevron is a
+ * separate touch target that toggles without selecting.
+ *
+ * @example
+ * <TreeView nodes={nodes} defaultExpandedIds={['vendas']} onSelect={(node) => open(node.id)} />
+ */
+export function TreeView({
+  nodes,
+  expandedIds,
+  defaultExpandedIds = [],
+  onExpandedChange,
+  selectedId,
+  defaultSelectedId = null,
+  onSelect,
+  toggleOnSelect = true,
+  label,
+  style,
+}: TreeViewProps) {
+  const styles = useStyles(createStyles);
+  const [expanded, setExpanded] = useControllableState(
+    expandedIds,
+    defaultExpandedIds,
+    onExpandedChange
+  );
+  const [internalSelected, setInternalSelected] = useState<string | null>(defaultSelectedId);
+  const selected = selectedId !== undefined ? selectedId : internalSelected;
+  const [focusedId, setFocusedId] = useState<string | null>(null);
+  const rowRefs = useRef(new Map<string, TreeRowElement>());
+
+  const rows = useMemo(() => flattenTree(nodes, new Set(expanded)), [nodes, expanded]);
+  const activeId =
+    focusedId ?? selected ?? rows.find((row) => !row.node.disabled)?.node.id ?? null;
+
+  const toggle = (id: string): void => {
+    setExpanded(expanded.includes(id) ? expanded.filter((x) => x !== id) : [...expanded, id]);
+  };
+
+  const select = (row: FlatTreeNode): void => {
+    if (row.node.disabled) {
+      return;
+    }
+    if (selectedId === undefined) {
+      setInternalSelected(row.node.id);
+    }
+    setFocusedId(row.node.id);
+    onSelect?.(row.node);
+    if (row.hasChildren && toggleOnSelect) {
+      toggle(row.node.id);
+    }
+  };
+
+  const focusId = (id: string): void => {
+    setFocusedId(id);
+    const element = rowRefs.current.get(id);
+    if (element && typeof element.focus === 'function') {
+      element.focus();
+    }
+  };
+
+  return (
+    <View role="tree" aria-label={label} style={[styles.tree, style]}>
+      {rows.map((row, index) => (
+        <TreeRow
+          key={row.node.id}
+          row={row}
+          selected={selected === row.node.id}
+          tabbable={activeId === row.node.id}
+          onSelect={() => select(row)}
+          onToggle={() => toggle(row.node.id)}
+          onFocus={() => setFocusedId(row.node.id)}
+          onKeyDown={(event) =>
+            handleTreeKey(event, rows, index, {
+              focusIndex: (target) => focusId(rows[target].node.id),
+              focusId,
+              toggle,
+              select,
+            })
+          }
+          rowRef={(element) => {
+            if (element) {
+              rowRefs.current.set(row.node.id, element);
+            } else {
+              rowRefs.current.delete(row.node.id);
+            }
+          }}
+        />
+      ))}
+    </View>
+  );
+}

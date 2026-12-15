@@ -214,6 +214,7 @@ export {
   DescriptionList,
   Masonry,
   Timeline,
+  TreeView,
   VirtualList,
   type DataListProps,
   type DescriptionListItem,
@@ -222,6 +223,8 @@ export {
   type TimelineItem,
   type TimelineMarker,
   type TimelineProps,
+  type TreeNode,
+  type TreeViewProps,
   type VirtualListProps,
 } from '@/shared/components/ui';
 

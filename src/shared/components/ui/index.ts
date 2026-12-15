@@ -133,3 +133,4 @@ export {
   type TimelineMarker,
   type TimelineProps,
 } from './Timeline';
+export { TreeView, type TreeNode, type TreeViewProps } from './TreeView';
