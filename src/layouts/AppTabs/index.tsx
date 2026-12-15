@@ -1,4 +1,3 @@
-import type { Href } from 'expo-router';
 import {
   TabList,
   type TabListProps,
@@ -7,7 +6,7 @@ import {
   TabTrigger,
   type TabTriggerSlotProps,
 } from 'expo-router/ui';
-import type { ComponentProps, ReactNode } from 'react';
+import type { ComponentProps } from 'react';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -15,20 +14,18 @@ import { ThemedText } from '@/shared/components/ui';
 import { useStyles, useTheme } from '@/shared/hooks';
 
 import { createStyles } from './styles.module';
+import type { AppTabItem, AppTabsProps } from './types';
 
-export type AppTabItem = {
-  name: string;
-  href: Href;
-  label: string;
-  renderIcon: (props: { color: string; size: number; focused: boolean }) => ReactNode;
-};
+export type { AppTabItem, AppTabsProps } from './types';
 
-export type AppTabsProps = {
-  tabs: AppTabItem[];
-  brandName?: string;
-  webHeaderRight?: ReactNode;
-};
-
+/**
+ * Native tab navigator rendered as a floating bottom pill bar with icon + label triggers.
+ *
+ * `brandName` and `webHeaderRight` are intentionally ignored here: they belong to the web
+ * top header (see `index.web.tsx`) and have no slot in the compact bottom bar. Keeping them
+ * as documented web-only props, instead of inventing a native header, keeps the native
+ * layout untouched while letting one `(tabs)/_layout.tsx` serve all platforms.
+ */
 export function AppTabs({ tabs }: AppTabsProps) {
   const styles = useStyles(createStyles);
 

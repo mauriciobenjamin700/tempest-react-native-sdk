@@ -36,6 +36,9 @@ export function createStyles(theme: AppTheme) {
       gap: theme.spacing.md,
       ...theme.shadows.md,
     },
+    dragArea: {
+      gap: theme.spacing.md,
+    },
     grabberWrapper: {
       alignItems: 'center',
       paddingVertical: theme.spacing.xs,

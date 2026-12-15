@@ -118,6 +118,70 @@ type UseCameraLifecycleParams = {
   onBarcodeScanned?: (result: CameraBarcodeResult) => void;
 };
 
+type PermissionCheck =
+  | { kind: 'checked'; status: Exclude<CameraPreviewPermissionStatus, 'checking'> }
+  | { kind: 'unavailable' }
+  | { kind: 'web-error' }
+  | { kind: 'error' }
+  | { kind: 'skipped' };
+
+/**
+ * Reads the camera permission without touching React state.
+ *
+ * Returns `skipped` when the module cannot read permissions at all (the
+ * initial state already marks it unavailable), `unavailable` when the web
+ * runtime has no camera, and `error`/`web-error` when the check rejects, so
+ * the caller decides how a failure affects the current state.
+ */
+async function checkPermission(
+  cameraModule: ExpoCameraModule | null
+): Promise<PermissionCheck> {
+  const methods = getPermissionMethods(cameraModule);
+  if (!cameraModule?.CameraView || !methods?.getAsync) {
+    return { kind: 'skipped' };
+  }
+
+  try {
+    if (
+      Platform.OS === 'web' &&
+      typeof cameraModule.CameraView.isAvailableAsync === 'function'
+    ) {
+      const availableOnWeb = await cameraModule.CameraView.isAvailableAsync();
+      if (!availableOnWeb) {
+        return { kind: 'unavailable' };
+      }
+    }
+
+    const response = await methods.getAsync();
+    return { kind: 'checked', status: mapPermissionResponse(response) };
+  } catch {
+    return { kind: Platform.OS === 'web' ? 'web-error' : 'error' };
+  }
+}
+
+/**
+ * Whether the loaded module can render a preview and read permissions.
+ *
+ * Computed once from the module shape so the initial state already reflects
+ * a missing module or permission getter, instead of flipping it from an
+ * effect.
+ */
+function canUseCameraModule(mod: ExpoCameraModule | null): boolean {
+  return Boolean(mod?.CameraView && getPermissionMethods(mod)?.getAsync);
+}
+
+/**
+ * Drives `CameraPreview` availability, permission and AppState lifecycle.
+ *
+ * Availability starts from the module shape (`canUseCameraModule`), and
+ * `refreshPermission` splits the async read (`checkPermission`) from the
+ * state update (`applyPermissionCheck`, run in a promise callback), so no
+ * state is set synchronously from an effect. A rejected permission check
+ * only marks the camera unavailable when no check has succeeded yet; after
+ * one success, a transient rejection (e.g. while resuming from background)
+ * keeps the previous availability and permission status until the next
+ * check.
+ */
 export function useCameraLifecycle({
   active,
   enableBarcodeScanner,
@@ -126,7 +190,7 @@ export function useCameraLifecycle({
 }: UseCameraLifecycleParams) {
   const [cameraModule] = useState<ExpoCameraModule | null>(() => loadExpoCamera());
   const [isAvailable, setIsAvailable] = useState<boolean>(() =>
-    Boolean(cameraModule?.CameraView)
+    canUseCameraModule(cameraModule)
   );
   const [permissionStatus, setPermissionStatus] =
     useState<CameraPreviewPermissionStatus>(() =>
@@ -135,6 +199,7 @@ export function useCameraLifecycle({
   const [appState, setAppState] = useState<AppStateStatus>(getInitialAppState);
 
   const mountedRef = useRef(true);
+  const hasCheckedPermissionRef = useRef(false);
   const lastScanTimestampRef = useRef(0);
 
   useEffect(() => {
@@ -144,53 +209,36 @@ export function useCameraLifecycle({
     };
   }, []);
 
-  const refreshPermission = useCallback(async () => {
-    if (!cameraModule?.CameraView) {
-      if (mountedRef.current) {
-        setIsAvailable(false);
-      }
+  const applyPermissionCheck = useCallback((result: PermissionCheck) => {
+    if (!mountedRef.current) {
       return;
     }
-
-    const methods = getPermissionMethods(cameraModule);
-
-    try {
-      if (
-        Platform.OS === 'web' &&
-        typeof cameraModule.CameraView.isAvailableAsync === 'function'
-      ) {
-        const availableOnWeb = await cameraModule.CameraView.isAvailableAsync();
-        if (!availableOnWeb) {
-          if (mountedRef.current) {
-            setIsAvailable(false);
-          }
-          return;
-        }
-      }
-
-      if (!methods?.getAsync) {
-        if (mountedRef.current) {
+    switch (result.kind) {
+      case 'checked':
+        hasCheckedPermissionRef.current = true;
+        setIsAvailable(true);
+        setPermissionStatus(result.status);
+        return;
+      case 'unavailable':
+        setIsAvailable(false);
+        return;
+      case 'web-error':
+        setPermissionStatus('undetermined');
+        return;
+      case 'error':
+        if (!hasCheckedPermissionRef.current) {
           setIsAvailable(false);
         }
         return;
-      }
-
-      const response = await methods.getAsync();
-      if (mountedRef.current) {
-        setIsAvailable(true);
-        setPermissionStatus(mapPermissionResponse(response));
-      }
-    } catch {
-      if (!mountedRef.current) {
+      case 'skipped':
         return;
-      }
-      if (Platform.OS === 'web') {
-        setPermissionStatus('undetermined');
-        return;
-      }
-      setIsAvailable(false);
     }
-  }, [cameraModule]);
+  }, []);
+
+  const refreshPermission = useCallback(
+    () => checkPermission(cameraModule).then(applyPermissionCheck),
+    [applyPermissionCheck, cameraModule]
+  );
 
   useEffect(() => {
     void refreshPermission();

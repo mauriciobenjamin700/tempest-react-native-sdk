@@ -1,10 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { LayoutChangeEvent } from 'react-native';
 import { Gesture } from 'react-native-gesture-handler';
 import {
   Easing,
   interpolate,
   ReduceMotion,
+  type SharedValue,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -26,12 +27,35 @@ type UseModalSheetAnimationParams = {
   onClose: () => void;
 };
 
+/**
+ * Drives the open/close animation and the drag-to-dismiss gesture of `ModalSheet`.
+ *
+ * `mounted` is raised during render (the "adjust state when a prop changes" pattern)
+ * instead of inside the effect, so opening does not trigger a cascading re-render; it
+ * is only lowered from the close animation callback, after the sheet has slid out.
+ *
+ * `onClose` is read through a ref so the pan gesture is created once and never rebuilt
+ * when the parent passes a new inline callback on each render, which would otherwise
+ * reattach the gesture to the native handler mid-interaction.
+ */
 export function useModalSheetAnimation({
   visible,
   onClose,
 }: UseModalSheetAnimationParams) {
   const [mounted, setMounted] = useState(visible);
+  if (visible && !mounted) {
+    setMounted(true);
+  }
   const reducedMotion = useReducedMotion();
+  const onCloseRef = useRef(onClose);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  const requestClose = useCallback(() => {
+    onCloseRef.current();
+  }, []);
 
   const sheetHeight = useSharedValue(DEFAULT_SHEET_HEIGHT);
   const translateY = useSharedValue(DEFAULT_SHEET_HEIGHT);
@@ -39,7 +63,6 @@ export function useModalSheetAnimation({
 
   useEffect(() => {
     if (visible) {
-      setMounted(true);
       if (reducedMotion) {
         translateY.set(0);
         backdropOpacity.set(withTiming(1, { duration: 180, easing: EASE_OUT }));
@@ -86,7 +109,63 @@ export function useModalSheetAnimation({
     }
   }, [visible, mounted, reducedMotion, sheetHeight, translateY, backdropOpacity]);
 
-  const panGesture = useMemo(
+  const panGesture = useDismissPanGesture({
+    onDismiss: requestClose,
+    sheetHeight,
+    translateY,
+    backdropOpacity,
+  });
+
+  const backdropStyle = useAnimatedStyle(() => ({
+    opacity: backdropOpacity.get(),
+  }));
+
+  const sheetAnimatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: translateY.get() }],
+    opacity: reducedMotion ? backdropOpacity.get() : 1,
+  }));
+
+  const onSheetLayout = useCallback(
+    (event: LayoutChangeEvent) => {
+      const measured = event.nativeEvent.layout.height;
+      if (measured > 0) {
+        sheetHeight.set(measured);
+      }
+    },
+    [sheetHeight]
+  );
+
+  return {
+    mounted,
+    panGesture,
+    backdropStyle,
+    sheetAnimatedStyle,
+    onSheetLayout,
+  };
+}
+
+type UseDismissPanGestureParams = {
+  onDismiss: () => void;
+  sheetHeight: SharedValue<number>;
+  translateY: SharedValue<number>;
+  backdropOpacity: SharedValue<number>;
+};
+
+/**
+ * Builds the drag-to-dismiss pan gesture: follows the finger downwards (damped upwards)
+ * and, past the distance or velocity threshold, slides the sheet out and calls
+ * `onDismiss` on the JS thread; otherwise it springs back to the open position.
+ *
+ * `onDismiss` must be referentially stable (the caller passes a ref-backed callback),
+ * because the gesture is memoized on it and rebuilding it would reattach the handler.
+ */
+function useDismissPanGesture({
+  onDismiss,
+  sheetHeight,
+  translateY,
+  backdropOpacity,
+}: UseDismissPanGestureParams) {
+  return useMemo(
     () =>
       Gesture.Pan()
         .onUpdate((event) => {
@@ -120,7 +199,7 @@ export function useModalSheetAnimation({
                 (finished) => {
                   'worklet';
                   if (finished) {
-                    scheduleOnRN(onClose);
+                    scheduleOnRN(onDismiss);
                   }
                 }
               )
@@ -138,33 +217,6 @@ export function useModalSheetAnimation({
             );
           }
         }),
-    [onClose, sheetHeight, translateY, backdropOpacity]
+    [onDismiss, sheetHeight, translateY, backdropOpacity]
   );
-
-  const backdropStyle = useAnimatedStyle(() => ({
-    opacity: backdropOpacity.get(),
-  }));
-
-  const sheetAnimatedStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: translateY.get() }],
-    opacity: reducedMotion ? backdropOpacity.get() : 1,
-  }));
-
-  const onSheetLayout = useCallback(
-    (event: LayoutChangeEvent) => {
-      const measured = event.nativeEvent.layout.height;
-      if (measured > 0) {
-        sheetHeight.set(measured);
-      }
-    },
-    [sheetHeight]
-  );
-
-  return {
-    mounted,
-    panGesture,
-    backdropStyle,
-    sheetAnimatedStyle,
-    onSheetLayout,
-  };
 }

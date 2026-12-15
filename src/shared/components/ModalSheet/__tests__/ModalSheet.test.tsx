@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
 import { ModalSheet } from '../index';
@@ -52,19 +52,30 @@ jest.mock('react-native-reanimated', () => {
   };
 });
 
+type PanEndEvent = { translationY: number; velocityY: number };
+
+const mockPanHandlers: { onEnd?: (event: PanEndEvent) => void } = {};
+const mockCreatePan = jest.fn();
+
 jest.mock('react-native-gesture-handler', () => {
   const { View } = require('react-native');
   const createPan = () => {
+    mockCreatePan();
     const pan = {
       onUpdate: () => pan,
-      onEnd: () => pan,
+      onEnd: (handler: (event: PanEndEvent) => void) => {
+        mockPanHandlers.onEnd = handler;
+        return pan;
+      },
     };
     return pan;
   };
 
   return {
     Gesture: { Pan: createPan },
-    GestureDetector: ({ children }: { children: unknown }) => children,
+    GestureDetector: ({ children }: { children: unknown }) => (
+      <View testID="modal-sheet-gesture-detector">{children}</View>
+    ),
     GestureHandlerRootView: View,
   };
 });
@@ -74,6 +85,11 @@ jest.mock('react-native-safe-area-context', () => ({
 }));
 
 describe('ModalSheet', () => {
+  beforeEach(() => {
+    mockCreatePan.mockClear();
+    mockPanHandlers.onEnd = undefined;
+  });
+
   it('renders nothing when visible is false', async () => {
     await render(
       <ModalSheet visible={false} title="Configurações" onClose={jest.fn()}>
@@ -163,5 +179,67 @@ describe('ModalSheet', () => {
 
     expect(screen.getByText('X')).toBeTruthy();
     expect(screen.getByText('Conteúdo rolável')).toBeTruthy();
+  });
+
+  it('attaches the drag gesture to the grabber and header only, not to the scrollable body', async () => {
+    await render(
+      <ModalSheet visible scrollable title="Lista longa" onClose={jest.fn()}>
+        <Text>Item rolável</Text>
+      </ModalSheet>
+    );
+
+    const detector = screen.getByTestId('modal-sheet-gesture-detector');
+    expect(within(detector).getByText('Lista longa')).toBeTruthy();
+    expect(within(detector).queryByText('Item rolável')).toBeNull();
+    expect(screen.getByText('Item rolável')).toBeTruthy();
+  });
+
+  it('calls onClose when the sheet is dragged down past the dismiss threshold', async () => {
+    const onClose = jest.fn();
+
+    await render(
+      <ModalSheet visible title="Filtros" onClose={onClose}>
+        <Text>Opções</Text>
+      </ModalSheet>
+    );
+
+    mockPanHandlers.onEnd?.({ translationY: 120, velocityY: 0 });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('snaps back without closing when the drag stays below the dismiss threshold', async () => {
+    const onClose = jest.fn();
+
+    await render(
+      <ModalSheet visible title="Filtros" onClose={onClose}>
+        <Text>Opções</Text>
+      </ModalSheet>
+    );
+
+    mockPanHandlers.onEnd?.({ translationY: 20, velocityY: 100 });
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('keeps the pan gesture stable and calls the latest onClose after a rerender', async () => {
+    const firstOnClose = jest.fn();
+    const latestOnClose = jest.fn();
+
+    const { rerender } = await render(
+      <ModalSheet visible title="Filtros" onClose={firstOnClose}>
+        <Text>Opções</Text>
+      </ModalSheet>
+    );
+    const createdBeforeRerender = mockCreatePan.mock.calls.length;
+
+    await rerender(
+      <ModalSheet visible title="Filtros" onClose={latestOnClose}>
+        <Text>Opções</Text>
+      </ModalSheet>
+    );
+
+    expect(mockCreatePan.mock.calls.length).toBe(createdBeforeRerender);
+    mockPanHandlers.onEnd?.({ translationY: 0, velocityY: 900 });
+    expect(firstOnClose).not.toHaveBeenCalled();
+    expect(latestOnClose).toHaveBeenCalledTimes(1);
   });
 });

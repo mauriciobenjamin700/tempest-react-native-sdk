@@ -50,7 +50,7 @@ export function ShowcaseSidebar({
         showsVerticalScrollIndicator={false}>
         {groups.length === 0 ? (
           <ThemedText type="caption" themeColor="textMuted" style={styles.emptyText}>
-            Nenhum componente encontrado para "{searchQuery}".
+            {`Nenhum componente encontrado para "${searchQuery}".`}
           </ThemedText>
         ) : (
           groups.map((group) => (

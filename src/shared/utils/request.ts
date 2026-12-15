@@ -6,6 +6,12 @@
  * cross-origin.
  */
 
+import {
+  buildUrl,
+  isCrossOriginAbsolute,
+  resolveCredentials,
+} from "./requestUrl";
+
 export type HttpMethod = "GET" | "HEAD" | "POST" | "PUT" | "PATCH" | "DELETE";
 
 export type ResponseType = "auto" | "json" | "text" | "blob" | "arrayBuffer";
@@ -57,12 +63,12 @@ export interface RetryOptions {
 /**
  * Auth adapter
  * @param getAccessToken - a function that returns the current access token (or undefined if not available).
- * @param refreshAccessToken - a function that refreshes the access token. It should throw an error if the refresh fails.
- * @param onAuthFailure - an optional function that is called when the access token cannot be refreshed (e.g., user needs to log in again).
+ * @param refreshAccessToken - a function that refreshes the access token. It should throw an error if the refresh fails. It receives an optional AbortSignal that fires when the refresh exceeds the client's `requestTimeoutMs`; forward it to the underlying fetch so the refresh is actually cancelled.
+ * @param onAuthFailure - an optional function that is called once per failed refresh (not once per request waiting on it) when the access token cannot be refreshed (e.g., user needs to log in again). A refresh that times out does not call it.
  */
 export interface AuthAdapter {
   getAccessToken: () => string | undefined | Promise<string | undefined>;
-  refreshAccessToken: () => Promise<void>;
+  refreshAccessToken: (signal?: AbortSignal) => Promise<void>;
   onAuthFailure?: () => void;
 }
 
@@ -90,7 +96,7 @@ export interface CsrfAdapter {
  * @param requestTimeoutMs - the timeout in milliseconds for regular requests. Defaults to 15 seconds.
  * @param uploadTimeoutMs - the timeout in milliseconds for file upload requests. Defaults to 5 minutes.
  * @param credentials - the credentials option for fetch for same-origin requests (or requests without a baseURL). Defaults to "include".
- * @param allowCredentialsCrossOrigin - when true, also allows `credentials: "include"` for absolute URLs with a DIFFERENT origin from the baseURL. Defaults to false — by default the client never sends cookies/credentials to a cross-origin destination without an explicit request (see `resolveCredentials`).
+ * @param allowCredentialsCrossOrigin - when true, also allows `credentials: "include"`, the Authorization header and the CSRF token (send and capture) for absolute URLs with a DIFFERENT origin from the baseURL. Defaults to false — by default the client never sends cookies, bearer tokens or CSRF tokens to a cross-origin destination, nor accepts a CSRF token from one, without an explicit opt-in (see `resolveCredentials` and `HttpClient.isTrustedOrigin`).
  * @param auth - an optional AuthAdapter for handling authentication.
  * @param csrf - an optional CsrfAdapter for handling CSRF tokens.
  * @param retry - an optional RetryOptions object for configuring retry behavior.
@@ -166,95 +172,121 @@ function createInMemoryCsrfAdapter(
   };
 }
 
-function sleep(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+/**
+ * sleep waits `ms` milliseconds, settling early when `signal` aborts so a retry backoff never outlives a caller cancellation.
+ * @param ms - how long to wait, in milliseconds.
+ * @param signal - an optional AbortSignal; when it aborts the promise rejects with its reason (or an AbortError) and the timer is cleared.
+ * @returns a Promise that resolves after `ms` or rejects when `signal` aborts.
+ */
+function sleep(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(abortReason(signal));
+      return;
+    }
+    const onAbort = (): void => {
+      clearTimeout(timer);
+      reject(abortReason(signal));
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
 }
 
 /**
- * isAbsoluteUrl indicates whether `path` is already a complete URL (http/https) instead of a relative path.
- * @param path - the string to test.
- * @returns true if `path` start with http:// or https://.
+ * isAbortError detects an abort without `instanceof DOMException`, which throws a ReferenceError on React Native runtimes that do not define DOMException.
+ * @param error - the value thrown by fetch or by an aborted wait.
+ * @returns whether the value is an AbortError.
  */
-function isAbsoluteUrl(path: string): boolean {
-  return /^https?:\/\//i.test(path);
+function isAbortError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    (error as { name?: unknown }).name === "AbortError"
+  );
 }
 
 /**
- * buildUrl constructs a full URL by combining a base URL, a path, and optional query parameters. It handles both absolute and relative paths, and appends query parameters in a URL-encoded format.
- * @param baseURL - the base URL to which the path will be appended. If the path is absolute, this parameter is ignored.
- * @param path - the path to append to the base URL. Can be absolute or relative.
- * @param params - an optional object containing query parameters to be appended to the URL. The keys and values will be URL-encoded.
- * @returns returns the constructed URL as a string.
+ * abortReason returns the reason an AbortSignal carries, falling back to a standard AbortError DOMException when the runtime does not populate it.
+ * @param signal - the aborted signal, if any.
+ * @returns the value to reject with.
  */
-function buildUrl(
-  baseURL: string | undefined,
-  path: string,
-  params?: RequestOptions["params"],
-): string {
-  const base = isAbsoluteUrl(path) ? path : `${baseURL ?? ""}${path}`;
-
-  if (!params) return base;
-
-  const search = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) {
-    if (value === undefined || value === null) continue;
-    search.append(key, String(value));
+function abortReason(signal: AbortSignal | undefined): unknown {
+  if (signal?.reason !== undefined) return signal.reason;
+  if (typeof DOMException !== "undefined") {
+    return new DOMException("Aborted", "AbortError");
   }
-  const query = search.toString();
-  if (!query) return base;
-
-  return base.includes("?") ? `${base}&${query}` : `${base}?${query}`;
+  return Object.assign(new Error("Aborted"), { name: "AbortError" });
 }
 
 /**
- * isCrossOriginAbsolute indicates whether `path` is an absolute URL whose origin differs from the configured `baseURL`.
- * Used only to decide credentials by default — it never blocks the request itself.
- * @param path - the request path or URL.
- * @param baseURL - o baseURL configurado no client, se houver.
- * @returns true if `path` is absolute and points to an origin different from the baseURL (or no baseURL exists).
+ * makeCancelledError builds the standard error for a caller-initiated abort.
+ * @param url - the request URL.
+ * @param cause - the underlying abort reason, if any.
+ * @returns an HttpError flagged with `isCancelledError`.
  */
-function isCrossOriginAbsolute(
-  path: string,
-  baseURL: string | undefined,
-): boolean {
-  if (!isAbsoluteUrl(path)) return false;
-  if (!baseURL) return true; // absolute URL without a configured baseURL: treat as external
-  try {
-    const pathOrigin = new URL(path).origin;
-    const baseOrigin = new URL(
-      isAbsoluteUrl(baseURL)
-        ? baseURL
-        : `${typeof window !== "undefined" ? window.location.origin : "http://localhost"}${baseURL}`,
-    ).origin;
-    return pathOrigin !== baseOrigin;
-  } catch {
-    return true; // origin could not be determined: assume the most restrictive case
-  }
+function makeCancelledError(url: string, cause?: unknown): HttpError {
+  const error = makeHttpError("Requisição cancelada", {
+    isCancelledError: true,
+    url,
+  });
+  error.name = "RequestCancelledError";
+  if (cause !== undefined) error.cause = cause;
+  return error;
 }
 
 /**
- * resolveCredentials determines the request's `credentials` value. Rule: never
- * send credentials to an absolute cross-origin destination unless explicitly
- * requested (per request or through `allowCredentialsCrossOrigin` in the config).
- * Prevents leaking session cookies to a third-party API accidentally passed as
- * an absolute URL.
- * @param config - the HttpClient configuration.
- * @param perRequest - the `credentials` value passed for this specific request, if any.
- * @param path - the request path or URL.
- * @returns the RequestCredentials value to use with fetch.
+ * makeSessionExpiredError builds the standard 401 error raised when the session cannot be renewed.
+ * @returns an HttpError flagged with `isAuthError`.
  */
-function resolveCredentials(
-  config: HttpClientConfig,
-  perRequest: RequestCredentials | undefined,
-  path: string,
-): RequestCredentials {
-  if (perRequest) return perRequest;
+function makeSessionExpiredError(): HttpError {
+  return makeHttpError("Sessão expirada", {
+    status: 401,
+    isAuthError: true,
+  });
+}
 
-  const crossOrigin = isCrossOriginAbsolute(path, config.baseURL);
-  if (crossOrigin && !config.allowCredentialsCrossOrigin) {
-    return "same-origin";
+/**
+ * waitForRefresh lets one caller wait on the shared in-flight refresh while honouring its own AbortSignal: an abort rejects only this caller (with `isCancelledError`) and leaves the refresh running for the other waiters.
+ * @param refresh - the shared single-flight refresh promise.
+ * @param signal - the caller's AbortSignal, if any.
+ * @param url - the request URL, attached to the cancellation error.
+ * @returns a Promise that settles like `refresh`, or rejects early on abort.
+ */
+function waitForRefresh(
+  refresh: Promise<void>,
+  signal: AbortSignal | undefined,
+  url: string,
+): Promise<void> {
+  if (!signal) return refresh;
+  if (signal.aborted) {
+    return Promise.reject(makeCancelledError(url, abortReason(signal)));
   }
-  return config.credentials ?? "include";
+  return new Promise((resolve, reject) => {
+    const onAbort = (): void => {
+      reject(makeCancelledError(url, abortReason(signal)));
+    };
+    signal.addEventListener("abort", onAbort, { once: true });
+    refresh.then(resolve, reject).finally(() => {
+      signal.removeEventListener("abort", onAbort);
+    });
+  });
+}
+
+/**
+ * parseJsonBody reads a JSON response as text and parses it only when non-empty, so an empty body served with a JSON Content-Type (e.g. a 200/201 with no payload) yields `{}` — the same value as a 204 — instead of a SyntaxError.
+ * @param response - the response to read.
+ * @returns the parsed JSON, or an empty object for an empty body.
+ */
+async function parseJsonBody<T>(
+  response: Response,
+): Promise<T | Record<string, never>> {
+  const text = await response.text();
+  if (!text.trim()) return {};
+  return JSON.parse(text) as T;
 }
 
 /**
@@ -414,6 +446,18 @@ export class HttpClient {
     this.csrf = config.csrf ?? createInMemoryCsrfAdapter();
   }
 
+  /**
+   * isTrustedOrigin decides whether the Authorization header and the CSRF token may travel with (and a CSRF token may be captured from) a request to `path`: relative paths and absolute URLs on the baseURL's origin are trusted; any other absolute URL is trusted only with the explicit `allowCredentialsCrossOrigin` opt-in (the same switch that governs cookies in `resolveCredentials`).
+   * @param path - the request path or absolute URL.
+   * @returns true when secrets may be attached to the request.
+   */
+  private isTrustedOrigin(path: string): boolean {
+    return (
+      Boolean(this.config.allowCredentialsCrossOrigin) ||
+      !isCrossOriginAbsolute(path, this.config.baseURL)
+    );
+  }
+
   get<T>(
     path: string,
     options: Omit<RequestOptions, "method" | "body"> = {},
@@ -461,6 +505,7 @@ export class HttpClient {
 
   /**
    * executeWithRetry is a private method that attempts to execute an HTTP request with retry logic. It handles retries based on the provided RetryOptions or default behavior, and it will retry the request if certain conditions are met (e.g., network errors, timeouts, or server errors for idempotent methods). If the maximum number of retries is reached, the error is not retryable, or the error is a user-initiated cancellation, it throws the error.
+   * A user abort is never retried: when the caller's signal is already aborted (even if the failure surfaced as a network error) or aborts during the backoff sleep, it throws an `isCancelledError` HttpError right away instead of waiting out the delay.
    * @param path - the URL path for the request, which will be combined with the baseURL if provided.
    * @param options - an object containing request options such as method, body, headers, query parameters, and retry configuration.
    * @param attempt - the current attempt number, starting from 0. This is used to calculate the delay for retries and to determine if the maximum number of retries has been reached.
@@ -482,7 +527,11 @@ export class HttpClient {
       const httpError = error as HttpError;
 
       if (!retryConfig) throw httpError;
-      if (httpError.isCancelledError) throw httpError; // nunca retria abort do usuário
+      if (httpError.isCancelledError) throw httpError;
+
+      const signal = options.signal;
+      const url = buildUrl(this.config.baseURL, path, options.params);
+      if (signal?.aborted) throw makeCancelledError(url, abortReason(signal));
 
       const maxRetries = retryConfig.retries ?? 2;
       if (attempt >= maxRetries) throw httpError;
@@ -494,7 +543,11 @@ export class HttpClient {
       const baseDelay = retryConfig.baseDelayMs ?? 300;
       const maxDelay = retryConfig.maxDelayMs ?? 5_000;
       const delay = Math.min(baseDelay * 2 ** attempt, maxDelay);
-      await sleep(delay);
+      try {
+        await sleep(delay, signal);
+      } catch (reason) {
+        throw makeCancelledError(url, reason);
+      }
 
       return this.executeWithRetry<T, TBody>(path, options, attempt + 1);
     }
@@ -502,6 +555,9 @@ export class HttpClient {
 
   /**
    * executeOnce is a private method that performs a single HTTP request without any retry logic. It constructs the request URL, sets up headers (including authentication and CSRF tokens), resolves credentials safely for cross-origin absolute URLs, handles timeouts, and processes the response. If the response indicates an authentication failure (401), it delegates to handleUnauthorized, passing along the token that was used for this specific request. If the request fails for other reasons, it throws an HttpError with details about the failure.
+   * Origin gate: the Authorization header and the CSRF token are only sent to, and a rotated CSRF token is only captured from, a trusted origin (see `isTrustedOrigin`), so an absolute URL pointing at a third party never receives the bearer token nor plants a CSRF token. A 401 only triggers a refresh when a token was actually sent.
+   * Public auth routes (login, refresh, password recovery) never attach a token nor trigger a refresh, because a 401 there means invalid credentials. The token used is kept so a 401 can be compared against the current token in handleUnauthorized (latecomer outside the single-flight overlap window).
+   * Body reads (success and error) run under the same timeout/abort and go through normalizeFetchError, so an abort while streaming the body surfaces as `isTimeoutError`/`isCancelledError` instead of a raw AbortError.
    * @param path - the URL path for the request, which will be combined with the baseURL if provided.
    * @param options - an object containing request options such as method, body, headers, query parameters, and timeout configuration.
    * @returns return a promise that resolves to the response data of type T if the request is successful, or rejects with an HttpError if the request fails.
@@ -550,25 +606,25 @@ export class HttpClient {
         headers["Content-Type"] ??= "application/json";
       }
 
-      // Rotas públicas de autenticação (login, refresh, recuperação) NUNCA devem
-      // tentar renovar token ao receber 401 (pois 401 no login significa credenciais inválidas).
       const isPublicAuthEndpoint =
         /\/auth\/(login|refresh|recuperar-senha|redefinir-senha)(\/|$|\?)/i.test(
           path,
         );
+      const trustedOrigin = this.isTrustedOrigin(path);
 
-      // Guardamos o token usado nesta request específica: se ela tomar 401,
-      // comparamos contra o token vigente naquele momento pra saber se
-      // outro fluxo já refrescou nesse meio-tempo (retardatário fora da
-      // janela de overlap do single-flight).
       let tokenUsedForThisRequest: string | undefined;
-      if (!skipAuth && !isPublicAuthEndpoint && this.config.auth) {
+      if (
+        !skipAuth &&
+        !isPublicAuthEndpoint &&
+        trustedOrigin &&
+        this.config.auth
+      ) {
         tokenUsedForThisRequest = await this.config.auth.getAccessToken();
         if (tokenUsedForThisRequest)
           headers.Authorization = `Bearer ${tokenUsedForThisRequest}`;
       }
 
-      if (STATE_CHANGING_METHODS.has(method)) {
+      if (trustedOrigin && STATE_CHANGING_METHODS.has(method)) {
         const csrfToken = this.csrf.getToken();
         if (csrfToken) {
           headers[this.csrf.headerName ?? DEFAULT_CSRF_HEADER_NAME] = csrfToken;
@@ -610,16 +666,12 @@ export class HttpClient {
 
       await this.config.onResponse?.({ url, response });
 
-      // Captura/rotaciona CSRF de qualquer response — exige que o backend
-      // exponha o header via Access-Control-Expose-Headers.
-      const csrfHeaderName = this.csrf.headerName ?? DEFAULT_CSRF_HEADER_NAME;
-      const newCsrfToken = response.headers.get(csrfHeaderName);
-      if (newCsrfToken) this.csrf.setToken(newCsrfToken);
+      if (trustedOrigin) {
+        const csrfHeaderName = this.csrf.headerName ?? DEFAULT_CSRF_HEADER_NAME;
+        const newCsrfToken = response.headers.get(csrfHeaderName);
+        if (newCsrfToken) this.csrf.setToken(newCsrfToken);
+      }
 
-      // Só aciona renovação automática (refresh token) se:
-      // 1. A resposta foi 401 Unauthorized;
-      // 2. NÃO é um endpoint público de auth (/auth/login, /auth/refresh, etc.);
-      // 3. A requisição realmente enviou um access_token que expirou (`Boolean(tokenUsedForThisRequest)`).
       if (
         response.status === 401 &&
         !skipAuth &&
@@ -635,22 +687,41 @@ export class HttpClient {
         );
       }
 
+      const readBody = async <R>(read: () => Promise<R>): Promise<R> => {
+        try {
+          return await read();
+        } catch (readError) {
+          throw this.normalizeFetchError(
+            readError,
+            method,
+            url,
+            timeout,
+            controller.signal,
+            signal,
+          );
+        }
+      };
+
       if (!response.ok) {
-        throw await this.buildHttpError(response, url);
+        const rawBody = await readBody(() => response.text());
+        throw await this.buildHttpError(response, url, rawBody);
       }
 
-      return (await this.parseResponse<T>(response, responseType)) as T;
+      return (await readBody(() =>
+        this.parseResponse<T>(response, responseType),
+      )) as T;
     } finally {
       clearTimeout(timeoutId);
     }
   }
 
   /**
-   * handleUnauthorized handles the case when an HTTP request returns a 401 Unauthorized response. First it checks whether the access token has changed since the original request was made — if so, another concurrent flow already refreshed it (a "latecomer" arriving outside the single-flight overlap window), so it retries immediately with the current token instead of triggering a redundant refresh. Otherwise, it attempts to refresh the access token using the provided AuthAdapter (single-flight: concurrent callers await the same in-flight promise) and retries the original request once with the new token. If the token refresh fails or no AuthAdapter is configured, it throws an HttpError indicating that the session has expired.
+   * handleUnauthorized handles the case when an HTTP request returns a 401 Unauthorized response. First it checks whether the access token has changed since the original request was made — if so, another concurrent flow already refreshed it (a "latecomer" arriving outside the single-flight overlap window), so it retries immediately with the current token instead of triggering a redundant refresh. Otherwise, it attempts to refresh the access token using the provided AuthAdapter (single-flight: concurrent callers await the same in-flight promise, see `runRefresh`) and retries the original request once with the new token, without allowing a new refresh cycle. If the token refresh fails or no AuthAdapter is configured, it throws an HttpError indicating that the session has expired.
+   * Each caller waits on the shared refresh only while its own signal is live: aborting the caller rejects that caller with `isCancelledError` without cancelling the refresh other callers depend on.
    * @param path - the URL path for the original request that resulted in a 401 response.
    * @param options - an object containing the original request options, which will be used to retry the request after refreshing the token.
    * @param tokenUsedForThisRequest - the access token that was actually used on the request that received the 401, used to detect whether a refresh already happened elsewhere.
-   * @returns returns a Promise that resolves to the response data of type T if the request is successful after refreshing the token (or after detecting an already-fresh token), or rejects with an HttpError if the token refresh fails or if there is no AuthAdapter configured.
+   * @returns returns a Promise that resolves to the response data of type T if the request is successful after refreshing the token (or after detecting an already-fresh token), or rejects with an HttpError if the token refresh fails, times out, the caller aborts, or if there is no AuthAdapter configured.
    */
   private async handleUnauthorized<T, TBody>(
     path: string,
@@ -658,11 +729,7 @@ export class HttpClient {
     tokenUsedForThisRequest: string | undefined,
   ): Promise<T> {
     const auth = this.config.auth;
-    if (!auth)
-      throw makeHttpError("Sessão expirada", {
-        status: 401,
-        isAuthError: true,
-      });
+    if (!auth) throw makeSessionExpiredError();
 
     const currentToken = await auth.getAccessToken();
     if (currentToken && currentToken !== tokenUsedForThisRequest) {
@@ -672,34 +739,17 @@ export class HttpClient {
       });
     }
 
-    try {
-      // Single-flight local: se já existe um refresh rodando, todas as
-      // requests que tomarem 401 ao mesmo tempo esperam a MESMA promise
-      // em vez de disparar refreshes paralelos.
-      if (!this.refreshInFlight) {
-        this.refreshInFlight = auth.refreshAccessToken().finally(() => {
-          this.refreshInFlight = null;
-        });
-      }
-      await this.refreshInFlight;
-    } catch {
-      auth.onAuthFailure?.();
-      throw makeHttpError("Sessão expirada", {
-        status: 401,
-        isAuthError: true,
+    if (!this.refreshInFlight) {
+      this.refreshInFlight = this.runRefresh(auth).finally(() => {
+        this.refreshInFlight = null;
       });
     }
+    await waitForRefresh(
+      this.refreshInFlight,
+      options.signal,
+      buildUrl(this.config.baseURL, path, options.params),
+    );
 
-    const newToken = await auth.getAccessToken();
-    if (!newToken) {
-      auth.onAuthFailure?.();
-      throw makeHttpError("Sessão expirada", {
-        status: 401,
-        isAuthError: true,
-      });
-    }
-
-    // Re-executa uma única vez, sem permitir novo ciclo de refresh.
     return this.executeOnce<T, TBody>(path, {
       ...options,
       skipAuthRetry: true,
@@ -707,16 +757,59 @@ export class HttpClient {
   }
 
   /**
-   * buildHttpError is a private method that constructs an HttpError object based on the response from a failed HTTP request. It reads the response body, attempts to parse it as JSON to extract error details (including structured field-level errors when the backend provides them), and creates an HttpError with the appropriate message, status code, and additional information. It also invokes the onError callback if provided in the HttpClientConfig.
+   * runRefresh performs one refresh for the single-flight in handleUnauthorized. It is bounded by the client's `requestTimeoutMs` (the refresh is shared, so no single caller's timeout or signal governs it): on expiry the AbortSignal handed to `refreshAccessToken` fires and the refresh rejects with an `isTimeoutError` HttpError, without calling `onAuthFailure` — a slow network is not a lost session.
+   * `onAuthFailure` runs here, once per failed refresh, when `refreshAccessToken` rejects or when it resolves without leaving an access token; every waiting request then rejects with the same "session expired" error.
+   * @param auth - the configured AuthAdapter.
+   * @returns a Promise that resolves once a new access token is available.
+   */
+  private async runRefresh(auth: AuthAdapter): Promise<void> {
+    const timeout = this.config.requestTimeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS;
+    const controller = new AbortController();
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    const timedOut = new Promise<never>((_, reject) => {
+      timeoutId = setTimeout(() => {
+        const error = makeHttpError(
+          `Tempo limite excedido (${timeout}ms) ao renovar a sessão`,
+          { isTimeoutError: true },
+        );
+        error.name = "RequestTimeoutError";
+        reject(error);
+        controller.abort(error);
+      }, timeout);
+    });
+
+    try {
+      await Promise.race([
+        auth.refreshAccessToken(controller.signal),
+        timedOut,
+      ]);
+    } catch (error) {
+      if (controller.signal.aborted) throw error;
+      auth.onAuthFailure?.();
+      throw makeSessionExpiredError();
+    } finally {
+      clearTimeout(timeoutId);
+    }
+
+    const newToken = await auth.getAccessToken();
+    if (!newToken) {
+      auth.onAuthFailure?.();
+      throw makeSessionExpiredError();
+    }
+  }
+
+  /**
+   * buildHttpError is a private method that constructs an HttpError object based on the response from a failed HTTP request. It receives the already-read response body (read by the caller under the request's timeout/abort so read failures are normalized), attempts to parse it as JSON to extract error details (including structured field-level errors when the backend provides them), and creates an HttpError with the appropriate message, status code, and additional information. It also invokes the onError callback if provided in the HttpClientConfig.
    * @param response - the Response object from the failed HTTP request, which contains the status code and response body.
    * @param url - the URL of the request that resulted in the error, used for logging and debugging purposes.
+   * @param rawBody - the response body as text (possibly empty).
    * @returns return a error object of type HttpError that encapsulates the details of the HTTP error, including the status code, error message, field errors, and any additional information extracted from the response body.
    */
   private async buildHttpError(
     response: Response,
     url: string,
+    rawBody: string,
   ): Promise<HttpError> {
-    const rawBody = await response.text();
     const parsed = parseErrorBody(rawBody);
     const error = makeHttpError(
       parsed.message || `HTTP error ${response.status}`,
@@ -739,7 +832,7 @@ export class HttpClient {
    * @param url - the URL of the request that resulted in the error, used for logging and debugging purposes.
    * @param timeout - the timeout value in milliseconds that was set for the request, used to indicate if the error was due to a timeout.
    * @param ownController - this client's own AbortSignal (the one driven by the timeout). Checked to tell our timeout apart from an external cancellation.
-   * @param externalSignal - the caller-provided AbortSignal, if any.
+   * @param externalSignal - the caller-provided AbortSignal, if any. Kept for intent only: an abort that is not our own timeout (`ownController.aborted`) is attributed to the caller.
    * @returns returns an HttpError object that encapsulates the details of the error, including whether it was a network error, timeout error, or a cancelled request, along with the relevant message and context.
    */
   private normalizeFetchError(
@@ -752,7 +845,7 @@ export class HttpClient {
   ): HttpError {
     let httpError: HttpError;
 
-    if (error instanceof DOMException && error.name === "AbortError") {
+    if (isAbortError(error)) {
       if (ownController.aborted) {
         httpError = makeHttpError(
           `Tempo limite excedido (${timeout}ms) ao chamar ${method} ${url}`,
@@ -760,15 +853,10 @@ export class HttpClient {
         );
         httpError.name = "RequestTimeoutError";
       } else {
-        // abortado pelo signal externo do caller, não pelo nosso timeout
-        httpError = makeHttpError("Requisição cancelada", {
-          isCancelledError: true,
-          url,
-        });
-        httpError.name = "RequestCancelledError";
+        httpError = makeCancelledError(url);
       }
       httpError.cause = error;
-      void externalSignal; // documenta a intenção; a checagem real é ownController.aborted
+      void externalSignal;
     } else if (error instanceof TypeError) {
       httpError = makeHttpError(
         "Erro de conexão: verifique sua internet ou tente novamente mais tarde",
@@ -788,7 +876,7 @@ export class HttpClient {
   }
 
   /**
-   * parseResponse is a private method that processes the response from an HTTP request based on the specified response type. It handles different response types such as JSON, text, blob, and arrayBuffer, and also automatically determines the response type based on the Content-Type header if the responseType is set to "auto". If the response status is 204 (No Content), it returns an empty object.
+   * parseResponse is a private method that processes the response from an HTTP request based on the specified response type. It handles different response types such as JSON, text, blob, and arrayBuffer, and also automatically determines the response type based on the Content-Type header if the responseType is set to "auto". If the response status is 204 (No Content), or a JSON body is empty, it returns an empty object. In "auto" mode the type is decided by the Content-Type header.
    * @param response - the Response object from the HTTP request, which contains the status code, headers, and response body.
    * @param responseType - the expected response type, which can be "auto", "json", "text", "blob", or "arrayBuffer". If set to "auto", the method will determine the response type based on the Content-Type header of the response.
    * @returns returns a Promise that resolves to the parsed response data, which can be of type T, an empty object, a string, a Blob, or an ArrayBuffer, depending on the specified response type and the actual response content.
@@ -802,12 +890,11 @@ export class HttpClient {
     if (responseType === "blob") return response.blob();
     if (responseType === "arrayBuffer") return response.arrayBuffer();
     if (responseType === "text") return response.text();
-    if (responseType === "json") return response.json() as Promise<T>;
+    if (responseType === "json") return parseJsonBody<T>(response);
 
-    // auto: decide pelo content-type
     const contentType = response.headers.get("content-type") ?? "";
     if (contentType.includes("application/json"))
-      return response.json() as Promise<T>;
+      return parseJsonBody<T>(response);
     if (contentType.startsWith("text/")) return response.text();
     if (contentType) return response.blob();
     return response.text();
