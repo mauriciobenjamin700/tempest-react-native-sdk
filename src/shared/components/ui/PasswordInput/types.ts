@@ -1,4 +1,10 @@
-import type { StyleProp, TextInputProps, ViewStyle } from 'react-native';
+import type { ComponentRef, Ref } from 'react';
+import type {
+  StyleProp,
+  TextInput,
+  TextInputProps,
+  ViewStyle,
+} from 'react-native';
 
 import type { PasswordStrength } from './strength';
 
@@ -13,6 +19,8 @@ import type { PasswordStrength } from './strength';
  *   `editable={false}`.
  * - `type` is replaced by `secureTextEntry`, which the component owns.
  * - Default labels are the web SDK pt-BR strings (no i18n provider yet).
+ * - `ref` (a React 19 prop) targets the inner `TextInput`, like the web
+ *   `forwardRef` to `<input>`, so `ref.current.focus()` works.
  * - React Native has no `aria-invalid`/`aria-pressed`: the error is read via
  *   `accessibilityHint` and the toggle's label flips between show/hide.
  */
@@ -39,4 +47,6 @@ export type PasswordInputProps = Omit<TextInputProps, 'secureTextEntry'> & {
   toggleLabels?: { show: string; hide: string };
   /** Style of the outer wrapper (web `className`). */
   containerStyle?: StyleProp<ViewStyle>;
+  /** Ref to the inner `TextInput`. */
+  ref?: Ref<ComponentRef<typeof TextInput>>;
 };

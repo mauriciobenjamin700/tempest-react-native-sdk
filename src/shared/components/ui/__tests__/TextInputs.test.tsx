@@ -1,5 +1,6 @@
 import { fireEvent, render } from '@testing-library/react-native';
-import { useState } from 'react';
+import { type ComponentRef, createRef, useState } from 'react';
+import { TextInput } from 'react-native';
 
 import {
   ErrorText,
@@ -79,6 +80,25 @@ describe('Text input primitives', () => {
       const field = getByLabelText('Nota');
       expect(field.props.editable).toBe(false);
       expect(field.props.accessibilityState).toEqual({ disabled: true });
+    });
+  });
+
+  describe('ref forwarding', () => {
+    afterEach(() => jest.restoreAllMocks());
+
+    test.each([
+      ['Textarea', Textarea],
+      ['PasswordInput', PasswordInput],
+    ] as const)('%s forwards ref to the inner TextInput', async (_, Field) => {
+      const focus = jest
+        .spyOn(TextInput.prototype, 'focus')
+        .mockImplementation(() => undefined);
+      const ref = createRef<ComponentRef<typeof TextInput>>();
+      await render(<Field label="Campo" ref={ref} />);
+
+      expect(ref.current).toBeInstanceOf(TextInput);
+      ref.current?.focus();
+      expect(focus.mock.contexts).toContain(ref.current);
     });
   });
 

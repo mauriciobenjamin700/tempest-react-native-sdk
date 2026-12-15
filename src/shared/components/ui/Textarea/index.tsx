@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type ComponentRef, type Ref, useState } from 'react';
 import {
   type StyleProp,
   TextInput,
@@ -23,6 +23,8 @@ import { createStyles } from './styles.module';
  * - `onChange(event)` → `onChangeText(value)` (the `TextInput` contract);
  *   `disabled` is also accepted and maps to `editable={false}`.
  * - `rows` sets `numberOfLines` and the minimum height of the field.
+ * - `ref` (a React 19 prop) targets the inner `TextInput`, like the web
+ *   `forwardRef` to `<textarea>`, so `ref.current.focus()` works.
  * - React Native has no `aria-invalid`: the error is read via
  *   `accessibilityHint` and shown by {@link ErrorText} (`role="alert"`).
  */
@@ -41,6 +43,8 @@ export type TextareaProps = Omit<TextInputProps, 'multiline'> & {
   rows?: number;
   /** Style of the outer wrapper (web `wrapperClassName`). */
   containerStyle?: StyleProp<ViewStyle>;
+  /** Ref to the inner `TextInput`. */
+  ref?: Ref<ComponentRef<typeof TextInput>>;
 };
 
 /**
@@ -65,6 +69,7 @@ export function Textarea({
   onFocus,
   onBlur,
   accessibilityLabel,
+  ref,
   ...textInputProps
 }: TextareaProps) {
   const [isFocused, setIsFocused] = useState(false);
@@ -84,6 +89,7 @@ export function Textarea({
         </Label>
       ) : null}
       <TextInput
+        ref={ref}
         multiline
         numberOfLines={rows}
         textAlignVertical="top"

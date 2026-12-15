@@ -48,6 +48,7 @@ export function PasswordInput({
   onFocus,
   onBlur,
   accessibilityLabel,
+  ref,
   ...textInputProps
 }: PasswordInputProps) {
   const theme = useTheme();
@@ -80,6 +81,7 @@ export function PasswordInput({
         ]}>
         <TextInput
           {...textInputProps}
+          ref={ref}
           value={value}
           defaultValue={defaultValue}
           secureTextEntry={!revealed}
