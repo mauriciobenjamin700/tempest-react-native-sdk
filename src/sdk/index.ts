@@ -234,6 +234,37 @@ export {
   type ChatSection,
 } from '@/shared/components/ui';
 
+export {
+  AIChat,
+  AIChatComposer,
+  AIChatTurn,
+  aiChatStrings,
+  isGenerating,
+  lastAssistantId,
+  roleLabel,
+  tailSignature,
+  turnTime,
+  visibleTurns,
+  type AIChatAttachment,
+  type AIChatComposerHandle,
+  type AIChatComposerProps,
+  type AIChatMessage,
+  type AIChatProps,
+  type AIChatRole,
+  type AIChatStrings,
+  type AIChatTurnProps,
+  type AIChatVote,
+} from '@/shared/components/ui';
+
+export {
+  useAIChatStream,
+  type AIChatStreamChunk,
+  type AIChatStreamRequest,
+  type AIChatStreamSource,
+  type UseAIChatStreamOptions,
+  type UseAIChatStreamResult,
+} from '@/shared/hooks';
+
 // Composite Overlays & Media
 export {
   CameraPreview,

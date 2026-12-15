@@ -143,6 +143,17 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.receiptLabel).toBe('function');
     expect(typeof TempestSDK.resolveReceiptState).toBe('function');
     expect(TempestSDK.DEFAULT_GROUP_WINDOW_MS).toBe(300000);
+    expect(typeof TempestSDK.AIChat).toBe('function');
+    expect(typeof TempestSDK.AIChatComposer).toBe('function');
+    expect(typeof TempestSDK.AIChatTurn).toBe('function');
+    expect(typeof TempestSDK.aiChatStrings).toBe('function');
+    expect(typeof TempestSDK.isGenerating).toBe('function');
+    expect(typeof TempestSDK.lastAssistantId).toBe('function');
+    expect(typeof TempestSDK.roleLabel).toBe('function');
+    expect(typeof TempestSDK.tailSignature).toBe('function');
+    expect(typeof TempestSDK.turnTime).toBe('function');
+    expect(typeof TempestSDK.visibleTurns).toBe('function');
+    expect(typeof TempestSDK.useAIChatStream).toBe('function');
 
     expect(typeof TempestSDK.ModalSheet).toBe('function');
   });

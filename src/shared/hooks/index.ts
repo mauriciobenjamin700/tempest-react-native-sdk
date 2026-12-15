@@ -8,3 +8,11 @@ export {
   useThemeMode,
   type ThemeContextValue,
 } from './useTheme';
+export {
+  useAIChatStream,
+  type AIChatStreamChunk,
+  type AIChatStreamRequest,
+  type AIChatStreamSource,
+  type UseAIChatStreamOptions,
+  type UseAIChatStreamResult,
+} from './useAIChatStream';

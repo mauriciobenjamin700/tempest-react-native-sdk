@@ -1,0 +1,38 @@
+import type { ReactNode, Ref } from 'react';
+import type { ViewProps } from 'react-native';
+
+import type { ChatLocale } from '../Chat/chatGroups';
+import type { AIChatComposerHandle } from './AIChatComposer';
+import type { AIChatMessage, AIChatVote } from './aiChatTurns';
+
+/** Props for {@link AIChat}. Same API as the web SDK. */
+export type AIChatProps = Omit<ViewProps, 'children'> & {
+  /** The transcript, oldest first. Never reordered. */
+  messages: readonly AIChatMessage[];
+  onSend?: (text: string) => void | Promise<void>;
+  onStop?: () => void;
+  onRegenerate?: (message: AIChatMessage) => void;
+  onEditSubmit?: (message: AIChatMessage, text: string) => void | Promise<void>;
+  onFeedback?: (message: AIChatMessage, vote: AIChatVote) => void;
+  onRetry?: (message: AIChatMessage) => void;
+  /** The request is out and nothing has arrived yet. */
+  pending?: boolean;
+  suggestions?: readonly string[];
+  renderAvatar?: (message: AIChatMessage) => ReactNode;
+  renderContent?: (message: AIChatMessage) => ReactNode;
+  votes?: Readonly<Record<string, AIChatVote>>;
+  header?: ReactNode;
+  emptyState?: ReactNode;
+  showSystem?: boolean;
+  defaultReasoningOpen?: boolean;
+  /** Accepted for parity; ignored until a native Markdown renderer exists. */
+  showLineNumbers?: boolean;
+  locale?: ChatLocale;
+  placeholder?: string;
+  composerActions?: ReactNode;
+  composerRef?: Ref<AIChatComposerHandle>;
+  composerFooter?: ReactNode;
+  composerDisabled?: boolean;
+  maxRows?: number;
+  onSendError?: (error: unknown) => void;
+};
