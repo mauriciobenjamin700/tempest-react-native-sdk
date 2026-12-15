@@ -14,9 +14,9 @@ export type { RelativeTimeLocale };
  *
  * Platform divergences: the web `<time dateTime>` element has no React Native
  * equivalent, so the text renders in a `Text` (with `TextProps` instead of
- * HTML attributes). The wording comes from `Intl.RelativeTimeFormat`
- * ("há 5 minutos", "ontem") instead of the web SDK's own table
- * ("5 min atrás"), with a built-in fallback when Intl is unavailable.
+ * HTML attributes). The wording is the web SDK's own table ("5 min atrás",
+ * "ontem"), identical on Android, iOS and web; `Intl.RelativeTimeFormat` is
+ * not used because Hermes does not implement it.
  */
 export type RelativeTimeProps = Omit<TextProps, 'children'> & {
   /** The instant to render relative to now. */
@@ -80,7 +80,7 @@ function useClock(
 }
 
 /**
- * Renders a date as a human-friendly relative time ("há 5 minutos").
+ * Renders a date as a human-friendly relative time ("5 min atrás").
  * Without `now` or `updateEvery` the label reflects the moment it was
  * computed and, under the React Compiler, may stay memoized across parent
  * re-renders while `date` is unchanged; pass `updateEvery` (e.g. `15_000`) for
