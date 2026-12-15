@@ -82,6 +82,7 @@ export {
 
 // UI Primitives
 export {
+  Accordion,
   Avatar,
   Badge,
   Button,
@@ -97,6 +98,8 @@ export {
   SegmentedControl,
   ThemedText,
   ThemedView,
+  type AccordionItem,
+  type AccordionProps,
   type AvatarProps,
   type AvatarSize,
   type BadgeProps,

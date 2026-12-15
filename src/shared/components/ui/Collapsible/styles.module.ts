@@ -16,6 +16,9 @@ export function createStyles(theme: AppTheme) {
     pressedHeading: {
       opacity: 0.75,
     },
+    disabledHeading: {
+      opacity: 0.5,
+    },
     iconChip: {
       width: 28,
       height: 28,
