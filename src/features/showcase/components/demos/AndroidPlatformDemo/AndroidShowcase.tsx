@@ -10,7 +10,7 @@ import {
   useAndroidBackHandler,
   useMaterialSnackbar,
   useMaterialYouColors,
-} from '@/android';
+} from '@/sdk/android';
 import { Badge, Button, Switch, ThemedText } from '@/shared/components/ui';
 import { useStyles } from '@/shared/hooks';
 

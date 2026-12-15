@@ -60,4 +60,13 @@ describe('checkFile', () => {
   it('lets regular code use the public platform entry', () => {
     expect(checkFile('src/features/demo/index.tsx', "import { A } from '@/sdk/ios';")).toEqual([]);
   });
+
+  it('lets test files import the platform test doubles under __mocks__ only', () => {
+    const mock = "jest.mock('@expo/ui/jetpack-compose', () => require('@/android/__mocks__/jetpackCompose'));";
+
+    expect(checkFile('src/features/demo/__tests__/Demo.test.tsx', mock)).toEqual([]);
+    expect(checkFile('src/sdk/__tests__/androidApi.test.ts', "import x from '../../android/__mocks__/m';")).toEqual([]);
+    expect(checkFile('src/features/demo/index.tsx', mock)).toHaveLength(1);
+    expect(checkFile('src/features/demo/__tests__/Demo.test.tsx', "import { A } from '@/android';")).toHaveLength(1);
+  });
 });
