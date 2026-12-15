@@ -1,8 +1,7 @@
-import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { type ReactNode, useEffect, useRef } from 'react';
 import { Pressable, type StyleProp, Text, View, type ViewProps, type ViewStyle } from 'react-native';
 
-import { formatDuration } from '@/services/media';
+import { formatDuration, requireExpoAudio } from '@/services/media';
 import { useStyles, useTheme } from '@/shared/hooks';
 import { renderTextChildren } from '@/shared/utils';
 
@@ -68,8 +67,9 @@ export function AudioPlayer({
   const styles = useStyles(createStyles);
   const theme = useTheme();
   const strings = AUDIO_PLAYER_STRINGS[locale];
-  const player = useAudioPlayer(src);
-  const status = useAudioPlayerStatus(player);
+  const audio = requireExpoAudio();
+  const player = audio.useAudioPlayer(src);
+  const status = audio.useAudioPlayerStatus(player);
   const autoPlayed = useRef(false);
   const totalMs = resolveTotalMs(durationMs, status.duration);
   const currentMs = status.currentTime * 1000;

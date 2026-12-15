@@ -29,3 +29,10 @@ export {
   shareNatively,
   type ShareOutcome,
 } from './nativeShare';
+export {
+  requireExpoAudio,
+  requireExpoClipboard,
+  requireExpoDocumentPicker,
+  requireExpoImageManipulator,
+  requireExpoVideo,
+} from './expoModules';

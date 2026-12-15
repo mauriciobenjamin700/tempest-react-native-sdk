@@ -1,6 +1,6 @@
-import { setStringAsync } from 'expo-clipboard';
 import { Linking, Platform, Share } from 'react-native';
 
+import { requireExpoClipboard } from './expoModules';
 import { shareText, whatsAppShareUrl } from './shareText';
 
 /** Result of a share attempt. Same union as the web SDK `ShareOutcome`. */
@@ -77,7 +77,7 @@ export async function openWhatsAppShare(text: string | undefined, url: string): 
  */
 export async function copyLinkToClipboard(url: string): Promise<boolean> {
   try {
-    return await setStringAsync(url);
+    return await requireExpoClipboard().setStringAsync(url);
   } catch {
     return false;
   }
