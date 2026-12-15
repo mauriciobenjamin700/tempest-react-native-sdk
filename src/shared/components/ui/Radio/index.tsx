@@ -1,0 +1,96 @@
+import { type ReactNode, useContext } from 'react';
+import {
+  Pressable,
+  type PressableProps,
+  type StyleProp,
+  View,
+  type ViewStyle,
+} from 'react-native';
+
+import { useStyles } from '@/shared/hooks';
+
+import { ChoiceLabel } from '../internal/ChoiceLabel';
+import { RadioGroupContext } from './context';
+import { createStyles } from './styles.module';
+
+export { RadioGroup, type RadioGroupProps } from './RadioGroup';
+
+/**
+ * Props of {@link Radio}. Mirrors the web SDK `RadioProps`.
+ *
+ * Platform divergences: `onChange` receives the radio `value` (fired when it
+ * becomes selected) instead of a DOM `ChangeEvent`; `className` /
+ * `wrapperClassName` become `style`; `name` is kept only as metadata since
+ * there is no native form to submit.
+ */
+export type RadioProps = Omit<
+  PressableProps,
+  'style' | 'children' | 'onPress' | 'disabled' | 'onChange'
+> & {
+  /** Value identifying this radio inside its group. */
+  value: string;
+  /** Main text (or node) shown next to the dot. */
+  label?: ReactNode;
+  /** Secondary text shown under the label. */
+  description?: ReactNode;
+  /** Group name. Ignored inside a {@link RadioGroup}. */
+  name?: string;
+  /** Controlled checked state when used outside a group. */
+  checked?: boolean;
+  /** Called with `value` when the radio is selected. */
+  onChange?: (value: string) => void;
+  /** Disables interaction. Inside a group, the group's `disabled` wins. */
+  disabled?: boolean;
+  /** Style of the outer row (replaces `wrapperClassName`). */
+  style?: StyleProp<ViewStyle>;
+};
+
+/**
+ * Single radio button. Inside a {@link RadioGroup}, checked/onChange are
+ * managed by the group; outside, it is driven by `checked`. Exposes
+ * `role="radio"` with `aria-checked` for native screen readers and web ARIA.
+ *
+ * @param props - {@link RadioProps}.
+ * @returns The radio row.
+ */
+export function Radio({
+  value,
+  label,
+  description,
+  checked,
+  onChange,
+  disabled,
+  style,
+  accessibilityLabel,
+  name: _name,
+  ...rest
+}: RadioProps) {
+  const styles = useStyles(createStyles);
+  const group = useContext(RadioGroupContext);
+  const isDisabled = Boolean(group?.disabled ?? disabled);
+  const isChecked = group ? group.value === value : Boolean(checked);
+
+  function handlePress(): void {
+    group?.onChange(value);
+    onChange?.(value);
+  }
+
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityLabel={
+        accessibilityLabel ?? (typeof label === 'string' ? label : undefined)
+      }
+      aria-checked={isChecked}
+      aria-disabled={isDisabled}
+      disabled={isDisabled}
+      onPress={handlePress}
+      style={[styles.wrapper, isDisabled && styles.disabled, style]}
+      {...rest}>
+      <View style={[styles.circle, isChecked && styles.circleChecked]}>
+        {isChecked ? <View testID="radio-dot" style={styles.dot} /> : null}
+      </View>
+      <ChoiceLabel label={label} description={description} />
+    </Pressable>
+  );
+}
