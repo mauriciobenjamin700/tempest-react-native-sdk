@@ -27,7 +27,9 @@ export type ImageProps = Omit<ExpoImageProps, 'source' | 'alt' | 'accessibilityL
  *
  * On the first load error the source is swapped to `fallback` (when provided).
  * The failure is tracked per `src`, so a failing fallback cannot loop the
- * `onError` handler and a new `src` gets a fresh attempt.
+ * `onError` handler. The failure is cleared whenever `src` changes (reset
+ * during render, not in an effect), so every new `src` gets a fresh attempt,
+ * including one that failed earlier. When `src === fallback` no swap happens.
  *
  * Divergences from the web SDK: `className` becomes `style`; `onError`
  * receives the `expo-image` `{ error }` payload instead of a DOM event; `lazy`
@@ -49,6 +51,11 @@ export function Image({
 }: ImageProps) {
   const styles = useStyles(createStyles);
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const [trackedSrc, setTrackedSrc] = useState(src);
+  if (trackedSrc !== src) {
+    setTrackedSrc(src);
+    setFailedSrc(null);
+  }
   const showFallback = Boolean(fallback) && failedSrc === src && src !== fallback;
   const currentSrc = showFallback ? (fallback as string) : src;
 

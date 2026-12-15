@@ -200,14 +200,16 @@ describe('Layout & Display primitives', () => {
   });
 
   describe('Image', () => {
+    const uriOf = (node: { props: { source?: { uri?: string }[] } }) => node.props.source?.[0]?.uri;
+
     test('renders with alt text as accessible image and lazy loading by default', async () => {
       const { getByTestId } = await render(
         <Image testID="img" src="https://example.com/a.png" alt="Foto" />
       );
       const node = getByTestId('img');
 
-      expect(node.props.accessibilityRole ?? node.props.role).toBeDefined();
-      expect(JSON.stringify(node.props)).toContain('https://example.com/a.png');
+      expect(node.props.accessibilityRole).toBe('image');
+      expect(uriOf(node)).toBe('https://example.com/a.png');
       expect(node.props.loading).toBe('lazy');
     });
 
@@ -218,7 +220,7 @@ describe('Layout & Display primitives', () => {
       expect(getByTestId('img').props.loading).toBe('eager');
 
       await fireEvent(getByTestId('img'), 'error', { nativeEvent: { error: 'boom' } });
-      expect(JSON.stringify(getByTestId('img').props)).toContain('b.png');
+      expect(uriOf(getByTestId('img'))).toBe('https://example.com/b.png');
     });
 
     test('swaps to fallback once on error and forwards onError', async () => {
@@ -235,11 +237,44 @@ describe('Layout & Display primitives', () => {
 
       await fireEvent(getByTestId('img'), 'error', { nativeEvent: { error: 'boom' } });
       expect(onError).toHaveBeenCalledTimes(1);
-      expect(JSON.stringify(getByTestId('img').props)).toContain('fallback.png');
+      expect(uriOf(getByTestId('img'))).toBe('https://example.com/fallback.png');
 
       await fireEvent(getByTestId('img'), 'error', { nativeEvent: { error: 'boom' } });
       expect(onError).toHaveBeenCalledTimes(2);
-      expect(JSON.stringify(getByTestId('img').props)).toContain('fallback.png');
+      expect(uriOf(getByTestId('img'))).toBe('https://example.com/fallback.png');
+    });
+
+    test('keeps the source when src equals fallback', async () => {
+      const onError = jest.fn();
+      const same = 'https://example.com/same.png';
+      const { getByTestId } = await render(
+        <Image testID="img" src={same} fallback={same} alt="Foto" onError={onError} />
+      );
+
+      await fireEvent(getByTestId('img'), 'error', { nativeEvent: { error: 'boom' } });
+      expect(onError).toHaveBeenCalledTimes(1);
+      expect(uriOf(getByTestId('img'))).toBe(same);
+    });
+
+    test('gives every new src a fresh attempt, even one that failed before', async () => {
+      const a = 'https://example.com/a.png';
+      const b = 'https://example.com/b.png';
+      const fallback = 'https://example.com/fallback.png';
+      const { getByTestId, rerender } = await render(
+        <Image testID="img" src={a} fallback={fallback} alt="Foto" />
+      );
+
+      await fireEvent(getByTestId('img'), 'error', { nativeEvent: { error: 'boom' } });
+      expect(uriOf(getByTestId('img'))).toBe(fallback);
+
+      await rerender(<Image testID="img" src={b} fallback={fallback} alt="Foto" />);
+      expect(uriOf(getByTestId('img'))).toBe(b);
+
+      await rerender(<Image testID="img" src={a} fallback={fallback} alt="Foto" />);
+      expect(uriOf(getByTestId('img'))).toBe(a);
+
+      await fireEvent(getByTestId('img'), 'error', { nativeEvent: { error: 'boom' } });
+      expect(uriOf(getByTestId('img'))).toBe(fallback);
     });
   });
 });
