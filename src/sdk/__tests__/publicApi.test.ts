@@ -154,6 +154,23 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.turnTime).toBe('function');
     expect(typeof TempestSDK.visibleTurns).toBe('function');
     expect(typeof TempestSDK.useAIChatStream).toBe('function');
+    expect(typeof TempestSDK.AuthForm).toBe('function');
+    expect(typeof TempestSDK.LoginForm).toBe('function');
+    expect(typeof TempestSDK.SignUpForm).toBe('function');
+    expect(typeof TempestSDK.ForgotPasswordForm).toBe('function');
+    expect(typeof TempestSDK.ResetPasswordForm).toBe('function');
+    expect(typeof TempestSDK.authEmail).toBe('function');
+    expect(typeof TempestSDK.authPassword).toBe('function');
+    expect(typeof TempestSDK.createAuthSchemas).toBe('function');
+    expect(typeof TempestSDK.loginSchema.safeParse).toBe('function');
+    expect(typeof TempestSDK.signUpSchema.safeParse).toBe('function');
+    expect(typeof TempestSDK.forgotPasswordSchema.safeParse).toBe('function');
+    expect(typeof TempestSDK.resetPasswordSchema.safeParse).toBe('function');
+    expect(TempestSDK.LOGIN_FIELDS).toHaveLength(2);
+    expect(TempestSDK.SIGN_UP_FIELDS).toHaveLength(3);
+    expect(TempestSDK.FORGOT_PASSWORD_FIELDS).toHaveLength(1);
+    expect(TempestSDK.RESET_PASSWORD_FIELDS).toHaveLength(2);
+    expect(TempestSDK.DEFAULT_AUTH_FORM_LABELS.divider).toBe('ou');
 
     expect(typeof TempestSDK.ModalSheet).toBe('function');
   });
