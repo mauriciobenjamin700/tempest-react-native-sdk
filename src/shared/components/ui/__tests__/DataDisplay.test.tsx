@@ -1,5 +1,5 @@
 import { act, fireEvent, render } from '@testing-library/react-native';
-import { StyleSheet, Text } from 'react-native';
+import { Platform, StyleSheet, Text } from 'react-native';
 
 import { lightTheme } from '@/styles';
 
@@ -65,7 +65,14 @@ describe('Data display primitives', () => {
       const { getByRole, queryByText } = await render(
         <Accordion
           onChange={onChange}
-          items={[{ id: 'x', title: 'X', children: <Text>panel-x</Text>, disabled: true }]}
+          items={[
+            {
+              id: 'x',
+              title: 'X',
+              children: <Text>panel-x</Text>,
+              disabled: true,
+            },
+          ]}
         />
       );
 
@@ -103,9 +110,7 @@ describe('Data display primitives', () => {
       expect(empty.queryByTestId('empty')).toBeNull();
 
       const centered = await render(<SectionHeader testID="hdr" title="T" align="center" />);
-      expect(StyleSheet.flatten(centered.getByTestId('hdr').props.style).alignItems).toBe(
-        'center'
-      );
+      expect(StyleSheet.flatten(centered.getByTestId('hdr').props.style).alignItems).toBe('center');
     });
   });
 
@@ -180,11 +185,17 @@ describe('Data display primitives', () => {
     test('wording does not depend on Intl.RelativeTimeFormat (absent on Hermes)', () => {
       const original = Intl.RelativeTimeFormat;
       const withIntl = formatRelativeTime(NOW - 86_400_000, NOW, 'pt');
-      Object.defineProperty(Intl, 'RelativeTimeFormat', { value: undefined, configurable: true });
+      Object.defineProperty(Intl, 'RelativeTimeFormat', {
+        value: undefined,
+        configurable: true,
+      });
       try {
         expect(formatRelativeTime(NOW - 86_400_000, NOW, 'pt')).toBe(withIntl);
       } finally {
-        Object.defineProperty(Intl, 'RelativeTimeFormat', { value: original, configurable: true });
+        Object.defineProperty(Intl, 'RelativeTimeFormat', {
+          value: original,
+          configurable: true,
+        });
       }
     });
 
@@ -222,7 +233,9 @@ describe('Data display primitives', () => {
 
   describe('TruncateText', () => {
     test('clamps to lines and has no toggle by default', async () => {
-      const { getByText, queryByRole } = await render(<TruncateText lines={2}>Texto longo</TruncateText>);
+      const { getByText, queryByRole } = await render(
+        <TruncateText lines={2}>Texto longo</TruncateText>
+      );
       expect(getByText('Texto longo').props.numberOfLines).toBe(2);
       expect(queryByRole('button')).toBeNull();
     });
@@ -242,6 +255,55 @@ describe('Data display primitives', () => {
 
       await fireEvent.press(getByRole('button', { name: 'Ver menos' }));
       expect(getByText('Texto longo').props.numberOfLines).toBe(1);
+    });
+
+    test('expandable hides the toggle when the measured text fits within lines', async () => {
+      const layout = (count: number) => ({
+        nativeEvent: {
+          lines: Array.from({ length: count }, () => ({ text: 'x' })),
+        },
+      });
+      const { getByTestId, queryByRole } = await render(
+        <TruncateText testID="tt" lines={2} expandable>
+          Texto curto
+        </TruncateText>
+      );
+
+      await fireEvent(
+        getByTestId('tt-measure', { includeHiddenElements: true }),
+        'textLayout',
+        layout(2)
+      );
+      expect(queryByRole('button')).toBeNull();
+
+      await fireEvent(
+        getByTestId('tt-measure', { includeHiddenElements: true }),
+        'textLayout',
+        layout(3)
+      );
+      expect(queryByRole('button', { name: 'Ver mais' })).toBeTruthy();
+    });
+
+    test('keeps the toggle on web, where onTextLayout is not available', async () => {
+      const original = Platform.OS;
+      Object.defineProperty(Platform, 'OS', {
+        value: 'web',
+        configurable: true,
+      });
+      try {
+        const { queryByTestId, getByRole } = await render(
+          <TruncateText testID="tt" lines={2} expandable>
+            Texto curto
+          </TruncateText>
+        );
+        expect(queryByTestId('tt-measure', { includeHiddenElements: true })).toBeNull();
+        expect(getByRole('button', { name: 'Ver mais' })).toBeTruthy();
+      } finally {
+        Object.defineProperty(Platform, 'OS', {
+          value: original,
+          configurable: true,
+        });
+      }
     });
 
     test('controlled expanded ignores presses until the parent updates', async () => {
@@ -268,7 +330,12 @@ describe('Data display primitives', () => {
       const group = getByTestId('rating');
       expect(group.props.accessibilityRole).toBe('radiogroup');
       expect(group.props.accessibilityLabel).toBe('Avaliação');
-      expect(group.props.accessibilityValue).toEqual({ min: 0, max: 5, now: 3, text: '3/5' });
+      expect(group.props.accessibilityValue).toEqual({
+        min: 0,
+        max: 5,
+        now: 3,
+        text: '3/5',
+      });
       expect(getAllByRole('radio')).toHaveLength(5);
       expect(getByRole('radio', { name: '3 estrelas' }).props.accessibilityState.checked).toBe(
         true

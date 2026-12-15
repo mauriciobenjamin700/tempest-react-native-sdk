@@ -1,8 +1,10 @@
 import { type ReactNode, useState } from 'react';
 import {
+  Platform,
   Pressable,
   type StyleProp,
   Text,
+  type TextLayoutEvent,
   type TextStyle,
   View,
   type ViewStyle,
@@ -46,7 +48,12 @@ export type TruncateTextProps = {
 /**
  * Clamps text to `lines` lines with a trailing ellipsis. With `expandable`
  * a link-styled toggle (`accessibilityRole="button"`,
- * `accessibilityState.expanded`) shows the full text and back.
+ * `accessibilityState.expanded`) shows the full text and back, but only when
+ * the text actually overflows `lines`. Overflow is measured on native by an
+ * invisible, unclamped copy of the text laid out at the same width (the
+ * clamped `Text` cannot tell "exactly `lines` lines" from "cut off", since
+ * Android reports the clamped line count). react-native-web has no
+ * `onTextLayout`, so there the toggle stays visible.
  */
 export function TruncateText({
   lines = 1,
@@ -63,7 +70,13 @@ export function TruncateText({
 }: TruncateTextProps) {
   const styles = useStyles(createStyles);
   const [internalExpanded, setInternalExpanded] = useState(defaultExpanded);
+  const [measuredLines, setMeasuredLines] = useState<number | undefined>(undefined);
   const isExpanded = expandable && (expanded ?? internalExpanded);
+  const measure = expandable && Platform.OS !== 'web';
+  const overflows = measuredLines === undefined || measuredLines > lines;
+
+  const onMeasure = (event: TextLayoutEvent) =>
+    setMeasuredLines(event.nativeEvent.lines.length);
 
   const toggle = () => {
     const next = !isExpanded;
@@ -80,7 +93,19 @@ export function TruncateText({
         style={[styles.text, textStyle]}>
         {children}
       </Text>
-      {expandable ? (
+      {measure ? (
+        <Text
+          testID={testID ? `${testID}-measure` : undefined}
+          aria-hidden
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          pointerEvents="none"
+          onTextLayout={onMeasure}
+          style={[styles.text, textStyle, styles.measure]}>
+          {children}
+        </Text>
+      ) : null}
+      {expandable && overflows ? (
         <Pressable
           testID={testID ? `${testID}-toggle` : undefined}
           accessibilityRole="button"

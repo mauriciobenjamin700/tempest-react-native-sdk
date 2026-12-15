@@ -11,6 +11,13 @@ export function createStyles(theme: AppTheme) {
       ...theme.typography.small,
       color: theme.colors.text,
     },
+    measure: {
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      right: 0,
+      opacity: 0,
+    },
     toggle: {
       alignSelf: 'flex-start',
     },
