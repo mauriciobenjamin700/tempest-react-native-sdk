@@ -293,3 +293,33 @@ export {
   type TelemetryProviderProps,
   type TelemetryUser,
 } from '@/services/telemetry';
+
+// Performance
+export {
+  cachedResponseBytes,
+  createInferenceProfiler,
+  createPerfMonitor,
+  formatDurationMs,
+  perfReportToEvent,
+  readDeviceProfile,
+  usePerfMonitor,
+  type BatterySnapshot,
+  type BatteryStatus,
+  type CpuPressureState,
+  type DeviceProfile,
+  type InferenceProfiler,
+  type InferenceReport,
+  type InferenceReportOptions,
+  type InputTiming,
+  type InteractionReport,
+  type InteractionTrace,
+  type PerfMonitor,
+  type PerfMonitorOptions,
+  type PerfSnapshot,
+  type PerfSupport,
+  type ProfiledModel,
+  type ProfiledModelSize,
+  type TraceCpuCost,
+  type TraceScope,
+  type TraceSpan,
+} from '@/services/perf';

@@ -12,7 +12,11 @@ jest.mock('expo-network', () => ({
 
 const ENDPOINT = 'https://api.example.test/api/app-errors';
 
-type FakeResponse = { ok: boolean; status: number; headers: { get: (name: string) => string | null } };
+type FakeResponse = {
+  ok: boolean;
+  status: number;
+  headers: { get: (name: string) => string | null };
+};
 
 function answer(status: number, headers: Record<string, string> = {}): FakeResponse {
   return {
@@ -94,7 +98,7 @@ describe('createAppErrorReporter', () => {
     reporter.dispose();
   });
 
-  it("never sends a report with a bearer other than the one it was raised under", async () => {
+  it('never sends a report with a bearer other than the one it was raised under', async () => {
     const fetchMock = fetchReturning(201, 201);
     let token = 'token-a';
     const reporter = createAppErrorReporter({

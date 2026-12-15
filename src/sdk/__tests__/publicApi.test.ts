@@ -172,4 +172,14 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.TelemetryProvider).toBe('function');
     expect(typeof TempestSDK.useTelemetry).toBe('function');
   });
+
+  it('exports Performance monitor, profiler and helpers', () => {
+    expect(typeof TempestSDK.cachedResponseBytes).toBe('function');
+    expect(typeof TempestSDK.createInferenceProfiler).toBe('function');
+    expect(typeof TempestSDK.createPerfMonitor).toBe('function');
+    expect(typeof TempestSDK.formatDurationMs).toBe('function');
+    expect(typeof TempestSDK.perfReportToEvent).toBe('function');
+    expect(typeof TempestSDK.readDeviceProfile).toBe('function');
+    expect(typeof TempestSDK.usePerfMonitor).toBe('function');
+  });
 });
