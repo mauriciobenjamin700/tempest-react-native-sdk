@@ -363,6 +363,18 @@ describe('Feedback display primitives', () => {
       expect(text.height).toBe(lightTheme.typography.default.fontSize);
     });
 
+    test('keeps a circle round when only one side is given', async () => {
+      const { getByTestId, rerender } = await render(
+        <Skeleton testID="sk" variant="circle" width={40} />
+      );
+      const byWidth = flat(getByTestId('sk', { includeHiddenElements: true }));
+      expect(byWidth).toMatchObject({ width: 40, height: 'auto', aspectRatio: 1 });
+
+      await rerender(<Skeleton testID="sk" variant="circle" height={24} />);
+      const byHeight = flat(getByTestId('sk', { includeHiddenElements: true }));
+      expect(byHeight).toMatchObject({ width: 'auto', height: 24, aspectRatio: 1 });
+    });
+
     test('respects reduced motion by not starting the pulse', async () => {
       reduceMotionSpy.mockResolvedValue(true);
       const stop = jest.fn();
