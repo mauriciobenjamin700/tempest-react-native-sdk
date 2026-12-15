@@ -126,3 +126,4 @@ export {
   type WizardProps,
   type WizardStep,
 } from './Wizard';
+export { Pagination, type PaginationProps } from './Pagination';
