@@ -7,6 +7,7 @@ import { ButtonBadgeDemo } from '../demos/ButtonBadgeDemo';
 import { CameraDemo } from '../demos/CameraDemo';
 import { CardsListsDemo } from '../demos/CardsListsDemo';
 import { DataDisplayDemo } from '../demos/DataDisplayDemo';
+import { DatePickersDemo } from '../demos/DatePickersDemo';
 import { ChoiceControlsDemo } from '../demos/ChoiceControlsDemo';
 import { DisplayDemo } from '../demos/DisplayDemo';
 import { FeedbackDisplayDemo } from '../demos/FeedbackDisplayDemo';
@@ -15,6 +16,7 @@ import { FoundationsDemo } from '../demos/FoundationsDemo';
 import { LayoutDisplayDemo } from '../demos/LayoutDisplayDemo';
 import { MasksDemo } from '../demos/MasksDemo';
 import { ModalSheetDemo } from '../demos/ModalSheetDemo';
+import { NavigationStepsDemo } from '../demos/NavigationStepsDemo';
 import { TextInputsDemo } from '../demos/TextInputsDemo';
 import { createStyles } from './styles.module';
 
@@ -56,5 +58,9 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <ChoiceControlsDemo />;
     case 'layout-display':
       return <LayoutDisplayDemo />;
+    case 'navigation-steps':
+      return <NavigationStepsDemo />;
+    case 'date-pickers':
+      return <DatePickersDemo />;
   }
 }

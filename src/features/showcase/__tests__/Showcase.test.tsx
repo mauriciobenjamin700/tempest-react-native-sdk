@@ -208,6 +208,29 @@ describe('Showcase feature', () => {
   });
 
   describe('ComponentDetailScreen & interactive demos', () => {
+    test('drives the Stepper and Pagination in NavigationStepsDemo', async () => {
+      const { getByRole, getByText } = await renderWithProviders(
+        <ComponentDetailScreen slug="navigation-steps" />
+      );
+
+      await fireEvent.press(getByRole('button', { name: 'Revisão' }));
+      expect(getByRole('button', { name: 'Revisão' }).props.accessibilityState.selected).toBe(true);
+
+      await fireEvent.press(getByRole('radio', { name: '50 / página' }));
+      expect(getByText('600 resultados')).toBeTruthy();
+    });
+
+    test('switches the locale of every picker in DatePickersDemo', async () => {
+      const { getByRole, getAllByRole } = await renderWithProviders(
+        <ComponentDetailScreen slug="date-pickers" />
+      );
+
+      expect(getAllByRole('button', { name: 'Próximo mês' }).length).toBeGreaterThan(0);
+      await fireEvent.press(getByRole('button', { name: 'Locale: pt-BR' }));
+      expect(getAllByRole('button', { name: 'Next month' }).length).toBeGreaterThan(0);
+      expect(getByRole('radio', { name: 'PM' })).toBeTruthy();
+    });
+
     test('formats CPF and phone live in MasksDemo', async () => {
       const { getByDisplayValue, getByText } = await renderWithProviders(
         <ComponentDetailScreen slug="masks" />
