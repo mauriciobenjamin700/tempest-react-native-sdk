@@ -197,6 +197,21 @@ describe('Data display primitives', () => {
         jest.useRealTimers();
       }
     });
+    test('turning updateEvery on after mount reads the clock right away', async () => {
+      jest.useFakeTimers({ now: NOW });
+      try {
+        const { getByTestId, rerender } = await render(
+          <RelativeTime testID="t" date={NOW - 60_000} />
+        );
+        await act(async () => {
+          jest.advanceTimersByTime(10 * 60_000);
+        });
+        await rerender(<RelativeTime testID="t" date={NOW - 60_000} updateEvery={60_000} />);
+        expect(getByTestId('t').props.children).toBe('há 11 minutos');
+      } finally {
+        jest.useRealTimers();
+      }
+    });
   });
 
   describe('TruncateText', () => {

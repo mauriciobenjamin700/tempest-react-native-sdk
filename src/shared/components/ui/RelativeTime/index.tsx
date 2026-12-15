@@ -37,7 +37,13 @@ export type RelativeTimeProps = Omit<TextProps, 'children'> & {
  * Returns the reference instant: the app's `now`, or an internal clock that
  * ticks every `updateEvery` ms. The clock is opt-in because a long list where
  * every row runs its own interval wakes the JS thread once per row per tick;
- * one `now` from the parent is cheaper there.
+ * one `now` from the parent is cheaper there. Until the first tick (at mount
+ * or when ticking turns on later) the reference is `undefined`, i.e. the time
+ * of the render; the tick is reset while rendering when `ticking` flips, and the
+ * effect reads a real instant on the next macrotask (setState is not called
+ * synchronously in the effect body) so the label is fresh even when the React
+ * Compiler memoizes the render-time label. A clock enabled after mount never
+ * shows a stale mount-time instant until the first interval fires.
  *
  * @param now The app's clock, when it has one.
  * @param updateEvery Interval of the internal clock in ms.
@@ -52,16 +58,25 @@ function useClock(
     updateEvery !== undefined &&
     Number.isFinite(updateEvery) &&
     updateEvery > 0;
-  const [tick, setTick] = useState<number>(() => Date.now());
+  const [clock, setClock] = useState<{ ticking: boolean; tick: number | undefined }>({
+    ticking,
+    tick: undefined,
+  });
+  if (clock.ticking !== ticking) setClock({ ticking, tick: undefined });
 
   useEffect(() => {
     if (!ticking) return undefined;
-    const timer = setInterval(() => setTick(Date.now()), updateEvery);
-    return () => clearInterval(timer);
+    const update = () => setClock({ ticking: true, tick: Date.now() });
+    const first = setTimeout(update, 0);
+    const timer = setInterval(update, updateEvery);
+    return () => {
+      clearTimeout(first);
+      clearInterval(timer);
+    };
   }, [ticking, updateEvery]);
 
   if (now !== undefined) return typeof now === 'number' ? now : now.getTime();
-  return ticking ? tick : undefined;
+  return ticking ? clock.tick : undefined;
 }
 
 /**
