@@ -82,6 +82,7 @@ export {
 
 // UI Primitives
 export {
+  AspectRatio,
   Avatar,
   AvatarGroup,
   Badge,
@@ -101,6 +102,7 @@ export {
   Tag,
   ThemedText,
   ThemedView,
+  type AspectRatioProps,
   type AvatarGroupItem,
   type AvatarGroupProps,
   type AvatarProps,

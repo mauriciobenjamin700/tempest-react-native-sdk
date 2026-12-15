@@ -1,7 +1,7 @@
 import { fireEvent, render } from '@testing-library/react-native';
 import { StyleSheet, Text } from 'react-native';
 
-import { AvatarGroup, Center, Spacer, Tag } from '../index';
+import { AspectRatio, AvatarGroup, Center, Spacer, Tag } from '../index';
 
 const people = [
   { name: 'Ada Lovelace', src: 'https://example.com/ada.png' },
@@ -142,6 +142,23 @@ describe('Layout & Display primitives', () => {
       style = StyleSheet.flatten(getByTestId('center').props.style);
       expect(style.justifyContent).toBe('center');
       expect(style.alignItems).toBeUndefined();
+    });
+  });
+
+  describe('AspectRatio', () => {
+    test('uses 16/9 by default and accepts a custom ratio', async () => {
+      const { getByTestId, rerender } = await render(
+        <AspectRatio testID="ratio">
+          <Text>Mídia</Text>
+        </AspectRatio>
+      );
+      expect(StyleSheet.flatten(getByTestId('ratio').props.style).aspectRatio).toBeCloseTo(16 / 9);
+
+      await rerender(<AspectRatio testID="ratio" ratio={1} />);
+      expect(StyleSheet.flatten(getByTestId('ratio').props.style).aspectRatio).toBe(1);
+
+      await rerender(<AspectRatio testID="ratio" ratio={0} />);
+      expect(StyleSheet.flatten(getByTestId('ratio').props.style).aspectRatio).toBeCloseTo(16 / 9);
     });
   });
 

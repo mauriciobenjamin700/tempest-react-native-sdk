@@ -1,3 +1,4 @@
+export { AspectRatio, type AspectRatioProps } from './AspectRatio';
 export { Avatar, type AvatarProps, type AvatarSize } from './Avatar';
 export {
   AvatarGroup,
