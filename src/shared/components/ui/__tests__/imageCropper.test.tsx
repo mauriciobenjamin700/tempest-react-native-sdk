@@ -18,6 +18,7 @@ const mockManipulate = jest.fn((_src: string) => mockContext);
 
 jest.mock('expo-image-manipulator', () => ({
   ImageManipulator: { manipulate: (src: string) => mockManipulate(src) },
+  SaveFormat: { JPEG: 'jpeg', PNG: 'png', WEBP: 'webp' },
 }));
 
 async function pan(translationX: number, translationY: number, last: State = State.END): Promise<void> {
