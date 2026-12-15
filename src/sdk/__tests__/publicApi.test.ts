@@ -94,6 +94,7 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.Badge).toBe('function');
     expect(typeof TempestSDK.Button).toBe('function');
     expect(typeof TempestSDK.Card).toBe('function');
+    expect(typeof TempestSDK.Checkbox).toBe('function');
     expect(typeof TempestSDK.Collapsible).toBe('function');
     expect(typeof TempestSDK.Divider).toBe('function');
     expect(typeof TempestSDK.EmptyState).toBe('function');
@@ -102,9 +103,15 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.Label).toBe('function');
     expect(typeof TempestSDK.ListRow).toBe('function');
     expect(typeof TempestSDK.ListSection).toBe('function');
+    expect(typeof TempestSDK.Radio).toBe('function');
+    expect(typeof TempestSDK.RadioGroup).toBe('function');
     expect(typeof TempestSDK.SegmentedControl).toBe('function');
+    expect(typeof TempestSDK.Switch).toBe('function');
     expect(typeof TempestSDK.ThemedText).toBe('function');
     expect(typeof TempestSDK.ThemedView).toBe('function');
+    expect(typeof TempestSDK.Toggle).toBe('function');
+    expect(typeof TempestSDK.ToggleGroup).toBe('function');
+    expect(typeof TempestSDK.ToggleGroupItem).toBe('function');
 
     expect(typeof TempestSDK.ModalSheet).toBe('function');
   });
