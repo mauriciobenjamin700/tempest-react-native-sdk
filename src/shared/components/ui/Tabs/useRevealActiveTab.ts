@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import type {
   LayoutChangeEvent,
   NativeScrollEvent,
@@ -30,7 +30,9 @@ export function revealOffset(tab: Box, scrollX: number, width: number, margin = 
 /**
  * Keeps the active tab of a horizontally scrolling tab list visible: on
  * mount (a deep link opening on the last tab) and whenever the active id
- * changes, including a controlled `activeId` set elsewhere.
+ * changes, including a controlled `activeId` set elsewhere. A parent
+ * re-render with the same active id leaves the list where the user swiped
+ * it; a resize of the list or of the active tab reveals it again.
  *
  * @param activeId - Id of the active tab.
  * @param margin - Space kept between the tab and the list edge.
@@ -51,9 +53,11 @@ export function useRevealActiveTab(activeId: string | undefined, margin: number)
     }
   };
 
+  const revealActive = useEffectEvent(() => reveal(activeId));
+
   useEffect(() => {
-    reveal(activeId);
-  });
+    revealActive();
+  }, [activeId]);
 
   return {
     scrollRef,
