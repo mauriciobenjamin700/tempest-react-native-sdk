@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
+import { MATERIAL_BRIDGE_ICONS, type MaterialBridgeIconName } from './builtInIconsMaterial';
 import type { IconComponent } from './types';
 
 /**
@@ -9,8 +10,14 @@ import type { IconComponent } from './types';
  * lucide build in this package, so the native port maps the slugs apps use
  * most to the Solar set it already ships. Any other slug renders after the app
  * registers a component for it (`registerIcons` or `<IconProvider registry>`).
+ *
+ * The set also holds every slug `fromMaterialSymbol` can return
+ * ({@link MaterialBridgeIconName}), so the Material Symbols bridge never
+ * yields a slug that draws nothing.
  */
-export type BuiltInIconName =
+export type BuiltInIconName = CoreBuiltInIconName | MaterialBridgeIconName;
+
+type CoreBuiltInIconName =
   | 'arrow-down'
   | 'arrow-left'
   | 'arrow-right'
@@ -137,12 +144,7 @@ export type BuiltInIconName =
   | 'x'
   | 'zap';
 
-/**
- * The built-in slug → component loaders. Metro bundles these 125 glyphs
- * (static `require` paths), but each module is only evaluated the first time
- * its slug renders, so startup does not pay for the whole table.
- */
-export const BUILT_IN_ICONS: Readonly<Record<BuiltInIconName, () => IconComponent>> = {
+const CORE_BUILT_IN_ICONS: Readonly<Record<CoreBuiltInIconName, () => IconComponent>> = {
   'arrow-down': () =>
     (require('@solar-icons/react-native/linear/arrow-down') as { ArrowDownIcon: IconComponent })
       .ArrowDownIcon,
@@ -529,4 +531,14 @@ export const BUILT_IN_ICONS: Readonly<Record<BuiltInIconName, () => IconComponen
     (require('@solar-icons/react-native/linear/close') as { CloseIcon: IconComponent }).CloseIcon,
   zap: () =>
     (require('@solar-icons/react-native/linear/bolt') as { BoltIcon: IconComponent }).BoltIcon,
+};
+
+/**
+ * The built-in slug → component loaders. Metro bundles these glyphs (static
+ * `require` paths), but each module is only evaluated the first time its slug
+ * renders, so startup does not pay for the whole table.
+ */
+export const BUILT_IN_ICONS: Readonly<Record<BuiltInIconName, () => IconComponent>> = {
+  ...CORE_BUILT_IN_ICONS,
+  ...MATERIAL_BRIDGE_ICONS,
 };

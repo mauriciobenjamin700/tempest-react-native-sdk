@@ -14,6 +14,9 @@
  * hole in the grid and the bug reads as a layout problem instead of a missing
  * mapping.
  *
+ * On native the slug is built in (drawn with Solar's `question-circle`), so the
+ * fallback always draws.
+ *
  * Lucide's `circle-help` is a deprecated alias of this slug. `<Icon>` resolves
  * aliases, so both render — but the bridge emits the canonical name, since a
  * value that gets persisted should not be one lucide has already renamed.
@@ -51,10 +54,11 @@ export const MATERIAL_SYMBOL_FALLBACK: string = 'circle-question-mark';
  * `today` → `calendar` with `event` → `calendar-days`, splitting the generic
  * calendar names from the dated one.
  *
- * Every target is checked mechanically against the slug list by
- * `material-symbols.test.ts`, so a pair pointing at a name lucide does not ship
- * — or at one it has since deprecated — fails the suite instead of reaching a
- * grid. What no test can check is whether the *chosen* icon is the right
+ * Every target is checked mechanically against `iconNames` by
+ * `materialSymbols.test.ts`: on native only the built-in slugs draw without
+ * registration, so each target must have a Solar glyph in `BUILT_IN_ICONS`
+ * (the `MaterialBridgeIconName` half). A pair pointing at any other slug fails
+ * the suite instead of rendering an empty box on Android and iOS. What no test can check is whether the *chosen* icon is the right
  * metaphor, which is why pairs go in by hand.
  *
  * **Approximations, deliberate and not one-to-one** (the full list lives in
@@ -359,7 +363,10 @@ export const materialToLucide: Readonly<Record<string, string>> = {
  *
  * @param code - A Material Symbols name, or `null`/`undefined` for a row that has none.
  * @param fallback - Slug to use when `code` is empty or unknown. Defaults to {@link MATERIAL_SYMBOL_FALLBACK}.
- * @returns A lucide slug `<Icon>` can render.
+ * @returns A lucide slug that is always in `BUILT_IN_ICONS` when `fallback`
+ * is (the default is), so on native `<Icon>` draws a Solar glyph for it
+ * without registration. A custom `fallback` outside the built-in set renders
+ * only once it is registered.
  */
 export function fromMaterialSymbol(
   code: string | null | undefined,
