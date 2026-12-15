@@ -31,3 +31,27 @@ export { useInterval } from './useInterval';
 export { useThrottle } from './useThrottle';
 export { useTimeout } from './useTimeout';
 export { useTypewriter, type UseTypewriterResult } from './useTypewriter';
+export { useClientFilter, type FilterPredicate } from './useClientFilter';
+export {
+  useDraftFilters,
+  type DraftFiltersPatch,
+  type UseDraftFiltersOptions,
+  type UseDraftFiltersResult,
+} from './useDraftFilters';
+export {
+  useListState,
+  type ListStateHandlers,
+  type ReorderPayload,
+} from './useListState';
+export { useMap, type UseMapResult } from './useMap';
+export { usePagination, type UsePaginationResult } from './usePagination';
+export { useQueue, type UseQueueOptions, type UseQueueResult } from './useQueue';
+export { useSet, type UseSetResult } from './useSet';
+export {
+  useSortable,
+  type SortableDropTarget,
+  type SortableItemProps,
+  type UseSortableOptions,
+  type UseSortableResult,
+} from './useSortable';
+export { moveItem } from './sortableGeometry';
