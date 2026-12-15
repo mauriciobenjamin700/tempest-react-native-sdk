@@ -142,3 +142,18 @@ export { AppBar, type AppBarProps, type AppBarTone } from './AppBar';
 export { AppShell, type AppShellProps } from './AppShell';
 export { Page, type PageProps } from './Page';
 export { SafeArea, type SafeAreaEdge, type SafeAreaProps } from './SafeArea';
+export {
+  NavigationRail,
+  type NavigationRailItem,
+  type NavigationRailLabelVisibility,
+  type NavigationRailProps,
+} from './NavigationRail';
+export {
+  activeNavKey,
+  Sidebar,
+  type SidebarEntry,
+  type SidebarItem,
+  type SidebarProps,
+  type SidebarSection,
+  type SidebarSeparator,
+} from './Sidebar';

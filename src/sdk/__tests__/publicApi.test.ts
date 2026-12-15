@@ -153,6 +153,9 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.AppShell).toBe('function');
     expect(typeof TempestSDK.Page).toBe('function');
     expect(typeof TempestSDK.SafeArea).toBe('function');
+    expect(typeof TempestSDK.NavigationRail).toBe('function');
+    expect(typeof TempestSDK.Sidebar).toBe('function');
+    expect(typeof TempestSDK.activeNavKey).toBe('function');
   });
 
   it('exports App Flows and Utility / HTTP helpers', () => {
