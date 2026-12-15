@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import {
-  Modal as NativeModal,
   Platform,
   Pressable,
   ScrollView,
@@ -14,9 +13,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePrefersReducedMotion, useStyles } from '@/shared/hooks';
 import { renderTextChildren, textOf } from '@/shared/utils';
 
-import { ignoreCloseRequest } from '../internal/overlay';
 import { OverlayHeader } from '../internal/OverlayHeader';
-import { MODAL_MAX_WIDTH, MODAL_MOBILE_BREAKPOINT } from './sizes';
+import { OverlayWindow } from '../internal/OverlayWindow';
+import { fullscreenPadding, MODAL_MAX_WIDTH, MODAL_MOBILE_BREAKPOINT } from './sizes';
 import { createStyles } from './styles.module';
 
 export type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
@@ -68,7 +67,14 @@ export type ModalProps = {
  * react-native-web's `Modal` traps keyboard focus inside the dialog and
  * turns `Escape` into `onRequestClose`; on Android the hardware back button
  * does the same. Both call `onClose` unless `closeOnEsc` is `false`. The
- * fade is skipped when the OS asks for reduced motion.
+ * fade is skipped when the OS asks for reduced motion. On iOS the content
+ * pads itself above the software keyboard; a fullscreen dialog pads by
+ * every safe-area inset, including the landscape notch.
+ *
+ * Stacking: on iOS a second `Modal` mounted beside an open one is not
+ * presented (UIKit refuses to present twice from the same controller).
+ * Render a secondary dialog (e.g. a `ConfirmDialog`) inside this Modal's
+ * children so it presents from this Modal's window.
  *
  * @example
  * <Modal open={open} onClose={close} title="Editar" footer={footer}>{form}</Modal>
@@ -98,12 +104,10 @@ export function Modal({
   const label = textOf(title) ?? ariaLabel;
 
   return (
-    <NativeModal
-      transparent
-      visible={open}
+    <OverlayWindow
+      open={open}
       animationType={reduced ? 'none' : 'fade'}
-      statusBarTranslucent
-      onRequestClose={closeOnEsc ? onClose : ignoreCloseRequest}>
+      onRequestClose={closeOnEsc ? onClose : undefined}>
       <View style={[styles.overlay, isFullscreen && styles.overlayFullscreen]}>
         <Pressable
           testID={testID ? `${testID}-backdrop` : 'tempest-modal-backdrop'}
@@ -120,10 +124,7 @@ export function Modal({
           style={[
             styles.dialog,
             { maxWidth: MODAL_MAX_WIDTH[size] },
-            isFullscreen && [
-              styles.fullscreen,
-              { paddingTop: insets.top, paddingBottom: insets.bottom },
-            ],
+            isFullscreen && [styles.fullscreen, fullscreenPadding(insets)],
             style,
           ]}>
           <OverlayHeader
@@ -144,6 +145,6 @@ export function Modal({
           {footer ? <View style={styles.footer}>{renderTextChildren(footer)}</View> : null}
         </View>
       </View>
-    </NativeModal>
+    </OverlayWindow>
   );
 }

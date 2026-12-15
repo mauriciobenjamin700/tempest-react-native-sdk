@@ -3,7 +3,7 @@ import { AccessibilityInfo, StyleSheet } from 'react-native';
 
 import { getDrawerFrame } from '../Drawer/placement';
 import { Drawer, type DrawerProps } from '../index';
-import { findHostAncestor } from '../__testUtils__/overlay';
+import { expectAvoidsKeyboard, findHostAncestor } from '../__testUtils__/overlay';
 
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 30, right: 0, bottom: 20, left: 0 }),
@@ -65,6 +65,11 @@ describe('Drawer', () => {
     await renderDrawer({ open: false });
     expect(screen.queryByText('Corpo do drawer')).toBeNull();
   });
+
+  it('keeps a bottom sheet above the iOS software keyboard', async () => {
+    await renderDrawer({ placement: 'bottom' });
+    await expectAvoidsKeyboard('drawer');
+  });
 });
 
 describe('getDrawerFrame', () => {
@@ -84,7 +89,7 @@ describe('getDrawerFrame', () => {
 
   it('caps top/bottom panels at min(480, 70% of the height) and slides along y', () => {
     expect(getDrawerFrame('bottom', window, INSETS)).toMatchObject({
-      frame: { bottom: 0, height: 480, paddingBottom: 20 },
+      frame: { bottom: 0, height: 480, maxHeight: '100%', paddingBottom: 20 },
       offset: 480,
       axis: 'y',
     });

@@ -1,7 +1,8 @@
 import { act, fireEvent, renderHook, screen, waitFor } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
-import { type ModalsApi, ModalsProvider, useModals } from '../index';
+import { findHostAncestor } from '../__testUtils__/overlay';
+import { Modal, type ModalsApi, ModalsProvider, useModals } from '../index';
 
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
@@ -82,5 +83,51 @@ describe('ModalsProvider / useModals', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Ficar' }));
     expect(onCancel).toHaveBeenCalledTimes(1);
     expect(screen.queryByText('Sair?')).toBeNull();
+  });
+
+  it('presents each newer entry inside the native window of the one below it', async () => {
+    const api = await renderProvider();
+    await act(async () => {
+      api.open({ title: 'Base', children: 'Corpo base' });
+      api.confirm({ message: 'Confirmar por cima?' });
+      api.open({ title: 'Topo', children: 'Corpo topo' });
+    });
+    const confirmHost = findHostAncestor(screen.getByText('Confirmar por cima?'), 'Modal');
+    const topHost = findHostAncestor(screen.getByText('Corpo topo'), 'Modal');
+    expect(findHostAncestor(confirmHost, 'Modal')).toBe(
+      findHostAncestor(screen.getByText('Corpo base'), 'Modal')
+    );
+    expect(findHostAncestor(topHost, 'Modal')).toBe(confirmHost);
+  });
+
+  it('keeps the base entry and its state mounted while a newer one opens and closes', async () => {
+    const api = await renderProvider();
+    let top = '';
+    await act(async () => {
+      api.open({ title: 'Base', children: 'Corpo base' });
+    });
+    const baseHost = findHostAncestor(screen.getByText('Corpo base'), 'Modal');
+    await act(async () => {
+      top = api.confirm({ message: 'Por cima' });
+    });
+    await act(async () => api.close(top));
+    expect(screen.queryByText('Por cima')).toBeNull();
+    expect(findHostAncestor(screen.getByText('Corpo base'), 'Modal')).toBe(baseHost);
+  });
+
+  it('renders a newer entry once even when the entry below holds its own Modal', async () => {
+    const api = await renderProvider();
+    await act(async () => {
+      api.open({
+        title: 'Base',
+        children: (
+          <Modal open onClose={() => undefined} title="Interno">
+            Corpo interno
+          </Modal>
+        ),
+      });
+      api.confirm({ message: 'Único' });
+    });
+    expect(screen.getAllByText('Único')).toHaveLength(1);
   });
 });

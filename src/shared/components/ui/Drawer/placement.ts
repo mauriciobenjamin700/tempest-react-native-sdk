@@ -30,7 +30,9 @@ export type DrawerFrame = {
  *
  * The panel pads itself by the safe-area insets of the edges it touches,
  * like the web SDK's `--tempest-safe-area-*` padding, so content clears the
- * notch, the status bar and the home indicator.
+ * notch, the status bar and the home indicator. Top/bottom panels are also
+ * capped at the height of their window area, which shrinks while the iOS
+ * keyboard is up, so a bottom sheet never grows past the top of the screen.
  *
  * @param placement - Edge the panel is anchored to.
  * @param window - Current window size.
@@ -45,7 +47,14 @@ export function getDrawerFrame(
   const width = Math.min(SIDE_MAX_WIDTH, window.width * SIDE_RATIO);
   const height = Math.min(EDGE_MAX_HEIGHT, window.height * EDGE_RATIO);
   const vertical = { top: 0, bottom: 0, width, paddingTop: insets.top, paddingBottom: insets.bottom };
-  const horizontal = { left: 0, right: 0, height, paddingLeft: insets.left, paddingRight: insets.right };
+  const horizontal: ViewStyle = {
+    left: 0,
+    right: 0,
+    height,
+    maxHeight: '100%',
+    paddingLeft: insets.left,
+    paddingRight: insets.right,
+  };
   switch (placement) {
     case 'left':
       return { frame: { ...vertical, left: 0, paddingLeft: insets.left }, offset: -width, axis: 'x' };

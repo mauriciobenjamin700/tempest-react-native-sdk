@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import {
   Animated,
-  Modal as NativeModal,
   Platform,
   Pressable,
   ScrollView,
@@ -15,8 +14,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStyles } from '@/shared/hooks';
 import { renderTextChildren, textOf } from '@/shared/utils';
 
-import { ignoreCloseRequest } from '../internal/overlay';
 import { OverlayHeader } from '../internal/OverlayHeader';
+import { OverlayWindow } from '../internal/OverlayWindow';
 import { useEnterTransition } from '../internal/useEnterTransition';
 import { DRAWER_MOBILE_BREAKPOINT, getDrawerFrame } from './placement';
 import { createStyles } from './styles.module';
@@ -63,7 +62,9 @@ export type DrawerProps = {
  *
  * The panel slides in with `Animated` and the backdrop fades in; both are
  * skipped when the OS asks for reduced motion. It pads itself by the
- * safe-area insets of the edges it touches.
+ * safe-area insets of the edges it touches and, on iOS, sits above the
+ * software keyboard. As with `Modal`, render any secondary dialog inside
+ * the Drawer's children, or iOS will not present it over the Drawer.
  *
  * @example
  * <Drawer open={open} onClose={close} title="Filtros" mobilePlacement="bottom" showHandle>
@@ -100,12 +101,7 @@ export function Drawer({
     ) : null;
 
   return (
-    <NativeModal
-      transparent
-      visible={open}
-      animationType="none"
-      statusBarTranslucent
-      onRequestClose={closeOnEsc ? onClose : ignoreCloseRequest}>
+    <OverlayWindow open={open} onRequestClose={closeOnEsc ? onClose : undefined}>
       <View style={styles.root}>
         <Animated.View style={[styles.backdrop, { opacity: progress }]}>
           <Pressable
@@ -145,6 +141,6 @@ export function Drawer({
           {effective === 'top' ? handle : null}
         </Animated.View>
       </View>
-    </NativeModal>
+    </OverlayWindow>
   );
 }

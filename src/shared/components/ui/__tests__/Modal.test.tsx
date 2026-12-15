@@ -3,10 +3,10 @@ import type { ReactNode } from 'react';
 import { AccessibilityInfo, StyleSheet } from 'react-native';
 
 import { Modal, type ModalProps } from '../index';
-import { findHostAncestor } from '../__testUtils__/overlay';
+import { expectAvoidsKeyboard, findHostAncestor } from '../__testUtils__/overlay';
 
 jest.mock('react-native-safe-area-context', () => ({
-  useSafeAreaInsets: () => ({ top: 24, right: 0, bottom: 16, left: 0 }),
+  useSafeAreaInsets: () => ({ top: 24, right: 8, bottom: 16, left: 12 }),
 }));
 
 const reduceMotionSpy = jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled');
@@ -90,6 +90,16 @@ describe('Modal', () => {
   it('goes fullscreen with safe-area padding', async () => {
     await renderModal({ fullscreen: true });
     expect(dialogStyle()).toMatchObject({ maxWidth: '100%', paddingTop: 24, borderRadius: 0 });
+  });
+
+  it('pads a fullscreen dialog by the left and right insets for the landscape notch', async () => {
+    await renderModal({ fullscreen: true });
+    expect(dialogStyle()).toMatchObject({ paddingLeft: 12, paddingRight: 8, paddingBottom: 16 });
+  });
+
+  it('keeps the dialog above the iOS software keyboard', async () => {
+    await renderModal();
+    await expectAvoidsKeyboard('dlg');
   });
 
   it('keeps the card with fullscreenOnMobile on a window of 640px or more', async () => {
