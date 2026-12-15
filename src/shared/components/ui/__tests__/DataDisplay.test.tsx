@@ -5,6 +5,7 @@ import { lightTheme } from '@/styles';
 
 import {
   Accordion,
+  Money,
   SectionHeader,
   Stat,
 } from '../index';
@@ -126,6 +127,18 @@ describe('Data display primitives', () => {
 
       await rerender(<Stat label="X" value="1" delta="-3%" />);
       expect(colorOf(getByText('-3%'))).toBe(lightTheme.colors.danger);
+    });
+  });
+
+  describe('Money', () => {
+    test('formats cents as BRL by default and honors currency/locale', async () => {
+      const { getByTestId, rerender } = await render(<Money testID="m" cents={1990} />);
+      const text = (getByTestId('m').props.children as string).replace(/\s/g, ' ');
+      expect(text).toBe('R$ 19,90');
+      expect(getByTestId('m').props.accessibilityLabel).toBe(getByTestId('m').props.children);
+
+      await rerender(<Money testID="m" cents={500} currency="USD" locale="en-US" />);
+      expect(getByTestId('m').props.children).toBe('$5.00');
     });
   });
 });

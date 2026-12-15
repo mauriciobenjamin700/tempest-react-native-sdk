@@ -25,6 +25,7 @@ export { Input, type InputProps } from './Input';
 export { Label, type LabelProps, type LabelTone } from './Label';
 export { ListRow, type ListRowProps } from './ListRow';
 export { ListSection, type ListSectionProps } from './ListSection';
+export { Money, type MoneyProps } from './Money';
 export {
   SectionHeader,
   type SectionHeaderAlign,
