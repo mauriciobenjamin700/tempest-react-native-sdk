@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { BackHandler, ToastAndroid } from 'react-native';
 
 import { assertAndroidPlatform } from '../platform';
@@ -16,8 +16,9 @@ export type UseAndroidBackHandlerOptions = {
  * Return `true` from `handler` to consume the press (e.g. close a sheet);
  * return `false`/nothing to let the next handler or the navigator handle it.
  * The latest `handler` is always used without re-subscribing, so an inline
- * arrow function is fine. Handlers registered later run first, as in
- * `BackHandler`.
+ * arrow function is fine; the ref is swapped in a layout effect, so a press
+ * that lands between a commit and the paint already runs the new handler.
+ * Handlers registered later run first, as in `BackHandler`.
  *
  * Android-only: throws in development on other platforms and does nothing in
  * production.
@@ -33,7 +34,7 @@ export function useAndroidBackHandler(
   const enabled = options.enabled ?? true;
   const handlerRef = useRef(handler);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     handlerRef.current = handler;
   }, [handler]);
 

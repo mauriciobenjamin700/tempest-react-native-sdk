@@ -1,4 +1,5 @@
-import { renderHook } from '@testing-library/react-native';
+import { render, renderHook } from '@testing-library/react-native';
+import { useLayoutEffect } from 'react';
 import { BackHandler, Platform, ToastAndroid } from 'react-native';
 
 import {
@@ -100,6 +101,32 @@ describe('useAndroidBackHandler', () => {
     expect(backListeners[0]()).toBe(true);
     await unmount();
     expect(remove).toHaveBeenCalled();
+  });
+
+  test('a press right after a commit already sees the new handler', async () => {
+    const seen: boolean[] = [];
+    function Subscriber({ consume }: { consume: boolean }) {
+      useAndroidBackHandler(() => consume);
+      return null;
+    }
+    function PressOnCommit({ consume }: { consume: boolean }) {
+      useLayoutEffect(() => {
+        seen.push(backListeners[0]?.() === true);
+      }, [consume]);
+      return null;
+    }
+    function Screen({ consume }: { consume: boolean }) {
+      return (
+        <>
+          <Subscriber consume={consume} />
+          <PressOnCommit consume={consume} />
+        </>
+      );
+    }
+    const { rerender } = await render(<Screen consume={false} />);
+    seen.length = 0;
+    await rerender(<Screen consume />);
+    expect(seen).toEqual([true]);
   });
 
   test('does not subscribe when disabled', async () => {
