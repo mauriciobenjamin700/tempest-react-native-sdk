@@ -613,7 +613,8 @@
       "status": "pending"
     },
     "app": {
-      "status": "pending"
+      "status": "pending",
+      "note": "AppProviders exportado, mas parcial: compõe TempestProvider (tema, preferências, câmera, gesture/safe area), o tema de navegação do Expo Router e a status bar. As props query, theme, i18n e errorBoundary do web dependem de módulos ainda não portados e ficam pendentes."
     },
     "audio": {
       "status": "pending"
@@ -656,7 +657,8 @@
       "status": "pending"
     },
     "icons": {
-      "status": "pending"
+      "status": "ported",
+      "note": "Mesmos nomes e props (Icon, IconPicker, registerIcons, fromMaterialSymbol...). Os slugs de iconNames (inclui todo alvo de materialToLucide) são desenhados com glifos Solar; outro slug do lucide só renderiza após registerIcons/IconProvider. loadIcon/preloadIcons são no-op (ícones vêm no bundle) e size é só numérico."
     },
     "imaging": {
       "status": "pending"
@@ -682,7 +684,8 @@
       "status": "pending"
     },
     "perf": {
-      "status": "pending"
+      "status": "ported",
+      "note": "Mesma API. No Android/iOS os long frames vêm de um amostrador de gaps de requestAnimationFrame (thread JS, gaps que atravessam background são descartados) e deviceMemoryGb vem do expo-device; hardwareConcurrency e jsHeapUsedMb ficam null fora do web."
     },
     "push": {
       "status": "pending"
@@ -715,13 +718,16 @@
       "reason": "Service worker não existe no nativo."
     },
     "tabular": {
-      "status": "pending"
+      "status": "pending",
+      "note": "Só o CompactPredictor (JS puro, sem ONNX) e as exceções foram portados. TabularPredictor, useTabularPredictor, cache de modelo, manifest/loadEdgePackage e os assets WASM do ORT dependem de onnxruntime (não instalado) e ficam pendentes."
     },
     "telemetry": {
-      "status": "pending"
+      "status": "ported",
+      "note": "Mesma API (adapters, createAppErrorReporter, createDeviceFacts...). A reconexão vem do expo-network; a fila de erros aceita também um StorageAdapter assíncrono (createExpoStorage) para persistir no nativo; o modelo do aparelho vem do expo-device."
     },
     "testing": {
-      "status": "pending"
+      "status": "ported",
+      "note": "createMockHandlers e renderWithTempestProviders sobre @testing-library/react-native (render é assíncrono)."
     },
     "theme": {
       "status": "pending"
