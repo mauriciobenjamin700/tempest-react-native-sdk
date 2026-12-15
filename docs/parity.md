@@ -11,7 +11,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Componentes | 140 | 109 | 10 | 0 | 0 | 21 | 0 |
 | Hooks | 56 | 38 | 0 | 0 | 0 | 18 | 0 |
-| Módulos | 42 | 1 | 1 | 0 | 0 | 4 | 36 |
+| Módulos | 42 | 5 | 1 | 0 | 0 | 4 | 32 |
 
 ## Componentes
 
@@ -233,7 +233,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | data | ⏳ pendente |  |
 | editor | ⛔ não se aplica | Editor rich text baseado em DOM. |
 | error-boundary | ⏳ pendente |  |
-| feature-flags | ⏳ pendente |  |
+| feature-flags | ✅ portado |  |
 | forms | ⏳ pendente |  |
 | geo | ⏳ pendente |  |
 | http | ⏳ pendente |  |
@@ -245,14 +245,14 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | node-css-loader | ⛔ não se aplica | Loader de CSS para Node; o app não usa CSS. |
 | oauth | ⏳ pendente |  |
 | offline | ⏳ pendente |  |
-| payments | ⏳ pendente |  |
+| payments | ✅ portado |  |
 | perf | ⏳ pendente |  |
 | push | ⏳ pendente |  |
 | query | ⏳ pendente |  |
 | router | ⏳ pendente |  |
 | share | ✅ portado | exportado por `src/sdk` |
 | speech | ⏳ pendente |  |
-| sse | ⏳ pendente |  |
+| sse | ✅ portado |  |
 | store | ⏳ pendente |  |
 | styles | ⏳ pendente |  |
 | sw | ⛔ não se aplica | Service worker não existe no nativo. |
@@ -263,5 +263,5 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | utils | ⏳ pendente |  |
 | vision | ⏳ pendente |  |
 | vite | ⛔ não se aplica | Plugin de build do Vite; o app usa Metro. |
-| webrtc | ⏳ pendente |  |
-| ws | ⏳ pendente |  |
+| webrtc | ⏳ pendente | Só os helpers puros (ajuste de SDP Opus, bitrate, estatísticas de link, useLinkStats). Captura e conexão de mídia exigem react-native-webrtc, que não está instalado. |
+| ws | ✅ portado |  |

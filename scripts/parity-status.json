@@ -655,7 +655,7 @@
       "status": "pending"
     },
     "feature-flags": {
-      "status": "pending"
+      "status": "ported"
     },
     "forms": {
       "status": "pending"
@@ -692,7 +692,7 @@
       "status": "pending"
     },
     "payments": {
-      "status": "pending"
+      "status": "ported"
     },
     "perf": {
       "status": "pending"
@@ -713,7 +713,7 @@
       "status": "pending"
     },
     "sse": {
-      "status": "pending"
+      "status": "ported"
     },
     "store": {
       "status": "pending"
@@ -748,10 +748,11 @@
       "reason": "Plugin de build do Vite; o app usa Metro."
     },
     "webrtc": {
-      "status": "pending"
+      "status": "pending",
+      "note": "Só os helpers puros (ajuste de SDP Opus, bitrate, estatísticas de link, useLinkStats). Captura e conexão de mídia exigem react-native-webrtc, que não está instalado."
     },
     "ws": {
-      "status": "pending"
+      "status": "ported"
     }
   }
 }
