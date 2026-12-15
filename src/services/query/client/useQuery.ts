@@ -70,7 +70,7 @@ export function useQuery<TData, TSelected = TData>(
     return null;
   });
 
-  const subscribe = useCallback((listener: () => void) => client.subscribe(key, listener), [client, key]);
+  const subscribe = useCallback((listener: () => void) => client.subscribe(key, listener, enabled), [client, key, enabled]);
   const read = useCallback(() => client.getQueryState<TData>(key), [client, key]);
   const state = useSyncExternalStore(subscribe, read, read);
 

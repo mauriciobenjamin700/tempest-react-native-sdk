@@ -11,7 +11,7 @@ import type {
 interface QueryEntry {
   key: QueryKey;
   state: QueryState;
-  listeners: Set<() => void>;
+  listeners: Map<() => void, boolean>;
   promise?: Promise<unknown>;
   controller?: AbortController;
   queryFn?: QueryFunction<unknown>;
@@ -92,7 +92,7 @@ export class QueryClient {
     const hash = hashKey(key);
     let found = this.cache.get(hash);
     if (!found) {
-      found = { key, state: EMPTY_STATE, listeners: new Set(), options: undefined };
+      found = { key, state: EMPTY_STATE, listeners: new Map(), options: undefined };
       this.cache.set(hash, found);
     }
     return found;
@@ -100,16 +100,24 @@ export class QueryClient {
 
   private write(entry: QueryEntry, patch: Partial<QueryState>): void {
     entry.state = { ...entry.state, ...patch };
-    entry.listeners.forEach((listener) => listener());
+    entry.listeners.forEach((_enabled, listener) => listener());
+  }
+
+  private isCached(entry: QueryEntry): boolean {
+    return this.cache.get(hashKey(entry.key)) === entry;
+  }
+
+  private hasEnabledObserver(entry: QueryEntry): boolean {
+    return [...entry.listeners.values()].some(Boolean);
   }
 
   private scheduleGc(entry: QueryEntry): void {
     clearTimeout(entry.gcTimer);
-    if (entry.listeners.size > 0) return;
+    if (entry.listeners.size > 0 || !this.isCached(entry)) return;
     const gcTime = entry.options?.gcTime ?? this.defaultOptions.queries?.gcTime ?? 5 * 60 * 1000;
     if (!Number.isFinite(gcTime)) return;
     entry.gcTimer = setTimeout(() => {
-      if (entry.listeners.size === 0) this.cache.delete(hashKey(entry.key));
+      if (entry.listeners.size === 0 && this.isCached(entry)) this.cache.delete(hashKey(entry.key));
     }, gcTime);
     (entry.gcTimer as { unref?: () => void }).unref?.();
   }
@@ -117,15 +125,18 @@ export class QueryClient {
   /**
    * Subscribes to one key; used by `useQuery`. Keeps the entry alive while
    * subscribed and schedules garbage collection after the last listener.
+   * Only enabled observers make `invalidateQueries`/`removeQueries` refetch
+   * the key, as TanStack Query skips disabled observers.
    *
    * @param key - The query key.
    * @param listener - Called on every state change.
+   * @param enabled - Whether this observer wants automatic refetches.
    * @returns Unsubscribe.
    */
-  subscribe(key: QueryKey, listener: () => void): () => void {
+  subscribe(key: QueryKey, listener: () => void, enabled = true): () => void {
     const entry = this.entry(key);
     clearTimeout(entry.gcTimer);
-    entry.listeners.add(listener);
+    entry.listeners.set(listener, enabled);
     return () => {
       entry.listeners.delete(listener);
       this.scheduleGc(entry);
@@ -251,14 +262,14 @@ export class QueryClient {
   }
 
   /**
-   * Marks matching keys stale and refetches the ones being observed.
+   * Marks matching keys stale and refetches the ones with an enabled observer.
    *
    * @param filters - Key prefix (or exact key).
    */
   async invalidateQueries(filters: QueryFilters = {}): Promise<void> {
     const pending = this.matching(filters).map((entry) => {
       this.write(entry, { isInvalidated: true });
-      return entry.listeners.size > 0 ? this.run(entry).catch(() => undefined) : undefined;
+      return this.hasEnabledObserver(entry) ? this.run(entry).catch(() => undefined) : undefined;
     });
     await Promise.all(pending);
   }
@@ -279,7 +290,9 @@ export class QueryClient {
 
   /**
    * Drops matching keys from the cache. Observed keys are reset to the empty
-   * state instead, so their `useQuery` stays subscribed and refetches.
+   * state instead, so their `useQuery` stays subscribed; the ones with an
+   * enabled observer and a known `queryFn` refetch right away, so a mounted
+   * screen does not stay pending after `clear()`.
    *
    * @param filters - Key prefix (or exact key).
    */
@@ -288,12 +301,13 @@ export class QueryClient {
       entry.controller?.abort();
       entry.promise = undefined;
       clearTimeout(entry.gcTimer);
-      if (entry.listeners.size === 0) this.cache.delete(hashKey(entry.key));
+      if (entry.listeners.size === 0 && this.isCached(entry)) this.cache.delete(hashKey(entry.key));
       this.write(entry, EMPTY_STATE);
+      if (entry.queryFn && this.hasEnabledObserver(entry)) this.run(entry).catch(() => undefined);
     }
   }
 
-  /** Empties the cache (sign-out). */
+  /** Empties the cache (sign-out); observed keys refetch as in `removeQueries`. */
   clear(): void {
     this.removeQueries();
   }
