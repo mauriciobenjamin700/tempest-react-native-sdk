@@ -12,7 +12,8 @@ export type ShowcaseSlug =
   | 'display'
   | 'modal-sheet'
   | 'camera'
-  | 'masks';
+  | 'masks'
+  | 'feedback-display';
 
 export type ShowcaseItem = {
   slug: ShowcaseSlug;
