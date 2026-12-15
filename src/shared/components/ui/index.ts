@@ -134,3 +134,9 @@ export {
   type TimelineProps,
 } from './Timeline';
 export { TreeView, type TreeNode, type TreeViewProps } from './TreeView';
+export {
+  Transfer,
+  type TransferItem,
+  type TransferProps,
+  type TransferSide,
+} from './Transfer';
