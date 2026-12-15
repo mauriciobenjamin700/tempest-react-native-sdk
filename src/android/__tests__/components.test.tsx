@@ -103,6 +103,26 @@ describe('MaterialFloatingActionButton', () => {
     expect(extended.height).toBe(56);
   });
 
+  test.each(['sm', 'md', 'lg'] as const)('the extended %s FAB is a pill, as on the web', async (size) => {
+    const theme = createTheme('light');
+    const { getByRole } = await render(
+      <MaterialFloatingActionButton icon={<Text>+</Text>} label="Novo" size={size} />
+    );
+    expect(StyleSheet.flatten(getByRole('button').props.style).borderRadius).toBe(theme.radius.full);
+  });
+
+  test.each([
+    ['sm', 'lg'],
+    ['md', 'lg'],
+    ['lg', 'xl'],
+  ] as const)('the round %s FAB uses radius.%s, as on the web', async (size, token) => {
+    const theme = createTheme('light');
+    const { getByRole } = await render(
+      <MaterialFloatingActionButton icon={<Text>+</Text>} accessibilityLabel="Adicionar" size={size} />
+    );
+    expect(StyleSheet.flatten(getByRole('button').props.style).borderRadius).toBe(theme.radius[token]);
+  });
+
   test('the label uses the foreground of its container, as on the web', async () => {
     const theme = createTheme('light');
     const { getByText, rerender } = await render(
