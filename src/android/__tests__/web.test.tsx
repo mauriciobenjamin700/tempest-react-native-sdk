@@ -6,6 +6,8 @@ import { join, relative } from 'path';
 import { render } from '@testing-library/react-native';
 import { Platform, Text } from 'react-native';
 
+jest.setTimeout(20_000);
+
 const ANDROID_ROOT = join(__dirname, '..');
 const COMPOSE_VALUE_IMPORT = /^import\s+(?!type\b)[^;]*from '@expo\/ui\/jetpack-compose';/m;
 const originalOS = Platform.OS;

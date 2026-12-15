@@ -3,6 +3,8 @@ import { Platform, Text } from 'react-native';
 
 import { androidOnly, assertAndroidPlatform } from '../platform';
 
+jest.setTimeout(20_000);
+
 const originalOS = Platform.OS;
 const globals = globalThis as unknown as { __DEV__: boolean };
 

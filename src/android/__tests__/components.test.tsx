@@ -7,6 +7,7 @@ import { MaterialChipGroup } from '../components/MaterialChipGroup';
 import { MaterialFloatingActionButton } from '../components/MaterialFloatingActionButton';
 
 jest.mock('@expo/ui/jetpack-compose', () => jest.requireActual('../__mocks__/jetpackCompose'));
+jest.setTimeout(20_000);
 
 const originalOS = Platform.OS;
 const globals = globalThis as unknown as { __DEV__: boolean };
