@@ -1,64 +1,26 @@
 import { useAuthRequest, makeRedirectUri, ResponseType } from 'expo-auth-session';
+import { randomUUID } from 'expo-crypto';
 import { useState } from 'react';
-import { Platform, Pressable, type StyleProp, Text, type ViewStyle } from 'react-native';
+import { Platform, Pressable, Text } from 'react-native';
 
-import type { OAuthCredential, OAuthError } from '@/services/oauth';
 import { useStyles } from '@/shared/hooks';
 
 import {
   completeGoogleSignIn,
+  defaultGoogleRedirectUri,
   GOOGLE_DISCOVERY,
   resolveGoogleClientId,
-  type GoogleClientId,
 } from './googleAuth';
 import { createStyles } from './styles.module';
+import { GOOGLE_SIGN_IN_LABELS, type GoogleSignInProps } from './types';
 
-export type GoogleSignInTheme = 'filled_blue' | 'filled_black' | 'outline';
-export type GoogleSignInText = 'signin_with' | 'signup_with' | 'continue_with' | 'signin';
-export type GoogleSignInShape = 'rectangular' | 'pill' | 'circle' | 'square';
-export type GoogleSignInSize = 'large' | 'medium' | 'small';
-
-/** Props of {@link GoogleSignIn}. */
-export type GoogleSignInProps = {
-  /**
-   * OAuth client id — one string, or `{ ios, android, web }`. Native divergence:
-   * the web SDK takes `component` (`@react-oauth/google`'s `GoogleLogin`); here
-   * the SDK runs the flow itself with `expo-auth-session`.
-   */
-  clientId: GoogleClientId;
-  /** Fired with the ID token on success. */
-  onSuccess: (credential: OAuthCredential) => void | Promise<void>;
-  /** Fired with a normalized error. Closing the browser is not an error. */
-  onError?: (error: OAuthError) => void;
-  /** Locale of Google's consent screen (sent as `hl`). */
-  locale?: string;
-  /** Visual theme. Default `"outline"`. */
-  theme?: GoogleSignInTheme;
-  /** Button text variant. Default `"signin_with"`. */
-  text?: GoogleSignInText;
-  /** Button shape. Default `"rectangular"`. */
-  shape?: GoogleSignInShape;
-  /** Button size. Default `"large"`. */
-  size?: GoogleSignInSize;
-  /** Accepted for parity; One Tap does not exist outside the browser. */
-  disableOneTap?: boolean;
-  /** Fixed width in px. */
-  width?: number;
-  /** Server-issued nonce copied into the ID token's `nonce` claim. */
-  nonce?: string;
-  /** Redirect URI. Default: `makeRedirectUri()` (the app scheme). */
-  redirectUri?: string;
-  /** Scopes. Default `["openid", "profile", "email"]`. */
-  scopes?: string[];
-  style?: StyleProp<ViewStyle>;
-};
-
-const LABELS: Record<GoogleSignInText, string> = {
-  signin_with: 'Sign in with Google',
-  signup_with: 'Sign up with Google',
-  continue_with: 'Continue with Google',
-  signin: 'Sign in',
-};
+export type {
+  GoogleSignInProps,
+  GoogleSignInShape,
+  GoogleSignInSize,
+  GoogleSignInText,
+  GoogleSignInTheme,
+} from './types';
 
 /**
  * "Sign in with Google" button that returns the ID token, on Android, iOS and
@@ -85,15 +47,18 @@ export function GoogleSignIn({
 }: GoogleSignInProps) {
   const styles = useStyles(createStyles);
   const [busy, setBusy] = useState<boolean>(false);
+  const [generatedNonce] = useState<string>(() => randomUUID());
   const resolvedClientId = resolveGoogleClientId(clientId);
   const isWeb = Platform.OS === 'web';
+  const redirect = redirectUri ?? defaultGoogleRedirectUri(resolvedClientId);
   const extraParams: Record<string, string> = {};
   if (locale) extraParams.hl = locale;
-  if (nonce) extraParams.nonce = nonce;
+  const requestNonce = nonce ?? (isWeb ? generatedNonce : undefined);
+  if (requestNonce) extraParams.nonce = requestNonce;
   const [request, , promptAsync] = useAuthRequest(
     {
       clientId: resolvedClientId,
-      redirectUri: redirectUri ?? makeRedirectUri(),
+      redirectUri: redirect ?? makeRedirectUri(),
       scopes,
       responseType: isWeb ? ResponseType.IdToken : ResponseType.Code,
       usePKCE: !isWeb,
@@ -101,9 +66,9 @@ export function GoogleSignIn({
     },
     GOOGLE_DISCOVERY
   );
-  const label = LABELS[text];
+  const label = GOOGLE_SIGN_IN_LABELS[text];
   const iconOnly = shape === 'circle' || shape === 'square';
-  const disabled = !request || busy || !resolvedClientId;
+  const disabled = !request || busy || !resolvedClientId || !redirect;
 
   async function handlePress(): Promise<void> {
     setBusy(true);

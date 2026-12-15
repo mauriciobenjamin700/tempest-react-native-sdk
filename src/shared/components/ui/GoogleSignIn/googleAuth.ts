@@ -1,5 +1,6 @@
 import {
   exchangeCodeAsync,
+  makeRedirectUri,
   type AuthRequest,
   type AuthSessionResult,
   type DiscoveryDocument,
@@ -29,6 +30,31 @@ export function resolveGoogleClientId(clientId: GoogleClientId): string {
   if (Platform.OS === 'ios') return clientId.ios ?? '';
   if (Platform.OS === 'android') return clientId.android ?? '';
   return clientId.web ?? '';
+}
+
+const GOOGLE_CLIENT_SUFFIX = '.apps.googleusercontent.com';
+
+/**
+ * The redirect URI Google accepts for the running platform when the app passes
+ * none.
+ *
+ * - iOS: the reversed client id, `com.googleusercontent.apps.<id>:/oauthredirect`.
+ *   Google's iOS clients reject arbitrary app schemes; the app must also
+ *   register that scheme (e.g. in `ios.infoPlist.CFBundleURLTypes`).
+ * - Android: `null`. Google's Android OAuth clients no longer accept
+ *   custom-scheme redirects, so there is no default that works; pass a
+ *   `redirectUri` your client allows, or use native Google Sign-In.
+ * - web: `makeRedirectUri()` (the current origin).
+ *
+ * @param clientId - The client id resolved for this platform.
+ * @returns The redirect URI, or `null` when the app must supply one.
+ */
+export function defaultGoogleRedirectUri(clientId: string): string | null {
+  if (Platform.OS === 'android') return null;
+  if (Platform.OS !== 'ios') return makeRedirectUri();
+  if (!clientId.endsWith(GOOGLE_CLIENT_SUFFIX)) return null;
+  const id = clientId.slice(0, -GOOGLE_CLIENT_SUFFIX.length);
+  return `com.googleusercontent.apps.${id}:/oauthredirect`;
 }
 
 /** Result of {@link completeGoogleSignIn}. */
