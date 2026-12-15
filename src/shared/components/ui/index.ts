@@ -140,3 +140,19 @@ export {
   type TransferProps,
   type TransferSide,
 } from './Transfer';
+export {
+  applyFilters,
+  describeFilter,
+  FilterBar,
+  filtersFromSearchParams,
+  filtersToQueryParams,
+  filtersToSearchParams,
+  operatorsFor,
+  type Filter,
+  type FilterBarProps,
+  type FilterField,
+  type FilterFieldType,
+  type FilterOperator,
+  type FiltersToQueryParamsOptions,
+  type FilterWords,
+} from './FilterBar';
