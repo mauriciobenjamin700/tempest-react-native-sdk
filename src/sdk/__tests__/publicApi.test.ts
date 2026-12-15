@@ -160,4 +160,9 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.createHttpClient).toBe('function');
     expect(typeof TempestSDK.createInMemoryCsrfAdapter).toBe('function');
   });
+
+  it('exports the Services Core modules', () => {
+    expect(typeof TempestSDK.createLogger).toBe('function');
+    expect(typeof TempestSDK.consoleSink).toBe('function');
+  });
 });
