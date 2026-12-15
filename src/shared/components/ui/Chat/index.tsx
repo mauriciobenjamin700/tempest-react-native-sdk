@@ -1,15 +1,15 @@
-import { useRef, type ComponentRef, type ReactNode } from 'react';
-import { ScrollView, Text, View, type ViewProps } from 'react-native';
+import { useRef, type ComponentRef } from 'react';
+import { ScrollView, Text, View } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
 import { renderTextChildren } from '@/shared/utils';
 
 import { EmptyState } from '../EmptyState';
-import type { ChatMessageAction } from './ChatActionsMenu';
 import { ChatComposer } from './ChatComposer';
 import { ChatSections } from './ChatThread';
-import { CHAT_STRINGS, groupMessages, typingLabel, type ChatLocale, type ChatMessage } from './chatGroups';
+import { CHAT_STRINGS, groupMessages, typingLabel } from './chatGroups';
 import { createStyles } from './styles.module';
+import type { ChatProps } from './types';
 
 export { ChatBubble, type ChatBubbleProps } from './ChatBubble';
 export { ChatComposer, type ChatComposerHandle, type ChatComposerProps } from './ChatComposer';
@@ -28,39 +28,9 @@ export type {
   ChatSection,
 } from './chatGroups';
 export { receiptLabel, resolveReceiptState, type ChatReceiptState } from './chatReceipt';
+export type { ChatProps } from './types';
 
 const BOTTOM_SLACK = 48;
-
-/**
- * Props for {@link Chat}. Same API as the web SDK; `messageActions` returns
- * {@link ChatMessageAction} items (the web `ContextMenuItem` shape).
- */
-export type ChatProps = Omit<ViewProps, 'children'> & {
-  /** The thread, oldest first. Never reordered by the component. */
-  messages: readonly ChatMessage[];
-  currentUserId?: string;
-  /** Renders the composer when given. Receives the trimmed text. */
-  onSend?: (text: string) => void | Promise<void>;
-  onRetry?: (message: ChatMessage) => void;
-  /** Names currently typing. */
-  typing?: readonly string[];
-  renderAvatar?: (message: ChatMessage) => ReactNode;
-  header?: ReactNode;
-  emptyState?: ReactNode;
-  /** Gap that still keeps consecutive messages in one run. Default 5 min. */
-  groupWindowMs?: number;
-  /** Locale for labels. Default `"pt-BR"`. */
-  locale?: ChatLocale;
-  /** Reference instant for "Hoje"/"Ontem". Default: now. */
-  now?: number;
-  placeholder?: string;
-  composerActions?: ReactNode;
-  composerDisabled?: boolean;
-  onSendError?: (error: unknown) => void;
-  onReact?: (message: ChatMessage, emoji: string) => void;
-  messageActions?: (message: ChatMessage) => ChatMessageAction[];
-  onQuoteClick?: (message: ChatMessage) => void;
-};
 
 /**
  * A message thread grouped by author and by day, own messages on one side,
