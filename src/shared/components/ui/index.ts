@@ -56,6 +56,10 @@ export {
 } from './ModalsManager';
 export { Money, type MoneyProps } from './Money';
 export {
+  NotificationCenter,
+  type NotificationCenterProps,
+} from './NotificationCenter';
+export {
   RatingStars,
   type RatingSize,
   type RatingStarsProps,
