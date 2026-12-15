@@ -342,3 +342,10 @@ export {
   type UseMediaPermissionResult,
   type UsePushToTalkOptions,
 } from '@/shared/hooks';
+
+export {
+  announce,
+  clearAnnouncer,
+  useAnnounce,
+  type AnnouncePoliteness,
+} from '@/shared/hooks';

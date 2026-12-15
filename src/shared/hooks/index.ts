@@ -118,3 +118,9 @@ export {
   type PushToTalkPressHandlers,
   type UsePushToTalkOptions,
 } from './usePushToTalk';
+export {
+  announce,
+  clearAnnouncer,
+  useAnnounce,
+  type AnnouncePoliteness,
+} from './useAnnounce';

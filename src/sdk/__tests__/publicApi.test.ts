@@ -206,4 +206,10 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(TempestSDK.DEFAULT_PUSH_TO_TALK_KEY).toBeDefined();
     expect(TempestSDK.PUSH_TO_TALK_KEYS).toBeDefined();
   });
+
+  it('exports the ported accessibility hooks', () => {
+    expect(typeof TempestSDK.announce).toBe('function');
+    expect(typeof TempestSDK.clearAnnouncer).toBe('function');
+    expect(typeof TempestSDK.useAnnounce).toBe('function');
+  });
 });
