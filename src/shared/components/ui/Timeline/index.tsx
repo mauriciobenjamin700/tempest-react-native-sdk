@@ -70,9 +70,9 @@ export function Timeline({ items, connector = true, style, ...rest }: TimelinePr
             <View style={[styles.body, !isLast && styles.bodySpaced]}>
               <View style={styles.row}>
                 <View style={styles.titleCell}>{renderTextChildren(item.title, styles.title)}</View>
-                {item.meta ? renderTextChildren(item.meta, styles.meta) : null}
+                {item.meta != null ? renderTextChildren(item.meta, styles.meta) : null}
               </View>
-              {item.description
+              {item.description != null
                 ? renderTextChildren(item.description, styles.description)
                 : null}
             </View>

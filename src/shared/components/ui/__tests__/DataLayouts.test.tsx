@@ -125,4 +125,12 @@ describe('Timeline', () => {
     expect(color('3')).toBe(lightTheme.colors.danger);
     expect(queryByTestId('timeline-line-1', { includeHiddenElements: true })).toBeNull();
   });
+
+  test('renders a meta or description of 0 instead of dropping it as falsy', async () => {
+    const { getAllByText } = await render(
+      <Timeline items={[{ id: 'z', title: 'Tentativas', meta: 0, description: 0 }]} />
+    );
+
+    expect(getAllByText('0')).toHaveLength(2);
+  });
 });
