@@ -9,6 +9,7 @@ import {
   RelativeTime,
   SectionHeader,
   Stat,
+  TruncateText,
 } from '../index';
 
 const items = [
@@ -194,6 +195,44 @@ describe('Data display primitives', () => {
       } finally {
         jest.useRealTimers();
       }
+    });
+  });
+
+  describe('TruncateText', () => {
+    test('clamps to lines and has no toggle by default', async () => {
+      const { getByText, queryByRole } = await render(<TruncateText lines={2}>Texto longo</TruncateText>);
+      expect(getByText('Texto longo').props.numberOfLines).toBe(2);
+      expect(queryByRole('button')).toBeNull();
+    });
+
+    test('uncontrolled expandable toggle expands and collapses', async () => {
+      const onExpandedChange = jest.fn();
+      const { getByText, getByRole } = await render(
+        <TruncateText expandable onExpandedChange={onExpandedChange}>
+          Texto longo
+        </TruncateText>
+      );
+
+      await fireEvent.press(getByRole('button', { name: 'Ver mais' }));
+      expect(getByText('Texto longo').props.numberOfLines).toBeUndefined();
+      expect(getByRole('button').props.accessibilityState.expanded).toBe(true);
+      expect(onExpandedChange).toHaveBeenCalledWith(true);
+
+      await fireEvent.press(getByRole('button', { name: 'Ver menos' }));
+      expect(getByText('Texto longo').props.numberOfLines).toBe(1);
+    });
+
+    test('controlled expanded ignores presses until the parent updates', async () => {
+      const onExpandedChange = jest.fn();
+      const { getByText, getByRole } = await render(
+        <TruncateText expandable expanded={false} onExpandedChange={onExpandedChange}>
+          Texto longo
+        </TruncateText>
+      );
+
+      await fireEvent.press(getByRole('button'));
+      expect(onExpandedChange).toHaveBeenCalledWith(true);
+      expect(getByText('Texto longo').props.numberOfLines).toBe(1);
     });
   });
 });

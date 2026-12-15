@@ -102,6 +102,7 @@ export {
   Stat,
   ThemedText,
   ThemedView,
+  TruncateText,
   type AccordionItem,
   type AccordionProps,
   type AvatarProps,
@@ -138,6 +139,7 @@ export {
   type ThemedTextProps,
   type ThemedTextType,
   type ThemedViewProps,
+  type TruncateTextProps,
 } from '@/shared/components/ui';
 
 // Composite Overlays & Media

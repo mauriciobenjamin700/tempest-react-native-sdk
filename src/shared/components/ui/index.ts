@@ -49,3 +49,4 @@ export {
   type ThemedTextType,
 } from './ThemedText';
 export { ThemedView, type ThemedViewProps } from './ThemedView';
+export { TruncateText, type TruncateTextProps } from './TruncateText';
