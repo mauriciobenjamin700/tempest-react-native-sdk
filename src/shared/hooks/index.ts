@@ -47,3 +47,5 @@ export {
   type UseImagePreviewResult,
   type UseImageProcessingResult,
 } from './useImageProcessing';
+export { useAudio, useMicrophone, type UseAudioResult } from './useAudio';
+export { useAudioRecorder } from './useAudioRecorder';

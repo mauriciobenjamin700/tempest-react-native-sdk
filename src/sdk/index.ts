@@ -341,6 +341,30 @@ export {
   type UseImageProcessingResult,
 } from '@/shared/hooks';
 
+export {
+  createAudioPlayer,
+  formatDuration,
+  isMediaCaptureSupported,
+  meteringToLevel,
+  playAudio,
+  requestMicrophoneAccess,
+  stopAudio,
+  type AudioPlayerHandle,
+  type AudioRecorderStatus,
+  type AudioRecording,
+  type MediaAccessError,
+  type MediaAccessErrorKind,
+  type MicrophoneStatus,
+  type MicrophoneStream,
+  type PlayAudioOptions,
+  type UseAudioRecorderOptions,
+  type UseAudioRecorderResult,
+  type UseMicrophoneOptions,
+  type UseMicrophoneResult,
+} from '@/services/audio';
+
+export { useAudio, useAudioRecorder, useMicrophone, type UseAudioResult } from '@/shared/hooks';
+
 // Layouts
 export {
   AppTabs,

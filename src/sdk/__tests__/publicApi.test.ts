@@ -290,4 +290,17 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.useImagePreview).toBe('function');
     expect(typeof TempestSDK.useImageProcessing).toBe('function');
   });
+
+  it('exports the audio module and hooks', () => {
+    expect(typeof TempestSDK.createAudioPlayer).toBe('function');
+    expect(typeof TempestSDK.formatDuration).toBe('function');
+    expect(typeof TempestSDK.isMediaCaptureSupported).toBe('function');
+    expect(typeof TempestSDK.meteringToLevel).toBe('function');
+    expect(typeof TempestSDK.playAudio).toBe('function');
+    expect(typeof TempestSDK.requestMicrophoneAccess).toBe('function');
+    expect(typeof TempestSDK.stopAudio).toBe('function');
+    expect(typeof TempestSDK.useAudio).toBe('function');
+    expect(typeof TempestSDK.useAudioRecorder).toBe('function');
+    expect(typeof TempestSDK.useMicrophone).toBe('function');
+  });
 });

@@ -191,6 +191,21 @@ const cpf = formatCpf('12345678901');       // "123.456.789-01"
 const phone = formatPhoneBR('11987654321'); // "(11) 98765-4321"`,
     tags: ['masks', 'cpf', 'phone', 'format', 'utils'],
   },
+  {
+    slug: 'audio',
+    name: 'Audio',
+    category: 'Overlays & Media',
+    description:
+      'Permissão de microfone, gravação com relógio e nível (expo-audio) e reprodução com createAudioPlayer/useAudio.',
+    importPath: '@/shared/hooks',
+    snippet: `import { useAudio, useAudioRecorder, useMicrophone } from '@/shared/hooks';
+
+const mic = useMicrophone();
+const rec = useAudioRecorder(mic.stream, { maxDurationMs: 120_000 });
+const audio = useAudio();
+<Button disabled={!rec.ready} onPress={rec.start} label="Gravar" />`,
+    tags: ['audio', 'microphone', 'recorder', 'player', 'media'],
+  },
 ] as const;
 
 export function findShowcaseItem(slug?: string): ShowcaseItem | undefined {

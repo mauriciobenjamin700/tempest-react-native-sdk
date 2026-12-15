@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { useStyles } from '@/shared/hooks';
 
 import type { ShowcaseSlug } from '../../types';
+import { AudioDemo } from '../demos/AudioDemo';
 import { ButtonBadgeDemo } from '../demos/ButtonBadgeDemo';
 import { CameraDemo } from '../demos/CameraDemo';
 import { CardsListsDemo } from '../demos/CardsListsDemo';
@@ -56,5 +57,7 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <ChoiceControlsDemo />;
     case 'layout-display':
       return <LayoutDisplayDemo />;
+    case 'audio':
+      return <AudioDemo />;
   }
 }
