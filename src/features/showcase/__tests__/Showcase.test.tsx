@@ -16,6 +16,7 @@ import {
   OverviewScreen,
   SHOWCASE_REGISTRY,
 } from '../index';
+import { DemoRenderer } from '../components/DemoRenderer';
 
 const mockPush = jest.fn();
 const mockReplace = jest.fn();
@@ -138,7 +139,7 @@ describe('Showcase feature', () => {
 
   describe('Registry helpers', () => {
     test('registers all 9 showcase items across 4 categories and supports search/lookup', () => {
-      expect(SHOWCASE_REGISTRY).toHaveLength(9);
+      expect(SHOWCASE_REGISTRY).toHaveLength(11);
       expect(findShowcaseItem('camera')?.name).toBe('Hybrid Camera');
       expect(findShowcaseItem('unknown')).toBeUndefined();
 
@@ -302,6 +303,28 @@ describe('Showcase feature', () => {
       await waitFor(() => {
         expect(mockPush).toHaveBeenCalledWith('/onboarding');
       });
+    });
+  });
+
+  describe('ChoiceControlsDemo', () => {
+    test('drives the indeterminate select-all and the global disabled control', async () => {
+      const { getByRole, getByTestId, getByText } = await renderWithProviders(
+        <DemoRenderer slug="choice-controls" />
+      );
+
+      expect(getByTestId('playground-choice-controls')).toBeTruthy();
+      const selectAll = () =>
+        getByRole('checkbox', { name: 'Todas as permissões' });
+      expect(selectAll().props.accessibilityState.checked).toBe('mixed');
+
+      await fireEvent.press(selectAll());
+      expect(selectAll().props.accessibilityState.checked).toBe(true);
+
+      await fireEvent.press(getByRole('radio', { name: 'Equipe' }));
+      expect(getByText('Selecionado: team')).toBeTruthy();
+
+      await fireEvent.press(getByText('Desabilitado: Off'));
+      expect(selectAll().props.accessibilityState.disabled).toBe(true);
     });
   });
 });

@@ -1,2 +1,8 @@
 export { formatCpf, formatPhoneBR, onlyDigits } from './masks';
-export { renderTextChildren } from './renderTextChildren';
+export {
+  hasTextChildren,
+  isTextLike,
+  renderTextChildren,
+  type TextWrap,
+  textOf,
+} from './renderTextChildren';
