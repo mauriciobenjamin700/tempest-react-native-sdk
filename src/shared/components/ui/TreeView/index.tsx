@@ -39,11 +39,16 @@ export type TreeViewProps = {
 /**
  * Accessible tree for hierarchical data — categories, permissions, folders.
  *
- * Exposes `role="tree"` with `treeitem` rows carrying `selected`, `expanded`
- * and `aria-level`. Rows rove focus like the web SDK (one tabbable row, arrow
- * keys move) on web and hardware keyboards; screen-reader users on Android
- * and iOS get expand/collapse as accessibility actions, and the chevron is a
- * separate touch target that toggles without selecting.
+ * Exposes `role="tree"` with `treeitem` rows carrying `selected` and
+ * `expanded`. Rows rove focus like the web SDK (one tabbable row, arrow keys
+ * move) on web and hardware keyboards; screen-reader users on Android and
+ * iOS get expand/collapse as accessibility actions labelled "Expandir" /
+ * "Recolher", and the chevron is a separate touch target that toggles
+ * without selecting.
+ *
+ * Platform divergence: rows also carry `aria-level`, but only
+ * react-native-web passes it to assistive technology — React Native on
+ * Android and iOS ignores it, so there the nesting depth is visual only.
  *
  * @example
  * <TreeView nodes={nodes} defaultExpandedIds={['vendas']} onSelect={(node) => open(node.id)} />

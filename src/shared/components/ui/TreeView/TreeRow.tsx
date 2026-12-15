@@ -9,6 +9,13 @@ import { renderTextChildren } from '@/shared/utils';
 import type { FlatTreeNode } from './flatten';
 import { createStyles } from './styles.module';
 
+/**
+ * Names of the expand/collapse actions. iOS has no standard expand/collapse
+ * action, so React Native turns them into custom actions that VoiceOver
+ * lists by this label; Android also reads it in the actions menu.
+ */
+const ACTION_LABELS = { expand: 'Expandir', collapse: 'Recolher' } as const;
+
 /** Host instance of a row, used to move focus. */
 export type TreeRowElement = ComponentRef<typeof Pressable>;
 
@@ -27,7 +34,9 @@ export type TreeRowProps = {
 /**
  * One `treeitem` row. The chevron is decoration hidden from assistive
  * technology: the row carries `expanded`, and expand/collapse are offered as
- * accessibility actions. Pressing the chevron toggles without selecting.
+ * labelled accessibility actions. Pressing the chevron toggles without
+ * selecting. `aria-level` only reaches assistive technology on web; native
+ * React Native ignores it, so depth is conveyed there by the indent alone.
  */
 export function TreeRow({
   row,
@@ -55,7 +64,13 @@ export function TreeRow({
         expanded: hasChildren ? expanded : undefined,
       }}
       accessibilityActions={
-        hasChildren ? [{ name: expanded ? 'collapse' : 'expand' }] : undefined
+        hasChildren
+          ? [
+              expanded
+                ? { name: 'collapse', label: ACTION_LABELS.collapse }
+                : { name: 'expand', label: ACTION_LABELS.expand },
+            ]
+          : undefined
       }
       onAccessibilityAction={() => {
         if (!disabled) {

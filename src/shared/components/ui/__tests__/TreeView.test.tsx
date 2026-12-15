@@ -83,9 +83,12 @@ describe('TreeView', () => {
     const { getByRole, queryByText } = await render(<TreeView nodes={nodes} />);
     const row = getByRole('treeitem', { name: 'Vendas' });
 
-    expect(row.props.accessibilityActions).toEqual([{ name: 'expand' }]);
+    expect(row.props.accessibilityActions).toEqual([{ name: 'expand', label: 'Expandir' }]);
     await fireEvent(row, 'accessibilityAction', { nativeEvent: { actionName: 'expand' } });
     expect(queryByText('Ler')).toBeTruthy();
+    expect(getByRole('treeitem', { name: 'Vendas' }).props.accessibilityActions).toEqual([
+      { name: 'collapse', label: 'Recolher' },
+    ]);
   });
 
   test('keyboard map: arrows expand, collapse and move focus; Enter selects', async () => {
