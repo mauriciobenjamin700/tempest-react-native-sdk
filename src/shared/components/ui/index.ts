@@ -6,6 +6,7 @@ export {
 } from './Alert';
 export { Avatar, type AvatarProps, type AvatarSize } from './Avatar';
 export { Badge, type BadgeProps, type BadgeTone } from './Badge';
+export { Banner, type BannerProps, type BannerVariant } from './Banner';
 export {
   Button,
   type ButtonProps,

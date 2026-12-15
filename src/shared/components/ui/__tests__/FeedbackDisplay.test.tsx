@@ -5,6 +5,8 @@ import { lightTheme } from '@/styles';
 
 import {
   Alert,
+  Banner,
+  Button,
 } from '../index';
 
 const loopSpy = jest.spyOn(Animated, 'loop');
@@ -76,6 +78,46 @@ describe('Feedback display primitives', () => {
     test('uses the default PT-BR close label', async () => {
       const { getByRole } = await render(<Alert title="X" onClose={() => {}} />);
       expect(getByRole('button', { name: 'Fechar' })).toBeTruthy();
+    });
+  });
+
+  describe('Banner', () => {
+    test('renders title, description, icon and action with role status', async () => {
+      const { getByRole, getByTestId, getByText } = await render(
+        <Banner
+          testID="banner"
+          variant="warning"
+          title="Sandbox"
+          icon={<Text>i</Text>}
+          action={<Button label="Saiba mais" onPress={() => {}} />}>
+          Você está em sandbox.
+        </Banner>
+      );
+
+      expect(getByTestId('banner').props.role).toBe('status');
+      expect(getByTestId('banner').props['aria-live']).toBe('polite');
+      expect(getByText('Sandbox')).toBeTruthy();
+      expect(getByText('Você está em sandbox.')).toBeTruthy();
+      expect(getByText('i')).toBeTruthy();
+      expect(getByRole('button', { name: 'Saiba mais' })).toBeTruthy();
+    });
+
+    test('hides itself (uncontrolled) and calls onDismiss when dismissed', async () => {
+      const onDismiss = jest.fn();
+      const { getByRole, queryByText } = await render(
+        <Banner dismissible onDismiss={onDismiss}>
+          Manutenção às 22h
+        </Banner>
+      );
+
+      await fireEvent.press(getByRole('button', { name: 'Fechar' }));
+      expect(onDismiss).toHaveBeenCalledTimes(1);
+      expect(queryByText('Manutenção às 22h')).toBeNull();
+    });
+
+    test('has no dismiss button unless dismissible', async () => {
+      const { queryByRole } = await render(<Banner>Info</Banner>);
+      expect(queryByRole('button')).toBeNull();
     });
   });
 });
