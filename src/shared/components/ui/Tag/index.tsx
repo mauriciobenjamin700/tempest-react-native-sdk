@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
+import { renderTextChildren } from '@/shared/utils';
 
 import { createStyles } from './styles.module';
 
@@ -28,7 +29,10 @@ export type TagProps = Omit<ViewProps, 'style' | 'children'> & {
   onRemove?: () => void;
   /** Accessible label of the remove button. Default `'Remover'`. */
   removeLabel?: string;
-  /** Tag content. Strings and numbers are wrapped in a themed `Text`. */
+  /**
+   * Tag content. Strings and numbers, including mixed runs such as
+   * `Filtros ({count})`, are wrapped in a themed `Text`; elements render as-is.
+   */
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
 };
@@ -55,12 +59,7 @@ export function Tag({
 }: TagProps) {
   const styles = useStyles(createStyles);
   const textStyle = [styles.label, styles[`label_${size}`], styles[`text_${variant}`]];
-  const content =
-    typeof children === 'string' || typeof children === 'number' ? (
-      <Text style={textStyle}>{children}</Text>
-    ) : (
-      children
-    );
+  const content = renderTextChildren(children, textStyle);
 
   return (
     <View

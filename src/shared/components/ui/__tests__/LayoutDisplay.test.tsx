@@ -1,6 +1,8 @@
 import { fireEvent, render } from '@testing-library/react-native';
 import { StyleSheet, Text } from 'react-native';
 
+import { lightTheme } from '@/styles';
+
 import { AspectRatio, AvatarGroup, Center, Image, Spacer, Tag } from '../index';
 
 const people = [
@@ -42,6 +44,15 @@ describe('Layout & Display primitives', () => {
 
       await fireEvent.press(getByRole('button', { name: 'Remover filtro' }));
       expect(onRemove).toHaveBeenCalledTimes(1);
+    });
+
+    test('wraps mixed string and number children in a single themed Text', async () => {
+      const count = 3;
+      const { getByText } = await render(<Tag variant="danger">Filtros ({count})</Tag>);
+
+      expect(StyleSheet.flatten(getByText('Filtros (3)').props.style).color).toBe(
+        lightTheme.colors.danger
+      );
     });
 
     test('defaults the remove label and accepts element children', async () => {
