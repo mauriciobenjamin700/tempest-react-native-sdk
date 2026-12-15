@@ -23,6 +23,7 @@ const mockRecorder = {
   uri: 'file:///cache/note.m4a' as string | null,
 };
 const mockRecorderState = { durationMillis: 0, metering: -30 as number | undefined };
+const mockSetAudioMode = jest.fn((_mode: unknown) => Promise.resolve());
 const mockPermission = { granted: true, canAskAgain: true, status: 'granted' };
 
 jest.mock('expo-audio', () => ({
@@ -33,7 +34,7 @@ jest.mock('expo-audio', () => ({
   RecordingPresets: { HIGH_QUALITY: { extension: '.m4a' } },
   getRecordingPermissionsAsync: () => Promise.resolve(mockPermission),
   requestRecordingPermissionsAsync: () => Promise.resolve(mockPermission),
-  setAudioModeAsync: () => Promise.resolve(),
+  setAudioModeAsync: (mode: unknown) => mockSetAudioMode(mode),
 }));
 
 beforeEach(() => {
@@ -134,6 +135,47 @@ describe('AudioRecorder', () => {
     await view.rerender(<AudioRecorder maxDurationMs={1_000} onRecorded={onRecorded} />);
     await waitFor(() => expect(onRecorded).toHaveBeenCalledTimes(1));
     expect(mockRecorder.stop).toHaveBeenCalledTimes(1);
+  });
+
+  test('stops the recording and restores the audio mode when unmounted mid-recording', async () => {
+    const view = await render(<AudioRecorder />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Gravar' }));
+    await screen.findByText('Gravando');
+    mockSetAudioMode.mockClear();
+    await view.unmount();
+    expect(mockRecorder.stop).toHaveBeenCalledTimes(1);
+    expect(mockSetAudioMode).toHaveBeenCalledWith({ allowsRecording: false });
+  });
+
+  test('leaves the audio mode alone when unmounted while idle', async () => {
+    const view = await render(<AudioRecorder />);
+    await view.unmount();
+    expect(mockRecorder.stop).not.toHaveBeenCalled();
+    expect(mockSetAudioMode).not.toHaveBeenCalled();
+  });
+
+  test('forwards pause and resume failures to onError', async () => {
+    const onError = jest.fn();
+    await render(<AudioRecorder onError={onError} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Gravar' }));
+    await screen.findByText('Gravando');
+    const failure = new Error('pause');
+    mockRecorder.pause.mockImplementationOnce(() => {
+      throw failure;
+    });
+    await fireEvent.press(screen.getByRole('button', { name: 'Pausar' }));
+    expect(onError).toHaveBeenCalledWith(failure);
+    expect(screen.getByText('Gravando')).toBeTruthy();
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Pausar' }));
+    await screen.findByText('Pausado');
+    const resumeFailure = new Error('resume');
+    mockRecorder.record.mockImplementationOnce(() => {
+      throw resumeFailure;
+    });
+    await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
+    expect(onError).toHaveBeenCalledWith(resumeFailure);
+    expect(screen.getByText('Pausado')).toBeTruthy();
   });
 
   test('explains a blocked microphone and disables Record', async () => {
