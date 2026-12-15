@@ -1,3 +1,21 @@
+/**
+ * Auth module: store, JWT helpers, refresh queue, secure token storage,
+ * `withSession` and `lazyWithRetry`.
+ *
+ * Not ported yet from the web SDK's `auth` module:
+ * - `createTempestAuth` / `TempestAuth` / `CreateTempestAuthOptions` /
+ *   `TempestTokenResponse`: the turn-key login/refresh/logout preset. Its web
+ *   core (session epochs, lineages, revocation, cross-tab Web Locks and the
+ *   `storage` event) is ~2.4k lines; a native port on `createSecureStorage` is
+ *   tracked as its own task. Compose `createAuthStore` + `createSecureStorage`
+ *   + `createRefreshQueue` + `createHttpClient` meanwhile.
+ * - `createPasskeyClient`, `usePasskeyRegistration`, `usePasskeySignIn`,
+ *   `usePasskeyCapabilities` and the passkey helpers: they wrap
+ *   `navigator.credentials` (WebAuthn); Android/iOS need a native passkey
+ *   module (Credential Manager / ASAuthorization) that is not installed.
+ *
+ * @packageDocumentation
+ */
 export { AuthGuard, type AuthGuardProps } from './AuthGuard';
 export {
   createAuthStore,

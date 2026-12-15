@@ -1,3 +1,14 @@
+/**
+ * Geo module: coordinates, distance, bounds, projection, travel estimate,
+ * OSRM routing, road matching and the expo-location position tracker.
+ *
+ * Not ported yet from the web SDK's `geo` module: the `TrajectoryMap`,
+ * `LiveRouteMap` and `LiveRouteMapLegend` components and their internal
+ * helpers (map scale, live-route snapping, glyphs). They are SVG/CSS map views
+ * and need a react-native-svg rewrite of their own.
+ *
+ * @packageDocumentation
+ */
 export type {
   Coordinate,
   GeoBounds,
