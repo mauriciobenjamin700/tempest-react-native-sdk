@@ -21,6 +21,40 @@ export {
 } from '@/styles';
 
 export {
+  Breakpoints,
+  contrastRatio,
+  createColorScale,
+  FocusRing,
+  getThemePreset,
+  hexToOklch,
+  hexToRgb,
+  hexToRgbaString,
+  Motion,
+  oklchToHex,
+  RADIUS_PRESETS,
+  readableForeground,
+  relativeLuminance,
+  rgbToHex,
+  SpaceScale,
+  THEME_STATUSES,
+  themeContrast,
+  themePresets,
+  ZIndex,
+  type ColorScale,
+  type ColorScaleOptions,
+  type CreateThemeOptions,
+  type GeneratedTheme,
+  type Oklch,
+  type ResolvedTheme,
+  type ScaleStep,
+  type TempestColorTokens,
+  type ThemePresetName,
+  type ThemeRadiusPreset,
+  type ThemeRadiusStep,
+  type ThemeStatus,
+} from '@/styles';
+
+export {
   ThemeModeContext,
   useColorScheme,
   useStyles,
@@ -209,6 +243,41 @@ export {
   type TruncateTextProps,
 } from '@/shared/components/ui';
 
+export {
+  ALL_OPTION_VALUE,
+  ChipInput,
+  Combobox,
+  MultiSelect,
+  SearchBar,
+  Select,
+  toOptions,
+  useOptionLabels,
+  withAllOption,
+  withEmptyOption,
+  type ChipInputProps,
+  type ComboboxOption,
+  type ComboboxProps,
+  type MultiSelectOption,
+  type MultiSelectProps,
+  type OptionEntry,
+  type OptionLabels,
+  type SearchBarProps,
+  type SelectBareProps,
+  type SelectBaseProps,
+  type SelectChipProps,
+  type SelectFieldProps,
+  type SelectOption,
+  type SelectProps,
+  RangeSlider,
+  Slider,
+  StepperInput,
+  type RangeSliderProps,
+  type RangeValue,
+  type SliderProps,
+  type StepperInputProps,
+  type StepperInputSize,
+} from '@/shared/components/ui';
+
 // Composite Overlays & Media
 export {
   CameraPreview,
@@ -258,6 +327,40 @@ export {
   type TourStep,
   type TourTargetProps,
 } from '@/shared/components/ui';
+
+export {
+  ConfirmDialog,
+  Drawer,
+  Modal,
+  ModalsProvider,
+  NotificationCenter,
+  ToastProvider,
+  useModals,
+  useToast,
+  type ConfirmDialogProps,
+  type ConfirmModalOptions,
+  type DrawerPlacement,
+  type DrawerProps,
+  type ModalProps,
+  type ModalsApi,
+  type ModalSize,
+  type ModalsProviderProps,
+  type NotificationCenterProps,
+  type OpenModalOptions,
+  type ToastAlign,
+  type ToastApi,
+  type ToastOptions,
+  type ToastPosition,
+  type ToastProviderProps,
+  type ToastVariant,
+} from '@/shared/components/ui';
+
+export {
+  useNotificationInbox,
+  type NotificationItem,
+  type UseNotificationInboxOptions,
+  type UseNotificationInboxResult,
+} from '@/shared/hooks';
 
 // App Flows
 export {

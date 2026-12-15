@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { useStyles } from '@/shared/hooks';
 
 import type { ShowcaseSlug } from '../../types';
+import { AndroidPlatformDemo } from '../demos/AndroidPlatformDemo';
 import { ButtonBadgeDemo } from '../demos/ButtonBadgeDemo';
 import { CameraDemo } from '../demos/CameraDemo';
 import { CardsListsDemo } from '../demos/CardsListsDemo';
@@ -11,13 +12,18 @@ import { ChoiceControlsDemo } from '../demos/ChoiceControlsDemo';
 import { DisplayDemo } from '../demos/DisplayDemo';
 import { FeedbackDisplayDemo } from '../demos/FeedbackDisplayDemo';
 import { FormControlsDemo } from '../demos/FormControlsDemo';
+import { FormSelectsDemo } from '../demos/FormSelectsDemo';
 import { FoundationsDemo } from '../demos/FoundationsDemo';
+import { IOSNativeDemo } from '../demos/IOSNativeDemo';
 import { LayoutDisplayDemo } from '../demos/LayoutDisplayDemo';
 import { MasksDemo } from '../demos/MasksDemo';
 import { ModalSheetDemo } from '../demos/ModalSheetDemo';
 import { OverlayPopoversDemo } from '../demos/OverlayPopoversDemo';
 import { OverlayStatusDemo } from '../demos/OverlayStatusDemo';
+import { OverlayDialogsDemo } from '../demos/OverlayDialogsDemo';
+import { SlidersDemo } from '../demos/SlidersDemo';
 import { TextInputsDemo } from '../demos/TextInputsDemo';
+import { ToastNotificationsDemo } from '../demos/ToastNotificationsDemo';
 import { createStyles } from './styles.module';
 
 export type DemoRendererProps = {
@@ -62,5 +68,17 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <OverlayPopoversDemo />;
     case 'overlay-status':
       return <OverlayStatusDemo />;
+    case 'overlay-dialogs':
+      return <OverlayDialogsDemo />;
+    case 'toast-notifications':
+      return <ToastNotificationsDemo />;
+    case 'form-selects':
+      return <FormSelectsDemo />;
+    case 'sliders':
+      return <SlidersDemo />;
+    case 'android-platform':
+      return <AndroidPlatformDemo />;
+    case 'ios-native':
+      return <IOSNativeDemo />;
   }
 }
