@@ -8,3 +8,8 @@ export {
   useThemeMode,
   type ThemeContextValue,
 } from './useTheme';
+export {
+  usePositionTracker,
+  type UsePositionTrackerOptions,
+  type UsePositionTrackerResult,
+} from './usePositionTracker';

@@ -50,6 +50,12 @@
           "cameraPermission": "Permita que $(PRODUCT_NAME) acesse sua câmera para capturar imagens."
         }
       ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Permita que $(PRODUCT_NAME) acesse sua localização para registrar o trajeto enquanto o app está aberto."
+        }
+      ],
       "expo-audio",
       "expo-video",
       "expo-sharing",

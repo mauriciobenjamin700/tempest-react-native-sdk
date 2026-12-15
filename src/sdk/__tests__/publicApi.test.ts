@@ -160,4 +160,37 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.createHttpClient).toBe('function');
     expect(typeof TempestSDK.createInMemoryCsrfAdapter).toBe('function');
   });
+
+  it('exports the geo module and usePositionTracker', () => {
+    expect(typeof TempestSDK.bearingDeg).toBe('function');
+    expect(typeof TempestSDK.boundingBox).toBe('function');
+    expect(typeof TempestSDK.boundsCenter).toBe('function');
+    expect(typeof TempestSDK.clampLatitude).toBe('function');
+    expect(typeof TempestSDK.createOSRMBackend).toBe('function');
+    expect(typeof TempestSDK.createPositionTracker).toBe('function');
+    expect(typeof TempestSDK.createRoadGraph).toBe('function');
+    expect(typeof TempestSDK.createRoadMatcher).toBe('function');
+    expect(TempestSDK.DEFAULT_CAR_SPEED_KMH).toBeDefined();
+    expect(TempestSDK.DEFAULT_CIRCUITY_FACTOR).toBeDefined();
+    expect(TempestSDK.DEFAULT_MODE_DURATION_FACTORS).toBeDefined();
+    expect(TempestSDK.EARTH_RADIUS_KM).toBeDefined();
+    expect(typeof TempestSDK.estimateTravel).toBe('function');
+    expect(typeof TempestSDK.expandBounds).toBe('function');
+    expect(typeof TempestSDK.fitProjection).toBe('function');
+    expect(typeof TempestSDK.haversineKm).toBe('function');
+    expect(typeof TempestSDK.isCoordinate).toBe('function');
+    expect(typeof TempestSDK.isValidLatitude).toBe('function');
+    expect(typeof TempestSDK.isValidLongitude).toBe('function');
+    expect(typeof TempestSDK.matchToRoads).toBe('function');
+    expect(typeof TempestSDK.normalizeLongitude).toBe('function');
+    expect(typeof TempestSDK.pathLengthKm).toBe('function');
+    expect(TempestSDK.POSITION_PERMISSION_DENIED).toBeDefined();
+    expect(TempestSDK.POSITION_UNAVAILABLE).toBeDefined();
+    expect(typeof TempestSDK.projectMercator).toBe('function');
+    expect(TempestSDK.ROAD_MATCH_DEFAULTS).toBeDefined();
+    expect(TempestSDK.ROAD_MATCHER_DEFAULT_LAG).toBeDefined();
+    expect(typeof TempestSDK.toRadians).toBe('function');
+    expect(typeof TempestSDK.unprojectMercator).toBe('function');
+    expect(typeof TempestSDK.usePositionTracker).toBe('function');
+  });
 });
