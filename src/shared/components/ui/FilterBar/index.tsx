@@ -12,7 +12,7 @@ import { renderTextChildren } from '@/shared/utils';
 
 import { Button } from '../Button';
 import { Tag } from '../Tag';
-import { draftFor, type FilterDraft, toFilter } from './draft';
+import { draftFor, type FilterDraft, draftValuesParse, toFilter } from './draft';
 import { FilterEditor } from './FilterEditor';
 import { describeFilter, type Filter, type FilterField, filterStrings, isComplete } from './filterModel';
 import { createStyles } from './styles.module';
@@ -80,8 +80,9 @@ export function FilterBar({
   const [draft, setDraft] = useState<FilterDraft | null>(null);
 
   const field = draft ? fields.find((candidate) => candidate.name === draft.field) : undefined;
-  const pending = draft ? toFilter(draft) : null;
-  const ready = pending !== null && isComplete(pending);
+  const pending = draft ? toFilter(draft, field?.type) : null;
+  const ready =
+    draft !== null && pending !== null && isComplete(pending) && draftValuesParse(draft, field?.type);
   const activeTemplate = value.length === 1 ? strings.active_one : strings.active_other;
 
   const apply = (): void => {

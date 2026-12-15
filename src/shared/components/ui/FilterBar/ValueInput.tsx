@@ -20,7 +20,11 @@ export type ValueInputProps = {
  * The value input of the draft. The kind follows the **field**, not the
  * operator: select and boolean fields get option pills, numbers a numeric
  * keyboard, and `between` two inputs. Dates are typed as `yyyy-mm-dd` text
- * because no date picker module is installed in the native SDK.
+ * because no date picker module is installed in the native SDK. Numbers are
+ * free text on a `numeric` keyboard (kept over `decimal-pad`, which drops
+ * the minus sign on Android): a decimal comma is accepted and becomes a
+ * dot when the filter is built, and Apply stays off until every number and
+ * date value parses (see `draftValuesParse`).
  */
 export function ValueInput({ field, draft, strings, onChange }: ValueInputProps) {
   const styles = useStyles(createStyles);

@@ -15,6 +15,7 @@ const FIELDS: FilterField[] = [
   },
   { name: 'total', label: 'Total', type: 'number' },
   { name: 'ativo', label: 'Ativo', type: 'boolean' },
+  { name: 'criado', label: 'Criado em', type: 'date' },
 ];
 
 function Harness({ onChange, initial = [] }: { onChange: jest.Mock; initial?: Filter[] }) {
@@ -89,5 +90,37 @@ describe('FilterBar', () => {
     await fireEvent.press(getByRole('button', { name: 'Cancelar' }));
     expect(queryByRole('button', { name: 'Aplicar' })).toBeNull();
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  test('a pt-BR decimal comma becomes a dot; a number that does not parse keeps Apply off', async () => {
+    const onChange = jest.fn();
+    const { getByRole, getByLabelText } = await render(<Harness onChange={onChange} />);
+
+    await fireEvent.press(getByRole('button', { name: '+ Adicionar filtro' }));
+    await fireEvent.press(getByRole('radio', { name: 'Total' }));
+    await fireEvent.changeText(getByLabelText('Valor'), '1,5x');
+    expect(getByRole('button', { name: 'Aplicar' }).props.accessibilityState.disabled).toBe(true);
+
+    await fireEvent.changeText(getByLabelText('Valor'), '1,5');
+    await fireEvent.press(getByRole('button', { name: 'Aplicar' }));
+    expect(onChange).toHaveBeenLastCalledWith([{ field: 'total', operator: 'eq', value: '1.5' }]);
+  });
+
+  test('a date must be a real yyyy-mm-dd day before Apply turns on', async () => {
+    const onChange = jest.fn();
+    const { getByRole, getByLabelText } = await render(<Harness onChange={onChange} />);
+
+    await fireEvent.press(getByRole('button', { name: '+ Adicionar filtro' }));
+    await fireEvent.press(getByRole('radio', { name: 'Criado em' }));
+    await fireEvent.changeText(getByLabelText('Valor'), '2024-02-30');
+    expect(getByRole('button', { name: 'Aplicar' }).props.accessibilityState.disabled).toBe(true);
+    await fireEvent.changeText(getByLabelText('Valor'), '05/03/2024');
+    expect(getByRole('button', { name: 'Aplicar' }).props.accessibilityState.disabled).toBe(true);
+
+    await fireEvent.changeText(getByLabelText('Valor'), '2024-03-05');
+    await fireEvent.press(getByRole('button', { name: 'Aplicar' }));
+    expect(onChange).toHaveBeenLastCalledWith([
+      expect.objectContaining({ field: 'criado', value: '2024-03-05' }),
+    ]);
   });
 });
