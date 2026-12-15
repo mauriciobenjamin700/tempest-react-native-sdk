@@ -179,5 +179,7 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.CopyButton).toBe('function');
     expect(typeof TempestSDK.CodeBlock).toBe('function');
     expect(typeof TempestSDK.Markdown).toBe('function');
+    expect(typeof TempestSDK.Kanban).toBe('function');
+    expect(typeof TempestSDK.applyKanbanMove).toBe('function');
   });
 });

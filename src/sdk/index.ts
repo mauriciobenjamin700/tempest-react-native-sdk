@@ -269,6 +269,16 @@ export {
   type MarkdownProps,
 } from '@/shared/components/ui';
 
+export {
+  applyKanbanMove,
+  Kanban,
+  type KanbanCard,
+  type KanbanColumn,
+  type KanbanLocale,
+  type KanbanMove,
+  type KanbanProps,
+} from '@/shared/components/ui';
+
 // Composite Overlays & Media
 export {
   CameraPreview,

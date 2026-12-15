@@ -160,3 +160,12 @@ export {
   type MarkdownInline,
   type MarkdownProps,
 } from './Markdown';
+export {
+  applyKanbanMove,
+  Kanban,
+  type KanbanCard,
+  type KanbanColumn,
+  type KanbanLocale,
+  type KanbanMove,
+  type KanbanProps,
+} from './Kanban';
