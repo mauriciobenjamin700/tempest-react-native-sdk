@@ -89,3 +89,28 @@ export {
   type ColorScale,
 } from './scales';
 export { openWhatsApp, toWhatsAppNumber, whatsAppShareUrl, whatsAppUrl } from './whatsapp';
+export {
+  loadBrUfGeoJson,
+  type BrUfFeature,
+  type BrUfFeatureCollection,
+  type BrUfGeometry,
+  type MunicipalityFeature,
+  type Ring,
+  type StateMunicipalities,
+} from './geo';
+export {
+  geocodeMunicipality,
+  municipalityCentroid,
+  municipalitySeat,
+  nearestMunicipality,
+  reverseGeocode,
+  searchMunicipalities,
+  stateCentroid,
+  type MunicipalityCentroid,
+  type MunicipalityPoint,
+  type MunicipalityPointKind,
+  type MunicipalityPointOptions,
+  type NearestMunicipality,
+  type ReverseGeocodeResult,
+} from './geocode';
+export { loadStateMunicipalities } from './stateGeo';

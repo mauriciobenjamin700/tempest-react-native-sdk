@@ -285,6 +285,15 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.validateChaveNFe).toBe('function');
     expect(typeof TempestSDK.whatsAppShareUrl).toBe('function');
     expect(typeof TempestSDK.whatsAppUrl).toBe('function');
+    expect(typeof TempestSDK.geocodeMunicipality).toBe('function');
+    expect(typeof TempestSDK.loadBrUfGeoJson).toBe('function');
+    expect(typeof TempestSDK.loadStateMunicipalities).toBe('function');
+    expect(typeof TempestSDK.municipalityCentroid).toBe('function');
+    expect(typeof TempestSDK.municipalitySeat).toBe('function');
+    expect(typeof TempestSDK.nearestMunicipality).toBe('function');
+    expect(typeof TempestSDK.reverseGeocode).toBe('function');
+    expect(typeof TempestSDK.searchMunicipalities).toBe('function');
+    expect(typeof TempestSDK.stateCentroid).toBe('function');
     expect(typeof TempestSDK.formatCEP).toBe('function');
     expect(typeof TempestSDK.formatCNPJ).toBe('function');
     expect(typeof TempestSDK.unmask).toBe('function');

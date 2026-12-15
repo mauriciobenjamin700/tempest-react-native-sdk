@@ -488,6 +488,30 @@ export {
 } from '@/services/br';
 
 export {
+  geocodeMunicipality,
+  loadBrUfGeoJson,
+  loadStateMunicipalities,
+  municipalityCentroid,
+  municipalitySeat,
+  nearestMunicipality,
+  reverseGeocode,
+  searchMunicipalities,
+  stateCentroid,
+  type BrUfFeature,
+  type BrUfFeatureCollection,
+  type BrUfGeometry,
+  type MunicipalityCentroid,
+  type MunicipalityFeature,
+  type MunicipalityPoint,
+  type MunicipalityPointKind,
+  type MunicipalityPointOptions,
+  type NearestMunicipality,
+  type ReverseGeocodeResult,
+  type Ring,
+  type StateMunicipalities,
+} from '@/services/br';
+
+export {
   applyApiFieldErrors,
   CEPInput,
   centsFromDigits,
