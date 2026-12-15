@@ -146,6 +146,9 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.For).toBe('function');
     expect(typeof TempestSDK.Show).toBe('function');
     expect(typeof TempestSDK.Hide).toBe('function');
+    expect(typeof TempestSDK.Container).toBe('function');
+    expect(typeof TempestSDK.Stack).toBe('function');
+    expect(typeof TempestSDK.Grid).toBe('function');
   });
 
   it('exports App Flows and Utility / HTTP helpers', () => {
