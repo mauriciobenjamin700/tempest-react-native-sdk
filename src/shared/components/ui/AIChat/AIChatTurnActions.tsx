@@ -1,5 +1,5 @@
 import * as Clipboard from 'expo-clipboard';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
@@ -31,9 +31,15 @@ function ActionButton({
   );
 }
 
+/** How long the copy button shows "copied", in ms. Same as the web SDK's `CopyButton`. */
+const AI_CHAT_COPIED_RESET_MS = 2000;
+
 /**
  * Action row of a finished turn: copy (expo-clipboard), edit on user turns,
  * regenerate and thumbs up/down on assistant turns.
+ *
+ * The "copied" state resets after {@link AI_CHAT_COPIED_RESET_MS}, like the web
+ * `CopyButton`; a clipboard failure is swallowed and leaves the button as is.
  */
 export function AIChatTurnActions({
   message,
@@ -55,8 +61,26 @@ export function AIChatTurnActions({
   const styles = useStyles(createStyles);
   const [localVote, setLocalVote] = useState<AIChatVote | null>(null);
   const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const currentVote = vote ?? localVote;
   const isUser = message.role === 'user';
+
+  useEffect(
+    () => () => {
+      if (timer.current !== null) clearTimeout(timer.current);
+    },
+    []
+  );
+
+  const copy = (): void => {
+    Clipboard.setStringAsync(message.content)
+      .then(() => {
+        setCopied(true);
+        if (timer.current !== null) clearTimeout(timer.current);
+        timer.current = setTimeout(() => setCopied(false), AI_CHAT_COPIED_RESET_MS);
+      })
+      .catch(() => undefined);
+  };
 
   const rate = (next: AIChatVote): void => {
     if (currentVote === next) return;
@@ -69,9 +93,7 @@ export function AIChatTurnActions({
       <ActionButton
         label={copied ? strings.copied : strings.copy}
         glyph={copied ? '✓' : '⧉'}
-        onPress={() => {
-          void Clipboard.setStringAsync(message.content).then(() => setCopied(true));
-        }}
+        onPress={copy}
       />
       {isUser && onEdit ? <ActionButton label={strings.edit} glyph="✎" onPress={onEdit} /> : null}
       {!isUser && canRegenerate && onRegenerate ? (

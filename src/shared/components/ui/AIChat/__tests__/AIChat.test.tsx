@@ -129,6 +129,28 @@ describe('AIChat', () => {
     expect(empty.getByText('Comece aqui').type).toBe('Text');
   });
 
+  test('the copied state resets and a clipboard failure is handled', async () => {
+    jest.useFakeTimers();
+    try {
+      const { getAllByLabelText, getByLabelText, queryByLabelText } = await render(<AIChat messages={turns} />);
+      await act(async () => {
+        fireEvent.press(getAllByLabelText('Copiar')[1]);
+      });
+      expect(getByLabelText('Copiado')).toBeTruthy();
+      await act(async () => {
+        jest.advanceTimersByTime(2000);
+      });
+      expect(queryByLabelText('Copiado')).toBeNull();
+      jest.mocked(Clipboard.setStringAsync).mockRejectedValueOnce(new Error('denied'));
+      await act(async () => {
+        fireEvent.press(getAllByLabelText('Copiar')[1]);
+      });
+      expect(queryByLabelText('Copiado')).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   test('with useAIChatStream the composer clears and the editor closes while streaming', async () => {
     const { getByLabelText, getByText, queryByLabelText } = await render(<StreamingChat />);
     const field = getByLabelText('Pergunte alguma coisa…');
