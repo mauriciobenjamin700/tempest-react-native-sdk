@@ -22,3 +22,5 @@ export {
   useTicketEventStream,
   type UseTicketEventStreamOptions,
 } from './useTicketEventStream';
+export { useFeatureFlag } from './useFeatureFlag';
+export { useFlagValue } from './useFlagValue';

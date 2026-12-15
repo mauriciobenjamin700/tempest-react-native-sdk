@@ -172,4 +172,13 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.useEventStream).toBe('function');
     expect(typeof TempestSDK.useTicketEventStream).toBe('function');
   });
+
+  it('exports Feature Flags', () => {
+    expect(typeof TempestSDK.FeatureFlagsProvider).toBe('function');
+    expect(typeof TempestSDK.createInMemoryFlags).toBe('function');
+    expect(typeof TempestSDK.createGrowthBookFeatureFlagsAdapter).toBe('function');
+    expect(typeof TempestSDK.createLaunchDarklyFeatureFlagsAdapter).toBe('function');
+    expect(typeof TempestSDK.useFeatureFlag).toBe('function');
+    expect(typeof TempestSDK.useFlagValue).toBe('function');
+  });
 });

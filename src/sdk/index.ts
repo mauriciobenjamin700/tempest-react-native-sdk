@@ -306,3 +306,21 @@ export {
   type UseEventStreamResult,
   type UseTicketEventStreamOptions,
 } from '@/shared/hooks';
+
+// Feature Flags
+export {
+  createGrowthBookFeatureFlagsAdapter,
+  createInMemoryFlags,
+  createLaunchDarklyFeatureFlagsAdapter,
+  FeatureFlagsProvider,
+  type CreateGrowthBookFeatureFlagsAdapterOptions,
+  type CreateLaunchDarklyFeatureFlagsAdapterOptions,
+  type FeatureFlagsAdapter,
+  type FeatureFlagsProviderProps,
+  type FlagValue,
+  type GrowthBookLike,
+  type InMemoryFlagsOptions,
+  type LDClientLike,
+} from '@/services/feature-flags';
+
+export { useFeatureFlag, useFlagValue } from '@/shared/hooks';
