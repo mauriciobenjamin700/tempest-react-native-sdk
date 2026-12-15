@@ -1,0 +1,139 @@
+import type { ReactNode } from 'react';
+import { Pressable, type StyleProp, Text, View, type ViewProps, type ViewStyle } from 'react-native';
+
+import { formatDuration } from '@/services/media';
+import { useStyles, useTheme } from '@/shared/hooks';
+import { renderTextChildren } from '@/shared/utils';
+
+import { AudioPlayer } from '../AudioPlayer';
+import { MediaIcon } from '../internal/MediaIcon';
+import type { MediaLocale } from '../internal/mediaLocale';
+import type { AudioRecording } from './recording';
+import { AUDIO_RECORDER_STRINGS } from './strings';
+import { createStyles } from './styles.module';
+import { type RecorderPhase, useRecorderController } from './useRecorderController';
+
+export type { AudioRecording };
+
+/**
+ * Props of {@link AudioRecorder}. Mirrors the web SDK `AudioRecorderProps`.
+ *
+ * Platform divergences: the recording is a file (`uri`), not a `Blob`.
+ * `deviceId` is dropped (`expo-audio` picks the input), and so are `format` /
+ * `wavOptions`: there is no WAV encoder here, so the output is always the
+ * native AAC/M4A (WebM on web). `className` becomes `style`.
+ */
+export type AudioRecorderProps = Omit<ViewProps, 'style' | 'children'> & {
+  /** Called once a recording is finished — on stop and at `maxDurationMs`. */
+  onRecorded?: (recording: AudioRecording) => void;
+  /** Stop automatically after this long. */
+  maxDurationMs?: number;
+  /** Target bitrate in bits per second. */
+  audioBitsPerSecond?: number;
+  /** Offer playback before handing the recording over. Default `true`. */
+  review?: boolean;
+  /** Locale of the labels. Default `"pt-BR"`. */
+  locale?: MediaLocale;
+  /** Rendered under the controls. Text is wrapped in `Text`. */
+  footer?: ReactNode;
+  /** Recorder failure (prepare, record or stop threw). */
+  onError?: (error: unknown) => void;
+  disabled?: boolean;
+  style?: StyleProp<ViewStyle>;
+};
+
+function statusText(phase: RecorderPhase, hasResult: boolean, strings: (typeof AUDIO_RECORDER_STRINGS)[MediaLocale]): string {
+  if (phase === 'requesting') return strings.asking;
+  if (phase === 'denied') return strings.denied;
+  if (phase === 'recording') return strings.recording;
+  if (phase === 'paused') return strings.paused;
+  return hasResult ? '' : strings.idleHint;
+}
+
+/**
+ * Records a voice note with `expo-audio`: one button to start, a live level
+ * meter (from metering), a clock and a playback review before the audio
+ * leaves the component. The microphone permission is asked on the first
+ * press of Record.
+ *
+ * @example
+ * <AudioRecorder maxDurationMs={120_000} onRecorded={({ uri }) => upload(uri)} />
+ */
+export function AudioRecorder({
+  onRecorded,
+  maxDurationMs,
+  audioBitsPerSecond,
+  review = true,
+  locale = 'pt-BR',
+  footer,
+  onError,
+  disabled = false,
+  style,
+  ...rest
+}: AudioRecorderProps) {
+  const styles = useStyles(createStyles);
+  const theme = useTheme();
+  const strings = AUDIO_RECORDER_STRINGS[locale];
+  const rec = useRecorderController({ maxDurationMs, audioBitsPerSecond, onRecorded, onError });
+  const busy = rec.phase === 'recording' || rec.phase === 'paused';
+  const blocked = disabled || rec.phase === 'denied' || rec.phase === 'requesting';
+  const startLabel = rec.result ? strings.retake : strings.record;
+  const pressableStyle = (extra: StyleProp<ViewStyle>, off = false) =>
+    ({ pressed }: { pressed: boolean }) => [styles.button, extra, pressed && styles.pressed, off && styles.disabled];
+
+  return (
+    <View style={[styles.recorder, style]} {...rest}>
+      <View style={styles.row}>
+        {!busy ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={startLabel}
+            accessibilityState={{ disabled: blocked }}
+            disabled={blocked}
+            onPress={() => void rec.begin()}
+            style={pressableStyle(null, blocked)}>
+            <MediaIcon name={rec.result ? 'retake' : 'mic'} color={theme.colors.accentText} size={16} />
+            <Text style={styles.buttonText}>{startLabel}</Text>
+          </Pressable>
+        ) : (
+          <>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={strings.stop}
+              onPress={() => void rec.stop()}
+              style={pressableStyle(styles.stop)}>
+              <MediaIcon name="stop" color={theme.colors.accentText} size={14} />
+              <Text style={styles.buttonText}>{strings.stop}</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={rec.phase === 'paused' ? strings.resume : strings.pause}
+              onPress={rec.phase === 'paused' ? rec.resume : rec.pause}
+              style={pressableStyle(styles.secondary)}>
+              <MediaIcon name={rec.phase === 'paused' ? 'play' : 'pause'} color={theme.colors.text} size={14} />
+            </Pressable>
+            <View
+              accessible
+              accessibilityRole="progressbar"
+              accessibilityLabel={strings.level}
+              accessibilityValue={{ min: 0, max: 100, now: Math.round(rec.level * 100) }}
+              style={styles.meter}>
+              <View style={[styles.meterFill, { width: `${rec.level * 100}%` }]} />
+            </View>
+          </>
+        )}
+        <Text style={styles.clock}>
+          {formatDuration(busy ? rec.durationMs : (rec.result?.durationMs ?? 0))}
+          {maxDurationMs !== undefined ? <Text style={styles.max}> / {formatDuration(maxDurationMs)}</Text> : null}
+        </Text>
+      </View>
+      <Text role="status" accessibilityLiveRegion="polite" style={styles.status}>
+        {statusText(rec.phase, rec.result !== null, strings)}
+      </Text>
+      {review && rec.result ? (
+        <AudioPlayer src={rec.result.uri} durationMs={rec.result.durationMs} locale={locale} onError={onError} />
+      ) : null}
+      {renderTextChildren(footer, styles.status)}
+    </View>
+  );
+}

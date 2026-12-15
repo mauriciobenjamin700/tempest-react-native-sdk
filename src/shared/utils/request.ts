@@ -47,6 +47,10 @@ export interface HttpError extends Error {
   isCancelledError?: boolean;
   isAuthError?: boolean;
   url?: string;
+  /** Raw error body (parsed JSON, or the text when it is not JSON) of an HTTP error response. */
+  body?: unknown;
+  /** Response headers of an HTTP error response. */
+  headers?: Headers;
 }
 
 export interface RetryOptions {
@@ -103,6 +107,7 @@ export interface CsrfAdapter {
  * @param onRequest - an optional callback that is called before each request is sent.
  * @param onResponse - an optional callback that is called after each response is received.
  * @param onError - an optional callback that is called when a request fails
+ * @param fetcher - an optional `fetch` implementation (tests, instrumentation). Defaults to the global `fetch`.
  */
 export interface HttpClientConfig {
   baseURL?: string;
@@ -123,6 +128,7 @@ export interface HttpClientConfig {
     response: Response;
   }) => void | Promise<void>;
   onError?: (info: { url: string; error: HttpError }) => void | Promise<void>;
+  fetcher?: typeof fetch;
 }
 
 /**
@@ -413,6 +419,20 @@ function parseErrorBody(body: string): {
   }
 }
 
+/**
+ * parseRawBody keeps the error body as the backend sent it: parsed JSON when it parses, the raw text otherwise, `null` when empty.
+ * @param body - the raw response text.
+ * @returns the decoded body.
+ */
+function parseRawBody(body: string): unknown {
+  if (!body.trim()) return null;
+  try {
+    return JSON.parse(body);
+  } catch {
+    return body;
+  }
+}
+
 function makeHttpError(
   message: string,
   opts: Partial<HttpError> = {},
@@ -652,7 +672,7 @@ export class HttpClient {
 
       let response: Response;
       try {
-        response = await fetch(url, init);
+        response = await (this.config.fetcher ?? fetch)(url, init);
       } catch (fetchError) {
         throw this.normalizeFetchError(
           fetchError,
@@ -819,6 +839,8 @@ export class HttpClient {
         details: parsed.details,
         fields: parsed.fields,
         url,
+        body: parseRawBody(rawBody),
+        headers: response.headers,
       },
     );
     await this.config.onError?.({ url, error });

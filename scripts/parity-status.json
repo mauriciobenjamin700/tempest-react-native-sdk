@@ -104,8 +104,9 @@
       "status": "pending"
     },
     "DataTable": {
-      "status": "not-applicable",
-      "reason": "Use DataList."
+      "status": "native-equivalent",
+      "as": "DataList",
+      "note": "Tabela com colunas não cabe no celular; cada linha vira um item da DataList (use applyFilters/FilterBar para filtrar)."
     },
     "DatePicker": {
       "status": "pending"
@@ -180,7 +181,9 @@
       "reason": "Atalhos de teclado físico não se aplicam ao mobile."
     },
     "Layout": {
-      "status": "pending"
+      "status": "native-equivalent",
+      "as": "Container / Stack / Grid",
+      "note": "Mesmos nomes do web: a pasta Layout exporta Container, Stack e Grid. Grid usa linhas flex com peso por coluna (sem CSS grid no nativo)."
     },
     "Lightbox": {
       "status": "pending"
@@ -204,7 +207,9 @@
       "status": "pending"
     },
     "ModalsManager": {
-      "status": "pending"
+      "status": "native-equivalent",
+      "as": "ModalsProvider / useModals",
+      "note": "A pasta web exporta ModalsProvider e useModals; mesmos nomes e mesma API aqui, cada entrada é um Modal nativo."
     },
     "Money": {
       "status": "pending"
@@ -286,7 +291,9 @@
       "reason": "Painéis redimensionáveis por ponteiro não se aplicam ao mobile."
     },
     "Responsive": {
-      "status": "pending"
+      "status": "native-equivalent",
+      "as": "Show / Hide",
+      "note": "Mesmos nomes do web: a pasta Responsive exporta Show e Hide, lidos de useWindowDimensions."
     },
     "Reveal": {
       "status": "pending"
@@ -357,8 +364,9 @@
       "status": "pending"
     },
     "Table": {
-      "status": "not-applicable",
-      "reason": "Use DataList."
+      "status": "native-equivalent",
+      "as": "DataList",
+      "note": "Tabela vira lista: cada linha é um item renderizado por renderItem."
     },
     "Tabs": {
       "status": "pending"
@@ -376,7 +384,9 @@
       "status": "pending"
     },
     "Toast": {
-      "status": "pending"
+      "status": "native-equivalent",
+      "as": "ToastProvider / useToast",
+      "note": "A pasta web exporta ToastProvider e useToast; mesmos nomes e mesma API aqui, pilha sem portal."
     },
     "Toggle": {
       "status": "pending"
@@ -410,8 +420,9 @@
       "status": "pending"
     },
     "VirtualTable": {
-      "status": "not-applicable",
-      "reason": "Use DataList."
+      "status": "native-equivalent",
+      "as": "DataList",
+      "note": "Linhas viram itens de lista como na DataList; para milhares de linhas use VirtualList (FlatList)."
     },
     "VisuallyHidden": {
       "status": "not-applicable",
@@ -487,7 +498,8 @@
       "reason": "Fullscreen API do navegador."
     },
     "useFullscreenElement": {
-      "status": "pending"
+      "status": "not-applicable",
+      "reason": "Depende da Fullscreen API do navegador (document.fullscreenElement); no app nativo a tela já é cheia e o modo imersivo é configurado pelo app/StatusBar."
     },
     "useGeolocation": {
       "status": "pending"
@@ -628,7 +640,9 @@
       "status": "pending"
     },
     "charts": {
-      "status": "pending"
+      "status": "native-equivalent",
+      "as": "AreaChart, BarChart, LineChart, PieChart",
+      "note": "Exportados da raiz e desenhados com react-native-svg (sem recharts). RadarChart e as escalas de token CSS (sequentialScale/divergingScale) ainda não portados."
     },
     "data": {
       "status": "pending"
