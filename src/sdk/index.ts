@@ -211,8 +211,17 @@ export {
 
 export {
   DataList,
+  DescriptionList,
+  Masonry,
+  Timeline,
   VirtualList,
   type DataListProps,
+  type DescriptionListItem,
+  type DescriptionListProps,
+  type MasonryProps,
+  type TimelineItem,
+  type TimelineMarker,
+  type TimelineProps,
   type VirtualListProps,
 } from '@/shared/components/ui';
 

@@ -121,3 +121,15 @@ export {
 } from './ToggleGroup';
 export { DataList, type DataListProps } from './DataList';
 export { VirtualList, type VirtualListProps } from './VirtualList';
+export { Masonry, type MasonryProps } from './Masonry';
+export {
+  DescriptionList,
+  type DescriptionListItem,
+  type DescriptionListProps,
+} from './DescriptionList';
+export {
+  Timeline,
+  type TimelineItem,
+  type TimelineMarker,
+  type TimelineProps,
+} from './Timeline';
