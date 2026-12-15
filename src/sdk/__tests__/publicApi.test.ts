@@ -195,4 +195,15 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.useWindowSize).toBe('function');
     expect(TempestSDK.BREAKPOINTS).toBeDefined();
   });
+
+  it('exports the ported press and media hooks', () => {
+    expect(typeof TempestSDK.pushToTalkKeyLabel).toBe('function');
+    expect(typeof TempestSDK.useLongPress).toBe('function');
+    expect(typeof TempestSDK.useLongPressHandlers).toBe('function');
+    expect(typeof TempestSDK.useMediaDevices).toBe('function');
+    expect(typeof TempestSDK.useMediaPermission).toBe('function');
+    expect(typeof TempestSDK.usePushToTalk).toBe('function');
+    expect(TempestSDK.DEFAULT_PUSH_TO_TALK_KEY).toBeDefined();
+    expect(TempestSDK.PUSH_TO_TALK_KEYS).toBeDefined();
+  });
 });

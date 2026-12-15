@@ -317,3 +317,28 @@ export {
   type UseOnlineOptions,
   type WindowSize,
 } from '@/shared/hooks';
+
+export {
+  DEFAULT_PUSH_TO_TALK_KEY,
+  PUSH_TO_TALK_KEYS,
+  pushToTalkKeyLabel,
+  useLongPress,
+  useLongPressHandlers,
+  useMediaDevices,
+  useMediaPermission,
+  usePushToTalk,
+  type LongPressHandlers,
+  type LongPressTouchProps,
+  type MediaDeviceKindName,
+  type MediaDeviceOption,
+  type MediaPermissionName,
+  type MediaPermissionState,
+  type PushToTalkKey,
+  type PushToTalkPressHandlers,
+  type UseLongPressHandlersOptions,
+  type UseLongPressHandlersResult,
+  type UseLongPressOptions,
+  type UseMediaDevicesResult,
+  type UseMediaPermissionResult,
+  type UsePushToTalkOptions,
+} from '@/shared/hooks';

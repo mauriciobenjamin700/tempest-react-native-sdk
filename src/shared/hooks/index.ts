@@ -86,3 +86,35 @@ export {
 export { useMediaQuery } from './useMediaQuery';
 export { useOnline, type UseOnlineOptions } from './useOnline';
 export { useWindowSize, type WindowSize } from './useWindowSize';
+export {
+  useLongPress,
+  type LongPressTouchProps,
+  type UseLongPressOptions,
+} from './useLongPress';
+export {
+  useLongPressHandlers,
+  type LongPressHandlers,
+  type UseLongPressHandlersOptions,
+  type UseLongPressHandlersResult,
+} from './useLongPressHandlers';
+export {
+  useMediaDevices,
+  type MediaDeviceKindName,
+  type MediaDeviceOption,
+  type UseMediaDevicesResult,
+} from './useMediaDevices';
+export {
+  useMediaPermission,
+  type MediaPermissionName,
+  type MediaPermissionState,
+  type UseMediaPermissionResult,
+} from './useMediaPermission';
+export {
+  DEFAULT_PUSH_TO_TALK_KEY,
+  PUSH_TO_TALK_KEYS,
+  pushToTalkKeyLabel,
+  usePushToTalk,
+  type PushToTalkKey,
+  type PushToTalkPressHandlers,
+  type UsePushToTalkOptions,
+} from './usePushToTalk';
