@@ -9,7 +9,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 
 | Categoria | Total | ✅ | 🔁 | 🍎 | 🤖 | ⛔ | ⏳ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Componentes | 140 | 38 | 3 | 0 | 0 | 24 | 75 |
+| Componentes | 140 | 43 | 3 | 0 | 0 | 24 | 70 |
 | Hooks | 56 | 0 | 0 | 0 | 0 | 17 | 39 |
 | Módulos | 42 | 0 | 0 | 0 | 0 | 4 | 38 |
 
@@ -43,11 +43,11 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Center | ✅ portado | exportado por `src/sdk` |
 | Chat | ⏳ pendente |  |
 | Checkbox | ✅ portado | exportado por `src/sdk` |
-| ChipInput | ⏳ pendente |  |
+| ChipInput | ✅ portado | exportado por `src/sdk` |
 | ClickOutside | ⛔ não se aplica | Conceito de DOM; no toque use Pressable/Modal com onRequestClose. |
 | CodeBlock | ⏳ pendente |  |
 | Collapsible | ✅ portado | exportado por `src/sdk` |
-| Combobox | ⏳ pendente |  |
+| Combobox | ✅ portado | exportado por `src/sdk` |
 | Command | ⛔ não se aplica | Paleta de comandos guiada por teclado. |
 | ConditionalWrapper | ⏳ pendente |  |
 | ConfirmDialog | ⏳ pendente |  |
@@ -90,7 +90,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Modal | ⏳ pendente |  |
 | ModalsManager | ⏳ pendente |  |
 | Money | ✅ portado | exportado por `src/sdk` |
-| MultiSelect | ⏳ pendente |  |
+| MultiSelect | ✅ portado | exportado por `src/sdk` |
 | Navbar | ⛔ não se aplica | Use AppBar. |
 | NavigationMenu | ⛔ não se aplica | Navegação de site; no app use Expo Router (AppTabs/stack). |
 | NavigationRail | ⏳ pendente |  |
@@ -118,10 +118,10 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | SafeArea | ⏳ pendente |  |
 | Scheduler | ⏳ pendente |  |
 | ScrollArea | ⛔ não se aplica | ScrollView/FlatList já fazem a rolagem nativa. |
-| SearchBar | ⏳ pendente |  |
+| SearchBar | ✅ portado | exportado por `src/sdk` |
 | SectionHeader | ✅ portado | exportado por `src/sdk` |
 | SegmentedControl | ✅ portado | exportado por `src/sdk` |
-| Select | ⏳ pendente |  |
+| Select | ✅ portado | exportado por `src/sdk` |
 | ShareActions | ⏳ pendente |  |
 | ShareButton | ⏳ pendente |  |
 | Sidebar | ⏳ pendente |  |
