@@ -1,6 +1,8 @@
 import { fireEvent, render } from '@testing-library/react-native';
+import { useState } from 'react';
+import { Text } from 'react-native';
 
-import { Pagination } from '../index';
+import { Carousel, Pagination } from '../index';
 import { buildRange, mergePageSizes } from '../Pagination/buildRange';
 
 jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
@@ -75,5 +77,63 @@ describe('Pagination', () => {
     await rerender(<Pagination {...props} compactOnMobile={false} />);
     expect(queryByRole('button', { name: 'Página 3' })).toBeTruthy();
     useWindowDimensions.mockReturnValue({ width: 1024, height: 768, scale: 2, fontScale: 1 });
+  });
+});
+
+describe('Carousel', () => {
+  const slides = [<Text key="a">Slide A</Text>, 'Slide B', <Text key="c">Slide C</Text>];
+
+  test('arrows move the uncontrolled index and stop at the ends', async () => {
+    const onIndexChange = jest.fn();
+    const { getByRole } = await render(<Carousel onIndexChange={onIndexChange}>{slides}</Carousel>);
+
+    const prev = getByRole('button', { name: 'Slide anterior' });
+    expect(prev.props.accessibilityState.disabled).toBe(true);
+    expect(getByRole('tab', { name: 'Ir para o slide 1' }).props.accessibilityState.selected).toBe(true);
+
+    await fireEvent.press(getByRole('button', { name: 'Próximo slide' }));
+    await fireEvent.press(getByRole('tab', { name: 'Ir para o slide 3' }));
+
+    expect(onIndexChange.mock.calls).toEqual([[1], [2]]);
+    expect(getByRole('tab', { name: 'Ir para o slide 3' }).props.accessibilityState.selected).toBe(true);
+    expect(getByRole('button', { name: 'Próximo slide' }).props.accessibilityState.disabled).toBe(true);
+  });
+
+  test('loop wraps and a controlled index only moves through the parent', async () => {
+    function Controlled() {
+      const [index, setIndex] = useState(0);
+      return (
+        <Carousel loop index={index} onIndexChange={setIndex} locale="en">
+          {slides}
+        </Carousel>
+      );
+    }
+    const { getByRole } = await render(<Controlled />);
+
+    await fireEvent.press(getByRole('button', { name: 'Previous slide' }));
+
+    expect(getByRole('tab', { name: 'Go to slide 3' }).props.accessibilityState.selected).toBe(true);
+  });
+
+  test('a settled swipe reports the page it landed on', async () => {
+    const onIndexChange = jest.fn();
+    const { getByTestId } = await render(
+      <Carousel onIndexChange={onIndexChange}>{slides}</Carousel>
+    );
+
+    await fireEvent(getByTestId('carousel-viewport'), 'layout', {
+      nativeEvent: { layout: { width: 300, height: 200, x: 0, y: 0 } },
+    });
+    await fireEvent(getByTestId('carousel-track'), 'momentumScrollEnd', {
+      nativeEvent: { contentOffset: { x: 600, y: 0 } },
+    });
+
+    expect(onIndexChange).toHaveBeenCalledWith(2);
+  });
+
+  test('hides arrows and dots for a single slide', async () => {
+    const { queryByRole } = await render(<Carousel>{[<Text key="only">Só</Text>]}</Carousel>);
+    expect(queryByRole('tab')).toBeNull();
+    expect(queryByRole('button')).toBeNull();
   });
 });
