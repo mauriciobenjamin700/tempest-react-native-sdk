@@ -32,8 +32,13 @@ export {
 } from './Card';
 export { Center, type CenterAxis, type CenterProps } from './Center';
 export { Checkbox, type CheckboxProps } from './Checkbox';
+export { ChipInput, type ChipInputProps } from './ChipInput';
 export { Collapsible, type CollapsibleProps } from './Collapsible';
+export { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog';
+export { Combobox } from './Combobox';
+export type { ComboboxOption, ComboboxProps } from './Combobox/types';
 export { Divider, type DividerProps, type DividerSpacing } from './Divider';
+export { Drawer, type DrawerPlacement, type DrawerProps } from './Drawer';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { ErrorState, type ErrorStateProps } from './ErrorState';
 export { ErrorText, type ErrorTextProps } from './ErrorText';
@@ -43,7 +48,22 @@ export { Input, type InputProps } from './Input';
 export { Label, type LabelProps, type LabelTone } from './Label';
 export { ListRow, type ListRowProps } from './ListRow';
 export { ListSection, type ListSectionProps } from './ListSection';
+export { Modal, type ModalProps, type ModalSize } from './Modal';
+export {
+  type ConfirmModalOptions,
+  type ModalsApi,
+  ModalsProvider,
+  type ModalsProviderProps,
+  type OpenModalOptions,
+  useModals,
+} from './ModalsManager';
 export { Money, type MoneyProps } from './Money';
+export { MultiSelect } from './MultiSelect';
+export type { MultiSelectOption, MultiSelectProps } from './MultiSelect/types';
+export {
+  NotificationCenter,
+  type NotificationCenterProps,
+} from './NotificationCenter';
 export {
   RatingStars,
   type RatingSize,
@@ -83,6 +103,24 @@ export {
   type PinInputSize,
   type PinInputType,
 } from './PinInput';
+export { SearchBar, type SearchBarProps } from './SearchBar';
+export { Select } from './Select';
+export {
+  ALL_OPTION_VALUE,
+  type OptionEntry,
+  toOptions,
+  withAllOption,
+  withEmptyOption,
+} from './Select/options';
+export type {
+  SelectBareProps,
+  SelectBaseProps,
+  SelectChipProps,
+  SelectFieldProps,
+  SelectOption,
+  SelectProps,
+} from './Select/types';
+export { type OptionLabels, useOptionLabels } from './Select/useOptionLabels';
 export {
   SegmentedControl,
   type SegmentedControlOption,
@@ -105,6 +143,16 @@ export {
   type ThemedTextType,
 } from './ThemedText';
 export { ThemedView, type ThemedViewProps } from './ThemedView';
+export {
+  type ToastAlign,
+  type ToastApi,
+  type ToastOptions,
+  type ToastPosition,
+  ToastProvider,
+  type ToastProviderProps,
+  type ToastVariant,
+  useToast,
+} from './Toast';
 export { TruncateText, type TruncateTextProps } from './TruncateText';
 export {
   Toggle,
@@ -158,3 +206,53 @@ export {
   type SidebarSeparator,
 } from './Sidebar';
 export { Tabs, type TabItem, type TabsProps } from './Tabs';
+export {
+  ContextMenu,
+  type ContextMenuItem,
+  type ContextMenuProps,
+  type ContextMenuTrigger,
+} from './ContextMenu';
+export {
+  DropdownMenu,
+  type DropdownMenuEntry,
+  type DropdownMenuPlacement,
+  type DropdownMenuProps,
+} from './DropdownMenu';
+export {
+  FloatingActionButton,
+  type FloatingActionButtonPosition,
+  type FloatingActionButtonProps,
+  type FloatingActionButtonSize,
+  type FloatingActionButtonVariant,
+} from './FloatingActionButton';
+export { Lightbox, type LightboxItem, type LightboxProps } from './Lightbox';
+export {
+  OfflineIndicator,
+  type OfflineIndicatorPosition,
+  type OfflineIndicatorProps,
+} from './OfflineIndicator';
+export { Popover, type PopoverPlacement, type PopoverProps } from './Popover';
+export { RefreshIndicator, type RefreshIndicatorProps } from './RefreshIndicator';
+export {
+  SyncStatusBadge,
+  type SyncStatusBadgeProps,
+  type SyncStatusBadgeSource,
+  type SyncStatusBadgeState,
+  type SyncStatusBadgeTone,
+} from './SyncStatusBadge';
+export { Tooltip, type TooltipPlacement, type TooltipProps } from './Tooltip';
+export {
+  Tour,
+  TourTarget,
+  type TourPlacement,
+  type TourProps,
+  type TourStep,
+  type TourTargetProps,
+} from './Tour';
+export { RangeSlider, type RangeSliderProps, type RangeValue } from './RangeSlider';
+export { Slider, type SliderProps } from './Slider';
+export {
+  StepperInput,
+  type StepperInputProps,
+  type StepperInputSize,
+} from './StepperInput';

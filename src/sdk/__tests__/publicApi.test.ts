@@ -61,6 +61,25 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.useStyles).toBe('function');
     expect(typeof TempestSDK.useColorScheme).toBe('function');
     expect(TempestSDK.ThemeModeContext).toBeDefined();
+    expect(typeof TempestSDK.contrastRatio).toBe('function');
+    expect(typeof TempestSDK.createColorScale).toBe('function');
+    expect(typeof TempestSDK.hexToOklch).toBe('function');
+    expect(typeof TempestSDK.hexToRgb).toBe('function');
+    expect(typeof TempestSDK.hexToRgbaString).toBe('function');
+    expect(typeof TempestSDK.oklchToHex).toBe('function');
+    expect(typeof TempestSDK.readableForeground).toBe('function');
+    expect(typeof TempestSDK.relativeLuminance).toBe('function');
+    expect(typeof TempestSDK.rgbToHex).toBe('function');
+    expect(typeof TempestSDK.themeContrast).toBe('function');
+    expect(typeof TempestSDK.getThemePreset).toBe('function');
+    expect(TempestSDK.themePresets).toBeDefined();
+    expect(TempestSDK.THEME_STATUSES).toBeDefined();
+    expect(TempestSDK.RADIUS_PRESETS).toBeDefined();
+    expect(TempestSDK.SpaceScale).toBeDefined();
+    expect(TempestSDK.ZIndex).toBeDefined();
+    expect(TempestSDK.Breakpoints).toBeDefined();
+    expect(TempestSDK.FocusRing).toBeDefined();
+    expect(TempestSDK.Motion).toBeDefined();
   });
 
   it('exports Providers, Preferences State, and Storage helpers', () => {
@@ -138,7 +157,41 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.Stat).toBe('function');
     expect(typeof TempestSDK.TruncateText).toBe('function');
 
+    expect(typeof TempestSDK.Select).toBe('function');
+    expect(typeof TempestSDK.MultiSelect).toBe('function');
+    expect(typeof TempestSDK.Combobox).toBe('function');
+    expect(typeof TempestSDK.ChipInput).toBe('function');
+    expect(typeof TempestSDK.SearchBar).toBe('function');
+    expect(typeof TempestSDK.toOptions).toBe('function');
+    expect(typeof TempestSDK.withAllOption).toBe('function');
+    expect(typeof TempestSDK.withEmptyOption).toBe('function');
+    expect(typeof TempestSDK.useOptionLabels).toBe('function');
+    expect(TempestSDK.ALL_OPTION_VALUE).toBe('all');
+    expect(typeof TempestSDK.RangeSlider).toBe('function');
+    expect(typeof TempestSDK.Slider).toBe('function');
+    expect(typeof TempestSDK.StepperInput).toBe('function');
+
     expect(typeof TempestSDK.ModalSheet).toBe('function');
+    expect(typeof TempestSDK.ContextMenu).toBe('function');
+    expect(typeof TempestSDK.DropdownMenu).toBe('function');
+    expect(typeof TempestSDK.FloatingActionButton).toBe('function');
+    expect(typeof TempestSDK.Lightbox).toBe('function');
+    expect(typeof TempestSDK.OfflineIndicator).toBe('function');
+    expect(typeof TempestSDK.Popover).toBe('function');
+    expect(typeof TempestSDK.RefreshIndicator).toBe('function');
+    expect(typeof TempestSDK.SyncStatusBadge).toBe('function');
+    expect(typeof TempestSDK.Tooltip).toBe('function');
+    expect(typeof TempestSDK.Tour).toBe('function');
+    expect(typeof TempestSDK.TourTarget).toBe('function');
+    expect(typeof TempestSDK.Modal).toBe('function');
+    expect(typeof TempestSDK.ConfirmDialog).toBe('function');
+    expect(typeof TempestSDK.Drawer).toBe('function');
+    expect(typeof TempestSDK.ModalsProvider).toBe('function');
+    expect(typeof TempestSDK.useModals).toBe('function');
+    expect(typeof TempestSDK.ToastProvider).toBe('function');
+    expect(typeof TempestSDK.useToast).toBe('function');
+    expect(typeof TempestSDK.NotificationCenter).toBe('function');
+    expect(typeof TempestSDK.useNotificationInbox).toBe('function');
   });
 
   it('exports navigation shells and logic helpers', () => {
@@ -178,5 +231,11 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.HttpClient).toBe('function');
     expect(typeof TempestSDK.createHttpClient).toBe('function');
     expect(typeof TempestSDK.createInMemoryCsrfAdapter).toBe('function');
+  });
+
+  it('keeps the iOS-only entry (@/sdk/ios) out of the root', () => {
+    expect('GlassSurface' in TempestSDK).toBe(false);
+    expect('SFSymbol' in TempestSDK).toBe(false);
+    expect('triggerHaptic' in TempestSDK).toBe(false);
   });
 });

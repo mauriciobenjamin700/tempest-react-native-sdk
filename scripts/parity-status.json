@@ -206,7 +206,9 @@
       "status": "pending"
     },
     "ModalsManager": {
-      "status": "pending"
+      "status": "native-equivalent",
+      "as": "ModalsProvider / useModals",
+      "note": "A pasta web exporta ModalsProvider e useModals; mesmos nomes e mesma API aqui, cada entrada é um Modal nativo."
     },
     "Money": {
       "status": "pending"
@@ -380,7 +382,9 @@
       "status": "pending"
     },
     "Toast": {
-      "status": "pending"
+      "status": "native-equivalent",
+      "as": "ToastProvider / useToast",
+      "note": "A pasta web exporta ToastProvider e useToast; mesmos nomes e mesma API aqui, pilha sem portal."
     },
     "Toggle": {
       "status": "pending"

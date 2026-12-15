@@ -1,0 +1,106 @@
+/**
+ * Pure helpers behind `scripts/check-platform.mjs`.
+ *
+ * The platform contract (ROADMAP.md) keeps platform-only code under
+ * `src/ios` and `src/android`, reachable from the outside only through the
+ * `src/sdk/ios.ts` / `src/sdk/android.ts` entries, and keeps the root entry
+ * (`src/sdk/index.ts`) free of both. Kept free of filesystem access so jest can
+ * exercise specifier extraction and the rules directly. CommonJS (`.cjs`) so
+ * both jest (CJS) and the ESM CLI can load it.
+ */
+
+const path = require('node:path');
+
+const PLATFORMS = ['ios', 'android'];
+
+const ROOT_ENTRY = 'src/sdk/index.ts';
+
+const SOURCE_EXTENSIONS = /\.(?:[cm]?js|jsx|tsx?)$/;
+
+const SPECIFIER_PATTERN =
+  /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*|\bjest\s*\.\s*\w+\s*\(\s*)['"]([^'"\n]+)['"]/g;
+
+/**
+ * Lists every module specifier a source file refers to: static and dynamic
+ * imports, re-exports, `require` calls and `jest.mock`-style calls.
+ *
+ * Regex-based on purpose, like `parity-lib.cjs`: a false positive inside a
+ * string literal is far cheaper than a TypeScript parser dependency.
+ *
+ * @param {string} source File contents.
+ * @returns {string[]} Specifiers in order of appearance.
+ */
+function extractSpecifiers(source) {
+  return [...source.matchAll(SPECIFIER_PATTERN)].map((match) => match[1]);
+}
+
+/**
+ * Resolves a specifier to a repo-relative POSIX path without extension.
+ *
+ * @param {string} file Repo-relative POSIX path of the importing file.
+ * @param {string} specifier The imported module.
+ * @returns {string | null} `src/...` target, or `null` for packages.
+ */
+function resolveSpecifier(file, specifier) {
+  let target;
+  if (specifier.startsWith('@/')) {
+    target = `src/${specifier.slice(2)}`;
+  } else if (specifier.startsWith('.')) {
+    target = path.posix.join(path.posix.dirname(file), specifier);
+  } else {
+    return null;
+  }
+  return target.replace(SOURCE_EXTENSIONS, '').replace(/\/index$/, '');
+}
+
+/**
+ * Tells whether `target` is `dir` itself or something inside it.
+ *
+ * @param {string} target Repo-relative path.
+ * @param {string} dir Repo-relative directory.
+ * @returns {boolean} `true` when inside.
+ */
+function isWithin(target, dir) {
+  return target === dir || target.startsWith(`${dir}/`);
+}
+
+/**
+ * Checks one file against the platform contract.
+ *
+ * Rules: only `src/<platform>/**` and `src/sdk/<platform>.ts` may import
+ * `src/<platform>`; the root entry never imports a platform entry.
+ *
+ * @param {string} file Repo-relative POSIX path.
+ * @param {string} source File contents.
+ * @returns {string[]} One message per violation.
+ */
+function checkFile(file, source) {
+  const violations = [];
+  for (const specifier of extractSpecifiers(source)) {
+    const target = resolveSpecifier(file, specifier);
+    if (!target) continue;
+    for (const platform of PLATFORMS) {
+      const platformDir = `src/${platform}`;
+      const entry = `src/sdk/${platform}`;
+      const allowed = isWithin(file, platformDir) || file === `${entry}.ts`;
+      if (isWithin(target, platformDir) && !allowed) {
+        violations.push(
+          `${file} imports '${specifier}': only ${platformDir}/ and ${entry}.ts may import ${platformDir}`,
+        );
+      }
+      if (file === ROOT_ENTRY && target === entry) {
+        violations.push(`${file} imports '${specifier}': the root entry must not import ${entry}.ts`);
+      }
+    }
+  }
+  return violations;
+}
+
+module.exports = {
+  PLATFORMS,
+  ROOT_ENTRY,
+  SOURCE_EXTENSIONS,
+  checkFile,
+  extractSpecifiers,
+  resolveSpecifier,
+};

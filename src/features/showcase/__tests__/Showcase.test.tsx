@@ -98,6 +98,9 @@ jest.mock('react-native-gesture-handler', () => {
     Gesture: { Pan: createPan },
     GestureDetector: ({ children }: { children: unknown }) => children,
     GestureHandlerRootView: View,
+    usePanGesture: (config: unknown) => config,
+    useTapGesture: (config: unknown) => config,
+    useExclusiveGestures: (...gestures: unknown[]) => gestures,
   };
 });
 
@@ -327,6 +330,28 @@ describe('Showcase feature', () => {
 
       await fireEvent.press(getByText('Desabilitado: Off'));
       expect(selectAll().props.accessibilityState.disabled).toBe(true);
+    });
+  });
+
+  describe('SlidersDemo', () => {
+    test('moves the slider by keyboard, steps the quantity and disables everything', async () => {
+      const { getAllByRole, getByRole, getByTestId, getByText } = await renderWithProviders(
+        <DemoRenderer slug="sliders" />
+      );
+
+      expect(getByTestId('playground-sliders')).toBeTruthy();
+      const volume = getByRole('adjustable', { name: 'Volume' });
+      await fireEvent(volume, 'keyDown', {
+        nativeEvent: { key: 'ArrowRight' },
+        preventDefault: jest.fn(),
+      });
+      expect(getByText('45%')).toBeTruthy();
+
+      await fireEvent.press(getAllByRole('button', { name: 'Aumentar' })[0]);
+      expect(getByText('2 un.')).toBeTruthy();
+
+      await fireEvent.press(getByText('Desabilitado: Off'));
+      expect(getByRole('adjustable', { name: 'Preço (mínimo)' }).props.focusable).toBe(false);
     });
   });
 });
