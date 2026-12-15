@@ -347,5 +347,17 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(TempestSDK.CACHE_TIME).toBeDefined();
     expect(TempestSDK.REFETCH_TIME).toBeDefined();
     expect(TempestSDK.STALE_TIME).toBeDefined();
+    expect(typeof TempestSDK.createDataProvider).toBe('function');
+    expect(typeof TempestSDK.encodeIdSegment).toBe('function');
+    expect(typeof TempestSDK.listQueryKey).toBe('function');
+    expect(typeof TempestSDK.oneQueryKey).toBe('function');
+    expect(typeof TempestSDK.TempestDataProvider).toBe('function');
+    expect(typeof TempestSDK.useCreate).toBe('function');
+    expect(typeof TempestSDK.useDataProvider).toBe('function');
+    expect(typeof TempestSDK.useDelete).toBe('function');
+    expect(typeof TempestSDK.useDeleteMany).toBe('function');
+    expect(typeof TempestSDK.useList).toBe('function');
+    expect(typeof TempestSDK.useOne).toBe('function');
+    expect(typeof TempestSDK.useUpdate).toBe('function');
   });
 });
