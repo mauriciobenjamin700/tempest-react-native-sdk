@@ -83,6 +83,7 @@ export function Tour({
       ))}
       {target ? (
         <View
+          testID="tour-spotlight"
           pointerEvents="none"
           style={[
             styles.spotlight,

@@ -5,7 +5,7 @@ import { Text } from 'react-native';
 import { computeAnchorPosition } from '../internal/anchorPosition';
 import { Lightbox, type LightboxItem } from '../Lightbox';
 import { Tour, TourTarget } from '../Tour';
-import { tourTargetKey } from '../Tour/TourTarget';
+import { tourTargetKey } from '../Tour/tourTargetRegistry';
 import { backdropRects, placeCard } from '../Tour/tourPosition';
 
 const prefetch = jest.spyOn(ExpoImage, 'prefetch').mockResolvedValue(true);
