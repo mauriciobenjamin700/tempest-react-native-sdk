@@ -2,6 +2,14 @@ import { StyleSheet } from 'react-native';
 
 import type { AppTheme } from '@/styles';
 
+/**
+ * Styles of `AvatarGroup`. Overlaps use the spacing scale where it has a
+ * matching step (`md`, `lg`); the `sm` overlap (`-10`) and the `2` ring width
+ * have no token and are ported verbatim from the web SDK `AvatarGroup` CSS.
+ *
+ * @param theme Active app theme.
+ * @returns The component style sheet.
+ */
 export function createStyles(theme: AppTheme) {
   return StyleSheet.create({
     group: {
@@ -18,10 +26,10 @@ export function createStyles(theme: AppTheme) {
       marginStart: -10,
     },
     overlap_md: {
-      marginStart: -12,
+      marginStart: -theme.spacing.md,
     },
     overlap_lg: {
-      marginStart: -16,
+      marginStart: -theme.spacing.lg,
     },
     overflow: {
       alignItems: 'center',

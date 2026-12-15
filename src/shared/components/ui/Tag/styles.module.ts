@@ -2,6 +2,17 @@ import { StyleSheet } from 'react-native';
 
 import type { AppTheme } from '@/styles';
 
+/**
+ * Styles of `Tag`. Spacing, radius, colors and type use theme tokens where the
+ * scale has a matching step. Values off the scale have no token: the `sm`
+ * vertical padding `2`, `md` horizontal padding `10`, `lg` vertical padding
+ * `6` and the `16` remove hit box are ported verbatim from the web SDK `Tag`
+ * CSS; the `sm` label `11`/`14` stands in for the web `--tempest-text-2xs`
+ * step, which the native typography scale (smallest: `caption`) lacks.
+ *
+ * @param theme Active app theme.
+ * @returns The component style sheet.
+ */
 export function createStyles(theme: AppTheme) {
   return StyleSheet.create({
     base: {
@@ -85,8 +96,8 @@ export function createStyles(theme: AppTheme) {
       backgroundColor: theme.colors.border,
     },
     removeIcon: {
-      fontSize: 14,
-      lineHeight: 16,
+      fontSize: theme.typography.small.fontSize,
+      lineHeight: theme.typography.caption.lineHeight,
     },
   });
 }
