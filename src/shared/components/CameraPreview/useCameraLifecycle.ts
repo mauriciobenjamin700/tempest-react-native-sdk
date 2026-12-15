@@ -9,9 +9,25 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+/**
+ * One barcode read by `CameraPreview`. `bounds` and `cornerPoints` are
+ * forwarded from `expo-camera` only when the platform reports them (iOS omits
+ * corners for some symbologies).
+ */
 export type CameraBarcodeResult = {
   type: string;
   data: string;
+  bounds?: CameraBarcodeBounds;
+  cornerPoints?: CameraBarcodePoint[];
+};
+
+/** A corner of a read barcode, in preview coordinates. */
+export type CameraBarcodePoint = { x: number; y: number };
+
+/** Box of a read barcode, in preview coordinates. */
+export type CameraBarcodeBounds = {
+  origin: CameraBarcodePoint;
+  size: { width: number; height: number };
 };
 
 export type CameraPreviewPermissionStatus =
@@ -30,11 +46,14 @@ type RawPermissionResponse = {
 type RawBarcodeEvent = {
   type?: string;
   data?: string;
+  bounds?: CameraBarcodeBounds;
+  cornerPoints?: CameraBarcodePoint[];
 };
 
 export type NativeCameraViewProps = {
   style?: StyleProp<ViewStyle>;
   facing?: 'back' | 'front';
+  enableTorch?: boolean;
   barcodeScannerSettings?: {
     barcodeTypes: string[];
   };
@@ -330,6 +349,8 @@ export function useCameraLifecycle({
       onBarcodeScanned({
         type: String(event.type ?? 'unknown'),
         data: String(event.data),
+        ...(event.bounds ? { bounds: event.bounds } : {}),
+        ...(event.cornerPoints?.length ? { cornerPoints: event.cornerPoints } : {}),
       });
     },
     [enableBarcodeScanner, onBarcodeScanned, isCameraActive]

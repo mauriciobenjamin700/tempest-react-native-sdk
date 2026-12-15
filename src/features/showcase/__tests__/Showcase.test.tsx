@@ -98,6 +98,9 @@ jest.mock('react-native-gesture-handler', () => {
     Gesture: { Pan: createPan },
     GestureDetector: ({ children }: { children: unknown }) => children,
     GestureHandlerRootView: View,
+    usePanGesture: (config: unknown) => config,
+    useTapGesture: (config: unknown) => config,
+    useExclusiveGestures: (...gestures: unknown[]) => gestures,
   };
 });
 
@@ -208,6 +211,29 @@ describe('Showcase feature', () => {
   });
 
   describe('ComponentDetailScreen & interactive demos', () => {
+    test('drives the Stepper and Pagination in NavigationStepsDemo', async () => {
+      const { getByRole, getByText } = await renderWithProviders(
+        <ComponentDetailScreen slug="navigation-steps" />
+      );
+
+      await fireEvent.press(getByRole('button', { name: 'Revisão' }));
+      expect(getByRole('button', { name: 'Revisão' }).props.accessibilityState.selected).toBe(true);
+
+      await fireEvent.press(getByRole('radio', { name: '50 / página' }));
+      expect(getByText('600 resultados')).toBeTruthy();
+    });
+
+    test('switches the locale of every picker in DatePickersDemo', async () => {
+      const { getByRole, getAllByRole } = await renderWithProviders(
+        <ComponentDetailScreen slug="date-pickers" />
+      );
+
+      expect(getAllByRole('button', { name: 'Próximo mês' }).length).toBeGreaterThan(0);
+      await fireEvent.press(getByRole('button', { name: 'Locale: pt-BR' }));
+      expect(getAllByRole('button', { name: 'Next month' }).length).toBeGreaterThan(0);
+      expect(getByRole('radio', { name: 'PM' })).toBeTruthy();
+    });
+
     test('formats CPF and phone live in MasksDemo', async () => {
       const { getByDisplayValue, getByText } = await renderWithProviders(
         <ComponentDetailScreen slug="masks" />
@@ -327,6 +353,50 @@ describe('Showcase feature', () => {
 
       await fireEvent.press(getByText('Desabilitado: Off'));
       expect(selectAll().props.accessibilityState.disabled).toBe(true);
+    });
+  });
+
+  describe('HooksDemo', () => {
+    test('drives the counter and reorders the list through accessibility actions', async () => {
+      const { getByTestId, getByText } = await renderWithProviders(<DemoRenderer slug="hooks" />);
+
+      expect(getByTestId('playground-hooks')).toBeTruthy();
+      await fireEvent.press(getByText('+'));
+      await fireEvent.press(getByText('+'));
+      expect(getByText('useCounter: 2/5')).toBeTruthy();
+
+      await fireEvent(getByTestId('hooks-sort-0'), 'accessibilityAction', {
+        nativeEvent: { actionName: 'increment' },
+      });
+      expect(getByTestId('hooks-sort-0')).toHaveTextContent('Bravo');
+      expect(getByTestId('hooks-sort-1')).toHaveTextContent('Alfa');
+
+      await fireEvent.press(getByText('Pular'));
+      expect(getByTestId('hooks-typewriter')).toHaveTextContent(
+        'Hooks do tempest-react-sdk rodando em Android, iOS e web.'
+      );
+      });
+    });
+
+  describe('SlidersDemo', () => {
+    test('moves the slider by keyboard, steps the quantity and disables everything', async () => {
+      const { getAllByRole, getByRole, getByTestId, getByText } = await renderWithProviders(
+        <DemoRenderer slug="sliders" />
+      );
+
+      expect(getByTestId('playground-sliders')).toBeTruthy();
+      const volume = getByRole('adjustable', { name: 'Volume' });
+      await fireEvent(volume, 'keyDown', {
+        nativeEvent: { key: 'ArrowRight' },
+        preventDefault: jest.fn(),
+      });
+      expect(getByText('45%')).toBeTruthy();
+
+      await fireEvent.press(getAllByRole('button', { name: 'Aumentar' })[0]);
+      expect(getByText('2 un.')).toBeTruthy();
+
+      await fireEvent.press(getByText('Desabilitado: Off'));
+      expect(getByRole('adjustable', { name: 'Preço (mínimo)' }).props.focusable).toBe(false);
     });
   });
 });
