@@ -6,7 +6,7 @@ import { useStyles, useTheme } from '@/shared/hooks';
 import { ErrorText } from '../ErrorText';
 import { Label } from '../Label';
 import { ThemedText } from '../ThemedText';
-import { applyCellText } from './logic';
+import { applyCellText, type CellSelection } from './logic';
 import { createStyles } from './styles.module';
 import type { PinInputProps } from './types';
 
@@ -47,6 +47,7 @@ export function PinInput({
   const current = isControlled ? value : internal;
   const cells = Array.from({ length }, (_, index) => current[index] ?? '');
   const inputsRef = useRef<(ComponentRef<typeof TextInput> | null)[]>([]);
+  const selectionsRef = useRef<(CellSelection | undefined)[]>([]);
 
   useEffect(() => {
     if (autoFocus) inputsRef.current[0]?.focus();
@@ -64,7 +65,8 @@ export function PinInput({
   };
 
   const onCellText = (index: number, text: string) => {
-    const edit = applyCellText(cells, index, text, type);
+    const selection = selectionsRef.current[index];
+    const edit = applyCellText(cells, index, text, type, selection);
     if (!edit) return;
     update(edit.value);
     if (edit.focus !== index) focusCell(edit.focus);
@@ -116,6 +118,9 @@ export function PinInput({
               disabled && styles.cellDisabled,
             ]}
             selectionColor={theme.colors.accent}
+            onSelectionChange={(event) => {
+              selectionsRef.current[index] = event.nativeEvent.selection;
+            }}
             onChangeText={(text) => onCellText(index, text)}
             onKeyPress={(event) => onCellKey(index, event.nativeEvent.key)}
           />
