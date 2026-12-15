@@ -83,6 +83,7 @@ export {
 // UI Primitives
 export {
   Avatar,
+  AvatarGroup,
   Badge,
   Button,
   Card,
@@ -98,6 +99,8 @@ export {
   Tag,
   ThemedText,
   ThemedView,
+  type AvatarGroupItem,
+  type AvatarGroupProps,
   type AvatarProps,
   type AvatarSize,
   type BadgeProps,

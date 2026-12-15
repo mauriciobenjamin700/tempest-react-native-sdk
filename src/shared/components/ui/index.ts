@@ -1,4 +1,9 @@
 export { Avatar, type AvatarProps, type AvatarSize } from './Avatar';
+export {
+  AvatarGroup,
+  type AvatarGroupItem,
+  type AvatarGroupProps,
+} from './AvatarGroup';
 export { Badge, type BadgeProps, type BadgeTone } from './Badge';
 export {
   Button,
