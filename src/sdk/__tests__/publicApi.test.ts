@@ -108,6 +108,7 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
 
     expect(typeof TempestSDK.Accordion).toBe('function');
     expect(typeof TempestSDK.SectionHeader).toBe('function');
+    expect(typeof TempestSDK.Stat).toBe('function');
 
     expect(typeof TempestSDK.ModalSheet).toBe('function');
   });

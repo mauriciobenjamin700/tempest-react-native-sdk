@@ -36,6 +36,7 @@ export {
   type SegmentedControlOption,
   type SegmentedControlProps,
 } from './SegmentedControl';
+export { Stat, type StatProps, type StatTone, type StatTrend } from './Stat';
 export {
   ThemedText,
   type ThemedTextProps,

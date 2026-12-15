@@ -6,6 +6,7 @@ import { lightTheme } from '@/styles';
 import {
   Accordion,
   SectionHeader,
+  Stat,
 } from '../index';
 
 const items = [
@@ -100,6 +101,31 @@ describe('Data display primitives', () => {
       expect(StyleSheet.flatten(centered.getByTestId('hdr').props.style).alignItems).toBe(
         'center'
       );
+    });
+  });
+
+  describe('Stat', () => {
+    const colorOf = (node: { props: Record<string, unknown> }) =>
+      StyleSheet.flatten(node.props.style as never).color;
+
+    test('infers trend from the delta sign and paints by higherIsBetter', async () => {
+      const { getByText, rerender } = await render(
+        <Stat label="Receita" value="R$ 12.345" delta="+12%" hint="vs. mês anterior" />
+      );
+
+      expect(getByText('Receita')).toBeTruthy();
+      expect(getByText('R$ 12.345')).toBeTruthy();
+      expect(getByText('vs. mês anterior')).toBeTruthy();
+      expect(colorOf(getByText('+12%'))).toBe(lightTheme.colors.success);
+
+      await rerender(<Stat label="Faltas" value="7%" delta="+1 p.p." higherIsBetter={false} />);
+      expect(colorOf(getByText('+1 p.p.'))).toBe(lightTheme.colors.danger);
+
+      await rerender(<Stat label="X" value="1" delta="0" trend="flat" />);
+      expect(colorOf(getByText('0'))).toBe(lightTheme.colors.textSecondary);
+
+      await rerender(<Stat label="X" value="1" delta="-3%" />);
+      expect(colorOf(getByText('-3%'))).toBe(lightTheme.colors.danger);
     });
   });
 });
