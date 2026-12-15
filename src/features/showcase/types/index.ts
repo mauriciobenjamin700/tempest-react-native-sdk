@@ -17,7 +17,10 @@ export type ShowcaseSlug =
   | 'masks'
   | 'feedback-display'
   | 'choice-controls'
-  | 'layout-display';
+  | 'layout-display'
+  | 'charts'
+  | 'content-display'
+  | 'planning';
 
 export type ShowcaseItem = {
   slug: ShowcaseSlug;

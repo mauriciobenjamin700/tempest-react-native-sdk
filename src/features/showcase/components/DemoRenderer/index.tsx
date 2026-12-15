@@ -6,8 +6,10 @@ import type { ShowcaseSlug } from '../../types';
 import { ButtonBadgeDemo } from '../demos/ButtonBadgeDemo';
 import { CameraDemo } from '../demos/CameraDemo';
 import { CardsListsDemo } from '../demos/CardsListsDemo';
+import { ChartsDemo } from '../demos/ChartsDemo';
 import { DataDisplayDemo } from '../demos/DataDisplayDemo';
 import { ChoiceControlsDemo } from '../demos/ChoiceControlsDemo';
+import { ContentDemo } from '../demos/ContentDemo';
 import { DisplayDemo } from '../demos/DisplayDemo';
 import { FeedbackDisplayDemo } from '../demos/FeedbackDisplayDemo';
 import { FormControlsDemo } from '../demos/FormControlsDemo';
@@ -15,6 +17,7 @@ import { FoundationsDemo } from '../demos/FoundationsDemo';
 import { LayoutDisplayDemo } from '../demos/LayoutDisplayDemo';
 import { MasksDemo } from '../demos/MasksDemo';
 import { ModalSheetDemo } from '../demos/ModalSheetDemo';
+import { PlanningDemo } from '../demos/PlanningDemo';
 import { TextInputsDemo } from '../demos/TextInputsDemo';
 import { createStyles } from './styles.module';
 
@@ -56,5 +59,11 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <ChoiceControlsDemo />;
     case 'layout-display':
       return <LayoutDisplayDemo />;
+    case 'charts':
+      return <ChartsDemo />;
+    case 'content-display':
+      return <ContentDemo />;
+    case 'planning':
+      return <PlanningDemo />;
   }
 }

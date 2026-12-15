@@ -191,6 +191,50 @@ const cpf = formatCpf('12345678901');       // "123.456.789-01"
 const phone = formatPhoneBR('11987654321'); // "(11) 98765-4321"`,
     tags: ['masks', 'cpf', 'phone', 'format', 'utils'],
   },
+  {
+    slug: 'charts',
+    name: 'Charts & Data Viz',
+    category: 'UI Primitives',
+    description:
+      'BarChart, LineChart, AreaChart e PieChart em react-native-svg, com tooltip por toque e legenda, mais BarList e Sparkline.',
+    importPath: '@/shared/components/charts',
+    snippet: `import { BarChart, PieChart } from '@/shared/components/charts';
+import { BarList, Sparkline } from '@/shared/components/ui';
+
+<BarChart data={sales} index="month" categories={['receita', 'custo']} stack />
+<PieChart data={plans} index="label" category="value" donut />
+<BarList items={plans} showPercentage max={3} otherLabel="Outros" />
+<Sparkline data={last7Days} variant="area" />`,
+    tags: ['chart', 'graph', 'bar', 'line', 'area', 'pie', 'donut', 'sparkline', 'barlist', 'svg'],
+  },
+  {
+    slug: 'content-display',
+    name: 'QR, Code & Markdown',
+    category: 'UI Primitives',
+    description:
+      'QRCode com encoder próprio, CopyButton via expo-clipboard, CodeBlock com realce de sintaxe e Markdown seguro sem HTML.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { CodeBlock, CopyButton, Markdown, QRCode } from '@/shared/components/ui';
+
+<QRCode value={inviteUrl} level="H" />
+<CopyButton value={token} locale="pt-BR" />
+<CodeBlock code={snippet} language="ts" showLineNumbers />
+<Markdown source={comment.body} />`,
+    tags: ['qr', 'qrcode', 'copy', 'clipboard', 'code', 'syntax', 'markdown'],
+  },
+  {
+    slug: 'planning',
+    name: 'Kanban & Scheduler',
+    category: 'UI Primitives',
+    description:
+      'Quadro Kanban com arrastar por gesto e ações acessíveis de mover, e agenda em grade de horários com eventos sobrepostos.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { applyKanbanMove, Kanban, Scheduler } from '@/shared/components/ui';
+
+<Kanban columns={columns} onMove={(move) => setColumns((c) => applyKanbanMove(c, move))} />
+<Scheduler events={events} days={3} onSlotClick={createAt} />`,
+    tags: ['kanban', 'board', 'drag', 'scheduler', 'agenda', 'calendar', 'events'],
+  },
 ] as const;
 
 export function findShowcaseItem(slug?: string): ShowcaseItem | undefined {
