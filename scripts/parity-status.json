@@ -286,7 +286,9 @@
       "reason": "Painéis redimensionáveis por ponteiro não se aplicam ao mobile."
     },
     "Responsive": {
-      "status": "pending"
+      "status": "native-equivalent",
+      "as": "Show / Hide",
+      "note": "Mesmos nomes do web: a pasta Responsive exporta Show e Hide, lidos de useWindowDimensions."
     },
     "Reveal": {
       "status": "pending"

@@ -141,6 +141,13 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.ModalSheet).toBe('function');
   });
 
+  it('exports navigation shells and logic helpers', () => {
+    expect(typeof TempestSDK.ConditionalWrapper).toBe('function');
+    expect(typeof TempestSDK.For).toBe('function');
+    expect(typeof TempestSDK.Show).toBe('function');
+    expect(typeof TempestSDK.Hide).toBe('function');
+  });
+
   it('exports App Flows and Utility / HTTP helpers', () => {
     expect(typeof TempestSDK.OnboardingScreen).toBe('function');
     expect(typeof TempestSDK.StepIndicator).toBe('function');

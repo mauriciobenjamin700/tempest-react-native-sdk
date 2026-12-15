@@ -209,6 +209,17 @@ export {
   type TruncateTextProps,
 } from '@/shared/components/ui';
 
+export {
+  ConditionalWrapper,
+  For,
+  Hide,
+  Show,
+  type ConditionalWrapperProps,
+  type ForProps,
+  type HideProps,
+  type ShowProps,
+} from '@/shared/components/ui';
+
 // Composite Overlays & Media
 export {
   CameraPreview,
