@@ -16,6 +16,7 @@ export { Checkbox, type CheckboxProps } from './Checkbox';
 export { Collapsible, type CollapsibleProps } from './Collapsible';
 export { Divider, type DividerProps, type DividerSpacing } from './Divider';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
+export { ErrorText, type ErrorTextProps } from './ErrorText';
 export { ExternalLink, type ExternalLinkProps } from './ExternalLink';
 export { Input, type InputProps } from './Input';
 export { Label, type LabelProps, type LabelTone } from './Label';
@@ -28,11 +29,24 @@ export {
   type RadioProps,
 } from './Radio';
 export {
+  estimatePasswordStrength,
+  PasswordInput,
+  type PasswordInputProps,
+  type PasswordStrength,
+} from './PasswordInput';
+export {
+  PinInput,
+  type PinInputProps,
+  type PinInputSize,
+  type PinInputType,
+} from './PinInput';
+export {
   SegmentedControl,
   type SegmentedControlOption,
   type SegmentedControlProps,
 } from './SegmentedControl';
 export { Switch, type SwitchProps } from './Switch';
+export { Textarea, type TextareaProps } from './Textarea';
 export {
   ThemedText,
   type ThemedTextProps,

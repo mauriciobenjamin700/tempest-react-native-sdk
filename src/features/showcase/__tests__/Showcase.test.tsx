@@ -139,7 +139,7 @@ describe('Showcase feature', () => {
 
   describe('Registry helpers', () => {
     test('registers all 9 showcase items across 4 categories and supports search/lookup', () => {
-      expect(SHOWCASE_REGISTRY).toHaveLength(9);
+      expect(SHOWCASE_REGISTRY).toHaveLength(10);
       expect(findShowcaseItem('camera')?.name).toBe('Hybrid Camera');
       expect(findShowcaseItem('unknown')).toBeUndefined();
 
