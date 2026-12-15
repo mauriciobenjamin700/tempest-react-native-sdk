@@ -3,12 +3,16 @@ import { View } from 'react-native';
 import { useStyles } from '@/shared/hooks';
 
 import type { ShowcaseSlug } from '../../types';
+import { AIChatDemo } from '../demos/AIChatDemo';
+import { AuthFlowDemo } from '../demos/AuthFlowDemo';
 import { ButtonBadgeDemo } from '../demos/ButtonBadgeDemo';
 import { CameraDemo } from '../demos/CameraDemo';
 import { CardsListsDemo } from '../demos/CardsListsDemo';
+import { ChatDemo } from '../demos/ChatDemo';
 import { DataDisplayDemo } from '../demos/DataDisplayDemo';
 import { ChoiceControlsDemo } from '../demos/ChoiceControlsDemo';
 import { DisplayDemo } from '../demos/DisplayDemo';
+import { ErrorBoundaryDemo } from '../demos/ErrorBoundaryDemo';
 import { FeedbackDisplayDemo } from '../demos/FeedbackDisplayDemo';
 import { FormControlsDemo } from '../demos/FormControlsDemo';
 import { FoundationsDemo } from '../demos/FoundationsDemo';
@@ -56,5 +60,13 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <ChoiceControlsDemo />;
     case 'layout-display':
       return <LayoutDisplayDemo />;
+    case 'chat':
+      return <ChatDemo />;
+    case 'ai-chat':
+      return <AIChatDemo />;
+    case 'auth-flow':
+      return <AuthFlowDemo />;
+    case 'error-boundary':
+      return <ErrorBoundaryDemo />;
   }
 }

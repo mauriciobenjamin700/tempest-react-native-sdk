@@ -191,6 +191,73 @@ const cpf = formatCpf('12345678901');       // "123.456.789-01"
 const phone = formatPhoneBR('11987654321'); // "(11) 98765-4321"`,
     tags: ['masks', 'cpf', 'phone', 'format', 'utils'],
   },
+  {
+    slug: 'chat',
+    name: 'Chat',
+    category: 'UI Primitives',
+    description:
+      'Conversa agrupada por autor e por dia, com ticks de entrega, reações, menu de ações por long press, indicador de digitação e composer.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { Chat } from '@/shared/components/ui';
+
+<Chat
+  messages={messages}
+  currentUserId={me.id}
+  typing={typingNames}
+  onSend={(text) => send(text)}
+  onRetry={(message) => resend(message.id)}
+/>`,
+    tags: ['chat', 'messages', 'thread', 'composer', 'reactions'],
+  },
+  {
+    slug: 'ai-chat',
+    name: 'AI Chat',
+    category: 'UI Primitives',
+    description:
+      'Conversa com um modelo: raciocínio recolhível, stream token a token via async iterator, parar, gerar de novo, editar e avaliar.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { AIChat } from '@/shared/components/ui';
+import { useAIChatStream } from '@/shared/hooks';
+
+const chat = useAIChatStream({
+  stream: async function* ({ prompt, signal }) {
+    for await (const delta of model.stream(prompt, { signal })) yield delta;
+  },
+});
+
+<AIChat messages={chat.messages} onSend={chat.onSend} onStop={chat.onStop} />`,
+    tags: ['ai', 'llm', 'stream', 'chat', 'assistant'],
+  },
+  {
+    slug: 'auth-flow',
+    name: 'Auth Page & Forms',
+    category: 'UI Primitives',
+    description:
+      'AuthPage (split ou card) com LoginForm, SignUpForm e ForgotPasswordForm: validação, erros do servidor por campo e links do Expo Router.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { AuthPage, LoginForm } from '@/shared/components/ui';
+
+<AuthPage brand={<Logo />} back="/" title="Bem-vindo!">
+  <LoginForm onSubmit={signIn} links={{ forgotPassword: '/recuperar', signUp: '/cadastro' }} />
+</AuthPage>`,
+    tags: ['auth', 'login', 'sign-up', 'form', 'password'],
+  },
+  {
+    slug: 'error-boundary',
+    name: 'Error Boundary',
+    category: 'Utils',
+    description:
+      'ErrorBoundary com fallback render-prop e resetKeys, e useErrorHandler para levar erros assíncronos ao boundary.',
+    importPath: '@/services/error-boundary',
+    snippet: `import { ErrorBoundary, useErrorHandler } from '@/services/error-boundary';
+
+<ErrorBoundary
+  resetKeys={[pathname]}
+  fallback={({ error, reset }) => <ErrorState description={error.message} onRetry={reset} />}>
+  <App />
+</ErrorBoundary>`,
+    tags: ['error', 'boundary', 'fallback', 'crash'],
+  },
 ] as const;
 
 export function findShowcaseItem(slug?: string): ShowcaseItem | undefined {
