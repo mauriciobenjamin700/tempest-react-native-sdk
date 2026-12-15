@@ -220,4 +220,19 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.useOAuthCallback).toBe('function');
     expect(typeof TempestSDK.GoogleSignIn).toBe('function');
   });
+
+  it('exports the push module and hooks', () => {
+    expect(typeof TempestSDK.addPushNotificationListener).toBe('function');
+    expect(typeof TempestSDK.addPushResponseListener).toBe('function');
+    expect(typeof TempestSDK.configureForegroundNotifications).toBe('function');
+    expect(typeof TempestSDK.ExpoPushClient).toBe('function');
+    expect(typeof TempestSDK.isPushSupported).toBe('function');
+    expect(typeof TempestSDK.mapPushPermission).toBe('function');
+    expect(typeof TempestSDK.PushPermissionDeniedError).toBe('function');
+    expect(typeof TempestSDK.PushUnsubscribeError).toBe('function');
+    expect(typeof TempestSDK.PushUnsupportedError).toBe('function');
+    expect(typeof TempestSDK.urlBase64ToUint8Array).toBe('function');
+    expect(typeof TempestSDK.usePushNotificationListeners).toBe('function');
+    expect(typeof TempestSDK.usePushSubscription).toBe('function');
+  });
 });
