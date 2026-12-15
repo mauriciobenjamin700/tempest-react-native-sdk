@@ -49,7 +49,9 @@ export type CopyButtonProps = Omit<PressableProps, 'children' | 'style'> & {
  * A failed write (on web, `setStringAsync` resolves `false` or rejects outside
  * a secure context or without permission) is swallowed: the button simply
  * never enters the "copied" state, which is the feedback the user needs. The
- * reset timer is cleared on unmount.
+ * reset timer is cleared on unmount, and a write that settles after unmount
+ * still fires `onCopied` (the text did reach the clipboard) but neither
+ * touches state nor schedules a new timer.
  *
  * @example
  * <CopyButton value="npm i tempest-react-native-sdk" />
@@ -69,22 +71,25 @@ export function CopyButton({
   const styles = useStyles(createStyles);
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mounted = useRef(true);
   const strings = STRINGS[locale];
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
       if (timer.current !== null) clearTimeout(timer.current);
-    },
-    []
-  );
+    };
+  }, []);
 
   async function handlePress(event: GestureResponderEvent): Promise<void> {
     onPress?.(event);
     try {
       const saved = await setStringAsync(value);
       if (saved === false) return;
-      setCopied(true);
       onCopied?.();
+      if (!mounted.current) return;
+      setCopied(true);
       if (timer.current !== null) clearTimeout(timer.current);
       timer.current = setTimeout(() => setCopied(false), timeout);
     } catch {

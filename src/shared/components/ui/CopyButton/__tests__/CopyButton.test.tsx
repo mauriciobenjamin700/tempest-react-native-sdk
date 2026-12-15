@@ -59,4 +59,21 @@ describe('CopyButton', () => {
     await fireEvent.press(getByRole('button'));
     expect(getByText('Copiar token')).toBeTruthy();
   });
+
+  test('a write that settles after unmount schedules no reset timer', async () => {
+    let resolveWrite: (saved: boolean) => void = () => undefined;
+    setString.mockReturnValueOnce(new Promise<boolean>((resolve) => (resolveWrite = resolve)));
+    const onCopied = jest.fn();
+    const schedule = jest.spyOn(global, 'setTimeout');
+    const { getByRole, unmount } = await render(<CopyButton value="x" timeout={4321} onCopied={onCopied} />);
+    const pressed = fireEvent.press(getByRole('button'));
+    await unmount();
+    await act(async () => {
+      resolveWrite(true);
+      await pressed;
+    });
+    expect(onCopied).toHaveBeenCalledTimes(1);
+    expect(schedule.mock.calls.some(([, delay]) => delay === 4321)).toBe(false);
+    schedule.mockRestore();
+  });
 });
