@@ -37,6 +37,23 @@ export type StepperProps = {
 };
 
 /**
+ * Accessible name of a step: the label and the description joined, so a
+ * pressable step (one accessibility element, children hidden) still
+ * announces hints such as Wizard's "(opcional)". `undefined` when either
+ * part is an element without readable text, letting the platform read the
+ * rendered children instead.
+ *
+ * @param step - Step to name.
+ * @returns The joined label, or `undefined`.
+ */
+function stepAccessibilityLabel(step: StepItem): string | undefined {
+  const label = textOf(step.label);
+  if (step.description == null || step.description === '') return label;
+  const description = textOf(step.description);
+  return label && description ? `${label}, ${description}` : undefined;
+}
+
+/**
  * Linear progress indicator for multi-step flows. Steps before `current`
  * render as completed; the step at `current` is active; later steps are
  * upcoming.
@@ -69,21 +86,24 @@ export function Stepper({
           />
         );
         const stepStyle = [styles.step, horizontal && styles.stepHorizontal];
+        const label = stepAccessibilityLabel(step);
         return (
           <Fragment key={index}>
             {onStepClick ? (
-              <Pressable
-                role="button"
-                accessibilityLabel={textOf(step.label)}
-                accessibilityState={{ selected: active }}
-                onPress={() => onStepClick(index)}
-                style={({ pressed }) => [stepStyle, pressed && styles.pressed]}>
-                {content}
-              </Pressable>
+              <View role="listitem" style={horizontal && styles.stepHorizontal}>
+                <Pressable
+                  role="button"
+                  accessibilityLabel={label}
+                  accessibilityState={{ selected: active }}
+                  onPress={() => onStepClick(index)}
+                  style={({ pressed }) => [stepStyle, pressed && styles.pressed]}>
+                  {content}
+                </Pressable>
+              </View>
             ) : (
               <View
                 role="listitem"
-                accessibilityLabel={textOf(step.label)}
+                accessibilityLabel={label}
                 accessibilityState={{ selected: active }}
                 style={stepStyle}>
                 {content}

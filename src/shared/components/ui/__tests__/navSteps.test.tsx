@@ -19,7 +19,7 @@ describe('Stepper', () => {
     expect(queryByText('1')).toBeNull();
     expect(getByText('2')).toBeTruthy();
     expect(getByText('opcional')).toBeTruthy();
-    expect(getByLabelText('Endereço').props.accessibilityState.selected).toBe(true);
+    expect(getByLabelText('Endereço, opcional').props.accessibilityState.selected).toBe(true);
     expect(getByLabelText('Revisão').props.accessibilityState.selected).toBe(false);
   });
 
@@ -34,6 +34,18 @@ describe('Stepper', () => {
     await fireEvent.press(getAllByRole('button')[2]);
 
     expect(onStepClick).toHaveBeenCalledWith(2);
+  });
+
+  test('pressable steps stay list items and announce the description', async () => {
+    const { getByRole } = await render(
+      <Stepper steps={steps} current={1} onStepClick={jest.fn()} />
+    );
+
+    const button = getByRole('button', { name: 'Endereço, opcional' });
+    expect(button.parent?.props.role).toBe('listitem');
+    expect(button.parent?.parent?.props.role).toBe('list');
+    expect(button.props.accessibilityState.selected).toBe(true);
+    expect(getByRole('button', { name: 'Revisão' })).toBeTruthy();
   });
 });
 
