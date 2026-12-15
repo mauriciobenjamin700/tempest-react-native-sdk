@@ -142,3 +142,10 @@ export {
   type ToggleGroupProps,
   type ToggleGroupType,
 } from './ToggleGroup';
+export { RangeSlider, type RangeSliderProps, type RangeValue } from './RangeSlider';
+export { Slider, type SliderProps } from './Slider';
+export {
+  StepperInput,
+  type StepperInputProps,
+  type StepperInputSize,
+} from './StepperInput';

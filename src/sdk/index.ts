@@ -21,6 +21,40 @@ export {
 } from '@/styles';
 
 export {
+  Breakpoints,
+  contrastRatio,
+  createColorScale,
+  FocusRing,
+  getThemePreset,
+  hexToOklch,
+  hexToRgb,
+  hexToRgbaString,
+  Motion,
+  oklchToHex,
+  RADIUS_PRESETS,
+  readableForeground,
+  relativeLuminance,
+  rgbToHex,
+  SpaceScale,
+  THEME_STATUSES,
+  themeContrast,
+  themePresets,
+  ZIndex,
+  type ColorScale,
+  type ColorScaleOptions,
+  type CreateThemeOptions,
+  type GeneratedTheme,
+  type Oklch,
+  type ResolvedTheme,
+  type ScaleStep,
+  type TempestColorTokens,
+  type ThemePresetName,
+  type ThemeRadiusPreset,
+  type ThemeRadiusStep,
+  type ThemeStatus,
+} from '@/styles';
+
+export {
   ThemeModeContext,
   useColorScheme,
   useStyles,
@@ -234,6 +268,14 @@ export {
   type SelectFieldProps,
   type SelectOption,
   type SelectProps,
+  RangeSlider,
+  Slider,
+  StepperInput,
+  type RangeSliderProps,
+  type RangeValue,
+  type SliderProps,
+  type StepperInputProps,
+  type StepperInputSize,
 } from '@/shared/components/ui';
 
 // Composite Overlays & Media

@@ -9,7 +9,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 
 | Categoria | Total | ✅ | 🔁 | 🍎 | 🤖 | ⛔ | ⏳ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Componentes | 140 | 43 | 3 | 0 | 0 | 24 | 70 |
+| Componentes | 140 | 46 | 3 | 0 | 0 | 24 | 67 |
 | Hooks | 56 | 0 | 0 | 0 | 0 | 17 | 39 |
 | Módulos | 42 | 0 | 0 | 0 | 0 | 4 | 38 |
 
@@ -108,7 +108,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Progress | ✅ portado | exportado por `src/sdk` |
 | QRCode | ⏳ pendente |  |
 | Radio | ✅ portado | exportado por `src/sdk` |
-| RangeSlider | ⏳ pendente |  |
+| RangeSlider | ✅ portado | exportado por `src/sdk` |
 | RatingStars | ✅ portado | exportado por `src/sdk` |
 | RefreshIndicator | ⏳ pendente |  |
 | RelativeTime | ✅ portado | exportado por `src/sdk` |
@@ -127,13 +127,13 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Sidebar | ⏳ pendente |  |
 | SignaturePad | ⏳ pendente |  |
 | Skeleton | ✅ portado | exportado por `src/sdk` |
-| Slider | ⏳ pendente |  |
+| Slider | ✅ portado | exportado por `src/sdk` |
 | Spacer | ✅ portado | exportado por `src/sdk` |
 | Sparkline | ⏳ pendente |  |
 | Spinner | ✅ portado | exportado por `src/sdk` |
 | Stat | ✅ portado | exportado por `src/sdk` |
 | Stepper | ⏳ pendente |  |
-| StepperInput | ⏳ pendente |  |
+| StepperInput | ✅ portado | exportado por `src/sdk` |
 | StorageUsage | ⛔ não se aplica | Depende da Storage API do navegador. |
 | Switch | ✅ portado | exportado por `src/sdk` |
 | SyncStatusBadge | ⏳ pendente |  |
