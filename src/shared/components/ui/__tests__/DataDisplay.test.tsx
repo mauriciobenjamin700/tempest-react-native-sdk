@@ -1,5 +1,5 @@
 import { act, fireEvent, render } from '@testing-library/react-native';
-import { Platform, StyleSheet, Text } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 
 import { lightTheme } from '@/styles';
 
@@ -117,6 +117,19 @@ describe('Data display primitives', () => {
       expect(getByText('Soluções')).toBeTruthy();
       expect(getByText('Descrição')).toBeTruthy();
       expect(getByText('Ação')).toBeTruthy();
+    });
+
+    test('renders element slots as they are and wraps text-like ones', async () => {
+      const { getByTestId, getByText } = await render(
+        <SectionHeader
+          eyebrow={<View testID="badge" />}
+          title="T"
+          description={['Você tem ', 3, ' itens']}
+        />
+      );
+
+      expect(getByTestId('badge').parent?.type).not.toBe('Text');
+      expect(getByText('Você tem 3 itens').type).toBe('Text');
     });
 
     test('renders nothing when all slots are empty and centers on align="center"', async () => {

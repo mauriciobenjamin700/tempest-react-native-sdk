@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { type StyleProp, Text, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
+import { renderTextChildren } from '@/shared/utils';
 
 import { createStyles } from './styles.module';
 
@@ -37,7 +38,9 @@ export type SectionHeaderProps = {
 
 /**
  * Header of a screen or of one section of it: eyebrow, title, description
- * and actions. The title gets `accessibilityRole="header"` so screen readers
+ * and actions. Text-like `eyebrow` / `description` (strings, numbers, arrays
+ * mixing them) get the themed `Text`; React elements (a Badge as eyebrow) are
+ * rendered as they are, never nested in a `Text`. The title gets `accessibilityRole="header"` so screen readers
  * can jump between headings; the level only changes semantics (`aria-level`
  * through react-native-web), never the look. Renders nothing when every slot
  * is empty.
@@ -61,7 +64,9 @@ export function SectionHeader({
   return (
     <View testID={testID} style={[styles.header, centered && styles.center, style]}>
       <View style={[styles.text, centered && styles.textCenter]}>
-        {eyebrow ? <Text style={styles.eyebrow}>{eyebrow}</Text> : null}
+        {eyebrow
+          ? renderTextChildren(eyebrow, (text) => <Text style={styles.eyebrow}>{text}</Text>)
+          : null}
         {title ? (
           <Text
             nativeID={id}
@@ -71,11 +76,11 @@ export function SectionHeader({
             {title}
           </Text>
         ) : null}
-        {description ? (
-          <Text style={[styles.description, centered && styles.alignCenter]}>
-            {description}
-          </Text>
-        ) : null}
+        {description
+          ? renderTextChildren(description, (text) => (
+              <Text style={[styles.description, centered && styles.alignCenter]}>{text}</Text>
+            ))
+          : null}
       </View>
       {actions ? <View style={styles.actions}>{actions}</View> : null}
     </View>
