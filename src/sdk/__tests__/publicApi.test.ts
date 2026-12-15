@@ -172,4 +172,13 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.useStableCallback).toBe('function');
     expect(typeof TempestSDK.useToggle).toBe('function');
   });
+
+  it('exports the ported timing hooks', () => {
+    expect(typeof TempestSDK.useCountdown).toBe('function');
+    expect(typeof TempestSDK.useDebounce).toBe('function');
+    expect(typeof TempestSDK.useInterval).toBe('function');
+    expect(typeof TempestSDK.useThrottle).toBe('function');
+    expect(typeof TempestSDK.useTimeout).toBe('function');
+    expect(typeof TempestSDK.useTypewriter).toBe('function');
+  });
 });
