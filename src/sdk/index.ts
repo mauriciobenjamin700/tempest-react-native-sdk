@@ -324,3 +324,26 @@ export {
 } from '@/services/feature-flags';
 
 export { useFeatureFlag, useFlagValue } from '@/shared/hooks';
+
+// Payments
+export {
+  CARD_STATUS_DETAIL_MESSAGES,
+  describeCardCharge,
+  formatPixRemaining,
+  isFinalPaymentStatus,
+  type CardCharge,
+  type CardChargeRequest,
+  type PaymentOutcome,
+  type PaymentOutcomeTone,
+  type PaymentPayer,
+  type PaymentStatus,
+  type PixCharge,
+} from '@/services/payments';
+
+export {
+  PixCheckout,
+  type PixCheckoutLabels,
+  type PixCheckoutProps,
+} from '@/shared/components/ui';
+
+export { usePixCharge, type UsePixChargeOptions, type UsePixChargeResult } from '@/shared/hooks';

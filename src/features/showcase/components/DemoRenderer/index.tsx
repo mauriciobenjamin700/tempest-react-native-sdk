@@ -15,6 +15,7 @@ import { FoundationsDemo } from '../demos/FoundationsDemo';
 import { LayoutDisplayDemo } from '../demos/LayoutDisplayDemo';
 import { MasksDemo } from '../demos/MasksDemo';
 import { ModalSheetDemo } from '../demos/ModalSheetDemo';
+import { PixCheckoutDemo } from '../demos/PixCheckoutDemo';
 import { TextInputsDemo } from '../demos/TextInputsDemo';
 import { createStyles } from './styles.module';
 
@@ -56,5 +57,7 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <ChoiceControlsDemo />;
     case 'layout-display':
       return <LayoutDisplayDemo />;
+    case 'pix-checkout':
+      return <PixCheckoutDemo />;
   }
 }

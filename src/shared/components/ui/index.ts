@@ -45,6 +45,11 @@ export { ListRow, type ListRowProps } from './ListRow';
 export { ListSection, type ListSectionProps } from './ListSection';
 export { Money, type MoneyProps } from './Money';
 export {
+  PixCheckout,
+  type PixCheckoutLabels,
+  type PixCheckoutProps,
+} from './PixCheckout';
+export {
   RatingStars,
   type RatingSize,
   type RatingStarsProps,

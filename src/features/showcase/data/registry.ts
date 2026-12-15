@@ -191,6 +191,21 @@ const cpf = formatCpf('12345678901');       // "123.456.789-01"
 const phone = formatPhoneBR('11987654321'); // "(11) 98765-4321"`,
     tags: ['masks', 'cpf', 'phone', 'format', 'utils'],
   },
+  {
+    slug: 'pix-checkout',
+    name: 'Pix Checkout',
+    category: 'Overlays & Media',
+    description:
+      'Tela de Pix com valor, QR, copia-e-cola via expo-clipboard, contagem regressiva e o estado que o backend informa; usePixCharge acompanha a cobrança.',
+    importPath: '@/sdk',
+    snippet: `import { PixCheckout, usePixCharge } from '@/sdk';
+
+const { charge } = usePixCharge(created, {
+  refresh: (signal) => readCharge(created.provider_charge_id, signal),
+});
+<PixCheckout charge={charge} />`,
+    tags: ['pix', 'payments', 'checkout', 'qr', 'mercado-pago', 'clipboard'],
+  },
 ] as const;
 
 export function findShowcaseItem(slug?: string): ShowcaseItem | undefined {

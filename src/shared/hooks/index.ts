@@ -24,3 +24,8 @@ export {
 } from './useTicketEventStream';
 export { useFeatureFlag } from './useFeatureFlag';
 export { useFlagValue } from './useFlagValue';
+export {
+  usePixCharge,
+  type UsePixChargeOptions,
+  type UsePixChargeResult,
+} from './usePixCharge';

@@ -181,4 +181,13 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.useFeatureFlag).toBe('function');
     expect(typeof TempestSDK.useFlagValue).toBe('function');
   });
+
+  it('exports Payments', () => {
+    expect(typeof TempestSDK.describeCardCharge).toBe('function');
+    expect(typeof TempestSDK.formatPixRemaining).toBe('function');
+    expect(typeof TempestSDK.isFinalPaymentStatus).toBe('function');
+    expect(typeof TempestSDK.CARD_STATUS_DETAIL_MESSAGES).toBe('object');
+    expect(typeof TempestSDK.PixCheckout).toBe('function');
+    expect(typeof TempestSDK.usePixCharge).toBe('function');
+  });
 });
