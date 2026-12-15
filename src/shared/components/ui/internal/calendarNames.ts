@@ -21,8 +21,18 @@ const FALLBACK = {
   'pt-BR': {
     weekdays: ['dom.', 'seg.', 'ter.', 'qua.', 'qui.', 'sex.', 'sáb.'],
     months: [
-      'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
-      'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro',
+      'janeiro',
+      'fevereiro',
+      'março',
+      'abril',
+      'maio',
+      'junho',
+      'julho',
+      'agosto',
+      'setembro',
+      'outubro',
+      'novembro',
+      'dezembro',
     ],
     previous: 'Mês anterior',
     next: 'Próximo mês',
@@ -30,8 +40,18 @@ const FALLBACK = {
   en: {
     weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
     months: [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December',
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
     ],
     previous: 'Previous month',
     next: 'Next month',
@@ -44,7 +64,10 @@ const formatters = new Map<string, Intl.DateTimeFormat | null>();
  * Cached `Intl.DateTimeFormat`, or `null` when `Intl` is missing or rejects
  * the locale/options (an old Hermes build, a JSC without ICU).
  */
-function dateFormat(locale: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat | null {
+function dateFormat(
+  locale: string,
+  options: Intl.DateTimeFormatOptions
+): Intl.DateTimeFormat | null {
   const key = `${locale}|${JSON.stringify(options)}`;
   if (!formatters.has(key)) {
     try {
@@ -74,7 +97,11 @@ export function getCalendarNames(locale: string = DEFAULT_LOCALE): CalendarNames
   const table = FALLBACK[isEnglishLocale(locale) ? 'en' : 'pt-BR'];
   const weekday = dateFormat(locale, { weekday: 'short' });
   const title = dateFormat(locale, { month: 'long', year: 'numeric' });
-  const day = dateFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' });
+  const day = dateFormat(locale, {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
   const english = isEnglishLocale(locale);
   return {
     weekdays: Array.from({ length: 7 }, (_, i) =>

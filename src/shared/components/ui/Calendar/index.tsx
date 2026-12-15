@@ -3,7 +3,13 @@ import { type StyleProp, View, type ViewStyle } from 'react-native';
 import { useStyles } from '@/shared/hooks';
 
 import { getCalendarNames } from '../internal/calendarNames';
-import { addMonths, isOutOfRange, isSameDay, makeDate, type WeekStart } from '../internal/dates';
+import {
+  addMonths,
+  isOutOfRange,
+  isSameDay,
+  makeDate,
+  type WeekStart,
+} from '../internal/dates';
 import { MonthGrid } from '../internal/MonthGrid';
 import { MonthHeader } from '../internal/MonthHeader';
 import { useControllableState } from '../internal/useControllableState';
@@ -98,7 +104,9 @@ export function Calendar({
         month={visibleMonth}
         weekStartsOn={weekStartsOn}
         names={names}
-        dayState={(date) => ({ selected: selected ? isSameDay(date, selected) : false })}
+        dayState={(date) => ({
+          selected: selected ? isSameDay(date, selected) : false,
+        })}
         isDisabled={(date) => isOutOfRange(date, minDate, maxDate)}
         onSelect={selectDate}
       />

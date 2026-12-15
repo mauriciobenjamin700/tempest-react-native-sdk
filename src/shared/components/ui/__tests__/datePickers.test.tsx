@@ -18,8 +18,12 @@ describe('date grid helpers', () => {
 
   test('names come from Intl and fall back to the tables without it', () => {
     expect(getCalendarNames('en').weekdays[0]).toBe('Sun');
-    expect(getCalendarNames('en').monthTitle(new Date(2026, 11, 1))).toBe('December 2026');
-    expect(getCalendarNames('pt-BR').dayLabel(new Date(2026, 11, 6))).toBe('6 de dezembro de 2026');
+    expect(getCalendarNames('en').monthTitle(new Date(2026, 11, 1))).toBe(
+      'December 2026'
+    );
+    expect(getCalendarNames('pt-BR').dayLabel(new Date(2026, 11, 6))).toBe(
+      '6 de dezembro de 2026'
+    );
 
     const original = Intl.DateTimeFormat;
     Object.defineProperty(Intl, 'DateTimeFormat', {
@@ -34,14 +38,20 @@ describe('date grid helpers', () => {
       expect(names.monthTitle(new Date(2026, 2, 1))).toBe('março de 2026');
       expect(names.previous).toBe('Mês anterior');
     } finally {
-      Object.defineProperty(Intl, 'DateTimeFormat', { configurable: true, value: original });
+      Object.defineProperty(Intl, 'DateTimeFormat', {
+        configurable: true,
+        value: original,
+      });
     }
   });
 
   test('nextRange picks start, then an ordered end, then starts over', () => {
     const a = new Date(2026, 0, 10);
     const b = new Date(2026, 0, 5);
-    expect(nextRange({ start: null, end: null }, a)).toEqual({ start: a, end: null });
+    expect(nextRange({ start: null, end: null }, a)).toEqual({
+      start: a,
+      end: null,
+    });
     expect(nextRange({ start: a, end: null }, b)).toEqual({ start: b, end: a });
     expect(nextRange({ start: b, end: a }, a)).toEqual({ start: a, end: null });
   });
@@ -59,20 +69,30 @@ describe('Calendar', () => {
     );
 
     expect(getByText('dezembro de 2026')).toBeTruthy();
-    expect(getByRole('button', { name: '10 de dezembro de 2026' }).props.accessibilityState.selected).toBe(true);
+    expect(
+      getByRole('button', { name: '10 de dezembro de 2026' }).props.accessibilityState
+        .selected
+    ).toBe(true);
 
     await fireEvent.press(getByRole('button', { name: '4 de dezembro de 2026' }));
     expect(onChange).not.toHaveBeenCalled();
 
     await fireEvent.press(getByRole('button', { name: '20 de dezembro de 2026' }));
     expect(onChange).toHaveBeenCalledWith(new Date(2026, 11, 20));
-    expect(getByRole('button', { name: '20 de dezembro de 2026' }).props.accessibilityState.selected).toBe(true);
+    expect(
+      getByRole('button', { name: '20 de dezembro de 2026' }).props.accessibilityState
+        .selected
+    ).toBe(true);
   });
 
   test('navigates months and reports them; English labels with locale', async () => {
     const onMonthChange = jest.fn();
     const { getByRole, getByText } = await render(
-      <Calendar defaultValue={new Date(2026, 0, 15)} onMonthChange={onMonthChange} locale="en-US" />
+      <Calendar
+        defaultValue={new Date(2026, 0, 15)}
+        onMonthChange={onMonthChange}
+        locale="en-US"
+      />
     );
 
     await fireEvent.press(getByRole('button', { name: 'Previous month' }));
@@ -90,7 +110,10 @@ describe('Calendar', () => {
     await fireEvent.press(getByRole('button', { name: '2 de junho de 2026' }));
 
     expect(onChange).toHaveBeenCalledWith(new Date(2026, 5, 2));
-    expect(getByRole('button', { name: '1 de junho de 2026' }).props.accessibilityState.selected).toBe(true);
+    expect(
+      getByRole('button', { name: '1 de junho de 2026' }).props.accessibilityState
+        .selected
+    ).toBe(true);
   });
 });
 
@@ -99,7 +122,11 @@ describe('DateRangePicker', () => {
     function Harness() {
       const [range, setRange] = useState<DateRange>({ start: null, end: null });
       return (
-        <DateRangePicker value={range} onChange={setRange} defaultMonth={new Date(2026, 2, 1)} />
+        <DateRangePicker
+          value={range}
+          onChange={setRange}
+          defaultMonth={new Date(2026, 2, 1)}
+        />
       );
     }
     const { getByRole, getByText } = await render(<Harness />);
@@ -110,9 +137,18 @@ describe('DateRangePicker', () => {
     await fireEvent.press(getByRole('button', { name: '20 de março de 2026' }));
     await fireEvent.press(getByRole('button', { name: '10 de março de 2026' }));
 
-    expect(getByRole('button', { name: '10 de março de 2026' }).props.accessibilityState.selected).toBe(true);
-    expect(getByRole('button', { name: '20 de março de 2026' }).props.accessibilityState.selected).toBe(true);
-    expect(getByRole('button', { name: '15 de março de 2026' }).props.accessibilityState.selected).toBe(false);
+    expect(
+      getByRole('button', { name: '10 de março de 2026' }).props.accessibilityState
+        .selected
+    ).toBe(true);
+    expect(
+      getByRole('button', { name: '20 de março de 2026' }).props.accessibilityState
+        .selected
+    ).toBe(true);
+    expect(
+      getByRole('button', { name: '15 de março de 2026' }).props.accessibilityState
+        .selected
+    ).toBe(false);
   });
 
   test('ignores days outside the bounds and moves months', async () => {

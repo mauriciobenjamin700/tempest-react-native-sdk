@@ -10,7 +10,11 @@ export type PageEntry = number | '...';
  * @param siblings - Pages kept around the current one.
  * @returns About `siblings + 4` entries.
  */
-export function buildRange(page: number, totalPages: number, siblings: number): PageEntry[] {
+export function buildRange(
+  page: number,
+  totalPages: number,
+  siblings: number
+): PageEntry[] {
   const totalSlots = siblings + 4;
   if (totalPages <= totalSlots) {
     return Array.from({ length: totalPages }, (_, i) => i + 1);
@@ -34,7 +38,10 @@ export function buildRange(page: number, totalPages: number, siblings: number): 
  * @param options - Sizes offered by the app.
  * @returns The sizes to render.
  */
-export function mergePageSizes(pageSize: number | undefined, options: number[]): number[] {
+export function mergePageSizes(
+  pageSize: number | undefined,
+  options: number[]
+): number[] {
   return pageSize === undefined || options.includes(pageSize)
     ? options
     : [...options, pageSize].sort((a, b) => a - b);

@@ -4,7 +4,11 @@ import { Text } from 'react-native';
 import { Stepper, Wizard, type WizardStep } from '../index';
 
 describe('Stepper', () => {
-  const steps = [{ label: 'Dados' }, { label: 'Endereço', description: 'opcional' }, { label: 'Revisão' }];
+  const steps = [
+    { label: 'Dados' },
+    { label: 'Endereço', description: 'opcional' },
+    { label: 'Revisão' },
+  ];
 
   test('marks completed steps with a check and the active one as selected', async () => {
     const { getByText, getByLabelText, queryByText } = await render(
@@ -52,12 +56,17 @@ describe('Wizard', () => {
     );
 
     expect(getByText('Corpo A')).toBeTruthy();
-    expect(getByRole('button', { name: 'Voltar' }).props.accessibilityState.disabled).toBe(true);
+    expect(
+      getByRole('button', { name: 'Voltar' }).props.accessibilityState.disabled
+    ).toBe(true);
     expect(getByText('(opcional)')).toBeTruthy();
 
     await fireEvent.press(getByRole('button', { name: 'Avançar' }));
     expect(getByText('Corpo B')).toBeTruthy();
-    expect(onStepChange).toHaveBeenLastCalledWith(1, expect.objectContaining({ id: 'b' }));
+    expect(onStepChange).toHaveBeenLastCalledWith(
+      1,
+      expect.objectContaining({ id: 'b' })
+    );
 
     await fireEvent.press(getByRole('button', { name: 'Avançar' }));
     await fireEvent.press(getByRole('button', { name: 'Concluir' }));
@@ -68,7 +77,10 @@ describe('Wizard', () => {
   });
 
   test('a failing or throwing gate keeps the user on the step', async () => {
-    const validate = jest.fn().mockReturnValueOnce(false).mockRejectedValueOnce(new Error('x'));
+    const validate = jest
+      .fn()
+      .mockReturnValueOnce(false)
+      .mockRejectedValueOnce(new Error('x'));
     const { getByText, getByRole } = await render(<Wizard steps={makeSteps(validate)} />);
 
     await fireEvent.press(getByRole('button', { name: 'Avançar' }));
@@ -84,7 +96,9 @@ describe('Wizard', () => {
     const { getByText, getByRole } = await render(<Wizard steps={makeSteps(validate)} />);
 
     await fireEvent.press(getByRole('button', { name: 'Avançar' }));
-    expect(getByRole('button', { name: /Avançar/ }).props.accessibilityState.busy).toBe(true);
+    expect(getByRole('button', { name: /Avançar/ }).props.accessibilityState.busy).toBe(
+      true
+    );
 
     await act(async () => resolve(true));
     expect(getByText('Corpo B')).toBeTruthy();

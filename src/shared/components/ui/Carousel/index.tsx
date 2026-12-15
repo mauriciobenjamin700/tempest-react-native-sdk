@@ -1,5 +1,13 @@
-import type { ReactNode } from 'react';
-import { type KeyDownEvent, Platform, ScrollView, type StyleProp, View, type ViewStyle } from 'react-native';
+import { type ReactNode, useRef } from 'react';
+import {
+  type KeyDownEvent,
+  Platform,
+  ScrollView,
+  type ScrollViewInstance,
+  type StyleProp,
+  View,
+  type ViewStyle,
+} from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
 import { renderTextChildren } from '@/shared/utils';
@@ -74,7 +82,8 @@ export function Carousel({
     else if (target >= count) target = loop ? 0 : count - 1;
     if (target !== current) setCurrent(target);
   };
-  const scroll = useCarouselScroll(current, goTo);
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const scroll = useCarouselScroll(scrollRef, current, goTo);
 
   const onKeyDown = (event: KeyDownEvent): void => {
     const { key } = event.nativeEvent;
@@ -92,7 +101,7 @@ export function Carousel({
       style={[styles.root, style]}>
       <View testID="carousel-viewport" style={styles.viewport} onLayout={scroll.onLayout}>
         <ScrollView
-          ref={scroll.scrollRef}
+          ref={scrollRef}
           testID="carousel-track"
           horizontal
           pagingEnabled

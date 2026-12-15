@@ -20,7 +20,13 @@ export type MonthHeaderProps = {
  *
  * @returns The header row.
  */
-export function MonthHeader({ title, previousLabel, nextLabel, onPrevious, onNext }: MonthHeaderProps) {
+export function MonthHeader({
+  title,
+  previousLabel,
+  nextLabel,
+  onPrevious,
+  onNext,
+}: MonthHeaderProps) {
   const styles = useStyles(createMonthGridStyles);
   const nav = (label: string, glyph: string, onPress: () => void) => (
     <Pressable
@@ -35,7 +41,11 @@ export function MonthHeader({ title, previousLabel, nextLabel, onPrevious, onNex
   return (
     <View style={styles.header}>
       {nav(previousLabel, '‹', onPrevious)}
-      <Text role="heading" accessibilityLiveRegion="polite" aria-live="polite" style={styles.title}>
+      <Text
+        role="heading"
+        accessibilityLiveRegion="polite"
+        aria-live="polite"
+        style={styles.title}>
         {title ?? ''}
       </Text>
       {nav(nextLabel, '›', onNext)}

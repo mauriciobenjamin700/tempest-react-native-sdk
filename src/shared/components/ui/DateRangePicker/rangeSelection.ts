@@ -19,7 +19,8 @@ export type DateRange = {
 export function nextRange(range: DateRange, date: Date): DateRange {
   const { start, end } = range;
   if (!start || end) return { start: date, end: null };
-  if (startOfDay(date).getTime() < startOfDay(start).getTime()) return { start: date, end: start };
+  if (startOfDay(date).getTime() < startOfDay(start).getTime())
+    return { start: date, end: start };
   return { start, end: date };
 }
 
@@ -31,7 +32,11 @@ export function nextRange(range: DateRange, date: Date): DateRange {
  * @param end - Committed end, or the previewed one while picking.
  * @returns Selected/in-range/edge flags.
  */
-export function rangeDayState(date: Date, start: Date | null, end: Date | null): DayState {
+export function rangeDayState(
+  date: Date,
+  start: Date | null,
+  end: Date | null
+): DayState {
   const isStart = start ? isSameDay(date, start) : false;
   const isEnd = end ? isSameDay(date, end) : false;
   const both = Boolean(start && end);

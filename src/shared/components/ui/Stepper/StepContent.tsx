@@ -22,13 +22,23 @@ export type StepContentProps = {
  *
  * @returns The visual content of a step.
  */
-export function StepContent({ index, label, description, completed, active }: StepContentProps) {
+export function StepContent({
+  index,
+  label,
+  description,
+  completed,
+  active,
+}: StepContentProps) {
   const styles = useStyles(createStyles);
 
   return (
     <>
       <View
-        style={[styles.dot, active && styles.dotActive, completed && styles.dotCompleted]}>
+        style={[
+          styles.dot,
+          active && styles.dotActive,
+          completed && styles.dotCompleted,
+        ]}>
         <Text
           style={[
             styles.dotText,
@@ -39,7 +49,10 @@ export function StepContent({ index, label, description, completed, active }: St
         </Text>
       </View>
       <View style={styles.labelGroup}>
-        {renderTextChildren(label, [styles.label, (active || completed) && styles.labelActive])}
+        {renderTextChildren(label, [
+          styles.label,
+          (active || completed) && styles.labelActive,
+        ])}
         {description ? renderTextChildren(description, styles.description) : null}
       </View>
     </>

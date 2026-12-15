@@ -2,7 +2,14 @@ import type { MessageTable } from '../internal/messages';
 
 /** Pagination strings, ported from the web SDK `PAGINATION_MESSAGES`. */
 export const PAGINATION_MESSAGES: MessageTable<
-  'resultsOne' | 'resultsOther' | 'pageOf' | 'previous' | 'next' | 'pageSize' | 'pageSizeOption' | 'goTo'
+  | 'resultsOne'
+  | 'resultsOther'
+  | 'pageOf'
+  | 'previous'
+  | 'next'
+  | 'pageSize'
+  | 'pageSizeOption'
+  | 'goTo'
 > = {
   'pt-BR': {
     resultsOne: '{count} resultado',

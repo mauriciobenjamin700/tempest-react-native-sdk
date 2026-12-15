@@ -29,7 +29,10 @@ export function useWizardControls({
   const isControlled = activeIndex !== undefined;
   const [internalIndex, setInternalIndex] = useState(defaultActiveIndex);
   const [validating, setValidating] = useState(false);
-  const current = Math.max(0, Math.min(isControlled ? activeIndex : internalIndex, steps.length - 1));
+  const current = Math.max(
+    0,
+    Math.min(isControlled ? activeIndex : internalIndex, steps.length - 1)
+  );
   const step = steps[current];
 
   const moveTo = (index: number): void => {

@@ -7,7 +7,12 @@ import { buildRange, mergePageSizes } from '../Pagination/buildRange';
 
 jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
   __esModule: true,
-  default: jest.fn(() => ({ width: 1024, height: 768, scale: 2, fontScale: 1 })),
+  default: jest.fn(() => ({
+    width: 1024,
+    height: 768,
+    scale: 2,
+    fontScale: 1,
+  })),
 }));
 
 const useWindowDimensions = jest.requireMock(
@@ -30,8 +35,12 @@ describe('Pagination', () => {
     );
 
     expect(getByText('Página 1 de 20')).toBeTruthy();
-    expect(getByRole('button', { name: 'Página anterior' }).props.accessibilityState.disabled).toBe(true);
-    expect(getByRole('button', { name: 'Página 1' }).props.accessibilityState.selected).toBe(true);
+    expect(
+      getByRole('button', { name: 'Página anterior' }).props.accessibilityState.disabled
+    ).toBe(true);
+    expect(
+      getByRole('button', { name: 'Página 1' }).props.accessibilityState.selected
+    ).toBe(true);
 
     await fireEvent.press(getByRole('button', { name: 'Página 20' }));
     await fireEvent.press(getByRole('button', { name: 'Próxima página' }));
@@ -53,22 +62,33 @@ describe('Pagination', () => {
       />
     );
     expect(getByText('1 result')).toBeTruthy();
-    expect(getByRole('radio', { name: '20 / page' }).props.accessibilityState.checked).toBe(true);
+    expect(
+      getByRole('radio', { name: '20 / page' }).props.accessibilityState.checked
+    ).toBe(true);
 
     await fireEvent.press(getByRole('radio', { name: '50 / page' }));
     expect(onPageSizeChange).toHaveBeenCalledWith(50);
 
-    await rerender(<Pagination page={2} totalPages={3} onPageChange={jest.fn()} totalItems={42} />);
+    await rerender(
+      <Pagination page={2} totalPages={3} onPageChange={jest.fn()} totalItems={42} />
+    );
     expect(getByText('42 resultados')).toBeTruthy();
   });
 
   test('renders nothing for a single page without a size control', async () => {
-    const { toJSON } = await render(<Pagination page={1} totalPages={1} onPageChange={jest.fn()} />);
+    const { toJSON } = await render(
+      <Pagination page={1} totalPages={1} onPageChange={jest.fn()} />
+    );
     expect(toJSON()).toBeNull();
   });
 
   test('compactOnMobile hides the numbers on narrow screens only when on', async () => {
-    useWindowDimensions.mockReturnValue({ width: 360, height: 640, scale: 2, fontScale: 1 });
+    useWindowDimensions.mockReturnValue({
+      width: 360,
+      height: 640,
+      scale: 2,
+      fontScale: 1,
+    });
     const props = { page: 3, totalPages: 9, onPageChange: jest.fn() };
     const { queryByRole, rerender } = await render(<Pagination {...props} />);
     expect(queryByRole('button', { name: 'Página 3' })).toBeNull();
@@ -76,7 +96,12 @@ describe('Pagination', () => {
 
     await rerender(<Pagination {...props} compactOnMobile={false} />);
     expect(queryByRole('button', { name: 'Página 3' })).toBeTruthy();
-    useWindowDimensions.mockReturnValue({ width: 1024, height: 768, scale: 2, fontScale: 1 });
+    useWindowDimensions.mockReturnValue({
+      width: 1024,
+      height: 768,
+      scale: 2,
+      fontScale: 1,
+    });
   });
 });
 
@@ -85,18 +110,26 @@ describe('Carousel', () => {
 
   test('arrows move the uncontrolled index and stop at the ends', async () => {
     const onIndexChange = jest.fn();
-    const { getByRole } = await render(<Carousel onIndexChange={onIndexChange}>{slides}</Carousel>);
+    const { getByRole } = await render(
+      <Carousel onIndexChange={onIndexChange}>{slides}</Carousel>
+    );
 
     const prev = getByRole('button', { name: 'Slide anterior' });
     expect(prev.props.accessibilityState.disabled).toBe(true);
-    expect(getByRole('tab', { name: 'Ir para o slide 1' }).props.accessibilityState.selected).toBe(true);
+    expect(
+      getByRole('tab', { name: 'Ir para o slide 1' }).props.accessibilityState.selected
+    ).toBe(true);
 
     await fireEvent.press(getByRole('button', { name: 'Próximo slide' }));
     await fireEvent.press(getByRole('tab', { name: 'Ir para o slide 3' }));
 
     expect(onIndexChange.mock.calls).toEqual([[1], [2]]);
-    expect(getByRole('tab', { name: 'Ir para o slide 3' }).props.accessibilityState.selected).toBe(true);
-    expect(getByRole('button', { name: 'Próximo slide' }).props.accessibilityState.disabled).toBe(true);
+    expect(
+      getByRole('tab', { name: 'Ir para o slide 3' }).props.accessibilityState.selected
+    ).toBe(true);
+    expect(
+      getByRole('button', { name: 'Próximo slide' }).props.accessibilityState.disabled
+    ).toBe(true);
   });
 
   test('loop wraps and a controlled index only moves through the parent', async () => {
@@ -112,7 +145,9 @@ describe('Carousel', () => {
 
     await fireEvent.press(getByRole('button', { name: 'Previous slide' }));
 
-    expect(getByRole('tab', { name: 'Go to slide 3' }).props.accessibilityState.selected).toBe(true);
+    expect(
+      getByRole('tab', { name: 'Go to slide 3' }).props.accessibilityState.selected
+    ).toBe(true);
   });
 
   test('a settled swipe reports the page it landed on', async () => {
@@ -132,7 +167,9 @@ describe('Carousel', () => {
   });
 
   test('hides arrows and dots for a single slide', async () => {
-    const { queryByRole } = await render(<Carousel>{[<Text key="only">Só</Text>]}</Carousel>);
+    const { queryByRole } = await render(
+      <Carousel>{[<Text key="only">Só</Text>]}</Carousel>
+    );
     expect(queryByRole('tab')).toBeNull();
     expect(queryByRole('button')).toBeNull();
   });

@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ScrollView,
-  type ScrollViewInstance, Text, View } from 'react-native';
+import { ScrollView, type ScrollViewInstance, Text, View } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
 
@@ -25,7 +24,13 @@ export type PageNumbersProps = {
  *
  * @returns The row of page buttons.
  */
-export function PageNumbers({ pages, page, onPageChange, pageLabel, scrollable }: PageNumbersProps) {
+export function PageNumbers({
+  pages,
+  page,
+  onPageChange,
+  pageLabel,
+  scrollable,
+}: PageNumbersProps) {
   const styles = useStyles(createStyles);
   const scrollRef = useRef<ScrollViewInstance>(null);
   const offsets = useRef(new Map<number, number>());
@@ -33,7 +38,8 @@ export function PageNumbers({ pages, page, onPageChange, pageLabel, scrollable }
   useEffect(() => {
     if (!scrollable) return;
     const x = offsets.current.get(page);
-    if (x !== undefined) scrollRef.current?.scrollTo({ x: Math.max(0, x - 48), animated: true });
+    if (x !== undefined)
+      scrollRef.current?.scrollTo({ x: Math.max(0, x - 48), animated: true });
   }, [page, scrollable]);
 
   const row = pages.map((entry, index) =>

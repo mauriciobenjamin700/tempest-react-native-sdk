@@ -30,8 +30,20 @@ export function CarouselArrows({
 }: CarouselArrowsProps) {
   const styles = useStyles(createStyles);
   const arrows = [
-    { key: 'prev', label: previousLabel, glyph: '‹', disabled: prevDisabled, onPress: onPrev },
-    { key: 'next', label: nextLabel, glyph: '›', disabled: nextDisabled, onPress: onNext },
+    {
+      key: 'prev',
+      label: previousLabel,
+      glyph: '‹',
+      disabled: prevDisabled,
+      onPress: onPrev,
+    },
+    {
+      key: 'next',
+      label: nextLabel,
+      glyph: '›',
+      disabled: nextDisabled,
+      onPress: onNext,
+    },
   ] as const;
 
   return arrows.map((arrow) => (
@@ -63,7 +75,13 @@ export type CarouselDotsProps = {
  *
  * @returns The dot row.
  */
-export function CarouselDots({ count, current, label, goToLabel, onSelect }: CarouselDotsProps) {
+export function CarouselDots({
+  count,
+  current,
+  label,
+  goToLabel,
+  onSelect,
+}: CarouselDotsProps) {
   const styles = useStyles(createStyles);
 
   return (

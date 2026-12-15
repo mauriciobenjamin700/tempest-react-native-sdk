@@ -94,5 +94,7 @@ export function buildMonthGrid(month: Date, weekStartsOn: WeekStart): Date[] {
   const year = month.getFullYear();
   const monthIndex = month.getMonth();
   const leading = (makeDate(year, monthIndex, 1).getDay() - weekStartsOn + 7) % 7;
-  return Array.from({ length: DAYS_IN_GRID }, (_, i) => makeDate(year, monthIndex, 1 - leading + i));
+  return Array.from({ length: DAYS_IN_GRID }, (_, i) =>
+    makeDate(year, monthIndex, 1 - leading + i)
+  );
 }

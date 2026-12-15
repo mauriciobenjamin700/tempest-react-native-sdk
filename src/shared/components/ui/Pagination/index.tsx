@@ -1,4 +1,10 @@
-import { type StyleProp, Text, useWindowDimensions, View, type ViewStyle } from 'react-native';
+import {
+  type StyleProp,
+  Text,
+  useWindowDimensions,
+  View,
+  type ViewStyle,
+} from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
 
@@ -75,7 +81,9 @@ export function Pagination({
 
   const summary =
     typeof totalItems === 'number'
-      ? formatMessage(totalItems === 1 ? text.resultsOne : text.resultsOther, { count: totalItems })
+      ? formatMessage(totalItems === 1 ? text.resultsOne : text.resultsOther, {
+          count: totalItems,
+        })
       : formatMessage(text.pageOf, { page, total: totalPages });
 
   return (

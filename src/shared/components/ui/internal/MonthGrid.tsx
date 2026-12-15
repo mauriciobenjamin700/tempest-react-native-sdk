@@ -1,10 +1,23 @@
 import { type ComponentRef, useRef, useState } from 'react';
-import { type KeyDownEvent, Platform, Pressable, type Role, Text, View } from 'react-native';
+import {
+  type KeyDownEvent,
+  Platform,
+  Pressable,
+  type Role,
+  Text,
+  View,
+} from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
 
 import type { CalendarNames } from './calendarNames';
-import { buildMonthGrid, DAYS_IN_GRID, isSameDay, startOfDay, type WeekStart } from './dates';
+import {
+  buildMonthGrid,
+  DAYS_IN_GRID,
+  isSameDay,
+  startOfDay,
+  type WeekStart,
+} from './dates';
 import { createMonthGridStyles } from './monthGrid.styles';
 
 /** Visual state of one day cell. */
@@ -29,7 +42,12 @@ export type MonthGridProps = {
 const IS_WEB = Platform.OS === 'web';
 const WEEKS = [0, 1, 2, 3, 4, 5] as const;
 const DAY_ROLE = (IS_WEB ? 'gridcell' : 'button') as Role;
-const KEY_STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+const KEY_STEPS: Record<string, number> = {
+  ArrowLeft: -1,
+  ArrowRight: 1,
+  ArrowUp: -7,
+  ArrowDown: 7,
+};
 
 /**
  * The 6x7 day grid of one month, shared by `Calendar`, `DateRangePicker` and
@@ -44,7 +62,15 @@ const KEY_STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowU
  *
  * @returns The weekday header and the day cells.
  */
-export function MonthGrid({ month, weekStartsOn, names, dayState, isDisabled, onSelect, onHover }: MonthGridProps) {
+export function MonthGrid({
+  month,
+  weekStartsOn,
+  names,
+  dayState,
+  isDisabled,
+  onSelect,
+  onHover,
+}: MonthGridProps) {
   const styles = useStyles(createMonthGridStyles);
   const cells = buildMonthGrid(month, weekStartsOn);
   const today = startOfDay(new Date());
@@ -67,10 +93,17 @@ export function MonthGrid({ month, weekStartsOn, names, dayState, isDisabled, on
   };
 
   return (
-    <View role={IS_WEB ? 'grid' : undefined} accessibilityLabel={names.monthTitle(month)} style={styles.table}>
+    <View
+      role={IS_WEB ? 'grid' : undefined}
+      accessibilityLabel={names.monthTitle(month)}
+      style={styles.table}>
       <View role={IS_WEB ? 'row' : undefined} style={styles.row}>
         {Array.from({ length: 7 }, (_, i) => (
-          <Text key={i} role={IS_WEB ? 'columnheader' : undefined} aria-hidden={!IS_WEB} style={styles.weekday}>
+          <Text
+            key={i}
+            role={IS_WEB ? 'columnheader' : undefined}
+            aria-hidden={!IS_WEB}
+            style={styles.weekday}>
             {names.weekdays[(i + weekStartsOn) % 7]}
           </Text>
         ))}
@@ -82,7 +115,8 @@ export function MonthGrid({ month, weekStartsOn, names, dayState, isDisabled, on
             const state = dayState(date);
             const disabled = isDisabled(date);
             const inMonth = date.getMonth() === month.getMonth();
-            const focusTarget = focused === null ? inMonth && date.getDate() === 1 : focused === index;
+            const focusTarget =
+              focused === null ? inMonth && date.getDate() === 1 : focused === index;
             return (
               <Pressable
                 key={index}
