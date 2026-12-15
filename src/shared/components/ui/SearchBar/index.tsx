@@ -86,7 +86,7 @@ export function SearchBar({
         onChangeText={onChange}
         placeholder={placeholder ?? PICKER_MESSAGES.searchBarPlaceholder}
         placeholderTextColor={theme.colors.textMuted}
-        accessibilityLabel={props.accessibilityLabel ?? placeholder ?? 'Buscar'}
+        accessibilityLabel={props.accessibilityLabel ?? placeholder ?? PICKER_MESSAGES.searchBarLabel}
         onFocus={(event) => {
           setFocused(true);
           onFocus?.(event);
