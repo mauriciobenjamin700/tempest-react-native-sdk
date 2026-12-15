@@ -51,9 +51,10 @@ const POPOVER_OFFSET = 8;
  * Lightweight popover: a `role="dialog"` panel anchored to a trigger and
  * dismissed by an outside press, Escape (web) or back (Android).
  *
- * The trigger is measured in window coordinates when the panel opens, and the
- * panel flips to the opposite side when the requested one has no room, then is
- * clamped inside the window, matching the portalled web behaviour.
+ * The trigger is measured in window coordinates whenever the panel opens (by a
+ * press, `defaultOpen` or a controlled `open`), and the panel flips to the
+ * opposite side when the requested one has no room, then is clamped inside the
+ * window, matching the portalled web behaviour.
  *
  * @example
  * <Popover trigger={<Button label="Filtros" />}>Conteúdo</Popover>
@@ -73,14 +74,9 @@ export function Popover({
   const styles = useStyles(createStyles);
   const id = useId();
   const [isOpen, setOpen] = useControllableState(open, defaultOpen, onOpenChange);
-  const { ref: anchorRef, rect: anchorRect, measure: measureAnchor } = useAnchorRect();
+  const { ref: anchorRef, rect: anchorRect } = useAnchorRect(isOpen);
 
-  const toggle = (): void => {
-    if (!isOpen) {
-      measureAnchor();
-    }
-    setOpen(!isOpen);
-  };
+  const toggle = (): void => setOpen(!isOpen);
 
   return (
     <View ref={anchorRef} collapsable={false} style={styles.root}>

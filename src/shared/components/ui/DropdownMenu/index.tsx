@@ -93,7 +93,7 @@ export function DropdownMenu({
   const id = useId();
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
-  const { ref: anchorRef, rect: anchorRect, measure: measureAnchor } = useAnchorRect();
+  const { ref: anchorRef, rect: anchorRect } = useAnchorRect(open);
   const [side, align] = placement.split('-') as ['top' | 'bottom', 'start' | 'end'];
 
   const close = (): void => {
@@ -106,7 +106,6 @@ export function DropdownMenu({
       close();
       return;
     }
-    measureAnchor();
     setOpen(true);
   };
 
