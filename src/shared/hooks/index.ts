@@ -124,3 +124,19 @@ export {
   useAnnounce,
   type AnnouncePoliteness,
 } from './useAnnounce';
+
+export {
+  useAIChatStream,
+  type AIChatStreamChunk,
+  type AIChatStreamRequest,
+  type AIChatStreamSource,
+  type UseAIChatStreamOptions,
+  type UseAIChatStreamResult,
+} from './useAIChatStream';
+
+export {
+  type NotificationItem,
+  useNotificationInbox,
+  type UseNotificationInboxOptions,
+  type UseNotificationInboxResult,
+} from './useNotificationInbox';

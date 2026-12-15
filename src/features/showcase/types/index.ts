@@ -18,7 +18,31 @@ export type ShowcaseSlug =
   | 'feedback-display'
   | 'choice-controls'
   | 'layout-display'
-  | 'hooks';
+  | 'hooks'
+  | 'chat'
+  | 'ai-chat'
+  | 'auth-flow'
+  | 'error-boundary'
+  | 'media-capture'
+  | 'files-share'
+  | 'charts'
+  | 'content-display'
+  | 'planning'
+  | 'data-lists'
+  | 'tree-transfer'
+  | 'filters'
+  | 'navigation-steps'
+  | 'date-pickers'
+  | 'navigation-shell'
+  | 'layout-helpers'
+  | 'overlay-popovers'
+  | 'overlay-status'
+  | 'overlay-dialogs'
+  | 'toast-notifications'
+  | 'form-selects'
+  | 'sliders'
+  | 'android-platform'
+  | 'ios-native';
 
 export type ShowcaseItem = {
   slug: ShowcaseSlug;
