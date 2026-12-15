@@ -30,6 +30,7 @@ export {
   type SegmentedControlOption,
   type SegmentedControlProps,
 } from './SegmentedControl';
+export { Spacer, type SpacerAxis, type SpacerProps } from './Spacer';
 export { Tag, type TagProps, type TagSize, type TagVariant } from './Tag';
 export {
   ThemedText,

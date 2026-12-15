@@ -1,7 +1,7 @@
 import { fireEvent, render } from '@testing-library/react-native';
 import { StyleSheet, Text } from 'react-native';
 
-import { AvatarGroup, Tag } from '../index';
+import { AvatarGroup, Spacer, Tag } from '../index';
 
 const people = [
   { name: 'Ada Lovelace', src: 'https://example.com/ada.png' },
@@ -94,6 +94,20 @@ describe('Layout & Display primitives', () => {
 
       await rerender(<AvatarGroup items={people.slice(0, 2)} max={-1} />);
       expect(queryByText('+2')).toBeTruthy();
+    });
+  });
+
+  describe('Spacer', () => {
+    test('fills the main axis and is hidden from assistive tech', async () => {
+      const { getByTestId, rerender } = await render(<Spacer testID="spacer" />);
+      let node = getByTestId('spacer', { includeHiddenElements: true });
+
+      expect(StyleSheet.flatten(node.props.style)).toMatchObject({ flexGrow: 1, flexShrink: 1 });
+      expect(node.props.importantForAccessibility).toBe('no-hide-descendants');
+
+      await rerender(<Spacer testID="spacer" axis="x" />);
+      node = getByTestId('spacer', { includeHiddenElements: true });
+      expect(StyleSheet.flatten(node.props.style)).toMatchObject({ flexGrow: 1, flexShrink: 0 });
     });
   });
 
