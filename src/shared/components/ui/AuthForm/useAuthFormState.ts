@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import type { AuthSchema } from './authSchemas';
 import type { AuthField } from './types';
@@ -42,6 +42,10 @@ function serverFields(error: unknown): Record<string, string> {
  * State machine of `AuthForm`: values, per-field errors (validated on submit,
  * then on every change), submit in flight, and the mapping of a thrown error
  * onto fields or the form alert. Aborts show nothing.
+ *
+ * Values are mirrored in a ref so several `setValue` calls in one tick (an
+ * autofill filling e-mail and password together, a custom `render` field
+ * calling `onChange` twice) all land instead of the last one winning.
  */
 export function useAuthFormState({
   schema,
@@ -59,13 +63,15 @@ export function useAuthFormState({
   fallbackError: string;
 }) {
   const [values, setValues] = useState(() => initialValues(fields, defaultValues));
+  const latest = useRef(values);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
 
   const setValue = (name: string, value: unknown): void => {
-    const next = { ...values, [name]: value };
+    const next = { ...latest.current, [name]: value };
+    latest.current = next;
     setValues(next);
     if (submitted) setErrors(firstErrors(schema, next).errors);
   };
@@ -74,7 +80,7 @@ export function useAuthFormState({
     if (submitting) return;
     setSubmitted(true);
     setFailure(null);
-    const { result, errors: found } = firstErrors(schema, values);
+    const { result, errors: found } = firstErrors(schema, latest.current);
     setErrors(found);
     if (!result.success) return;
     setSubmitting(true);

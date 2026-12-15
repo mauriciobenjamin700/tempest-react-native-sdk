@@ -1,6 +1,7 @@
-import { act, fireEvent, render } from '@testing-library/react-native';
+import { act, fireEvent, render, renderHook } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
+import { useAuthFormState } from '../useAuthFormState';
 import { AuthForm, ForgotPasswordForm, LoginForm, ResetPasswordForm, SignUpForm, type AuthSchema } from '../index';
 
 const mockPush = jest.fn();
@@ -117,5 +118,29 @@ describe('AuthForm', () => {
     expect(getByText('Antes').type).toBe('Text');
     expect(getByText('Depois').type).toBe('Text');
     expect(getByText('Google').type).toBe('Text');
+  });
+});
+
+describe('useAuthFormState', () => {
+  test('keeps every change made in the same tick', async () => {
+    const onSubmit = jest.fn();
+    const schema: AuthSchema<unknown> = { safeParse: (input) => ({ success: true, data: input }) };
+    const { result } = await renderHook(() =>
+      useAuthFormState({
+        schema,
+        fields: [{ name: 'email', label: 'E-mail' }, { name: 'password', label: 'Senha' }],
+        onSubmit,
+        fallbackError: 'erro',
+      })
+    );
+    await act(async () => {
+      result.current.setValue('email', 'a@b.co');
+      result.current.setValue('password', 'segredo');
+    });
+    expect(result.current.values).toEqual({ email: 'a@b.co', password: 'segredo' });
+    await act(async () => {
+      await result.current.submit();
+    });
+    expect(onSubmit).toHaveBeenCalledWith({ email: 'a@b.co', password: 'segredo' });
   });
 });
