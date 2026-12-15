@@ -64,7 +64,7 @@ describe('CopyButton', () => {
     let resolveWrite: (saved: boolean) => void = () => undefined;
     setString.mockReturnValueOnce(new Promise<boolean>((resolve) => (resolveWrite = resolve)));
     const onCopied = jest.fn();
-    const schedule = jest.spyOn(global, 'setTimeout');
+    const schedule = jest.spyOn(globalThis, 'setTimeout');
     const { getByRole, unmount } = await render(<CopyButton value="x" timeout={4321} onCopied={onCopied} />);
     const pressed = fireEvent.press(getByRole('button'));
     await unmount();
@@ -73,7 +73,7 @@ describe('CopyButton', () => {
       await pressed;
     });
     expect(onCopied).toHaveBeenCalledTimes(1);
-    expect(schedule.mock.calls.some(([, delay]) => delay === 4321)).toBe(false);
+    expect(schedule.mock.calls.some((call) => call[1] === 4321)).toBe(false);
     schedule.mockRestore();
   });
 });
