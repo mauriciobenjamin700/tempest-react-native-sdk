@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { type StyleProp, Text, type TextStyle, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
+import { renderTextChildren } from '@/shared/utils';
 
 import { createStyles } from './styles.module';
 
@@ -61,11 +62,16 @@ function deltaTone(
   return (trend === 'up') === higherIsBetter ? 'positive' : 'negative';
 }
 
+/**
+ * Renders one Stat slot: text-like content (strings, numbers, arrays mixing
+ * them such as `['R$ ', total]`) in a styled `Text`, React elements as-is.
+ *
+ * @param props.node The slot content.
+ * @param props.style Text style applied when the content is text-like.
+ * @returns The rendered slot.
+ */
 function Slot({ node, style }: { node: ReactNode; style: StyleProp<TextStyle> }) {
-  if (typeof node === 'string' || typeof node === 'number') {
-    return <Text style={style}>{node}</Text>;
-  }
-  return <>{node}</>;
+  return <>{renderTextChildren(node, (text) => <Text style={style}>{text}</Text>)}</>;
 }
 
 /**

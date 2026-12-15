@@ -164,6 +164,10 @@ describe('Data display primitives', () => {
       await rerender(<Stat label="X" value="1" delta="-3%" />);
       expect(colorOf(getByText('-3%'))).toBe(lightTheme.colors.danger);
     });
+    test('wraps mixed text values in a Text', async () => {
+      const { getByText } = await render(<Stat label="Total" value={['R$ ', 12]} />);
+      expect(getByText('R$ 12').type).toBe('Text');
+    });
   });
 
   describe('Money', () => {
