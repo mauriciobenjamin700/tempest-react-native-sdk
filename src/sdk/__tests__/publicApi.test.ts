@@ -141,6 +141,11 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.ModalSheet).toBe('function');
   });
 
+  it('exports Media & Capture components', () => {
+    expect(typeof TempestSDK.AudioPlayer).toBe('function');
+    expect(typeof TempestSDK.AudioRecorder).toBe('function');
+  });
+
   it('exports App Flows and Utility / HTTP helpers', () => {
     expect(typeof TempestSDK.OnboardingScreen).toBe('function');
     expect(typeof TempestSDK.StepIndicator).toBe('function');

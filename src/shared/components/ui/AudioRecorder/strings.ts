@@ -1,0 +1,28 @@
+export const AUDIO_RECORDER_STRINGS = {
+  'pt-BR': {
+    record: 'Gravar',
+    stop: 'Parar',
+    pause: 'Pausar',
+    resume: 'Continuar',
+    retake: 'Gravar de novo',
+    level: 'Nível do microfone',
+    asking: 'Pedindo acesso ao microfone…',
+    denied: 'Acesso ao microfone bloqueado. Libere nas configurações do aparelho.',
+    idleHint: 'Toque em Gravar para começar.',
+    recording: 'Gravando',
+    paused: 'Pausado',
+  },
+  en: {
+    record: 'Record',
+    stop: 'Stop',
+    pause: 'Pause',
+    resume: 'Resume',
+    retake: 'Record again',
+    level: 'Microphone level',
+    asking: 'Requesting microphone access…',
+    denied: 'Microphone access blocked. Allow it in the device settings.',
+    idleHint: 'Press Record to start.',
+    recording: 'Recording',
+    paused: 'Paused',
+  },
+} as const;

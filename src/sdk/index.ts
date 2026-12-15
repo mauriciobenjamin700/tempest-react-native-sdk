@@ -218,6 +218,15 @@ export {
 
 export { ModalSheet, type ModalSheetProps } from '@/shared/components/ModalSheet';
 
+export {
+  AudioPlayer,
+  AudioRecorder,
+  type AudioPlayerProps,
+  type AudioRecorderProps,
+  type AudioRecording,
+  type MediaLocale,
+} from '@/shared/components/ui';
+
 // App Flows
 export {
   OnboardingScreen,
