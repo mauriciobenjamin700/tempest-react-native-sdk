@@ -228,6 +228,7 @@ export {
   FileUpload,
   ShareActions,
   ShareButton,
+  SignaturePad,
   VideoPlayer,
   type AudioPlayerProps,
   type AudioRecorderProps,
@@ -242,6 +243,8 @@ export {
   type ShareButtonLabels,
   type ShareButtonProps,
   type ShareOutcome,
+  type SignaturePadHandle,
+  type SignaturePadProps,
   type VideoPlayerProps,
 } from '@/shared/components/ui';
 

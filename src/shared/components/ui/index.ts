@@ -150,3 +150,8 @@ export {
   type ShareButtonProps,
   type ShareOutcome,
 } from './ShareButton';
+export {
+  SignaturePad,
+  type SignaturePadHandle,
+  type SignaturePadProps,
+} from './SignaturePad';
