@@ -1,0 +1,36 @@
+import { StyleSheet } from 'react-native';
+
+import type { AppTheme } from '@/styles';
+
+export function createStyles(theme: AppTheme) {
+  return StyleSheet.create({
+    base: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: theme.spacing.sm,
+      overflow: 'hidden',
+      ...theme.shadows.md,
+      elevation: 6,
+    },
+    round_sm: { width: 40, height: 40, borderRadius: theme.radius.md },
+    round_md: { width: 56, height: 56, borderRadius: theme.radius.lg },
+    round_lg: { width: 96, height: 96, borderRadius: theme.radius.xl },
+    extended_sm: { height: 40, paddingHorizontal: theme.spacing.md, borderRadius: theme.radius.md },
+    extended_md: { height: 56, paddingHorizontal: theme.spacing.lg, borderRadius: theme.radius.lg },
+    extended_lg: { height: 72, paddingHorizontal: theme.spacing.xl, borderRadius: theme.radius.xl },
+    variant_primary: { backgroundColor: theme.colors.accentTint },
+    variant_surface: { backgroundColor: theme.colors.surface },
+    fixed: { position: 'absolute', bottom: theme.spacing.lg },
+    bottomRight: { right: theme.spacing.lg },
+    bottomLeft: { left: theme.spacing.lg },
+    pressed: { opacity: 0.9 },
+    disabled: { opacity: 0.5, elevation: 0 },
+    label: {
+      fontSize: theme.typography.smallBold.fontSize,
+      lineHeight: theme.typography.smallBold.lineHeight,
+      fontWeight: theme.typography.smallBold.fontWeight,
+      color: theme.colors.accent,
+    },
+  });
+}
