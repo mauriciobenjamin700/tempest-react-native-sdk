@@ -622,23 +622,24 @@
   },
   "modules": {
     "access": {
-      "status": "pending"
+      "status": "ported"
     },
     "app": {
       "status": "pending",
       "note": "AppProviders exportado, mas parcial: compõe TempestProvider (tema, preferências, câmera, gesture/safe area), o tema de navegação do Expo Router e a status bar. As props query, theme, i18n e errorBoundary do web dependem de módulos ainda não portados e ficam pendentes."
     },
     "audio": {
-      "status": "pending"
+      "status": "ported"
     },
     "auth": {
-      "status": "pending"
+      "status": "ported",
+      "note": "Portado em src/services/auth; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/auth/index.ts."
     },
     "br": {
-      "status": "pending"
+      "status": "ported"
     },
     "capture": {
-      "status": "pending"
+      "status": "ported"
     },
     "charts": {
       "status": "native-equivalent",
@@ -646,39 +647,40 @@
       "note": "Exportados da raiz e desenhados com react-native-svg (sem recharts). RadarChart e as escalas de token CSS (sequentialScale/divergingScale) ainda não portados."
     },
     "data": {
-      "status": "pending"
+      "status": "ported"
     },
     "editor": {
       "status": "not-applicable",
       "reason": "Editor rich text baseado em DOM."
     },
     "error-boundary": {
-      "status": "pending"
+      "status": "ported"
     },
     "feature-flags": {
-      "status": "pending"
+      "status": "ported"
     },
     "forms": {
-      "status": "pending"
+      "status": "ported"
     },
     "geo": {
-      "status": "pending"
+      "status": "ported",
+      "note": "Portado em src/services/geo; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/geo/index.ts."
     },
     "http": {
-      "status": "pending"
+      "status": "ported"
     },
     "i18n": {
-      "status": "pending"
+      "status": "ported"
     },
     "icons": {
       "status": "ported",
       "note": "Mesmos nomes e props (Icon, IconPicker, registerIcons, fromMaterialSymbol...). Os slugs de iconNames (inclui todo alvo de materialToLucide) são desenhados com glifos Solar; outro slug do lucide só renderiza após registerIcons/IconProvider. loadIcon/preloadIcons são no-op (ícones vêm no bundle) e size é só numérico."
     },
     "imaging": {
-      "status": "pending"
+      "status": "ported"
     },
     "logger": {
-      "status": "pending"
+      "status": "ported"
     },
     "neural": {
       "status": "not-applicable",
@@ -689,23 +691,24 @@
       "reason": "Loader de CSS para Node; o app não usa CSS."
     },
     "oauth": {
-      "status": "pending"
+      "status": "ported"
     },
     "offline": {
-      "status": "pending"
+      "status": "ported",
+      "note": "Portado em src/services/offline; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/offline/index.ts."
     },
     "payments": {
-      "status": "pending"
+      "status": "ported"
     },
     "perf": {
       "status": "ported",
       "note": "Mesma API. No Android/iOS os long frames vêm de um amostrador de gaps de requestAnimationFrame (thread JS, gaps que atravessam background são descartados) e deviceMemoryGb vem do expo-device; hardwareConcurrency e jsHeapUsedMb ficam null fora do web."
     },
     "push": {
-      "status": "pending"
+      "status": "ported"
     },
     "query": {
-      "status": "pending"
+      "status": "ported"
     },
     "router": {
       "status": "native-equivalent",
@@ -713,19 +716,22 @@
       "note": "Roteamento por arquivos do Expo Router substitui AppRouter/defineRoutes e as reexportações do react-router; RouteGuard, useReturnTo e useUrlState mantêm a API (from viaja como search param, escrita sempre in-place)."
     },
     "share": {
-      "status": "pending"
+      "status": "ported",
+      "note": "Portado em src/services/share; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/share/index.ts."
     },
     "speech": {
-      "status": "pending"
+      "status": "ported"
     },
     "sse": {
-      "status": "pending"
+      "status": "ported"
     },
     "store": {
-      "status": "pending"
+      "status": "ported"
     },
     "styles": {
-      "status": "pending"
+      "status": "native-equivalent",
+      "as": "createStyles / useStyles + tokens de src/styles",
+      "note": "O módulo web entrega CSS; no nativo os estilos são StyleSheet tipado a partir dos mesmos tokens."
     },
     "sw": {
       "status": "not-applicable",
@@ -744,10 +750,11 @@
       "note": "createMockHandlers e renderWithTempestProviders sobre @testing-library/react-native (render é assíncrono)."
     },
     "theme": {
-      "status": "pending"
+      "status": "ported",
+      "note": "createTheme aceita o formato de override do web SDK; tokens do web SDK expostos como aliases em theme.colors."
     },
     "utils": {
-      "status": "pending"
+      "status": "ported"
     },
     "vision": {
       "status": "pending",
@@ -758,10 +765,11 @@
       "reason": "Plugin de build do Vite; o app usa Metro."
     },
     "webrtc": {
-      "status": "pending"
+      "status": "pending",
+      "note": "Só os helpers puros (ajuste de SDP Opus, bitrate, estatísticas de link, useLinkStats). Captura e conexão de mídia exigem react-native-webrtc, que não está instalado."
     },
     "ws": {
-      "status": "pending"
+      "status": "ported"
     }
   }
 }
