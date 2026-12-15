@@ -79,6 +79,12 @@ interface Gesture {
   originY: number;
 }
 
+interface Measurable {
+  measure: (
+    callback: (x: number, y: number, width: number, height: number, pageX: number, pageY: number) => void
+  ) => void;
+}
+
 const ACTIONS: AccessibilityActionInfo[] = [
   { name: 'activate' },
   { name: 'increment' },
@@ -104,6 +110,12 @@ const frameKey = (index: number, group?: string) => `i:${group ?? ''}:${index}`;
  *   `activate` picks up / drops, `increment` / `decrement` (VoiceOver swipe
  *   up/down, TalkBack volume/adjust) move the drop target while picked up or
  *   move the item one step immediately otherwise, and `escape` cancels.
+ * - **Touch offset:** `locationX`/`locationY` are relative to the touched
+ *   descendant, not the item, so on grant the item is measured
+ *   (`currentTarget.measure`) and the offset is taken from page coordinates.
+ *   Until that answers (or where `measure` is missing), `location*` is used.
+ *   Frames whose index is past `itemCount` (left by removed items) are
+ *   ignored by hit-testing.
  * - `setContainer` is a no-op kept for parity; `Escape` from a hardware
  *   keyboard is not listened to (call `cancel()`).
  *
@@ -189,9 +201,19 @@ export function useSortable(options: UseSortableOptions): UseSortableResult {
         if (disabled) return;
         const { pageX, pageY, locationX, locationY } = event.nativeEvent;
         const frame = framesRef.current.get(frameKey(index, group));
-        gestureRef.current = frame
+        const gesture: Gesture | null = frame
           ? { startX: pageX, startY: pageY, originX: frame.x + locationX, originY: frame.y + locationY }
           : null;
+        gestureRef.current = gesture;
+        const target = event.currentTarget as unknown as Measurable | null | undefined;
+        if (gesture && frame && typeof target?.measure === 'function') {
+          target.measure((_x, _y, _width, _height, itemPageX, itemPageY) => {
+            if (gestureRef.current !== gesture) return;
+            if (!Number.isFinite(itemPageX) || !Number.isFinite(itemPageY)) return;
+            gesture.originX = frame.x + pageX - itemPageX;
+            gesture.originY = frame.y + pageY - itemPageY;
+          });
+        }
         pickUp(index, group);
       },
       onResponderMove: (event) => {
@@ -200,7 +222,11 @@ export function useSortable(options: UseSortableOptions): UseSortableResult {
         if (!value || !gesture) return;
         const x = gesture.originX + event.nativeEvent.pageX - gesture.startX;
         const y = gesture.originY + event.nativeEvent.pageY - gesture.startY;
-        const hit = hitTestFrames(framesRef.current.values(), x, y);
+        const count = itemCountRef.current;
+        const frames = [...framesRef.current.values()].filter(
+          (frame) => frame.empty || frame.index < count
+        );
+        const hit = hitTestFrames(frames, x, y);
         if (!hit || (hit.index === value.overIndex && hit.group === value.overGroup)) return;
         setDrag({ ...value, overIndex: hit.index, overGroup: hit.group });
       },
@@ -234,7 +260,7 @@ export function useSortable(options: UseSortableOptions): UseSortableResult {
         }
       },
     }),
-    [commit, current, disabled, live, pickUp, reset, roleDescription, setDrag, step]
+    [commit, current, disabled, itemCountRef, live, pickUp, reset, roleDescription, setDrag, step]
   );
 
   const getEmptyGroupProps = useCallback(

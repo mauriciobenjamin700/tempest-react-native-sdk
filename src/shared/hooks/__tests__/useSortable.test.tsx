@@ -119,6 +119,26 @@ describe('useSortable — touch', () => {
     expect(screen.getByTestId('estado')).toHaveTextContent('null/null');
   });
 
+  it('measures the item when the touch lands on a child', async () => {
+    const onReorder = jest.fn();
+    await renderList({ onReorder });
+    const pageY = 1000 + ROW - 4;
+    await fireEvent(screen.getByTestId('row-0'), 'responderGrant', {
+      currentTarget: {
+        measure: (
+          callback: (x: number, y: number, w: number, h: number, px: number, py: number) => void
+        ) => callback(0, 0, 200, ROW, 0, 1000),
+      },
+      nativeEvent: { pageX: 100, pageY, locationX: 4, locationY: 4 },
+    });
+    await fireEvent(screen.getByTestId('row-0'), 'responderMove', {
+      nativeEvent: { pageX: 100, pageY: pageY + 8 },
+    });
+    expect(screen.getByTestId('estado')).toHaveTextContent('0/1');
+    await release(0);
+    expect(onReorder).toHaveBeenCalledWith(0, 1);
+  });
+
   it('keeps the order when released over the origin or outside every row', async () => {
     const onReorder = jest.fn();
     await renderList({ onReorder });
@@ -209,6 +229,17 @@ describe('useSortable — lifecycle', () => {
     expect(screen.getByTestId('estado')).toHaveTextContent('0/0');
     await fireEvent.press(screen.getByText('remover'));
     expect(screen.getByTestId('estado')).toHaveTextContent('null/null');
+    await release(0);
+    expect(onReorder).not.toHaveBeenCalled();
+  });
+
+  it('never reports a target past the end after the list shrinks', async () => {
+    const onReorder = jest.fn();
+    await renderList({ onReorder });
+    await fireEvent.press(screen.getByText('remover'));
+    await grab(0);
+    await moveBy(0, ROW * 2);
+    expect(screen.getByTestId('estado')).toHaveTextContent('0/0');
     await release(0);
     expect(onReorder).not.toHaveBeenCalled();
   });
