@@ -1,7 +1,11 @@
+import 'react-native-gesture-handler/jestSetup';
 import { createRef } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Image } from 'react-native';
+import { GestureHandlerRootView, State } from 'react-native-gesture-handler';
+import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 
+import { IMAGE_CROPPER_GESTURE_TEST_ID } from '../ImageCropper/useCropState';
 import { ImageCropper, type ImageCropperHandle } from '../index';
 
 const mockContext = {
@@ -16,8 +20,15 @@ jest.mock('expo-image-manipulator', () => ({
   ImageManipulator: { manipulate: (src: string) => mockManipulate(src) },
 }));
 
-function event(x: number, y: number) {
-  return { nativeEvent: { pageX: x, pageY: y } };
+async function pan(translationX: number, translationY: number, last: State = State.END): Promise<void> {
+  await act(async () => {
+    fireGestureHandler(getByGestureTestId(IMAGE_CROPPER_GESTURE_TEST_ID), [
+      { state: State.BEGAN, translationX: 0, translationY: 0 },
+      { state: State.ACTIVE, translationX: 0, translationY: 0 },
+      { translationX, translationY },
+      { state: last, translationX, translationY },
+    ]);
+  });
 }
 
 describe('ImageCropper', () => {
@@ -35,16 +46,21 @@ describe('ImageCropper', () => {
   async function setup(props: Partial<Parameters<typeof ImageCropper>[0]> = {}) {
     const ref = createRef<ImageCropperHandle>();
     const onCropChange = jest.fn();
-    await render(<ImageCropper ref={ref} src="file:///photo.jpg" onCropChange={onCropChange} {...props} />);
+    const view = await render(
+      <ImageCropper ref={ref} src="file:///photo.jpg" onCropChange={onCropChange} {...props} />,
+      {
+        wrapper: GestureHandlerRootView,
+      }
+    );
     const frame = screen.getByLabelText('Área de recorte');
     await fireEvent(frame, 'layout', { nativeEvent: { layout: { width: 200, height: 200 } } });
-    return { ref, frame, onCropChange };
+    return { ref, frame, onCropChange, view };
   }
 
   test('pans within the covered area and exports the natural-pixel crop', async () => {
     const { ref, frame, onCropChange } = await setup({ maxSize: 500, outputType: 'image/webp', outputQuality: 0.8 });
-    await fireEvent(frame, 'responderGrant', event(0, 0));
-    await fireEvent(frame, 'responderMove', event(500, 40));
+    expect(frame).toBeTruthy();
+    await pan(500, 40);
     expect(onCropChange).toHaveBeenLastCalledWith({ zoom: 1, offset: { x: 100, y: 0 } });
 
     const result = await ref.current?.crop();
@@ -65,6 +81,35 @@ describe('ImageCropper', () => {
     expect(onCropChange).toHaveBeenLastCalledWith({ zoom: 1, offset: { x: 0, y: 0 } });
     await fireEvent.press(screen.getByRole('button', { name: 'Zoom −' }));
     expect(screen.getByText('100%')).toBeTruthy();
+  });
+
+  test('pans again from where the previous drag left the image, even after a cancel', async () => {
+    const { onCropChange } = await setup();
+    await pan(-30, 0, State.CANCELLED);
+    expect(onCropChange).toHaveBeenLastCalledWith({ zoom: 1, offset: { x: -30, y: 0 } });
+    await pan(-40, 0);
+    expect(onCropChange).toHaveBeenLastCalledWith({ zoom: 1, offset: { x: -70, y: 0 } });
+  });
+
+  test('re-clamps the offset when the frame shrinks', async () => {
+    const { ref, frame, onCropChange } = await setup();
+    await pan(100, 0);
+    await fireEvent(frame, 'layout', { nativeEvent: { layout: { width: 100, height: 100 } } });
+    expect(onCropChange).toHaveBeenLastCalledWith({ zoom: 1, offset: { x: 50, y: 0 } });
+    await ref.current?.crop();
+    expect(mockContext.crop).toHaveBeenCalledWith({ originX: 0, originY: 0, width: 2000, height: 2000 });
+  });
+
+  test('recentres zoom and offset when src changes', async () => {
+    const { ref, view } = await setup();
+    await pan(100, 0);
+    await fireEvent.press(screen.getByRole('button', { name: 'Zoom +' }));
+    expect(screen.getByText('115%')).toBeTruthy();
+    await view.rerender(<ImageCropper ref={ref} src="file:///other.jpg" />);
+    expect(screen.getByText('100%')).toBeTruthy();
+    await ref.current?.crop();
+    expect(mockManipulate).toHaveBeenCalledWith('file:///other.jpg');
+    expect(mockContext.crop).toHaveBeenCalledWith({ originX: 1000, originY: 0, width: 2000, height: 2000 });
   });
 
   test('resolves null when the image cannot be measured or the export fails', async () => {

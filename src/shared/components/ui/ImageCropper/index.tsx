@@ -1,5 +1,6 @@
 import type { Ref } from 'react';
 import { type AccessibilityActionEvent, Image, type StyleProp, Text, View, type ViewStyle } from 'react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
 
 import type { CropOffset } from '@/services/media';
 import { useStyles } from '@/shared/hooks';
@@ -17,9 +18,11 @@ export type { CropOffset, ImageCropperHandle, ImageCropResult };
  * Platform divergences: `src` is an image URI (a picked photo's `uri`)
  * rather than a `File`/`Blob`; `crop()` writes a file with
  * `expo-image-manipulator` and resolves `{ uri, width, height }`.
- * `outputType` accepts `image/png`, `image/jpeg` and `image/webp`. Pan is by
- * drag; zoom is by the − / + buttons and the accessibility increment and
- * decrement actions (no pinch or wheel). `className` becomes `style`.
+ * `outputType` accepts `image/png`, `image/jpeg` and `image/webp`. Pan is a
+ * `react-native-gesture-handler` drag (the app must be inside
+ * `GestureHandlerRootView`, which `TempestProvider` provides); zoom is by the
+ * − / + buttons and the accessibility increment and decrement actions (no
+ * pinch or wheel). `className` becomes `style`.
  */
 export type ImageCropperProps = {
   /** The image to crop: a local or remote URI. */
@@ -77,29 +80,31 @@ export function ImageCropper({
 
   return (
     <View style={[styles.wrapper, style]}>
-      <View
-        accessible
-        accessibilityRole="adjustable"
-        accessibilityLabel={label}
-        accessibilityValue={{ text: zoomText }}
-        accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-        onAccessibilityAction={handleAction}
-        {...crop.responder}
-        style={[styles.frame, { aspectRatio: aspect }]}>
-        <Image
-          source={{ uri: src }}
-          style={[
-            styles.image,
-            {
-              width: crop.size.width,
-              height: crop.size.height,
-              left: (crop.frame.width - crop.size.width) / 2 + crop.offset.x,
-              top: (crop.frame.height - crop.size.height) / 2 + crop.offset.y,
-            },
-          ]}
-        />
-        <View pointerEvents="none" style={[styles.outline, shape === 'circle' && styles.circle]} />
-      </View>
+      <GestureDetector gesture={crop.gesture}>
+        <View
+          accessible
+          accessibilityRole="adjustable"
+          accessibilityLabel={label}
+          accessibilityValue={{ text: zoomText }}
+          accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+          onAccessibilityAction={handleAction}
+          onLayout={crop.onLayout}
+          style={[styles.frame, { aspectRatio: aspect }]}>
+          <Image
+            source={{ uri: src }}
+            style={[
+              styles.image,
+              {
+                width: crop.size.width,
+                height: crop.size.height,
+                left: (crop.frame.width - crop.size.width) / 2 + crop.offset.x,
+                top: (crop.frame.height - crop.size.height) / 2 + crop.offset.y,
+              },
+            ]}
+          />
+          <View pointerEvents="none" style={[styles.outline, shape === 'circle' && styles.circle]} />
+        </View>
+      </GestureDetector>
       <View style={styles.controls}>
         <Button size="sm" variant="secondary" label="−" accessibilityLabel="Zoom −" onPress={() => zoomBy(-ZOOM_STEP)} />
         <Text style={styles.zoom}>{zoomText}</Text>
