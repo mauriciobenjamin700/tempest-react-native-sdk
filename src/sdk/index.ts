@@ -210,13 +210,20 @@ export {
 } from '@/shared/components/ui';
 
 export {
+  AppBar,
+  AppShell,
   ConditionalWrapper,
   Container,
   For,
   Grid,
   Hide,
+  Page,
+  SafeArea,
   Show,
   Stack,
+  type AppBarProps,
+  type AppBarTone,
+  type AppShellProps,
   type ConditionalWrapperProps,
   type ContainerProps,
   type ContainerSize,
