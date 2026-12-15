@@ -49,6 +49,9 @@ export function PasswordInput({
   onFocus,
   onBlur,
   accessibilityLabel,
+  autoCapitalize = 'none',
+  autoCorrect = false,
+  spellCheck = false,
   ref,
   ...textInputProps
 }: PasswordInputProps) {
@@ -87,6 +90,9 @@ export function PasswordInput({
           defaultValue={defaultValue}
           secureTextEntry={!revealed}
           editable={!isDisabled}
+          autoCapitalize={autoCapitalize}
+          autoCorrect={autoCorrect}
+          spellCheck={spellCheck}
           accessibilityLabel={accessibilityLabel ?? label}
           accessibilityHint={error ?? helperText}
           accessibilityState={{ disabled: isDisabled }}
