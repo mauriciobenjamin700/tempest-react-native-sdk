@@ -11,7 +11,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Componentes | 140 | 38 | 3 | 0 | 0 | 24 | 75 |
 | Hooks | 56 | 0 | 0 | 0 | 0 | 17 | 39 |
-| Módulos | 42 | 0 | 0 | 0 | 0 | 4 | 38 |
+| Módulos | 42 | 1 | 1 | 0 | 0 | 4 | 36 |
 
 ## Componentes
 
@@ -254,12 +254,12 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | speech | ⏳ pendente |  |
 | sse | ⏳ pendente |  |
 | store | ⏳ pendente |  |
-| styles | ⏳ pendente |  |
+| styles | 🔁 equivalente nativo | `createStyles / useStyles + tokens de src/styles` — O módulo web entrega CSS; no nativo os estilos são StyleSheet tipado a partir dos mesmos tokens. |
 | sw | ⛔ não se aplica | Service worker não existe no nativo. |
 | tabular | ⏳ pendente |  |
 | telemetry | ⏳ pendente |  |
 | testing | ⏳ pendente |  |
-| theme | ⏳ pendente |  |
+| theme | ✅ portado | createTheme aceita o formato de override do web SDK; tokens do web SDK expostos como aliases em theme.colors. |
 | utils | ⏳ pendente |  |
 | vision | ⏳ pendente |  |
 | vite | ⛔ não se aplica | Plugin de build do Vite; o app usa Metro. |
