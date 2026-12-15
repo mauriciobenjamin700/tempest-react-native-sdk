@@ -113,7 +113,12 @@ export function mapPushPermission(
  *
  * Divergences: `permission()` is asynchronous (`getPermission`), and the
  * "subscription" is a token. `expo-notifications` keeps no "is subscribed"
- * flag, so the client remembers the token it registered during this run.
+ * flag, so when no token is in memory (e.g. after a cold start) and the
+ * permission is granted, `getSubscription` / `isSubscribed` / `unsubscribe`
+ * fetch the token again — the token calls are idempotent and return the same
+ * token the device registered before, so a restart never strands the device
+ * subscribed. A device that was granted permission but never subscribed is
+ * therefore reported as subscribed; `unsubscribe` on it is harmless.
  */
 export class ExpoPushClient {
   private readonly config: PushClientConfig;
@@ -153,15 +158,40 @@ export class ExpoPushClient {
     return mapPushPermission(await Notifications.requestPermissionsAsync());
   }
 
-  /** The token registered by this client, if any. */
+  private async fetchToken(): Promise<PushToken> {
+    const raw =
+      this.config.tokenType === 'device'
+        ? await Notifications.getDevicePushTokenAsync()
+        : await Notifications.getExpoPushTokenAsync(
+            this.config.projectId ? { projectId: this.config.projectId } : undefined
+          );
+    return { type: String(raw.type), data: String(raw.data) };
+  }
+
+  /**
+   * The device token: the one in memory, or — when permission is granted and
+   * this run has none (cold start) — the token fetched again from the OS.
+   *
+   * @returns The token, or `null` off Android/iOS, without permission, or when
+   *   the OS cannot hand one out.
+   */
   async getSubscription(): Promise<PushToken | null> {
+    if (this.token) return this.token;
+    if (!isPushSupported()) return null;
+    if ((await this.getPermission()) !== 'granted') return null;
+    try {
+      this.token = await this.fetchToken();
+    } catch {
+      return null;
+    }
     return this.token;
   }
 
-  /** Whether permission is granted and a token was registered in this run. */
+  /** Whether permission is granted and the device has a push token. */
   async isSubscribed(): Promise<boolean> {
-    if (!isPushSupported() || this.token === null) return false;
-    return (await this.getPermission()) === 'granted';
+    if (!isPushSupported()) return false;
+    if ((await this.getPermission()) !== 'granted') return false;
+    return (await this.getSubscription()) !== null;
   }
 
   /**
@@ -174,13 +204,7 @@ export class ExpoPushClient {
   async subscribe(): Promise<PushToken> {
     const permission = await this.requestPermission();
     if (permission !== 'granted') throw new PushPermissionDeniedError();
-    const raw =
-      this.config.tokenType === 'device'
-        ? await Notifications.getDevicePushTokenAsync()
-        : await Notifications.getExpoPushTokenAsync(
-            this.config.projectId ? { projectId: this.config.projectId } : undefined
-          );
-    const token: PushToken = { type: String(raw.type), data: String(raw.data) };
+    const token = await this.fetchToken();
     await this.config.onSubscribe(token);
     this.token = token;
     return token;
@@ -191,11 +215,14 @@ export class ExpoPushClient {
    * backend call failed, so the next user of the device does not keep receiving
    * this account's notifications.
    *
+   * The token is fetched again when this run has none, so a logout after a
+   * cold start still releases the device.
+   *
    * @returns `true` when a token was released, `false` when there was none.
    * @throws {PushUnsubscribeError} After unregistering, when `onUnsubscribe` failed.
    */
   async unsubscribe(): Promise<boolean> {
-    const token = this.token;
+    const token = await this.getSubscription();
     if (!token) return false;
     let backendError: { cause: unknown } | null = null;
     if (this.config.onUnsubscribe) {

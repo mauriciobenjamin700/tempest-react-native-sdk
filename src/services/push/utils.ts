@@ -1,13 +1,12 @@
 import { Platform } from 'react-native';
 
 /**
- * Convert a base64url-encoded VAPID public key into the `Uint8Array` format
- * required by `PushManager.subscribe({ applicationServerKey })`.
+ * Decode a base64url-encoded VAPID public key into bytes.
  *
- * Calls `atob` as a bare global rather than `window.atob` because this runs in a
- * **service worker** too: re-subscribing from a `pushsubscriptionchange` handler
- * needs the same conversion, and there is no `window` in a worker scope — the
- * qualified call threw `ReferenceError` there while working fine on the page.
+ * Kept only for API parity with the web SDK, where it feeds
+ * `PushManager.subscribe({ applicationServerKey })`. The native client does
+ * not use it: `expo-notifications` hands out Expo/FCM/APNs tokens and needs
+ * no VAPID key. Useful only for code shared with a web build.
  *
  * @param base64String - VAPID public key (URL-safe base64).
  * @returns The decoded key as bytes.

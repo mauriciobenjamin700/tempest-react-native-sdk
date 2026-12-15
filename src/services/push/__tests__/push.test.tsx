@@ -31,7 +31,10 @@ jest.mock('expo-notifications', () => ({
 
 const Notifications = jest.requireMock('expo-notifications') as Record<string, jest.Mock>;
 
-beforeEach(() => jest.clearAllMocks());
+beforeEach(() => {
+  jest.clearAllMocks();
+  Notifications.getPermissionsAsync.mockResolvedValue({ granted: false, status: 'undetermined' });
+});
 
 describe('push utils', () => {
   it('decodes a VAPID key and reports support on native', () => {
@@ -83,6 +86,25 @@ describe('ExpoPushClient', () => {
   });
 });
 
+describe('ExpoPushClient after a cold start', () => {
+  it('fetches the token again and releases the device on unsubscribe', async () => {
+    Notifications.getPermissionsAsync.mockResolvedValue({ granted: true, status: 'granted' });
+    const onUnsubscribe = jest.fn();
+    const client = new ExpoPushClient({ onSubscribe: jest.fn(), onUnsubscribe });
+    expect(await client.isSubscribed()).toBe(true);
+    expect(await client.unsubscribe()).toBe(true);
+    expect(onUnsubscribe).toHaveBeenCalledWith({ type: 'expo', data: 'ExponentPushToken[abc]' });
+    expect(Notifications.unregisterForNotificationsAsync).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports no subscription without permission', async () => {
+    const client = new ExpoPushClient({ onSubscribe: jest.fn() });
+    expect(await client.getSubscription()).toBeNull();
+    expect(await client.unsubscribe()).toBe(false);
+    expect(Notifications.getExpoPushTokenAsync).not.toHaveBeenCalled();
+  });
+});
+
 describe('listeners', () => {
   it('forwards responses and installs a foreground handler with defaults', async () => {
     const listener = jest.fn();
@@ -118,6 +140,20 @@ describe('usePushSubscription', () => {
     await act(async () => {
       await result.current.unsubscribe();
     });
+    expect(result.current.subscribed).toBe(false);
+  });
+
+  it('restores the subscription on mount after a cold start', async () => {
+    Notifications.getPermissionsAsync.mockResolvedValue({ granted: true, status: 'granted' });
+    const onUnsubscribe = jest.fn();
+    const { result } = await renderHook(() =>
+      usePushSubscription({ onSubscribe: jest.fn(), onUnsubscribe })
+    );
+    await waitFor(() => expect(result.current.subscribed).toBe(true));
+    await act(async () => {
+      await result.current.unsubscribe();
+    });
+    expect(onUnsubscribe).toHaveBeenCalled();
     expect(result.current.subscribed).toBe(false);
   });
 

@@ -42,7 +42,8 @@ function toError(error: unknown): Error {
  * loading state and exposes `subscribe`/`unsubscribe`, with the same result
  * shape as the web SDK's `usePushSubscription` (plus `token`). The config takes
  * `onSubscribe(token)` instead of a VAPID key; callbacks are read from the
- * latest render.
+ * latest render. On mount it restores `subscribed`/`token` from the OS when the
+ * permission is already granted, so a cold start can still `unsubscribe`.
  *
  * @param config - Backend callbacks and token options.
  * @returns Push state and actions.
@@ -93,14 +94,15 @@ export function usePushSubscription(config: PushClientConfig): UsePushSubscripti
     let cancelled = false;
     if (!supported) return;
     const client = getClient();
-    client
-      .getPermission()
-      .then((next) => {
-        if (!cancelled) setPermission(next);
-      })
-      .catch((err: unknown) => {
-        if (!cancelled) setError(toError(err));
-      });
+    (async () => {
+      const nextPermission = await client.getPermission();
+      if (cancelled) return;
+      setPermission(nextPermission);
+      const nextToken = nextPermission === 'granted' ? await client.getSubscription() : null;
+      if (!cancelled) setToken(nextToken);
+    })().catch((err: unknown) => {
+      if (!cancelled) setError(toError(err));
+    });
     return () => {
       cancelled = true;
     };
