@@ -1,7 +1,7 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 import { createFormControl, type Control } from './createFormControl';
-import { getPath } from './paths';
+import { getPath, isEqualValue } from './paths';
 import { toFormState } from './state';
 import type {
   FieldError,
@@ -107,6 +107,11 @@ export function readFieldState(control: Control<FieldValues>, name: string): Fie
  * the hook re-renders on every form change (no proxy subscription);
  * `formState.isValid` reflects the last validation run.
  *
+ * `values` follows react-hook-form: it seeds the form and, when a later
+ * render passes deeply different data, resets the form to it. An inline
+ * literal with the same content is ignored, so it neither loops nor wipes
+ * user edits.
+ *
  * @example
  * const form = useForm({ defaultValues: { email: '' } });
  * <Input {...form.register('email', { required: 'Obrigatório' })} />
@@ -122,8 +127,11 @@ export function useForm<TValues extends FieldValues = FieldValues>(
   useEffect(() => {
     control.setOptions(options);
   });
+  const appliedValues = useRef(options.values);
   useEffect(() => {
-    if (options.values) control.reset(options.values);
+    if (!options.values || isEqualValue(options.values, appliedValues.current)) return;
+    appliedValues.current = options.values;
+    control.reset(options.values);
   }, [control, options.values]);
   const snapshot = useSyncExternalStore(control.subscribe, control.getSnapshot, control.getSnapshot);
   const anyControl = control as unknown as Control<FieldValues>;
