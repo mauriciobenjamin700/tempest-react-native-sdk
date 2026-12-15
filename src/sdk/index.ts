@@ -323,3 +323,22 @@ export {
   type TraceScope,
   type TraceSpan,
 } from '@/services/perf';
+
+// Tabular
+export {
+  CompactFormatError,
+  CompactPredictor,
+  FeatureShapeError,
+  InferenceError,
+  ModelFetchError,
+  ModelLoadError,
+  SUPPORTED_COMPACT_SCHEMA,
+  TabularError,
+  UnsupportedGraphError,
+  type CompactKind,
+  type CompactPredictorInfo,
+  type FeatureRow,
+  type PredictedLabel,
+  type TabularModelSource,
+  type TabularPrediction,
+} from '@/services/tabular';

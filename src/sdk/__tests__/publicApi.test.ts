@@ -182,4 +182,16 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.readDeviceProfile).toBe('function');
     expect(typeof TempestSDK.usePerfMonitor).toBe('function');
   });
+
+  it('exports the Tabular compact predictor and its errors', () => {
+    expect(typeof TempestSDK.CompactPredictor).toBe('function');
+    expect(typeof TempestSDK.CompactFormatError).toBe('function');
+    expect(typeof TempestSDK.FeatureShapeError).toBe('function');
+    expect(typeof TempestSDK.InferenceError).toBe('function');
+    expect(typeof TempestSDK.ModelFetchError).toBe('function');
+    expect(typeof TempestSDK.ModelLoadError).toBe('function');
+    expect(typeof TempestSDK.TabularError).toBe('function');
+    expect(typeof TempestSDK.UnsupportedGraphError).toBe('function');
+    expect(TempestSDK.SUPPORTED_COMPACT_SCHEMA).toBe(1);
+  });
 });
