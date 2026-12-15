@@ -1,5 +1,5 @@
 import { act, render } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import { AppState, type AppStateStatus, Text } from 'react-native';
 
 import { formatDurationMs } from '../format';
 import { createLongFrameRecorder } from '../longFrames';
@@ -63,6 +63,49 @@ describe('createLongFrameRecorder (frame-gap sampler)', () => {
     performance.now = originalNow;
     rafSpy.mockRestore();
     cancelSpy.mockRestore();
+  });
+});
+
+describe('createLongFrameRecorder across app backgrounding', () => {
+  it('drops the gap that spans an AppState change', () => {
+    let now = 0;
+    const callbacks: FrameRequestCallback[] = [];
+    const appStateHandlers: ((state: AppStateStatus) => void)[] = [];
+    const remove = jest.fn();
+    const originalNow = performance.now;
+    performance.now = () => now;
+    const rafSpy = jest
+      .spyOn(globalThis, 'requestAnimationFrame')
+      .mockImplementation((callback: FrameRequestCallback) => callbacks.push(callback));
+    const cancelSpy = jest
+      .spyOn(globalThis, 'cancelAnimationFrame')
+      .mockImplementation(() => undefined);
+    const appStateSpy = jest
+      .spyOn(AppState, 'addEventListener')
+      .mockImplementation((_type, handler) => {
+        appStateHandlers.push(handler as (state: AppStateStatus) => void);
+        return { remove };
+      });
+    const recorder = createLongFrameRecorder(10);
+    const step = (to: number) => {
+      now = to;
+      callbacks.shift()?.(now);
+    };
+    step(16);
+    appStateHandlers.forEach((handler) => handler('background'));
+    now = 5000;
+    appStateHandlers.forEach((handler) => handler('active'));
+    step(5016);
+    step(5032);
+    expect(recorder.costBetween(0, 6000)).toEqual({ ms: 0, count: 0 });
+    step(5132);
+    expect(recorder.costBetween(0, 6000)).toEqual({ ms: 100, count: 1 });
+    recorder.stop();
+    expect(remove).toHaveBeenCalled();
+    performance.now = originalNow;
+    rafSpy.mockRestore();
+    cancelSpy.mockRestore();
+    appStateSpy.mockRestore();
   });
 });
 

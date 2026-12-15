@@ -1,6 +1,4 @@
-/**
- * Main-thread cost, read from the frames the browser flags as long.
- */
+import { AppState, type NativeEventSubscription } from 'react-native';
 
 /**
  * Gap between two animation frames, in milliseconds, from which the JS thread
@@ -63,7 +61,9 @@ export function supportsEntryType(type: string): boolean {
  * `requestAnimationFrame` instead: a gap of 50 ms or more between two frames
  * is recorded as one long frame. That measures the **JS thread** stalls the
  * user feels as jank; UI-thread and native work are not in it. The sampler
- * keeps one rAF callback scheduled until `stop()`.
+ * keeps one rAF callback scheduled until `stop()`. `requestAnimationFrame` is
+ * suspended while the app is in the background, so a gap that spans an
+ * `AppState` change is discarded instead of being counted as seconds of jank.
  *
  * Observes with `buffered: true`, so frames from before the recorder existed
  * (up to the browser's buffer) still count.
@@ -90,14 +90,21 @@ export function createLongFrameRecorder(capacity: number): LongFrameRecorder {
   };
 
   let frameHandle: number | null = null;
+  let appStateSubscription: NativeEventSubscription | null = null;
   if (observed) {
     observer = new PerformanceObserver((list) => ingest(list.getEntries()));
     observer.observe({ type: observed, buffered: true });
   } else if (sampled) {
     let last = performance.now();
+    let interrupted = false;
+    appStateSubscription = AppState.addEventListener('change', () => {
+      interrupted = true;
+    });
     const tick = (): void => {
       const now = performance.now();
-      if (now - last >= LONG_FRAME_MS) {
+      if (interrupted) {
+        interrupted = false;
+      } else if (now - last >= LONG_FRAME_MS) {
         frames.push({ start: last, end: now });
         if (frames.length > capacity) frames.splice(0, frames.length - capacity);
       }
@@ -128,6 +135,8 @@ export function createLongFrameRecorder(capacity: number): LongFrameRecorder {
       observer = null;
       if (frameHandle !== null) cancelAnimationFrame(frameHandle);
       frameHandle = null;
+      appStateSubscription?.remove();
+      appStateSubscription = null;
     },
   };
 }
