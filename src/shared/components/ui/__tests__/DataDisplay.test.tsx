@@ -82,6 +82,20 @@ describe('Data display primitives', () => {
       expect(onChange).not.toHaveBeenCalled();
       expect(queryByText('panel-x')).toBeNull();
     });
+    test('wraps number and mixed text titles in a Text and names the trigger', async () => {
+      const { getByRole, getByText } = await render(
+        <Accordion
+          items={[
+            { id: 'y', title: 2024, children: <Text>panel-y</Text> },
+            { id: 'z', title: ['Você tem ', 3, ' itens'], children: <Text>panel-z</Text> },
+          ]}
+        />
+      );
+
+      expect(getByRole('button', { name: '2024' })).toBeTruthy();
+      expect(getByText('2024').type).toBe('Text');
+      expect(getByRole('button', { name: 'Você tem 3 itens' })).toBeTruthy();
+    });
   });
 
   describe('SectionHeader', () => {

@@ -2,6 +2,7 @@ import { type PropsWithChildren, type ReactNode, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
+import { renderTextChildren, textOf } from '@/shared/utils';
 
 import { ThemedText } from '../ThemedText';
 import { ThemedView } from '../ThemedView';
@@ -14,7 +15,10 @@ import { createStyles } from './styles.module';
  * each item); without `open` it keeps its own state seeded by `defaultOpen`.
  */
 export type CollapsibleProps = PropsWithChildren<{
-  /** Trigger text. A string is rendered with the theme typography; any other node as-is. */
+  /**
+   * Trigger text. Strings, numbers and arrays mixing them are wrapped in a
+   * themed `Text`; React elements are rendered as they are.
+   */
   title: ReactNode;
   /** Uncontrolled initial state. Default `false`. */
   defaultOpen?: boolean;
@@ -26,7 +30,7 @@ export type CollapsibleProps = PropsWithChildren<{
   disabled?: boolean;
   /** Replaces the default chevron. */
   icon?: ReactNode;
-  /** Accessible name of the trigger; defaults to `title` when it is a string. */
+  /** Accessible name of the trigger; defaults to the text of `title` when it has one. */
   accessibilityLabel?: string;
   testID?: string;
 }>;
@@ -62,9 +66,7 @@ export function Collapsible({
       <Pressable
         testID={testID}
         accessibilityRole="button"
-        accessibilityLabel={
-          accessibilityLabel ?? (typeof title === 'string' ? title : undefined)
-        }
+        accessibilityLabel={accessibilityLabel ?? textOf(title)}
         accessibilityState={{ expanded: isOpen, disabled }}
         disabled={disabled}
         style={({ pressed }) => [
@@ -83,7 +85,9 @@ export function Collapsible({
           </View>
         </View>
 
-        {typeof title === 'string' ? <ThemedText type="smallBold">{title}</ThemedText> : title}
+        {renderTextChildren(title, (text) => (
+          <ThemedText type="smallBold">{text}</ThemedText>
+        ))}
       </Pressable>
 
       {isOpen ? (
