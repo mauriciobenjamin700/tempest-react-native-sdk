@@ -295,6 +295,52 @@ export {
   type UseTextToSpeechResult,
 } from '@/shared/hooks';
 
+export {
+  base64ByteLength,
+  bestSupportedType,
+  compressToTarget,
+  createThumbnails,
+  cropImage,
+  DEFAULT_BACKGROUND,
+  DEFAULT_COMPRESS_STEPS,
+  DEFAULT_MAX_QUALITY,
+  DEFAULT_MIN_QUALITY,
+  DEFAULT_QUALITY,
+  DEFAULT_TYPE,
+  encodeImage,
+  flipImage,
+  ImageDecodeError,
+  ImageEncodeError,
+  ImagingError,
+  ImagingUnavailableError,
+  layoutResize,
+  readImageInfo,
+  resizeImage,
+  rotateImage,
+  supportsImageType,
+  UnsupportedImageTypeError,
+  type CompressedImage,
+  type CompressOptions,
+  type CropRect,
+  type EncodeOptions,
+  type ImageInfo,
+  type ImageSource,
+  type ImageType,
+  type ProcessedImage,
+  type ResizeFit,
+  type ResizeOptions,
+  type Thumbnail,
+  type ThumbnailSpec,
+} from '@/services/imaging';
+
+export {
+  useImagePreview,
+  useImageProcessing,
+  type ImageProcessingStatus,
+  type UseImagePreviewResult,
+  type UseImageProcessingResult,
+} from '@/shared/hooks';
+
 // Layouts
 export {
   AppTabs,

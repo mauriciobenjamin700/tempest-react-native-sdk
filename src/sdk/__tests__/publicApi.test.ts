@@ -266,4 +266,28 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.stopSpeaking).toBe('function');
     expect(typeof TempestSDK.useTextToSpeech).toBe('function');
   });
+
+  it('exports the imaging module and hooks', () => {
+    expect(typeof TempestSDK.base64ByteLength).toBe('function');
+    expect(typeof TempestSDK.bestSupportedType).toBe('function');
+    expect(typeof TempestSDK.compressToTarget).toBe('function');
+    expect(typeof TempestSDK.createThumbnails).toBe('function');
+    expect(typeof TempestSDK.cropImage).toBe('function');
+    expect(TempestSDK.DEFAULT_BACKGROUND).toBeDefined();
+    expect(TempestSDK.DEFAULT_QUALITY).toBeDefined();
+    expect(typeof TempestSDK.encodeImage).toBe('function');
+    expect(typeof TempestSDK.flipImage).toBe('function');
+    expect(typeof TempestSDK.ImageDecodeError).toBe('function');
+    expect(typeof TempestSDK.ImageEncodeError).toBe('function');
+    expect(typeof TempestSDK.ImagingError).toBe('function');
+    expect(typeof TempestSDK.ImagingUnavailableError).toBe('function');
+    expect(typeof TempestSDK.layoutResize).toBe('function');
+    expect(typeof TempestSDK.readImageInfo).toBe('function');
+    expect(typeof TempestSDK.resizeImage).toBe('function');
+    expect(typeof TempestSDK.rotateImage).toBe('function');
+    expect(typeof TempestSDK.supportsImageType).toBe('function');
+    expect(typeof TempestSDK.UnsupportedImageTypeError).toBe('function');
+    expect(typeof TempestSDK.useImagePreview).toBe('function');
+    expect(typeof TempestSDK.useImageProcessing).toBe('function');
+  });
 });

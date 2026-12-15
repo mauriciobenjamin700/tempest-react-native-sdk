@@ -40,3 +40,10 @@ export {
   type TextToSpeechStatus,
   type UseTextToSpeechResult,
 } from './useTextToSpeech';
+export {
+  useImagePreview,
+  useImageProcessing,
+  type ImageProcessingStatus,
+  type UseImagePreviewResult,
+  type UseImageProcessingResult,
+} from './useImageProcessing';
