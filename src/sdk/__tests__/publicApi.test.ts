@@ -303,4 +303,12 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.useAudioRecorder).toBe('function');
     expect(typeof TempestSDK.useMicrophone).toBe('function');
   });
+
+  it('exports the capture helpers and hooks', () => {
+    expect(TempestSDK.ALL_BARCODE_FORMATS).toBeDefined();
+    expect(TempestSDK.DEFAULT_BARCODE_FORMATS).toBeDefined();
+    expect(typeof TempestSDK.normalizeBarcode).toBe('function');
+    expect(typeof TempestSDK.toExpoBarcodeTypes).toBe('function');
+    expect(typeof TempestSDK.useTorch).toBe('function');
+  });
 });

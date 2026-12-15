@@ -49,3 +49,4 @@ export {
 } from './useImageProcessing';
 export { useAudio, useMicrophone, type UseAudioResult } from './useAudio';
 export { useAudioRecorder } from './useAudioRecorder';
+export { useTorch, type UseTorchResult } from './useTorch';

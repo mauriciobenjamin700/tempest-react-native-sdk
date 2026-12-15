@@ -365,6 +365,20 @@ export {
 
 export { useAudio, useAudioRecorder, useMicrophone, type UseAudioResult } from '@/shared/hooks';
 
+export {
+  ALL_BARCODE_FORMATS,
+  DEFAULT_BARCODE_FORMATS,
+  normalizeBarcode,
+  toExpoBarcodeTypes,
+  type BarcodeBox,
+  type BarcodeFormat,
+  type BarcodePoint,
+  type BarcodeScanResult,
+  type DetectedBarcodeLike,
+} from '@/services/capture';
+
+export { useTorch, type UseTorchResult } from '@/shared/hooks';
+
 // Layouts
 export {
   AppTabs,
