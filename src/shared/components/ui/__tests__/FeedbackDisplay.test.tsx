@@ -7,6 +7,7 @@ import {
   Alert,
   Banner,
   Button,
+  ErrorState,
 } from '../index';
 
 const loopSpy = jest.spyOn(Animated, 'loop');
@@ -118,6 +119,42 @@ describe('Feedback display primitives', () => {
     test('has no dismiss button unless dismissible', async () => {
       const { queryByRole } = await render(<Banner>Info</Banner>);
       expect(queryByRole('button')).toBeNull();
+    });
+  });
+
+  describe('ErrorState', () => {
+    test('renders PT-BR defaults and a retry button that calls onRetry', async () => {
+      const onRetry = jest.fn();
+      const { getByText, getByRole } = await render(
+        <ErrorState onRetry={onRetry} />
+      );
+
+      expect(getByText('Algo deu errado')).toBeTruthy();
+      expect(getByText('Não foi possível carregar essas informações.')).toBeTruthy();
+      await fireEvent.press(getByRole('button', { name: 'Tentar novamente' }));
+      expect(onRetry).toHaveBeenCalledTimes(1);
+    });
+
+    test('honors custom copy, hides an empty description and omits retry', async () => {
+      const { getByText, queryByText, queryByRole } = await render(
+        <ErrorState title="Falhou" description="" icon={<Text>ícone</Text>} />
+      );
+
+      expect(getByText('Falhou')).toBeTruthy();
+      expect(getByText('ícone')).toBeTruthy();
+      expect(queryByText('Não foi possível carregar essas informações.')).toBeNull();
+      expect(queryByRole('button')).toBeNull();
+    });
+
+    test('renders nothing for an abort-like error but renders for real errors', async () => {
+      const abort = Object.assign(new Error('stop'), { name: 'AbortError' });
+      const { queryByTestId, rerender } = await render(
+        <ErrorState testID="err" error={abort} />
+      );
+      expect(queryByTestId('err')).toBeNull();
+
+      await rerender(<ErrorState testID="err" error={new Error('boom')} />);
+      expect(queryByTestId('err')).toBeTruthy();
     });
   });
 });
