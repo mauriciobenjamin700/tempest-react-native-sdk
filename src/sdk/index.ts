@@ -227,6 +227,24 @@ export {
   type UsePushSubscriptionResult,
 } from '@/shared/hooks';
 
+export {
+  isShareSupported,
+  share,
+  shareText,
+  writeToClipboard,
+  type ShareFile,
+  type SharePayload,
+  type ShareResult,
+} from '@/services/share';
+
+export {
+  useShare,
+  type ShareContent,
+  type ShareOutcome,
+  type UseShareOptions,
+  type UseShareResult,
+} from '@/shared/hooks';
+
 // Layouts
 export {
   AppTabs,

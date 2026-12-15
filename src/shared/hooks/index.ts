@@ -19,3 +19,10 @@ export {
   type UsePushNotificationListenersOptions,
   type UsePushSubscriptionResult,
 } from './usePushSubscription';
+export {
+  useShare,
+  type ShareContent,
+  type ShareOutcome,
+  type UseShareOptions,
+  type UseShareResult,
+} from './useShare';

@@ -235,4 +235,12 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.usePushNotificationListeners).toBe('function');
     expect(typeof TempestSDK.usePushSubscription).toBe('function');
   });
+
+  it('exports the share module and useShare', () => {
+    expect(typeof TempestSDK.isShareSupported).toBe('function');
+    expect(typeof TempestSDK.share).toBe('function');
+    expect(typeof TempestSDK.shareText).toBe('function');
+    expect(typeof TempestSDK.writeToClipboard).toBe('function');
+    expect(typeof TempestSDK.useShare).toBe('function');
+  });
 });
