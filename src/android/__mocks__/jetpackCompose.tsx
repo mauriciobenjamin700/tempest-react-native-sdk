@@ -1,0 +1,77 @@
+import { type ReactNode, type Ref, useImperativeHandle } from 'react';
+import { Text as RNText, View } from 'react-native';
+
+type AnyProps = Record<string, unknown> & { children?: ReactNode };
+
+/**
+ * Light stand-in for `@expo/ui/jetpack-compose` in jest, where the Compose
+ * native views do not exist. Each view becomes a `View` carrying its props, so
+ * tests can read them and fire the native callbacks (`onClick`,
+ * `onDateSelected`).
+ */
+export const snackbarCalls: unknown[] = [];
+
+export const palette = {
+  primary: '#6750A4FF',
+  onPrimary: '#FFFFFFFF',
+  primaryContainer: '#EADDFFFF',
+  background: '#FEF7FFFF',
+  surfaceContainerLow: '#F7F2FAFF',
+  surfaceContainerHigh: '#ECE6F0FF',
+  outlineVariant: '#CAC4D0FF',
+  onSurface: '#1D1B20FF',
+  onSurfaceVariant: '#49454FFF',
+  outline: '#79747EFF',
+  error: '#B3261EFF',
+  errorContainer: '#F9DEDCFF',
+};
+
+export const isDynamicColorAvailable = true;
+
+export const getMaterialColors = jest.fn((options: { scheme?: string }) => ({
+  ...palette,
+  background: options?.scheme === 'dark' ? '#141218FF' : palette.background,
+}));
+
+export function Host({ children }: AnyProps) {
+  return <View testID="compose-host">{children}</View>;
+}
+
+export function FlowRow({ children }: AnyProps) {
+  return <View>{children}</View>;
+}
+
+export function Text({ children }: AnyProps) {
+  return <RNText>{children}</RNText>;
+}
+
+export function DateTimePicker(props: AnyProps) {
+  return <View testID="compose-date-picker" {...props} />;
+}
+
+function FilterChipBase({ children, ...props }: AnyProps) {
+  return (
+    <View testID="compose-filter-chip" {...props}>
+      {children}
+    </View>
+  );
+}
+function FilterChipLabel({ children }: AnyProps) {
+  return <>{children}</>;
+}
+FilterChipBase.Label = FilterChipLabel;
+export const FilterChip = FilterChipBase;
+
+export function Snackbar(props: AnyProps) {
+  return <View testID="compose-snackbar" {...props} />;
+}
+
+export function SnackbarHost({ ref, children }: AnyProps & { ref?: Ref<unknown> }) {
+  useImperativeHandle(ref, () => ({
+    showSnackbar: (options: unknown) => {
+      snackbarCalls.push(options);
+      return Promise.resolve('actionPerformed');
+    },
+  }));
+  return <View testID="compose-snackbar-host">{children}</View>;
+}
