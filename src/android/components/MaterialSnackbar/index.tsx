@@ -25,6 +25,8 @@ export type MaterialSnackbarProviderProps = {
   contentColor?: ColorValue;
   /** Action label color. Defaults to Material 3 `inversePrimary`. */
   actionContentColor?: ColorValue;
+  /** Color of the close icon shown by `show({ withDismissAction: true })`. */
+  dismissActionContentColor?: ColorValue;
   /** Puts the action below the message, for long labels. Default `false`. */
   actionOnNewLine?: boolean;
   /** Style of the full-size root view. */

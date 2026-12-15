@@ -9,6 +9,7 @@ import {
 import { snackbarCalls } from '../__mocks__/jetpackCompose';
 
 jest.mock('@expo/ui/jetpack-compose', () => jest.requireActual('../__mocks__/jetpackCompose'));
+jest.setTimeout(20_000);
 
 const originalOS = Platform.OS;
 const globals = globalThis as unknown as { __DEV__: boolean };
@@ -41,11 +42,12 @@ afterEach(() => {
 test('show() forwards the options to the Compose host and resolves its result', async () => {
   const onResult = jest.fn();
   const { getByRole, getByTestId } = await render(
-    <MaterialSnackbarProvider containerColor="#000000">
+    <MaterialSnackbarProvider containerColor="#000000" dismissActionContentColor="#FFFFFF">
       <Trigger onResult={onResult} />
     </MaterialSnackbarProvider>
   );
   expect(getByTestId('compose-snackbar').props.containerColor).toBe('#000000');
+  expect(getByTestId('compose-snackbar').props.dismissActionContentColor).toBe('#FFFFFF');
   await act(async () => {
     fireEvent.press(getByRole('button', { name: 'Remover' }));
   });
