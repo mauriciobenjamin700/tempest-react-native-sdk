@@ -1,5 +1,5 @@
 import type { VideoPlayer } from 'expo-video';
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 
 /** What the video transport renders, fed by the player's events. */
 export type VideoState = {
@@ -33,17 +33,30 @@ export function applyVideoSettings(player: VideoPlayer, settings: Settings): voi
   player.timeUpdateEventInterval = 0.25;
 }
 
+const INITIAL_STATE: VideoState = { playing: false, currentMs: 0, durationMs: 0, started: false };
+
 /**
  * Subscribes to an `expo-video` player and mirrors what the controls need
- * into React state. `onEnded` and `onError` are read through the latest
- * props on each event.
+ * into React state. The listeners are attached once per player: `onEnded`
+ * and `onError` are read through `useEffectEvent`, so inline handlers do not
+ * resubscribe on every render (a `timeUpdate` re-renders every 250 ms).
+ * `useVideoPlayer` keeps the same player when `src` changes and swaps the
+ * source in place, so the state is reset on a new `src` to bring the poster
+ * and the Play label back.
  */
 export function useVideoState(
   player: VideoPlayer,
+  src: string | number | null,
   handlers: { onEnded?: () => void; onError?: (error: unknown) => void }
 ): VideoState {
-  const [state, setState] = useState<VideoState>({ playing: false, currentMs: 0, durationMs: 0, started: false });
-  const { onEnded, onError } = handlers;
+  const [state, setState] = useState<VideoState>(INITIAL_STATE);
+  const [stateSrc, setStateSrc] = useState(src);
+  if (stateSrc !== src) {
+    setStateSrc(src);
+    setState(INITIAL_STATE);
+  }
+  const handleEnded = useEffectEvent(() => handlers.onEnded?.());
+  const handleError = useEffectEvent((error: unknown) => handlers.onError?.(error));
 
   useEffect(() => {
     const subscriptions = [
@@ -56,15 +69,15 @@ export function useVideoState(
       player.addListener('sourceLoad', ({ duration }) =>
         setState((prev) => ({ ...prev, durationMs: duration * 1000, currentMs: 0 }))
       ),
-      player.addListener('playToEnd', () => onEnded?.()),
+      player.addListener('playToEnd', () => handleEnded()),
       player.addListener('statusChange', ({ status, error }) => {
         if (status === 'error') {
-          onError?.(error);
+          handleError(error);
         }
       }),
     ];
     return () => subscriptions.forEach((subscription) => subscription.remove());
-  }, [player, onEnded, onError]);
+  }, [player]);
 
   return state;
 }

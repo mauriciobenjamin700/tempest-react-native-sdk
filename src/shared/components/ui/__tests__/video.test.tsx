@@ -5,6 +5,7 @@ import { VideoPlayer } from '../index';
 type Listener = (payload: Record<string, unknown>) => void;
 
 const mockListeners = new Map<string, Listener>();
+const mockAddListener = jest.fn();
 const mockEnterFullscreen = jest.fn(() => Promise.resolve());
 const mockPlayer = {
   play: jest.fn(),
@@ -16,6 +17,7 @@ const mockPlayer = {
   currentTime: 0,
   timeUpdateEventInterval: 0,
   addListener: (event: string, listener: Listener) => {
+    mockAddListener(event);
     mockListeners.set(event, listener);
     return { remove: () => mockListeners.delete(event) };
   },
@@ -96,6 +98,31 @@ describe('VideoPlayer', () => {
     await emit('statusChange', { status: 'error', error: { message: 'decode' } });
     expect(onEnded).toHaveBeenCalledTimes(1);
     expect(onError).toHaveBeenCalledWith({ message: 'decode' });
+  });
+
+  test('subscribes once and calls the latest inline handlers', async () => {
+    const calls: string[] = [];
+    const view = await render(<VideoPlayer src="x.mp4" onEnded={() => calls.push('first')} onError={() => undefined} />);
+    expect(mockAddListener).toHaveBeenCalledTimes(5);
+    await emit('timeUpdate', { currentTime: 1 });
+    await emit('timeUpdate', { currentTime: 2 });
+    await view.rerender(<VideoPlayer src="x.mp4" onEnded={() => calls.push('second')} onError={() => undefined} />);
+    expect(mockAddListener).toHaveBeenCalledTimes(5);
+    await emit('playToEnd');
+    expect(calls).toEqual(['second']);
+  });
+
+  test('shows the poster again and resets the transport when src changes', async () => {
+    const posters = () => JSON.stringify(screen.toJSON()).match(/poster\.jpg/g) ?? [];
+    const view = await render(<VideoPlayer src="a.mp4" poster="poster.jpg" />);
+    expect(posters()).toHaveLength(1);
+    await emit('playingChange', { isPlaying: true });
+    expect(posters()).toHaveLength(0);
+    expect(screen.getByRole('button', { name: 'Pausar' })).toBeTruthy();
+
+    await view.rerender(<VideoPlayer src="b.mp4" poster="poster.jpg" />);
+    expect(posters()).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'Tocar' })).toBeTruthy();
   });
 
   test('disables the transport without a source', async () => {

@@ -23,7 +23,8 @@ export { DEFAULT_PLAYBACK_RATES };
  * because phones control volume with hardware keys. The speed control cycles
  * through `rates` on press instead of opening a `<select>`. `fullscreen`
  * opens the native full-screen player of `VideoView`. `className` becomes
- * `style`.
+ * `style`. As in the web SDK, `muted` is only the initial value: the viewer
+ * owns mute afterwards, and changing the prop later has no effect.
  */
 export type VideoPlayerProps = Omit<ViewProps, 'style' | 'children'> & {
   /** What to play. `null` disables the transport. */
@@ -48,7 +49,7 @@ export type VideoPlayerProps = Omit<ViewProps, 'style' | 'children'> & {
   autoPlay?: boolean;
   /** Loop. Default `false`. */
   loop?: boolean;
-  /** Start muted. Default `false`. */
+  /** Start muted. Initial value only; later changes are ignored. Default `false`. */
   muted?: boolean;
   /** Locale of the labels. Default `"pt-BR"`. */
   locale?: MediaLocale;
@@ -94,7 +95,7 @@ export function VideoPlayer({
   const styles = useStyles(createStyles);
   const video = requireExpoVideo();
   const player = video.useVideoPlayer(src);
-  const state = useVideoState(player, { onEnded, onError });
+  const state = useVideoState(player, src, { onEnded, onError });
   const viewRef = useRef<InstanceType<typeof video.VideoView>>(null);
   const [muted, setMuted] = useState(mutedProp);
   const [rate, setRate] = useControllableState(rateProp, 1, onRateChange);
