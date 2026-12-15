@@ -1,4 +1,5 @@
 import type * as ExpoCrypto from 'expo-crypto';
+import type * as ExpoDevice from 'expo-device';
 import { Platform } from 'react-native';
 
 import type { StorageAdapter } from '@/storage';
@@ -27,7 +28,7 @@ export interface CreateDeviceFactsOptions {
   platform?: AppErrorPlatform;
   /**
    * Accepted for API parity with `tempest-react-sdk` and ignored: on Android
-   * and iOS the OS version and model come straight from `Platform.constants`,
+   * and iOS the OS version and model come from `Platform` and `expo-device`,
    * and on web the user agent is parsed without Client Hints.
    */
   clientHints?: boolean;
@@ -66,11 +67,28 @@ function currentPlatform(): AppErrorPlatform {
 }
 
 /**
+ * The human-readable model from `expo-device` (`Device.modelName`, e.g.
+ * `"iPhone 15 Pro"`), passed through {@link shapeDeviceModel}. Required lazily
+ * so a host without the module reads as `undefined`.
+ */
+function expoModelName(): string | undefined {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const device = require('expo-device') as typeof ExpoDevice;
+    return shapeDeviceModel(device.modelName);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Read the coarse OS and model of the running device.
  *
- * Android reads `Platform.constants.Release` / `Model`; iOS reads
- * `Platform.Version` and reports `iPhone` or `iPad` as the model (the exact
- * hardware id is not exposed by React Native core); web parses the user agent.
+ * Android reads `Platform.constants.Release` / `Model`, falling back to
+ * `expo-device`'s `modelName` for the model; iOS reads `Platform.Version` and
+ * takes the model from `expo-device`'s `modelName` (`"iPhone 15 Pro"`),
+ * falling back to `iPhone` / `iPad` when it is unknown or fails the
+ * allowlist; web parses the user agent.
  *
  * @returns The OS facts.
  */
@@ -78,7 +96,7 @@ export function readNativeOsFacts(): Pick<AppErrorDeviceSchema, 'os_version' | '
   if (Platform.OS === 'android') {
     const constants = Platform.constants as { Release?: unknown; Model?: unknown };
     const version = shapeVersion(constants.Release);
-    const model = shapeDeviceModel(constants.Model);
+    const model = shapeDeviceModel(constants.Model) ?? expoModelName();
     return {
       os_version: version ? `Android ${version}` : 'Android',
       ...(model ? { device_model: model } : null),
@@ -90,7 +108,7 @@ export function readNativeOsFacts(): Pick<AppErrorDeviceSchema, 'os_version' | '
     const version = shapeVersion(Platform.Version);
     return {
       os_version: version ? `${family} ${version}` : family,
-      device_model: isPad ? 'iPad' : 'iPhone',
+      device_model: expoModelName() ?? (isPad ? 'iPad' : 'iPhone'),
     };
   }
   if (typeof navigator !== 'undefined' && typeof navigator.userAgent === 'string') {

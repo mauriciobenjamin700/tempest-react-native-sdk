@@ -3,6 +3,14 @@ import { Platform } from 'react-native';
 import { createDeviceFacts, shapeDeviceModel } from '../deviceFacts';
 import { parseUserAgent } from '../userAgent';
 
+const mockDevice: { modelName: string | null } = { modelName: null };
+
+jest.mock('expo-device', () => ({
+  get modelName() {
+    return mockDevice.modelName;
+  },
+}));
+
 jest.mock('expo-crypto', () => ({
   randomUUID: () => '3b241101-e2bb-4255-8caf-4136c566a962',
 }));
@@ -15,7 +23,28 @@ function setPlatform(os: string, version: unknown, constants: Record<string, unk
 
 describe('createDeviceFacts', () => {
   const original = { os: Platform.OS, version: Platform.Version, constants: Platform.constants };
-  afterEach(() => setPlatform(original.os, original.version, original.constants));
+  afterEach(() => {
+    setPlatform(original.os, original.version, original.constants);
+    mockDevice.modelName = null;
+  });
+
+  it('reports the iOS hardware model from expo-device', () => {
+    setPlatform('ios', '17.2', {});
+    mockDevice.modelName = 'iPhone 15 Pro';
+    expect(createDeviceFacts({ platform: 'ios' })().device_model).toBe('iPhone 15 Pro');
+  });
+
+  it('falls back to the iOS family when expo-device returns no usable model', () => {
+    setPlatform('ios', '17.2', {});
+    mockDevice.modelName = 'user=alice@example.com';
+    expect(createDeviceFacts({ platform: 'ios' })().device_model).toBe('iPhone');
+  });
+
+  it('falls back to expo-device on Android when Platform.constants has no model', () => {
+    setPlatform('android', 34, { Release: '14' });
+    mockDevice.modelName = 'Pixel 8';
+    expect(createDeviceFacts({ platform: 'android' })().device_model).toBe('Pixel 8');
+  });
 
   it('reads the Android release and model from Platform.constants', () => {
     setPlatform('android', 34, { Release: '14', Model: 'SM-A105M' });
