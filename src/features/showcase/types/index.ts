@@ -11,9 +11,13 @@ export type ShowcaseSlug =
   | 'cards-lists'
   | 'display'
   | 'data-display'
+  | 'text-inputs'
   | 'modal-sheet'
   | 'camera'
-  | 'masks';
+  | 'masks'
+  | 'feedback-display'
+  | 'choice-controls'
+  | 'layout-display';
 
 export type ShowcaseItem = {
   slug: ShowcaseSlug;

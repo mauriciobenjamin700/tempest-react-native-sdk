@@ -1,31 +1,82 @@
+import { render, screen } from '@testing-library/react-native';
+import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
 import { isTextLike, renderTextChildren, textOf } from '@/shared/utils';
 
-const wrap = (text: React.ReactNode) => <Text testID="wrapped">{text}</Text>;
+function Host({ children, wrapFn }: { children?: ReactNode; wrapFn?: boolean }) {
+  return (
+    <View testID="host">
+      {renderTextChildren(
+        children,
+        wrapFn ? (text) => <Text testID="wrapped">{text}</Text> : { color: 'red' }
+      )}
+    </View>
+  );
+}
 
 describe('renderTextChildren', () => {
-  test('wraps strings, numbers and arrays mixing them', () => {
-    expect(isTextLike('a')).toBe(true);
-    expect(isTextLike(0)).toBe(true);
-    expect(isTextLike(['Você tem ', 3, ' itens'])).toBe(true);
-    expect(isTextLike([[<View key="v" />, 'x']])).toBe(true);
-    expect((renderTextChildren(2024, wrap) as React.ReactElement).type).toBe(Text);
+  test('wraps interpolated text in a single Text', async () => {
+    const count = 3;
+    await render(<Host>Você tem {count} itens</Host>);
+    expect(screen.getByText('Você tem 3 itens')).toBeTruthy();
   });
 
-  test('returns elements, empty values and element-only arrays as they are', () => {
-    const element = <View />;
-    const elements = [<View key="a" />, null, false];
-    expect(renderTextChildren(element, wrap)).toBe(element);
-    expect(renderTextChildren(elements, wrap)).toBe(elements);
-    expect(renderTextChildren(null, wrap)).toBeNull();
-    expect(isTextLike(true)).toBe(false);
+  test('uses the wrap function when one is given', async () => {
+    await render(<Host wrapFn>{2024}</Host>);
+    expect(screen.getByTestId('wrapped').props.children).toBe('2024');
   });
 
-  test('textOf flattens text-like content and gives up on elements', () => {
-    expect(textOf(2024)).toBe('2024');
-    expect(textOf(['Você tem ', 3, null, ' itens'])).toBe('Você tem 3 itens');
-    expect(textOf(['a', <View key="v" />])).toBeUndefined();
-    expect(textOf(<Text>a</Text>)).toBeUndefined();
+  test('keeps elements raw and wraps each text run around them', async () => {
+    await render(
+      <Host wrapFn>
+        <View testID="icon" /> Negrito {1}
+      </Host>
+    );
+    expect(screen.getByTestId('icon')).toBeTruthy();
+    expect(screen.getByTestId('wrapped').props.children).toBe(' Negrito 1');
+  });
+
+  test('returns element-only children untouched', async () => {
+    const element = <View testID="only" />;
+    expect(renderTextChildren(element, {})).toBe(element);
+  });
+
+  test('returns null for empty content, including empty strings', async () => {
+    expect(renderTextChildren(null)).toBeNull();
+    expect(renderTextChildren([false, undefined, ''])).toBeNull();
+  });
+
+  test('does not repeat keys when a fragment sits next to elements', async () => {
+    const spy = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    await render(
+      <Host>
+        <View testID="a" />
+        <>
+          <View testID="b" />
+          texto
+        </>
+      </Host>
+    );
+    expect(screen.getByTestId('a')).toBeTruthy();
+    expect(screen.getByTestId('b')).toBeTruthy();
+    expect(screen.getByText('texto')).toBeTruthy();
+    expect(spy).not.toHaveBeenCalled();
+    spy.mockRestore();
+  });
+});
+
+describe('isTextLike and textOf', () => {
+  test('detect text inside arrays and fragments', async () => {
+    expect(isTextLike(['a', 1])).toBe(true);
+    expect(isTextLike(<>{'x'}</>)).toBe(true);
+    expect(isTextLike(<View />)).toBe(false);
+    expect(isTextLike('')).toBe(false);
+  });
+
+  test('textOf joins text-only content and refuses elements', async () => {
+    expect(textOf(['Olá ', 2])).toBe('Olá 2');
+    expect(textOf([<View key="v" />, 'x'])).toBeUndefined();
+    expect(textOf(null)).toBeUndefined();
   });
 });

@@ -7,11 +7,15 @@ import { ButtonBadgeDemo } from '../demos/ButtonBadgeDemo';
 import { CameraDemo } from '../demos/CameraDemo';
 import { CardsListsDemo } from '../demos/CardsListsDemo';
 import { DataDisplayDemo } from '../demos/DataDisplayDemo';
+import { ChoiceControlsDemo } from '../demos/ChoiceControlsDemo';
 import { DisplayDemo } from '../demos/DisplayDemo';
+import { FeedbackDisplayDemo } from '../demos/FeedbackDisplayDemo';
 import { FormControlsDemo } from '../demos/FormControlsDemo';
 import { FoundationsDemo } from '../demos/FoundationsDemo';
+import { LayoutDisplayDemo } from '../demos/LayoutDisplayDemo';
 import { MasksDemo } from '../demos/MasksDemo';
 import { ModalSheetDemo } from '../demos/ModalSheetDemo';
+import { TextInputsDemo } from '../demos/TextInputsDemo';
 import { createStyles } from './styles.module';
 
 export type DemoRendererProps = {
@@ -38,11 +42,19 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <DisplayDemo />;
     case 'data-display':
       return <DataDisplayDemo />;
+    case 'text-inputs':
+      return <TextInputsDemo />;
     case 'modal-sheet':
       return <ModalSheetDemo />;
     case 'camera':
       return <CameraDemo />;
     case 'masks':
       return <MasksDemo />;
+    case 'feedback-display':
+      return <FeedbackDisplayDemo />;
+    case 'choice-controls':
+      return <ChoiceControlsDemo />;
+    case 'layout-display':
+      return <LayoutDisplayDemo />;
   }
 }

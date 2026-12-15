@@ -1,0 +1,128 @@
+import type { ReactNode } from 'react';
+import { type StyleProp, View, type ViewStyle } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
+
+import { useStyles, useTheme } from '@/shared/hooks';
+
+import { Button } from '../Button';
+import { ThemedText } from '../ThemedText';
+import { createStyles } from './styles.module';
+
+const ABORT_LIKE_NAMES: ReadonlySet<string> = new Set([
+  'AbortError',
+  'SessionSupersededError',
+  'ResumableUploadSupersededError',
+]);
+
+/**
+ * Tells an abort from a failure by the error `name`, not `instanceof`, so it
+ * works on React Native runtimes without `DOMException`. Ported from the web
+ * SDK's `isAbortLikeError`.
+ */
+function isAbortLikeError(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) {
+    return false;
+  }
+  const name: unknown = (error as { name?: unknown }).name;
+  return typeof name === 'string' && ABORT_LIKE_NAMES.has(name);
+}
+
+/**
+ * Props of {@link ErrorState}. Mirrors the web SDK `ErrorStateProps`.
+ *
+ * Platform divergences: `className` becomes `style`; `title` and
+ * `description` are strings (rendered inside `ThemedText`), and their
+ * defaults are fixed PT-BR copy because the native SDK has no i18n catalog.
+ */
+export type ErrorStateProps = {
+  /** Heading. Default `"Algo deu errado"`. */
+  title?: string;
+  /** Body text. Default `"Não foi possível carregar essas informações."`; pass `""` to hide. */
+  description?: string;
+  /** Shows a secondary retry button that calls this when pressed. */
+  onRetry?: () => void;
+  /** Retry button label. Default `"Tentar novamente"`. */
+  retryLabel?: string;
+  /** Replaces the default warning-triangle icon. */
+  icon?: ReactNode;
+  /**
+   * The caught error this state reports. When it is an abort (`AbortError`,
+   * `SessionSupersededError`, `ResumableUploadSupersededError`) the component
+   * renders nothing, since the stop was intentional.
+   */
+  error?: unknown;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
+};
+
+/**
+ * Error placeholder with an optional retry CTA, laid out like `EmptyState`.
+ * Use it when a request fails. Passing an aborted `error` renders nothing.
+ *
+ * @example
+ * <ErrorState description="Não foi possível carregar" onRetry={refetch} />
+ */
+export function ErrorState({
+  title,
+  description,
+  onRetry,
+  retryLabel,
+  icon,
+  error,
+  style,
+  testID,
+}: ErrorStateProps) {
+  const theme = useTheme();
+  const styles = useStyles(createStyles);
+
+  if (isAbortLikeError(error)) {
+    return null;
+  }
+
+  const resolvedDescription =
+    description === undefined
+      ? 'Não foi possível carregar essas informações.'
+      : description;
+
+  return (
+    <View testID={testID} style={[styles.container, style]}>
+      <View style={styles.iconWrapper}>
+        {icon ?? (
+          <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
+            <Path
+              d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+              stroke={theme.colors.danger}
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </Svg>
+        )}
+      </View>
+
+      <View style={styles.textGroup}>
+        <ThemedText type="heading" role="heading" style={styles.title}>
+          {title ?? 'Algo deu errado'}
+        </ThemedText>
+        {resolvedDescription ? (
+          <ThemedText
+            type="small"
+            themeColor="textSecondary"
+            style={styles.description}>
+            {resolvedDescription}
+          </ThemedText>
+        ) : null}
+      </View>
+
+      {onRetry ? (
+        <Button
+          label={retryLabel ?? 'Tentar novamente'}
+          onPress={onRetry}
+          variant="secondary"
+          size="md"
+          style={styles.action}
+        />
+      ) : null}
+    </View>
+  );
+}

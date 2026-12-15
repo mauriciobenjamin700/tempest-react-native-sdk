@@ -88,6 +88,69 @@ const custom = createTheme('light', { colors: { accent: '#4F6EF7' } });`,
     tags: ['accordion', 'section', 'stat', 'kpi', 'money', 'currency', 'time', 'truncate', 'rating', 'stars'],
   },
   {
+    slug: 'feedback-display',
+    name: 'Feedback & Loading',
+    category: 'UI Primitives',
+    description:
+      'Alert e Banner com tons semânticos, ErrorState com retry, Progress determinado/indeterminado, Spinner e Skeleton que respeitam reduced motion.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { Alert, Banner, ErrorState, Progress, Skeleton, Spinner } from '@/shared/components/ui';
+
+<Alert variant="success" title="Salvo" description="Alterações aplicadas." onClose={hide} />
+<Progress value={uploaded} max={total} label="Enviando arquivo" showLabel />
+<ErrorState onRetry={refetch} />`,
+    tags: ['alert', 'banner', 'error', 'progress', 'spinner', 'skeleton', 'loading', 'feedback'],
+  },
+  {
+    slug: 'layout-display',
+    name: 'Layout & Display',
+    category: 'UI Primitives',
+    description:
+      'Tag removível, AvatarGroup com chip +N, Spacer, Center, AspectRatio e Image com fallback sobre expo-image.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { AspectRatio, AvatarGroup, Image, Tag } from '@/shared/components/ui';
+
+<Tag variant="primary" onRemove={removeFilter}>São Paulo</Tag>
+<AvatarGroup label="Participantes" max={3} items={people} onOverflowClick={openAll} />
+<AspectRatio ratio={16 / 9}>
+  <Image src={cover} fallback={placeholder} alt="Capa" style={{ width: '100%', height: '100%' }} />
+</AspectRatio>`,
+    tags: ['tag', 'chip', 'avatar-group', 'spacer', 'center', 'aspect-ratio', 'image', 'layout'],
+  },
+  {
+    slug: 'choice-controls',
+    name: 'Choice Controls',
+    category: 'UI Primitives',
+    description:
+      'Checkbox com estado indeterminado, Radio/RadioGroup, Switch, Toggle e ToggleGroup (single/multiple), controlados ou não.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { Checkbox, RadioGroup, Radio, Switch, ToggleGroup, ToggleGroupItem } from '@/shared/components/ui';
+
+<Checkbox label="Aceito os termos" checked={accepted} onChange={setAccepted} />
+<RadioGroup value={plan} onChange={setPlan}>
+  <Radio value="pro" label="Pro" />
+</RadioGroup>
+<ToggleGroup type="multiple" value={formats} onValueChange={setFormats}>
+  <ToggleGroupItem value="bold">B</ToggleGroupItem>
+</ToggleGroup>`,
+    tags: ['checkbox', 'radio', 'switch', 'toggle', 'toggle-group', 'choice', 'form'],
+  },
+  {
+    slug: 'text-inputs',
+    name: 'Text Inputs',
+    category: 'UI Primitives',
+    description:
+      'Textarea multilinha, PasswordInput com alternância mostrar/ocultar e medidor de força, PinInput com N caixas, colagem e onComplete, e ErrorText anunciado como alerta.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { ErrorText, PasswordInput, PinInput, Textarea } from '@/shared/components/ui';
+
+<Textarea label="Observações" rows={4} value={notes} onChangeText={setNotes} />
+<PasswordInput label="Senha" showStrength autoComplete="new-password" />
+<PinInput length={6} onComplete={(otp) => verify(otp)} />
+<ErrorText>{error}</ErrorText>`,
+    tags: ['textarea', 'password', 'pin', 'otp', 'error', 'form', 'field'],
+  },
+  {
     slug: 'modal-sheet',
     name: 'ModalSheet',
     category: 'Overlays & Media',

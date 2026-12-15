@@ -29,6 +29,14 @@ function getInitials(name?: string): string {
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
+/**
+ * Round user picture with an initials fallback. The container is one
+ * `accessible` image named after `name` (default `'Avatar'`), so screen
+ * readers focus the whole avatar instead of reading the initials text.
+ *
+ * @example
+ * <Avatar uri={user.photo} name={user.name} size="lg" />
+ */
 export function Avatar({
   uri,
   name,
@@ -42,6 +50,7 @@ export function Avatar({
   return (
     <View
       testID={testID}
+      accessible
       accessibilityRole="image"
       accessibilityLabel={name ?? 'Avatar'}
       style={[styles.base, styles[`size_${size}`], style]}>
