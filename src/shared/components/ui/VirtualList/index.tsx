@@ -11,6 +11,7 @@ import {
 import { useStyles } from '@/shared/hooks';
 import { renderTextChildren } from '@/shared/utils';
 
+import { BoundedScrollScope } from './boundedScroll';
 import { createStyles } from './styles.module';
 import { windowSizeFor } from './windowSize';
 
@@ -22,6 +23,15 @@ import { windowSizeFor } from './windowSize';
  * dropped in favour of `style`, and `overscan` is converted into the
  * `FlatList` `windowSize` (viewport units) because `FlatList` renders whole
  * viewports, not rows.
+ *
+ * Nesting: like the web version the list is a fixed-height scroller meant to
+ * sit inside a scrolling screen, so it always sets `nestedScrollEnabled`
+ * (without it Android hands every vertical drag to the outer `ScrollView`
+ * and the list never scrolls). Give it a **numeric** `height` when it sits
+ * in a same-direction `ScrollView`: that bounded viewport keeps windowing
+ * intact and silences React Native's nesting error. With a percent or
+ * `"auto"` height inside a scroller the error is logged on purpose — make
+ * the list the screen's scroller instead of nesting it.
  */
 export type VirtualListProps<T> = {
   items: readonly T[];
@@ -111,16 +121,19 @@ export function VirtualList<T>({
   );
 
   return (
-    <FlatList
-      data={items}
-      renderItem={renderRow}
-      keyExtractor={(item, index) => String(getKey ? getKey(item, index) : index)}
-      getItemLayout={getItemLayout}
-      windowSize={windowSizeFor(height, itemHeight, overscan)}
-      maxToRenderPerBatch={Math.max(1, overscan * 2)}
-      role="list"
-      accessibilityLabel={label}
-      style={[styles.list, { height }, style]}
-    />
+    <BoundedScrollScope height={height}>
+      <FlatList
+        data={items}
+        renderItem={renderRow}
+        keyExtractor={(item, index) => String(getKey ? getKey(item, index) : index)}
+        getItemLayout={getItemLayout}
+        windowSize={windowSizeFor(height, itemHeight, overscan)}
+        maxToRenderPerBatch={Math.max(1, overscan * 2)}
+        nestedScrollEnabled
+        role="list"
+        accessibilityLabel={label}
+        style={[styles.list, { height }, style]}
+      />
+    </BoundedScrollScope>
   );
 }

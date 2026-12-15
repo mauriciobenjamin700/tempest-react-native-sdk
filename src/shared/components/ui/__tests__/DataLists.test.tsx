@@ -1,5 +1,6 @@
 import { render } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import type { ReactNode } from 'react';
+import { ScrollView, Text } from 'react-native';
 
 import { DataList, VirtualList } from '../index';
 import { windowSizeFor } from '../VirtualList/windowSize';
@@ -9,6 +10,18 @@ type HostInstance = Awaited<ReturnType<typeof render>>['container'];
 /** Nodes carrying `role`; RNTL `*ByRole` skips structural roles on plain views. */
 function nodesWithRole(container: HostInstance, role: string): HostInstance[] {
   return container.queryAll((node) => node.props.role === role);
+}
+
+/**
+ * The jest `ScrollView` mock never provides `ScrollView.Context`, which the
+ * native one does — so this restores it to reproduce the nesting check.
+ */
+function NativeVerticalScrollView({ children }: { children: ReactNode }) {
+  return (
+    <ScrollView>
+      <ScrollView.Context.Provider value={{ horizontal: false }}>{children}</ScrollView.Context.Provider>
+    </ScrollView>
+  );
 }
 
 type Row = { id: string; name: string };
@@ -76,6 +89,31 @@ describe('VirtualList', () => {
     const list = getByLabelText('Lista');
 
     expect(list.props.getItemLayout(many, 10)).toEqual({ length: 40, offset: 400, index: 10 });
+  });
+
+  test('scrolls inside a vertical ScrollView: nested scrolling on, no nesting error', async () => {
+    const error = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { getByLabelText } = await render(
+      <NativeVerticalScrollView>
+        <VirtualList items={many} itemHeight={40} height={400} label="Aninhada" renderItem={(row) => row.name} />
+      </NativeVerticalScrollView>
+    );
+
+    expect(getByLabelText('Aninhada').props.nestedScrollEnabled).toBe(true);
+    expect(error.mock.calls.flat().join(' ')).not.toMatch(/should never be nested/);
+    error.mockRestore();
+  });
+
+  test('keeps the nesting check when the viewport height is not a fixed number', async () => {
+    const error = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    await render(
+      <NativeVerticalScrollView>
+        <VirtualList items={many} itemHeight={40} height="auto" label="Solta" renderItem={(row) => row.name} />
+      </NativeVerticalScrollView>
+    );
+
+    expect(error.mock.calls.flat().join(' ')).toMatch(/should never be nested/);
+    error.mockRestore();
   });
 
   test('windowSizeFor converts overscan rows into viewports', () => {

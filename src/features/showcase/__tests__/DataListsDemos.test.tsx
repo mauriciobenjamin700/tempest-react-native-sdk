@@ -1,4 +1,5 @@
 import { fireEvent, render } from '@testing-library/react-native';
+import { ScrollView } from 'react-native';
 
 import { DataListsDemo } from '../components/demos/DataListsDemo';
 import { FiltersDemo } from '../components/demos/FiltersDemo';
@@ -15,6 +16,21 @@ describe('Data list demos', () => {
     expect(getByText('Evento 1')).toBeTruthy();
     expect(getByText('Ada Lovelace')).toBeTruthy();
     expect(getByText('Pagamento aprovado')).toBeTruthy();
+  });
+
+  test('DataListsDemo nests its VirtualList in a vertical ScrollView without the nesting error', async () => {
+    const error = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { getByLabelText } = await render(
+      <ScrollView>
+        <ScrollView.Context.Provider value={{ horizontal: false }}>
+          <DataListsDemo />
+        </ScrollView.Context.Provider>
+      </ScrollView>
+    );
+
+    expect(getByLabelText('Eventos').props.nestedScrollEnabled).toBe(true);
+    expect(error.mock.calls.flat().join(' ')).not.toMatch(/should never be nested/);
+    error.mockRestore();
   });
 
   test('TreeTransferDemo selects tree nodes and moves roles', async () => {
