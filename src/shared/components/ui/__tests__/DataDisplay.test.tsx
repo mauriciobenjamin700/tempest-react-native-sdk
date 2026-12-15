@@ -6,6 +6,7 @@ import { lightTheme } from '@/styles';
 import {
   Accordion,
   Money,
+  RatingStars,
   RelativeTime,
   SectionHeader,
   Stat,
@@ -233,6 +234,46 @@ describe('Data display primitives', () => {
       await fireEvent.press(getByRole('button'));
       expect(onExpandedChange).toHaveBeenCalledWith(true);
       expect(getByText('Texto longo').props.numberOfLines).toBe(1);
+    });
+  });
+
+  describe('RatingStars', () => {
+    test('interactive: pressing a star calls onChange and checks the current value', async () => {
+      const onChange = jest.fn();
+      const { getByRole, getAllByRole, getByTestId } = await render(
+        <RatingStars testID="rating" value={3} onChange={onChange} />
+      );
+
+      const group = getByTestId('rating');
+      expect(group.props.accessibilityRole).toBe('radiogroup');
+      expect(group.props.accessibilityLabel).toBe('Avaliação');
+      expect(group.props.accessibilityValue).toEqual({ min: 0, max: 5, now: 3, text: '3/5' });
+      expect(getAllByRole('radio')).toHaveLength(5);
+      expect(getByRole('radio', { name: '3 estrelas' }).props.accessibilityState.checked).toBe(
+        true
+      );
+
+      await fireEvent.press(getByRole('radio', { name: '1 estrela' }));
+      expect(onChange).toHaveBeenCalledWith(1);
+    });
+
+    test('readonly and disabled block onChange', async () => {
+      const onChange = jest.fn();
+      const { getByRole, getByTestId, rerender } = await render(
+        <RatingStars testID="rating" value={2} max={3} readonly onChange={onChange} label="Nota" />
+      );
+
+      const star = getByRole('radio', { name: '3 estrelas' });
+      expect(star.props.accessibilityState.disabled).toBe(true);
+      await fireEvent.press(star);
+
+      await rerender(
+        <RatingStars testID="rating" value={2} max={3} disabled onChange={onChange} label="Nota" />
+      );
+      expect(getByTestId('rating').props.accessibilityLabel).toBe('Nota');
+      expect(getByTestId('rating').props.accessibilityState.disabled).toBe(true);
+      await fireEvent.press(getByRole('radio', { name: '1 estrela' }));
+      expect(onChange).not.toHaveBeenCalled();
     });
   });
 });
