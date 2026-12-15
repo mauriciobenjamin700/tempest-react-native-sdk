@@ -11,7 +11,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Componentes | 140 | 109 | 10 | 0 | 0 | 21 | 0 |
 | Hooks | 56 | 38 | 0 | 0 | 0 | 18 | 0 |
-| Módulos | 42 | 0 | 1 | 0 | 0 | 4 | 37 |
+| Módulos | 42 | 9 | 1 | 0 | 0 | 4 | 28 |
 
 ## Componentes
 
@@ -227,20 +227,20 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | app | ⏳ pendente |  |
 | audio | ⏳ pendente |  |
 | auth | ⏳ pendente |  |
-| br | ⏳ pendente |  |
+| br | ✅ portado |  |
 | capture | ⏳ pendente |  |
 | charts | 🔁 equivalente nativo | `AreaChart, BarChart, LineChart, PieChart` — Exportados da raiz e desenhados com react-native-svg (sem recharts). RadarChart e as escalas de token CSS (sequentialScale/divergingScale) ainda não portados. |
-| data | ⏳ pendente |  |
+| data | ✅ portado |  |
 | editor | ⛔ não se aplica | Editor rich text baseado em DOM. |
 | error-boundary | ⏳ pendente |  |
 | feature-flags | ⏳ pendente |  |
-| forms | ⏳ pendente |  |
+| forms | ✅ portado |  |
 | geo | ⏳ pendente |  |
-| http | ⏳ pendente |  |
-| i18n | ⏳ pendente |  |
+| http | ✅ portado |  |
+| i18n | ✅ portado |  |
 | icons | ⏳ pendente |  |
 | imaging | ⏳ pendente |  |
-| logger | ⏳ pendente |  |
+| logger | ✅ portado |  |
 | neural | ⏳ pendente |  |
 | node-css-loader | ⛔ não se aplica | Loader de CSS para Node; o app não usa CSS. |
 | oauth | ⏳ pendente |  |
@@ -248,19 +248,19 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | payments | ⏳ pendente |  |
 | perf | ⏳ pendente |  |
 | push | ⏳ pendente |  |
-| query | ⏳ pendente |  |
+| query | ✅ portado |  |
 | router | ⏳ pendente |  |
 | share | ⏳ pendente |  |
 | speech | ⏳ pendente |  |
 | sse | ⏳ pendente |  |
-| store | ⏳ pendente |  |
+| store | ✅ portado |  |
 | styles | ⏳ pendente |  |
 | sw | ⛔ não se aplica | Service worker não existe no nativo. |
 | tabular | ⏳ pendente |  |
 | telemetry | ⏳ pendente |  |
 | testing | ⏳ pendente |  |
 | theme | ⏳ pendente |  |
-| utils | ⏳ pendente |  |
+| utils | ✅ portado |  |
 | vision | ⏳ pendente |  |
 | vite | ⛔ não se aplica | Plugin de build do Vite; o app usa Metro. |
 | webrtc | ⏳ pendente |  |

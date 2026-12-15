@@ -634,7 +634,7 @@
       "status": "pending"
     },
     "br": {
-      "status": "pending"
+      "status": "ported"
     },
     "capture": {
       "status": "pending"
@@ -645,7 +645,7 @@
       "note": "Exportados da raiz e desenhados com react-native-svg (sem recharts). RadarChart e as escalas de token CSS (sequentialScale/divergingScale) ainda não portados."
     },
     "data": {
-      "status": "pending"
+      "status": "ported"
     },
     "editor": {
       "status": "not-applicable",
@@ -658,16 +658,16 @@
       "status": "pending"
     },
     "forms": {
-      "status": "pending"
+      "status": "ported"
     },
     "geo": {
       "status": "pending"
     },
     "http": {
-      "status": "pending"
+      "status": "ported"
     },
     "i18n": {
-      "status": "pending"
+      "status": "ported"
     },
     "icons": {
       "status": "pending"
@@ -676,7 +676,7 @@
       "status": "pending"
     },
     "logger": {
-      "status": "pending"
+      "status": "ported"
     },
     "neural": {
       "status": "pending"
@@ -701,7 +701,7 @@
       "status": "pending"
     },
     "query": {
-      "status": "pending"
+      "status": "ported"
     },
     "router": {
       "status": "pending"
@@ -716,7 +716,7 @@
       "status": "pending"
     },
     "store": {
-      "status": "pending"
+      "status": "ported"
     },
     "styles": {
       "status": "pending"
@@ -738,7 +738,7 @@
       "status": "pending"
     },
     "utils": {
-      "status": "pending"
+      "status": "ported"
     },
     "vision": {
       "status": "pending"
