@@ -21,6 +21,7 @@ import {
 import {
   createTheme,
   type AppTheme,
+  type CreateThemeOptions,
   type ThemeMode,
   type ThemeOverrides,
   type ThemePreference,
@@ -65,8 +66,8 @@ export type TempestProviderProps = PropsWithChildren<{
   camera?: CameraAdapter;
   initialThemePreference?: ThemePreference;
   themeOverrides?: {
-    light?: ThemeOverrides;
-    dark?: ThemeOverrides;
+    light?: ThemeOverrides | CreateThemeOptions;
+    dark?: ThemeOverrides | CreateThemeOptions;
   };
   defaultProfile?: UserProfile;
 }>;
