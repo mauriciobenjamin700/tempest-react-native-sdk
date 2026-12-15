@@ -11,7 +11,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Componentes | 140 | 109 | 10 | 0 | 0 | 21 | 0 |
 | Hooks | 56 | 38 | 0 | 0 | 0 | 18 | 0 |
-| Módulos | 42 | 11 | 1 | 0 | 0 | 4 | 26 |
+| Módulos | 42 | 22 | 2 | 0 | 0 | 4 | 14 |
 
 ## Componentes
 
@@ -227,20 +227,20 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | app | ⏳ pendente |  |
 | audio | ✅ portado |  |
 | auth | ✅ portado | Portado em src/services/auth; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/auth/index.ts. |
-| br | ⏳ pendente |  |
+| br | ✅ portado |  |
 | capture | ✅ portado |  |
 | charts | 🔁 equivalente nativo | `AreaChart, BarChart, LineChart, PieChart` — Exportados da raiz e desenhados com react-native-svg (sem recharts). RadarChart e as escalas de token CSS (sequentialScale/divergingScale) ainda não portados. |
-| data | ⏳ pendente |  |
+| data | ✅ portado |  |
 | editor | ⛔ não se aplica | Editor rich text baseado em DOM. |
-| error-boundary | ⏳ pendente |  |
+| error-boundary | ✅ portado |  |
 | feature-flags | ⏳ pendente |  |
-| forms | ⏳ pendente |  |
+| forms | ✅ portado |  |
 | geo | ✅ portado | Portado em src/services/geo; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/geo/index.ts. |
-| http | ⏳ pendente |  |
-| i18n | ⏳ pendente |  |
+| http | ✅ portado |  |
+| i18n | ✅ portado |  |
 | icons | ⏳ pendente |  |
 | imaging | ✅ portado |  |
-| logger | ⏳ pendente |  |
+| logger | ✅ portado |  |
 | neural | ⏳ pendente |  |
 | node-css-loader | ⛔ não se aplica | Loader de CSS para Node; o app não usa CSS. |
 | oauth | ✅ portado |  |
@@ -248,19 +248,19 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | payments | ⏳ pendente |  |
 | perf | ⏳ pendente |  |
 | push | ✅ portado |  |
-| query | ⏳ pendente |  |
+| query | ✅ portado |  |
 | router | ⏳ pendente |  |
 | share | ✅ portado | exportado por `src/sdk` |
 | speech | ✅ portado |  |
 | sse | ⏳ pendente |  |
-| store | ⏳ pendente |  |
-| styles | ⏳ pendente |  |
+| store | ✅ portado |  |
+| styles | 🔁 equivalente nativo | `createStyles / useStyles + tokens de src/styles` — O módulo web entrega CSS; no nativo os estilos são StyleSheet tipado a partir dos mesmos tokens. |
 | sw | ⛔ não se aplica | Service worker não existe no nativo. |
 | tabular | ⏳ pendente |  |
 | telemetry | ⏳ pendente |  |
 | testing | ⏳ pendente |  |
-| theme | ⏳ pendente |  |
-| utils | ⏳ pendente |  |
+| theme | ✅ portado | createTheme aceita o formato de override do web SDK; tokens do web SDK expostos como aliases em theme.colors. |
+| utils | ✅ portado |  |
 | vision | ⏳ pendente |  |
 | vite | ⛔ não se aplica | Plugin de build do Vite; o app usa Metro. |
 | webrtc | ⏳ pendente |  |

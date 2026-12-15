@@ -635,7 +635,7 @@
       "note": "Portado em src/services/auth; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/auth/index.ts."
     },
     "br": {
-      "status": "pending"
+      "status": "ported"
     },
     "capture": {
       "status": "ported"
@@ -646,30 +646,30 @@
       "note": "Exportados da raiz e desenhados com react-native-svg (sem recharts). RadarChart e as escalas de token CSS (sequentialScale/divergingScale) ainda não portados."
     },
     "data": {
-      "status": "pending"
+      "status": "ported"
     },
     "editor": {
       "status": "not-applicable",
       "reason": "Editor rich text baseado em DOM."
     },
     "error-boundary": {
-      "status": "pending"
+      "status": "ported"
     },
     "feature-flags": {
       "status": "pending"
     },
     "forms": {
-      "status": "pending"
+      "status": "ported"
     },
     "geo": {
       "status": "ported",
       "note": "Portado em src/services/geo; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/geo/index.ts."
     },
     "http": {
-      "status": "pending"
+      "status": "ported"
     },
     "i18n": {
-      "status": "pending"
+      "status": "ported"
     },
     "icons": {
       "status": "pending"
@@ -678,7 +678,7 @@
       "status": "ported"
     },
     "logger": {
-      "status": "pending"
+      "status": "ported"
     },
     "neural": {
       "status": "pending"
@@ -704,7 +704,7 @@
       "status": "ported"
     },
     "query": {
-      "status": "pending"
+      "status": "ported"
     },
     "router": {
       "status": "pending"
@@ -720,10 +720,12 @@
       "status": "pending"
     },
     "store": {
-      "status": "pending"
+      "status": "ported"
     },
     "styles": {
-      "status": "pending"
+      "status": "native-equivalent",
+      "as": "createStyles / useStyles + tokens de src/styles",
+      "note": "O módulo web entrega CSS; no nativo os estilos são StyleSheet tipado a partir dos mesmos tokens."
     },
     "sw": {
       "status": "not-applicable",
@@ -739,10 +741,11 @@
       "status": "pending"
     },
     "theme": {
-      "status": "pending"
+      "status": "ported",
+      "note": "createTheme aceita o formato de override do web SDK; tokens do web SDK expostos como aliases em theme.colors."
     },
     "utils": {
-      "status": "pending"
+      "status": "ported"
     },
     "vision": {
       "status": "pending"
