@@ -3,6 +3,7 @@ import { type StyleProp, Text, View, type ViewProps, type ViewStyle } from 'reac
 
 import { formatPixRemaining, type PixCharge } from '@/services/payments';
 import { useStyles } from '@/shared/hooks';
+import { renderTextChildren } from '@/shared/utils';
 
 import { Alert } from '../Alert';
 import { Image } from '../Image';
@@ -34,7 +35,10 @@ export type PixCheckoutProps = Omit<ViewProps, 'children' | 'style'> & {
   formatRemaining?: (ms: number) => string;
   /** Called after the copia-e-cola reaches the clipboard. */
   onCopied?: () => void;
-  /** Rendered under the status, e.g. a "gerar novo Pix" button for a final state. */
+  /**
+   * Rendered under the status, e.g. a "gerar novo Pix" button for a final
+   * state. Plain text is wrapped in a `Text`, so a string is safe on native.
+   */
   footer?: ReactNode;
   style?: StyleProp<ViewStyle>;
 };
@@ -119,7 +123,9 @@ export function PixCheckout({
           />
         </>
       ) : null}
-      {footer !== undefined ? footer : null}
+      {footer !== undefined && footer !== null ? (
+        <View style={styles.footer}>{renderTextChildren(footer, styles.description)}</View>
+      ) : null}
     </View>
   );
 }

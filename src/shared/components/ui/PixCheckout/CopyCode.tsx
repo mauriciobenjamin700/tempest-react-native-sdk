@@ -22,7 +22,8 @@ export type PixCopyCodeProps = {
 /**
  * Copia-e-cola line plus copy button, the native stand-in for the web SDK
  * `CopyButton`. Uses `expo-clipboard`; on web `setStringAsync` may resolve
- * `false` (async clipboard refused), and then `onCopied` is not called.
+ * `false` (async clipboard refused) or reject; either way the copy is
+ * treated as not done, the label stays idle and `onCopied` is not called.
  */
 export function PixCopyCode({ code, copyLabel, copiedLabel, onCopied }: PixCopyCodeProps) {
   const styles = useStyles(createStyles);
@@ -35,7 +36,7 @@ export function PixCopyCode({ code, copyLabel, copiedLabel, onCopied }: PixCopyC
   }, [copied]);
 
   const copy = async (): Promise<void> => {
-    const ok = await Clipboard.setStringAsync(code);
+    const ok = await Clipboard.setStringAsync(code).catch(() => false);
     if (!ok) return;
     setCopied(true);
     onCopied?.();

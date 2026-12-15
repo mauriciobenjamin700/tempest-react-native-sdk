@@ -87,6 +87,40 @@ describe('PixCheckout', () => {
     expect(queryByTestId('pix-checkout-code')).toBeNull();
   });
 
+  test('wraps a text footer in a Text so native does not throw', async () => {
+    const { getByText } = await render(
+      <PixCheckout charge={charge({ status: 'expired' })} footer="Gere um novo Pix" />
+    );
+    expect(getByText('Gere um novo Pix').type).toBe('Text');
+  });
+
+  test('swallows a clipboard rejection and keeps the idle label', async () => {
+    (Clipboard.setStringAsync as jest.Mock).mockRejectedValueOnce(new Error('denied'));
+    const onCopied = jest.fn();
+    const { getByRole } = await render(<PixCheckout charge={charge()} onCopied={onCopied} />);
+    await act(async () => {
+      fireEvent.press(getByRole('button', { name: 'Copiar código' }));
+    });
+    expect(onCopied).not.toHaveBeenCalled();
+    expect(getByRole('button', { name: 'Copiar código' })).toBeTruthy();
+  });
+
+  test('a new charge does not reuse the stale clock of an expired one', async () => {
+    const view = await render(
+      <PixCheckout charge={charge({ expires_at: new Date(NOW + 1000).toISOString() })} />
+    );
+    await act(async () => {
+      jest.advanceTimersByTime(10 * 60_000);
+    });
+    jest.setSystemTime(NOW + 20 * 60_000);
+    await view.rerender(
+      <PixCheckout
+        charge={charge({ expires_at: new Date(NOW + 15 * 60_000).toISOString() })}
+      />
+    );
+    expect(view.queryByTestId('pix-checkout-code')).toBeNull();
+  });
+
   test('qrImageSource rejects malformed Base64', () => {
     expect(qrImageSource('not base64!')).toBeNull();
     expect(qrImageSource(`data:image/png;base64,${PNG}`)).toBe(`data:image/png;base64,${PNG}`);

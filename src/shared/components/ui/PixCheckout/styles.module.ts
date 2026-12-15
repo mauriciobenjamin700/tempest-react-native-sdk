@@ -51,6 +51,10 @@ export function createStyles(theme: AppTheme) {
       color: theme.colors.textMuted,
       textAlign: 'center',
     },
+    footer: {
+      gap: theme.spacing.sm,
+      alignItems: 'stretch',
+    },
     copy: {
       gap: theme.spacing.sm,
     },
