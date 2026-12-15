@@ -159,6 +159,7 @@ describe('Carousel', () => {
     await fireEvent(getByTestId('carousel-viewport'), 'layout', {
       nativeEvent: { layout: { width: 300, height: 200, x: 0, y: 0 } },
     });
+    await fireEvent(getByTestId('carousel-track'), 'scrollBeginDrag');
     await fireEvent(getByTestId('carousel-track'), 'momentumScrollEnd', {
       nativeEvent: { contentOffset: { x: 600, y: 0 } },
     });

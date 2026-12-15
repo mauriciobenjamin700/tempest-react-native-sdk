@@ -23,13 +23,13 @@ import { useCarouselScroll } from './useCarouselScroll';
 /**
  * Props of {@link Carousel}. Mirrors the web SDK `CarouselProps`.
  *
- * Platform divergences: the track is a horizontal paging `ScrollView`, so on
- * Android and iOS the slides also follow the finger and a settled swipe
- * updates the index (the web SDK only moves through arrows, dots and keys).
- * HTML attributes become `style`; Arrow Left/Right on the focused region work
- * on web (the region is only keyboard-focusable there, so it never groups
- * the arrows and dots into one element for TalkBack/VoiceOver).
- * The extra `locale` prop picks the labels (PT-BR default, English for `en`).
+ * Platform divergences: on Android and iOS the track is a paging
+ * `ScrollView`, so a settled swipe also updates the index. On web it does not
+ * scroll, as in the web SDK (react-native-web never reports where a DOM
+ * scroll settled, so a swipe would desync the index). HTML attributes become
+ * `style`; Arrow Left/Right on the focused region work on web, the only
+ * platform where the region is focusable (so it never groups the arrows and
+ * dots into one element for TalkBack/VoiceOver). The extra `locale` prop picks the labels (PT-BR default, English for `en`).
  */
 export type CarouselProps = {
   /** Slides — one visible at a time. */
@@ -85,7 +85,6 @@ export function Carousel({
   };
   const scrollRef = useRef<ScrollViewInstance>(null);
   const scroll = useCarouselScroll(scrollRef, current, goTo);
-
   const onKeyDown = (event: KeyDownEvent): void => {
     const { key } = event.nativeEvent;
     if (key !== 'ArrowRight' && key !== 'ArrowLeft') return;
@@ -106,7 +105,9 @@ export function Carousel({
           testID="carousel-track"
           horizontal
           pagingEnabled
+          scrollEnabled={Platform.OS !== 'web'}
           showsHorizontalScrollIndicator={false}
+          onScrollBeginDrag={scroll.onScrollBeginDrag}
           onMomentumScrollEnd={scroll.onMomentumScrollEnd}>
           {children.map((slide, slideIndex) => (
             <View
