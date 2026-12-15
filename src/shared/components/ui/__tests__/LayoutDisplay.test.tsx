@@ -140,6 +140,15 @@ describe('Layout & Display primitives', () => {
       });
     });
 
+    test('wraps text-like children in a themed Text', async () => {
+      const count = 2;
+      const { getByText } = await render(<Center>Você tem {count} itens</Center>);
+
+      expect(StyleSheet.flatten(getByText('Você tem 2 itens').props.style).color).toBe(
+        lightTheme.colors.text
+      );
+    });
+
     test('maps horizontal/vertical axes and respects fullWidth=false', async () => {
       const { getByTestId, rerender } = await render(
         <Center testID="center" axis="horizontal" fullWidth={false} />
@@ -170,6 +179,23 @@ describe('Layout & Display primitives', () => {
 
       await rerender(<AspectRatio testID="ratio" ratio={0} />);
       expect(StyleSheet.flatten(getByTestId('ratio').props.style).aspectRatio).toBeCloseTo(16 / 9);
+    });
+  });
+
+  describe('AspectRatio children', () => {
+    test('places children in the absolute fill layer and wraps text-like children', async () => {
+      const { getByText, rerender } = await render(
+        <AspectRatio>
+          <Text>Mídia</Text>
+        </AspectRatio>
+      );
+      const layer = StyleSheet.flatten(getByText('Mídia').parent?.props.style);
+      expect(layer).toMatchObject({ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 });
+
+      await rerender(<AspectRatio>Sem mídia ({0})</AspectRatio>);
+      expect(StyleSheet.flatten(getByText('Sem mídia (0)').props.style).color).toBe(
+        lightTheme.colors.text
+      );
     });
   });
 

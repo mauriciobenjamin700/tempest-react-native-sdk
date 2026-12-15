@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
+import { renderTextChildren } from '@/shared/utils';
 
 import { createStyles } from './styles.module';
 
@@ -24,6 +25,7 @@ export type CenterProps = Omit<ViewProps, 'style'> & {
   minHeight?: DimensionValue;
   /** When `true` (default), takes up `100%` width of the parent. */
   fullWidth?: boolean;
+  /** Content. Strings and numbers are wrapped in a themed `Text`; elements render as-is. */
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
 };
@@ -63,7 +65,7 @@ export function Center({
         style,
       ]}
       {...rest}>
-      {children}
+      {renderTextChildren(children, styles.text)}
     </View>
   );
 }

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { type StyleProp, View, type ViewProps, type ViewStyle } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
+import { renderTextChildren } from '@/shared/utils';
 
 import { createStyles } from './styles.module';
 
@@ -16,6 +17,7 @@ export type AspectRatioProps = Omit<ViewProps, 'style'> & {
    * Non-positive or non-finite values fall back to the default.
    */
   ratio?: number;
+  /** Content. Strings and numbers are wrapped in a themed `Text`; elements render as-is. */
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
 };
@@ -42,7 +44,7 @@ export function AspectRatio({ ratio = DEFAULT_RATIO, children, style, ...rest }:
 
   return (
     <View style={[styles.box, { aspectRatio: safeRatio }, style]} {...rest}>
-      <View style={styles.fill}>{children}</View>
+      <View style={styles.fill}>{renderTextChildren(children, styles.text)}</View>
     </View>
   );
 }

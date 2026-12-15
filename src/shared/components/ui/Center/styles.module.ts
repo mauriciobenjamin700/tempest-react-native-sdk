@@ -1,6 +1,8 @@
 import { StyleSheet } from 'react-native';
 
-export function createStyles() {
+import type { AppTheme } from '@/styles';
+
+export function createStyles(theme: AppTheme) {
   return StyleSheet.create({
     axis_both: {
       alignItems: 'center',
@@ -14,6 +16,9 @@ export function createStyles() {
     },
     fullWidth: {
       width: '100%',
+    },
+    text: {
+      color: theme.colors.text,
     },
   });
 }

@@ -1,6 +1,8 @@
 import { StyleSheet } from 'react-native';
 
-export function createStyles() {
+import type { AppTheme } from '@/styles';
+
+export function createStyles(theme: AppTheme) {
   return StyleSheet.create({
     box: {
       width: '100%',
@@ -9,6 +11,9 @@ export function createStyles() {
     },
     fill: {
       ...StyleSheet.absoluteFill,
+    },
+    text: {
+      color: theme.colors.text,
     },
   });
 }
