@@ -237,6 +237,18 @@ describe('Feedback display primitives', () => {
       expect(fill.backgroundColor).toBe(lightTheme.colors.success);
     });
 
+    test.each([0, -10, Number.NaN])(
+      'renders an empty fill instead of NaN%% when max is %p',
+      async (max) => {
+        const { getByRole, getByText } = await render(
+          <Progress value={5} max={max} showLabel />
+        );
+        const fill = flat(getByRole('progressbar').children[0] as never);
+        expect(fill.width).toBe('0%');
+        expect(getByText('0%')).toBeTruthy();
+      }
+    );
+
     test('prefers aria-labelledby over a name', async () => {
       const { getByTestId } = await render(
         <Progress testID="p" aria-labelledby="title-id" aria-label="Ignorado" />

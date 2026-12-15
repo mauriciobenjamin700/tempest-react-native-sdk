@@ -17,7 +17,7 @@ export type ProgressVariant = 'primary' | 'success' | 'warning' | 'danger';
 export type ProgressProps = {
   /** Value between 0 and `max` (0-100 by default). Ignored when `indeterminate`. */
   value?: number;
-  /** Upper bound of `value`. Default `100`. */
+  /** Upper bound of `value`. Default `100`. A non-positive `max` renders an empty bar. */
   max?: number;
   /** Fill color. Default `"primary"`. */
   variant?: ProgressVariant;
@@ -58,9 +58,11 @@ export function Progress({
 }: ProgressProps) {
   const styles = useStyles(createStyles);
   const loop = useIndeterminateLoop(indeterminate);
-  const pct = indeterminate
-    ? 0
-    : Math.max(0, Math.min(100, (value / max) * 100));
+  const ratio = max > 0 ? (value / max) * 100 : 0;
+  const pct =
+    indeterminate || !Number.isFinite(ratio)
+      ? 0
+      : Math.max(0, Math.min(100, ratio));
 
   const fillStyle = !indeterminate
     ? { width: `${pct}%` as const }
