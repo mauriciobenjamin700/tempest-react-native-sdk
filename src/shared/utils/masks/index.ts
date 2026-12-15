@@ -4,3 +4,4 @@ export function onlyDigits(value: string): string {
 
 export { formatCpf } from './cpf';
 export { formatPhoneBR } from './phone';
+export { formatCep } from './cep';
