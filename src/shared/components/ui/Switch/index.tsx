@@ -10,6 +10,7 @@ import {
 import { useStyles } from '@/shared/hooks';
 
 import { ChoiceLabel } from '../internal/ChoiceLabel';
+import { spaceKeyProps } from '../internal/spaceKeyProps';
 import { useControllableState } from '../internal/useControllableState';
 import { createStyles } from './styles.module';
 
@@ -41,7 +42,8 @@ export type SwitchProps = Omit<
 /**
  * Toggle switch with the web SDK track/thumb look, drawn with plain views so
  * it renders identically on Android, iOS and web (the platform `Switch` has a
- * different look on each). Exposes `role="switch"` with `aria-checked`.
+ * different look on each). Exposes `role="switch"` with `aria-checked`; on
+ * web, Space flips it like the native `<input>` (see `spaceKeyProps`).
  *
  * @param props - {@link SwitchProps}.
  * @returns The switch row.
@@ -54,10 +56,12 @@ export function Switch({
   disabled = false,
   style,
   accessibilityLabel,
+  onKeyDown,
   ...rest
 }: SwitchProps) {
   const styles = useStyles(createStyles);
   const [isOn, setOn] = useControllableState(checked, defaultChecked, onChange);
+  const flip = (): void => setOn(!isOn);
 
   return (
     <Pressable
@@ -68,7 +72,8 @@ export function Switch({
       aria-checked={isOn}
       aria-disabled={disabled}
       disabled={disabled}
-      onPress={() => setOn(!isOn)}
+      onPress={flip}
+      {...spaceKeyProps(flip, disabled, onKeyDown)}
       style={[styles.wrapper, disabled && styles.disabled, style]}
       {...rest}>
       <View style={[styles.track, isOn && styles.trackOn]}>

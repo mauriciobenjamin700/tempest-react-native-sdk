@@ -10,6 +10,7 @@ import {
 import { useStyles } from '@/shared/hooks';
 
 import { ChoiceLabel } from '../internal/ChoiceLabel';
+import { spaceKeyProps } from '../internal/spaceKeyProps';
 import { useControllableState } from '../internal/useControllableState';
 import { createStyles } from './styles.module';
 
@@ -51,7 +52,8 @@ export type CheckboxProps = Omit<
  *
  * Exposes `role="checkbox"` with `aria-checked` (`"mixed"` when
  * indeterminate), which React Native maps to the native accessibility state
- * and react-native-web renders as ARIA.
+ * and react-native-web renders as ARIA. On web, Space toggles it like the
+ * native `<input>` (see `spaceKeyProps`).
  *
  * @param props - {@link CheckboxProps}.
  * @returns The checkbox row.
@@ -66,6 +68,7 @@ export function Checkbox({
   disabled = false,
   style,
   accessibilityLabel,
+  onKeyDown,
   ...rest
 }: CheckboxProps) {
   const styles = useStyles(createStyles);
@@ -75,6 +78,7 @@ export function Checkbox({
     onChange
   );
   const active = isChecked || indeterminate;
+  const toggle = (): void => setChecked(!isChecked);
 
   return (
     <Pressable
@@ -85,7 +89,8 @@ export function Checkbox({
       aria-checked={indeterminate ? 'mixed' : isChecked}
       aria-disabled={disabled}
       disabled={disabled}
-      onPress={() => setChecked(!isChecked)}
+      onPress={toggle}
+      {...spaceKeyProps(toggle, disabled, onKeyDown)}
       style={[styles.wrapper, disabled && styles.disabled, style]}
       {...rest}>
       <View style={[styles.box, active && styles.boxActive]}>

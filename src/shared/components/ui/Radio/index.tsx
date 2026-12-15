@@ -10,6 +10,7 @@ import {
 import { useStyles } from '@/shared/hooks';
 
 import { ChoiceLabel } from '../internal/ChoiceLabel';
+import { spaceKeyProps } from '../internal/spaceKeyProps';
 import { RadioGroupContext } from './context';
 import { createStyles } from './styles.module';
 
@@ -49,6 +50,9 @@ export type RadioProps = Omit<
  * Single radio button. Inside a {@link RadioGroup}, checked/onChange are
  * managed by the group; outside, it is driven by `checked`. Exposes
  * `role="radio"` with `aria-checked` for native screen readers and web ARIA.
+ * On web, Space selects it like the native `<input>` (see `spaceKeyProps`);
+ * arrow-key navigation between the radios of a group (roving tabindex) is not
+ * implemented, so each radio is its own Tab stop.
  *
  * @param props - {@link RadioProps}.
  * @returns The radio row.
@@ -63,6 +67,7 @@ export function Radio({
   style,
   accessibilityLabel,
   name: _name,
+  onKeyDown,
   ...rest
 }: RadioProps) {
   const styles = useStyles(createStyles);
@@ -85,6 +90,7 @@ export function Radio({
       aria-disabled={isDisabled}
       disabled={isDisabled}
       onPress={handlePress}
+      {...spaceKeyProps(handlePress, isDisabled, onKeyDown)}
       style={[styles.wrapper, isDisabled && styles.disabled, style]}
       {...rest}>
       <View style={[styles.circle, isChecked && styles.circleChecked]}>
