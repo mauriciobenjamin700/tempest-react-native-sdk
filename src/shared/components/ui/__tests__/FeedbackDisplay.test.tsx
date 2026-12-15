@@ -1,0 +1,81 @@
+import { fireEvent, render } from '@testing-library/react-native';
+import { AccessibilityInfo, Animated, StyleSheet, Text } from 'react-native';
+
+import { lightTheme } from '@/styles';
+
+import {
+  Alert,
+} from '../index';
+
+const loopSpy = jest.spyOn(Animated, 'loop');
+const reduceMotionSpy = jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled');
+
+function flat(node: { props: { style?: unknown } }) {
+  return StyleSheet.flatten(node.props.style as never) as Record<string, unknown>;
+}
+
+beforeEach(() => {
+  loopSpy.mockReset();
+  loopSpy.mockReturnValue({ start: jest.fn(), stop: jest.fn(), reset: jest.fn() });
+  reduceMotionSpy.mockReset();
+  reduceMotionSpy.mockResolvedValue(false);
+});
+
+describe('Feedback display primitives', () => {
+  describe('Alert', () => {
+    test('renders title, description and children with role alert', async () => {
+      const { getByTestId, getByText } = await render(
+        <Alert testID="alert" title="Atenção" description="Algo mudou">
+          Detalhe extra
+        </Alert>
+      );
+
+      expect(getByTestId('alert').props.role).toBe('alert');
+      expect(getByText('Atenção')).toBeTruthy();
+      expect(getByText('Algo mudou')).toBeTruthy();
+      expect(getByText('Detalhe extra')).toBeTruthy();
+    });
+
+    test('applies variant tokens for soft, solid and outline appearances', async () => {
+      const { getByTestId, rerender } = await render(
+        <Alert testID="alert" variant="danger" title="Erro" />
+      );
+      expect(flat(getByTestId('alert')).backgroundColor).toBe(
+        lightTheme.colors.dangerTint
+      );
+
+      await rerender(
+        <Alert testID="alert" variant="success" appearance="solid" title="Ok" />
+      );
+      expect(flat(getByTestId('alert')).backgroundColor).toBe(
+        lightTheme.colors.success
+      );
+
+      await rerender(
+        <Alert testID="alert" variant="warning" appearance="outline" title="!" />
+      );
+      const outline = flat(getByTestId('alert'));
+      expect(outline.backgroundColor).toBe('transparent');
+      expect(outline.borderColor).toBe(lightTheme.colors.warning);
+    });
+
+    test('shows a close button only with onClose and calls it on press', async () => {
+      const onClose = jest.fn();
+      const { queryByRole, getByRole, rerender } = await render(
+        <Alert title="Sem fechar" />
+      );
+      expect(queryByRole('button')).toBeNull();
+
+      await rerender(
+        <Alert title="Com fechar" onClose={onClose} closeLabel="Dispensar" />
+      );
+      await fireEvent.press(getByRole('button', { name: 'Dispensar' }));
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    test('uses the default PT-BR close label', async () => {
+      const { getByRole } = await render(<Alert title="X" onClose={() => {}} />);
+      expect(getByRole('button', { name: 'Fechar' })).toBeTruthy();
+    });
+  });
+});

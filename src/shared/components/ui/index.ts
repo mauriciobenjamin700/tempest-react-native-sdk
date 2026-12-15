@@ -1,3 +1,9 @@
+export {
+  Alert,
+  type AlertAppearance,
+  type AlertProps,
+  type AlertVariant,
+} from './Alert';
 export { Avatar, type AvatarProps, type AvatarSize } from './Avatar';
 export { Badge, type BadgeProps, type BadgeTone } from './Badge';
 export {

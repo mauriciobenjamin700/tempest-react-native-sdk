@@ -90,6 +90,7 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.ScreenLayout).toBe('function');
     expect(typeof TempestSDK.AppTabs).toBe('function');
 
+    expect(typeof TempestSDK.Alert).toBe('function');
     expect(typeof TempestSDK.Avatar).toBe('function');
     expect(typeof TempestSDK.Badge).toBe('function');
     expect(typeof TempestSDK.Button).toBe('function');

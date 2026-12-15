@@ -82,6 +82,7 @@ export {
 
 // UI Primitives
 export {
+  Alert,
   Avatar,
   Badge,
   Button,
@@ -97,6 +98,9 @@ export {
   SegmentedControl,
   ThemedText,
   ThemedView,
+  type AlertAppearance,
+  type AlertProps,
+  type AlertVariant,
   type AvatarProps,
   type AvatarSize,
   type BadgeProps,
