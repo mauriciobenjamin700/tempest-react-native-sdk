@@ -43,3 +43,4 @@ export {
 export { camelCase, capitalize, kebabCase, pluralize, slugify, truncate } from './strings';
 export { createZip, writeXlsx, type CreateZipOptions, type ZipEntry, type ZipLevel, type ZipProgress } from './zip';
 export { createJsonStorage, storage, type JsonStorage, type StorageCodec } from './jsonStorage';
+export { isDevBuild, setDevBuild } from './devMode';
