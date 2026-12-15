@@ -191,6 +191,40 @@ const cpf = formatCpf('12345678901');       // "123.456.789-01"
 const phone = formatPhoneBR('11987654321'); // "(11) 98765-4321"`,
     tags: ['masks', 'cpf', 'phone', 'format', 'utils'],
   },
+  {
+    slug: 'overlay-dialogs',
+    name: 'Modal, ConfirmDialog & Drawer',
+    category: 'Overlays & Media',
+    description:
+      'Diálogos sobre o Modal nativo: fecham pelo fundo, Escape na web e voltar do Android; ModalsProvider abre e confirma de forma imperativa.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { ConfirmDialog, Drawer, Modal, useModals } from '@/shared/components/ui';
+
+<Modal open={open} onClose={close} title="Editar">{children}</Modal>
+<ConfirmDialog open={ask} title="Excluir?" variant="danger" loading={busy} onConfirm={del} onCancel={close} />
+<Drawer open={filters} onClose={close} title="Filtros" mobilePlacement="bottom" showHandle />
+
+const modals = useModals();
+modals.confirm({ message: 'Arquivar?', onConfirm: archive });`,
+    tags: ['modal', 'dialog', 'confirm', 'drawer', 'modals-provider', 'overlay'],
+  },
+  {
+    slug: 'toast-notifications',
+    name: 'Toast & NotificationCenter',
+    category: 'Overlays & Media',
+    description:
+      'Toasts imperativos com useToast (sucesso, erro, aviso, info) e caixa de notificações com useNotificationInbox.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { NotificationCenter, ToastProvider, useToast } from '@/shared/components/ui';
+import { useNotificationInbox } from '@/shared/hooks';
+
+const toast = useToast();
+toast.success('Salvo!');
+
+const inbox = useNotificationInbox();
+<NotificationCenter items={inbox.items} onMarkRead={inbox.markRead} onDismiss={inbox.remove} />`,
+    tags: ['toast', 'snackbar', 'notification', 'inbox', 'feedback'],
+  },
 ] as const;
 
 export function findShowcaseItem(slug?: string): ShowcaseItem | undefined {

@@ -17,7 +17,9 @@ export type ShowcaseSlug =
   | 'masks'
   | 'feedback-display'
   | 'choice-controls'
-  | 'layout-display';
+  | 'layout-display'
+  | 'overlay-dialogs'
+  | 'toast-notifications';
 
 export type ShowcaseItem = {
   slug: ShowcaseSlug;
