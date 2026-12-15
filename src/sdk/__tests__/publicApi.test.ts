@@ -139,6 +139,15 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.TruncateText).toBe('function');
 
     expect(typeof TempestSDK.ModalSheet).toBe('function');
+    expect(typeof TempestSDK.Modal).toBe('function');
+    expect(typeof TempestSDK.ConfirmDialog).toBe('function');
+    expect(typeof TempestSDK.Drawer).toBe('function');
+    expect(typeof TempestSDK.ModalsProvider).toBe('function');
+    expect(typeof TempestSDK.useModals).toBe('function');
+    expect(typeof TempestSDK.ToastProvider).toBe('function');
+    expect(typeof TempestSDK.useToast).toBe('function');
+    expect(typeof TempestSDK.NotificationCenter).toBe('function');
+    expect(typeof TempestSDK.useNotificationInbox).toBe('function');
   });
 
   it('exports App Flows and Utility / HTTP helpers', () => {
