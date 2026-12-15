@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react';
+import { type ComponentRef, type ReactNode, useEffect, useRef } from 'react';
 import {
   type KeyDownEvent,
   type LayoutChangeEvent,
+  Platform,
   Pressable,
   type StyleProp,
   Text,
@@ -31,7 +32,11 @@ type Props = {
   onKeyDown: (event: KeyDownEvent) => void;
 };
 
-/** The explanation card of a {@link Tour}: progress, close, title, body and the step buttons. */
+/**
+ * The explanation card of a {@link Tour}: progress, close, title, body and the
+ * step buttons. On web it takes focus when it mounts and on every step change,
+ * like the web SDK, so ArrowLeft/ArrowRight work without clicking it first.
+ */
 export function TourCard({
   title,
   body,
@@ -49,8 +54,15 @@ export function TourCard({
 }: Props) {
   const styles = useStyles(createStyles);
   const last = current === total - 1;
+  const cardRef = useRef<ComponentRef<typeof View>>(null);
+
+  useEffect(() => {
+    if (Platform.OS === 'web') cardRef.current?.focus();
+  }, [current]);
+
   return (
     <View
+      ref={cardRef}
       role="dialog"
       aria-modal
       aria-label={typeof title === 'string' ? title : undefined}

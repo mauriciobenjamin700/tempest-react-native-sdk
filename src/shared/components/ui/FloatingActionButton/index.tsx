@@ -20,7 +20,7 @@ export type FloatingActionButtonVariant = 'primary' | 'surface';
  * parent (usually the screen), since React Native has no `position: fixed`.
  */
 export type FloatingActionButtonProps = Omit<PressableProps, 'style' | 'children'> & {
-  /** Icon rendered inside the FAB. Required. */
+  /** Icon rendered inside the FAB. Required. A string or emoji (`"+"`) is wrapped in a `Text`. */
   icon: ReactNode;
   /** When present, renders an extended (pill) FAB with icon + label. */
   label?: ReactNode;
@@ -76,7 +76,7 @@ export function FloatingActionButton({
         style,
       ]}>
       <View aria-hidden style={styles.icon}>
-        {icon}
+        {renderTextChildren(icon, [styles.iconText, styles[`label_${variant}`]])}
       </View>
       {extended
         ? renderTextChildren(label, [styles.label, styles[`label_${variant}`]])

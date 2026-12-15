@@ -30,6 +30,10 @@ export function createStyles(theme: AppTheme) {
     pressed: { opacity: 0.85 },
     disabled: { opacity: 0.5 },
     icon: { alignItems: 'center', justifyContent: 'center' },
+    iconText: {
+      fontSize: theme.typography.heading.fontSize,
+      lineHeight: theme.typography.heading.lineHeight,
+    },
     label: {
       fontWeight: '600',
       fontSize: theme.typography.small.fontSize,

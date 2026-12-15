@@ -1,14 +1,18 @@
-import { type ReactNode, useState } from 'react';
+import { type ComponentRef, type ReactNode, useRef, useState } from 'react';
 import {
+  type AccessibilityActionEvent,
   type GestureResponderEvent,
   Pressable,
   type StyleProp,
+  type View,
   type ViewStyle,
 } from 'react-native';
 
 import { FloatingLayer } from '../internal/FloatingLayer';
 import { MenuList, type MenuRow } from '../internal/MenuList';
 import type { AnchorRect } from '../internal/anchorPosition';
+
+import { isSeparator, pointOf, type PointerLike } from './contextMenuPoint';
 
 export type ContextMenuItem =
   | {
@@ -47,17 +51,6 @@ export type ContextMenuProps = {
   testID?: string;
 };
 
-type PointerLike = { nativeEvent: { pageX?: number; pageY?: number; clientX?: number; clientY?: number } };
-
-function isSeparator(item: ContextMenuItem): item is { separator: true } {
-  return 'separator' in item && item.separator === true;
-}
-
-function pointOf(event: PointerLike): AnchorRect {
-  const { pageX, pageY, clientX, clientY } = event.nativeEvent;
-  return { x: clientX ?? pageX ?? 0, y: clientY ?? pageY ?? 0, width: 0, height: 0 };
-}
-
 /**
  * Context menu opened at the pointer: long press on touch, right click on
  * web, or a plain press with `trigger="click"`/`"both"`.
@@ -66,6 +59,8 @@ function pointOf(event: PointerLike): AnchorRect {
  * outside press, Escape (web), back (Android) or item selection, and on web
  * supports ArrowUp/ArrowDown/Home/End and Enter like the web SDK. Opening with
  * a long press consumes the gesture, so the trigger's press does not also fire.
+ * Assistive tech gets a `longpress` accessibility action that opens the menu
+ * below the trigger's measured rect, since it has no pointer position.
  *
  * @example
  * <ContextMenu items={[{ label: 'Apagar', danger: true, onSelect: remove }]}>
@@ -83,10 +78,16 @@ export function ContextMenu({
 }: ContextMenuProps) {
   const [point, setPoint] = useState<AnchorRect | null>(null);
   const [activeIndex, setActiveIndex] = useState(-1);
+  const triggerRef = useRef<ComponentRef<typeof View>>(null);
 
-  const openAt = (event: PointerLike): void => {
+  const openRect = (rect: AnchorRect): void => {
     setActiveIndex(-1);
-    setPoint(pointOf(event));
+    setPoint(rect);
+  };
+  const openAt = (event: PointerLike): void => openRect(pointOf(event));
+  const onAccessibilityAction = (event: AccessibilityActionEvent): void => {
+    if (event.nativeEvent.actionName !== 'longpress') return;
+    triggerRef.current?.measureInWindow((x, y, width, height) => openRect({ x, y, width, height }));
   };
   const close = (): void => {
     setPoint(null);
@@ -110,8 +111,10 @@ export function ContextMenu({
   return (
     <>
       <Pressable
+        ref={triggerRef}
         testID={testID}
         accessibilityActions={[{ name: 'longpress', label: 'Abrir menu' }]}
+        onAccessibilityAction={onAccessibilityAction}
         delayLongPress={longPressDelay > 0 ? longPressDelay : undefined}
         onLongPress={longPressDelay > 0 ? (event: GestureResponderEvent) => openAt(event) : undefined}
         onPress={trigger === 'contextmenu' ? undefined : (event: GestureResponderEvent) => openAt(event)}

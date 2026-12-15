@@ -43,7 +43,9 @@ export function selectableRows(rows: readonly MenuRow[]): number[] {
  * On web the list owns the keyboard model of the web SDK menus: ArrowUp /
  * ArrowDown move with wrap, Home / End jump to the ends, Enter or Space
  * activate the active row (Escape is the host `Modal`'s `onRequestClose`).
- * The list takes focus when it mounts on web so the keys reach it.
+ * On web the list takes focus when it mounts so the keys reach it, and DOM
+ * focus then follows the active row (roving `tabIndex`, like the web SDK), so
+ * screen readers announce arrow-key navigation; keys bubble back to the list.
  * Checkbox rows are `menuitem` with `accessibilityState.checked`, because
  * React Native has no `menuitemcheckbox` role.
  */
@@ -51,12 +53,14 @@ export function MenuList({ rows, activeIndex, onActiveChange, onActivate }: Menu
   const styles = useStyles(createMenuStyles);
   const selectable = selectableRows(rows);
   const listRef = useRef<ComponentRef<typeof View>>(null);
+  const rowRefs = useRef(new Map<number, ComponentRef<typeof View>>());
+  const web = Platform.OS === 'web';
 
   useEffect(() => {
-    if (Platform.OS === 'web') {
-      listRef.current?.focus();
-    }
-  }, []);
+    if (!web) return;
+    const row = activeIndex >= 0 ? rowRefs.current.get(activeIndex) : undefined;
+    (row ?? listRef.current)?.focus();
+  }, [web, activeIndex]);
 
   const onKeyDown = (event: KeyDownEvent): void => {
     const { key } = event.nativeEvent;
@@ -103,7 +107,12 @@ export function MenuList({ rows, activeIndex, onActiveChange, onActivate }: Menu
         return (
           <Pressable
             key={row.key}
+            ref={(node) => {
+              if (node) rowRefs.current.set(index, node);
+              else rowRefs.current.delete(index);
+            }}
             role="menuitem"
+            tabIndex={web ? (active ? 0 : -1) : undefined}
             aria-label={textOf(row.label)}
             accessibilityState={{
               disabled: Boolean(row.disabled),
@@ -123,7 +132,7 @@ export function MenuList({ rows, activeIndex, onActiveChange, onActivate }: Menu
                 {renderTextChildren(row.checked ? '✓' : '', styles.itemText)}
               </View>
             ) : null}
-            {row.icon ? <View aria-hidden>{row.icon}</View> : null}
+            {row.icon ? <View aria-hidden>{renderTextChildren(row.icon, styles.itemText)}</View> : null}
             {renderTextChildren(row.label, [
               styles.itemText,
               row.kind === 'item' && row.danger && styles.itemDanger,
