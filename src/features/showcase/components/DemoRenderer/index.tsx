@@ -13,7 +13,9 @@ import { FeedbackDisplayDemo } from '../demos/FeedbackDisplayDemo';
 import { FormControlsDemo } from '../demos/FormControlsDemo';
 import { FoundationsDemo } from '../demos/FoundationsDemo';
 import { LayoutDisplayDemo } from '../demos/LayoutDisplayDemo';
+import { FilesShareDemo } from '../demos/FilesShareDemo';
 import { MasksDemo } from '../demos/MasksDemo';
+import { MediaCaptureDemo } from '../demos/MediaCaptureDemo';
 import { ModalSheetDemo } from '../demos/ModalSheetDemo';
 import { TextInputsDemo } from '../demos/TextInputsDemo';
 import { createStyles } from './styles.module';
@@ -56,5 +58,9 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <ChoiceControlsDemo />;
     case 'layout-display':
       return <LayoutDisplayDemo />;
+    case 'media-capture':
+      return <MediaCaptureDemo />;
+    case 'files-share':
+      return <FilesShareDemo />;
   }
 }
