@@ -1,7 +1,7 @@
 import { fireEvent, render } from '@testing-library/react-native';
 import { StyleSheet, Text } from 'react-native';
 
-import { AspectRatio, AvatarGroup, Center, Spacer, Tag } from '../index';
+import { AspectRatio, AvatarGroup, Center, Image, Spacer, Tag } from '../index';
 
 const people = [
   { name: 'Ada Lovelace', src: 'https://example.com/ada.png' },
@@ -162,4 +162,47 @@ describe('Layout & Display primitives', () => {
     });
   });
 
+  describe('Image', () => {
+    test('renders with alt text as accessible image and lazy loading by default', async () => {
+      const { getByTestId } = await render(
+        <Image testID="img" src="https://example.com/a.png" alt="Foto" />
+      );
+      const node = getByTestId('img');
+
+      expect(node.props.accessibilityRole ?? node.props.role).toBeDefined();
+      expect(JSON.stringify(node.props)).toContain('https://example.com/a.png');
+      expect(node.props.loading).toBe('lazy');
+    });
+
+    test('loads eagerly when lazy is false and keeps src without fallback on error', async () => {
+      const { getByTestId } = await render(
+        <Image testID="img" src="https://example.com/b.png" alt="Foto" lazy={false} />
+      );
+      expect(getByTestId('img').props.loading).toBe('eager');
+
+      await fireEvent(getByTestId('img'), 'error', { nativeEvent: { error: 'boom' } });
+      expect(JSON.stringify(getByTestId('img').props)).toContain('b.png');
+    });
+
+    test('swaps to fallback once on error and forwards onError', async () => {
+      const onError = jest.fn();
+      const { getByTestId } = await render(
+        <Image
+          testID="img"
+          src="https://example.com/broken.png"
+          fallback="https://example.com/fallback.png"
+          alt="Foto"
+          onError={onError}
+        />
+      );
+
+      await fireEvent(getByTestId('img'), 'error', { nativeEvent: { error: 'boom' } });
+      expect(onError).toHaveBeenCalledTimes(1);
+      expect(JSON.stringify(getByTestId('img').props)).toContain('fallback.png');
+
+      await fireEvent(getByTestId('img'), 'error', { nativeEvent: { error: 'boom' } });
+      expect(onError).toHaveBeenCalledTimes(2);
+      expect(JSON.stringify(getByTestId('img').props)).toContain('fallback.png');
+    });
+  });
 });

@@ -23,6 +23,7 @@ export { Collapsible, type CollapsibleProps } from './Collapsible';
 export { Divider, type DividerProps, type DividerSpacing } from './Divider';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { ExternalLink, type ExternalLinkProps } from './ExternalLink';
+export { Image, type ImageProps } from './Image';
 export { Input, type InputProps } from './Input';
 export { Label, type LabelProps, type LabelTone } from './Label';
 export { ListRow, type ListRowProps } from './ListRow';
