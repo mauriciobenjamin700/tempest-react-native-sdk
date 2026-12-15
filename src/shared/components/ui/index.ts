@@ -25,6 +25,7 @@ export {
   type SegmentedControlOption,
   type SegmentedControlProps,
 } from './SegmentedControl';
+export { Tag, type TagProps, type TagSize, type TagVariant } from './Tag';
 export {
   ThemedText,
   type ThemedTextProps,
