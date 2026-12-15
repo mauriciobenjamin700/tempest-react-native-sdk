@@ -46,6 +46,36 @@ describe('createOfflineSync', () => {
     expect(await storage.getItem('notes:outbox')).toBe('[]');
   });
 
+  it('keeps the stored outbox when reading it fails and retries the read', async () => {
+    const storage = createMemoryStorage();
+    const stored: OutboxEntry<Note>[] = [
+      { id: 'e1', op: 'create', recordId: 'n1', enqueuedAt: 1, attempts: 0, payload: { title: 'a' } },
+    ];
+    await storage.setItem('notes:outbox', JSON.stringify(stored));
+    const flaky: StorageAdapter = {
+      ...storage,
+      getItem: jest
+        .fn<Promise<string | null>, [string]>()
+        .mockRejectedValueOnce(new Error('disk busy'))
+        .mockImplementation((key: string) => storage.getItem(key)),
+      removeItem: jest.fn((key: string) => storage.removeItem(key)),
+    };
+    const sync = createOfflineSync<Note>({ databaseName: 'notes', storage: flaky, deliver: jest.fn(), isOnline: () => false });
+    await waitFor(() => expect(sync.getState()).toMatchObject({ phase: 'error', lastError: 'disk busy' }));
+    expect(flaky.removeItem).not.toHaveBeenCalledWith('notes:outbox');
+    expect(await sync.pendingCount()).toBe(1);
+    await sync.enqueue('delete', 'n2');
+    expect(JSON.parse((await storage.getItem('notes:outbox')) ?? '[]')).toHaveLength(2);
+  });
+
+  it('discards an outbox that does not parse', async () => {
+    const storage = createMemoryStorage();
+    await storage.setItem('notes:outbox', '{broken');
+    const sync = createOfflineSync<Note>({ databaseName: 'notes', storage, deliver: jest.fn(), isOnline: () => false });
+    expect(await sync.pendingCount()).toBe(0);
+    expect(await storage.getItem('notes:outbox')).toBeNull();
+  });
+
   it('defers later entries of a failing record without blocking other records', async () => {
     const onEntryFailed = jest.fn();
     const sync = createOfflineSync<Note>({

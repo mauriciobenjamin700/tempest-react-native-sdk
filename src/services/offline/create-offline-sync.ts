@@ -49,6 +49,12 @@ function randomId(prefix: string): string {
  * A failing entry keeps its record's later entries queued (`deferred`) without
  * holding up other records. A run that finds the device offline is skipped.
  *
+ * Only an outbox that fails to parse is discarded. When reading the storage
+ * fails, the stored outbox is left untouched, the state reports
+ * `phase: "error"` with `lastError`, and the next call retries the read;
+ * `enqueue` / `pendingCount` / `listPending` reject (and `flush` reports a
+ * failed run) until it succeeds, so a new write never overwrites the queue.
+ *
  * @param config - Delivery, pull and storage configuration.
  * @returns The engine.
  */
@@ -90,18 +96,40 @@ export function createOfflineSync<TPayload = unknown, TRemote = unknown>(
     listeners.forEach((listener) => listener(state));
   }
 
-  const ready = (async () => {
+  let loaded = false;
+
+  async function load(): Promise<void> {
+    let raw: string | null;
     try {
-      const raw = await storage.getItem(outboxKey);
+      raw = await storage.getItem(outboxKey);
+    } catch (error) {
+      emit({ phase: 'error', lastError: messageOf(error) });
+      return;
+    }
+    try {
       const stored = raw ? (JSON.parse(raw) as OutboxEntry<TPayload>[]) : [];
       entries = stored.sort((a, b) => a.enqueuedAt - b.enqueuedAt);
-      lastEnqueuedAt = Math.max(lastEnqueuedAt, ...entries.map((entry) => entry.enqueuedAt));
-      if (!('get' in configured)) watermarkValue = await storage.getItem(configured.storageKey);
     } catch {
+      entries = [];
       await storage.removeItem(outboxKey).catch(() => undefined);
     }
+    lastEnqueuedAt = Math.max(lastEnqueuedAt, ...entries.map((entry) => entry.enqueuedAt));
+    if (!('get' in configured)) {
+      watermarkValue = await storage.getItem(configured.storageKey).catch(() => null);
+    }
+    loaded = true;
     emit({});
-  })();
+  }
+
+  let ready = load();
+
+  async function ensureLoaded(): Promise<void> {
+    await ready;
+    if (loaded) return;
+    ready = load();
+    await ready;
+    if (!loaded) throw new Error(state.lastError ?? 'Outbox storage is unavailable.');
+  }
 
   function save(): Promise<void> {
     const snapshot = JSON.stringify(entries);
@@ -110,7 +138,7 @@ export function createOfflineSync<TPayload = unknown, TRemote = unknown>(
   }
 
   async function enqueue(op: OutboxOp, recordId: string, payload?: TPayload): Promise<string> {
-    await ready;
+    await ensureLoaded();
     lastEnqueuedAt = Math.max(Date.now(), lastEnqueuedAt + 1);
     const entry: OutboxEntry<TPayload> = {
       id: randomId(idPrefix),
@@ -213,7 +241,6 @@ export function createOfflineSync<TPayload = unknown, TRemote = unknown>(
   }
 
   async function run(trigger: SyncTrigger): Promise<SyncRunSummary> {
-    await ready;
     const started = Date.now();
     const summary: SyncRunSummary = {
       trigger,
@@ -224,6 +251,14 @@ export function createOfflineSync<TPayload = unknown, TRemote = unknown>(
       skipped: false,
       lastError: null,
     };
+    try {
+      await ensureLoaded();
+    } catch (error) {
+      summary.failed = 1;
+      summary.lastError = messageOf(error);
+      emit({ phase: 'error', lastSummary: summary, lastError: summary.lastError });
+      return summary;
+    }
     if (!isOnline()) {
       summary.skipped = true;
       emit({ phase: 'offline', lastSummary: summary });
@@ -256,11 +291,11 @@ export function createOfflineSync<TPayload = unknown, TRemote = unknown>(
     enqueue,
     flush,
     pendingCount: async () => {
-      await ready;
+      await ensureLoaded();
       return entries.length;
     },
     listPending: async () => {
-      await ready;
+      await ensureLoaded();
       return [...entries];
     },
     clearOutbox: async () => {
