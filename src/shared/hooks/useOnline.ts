@@ -1,0 +1,103 @@
+import { useEffect, useState } from 'react';
+import { AppState } from 'react-native';
+import * as Network from 'expo-network';
+
+import { useLatestRef } from './useLatestRef';
+
+/** Options for {@link useOnline}. Same shape as the web SDK's. */
+export interface UseOnlineOptions {
+  /**
+   * URL to probe for real connectivity with a periodic `HEAD`. When set, the
+   * result is `connected && lastProbeSucceeded`.
+   */
+  pingUrl?: string;
+  /** How often to probe, in ms. `30000` by default. */
+  intervalMs?: number;
+  /** Abort a probe after this many ms and treat it as offline. `5000` by default. */
+  timeoutMs?: number;
+}
+
+function isOnline(state: Network.NetworkState | null | undefined): boolean {
+  if (!state) return true;
+  return state.isConnected !== false && state.isInternetReachable !== false;
+}
+
+/**
+ * Tracks connectivity and re-renders on changes.
+ *
+ * Native port of the web SDK's `useOnline`, built on `expo-network`
+ * (`getNetworkStateAsync` + `addNetworkStateListener`) instead of
+ * `navigator.onLine`. Offline means `isConnected === false` or, where the OS
+ * validates it (Android), `isInternetReachable === false`; unknown values
+ * count as online, as the web SDK assumes online before the first event.
+ *
+ * With `pingUrl` it also probes real reachability with a `HEAD` request on an
+ * interval, and again on every network change and every return of the app to
+ * the foreground (the native counterpart of `visibilitychange`).
+ *
+ * @param options Optional reachability-probe configuration.
+ * @returns `true` when the device is online (and reachable, when probing).
+ */
+export function useOnline(options: UseOnlineOptions = {}): boolean {
+  const { pingUrl, intervalMs = 30_000, timeoutMs = 5_000 } = options;
+  const [connected, setConnected] = useState(true);
+  const [reachable, setReachable] = useState(true);
+  const connectedRef = useLatestRef(connected);
+  const optionsRef = useLatestRef({ pingUrl, timeoutMs });
+
+  useEffect(() => {
+    let cancelled = false;
+    const update = (state: Network.NetworkState | null | undefined) => {
+      if (!cancelled) setConnected(isOnline(state));
+    };
+    Promise.resolve(Network.getNetworkStateAsync())
+      .then(update)
+      .catch(() => undefined);
+    const subscription = Network.addNetworkStateListener(update);
+    return () => {
+      cancelled = true;
+      subscription?.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!pingUrl) return;
+    let cancelled = false;
+
+    const probe = async () => {
+      if (!connectedRef.current) {
+        if (!cancelled) setReachable(false);
+        return;
+      }
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), optionsRef.current.timeoutMs);
+      try {
+        await fetch(optionsRef.current.pingUrl!, {
+          method: 'HEAD',
+          cache: 'no-store',
+          signal: controller.signal,
+        });
+        if (!cancelled) setReachable(true);
+      } catch {
+        if (!cancelled) setReachable(false);
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+
+    void probe();
+    const id = setInterval(() => void probe(), intervalMs);
+    const network = Network.addNetworkStateListener(() => void probe());
+    const appState = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void probe();
+    });
+    return () => {
+      cancelled = true;
+      clearInterval(id);
+      network?.remove();
+      appState.remove();
+    };
+  }, [pingUrl, intervalMs, connectedRef, optionsRef]);
+
+  return pingUrl ? connected && reachable : connected;
+}

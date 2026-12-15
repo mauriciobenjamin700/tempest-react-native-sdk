@@ -181,4 +181,18 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.useTimeout).toBe('function');
     expect(typeof TempestSDK.useTypewriter).toBe('function');
   });
+
+  it('exports the ported device hooks', () => {
+    expect(typeof TempestSDK.notifyUserActivity).toBe('function');
+    expect(typeof TempestSDK.useBreakpoint).toBe('function');
+    expect(typeof TempestSDK.useClipboard).toBe('function');
+    expect(typeof TempestSDK.useDocumentVisibility).toBe('function');
+    expect(typeof TempestSDK.useGeolocation).toBe('function');
+    expect(typeof TempestSDK.useIdle).toBe('function');
+    expect(typeof TempestSDK.useLocalStorage).toBe('function');
+    expect(typeof TempestSDK.useMediaQuery).toBe('function');
+    expect(typeof TempestSDK.useOnline).toBe('function');
+    expect(typeof TempestSDK.useWindowSize).toBe('function');
+    expect(TempestSDK.BREAKPOINTS).toBeDefined();
+  });
 });

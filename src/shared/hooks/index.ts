@@ -55,3 +55,34 @@ export {
   type UseSortableResult,
 } from './useSortable';
 export { moveItem } from './sortableGeometry';
+export {
+  BREAKPOINTS,
+  useBreakpoint,
+  type Breakpoint,
+  type BreakpointHelpers,
+} from './useBreakpoint';
+export {
+  useClipboard,
+  type UseClipboardOptions,
+  type UseClipboardResult,
+} from './useClipboard';
+export {
+  useDocumentVisibility,
+  type DocumentVisibility,
+} from './useDocumentVisibility';
+export {
+  useGeolocation,
+  type GeolocationCoords,
+  type GeolocationError,
+  type GeolocationState,
+  type UseGeolocationOptions,
+} from './useGeolocation';
+export { notifyUserActivity, useIdle } from './useIdle';
+export {
+  useLocalStorage,
+  type LocalStorageOptions,
+  type LocalStorageResult,
+} from './useLocalStorage';
+export { useMediaQuery } from './useMediaQuery';
+export { useOnline, type UseOnlineOptions } from './useOnline';
+export { useWindowSize, type WindowSize } from './useWindowSize';
