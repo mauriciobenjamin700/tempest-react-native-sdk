@@ -212,9 +212,12 @@ export {
 export {
   RangeSlider,
   Slider,
+  StepperInput,
   type RangeSliderProps,
   type RangeValue,
   type SliderProps,
+  type StepperInputProps,
+  type StepperInputSize,
 } from '@/shared/components/ui';
 
 // Composite Overlays & Media
