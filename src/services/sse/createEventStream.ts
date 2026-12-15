@@ -35,7 +35,8 @@ function streamError(message: string, status?: number): EventStreamError {
  * `text/event-stream` rules. The same code runs on web, so behaviour does not
  * fork per platform. Like `EventSource`, it sends `Accept: text/event-stream`
  * and `Last-Event-ID` on reconnect, and treats the server ending the body as
- * a failure to reconnect from.
+ * a failure to reconnect from. The id sent is the last `id:` the parser saw,
+ * including one from an event without `data:`, as the WHATWG spec requires.
  *
  * Fallback: when a runtime hands back a response without a readable `body`,
  * the whole body is read with `text()` once it ends and its events are
@@ -171,20 +172,24 @@ export function createEventStream<T = unknown>(
     onOpen?.();
     const sse = createSseParser((parsed) => emit(current, parsed), lastEventId);
     const reader = response.body?.getReader?.();
-    if (!reader) {
-      sse.push(await response.text());
-      sse.push('\n\n');
-    } else {
-      const decoder = new TextDecoder();
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (current !== attempt || closed) {
-          reader.cancel().catch(() => undefined);
-          return;
+    try {
+      if (!reader) {
+        sse.push(await response.text());
+        sse.push('\n\n');
+      } else {
+        const decoder = new TextDecoder();
+        for (;;) {
+          const { done, value } = await reader.read();
+          if (current !== attempt || closed) {
+            reader.cancel().catch(() => undefined);
+            return;
+          }
+          if (done) break;
+          sse.push(decoder.decode(value, { stream: true }));
         }
-        if (done) break;
-        sse.push(decoder.decode(value, { stream: true }));
       }
+    } finally {
+      if (current === attempt) lastEventId = sse.lastEventId;
     }
     throw streamError('event_stream_ended');
   }
