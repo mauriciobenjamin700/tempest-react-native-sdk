@@ -1,5 +1,5 @@
 import { fireEvent, render } from '@testing-library/react-native';
-import { TextInput } from 'react-native';
+import { TextInput, type TextInputProps } from 'react-native';
 
 import { PinInput } from '../index';
 import { applyCellText } from '../PinInput/logic';
@@ -14,8 +14,9 @@ function spyOnFocus() {
   const focused: string[] = [];
   const spy = jest
     .spyOn(TextInput.prototype, 'focus')
-    .mockImplementation(function (this: TextInput) {
-      focused.push(String(this.props.accessibilityLabel));
+    .mockImplementation(function (this: unknown) {
+      const { props } = this as { props: TextInputProps };
+      focused.push(String(props.accessibilityLabel));
     });
   return { focused, spy };
 }
