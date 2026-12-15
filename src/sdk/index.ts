@@ -347,3 +347,31 @@ export {
 } from '@/shared/components/ui';
 
 export { usePixCharge, type UsePixChargeOptions, type UsePixChargeResult } from '@/shared/hooks';
+
+// WebRTC
+export {
+  createLinkStatsSampler,
+  readAvailableOutgoingKbps,
+  readQualityLimitation,
+  readRelayed,
+  readRoundTripMs,
+  resolveDegradation,
+  scaleForRoom,
+  setSenderBitrate,
+  setTunedLocalDescription,
+  tuneOpus,
+  type LinkStats,
+  type LinkStatsKind,
+  type LinkStatsSampler,
+  type LinkStatsSamplerOptions,
+  type MeshQuality,
+  type OpusProfile,
+  type OpusProfileMap,
+  type TunedDescriptionResult,
+  type WebRtcDescriptionTarget,
+  type WebRtcSenderLike,
+  type WebRtcStatsReportLike,
+  type WebRtcStatsSource,
+} from '@/services/webrtc';
+
+export { useLinkStats, type UseLinkStatsOptions } from '@/shared/hooks';

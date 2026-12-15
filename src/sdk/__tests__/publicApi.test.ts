@@ -190,4 +190,18 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.PixCheckout).toBe('function');
     expect(typeof TempestSDK.usePixCharge).toBe('function');
   });
+
+  it('exports WebRTC helpers', () => {
+    expect(typeof TempestSDK.tuneOpus).toBe('function');
+    expect(typeof TempestSDK.setTunedLocalDescription).toBe('function');
+    expect(typeof TempestSDK.setSenderBitrate).toBe('function');
+    expect(typeof TempestSDK.createLinkStatsSampler).toBe('function');
+    expect(typeof TempestSDK.readAvailableOutgoingKbps).toBe('function');
+    expect(typeof TempestSDK.readQualityLimitation).toBe('function');
+    expect(typeof TempestSDK.readRelayed).toBe('function');
+    expect(typeof TempestSDK.readRoundTripMs).toBe('function');
+    expect(typeof TempestSDK.scaleForRoom).toBe('function');
+    expect(typeof TempestSDK.resolveDegradation).toBe('function');
+    expect(typeof TempestSDK.useLinkStats).toBe('function');
+  });
 });

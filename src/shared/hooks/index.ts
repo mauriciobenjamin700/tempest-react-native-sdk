@@ -29,3 +29,4 @@ export {
   type UsePixChargeOptions,
   type UsePixChargeResult,
 } from './usePixCharge';
+export { useLinkStats, type UseLinkStatsOptions } from './useLinkStats';
