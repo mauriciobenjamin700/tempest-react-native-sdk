@@ -1,0 +1,106 @@
+import { Fragment, type ReactNode } from 'react';
+import { Pressable, type StyleProp, View, type ViewStyle } from 'react-native';
+
+import { useStyles } from '@/shared/hooks';
+import { textOf } from '@/shared/utils';
+
+import { StepContent } from './StepContent';
+import { createStyles } from './styles.module';
+
+/** One entry of a {@link Stepper}. Same shape as the web SDK `StepItem`. */
+export type StepItem = {
+  /** Step label; text is wrapped in a `Text`, elements render as they are. */
+  label: ReactNode;
+  /** Secondary line under the label — a hint, or "optional". */
+  description?: ReactNode;
+};
+
+/**
+ * Props of {@link Stepper}. Mirrors the web SDK `StepperProps`.
+ *
+ * Platform divergences: `className` becomes `style`. The `<ol>`/`<li>` list
+ * semantics become `role="list"`/`"listitem"`; the active step exposes
+ * `accessibilityState.selected` (React Native has no `aria-current="step"`).
+ */
+export type StepperProps = {
+  steps: StepItem[];
+  /** Index of the currently active step (0-based). */
+  current: number;
+  orientation?: 'horizontal' | 'vertical';
+  /**
+   * Makes each step activatable. Without it the steps are a read-only
+   * indicator, which is the right default — in a gated flow, jumping ahead
+   * would skip the gates.
+   */
+  onStepClick?: (index: number) => void;
+  style?: StyleProp<ViewStyle>;
+};
+
+/**
+ * Linear progress indicator for multi-step flows. Steps before `current`
+ * render as completed; the step at `current` is active; later steps are
+ * upcoming.
+ *
+ * @example
+ * <Stepper steps={[{ label: 'Dados' }, { label: 'Revisão' }]} current={1} />
+ */
+export function Stepper({
+  steps,
+  current,
+  orientation = 'horizontal',
+  onStepClick,
+  style,
+}: StepperProps) {
+  const styles = useStyles(createStyles);
+  const horizontal = orientation === 'horizontal';
+
+  return (
+    <View role="list" style={[horizontal ? styles.horizontal : styles.vertical, style]}>
+      {steps.map((step, index) => {
+        const completed = index < current;
+        const active = index === current;
+        const content = (
+          <StepContent
+            index={index}
+            label={step.label}
+            description={step.description}
+            completed={completed}
+            active={active}
+          />
+        );
+        const stepStyle = [styles.step, horizontal && styles.stepHorizontal];
+        return (
+          <Fragment key={index}>
+            {onStepClick ? (
+              <Pressable
+                role="button"
+                accessibilityLabel={textOf(step.label)}
+                accessibilityState={{ selected: active }}
+                onPress={() => onStepClick(index)}
+                style={({ pressed }) => [stepStyle, pressed && styles.pressed]}>
+                {content}
+              </Pressable>
+            ) : (
+              <View
+                role="listitem"
+                accessibilityLabel={textOf(step.label)}
+                accessibilityState={{ selected: active }}
+                style={stepStyle}>
+                {content}
+              </View>
+            )}
+            {index < steps.length - 1 ? (
+              <View
+                aria-hidden
+                style={[
+                  horizontal ? styles.connectorHorizontal : styles.connectorVertical,
+                  completed && styles.connectorCompleted,
+                ]}
+              />
+            ) : null}
+          </Fragment>
+        );
+      })}
+    </View>
+  );
+}

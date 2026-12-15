@@ -119,3 +119,10 @@ export {
   type ToggleGroupProps,
   type ToggleGroupType,
 } from './ToggleGroup';
+export { Stepper, type StepItem, type StepperProps } from './Stepper';
+export {
+  Wizard,
+  type WizardControls,
+  type WizardProps,
+  type WizardStep,
+} from './Wizard';
