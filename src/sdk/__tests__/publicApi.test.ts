@@ -160,4 +160,16 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.createHttpClient).toBe('function');
     expect(typeof TempestSDK.createInMemoryCsrfAdapter).toBe('function');
   });
+
+  it('exports the ported state hooks', () => {
+    expect(typeof TempestSDK.useAsync).toBe('function');
+    expect(typeof TempestSDK.useCounter).toBe('function');
+    expect(typeof TempestSDK.useDeepMemo).toBe('function');
+    expect(typeof TempestSDK.useDisclosure).toBe('function');
+    expect(typeof TempestSDK.useIsFirstRender).toBe('function');
+    expect(typeof TempestSDK.useLatestRef).toBe('function');
+    expect(typeof TempestSDK.usePrevious).toBe('function');
+    expect(typeof TempestSDK.useStableCallback).toBe('function');
+    expect(typeof TempestSDK.useToggle).toBe('function');
+  });
 });
