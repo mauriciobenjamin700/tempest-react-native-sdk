@@ -1,5 +1,5 @@
 import { type PropsWithChildren, type ReactNode, useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
 import { renderTextChildren, textOf } from '@/shared/utils';
@@ -30,6 +30,8 @@ export type CollapsibleProps = PropsWithChildren<{
   disabled?: boolean;
   /** Replaces the default chevron. */
   icon?: ReactNode;
+  /** Extra style for the content box (e.g. `Accordion` drops its own border). */
+  contentStyle?: StyleProp<ViewStyle>;
   /** Accessible name of the trigger; defaults to the text of `title` when it has one. */
   accessibilityLabel?: string;
   testID?: string;
@@ -47,6 +49,7 @@ export function Collapsible({
   onOpenChange,
   disabled = false,
   icon,
+  contentStyle,
   accessibilityLabel,
   testID,
 }: CollapsibleProps) {
@@ -91,7 +94,7 @@ export function Collapsible({
       </Pressable>
 
       {isOpen ? (
-        <ThemedView type="surfaceSubtle" style={styles.content}>
+        <ThemedView type="surfaceSubtle" style={[styles.content, contentStyle]}>
           {children}
         </ThemedView>
       ) : null}

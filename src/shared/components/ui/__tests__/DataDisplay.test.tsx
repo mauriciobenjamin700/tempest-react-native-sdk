@@ -96,6 +96,20 @@ describe('Data display primitives', () => {
       expect(getByText('2024').type).toBe('Text');
       expect(getByRole('button', { name: 'Você tem 3 itens' })).toBeTruthy();
     });
+    test('has no separator after the last item and no nested panel border', async () => {
+      const { getByTestId, getByText } = await render(
+        <Accordion testID="acc" items={items} defaultValue={['a']} />
+      );
+      type Styled = { props: Record<string, unknown> };
+      const rows = getByTestId('acc').children as unknown as Styled[];
+      const border = (node: Styled) =>
+        StyleSheet.flatten(node.props.style as never) as Record<string, unknown>;
+
+      expect(border(rows[0]).borderBottomWidth).toBeGreaterThan(0);
+      expect(border(rows[rows.length - 1]).borderBottomWidth).toBe(0);
+      const panel = getByText('panel-a').parent as unknown as Styled;
+      expect(border(panel).borderWidth).toBe(0);
+    });
   });
 
   describe('SectionHeader', () => {

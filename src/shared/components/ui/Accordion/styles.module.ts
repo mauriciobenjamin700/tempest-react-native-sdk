@@ -17,5 +17,11 @@ export function createStyles(theme: AppTheme) {
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: theme.colors.border,
     },
+    itemLast: {
+      borderBottomWidth: 0,
+    },
+    content: {
+      borderWidth: 0,
+    },
   });
 }

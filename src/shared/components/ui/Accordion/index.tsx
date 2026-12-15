@@ -41,6 +41,9 @@ export type AccordionProps = {
  * Controlled via `value` + `onChange` or uncontrolled via `defaultValue`.
  * Each trigger exposes `accessibilityRole="button"` with
  * `accessibilityState.expanded` / `disabled` (`aria-expanded` on web).
+ * Items are split by a hairline separator (none after the last one, so it
+ * does not double the container border), and each panel drops the
+ * Collapsible's own border because the accordion already frames it.
  */
 export function Accordion({
   items,
@@ -71,13 +74,14 @@ export function Accordion({
 
   return (
     <View testID={testID} style={[styles.accordion, style]}>
-      {items.map((item) => (
-        <View key={item.id} style={styles.item}>
+      {items.map((item, index) => (
+        <View key={item.id} style={[styles.item, index === items.length - 1 && styles.itemLast]}>
           <Collapsible
             testID={testID ? `${testID}-${item.id}` : undefined}
             title={item.title}
             open={openIds.includes(item.id)}
             disabled={item.disabled}
+            contentStyle={styles.content}
             onOpenChange={() => toggle(item.id)}>
             {item.children}
           </Collapsible>
