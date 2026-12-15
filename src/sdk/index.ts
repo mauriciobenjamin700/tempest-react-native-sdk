@@ -280,3 +280,29 @@ export {
   type UseWebSocketOptions,
   type UseWebSocketResult,
 } from '@/shared/hooks';
+
+export {
+  createEventStream,
+  createTicketEventStream,
+  isRetriableTicketError,
+  type CreateEventStreamOptions,
+  type CreateTicketEventStreamOptions,
+  type EventStreamController,
+  type EventStreamError,
+  type EventStreamMessage,
+  type EventStreamRawEvent,
+  type EventStreamStatus,
+  type EventStreamUrl,
+  type SessionKey,
+  type SseTicketResponse,
+  type TicketEventStreamClient,
+  type TicketEventStreamSource,
+} from '@/services/sse';
+
+export {
+  useEventStream,
+  useTicketEventStream,
+  type UseEventStreamOptions,
+  type UseEventStreamResult,
+  type UseTicketEventStreamOptions,
+} from '@/shared/hooks';

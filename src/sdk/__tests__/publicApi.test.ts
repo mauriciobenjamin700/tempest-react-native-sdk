@@ -166,5 +166,10 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(TempestSDK.HEARTBEAT_CLOSE_CODE).toBe(4408);
     expect(typeof TempestSDK.isRejectionCloseCode).toBe('function');
     expect(typeof TempestSDK.useWebSocket).toBe('function');
+    expect(typeof TempestSDK.createEventStream).toBe('function');
+    expect(typeof TempestSDK.createTicketEventStream).toBe('function');
+    expect(typeof TempestSDK.isRetriableTicketError).toBe('function');
+    expect(typeof TempestSDK.useEventStream).toBe('function');
+    expect(typeof TempestSDK.useTicketEventStream).toBe('function');
   });
 });

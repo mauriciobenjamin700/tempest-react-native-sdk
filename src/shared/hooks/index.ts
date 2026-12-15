@@ -13,3 +13,12 @@ export {
   type UseWebSocketOptions,
   type UseWebSocketResult,
 } from './useWebSocket';
+export {
+  useEventStream,
+  type UseEventStreamOptions,
+  type UseEventStreamResult,
+} from './useEventStream';
+export {
+  useTicketEventStream,
+  type UseTicketEventStreamOptions,
+} from './useTicketEventStream';
