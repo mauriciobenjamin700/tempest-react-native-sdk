@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { AccessibilityInfo } from 'react-native';
 
 import { TempestProvider } from '@/core/providers/TempestProvider';
+import { ToastProvider } from '@/shared/components/ui';
 import { createMemoryStorage } from '@/storage';
 
 import { OverlayDialogsDemo } from '../components/demos/OverlayDialogsDemo';
@@ -19,7 +20,9 @@ jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
 async function renderDemo(slug: 'overlay-dialogs' | 'toast-notifications') {
   await render(
     <TempestProvider storage={createMemoryStorage()} initialThemePreference="light">
-      {slug === 'overlay-dialogs' ? <OverlayDialogsDemo /> : <ToastNotificationsDemo />}
+      <ToastProvider position="bottom-center">
+        {slug === 'overlay-dialogs' ? <OverlayDialogsDemo /> : <ToastNotificationsDemo />}
+      </ToastProvider>
     </TempestProvider>
   );
 }

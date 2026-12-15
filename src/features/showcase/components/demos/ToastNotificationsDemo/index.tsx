@@ -1,11 +1,6 @@
 import { View } from 'react-native';
 
-import {
-  Button,
-  NotificationCenter,
-  ToastProvider,
-  useToast,
-} from '@/shared/components/ui';
+import { Button, NotificationCenter, useToast } from '@/shared/components/ui';
 import { type NotificationItem, useNotificationInbox, useStyles } from '@/shared/hooks';
 
 import { findShowcaseItem } from '../../../data/registry';
@@ -71,12 +66,15 @@ function ToastNotificationsStage() {
   );
 }
 
+/**
+ * Toast and inbox demo. It relies on the app-root `ToastProvider` mounted by
+ * `AppProviders`: a provider mounted inside the demo block would position
+ * the stack against that block instead of the screen.
+ */
 export function ToastNotificationsDemo() {
   return (
     <PlaygroundFrame item={ITEM}>
-      <ToastProvider position="bottom-center">
-        <ToastNotificationsStage />
-      </ToastProvider>
+      <ToastNotificationsStage />
     </PlaygroundFrame>
   );
 }
