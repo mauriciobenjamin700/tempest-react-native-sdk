@@ -211,6 +211,9 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.decodeJWT).toBe('function');
     expect(typeof TempestSDK.isJWTExpired).toBe('function');
     expect(typeof TempestSDK.toSecureStoreKey).toBe('function');
+    expect(typeof TempestSDK.lazyWithRetry).toBe('function');
+    expect(typeof TempestSDK.SessionSupersededError).toBe('function');
+    expect(typeof TempestSDK.withSession).toBe('function');
   });
 
   it('exports the oauth module and GoogleSignIn', () => {

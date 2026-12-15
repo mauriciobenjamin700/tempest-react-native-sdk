@@ -176,6 +176,15 @@ export {
 } from '@/services/auth';
 
 export {
+  lazyWithRetry,
+  SessionSupersededError,
+  withSession,
+  type LazyWithRetryOptions,
+  type PreloadableLazy,
+  type SessionScope,
+} from '@/services/auth';
+
+export {
   exchangeOAuthCallback,
   OAuthCallbackError,
   readOAuthCallbackParams,
