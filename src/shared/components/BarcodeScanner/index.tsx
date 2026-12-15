@@ -1,0 +1,127 @@
+import { type ReactNode, useRef, useState } from 'react';
+import { Pressable, type StyleProp, Text, View, type ViewProps, type ViewStyle } from 'react-native';
+
+import { type BarcodeFormat, DEFAULT_BARCODE_FORMATS, toExpoBarcodeTypes } from '@/services/media';
+import { type CameraBarcodeResult, CameraPreview } from '@/shared/components/CameraPreview';
+import { useStyles, useTheme } from '@/shared/hooks';
+import { renderTextChildren } from '@/shared/utils';
+
+import { MediaIcon } from '../ui/internal/MediaIcon';
+import type { MediaLocale } from '../ui/internal/mediaLocale';
+import { type BarcodePoint, type BarcodeScanResult, toBarcodeScanResult } from './scanResult';
+import { BARCODE_SCANNER_STRINGS } from './strings';
+import { createStyles } from './styles.module';
+
+export type { BarcodeFormat, BarcodePoint, BarcodeScanResult };
+
+/**
+ * Props of {@link BarcodeScanner}. Mirrors the web SDK `BarcodeScannerProps`.
+ *
+ * Platform divergences: decoding is done by `expo-camera` (ML Kit / Vision),
+ * so `detector` and `intervalMs` are dropped — the native scanner pushes
+ * reads instead of being polled — and `onError` is dropped (no per-frame
+ * decode errors are reported). Reads are also throttled to one per 800 ms by
+ * `CameraPreview`. The torch toggle is offered whenever `torch` is `true`,
+ * since `expo-camera` cannot tell whether the lens has a lamp. `className`
+ * becomes `style`.
+ */
+export type BarcodeScannerProps = Omit<ViewProps, 'style' | 'children'> & {
+  /** Called for every accepted read — repeats of the same value are suppressed. */
+  onScan: (result: BarcodeScanResult) => void;
+  /** Symbologies to look for. Defaults to QR + EAN-13 + Code 128. */
+  formats?: readonly BarcodeFormat[];
+  /** Stop reading without releasing the camera. */
+  paused?: boolean;
+  /** Ignore the same value again for this long, in ms. Default `2500`. */
+  repeatDelayMs?: number;
+  /** Offer the torch toggle. Default `true`. */
+  torch?: boolean;
+  /** Viewport aspect ratio, `width / height`. Default `4 / 3`. */
+  aspectRatio?: number;
+  /** Locale of the labels. Default `"pt-BR"`. */
+  locale?: MediaLocale;
+  /** Under the viewport. Text is wrapped in `Text`. */
+  footer?: ReactNode;
+  /** Rendered instead of the camera when there is none (web without camera, simulator). */
+  unsupported?: ReactNode;
+  style?: StyleProp<ViewStyle>;
+};
+
+/**
+ * Points the camera at a barcode and returns its value, on top of
+ * `CameraPreview` (which owns the permission flow and AppState pausing).
+ * Mount it when the user asks to scan, never on a screen that merely contains
+ * it: mounting asks for the camera.
+ *
+ * @example
+ * <BarcodeScanner formats={['ean_13']} onScan={({ rawValue }) => addToCart(rawValue)} />
+ */
+export function BarcodeScanner({
+  onScan,
+  formats = DEFAULT_BARCODE_FORMATS,
+  paused = false,
+  repeatDelayMs = 2500,
+  torch = true,
+  aspectRatio = 4 / 3,
+  locale = 'pt-BR',
+  footer,
+  unsupported,
+  style,
+  ...rest
+}: BarcodeScannerProps) {
+  const styles = useStyles(createStyles);
+  const theme = useTheme();
+  const strings = BARCODE_SCANNER_STRINGS[locale];
+  const [torchOn, setTorchOn] = useState(false);
+  const [lastValue, setLastValue] = useState<string | null>(null);
+  const lastRead = useRef<{ value: string; at: number } | null>(null);
+
+  const handleScan = (raw: CameraBarcodeResult): void => {
+    const now = Date.now();
+    const previous = lastRead.current;
+    if (paused || (previous && previous.value === raw.data && now - previous.at < repeatDelayMs)) {
+      return;
+    }
+    lastRead.current = { value: raw.data, at: now };
+    setLastValue(raw.data);
+    onScan(toBarcodeScanResult(raw));
+  };
+
+  const torchLabel = torchOn ? strings.torchOn : strings.torchOff;
+  const overlay = torch ? (
+    <View style={styles.overlay} pointerEvents="box-none">
+      <Pressable
+        accessibilityRole="switch"
+        accessibilityLabel={torchLabel}
+        accessibilityState={{ checked: torchOn }}
+        onPress={() => setTorchOn((value) => !value)}
+        style={({ pressed }) => [styles.torch, torchOn && styles.torchOn, pressed && styles.pressed]}>
+        <MediaIcon name="torch" color={torchOn ? theme.colors.accentText : theme.colors.text} />
+      </Pressable>
+    </View>
+  ) : null;
+
+  const status = paused
+    ? strings.paused
+    : lastValue !== null
+      ? strings.found.replace('{value}', lastValue)
+      : strings.hint;
+
+  return (
+    <View style={[styles.scanner, style]} {...rest}>
+      <CameraPreview
+        enableBarcodeScanner={!paused}
+        barcodeTypes={toExpoBarcodeTypes(formats)}
+        onBarcodeScanned={handleScan}
+        enableTorch={torch && torchOn}
+        overlay={overlay}
+        fallback={unsupported}
+        style={[styles.viewport, { aspectRatio }]}
+      />
+      <Text role="status" accessibilityLiveRegion="polite" style={styles.status}>
+        {status}
+      </Text>
+      {renderTextChildren(footer, styles.status)}
+    </View>
+  );
+}

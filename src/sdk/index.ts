@@ -212,6 +212,8 @@ export {
 // Composite Overlays & Media
 export {
   CameraPreview,
+  type CameraBarcodeBounds,
+  type CameraBarcodePoint,
   type CameraBarcodeResult,
   type CameraPreviewProps,
 } from '@/shared/components/CameraPreview';
@@ -229,6 +231,14 @@ export {
   type MediaLocale,
   type VideoPlayerProps,
 } from '@/shared/components/ui';
+
+export {
+  BarcodeScanner,
+  type BarcodeFormat,
+  type BarcodePoint,
+  type BarcodeScannerProps,
+  type BarcodeScanResult,
+} from '@/shared/components/BarcodeScanner';
 
 // App Flows
 export {
