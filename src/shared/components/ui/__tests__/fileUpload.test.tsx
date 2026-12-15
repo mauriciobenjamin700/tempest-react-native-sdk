@@ -55,6 +55,35 @@ describe('FileUpload', () => {
   });
 });
 
+describe('FileUpload picker failures', () => {
+  test('reports a rejected picker through onError instead of an unhandled rejection', async () => {
+    const failure = new Error('Different document picking in progress');
+    mockGetDocumentAsync.mockRejectedValue(failure);
+    const onError = jest.fn();
+    const onChange = jest.fn();
+    await render(<FileUpload value={[]} onChange={onChange} onError={onError} />);
+    await fireEvent.press(screen.getByRole('button'));
+    await waitFor(() => expect(onError).toHaveBeenCalledWith(failure));
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByRole('button')).not.toBeDisabled();
+  });
+
+  test('ignores presses while the picker is open', async () => {
+    let resolve: (value: unknown) => void = () => undefined;
+    mockGetDocumentAsync.mockReturnValue(new Promise((done) => (resolve = done)));
+    const onChange = jest.fn();
+    await render(<FileUpload value={[]} onChange={onChange} />);
+    await fireEvent.press(screen.getByRole('button'));
+    await fireEvent.press(screen.getByRole('button'));
+    expect(mockGetDocumentAsync).toHaveBeenCalledTimes(1);
+    resolve({ canceled: false, assets: [png] });
+    await waitFor(() => expect(onChange).toHaveBeenCalledWith([png]));
+    mockGetDocumentAsync.mockResolvedValue({ canceled: true, assets: null });
+    await fireEvent.press(screen.getByRole('button'));
+    expect(mockGetDocumentAsync).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe('createUploadFormData', () => {
   test('appends native file parts with uri, name and type', () => {
     const append = jest.spyOn(FormData.prototype, 'append');

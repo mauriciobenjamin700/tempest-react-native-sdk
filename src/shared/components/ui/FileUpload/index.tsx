@@ -1,10 +1,11 @@
+import { useRef } from 'react';
 import { Pressable, type StyleProp, Text, View, type ViewStyle } from 'react-native';
 
-import { acceptToMimeTypes, requireExpoDocumentPicker } from '@/services/media';
 import { useStyles, useTheme } from '@/shared/hooks';
 
 import { MediaIcon } from '../internal/MediaIcon';
 import { type FileUploadFile, type FileUploadRejection, formatFileSize, partitionFiles } from './files';
+import { pickDocuments } from './pickDocuments';
 import { createStyles } from './styles.module';
 
 export { createUploadFormData } from './files';
@@ -19,6 +20,10 @@ export type { FileUploadFile, FileUploadRejection };
  * dropped — the document picker cannot open the camera; use `useCamera` for
  * that. Extension tokens in `accept` (`.pdf`) widen the picker to every type
  * and are enforced after picking. `className` becomes `style`.
+ *
+ * Native addition: `onError` receives a picker that rejects (a second picker
+ * already open on iOS, a denied permission). Presses are ignored while the
+ * picker is open.
  */
 export type FileUploadProps = {
   /** Files currently selected (controlled). */
@@ -34,6 +39,8 @@ export type FileUploadProps = {
   maxSize?: number;
   /** Called with files refused by `accept` or `maxSize`. */
   onReject?: (rejected: FileUploadRejection[]) => void;
+  /** Called when the system picker rejects. Not in the web SDK. */
+  onError?: (error: unknown) => void;
   disabled?: boolean;
   /** Title of the empty zone. Default `"Toque para selecionar arquivos"`. */
   title?: string;
@@ -57,6 +64,7 @@ export function FileUpload({
   multiple = false,
   maxSize,
   onReject,
+  onError,
   disabled = false,
   title = 'Toque para selecionar arquivos',
   subtitle,
@@ -65,22 +73,24 @@ export function FileUpload({
   const styles = useStyles(createStyles);
   const theme = useTheme();
 
+  const picking = useRef(false);
+
   const pick = async (): Promise<void> => {
-    const result = await requireExpoDocumentPicker().getDocumentAsync({
-      type: acceptToMimeTypes(accept),
-      multiple,
-      copyToCacheDirectory: true,
-    });
-    if (result.canceled) {
+    if (picking.current) {
       return;
     }
-    const picked: FileUploadFile[] = result.assets.map((asset) => ({
-      uri: asset.uri,
-      name: asset.name,
-      size: asset.size,
-      mimeType: asset.mimeType,
-      ...(asset.file ? { file: asset.file } : {}),
-    }));
+    picking.current = true;
+    let picked: FileUploadFile[] | null = null;
+    try {
+      picked = await pickDocuments(accept, multiple);
+    } catch (error) {
+      onError?.(error);
+    } finally {
+      picking.current = false;
+    }
+    if (!picked) {
+      return;
+    }
     const { accepted, rejected } = partitionFiles(picked, accept, maxSize);
     if (rejected.length > 0) {
       onReject?.(rejected);
