@@ -21,7 +21,27 @@ export type ShowcaseSlug =
   | 'chat'
   | 'ai-chat'
   | 'auth-flow'
-  | 'error-boundary';
+  | 'error-boundary'
+  | 'media-capture'
+  | 'files-share'
+  | 'charts'
+  | 'content-display'
+  | 'planning'
+  | 'data-lists'
+  | 'tree-transfer'
+  | 'filters'
+  | 'navigation-steps'
+  | 'date-pickers'
+  | 'navigation-shell'
+  | 'layout-helpers'
+  | 'overlay-popovers'
+  | 'overlay-status'
+  | 'overlay-dialogs'
+  | 'toast-notifications'
+  | 'form-selects'
+  | 'sliders'
+  | 'android-platform'
+  | 'ios-native';
 
 export type ShowcaseItem = {
   slug: ShowcaseSlug;

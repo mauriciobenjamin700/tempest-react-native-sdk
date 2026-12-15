@@ -1,0 +1,88 @@
+import type { AccessibilityActionEvent, KeyDownEvent, ViewProps } from 'react-native';
+
+import { clampNumber, type SliderScale, snapToStep, valueForKey } from './sliderMath';
+
+/** Input of {@link adjustableProps}. */
+export type AdjustableOptions = {
+  /** Accessible name of the thumb. */
+  label: string;
+  /** Current value of the thumb. */
+  value: number;
+  /** Bounds and step of the whole scale. */
+  scale: SliderScale;
+  /** Lowest value this thumb may take (the other thumb, on a range). */
+  lower?: number;
+  /** Highest value this thumb may take (the other thumb, on a range). */
+  upper?: number;
+  /** Human-readable value announced instead of the raw number. */
+  valueText?: string;
+  /** Ignore actions and keys and drop out of the focus order. */
+  disabled: boolean;
+  /** Receives the next, already snapped and bounded value. */
+  onAdjust: (next: number) => void;
+};
+
+const ADJUSTABLE_ACTIONS = [{ name: 'increment' }, { name: 'decrement' }] as const;
+
+/**
+ * Builds the accessibility and keyboard props of one slider thumb.
+ *
+ * Native: `accessibilityRole="adjustable"` with `increment`/`decrement`
+ * actions, so VoiceOver swipes up/down and TalkBack volume keys move it one
+ * step; the value is exposed through `aria-value*`, which React Native maps
+ * to `accessibilityValue`. Web: react-native-web turns `adjustable` into
+ * `role="slider"`, `focusable` into `tabIndex=0`, and `onKeyDown` implements
+ * the `<input type="range">` keys (arrows, PageUp/PageDown, Home/End; see
+ * `valueForKey`). Hardware keyboards on Android/iOS get the same keys.
+ *
+ * @param options - {@link AdjustableOptions}.
+ * @returns Props to spread on the thumb `View`.
+ */
+export function adjustableProps({
+  label,
+  value,
+  scale,
+  lower = scale.min,
+  upper = scale.max,
+  valueText,
+  disabled,
+  onAdjust,
+}: AdjustableOptions): ViewProps {
+  const nudge = (delta: number): void => {
+    onAdjust(clampNumber(snapToStep(value + delta, scale), lower, upper));
+  };
+
+  return {
+    accessible: true,
+    accessibilityRole: 'adjustable',
+    accessibilityActions: [...ADJUSTABLE_ACTIONS],
+    accessibilityState: { disabled },
+    'aria-label': label,
+    'aria-disabled': disabled,
+    'aria-valuemin': scale.min,
+    'aria-valuemax': scale.max,
+    'aria-valuenow': value,
+    'aria-valuetext': valueText,
+    focusable: !disabled,
+    onAccessibilityAction: (event: AccessibilityActionEvent) => {
+      if (disabled) {
+        return;
+      }
+      if (event.nativeEvent.actionName === 'increment') {
+        nudge(scale.step);
+      } else if (event.nativeEvent.actionName === 'decrement') {
+        nudge(-scale.step);
+      }
+    },
+    onKeyDown: (event: KeyDownEvent) => {
+      const next = valueForKey(event.nativeEvent.key, value, scale, lower, upper);
+      if (next === null) {
+        return;
+      }
+      event.preventDefault();
+      if (!disabled) {
+        onAdjust(next);
+      }
+    },
+  };
+}

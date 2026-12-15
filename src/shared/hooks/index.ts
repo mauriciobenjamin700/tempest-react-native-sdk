@@ -16,3 +16,10 @@ export {
   type UseAIChatStreamOptions,
   type UseAIChatStreamResult,
 } from './useAIChatStream';
+
+export {
+  type NotificationItem,
+  useNotificationInbox,
+  type UseNotificationInboxOptions,
+  type UseNotificationInboxResult,
+} from './useNotificationInbox';

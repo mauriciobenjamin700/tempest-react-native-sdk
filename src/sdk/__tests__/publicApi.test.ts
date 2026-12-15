@@ -61,6 +61,25 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.useStyles).toBe('function');
     expect(typeof TempestSDK.useColorScheme).toBe('function');
     expect(TempestSDK.ThemeModeContext).toBeDefined();
+    expect(typeof TempestSDK.contrastRatio).toBe('function');
+    expect(typeof TempestSDK.createColorScale).toBe('function');
+    expect(typeof TempestSDK.hexToOklch).toBe('function');
+    expect(typeof TempestSDK.hexToRgb).toBe('function');
+    expect(typeof TempestSDK.hexToRgbaString).toBe('function');
+    expect(typeof TempestSDK.oklchToHex).toBe('function');
+    expect(typeof TempestSDK.readableForeground).toBe('function');
+    expect(typeof TempestSDK.relativeLuminance).toBe('function');
+    expect(typeof TempestSDK.rgbToHex).toBe('function');
+    expect(typeof TempestSDK.themeContrast).toBe('function');
+    expect(typeof TempestSDK.getThemePreset).toBe('function');
+    expect(TempestSDK.themePresets).toBeDefined();
+    expect(TempestSDK.THEME_STATUSES).toBeDefined();
+    expect(TempestSDK.RADIUS_PRESETS).toBeDefined();
+    expect(TempestSDK.SpaceScale).toBeDefined();
+    expect(TempestSDK.ZIndex).toBeDefined();
+    expect(TempestSDK.Breakpoints).toBeDefined();
+    expect(TempestSDK.FocusRing).toBeDefined();
+    expect(TempestSDK.Motion).toBeDefined();
   });
 
   it('exports Providers, Preferences State, and Storage helpers', () => {
@@ -174,6 +193,62 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.AuthPage).toBe('function');
 
     expect(typeof TempestSDK.ModalSheet).toBe('function');
+    expect(typeof TempestSDK.Stepper).toBe('function');
+    expect(typeof TempestSDK.Wizard).toBe('function');
+    expect(typeof TempestSDK.Pagination).toBe('function');
+    expect(typeof TempestSDK.Carousel).toBe('function');
+    expect(typeof TempestSDK.Calendar).toBe('function');
+    expect(typeof TempestSDK.DateRangePicker).toBe('function');
+    expect(typeof TempestSDK.DatePicker).toBe('function');
+    expect(typeof TempestSDK.TimePicker).toBe('function');
+    expect(typeof TempestSDK.Select).toBe('function');
+    expect(typeof TempestSDK.MultiSelect).toBe('function');
+    expect(typeof TempestSDK.Combobox).toBe('function');
+    expect(typeof TempestSDK.ChipInput).toBe('function');
+    expect(typeof TempestSDK.SearchBar).toBe('function');
+    expect(typeof TempestSDK.toOptions).toBe('function');
+    expect(typeof TempestSDK.withAllOption).toBe('function');
+    expect(typeof TempestSDK.withEmptyOption).toBe('function');
+    expect(typeof TempestSDK.useOptionLabels).toBe('function');
+    expect(TempestSDK.ALL_OPTION_VALUE).toBe('all');
+    expect(typeof TempestSDK.RangeSlider).toBe('function');
+    expect(typeof TempestSDK.Slider).toBe('function');
+    expect(typeof TempestSDK.StepperInput).toBe('function');
+    expect(typeof TempestSDK.DataList).toBe('function');
+    expect(typeof TempestSDK.VirtualList).toBe('function');
+    expect(typeof TempestSDK.Masonry).toBe('function');
+    expect(typeof TempestSDK.DescriptionList).toBe('function');
+    expect(typeof TempestSDK.Timeline).toBe('function');
+    expect(typeof TempestSDK.TreeView).toBe('function');
+    expect(typeof TempestSDK.Transfer).toBe('function');
+    expect(typeof TempestSDK.FilterBar).toBe('function');
+    expect(typeof TempestSDK.applyFilters).toBe('function');
+    expect(typeof TempestSDK.describeFilter).toBe('function');
+    expect(typeof TempestSDK.filtersFromSearchParams).toBe('function');
+    expect(typeof TempestSDK.filtersToQueryParams).toBe('function');
+    expect(typeof TempestSDK.filtersToSearchParams).toBe('function');
+    expect(typeof TempestSDK.operatorsFor).toBe('function');
+    expect(typeof TempestSDK.FilterPanel).toBe('function');
+    expect(typeof TempestSDK.ContextMenu).toBe('function');
+    expect(typeof TempestSDK.DropdownMenu).toBe('function');
+    expect(typeof TempestSDK.FloatingActionButton).toBe('function');
+    expect(typeof TempestSDK.Lightbox).toBe('function');
+    expect(typeof TempestSDK.OfflineIndicator).toBe('function');
+    expect(typeof TempestSDK.Popover).toBe('function');
+    expect(typeof TempestSDK.RefreshIndicator).toBe('function');
+    expect(typeof TempestSDK.SyncStatusBadge).toBe('function');
+    expect(typeof TempestSDK.Tooltip).toBe('function');
+    expect(typeof TempestSDK.Tour).toBe('function');
+    expect(typeof TempestSDK.TourTarget).toBe('function');
+    expect(typeof TempestSDK.Modal).toBe('function');
+    expect(typeof TempestSDK.ConfirmDialog).toBe('function');
+    expect(typeof TempestSDK.Drawer).toBe('function');
+    expect(typeof TempestSDK.ModalsProvider).toBe('function');
+    expect(typeof TempestSDK.useModals).toBe('function');
+    expect(typeof TempestSDK.ToastProvider).toBe('function');
+    expect(typeof TempestSDK.useToast).toBe('function');
+    expect(typeof TempestSDK.NotificationCenter).toBe('function');
+    expect(typeof TempestSDK.useNotificationInbox).toBe('function');
   });
 
   it('exports App Flows and Utility / HTTP helpers', () => {
@@ -196,5 +271,67 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.createInMemoryCsrfAdapter).toBe('function');
     expect(typeof TempestSDK.ErrorBoundary).toBe('function');
     expect(typeof TempestSDK.useErrorHandler).toBe('function');
+  });
+
+  it('exports navigation shells and logic helpers', () => {
+    expect(typeof TempestSDK.ConditionalWrapper).toBe('function');
+    expect(typeof TempestSDK.For).toBe('function');
+    expect(typeof TempestSDK.Show).toBe('function');
+    expect(typeof TempestSDK.Hide).toBe('function');
+    expect(typeof TempestSDK.Container).toBe('function');
+    expect(typeof TempestSDK.Stack).toBe('function');
+    expect(typeof TempestSDK.Grid).toBe('function');
+    expect(typeof TempestSDK.AppBar).toBe('function');
+    expect(typeof TempestSDK.AppShell).toBe('function');
+    expect(typeof TempestSDK.Page).toBe('function');
+    expect(typeof TempestSDK.SafeArea).toBe('function');
+    expect(typeof TempestSDK.NavigationRail).toBe('function');
+    expect(typeof TempestSDK.Sidebar).toBe('function');
+    expect(typeof TempestSDK.activeNavKey).toBe('function');
+    expect(typeof TempestSDK.Tabs).toBe('function');
+    expect(typeof TempestSDK.Reveal).toBe('function');
+  });
+
+  it('exports Media & Capture components', () => {
+    expect(typeof TempestSDK.AudioPlayer).toBe('function');
+    expect(typeof TempestSDK.AudioRecorder).toBe('function');
+    expect(typeof TempestSDK.VideoPlayer).toBe('function');
+    expect(typeof TempestSDK.BarcodeScanner).toBe('function');
+    expect(typeof TempestSDK.FileUpload).toBe('function');
+    expect(typeof TempestSDK.createUploadFormData).toBe('function');
+    expect(typeof TempestSDK.ShareButton).toBe('function');
+    expect(typeof TempestSDK.ShareActions).toBe('function');
+    expect(typeof TempestSDK.SignaturePad).toBe('function');
+    expect(typeof TempestSDK.ImageCropper).toBe('function');
+    expect(TempestSDK.DEFAULT_PLAYBACK_RATES).toEqual([0.5, 0.75, 1, 1.25, 1.5, 2]);
+  });
+
+  it('exports Data Visualization components and charts', () => {
+    expect(typeof TempestSDK.AreaChart).toBe('function');
+    expect(typeof TempestSDK.BarChart).toBe('function');
+    expect(typeof TempestSDK.LineChart).toBe('function');
+    expect(typeof TempestSDK.PieChart).toBe('function');
+    expect(Array.isArray(TempestSDK.DEFAULT_CHART_COLORS)).toBe(true);
+    expect(typeof TempestSDK.useChartColors).toBe('function');
+    expect(typeof TempestSDK.useChartChrome).toBe('function');
+    expect(typeof TempestSDK.BarList).toBe('function');
+    expect(typeof TempestSDK.buildBarListRows).toBe('function');
+    expect(typeof TempestSDK.Sparkline).toBe('function');
+    expect(typeof TempestSDK.QRCode).toBe('function');
+    expect(typeof TempestSDK.encodeQR).toBe('function');
+    expect(typeof TempestSDK.matrixToPath).toBe('function');
+    expect(typeof TempestSDK.QRCapacityError).toBe('function');
+    expect(typeof TempestSDK.CopyButton).toBe('function');
+    expect(typeof TempestSDK.CodeBlock).toBe('function');
+    expect(typeof TempestSDK.Markdown).toBe('function');
+    expect(typeof TempestSDK.Kanban).toBe('function');
+    expect(typeof TempestSDK.applyKanbanMove).toBe('function');
+    expect(typeof TempestSDK.Scheduler).toBe('function');
+  });
+
+  it('keeps the iOS-only entry (@/sdk/ios) out of the root', () => {
+    expect('GlassSurface' in TempestSDK).toBe(false);
+    expect('SFSymbol' in TempestSDK).toBe(false);
+    expect('triggerHaptic' in TempestSDK).toBe(false);
   });
 });
