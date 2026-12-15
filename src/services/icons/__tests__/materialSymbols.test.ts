@@ -8,14 +8,14 @@ const ICONS_DIR = 'src/services/icons';
 const SOLAR_LINEAR = 'node_modules/@solar-icons/react-native/dist/icons/linear';
 
 /**
- * Jest cannot resolve Solar's import-only subpath exports, so the glyph
- * modules are checked on disk instead of required.
+ * Reads the static Solar imports of a built-in table and checks each glyph
+ * module on disk, so a typo in a subpath fails here instead of in Metro.
  */
 function solarRequires(file: string): { path: string; exportName: string }[] {
   const source = readFileSync(`${ICONS_DIR}/${file}`, 'utf8');
   return [
-    ...source.matchAll(/linear\/([a-z0-9-]+)'\) as \{\s*(\w+): IconComponent/g),
-  ].map((match) => ({ path: match[1], exportName: match[2] }));
+    ...source.matchAll(/^import \{ (\w+) \} from '@solar-icons\/react-native\/linear\/([a-z0-9-]+)';$/gm),
+  ].map((match) => ({ path: match[2], exportName: match[1] }));
 }
 
 describe('materialToLucide', () => {

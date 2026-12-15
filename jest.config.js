@@ -5,9 +5,12 @@ module.exports = {
   preset: 'jest-expo',
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
+    '^@solar-icons/react-native/(bold|bold-duotone|broken|line-duotone|linear|outline)/(.+)$':
+      '<rootDir>/node_modules/@solar-icons/react-native/dist/icons/$1/$2.mjs',
   },
   transform: {
     ...jestExpoPreset.transform,
+    '\\.mjs$': jestExpoPreset.transform['\\.[jt]sx?$'],
     '\\.css$': require.resolve('jest-expo/src/preset/assetFileTransformer.js'),
   },
   transformIgnorePatterns: [
