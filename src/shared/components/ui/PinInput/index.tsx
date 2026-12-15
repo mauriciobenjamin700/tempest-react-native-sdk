@@ -18,6 +18,11 @@ export type { PinInputProps } from './types';
  * support, auto-advance on input, backspace flows back, arrow keys navigate
  * (on web and hardware keyboards). Controlled or uncontrolled.
  *
+ * The value is one joined string, as in the web SDK, so an empty cell in the
+ * middle closes up: clearing cell 3 of `123456` gives `12456`, and typing in
+ * cell 5 while only two cells are filled lands in cell 3. This is inherited
+ * web SDK behaviour, kept for parity.
+ *
  * @example
  * <PinInput length={6} type="numeric" onComplete={(otp) => verify(otp)} />
  */

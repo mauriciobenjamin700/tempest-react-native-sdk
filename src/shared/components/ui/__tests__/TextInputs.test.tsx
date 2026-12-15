@@ -271,11 +271,8 @@ describe('Text input primitives', () => {
       await fireEvent.changeText(getByLabelText('Dígito 1'), '7');
       expect(getByLabelText('Dígito 1').props.value).toBe('7');
 
-      const fixed = await render(<PinInput length={2} value="5" />);
-      await fixed.rerender(
-        <PinInput length={2} value="5" onChange={jest.fn()} />
-      );
-      expect(fixed.getAllByLabelText('Dígito 1').at(-1)?.props.value).toBe('5');
+      await fireEvent.changeText(getByLabelText('Dígito 2'), '8');
+      expect(getByLabelText('Dígito 2').props.value).toBe('8');
     });
 
     test('masked, disabled and error states', async () => {

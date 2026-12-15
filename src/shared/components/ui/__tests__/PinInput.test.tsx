@@ -72,6 +72,13 @@ describe('applyCellText', () => {
     );
   });
 
+  test('keeps the inherited web SDK gap closing of the joined value', () => {
+    expect(applyCellText(cells('123456'), 2, '', 'numeric')?.value).toBe(
+      '12456'
+    );
+    expect(applyCellText(cells('12'), 4, '7', 'numeric')?.value).toBe('127');
+  });
+
   test('ignores a selection that does not fit the old cell text', () => {
     const stale = { start: 3, end: 3 };
     expect(applyCellText(cells('5', 4), 0, '95', 'numeric', stale)).toEqual({
