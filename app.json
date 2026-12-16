@@ -39,7 +39,7 @@
         "expo-camera",
         {
           "cameraPermission": "Permita que $(PRODUCT_NAME) acesse sua câmera para tirar fotos e escanear códigos.",
-          "microphonePermission": "Permita que $(PRODUCT_NAME) acesse seu microfone ao gravar vídeos.",
+          "microphonePermission": "Permita que $(PRODUCT_NAME) acesse seu microfone ao gravar vídeos e áudios.",
           "recordAudioAndroid": false
         }
       ],
@@ -50,10 +50,21 @@
           "cameraPermission": "Permita que $(PRODUCT_NAME) acesse sua câmera para capturar imagens."
         }
       ],
-      "expo-audio",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Permita que $(PRODUCT_NAME) acesse seu microfone ao gravar vídeos e áudios.",
+          "enableBackgroundPlayback": false
+        }
+      ],
       "expo-video",
       "expo-sharing",
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
       "expo-localization"
     ],
     "experiments": {
