@@ -108,6 +108,7 @@ Rules, enforced by `npm run check:platform`:
 
 - Only files inside `src/ios/` and the `src/sdk/ios.ts` entry may import `src/ios` (`@/ios`); the same holds for `src/android/` and `src/sdk/android.ts`.
 - The root entry `src/sdk/index.ts` never imports `src/sdk/ios.ts` or `src/sdk/android.ts`.
+- Only `src/app/`, `src/features/`, and tests may import `src/sdk/ios.ts` (`@/sdk/ios`) or `src/sdk/android.ts` (`@/sdk/android`), since everything else under `src/` is reachable from the root entry.
 - A platform component rendered on the wrong platform throws a clear `Error` in development (`__DEV__`) and renders `null` in production. Guard the call site with `Platform.OS === 'ios'` (or `'android'`):
 
 ```tsx

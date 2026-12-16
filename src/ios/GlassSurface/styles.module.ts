@@ -12,7 +12,6 @@ export function createStyles(theme: AppTheme) {
       backgroundColor: theme.colors.surface,
       borderWidth: StyleSheet.hairlineWidth,
       borderColor: theme.colors.border,
-      ...theme.shadows.sm,
     },
   });
 }

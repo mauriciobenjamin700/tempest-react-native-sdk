@@ -1,6 +1,9 @@
 import { fireEvent, render } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
+import { ThemeModeContext } from '@/shared/hooks/useTheme';
+import { themes } from '@/styles';
+
 import { ContextMenu, DatePicker, Select, Switch } from '../index';
 
 jest.mock('@expo/ui/swift-ui', () => {
@@ -77,6 +80,27 @@ describe('iOS SwiftUI controls', () => {
 
     expect(getByText('Obrigatório')).toBeTruthy();
     expect(queryByText('Ajuda')).toBeNull();
+  });
+
+  test('DatePicker gives SwiftUI a stable selection while the value is empty', async () => {
+    const onChange = jest.fn();
+    const element = <DatePicker value="" onChange={onChange} min="2999-01-01" />;
+    const { getByTestId, rerender } = await render(element);
+    const first = getByTestId('swift-DatePicker').props.selection;
+
+    await rerender(<DatePicker value="" onChange={onChange} min="2999-01-01" helperText="x" />);
+
+    expect(first).toEqual(new Date(2999, 0, 1));
+    expect(getByTestId('swift-DatePicker').props.selection).toEqual(first);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  test('DatePicker never sends SwiftUI a reversed range', async () => {
+    const { getByTestId } = await render(
+      <DatePicker value="2026-05-09" min="2026-12-31" max="2026-01-01" onChange={jest.fn()} />
+    );
+
+    expect(getByTestId('swift-DatePicker').props.range).toEqual({});
   });
 
   test('Select is uncontrolled, hides the placeholder once picked and tags disabled options', async () => {
@@ -171,5 +195,55 @@ describe('iOS SwiftUI controls', () => {
 
     expect(getByTestId('swift-Menu')).toBeTruthy();
     expect(queryByTestId('swift-ContextMenu')).toBeNull();
+  });
+
+  test.each([
+    ['DatePicker', <DatePicker key="d" value="" onChange={jest.fn()} />],
+    ['Select', <Select key="s" options={[]} />],
+    ['Switch', <Switch key="w" />],
+    ['ContextMenu', <ContextMenu key="c" items={[]}><Text>x</Text></ContextMenu>],
+  ])('%s follows the app theme, not the system one', async (_name, element) => {
+    const value = {
+      mode: 'dark' as const,
+      preference: 'dark' as const,
+      theme: themes.dark,
+      setMode: jest.fn(),
+      setPreference: jest.fn(),
+      toggleMode: jest.fn(),
+      toggleTheme: jest.fn(),
+    };
+    const { getByTestId } = await render(
+      <ThemeModeContext.Provider value={value}>{element}</ThemeModeContext.Provider>
+    );
+
+    expect(getByTestId('swift-Host').props.colorScheme).toBe('dark');
+  });
+
+  test('Select ignores a disabled option and keeps the current value', async () => {
+    const onChange = jest.fn();
+    const { getByTestId } = await render(
+      <Select
+        defaultValue={1}
+        options={[
+          { value: 1, label: 'Um' },
+          { value: 2, label: 'Dois', disabled: true },
+        ]}
+        onChange={onChange}
+      />
+    );
+
+    await fireEvent(getByTestId('swift-Picker'), 'selectionChange', 2);
+
+    expect(onChange).not.toHaveBeenCalled();
+    expect(getByTestId('swift-Picker').props.selection).toBe(1);
+  });
+
+  test('Switch accepts an accessibility label when it has no visible one', async () => {
+    const { getByTestId } = await render(<Switch accessibilityLabel="Modo avião" />);
+
+    expect(getByTestId('swift-Toggle').props.modifiers).toContainEqual({
+      $type: 'accessibilityLabel',
+      value: 'Modo avião',
+    });
   });
 });

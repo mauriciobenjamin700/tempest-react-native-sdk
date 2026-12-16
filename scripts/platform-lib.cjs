@@ -15,6 +15,9 @@ const PLATFORMS = ['ios', 'android'];
 
 const ROOT_ENTRY = 'src/sdk/index.ts';
 
+// Everything else under src/ is reachable by the root entry.
+const ENTRY_CONSUMERS = /^src\/(?:app|features)\/|(?:^|\/)__tests__\/|\.test\.[cm]?[jt]sx?$/;
+
 const SOURCE_EXTENSIONS = /\.(?:[cm]?js|jsx|tsx?)$/;
 
 const SPECIFIER_PATTERN =
@@ -90,6 +93,11 @@ function checkFile(file, source) {
       }
       if (file === ROOT_ENTRY && target === entry) {
         violations.push(`${file} imports '${specifier}': the root entry must not import ${entry}.ts`);
+      }
+      if (target === entry && file !== ROOT_ENTRY && !ENTRY_CONSUMERS.test(file)) {
+        violations.push(
+          `${file} imports '${specifier}': only src/app, src/features and tests may import ${entry}.ts`,
+        );
       }
     }
   }

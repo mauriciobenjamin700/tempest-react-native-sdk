@@ -57,6 +57,16 @@ describe('checkFile', () => {
     expect(checkFile('src/sdk/index.ts', "export * from '@/sdk/android';")).toHaveLength(1);
   });
 
+  it('keeps the platform entries out of everything the root entry can reach', () => {
+    const source = "import { Switch } from '@/sdk/ios';";
+
+    expect(checkFile('src/shared/components/ui/Card/index.tsx', source)).toHaveLength(1);
+    expect(checkFile('src/android/Switch/index.tsx', source)).toHaveLength(1);
+    expect(checkFile('src/sdk/index.ts', source)).toHaveLength(1);
+    expect(checkFile('src/app/index.tsx', source)).toEqual([]);
+    expect(checkFile('src/sdk/__tests__/iosApi.test.ts', source)).toEqual([]);
+  });
+
   it('lets regular code use the public platform entry', () => {
     expect(checkFile('src/features/demo/index.tsx', "import { A } from '@/sdk/ios';")).toEqual([]);
   });
