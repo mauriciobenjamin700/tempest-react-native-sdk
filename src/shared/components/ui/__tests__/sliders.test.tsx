@@ -9,7 +9,7 @@ type GestureConfig = {
   onUpdate?: (event: PointerEvent) => void;
 };
 
-const mockGestures: { pan?: GestureConfig; tap?: GestureConfig } = {};
+const mockGestures: { pan?: GestureConfig; tap?: GestureConfig; touchAction?: string } = {};
 
 jest.mock('react-native-gesture-handler', () => ({
   usePanGesture: (config: GestureConfig) => {
@@ -21,7 +21,10 @@ jest.mock('react-native-gesture-handler', () => ({
     return config;
   },
   useExclusiveGestures: (...gestures: unknown[]) => gestures,
-  GestureDetector: ({ children }: { children: unknown }) => children,
+  GestureDetector: ({ children, touchAction }: { children: unknown; touchAction?: string }) => {
+    mockGestures.touchAction = touchAction;
+    return children;
+  },
 }));
 
 const TRACK_WIDTH = 218;
@@ -119,6 +122,20 @@ describe('Slider', () => {
     expect(mockGestures.pan?.enabled).toBe(false);
     expect(slider.props.focusable).toBe(false);
   });
+
+  test.each(['altKey', 'ctrlKey', 'metaKey'])('leaves %s shortcuts to the browser', async (modifier) => {
+    const onChange = jest.fn();
+    const { getByRole } = await render(<Slider value={50} onChange={onChange} label="Zoom" />);
+    const { event, preventDefault } = keyEvent('ArrowLeft');
+
+    await fireEvent(getByRole('adjustable', { name: 'Zoom' }), 'keyDown', {
+      ...event,
+      nativeEvent: { ...event.nativeEvent, [modifier]: true },
+    });
+
+    expect(onChange).not.toHaveBeenCalled();
+    expect(preventDefault).not.toHaveBeenCalled();
+  });
 });
 
 describe('RangeSlider', () => {
@@ -167,5 +184,61 @@ describe('RangeSlider', () => {
     );
 
     expect(onChange.mock.calls).toEqual([[[60, 60]], [[30, 59]]]);
+  });
+
+  test.each([
+    ['right', 0.9, [50, 100]],
+    ['left', 0.1, [0, 50]],
+  ] as const)('overlapping thumbs split when dragged to the %s', async (_side, ratio, expected) => {
+    const onChange = jest.fn();
+    const { getByRole } = await render(
+      <RangeSlider value={[50, 50]} onChange={onChange} step={50} aria-label="Faixa" />
+    );
+    const field = getByRole('adjustable', { name: 'Faixa (mínimo)' }).parent?.parent;
+    if (!field) {
+      throw new Error('field not found');
+    }
+    await layout(field);
+
+    mockGestures.pan?.onActivate?.({ x: xAt(0.52) });
+    expect(onChange).not.toHaveBeenCalled();
+    mockGestures.pan?.onUpdate?.({ x: xAt(ratio) });
+
+    expect(onChange.mock.calls).toEqual([[expected]]);
+  });
+
+  test('a new gesture picks its thumb again', async () => {
+    const onChange = jest.fn();
+    const { getByRole } = await render(
+      <RangeSlider value={[20, 80]} onChange={onChange} aria-label="Faixa" />
+    );
+    const field = getByRole('adjustable', { name: 'Faixa (mínimo)' }).parent?.parent;
+    if (!field) {
+      throw new Error('field not found');
+    }
+    await layout(field);
+
+    mockGestures.pan?.onActivate?.({ x: xAt(0.1) });
+    mockGestures.pan?.onActivate?.({ x: xAt(0.9) });
+
+    expect(onChange.mock.calls).toEqual([[[10, 80]], [[20, 90]]]);
+  });
+
+  test('each thumb announces its own value instead of a percentage', async () => {
+    const { getByRole } = await render(
+      <RangeSlider value={[200, 800]} onChange={jest.fn()} max={1000} label="Preço" />
+    );
+
+    expect(getByRole('adjustable', { name: 'Preço (mínimo)' }).props['aria-valuetext']).toBe('200');
+    expect(getByRole('adjustable', { name: 'Preço (máximo)' }).props['aria-valuetext']).toBe('800');
+  });
+
+  test('sliders keep the page scrollable on touch browsers', async () => {
+    await render(<Slider value={1} onChange={jest.fn()} />);
+    expect(mockGestures.touchAction).toBe('pan-y');
+
+    mockGestures.touchAction = undefined;
+    await render(<RangeSlider value={[1, 2]} onChange={jest.fn()} />);
+    expect(mockGestures.touchAction).toBe('pan-y');
   });
 });
