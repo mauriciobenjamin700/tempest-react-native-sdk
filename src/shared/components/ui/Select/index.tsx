@@ -55,7 +55,10 @@ export function Select(props: SelectProps) {
   const variant: SelectProps['variant'] = props.variant ?? 'field';
   const { label, helperText, error } = props as SelectFieldProps;
   const styles = useStyles(createPickerStyles);
-  const listId = `${useId()}-listbox`;
+  const uid = useId();
+  const listId = `${uid}-listbox`;
+  const messageId = `${uid}-message`;
+  const describedBy = variant === 'field' && (error || helperText) ? messageId : undefined;
   const triggerRef = useRef<ComponentRef<typeof View>>(null);
   const anchorRef = useRef<ComponentRef<typeof View>>(null);
   const web = isWebPicker();
@@ -85,7 +88,7 @@ export function Select(props: SelectProps) {
         accessibilityLabel={name}
         labelledBy={ariaLabelledBy}
         accessibilityHint={error ?? helperText}
-        text={current === '' ? '' : (entries[selectedIndex]?.label ?? '')}
+        text={placeholder !== undefined && current === '' ? '' : (entries[selectedIndex]?.label ?? '')}
         placeholder={placeholder}
         expanded={picker.open}
         disabled={disabled}
@@ -97,9 +100,10 @@ export function Select(props: SelectProps) {
           'aria-controls': listId,
           'aria-haspopup': 'listbox',
           'aria-invalid': error ? true : undefined,
-          'aria-activedescendant': picker.open
-            ? pickerOptionId(listId, picker.activeIndex)
-            : undefined,
+          'aria-required': required || undefined,
+          'aria-describedby': describedBy,
+          'aria-activedescendant':
+            picker.open && entries.length > 0 ? pickerOptionId(listId, picker.activeIndex) : undefined,
         })}
         style={[
           variant === 'chip' && styles.fieldChip,
@@ -116,7 +120,7 @@ export function Select(props: SelectProps) {
           activeIndex={picker.activeIndex}
           isSelected={(option) => String(option.value) === current}
           onPick={picker.commit}
-          onActivate={picker.setActiveIndex}
+          onActivate={picker.activateByHover}
         />
       </PickerOverlay>
     </View>
@@ -135,6 +139,7 @@ export function Select(props: SelectProps) {
       disabled={disabled}
       helperText={helperText}
       error={error}
+      messageID={messageId}
       raised={picker.open}
       style={containerStyle}>
       {control}
