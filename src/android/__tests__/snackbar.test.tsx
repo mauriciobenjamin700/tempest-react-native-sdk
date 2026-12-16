@@ -1,5 +1,6 @@
 import { act, fireEvent, render } from '@testing-library/react-native';
 import { Platform, Pressable, Text, ToastAndroid } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
 import {
   MaterialSnackbarProvider,
@@ -87,4 +88,18 @@ test('showAndroidToast maps the duration to ToastAndroid', () => {
 test('showAndroidToast throws on iOS in development', () => {
   setOS('ios');
   expect(() => showAndroidToast('Salvo')).toThrow('showAndroidToast is Android-only');
+});
+
+test.each([
+  [48, 48],
+  [0, 16],
+])('with a bottom inset of %d the snackbar sits %d above the edge', async (inset, bottom) => {
+  const { getByTestId } = await render(
+    <SafeAreaInsetsContext.Provider value={{ top: 0, left: 0, right: 0, bottom: inset }}>
+      <MaterialSnackbarProvider>
+        <Text>App</Text>
+      </MaterialSnackbarProvider>
+    </SafeAreaInsetsContext.Provider>
+  );
+  expect(getByTestId('material-snackbar-layer')).toHaveStyle({ bottom });
 });
