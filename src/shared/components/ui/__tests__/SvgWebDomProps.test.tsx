@@ -1,5 +1,7 @@
 import type { ReactElement } from 'react';
 
+import type * as Charts from '@/shared/components/charts';
+
 import type * as IconModule from '../Icon';
 import type * as LineIconModule from '../internal/LineIcon';
 import type * as MediaIconModule from '../internal/MediaIcon';
@@ -27,6 +29,8 @@ jest.mock('@/shared/hooks', () => ({
 }));
 
 type WebRender = { html: string; errors: string[] };
+
+const RESPONDER_PROPS = ['onStartShouldSetResponder', 'onResponderTerminationRequest', 'onResponderGrant', 'onResponderRelease'];
 
 /**
  * Render on the real web stack (react-native-web + react-native-svg's web
@@ -98,5 +102,21 @@ describe('react-native-svg elements on web receive only DOM props', () => {
     });
     expect(errors).toEqual([]);
     expect(svgTags(html)[0]).toContain('aria-hidden="true"');
+  });
+
+  test('PieChart slices do not hand responder handlers to the DOM', () => {
+    const { errors } = renderWeb(() => {
+      const { PieChart } = jest.requireActual<typeof Charts>('@/shared/components/charts');
+      return (
+        <PieChart data={[{ plan: 'Free', users: 3 }, { plan: 'Pro', users: 1 }]} index="plan" category="users" width={200} />
+      );
+    });
+    expect(errors).toEqual([]);
+    const paths = mockDomElements.filter((element) => element.tag === 'path');
+    expect(paths).toHaveLength(2);
+    for (const { props } of paths) {
+      expect(Object.keys(props).filter((key) => RESPONDER_PROPS.includes(key))).toEqual([]);
+      expect(props.onClickCapture).toEqual(expect.any(Function));
+    }
   });
 });

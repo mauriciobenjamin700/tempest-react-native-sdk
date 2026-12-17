@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import Svg, { G, Path } from 'react-native-svg';
 
+import { svgPressProps } from '@/shared/components/ui/internal/svgProps';
+
 import { ChartFrame } from '../ChartFrame';
 import { ChartTooltip } from '../ChartFrame/tooltip';
 import { cellValue, pieSlices } from '../geometry';
@@ -19,7 +21,9 @@ import type { PieChartProps } from '../types';
  *
  * Platform divergences: `className` becomes `style`; the tooltip opens by
  * tapping a slice or its legend entry (legend entries are accessible buttons
- * that read the value); no animation on mount.
+ * that read the value; on web a slice reacts to a DOM click, since
+ * react-native-svg's `onPress` would hand responder handlers to the DOM); no
+ * animation on mount.
  *
  * @example
  * <PieChart data={plans} index="plan" category="users" donut />
@@ -78,7 +82,7 @@ export function PieChart({
                     d={slice.path}
                     fill={color(slice.index)}
                     fillOpacity={active === null || active === slice.index ? 1 : 0.5}
-                    onPress={showTooltip ? () => toggle(slice.index) : undefined}
+                    {...svgPressProps(showTooltip ? () => toggle(slice.index) : undefined)}
                   />
                 ))}
               </G>

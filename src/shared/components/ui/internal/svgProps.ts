@@ -13,6 +13,9 @@ export type SvgAccessibilityProps = {
   'aria-hidden'?: boolean;
 };
 
+/** Press props for a `react-native-svg` shape on the current platform. */
+export type SvgPressProps = { onPress?: () => void; onClickCapture?: () => void };
+
 /**
  * Hides a `react-native-svg` drawing from assistive technology.
  *
@@ -49,4 +52,29 @@ export function hiddenSvgProps(): SvgAccessibilityProps {
 export function labelledSvgProps(label: string): SvgAccessibilityProps {
   const props: SvgAccessibilityProps = { accessibilityLabel: label, accessibilityRole: 'image' };
   return Platform.OS === 'web' ? props : { accessible: true, ...props };
+}
+
+/**
+ * Makes a `react-native-svg` shape respond to a tap or click.
+ *
+ * On web, `onPress` on a shape makes react-native-svg attach the touchable
+ * mixin's responder handlers (`onStartShouldSetResponder`,
+ * `onResponderTerminationRequest`, ...) to the DOM element, which React flags
+ * as unknown event handlers (react-native-web wires the responder system only
+ * into its own `View`). Web gets a plain DOM click handler instead; Android
+ * and iOS keep `onPress`. The handler goes on
+ * `onClickCapture`, not `onClick`: react-native-svg's web `prepare` always
+ * overwrites `onClick` with the shape's `onPress` (even when that is
+ * `undefined`), and a shape has no children, so the capture phase fires on
+ * the same click.
+ *
+ * @param onPress - Handler to run, or `undefined` for a shape that is not
+ *   interactive.
+ * @returns Props to spread on the shape.
+ */
+export function svgPressProps(onPress: (() => void) | undefined): SvgPressProps {
+  if (!onPress) {
+    return {};
+  }
+  return Platform.OS === 'web' ? { onClickCapture: onPress } : { onPress };
 }
