@@ -1,13 +1,17 @@
 # Tempest React Native SDK
 
-A modular **App Shell + Design System + Native Adapters SDK** built with Expo SDK 58, Expo Router, React 19 (React Compiler), React Native 0.88, and strict TypeScript.
+Monorepo of **`tempest-react-native-sdk`** — app shell, design system and native adapters for Expo apps, mirroring [`tempest-react-sdk`](https://github.com/mauriciobenjamin700/tempest-react-sdk) on Android, iOS and web — and of its showcase app.
 
-Tempest SDK ships with:
-- **Extensible Semantic Theme & Cached Styles** (`createTheme`, `useStyles` backed by `WeakMap`, light/dark/system persistence)
-- **Clean UI Primitives (`ui/`) & Isolated Composites** (`BottomSheet`, `CameraPreview`)
-- **Hybrid Camera Architecture** (`CameraAdapter` + `useCamera()` for native capture/library + embedded `CameraPreview` with lifecycle & QR/barcode scanning)
-- **Ready-to-use App Flows** (hydrated 3-step `OnboardingScreen`, `HomeShellScreen`, `SettingsShellScreen`, data-driven `AppTabs`)
-- **Live shadcn-style Component Showcase** responsive across Web, Tablet, and Mobile (`Overview`, `Components`, `Flows`, `Settings`)
+Built with Expo SDK 58, Expo Router, React 19 (React Compiler), React Native 0.88 and strict TypeScript.
+
+📖 Documentation: [Português](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/) · [English](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/) · npm: [`tempest-react-native-sdk`](https://www.npmjs.com/package/tempest-react-native-sdk) (install and subpaths in [its README](packages/tempest-react-native-sdk/README.md))
+
+```text
+packages/tempest-react-native-sdk/   # the published package (src/, jest-preset.js, built to lib/)
+apps/showcase/                       # Expo Router app with the live component catalog
+scripts/                             # build, parity, platform, package and boundary checks
+docs/                                # MkDocs site (PT-BR + EN-US)
+```
 
 ---
 
@@ -15,24 +19,30 @@ Tempest SDK ships with:
 
 ```bash
 npm install
-npx expo start
+npm start            # showcase (Expo dev server); also: npm run web | android | ios
 ```
 
-Run verification scripts:
+The showcase imports the SDK from source (`tsconfig` paths in `apps/showcase`), so SDK edits hot-reload without a build.
 
 ```bash
-npm test                     # Jest unit & component test suites
-npm run typecheck            # Strict TypeScript check (tsc --noEmit)
-npm run check:sdk-boundary   # Ensures SDK layers stay 100% domain-agnostic
-npm run check:component-size # Enforces <= 150 lines per component index.tsx
-npm run check:platform       # Keeps src/ios and src/android behind their own entries
+npm test                     # Jest: SDK package, showcase and scripts
+npm run typecheck            # tsc --noEmit in every workspace
+npm run lint                 # ESLint
+npm run build                # SDK → packages/tempest-react-native-sdk/lib (ESM, CJS, d.ts)
+npm run check:package        # exports and peers match each subpath's import graph
+npm run check:sdk-boundary   # the SDK never imports the showcase
+npm run check:component-size # <= 150 lines per component index.tsx
+npm run check:platform       # ios/android code stays behind its own entry
+npm run check:parity         # parity with tempest-react-sdk (docs/parity.md)
 ```
+
+Release steps live in the `Makefile` (`make help`).
 
 ---
 
 ## iOS Without a Mac, an iPhone, or an Apple ID
 
-iOS **simulator** builds are unsigned, so they need no Apple Developer account and no local Xcode. EAS Build compiles them on a macOS machine in the cloud, using the `simulator` profile in [`eas.json`](./eas.json):
+iOS **simulator** builds are unsigned, so they need no Apple Developer account and no local Xcode. EAS Build compiles them on a macOS machine in the cloud, using the `simulator` profile in [`apps/showcase/eas.json`](./apps/showcase/eas.json):
 
 ```bash
 npx eas-cli@latest login   # free Expo account (not an Apple ID)
@@ -66,193 +76,47 @@ Full guide, limits, and troubleshooting (PT-BR): [`docs/wsl-android-emulator.md`
 ## Architecture
 
 ```text
-src/
-├── sdk/                  # Single unified public API (@/sdk)
-├── styles/               # Tokens (Palette, Spacing, Radius, Typography, Shadows) + createTheme
-├── storage/              # StorageAdapter (Expo AsyncStorage + in-memory + typed createStorageKey)
-├── store/                # UserPreferencesProvider (hydrated theme, onboarding, profile)
-├── services/camera/      # CameraAdapter (expo-image-picker lazy adapter + deterministic mock adapter)
-├── core/providers/       # TempestProvider (router-agnostic) & AppProviders (Expo Router bridge)
-├── layouts/              # ScreenLayout & data-driven AppTabs (native floating pill + web header)
-├── shared/
-│   ├── components/
-│   │   ├── ui/           # Pure, stateless/lightweight primitives (Button, Card, Input, Label, ListTile, ...)
-│   │   ├── BottomSheet/   # Composite overlay (animated bottom sheet with pan gesture & backdrop)
-│   │   └── CameraPreview/# Composite embedded native camera with AppState lifecycle & permission gates
-│   ├── hooks/            # useTheme, useThemeMode, useStyles, useCamera, useColorScheme
-│   └── utils/            # Brazilian masks (onlyDigits, formatCpf, formatPhoneBR) + hardened HttpClient
-├── features/
-│   ├── onboarding/       # Configurable 3-step OnboardingScreen, OnboardingSlide, StepIndicator
-│   ├── home/             # HomeShellScreen & QuickActionCard
-│   ├── settings/         # SettingsShellScreen, UserProfileCard, EditProfileModal
-│   └── showcase/         # Interactive shadcn-style catalog (desktop sidebar + mobile detail routes)
-└── app/                  # Thin Expo Router routes & hydrated first-run onboarding gate
+packages/tempest-react-native-sdk/src/
+├── sdk/            # One file per public entry: index.ts (root) + <subpath>.ts
+├── styles/         # Tokens + createTheme
+├── storage/        # StorageAdapter (AsyncStorage, in-memory, typed keys)
+├── store/          # UserPreferencesProvider (theme, onboarding, profile)
+├── core/providers/ # TempestProvider & AppProviders (Expo Router)
+├── layouts/        # ScreenLayout, AppTabs, BootScreen
+├── services/       # Adapters and clients by domain (http, auth, camera, push, vision…)
+├── shared/         # components/ (ui, charts, media…), hooks/, utils/
+├── features/       # Ready screens: onboarding, home, settings
+├── ios/ android/   # Platform-only code, reachable only through sdk/ios.ts and sdk/android.ts
+└── types/
 ```
 
-### `ui/` Primitives vs Composites
-
-- **`src/shared/components/ui/`** contains pure, lightweight design-system primitives (`Avatar`, `Badge`, `Button`, `Card`, `Collapsible`, `Divider`, `EmptyState`, `ExternalLink`, `Input`, `Label`, `ListTile`, `ListSection`, `SegmentedControl`, `ThemedText`, `ThemedView`). Primitives never couple to a specific icon library—they accept `ReactNode` slots (`leftIcon`, `leftSlot`, `rightSlot`, `icon`).
-- **Composites** live outside `ui/` (`BottomSheet`, `CameraPreview`) because they coordinate gestures, native modals, permissions, or `AppState` lifecycles.
-
-### Hybrid Camera Adapter Pattern
-
-Consumer screens never import `expo-image-picker` or `expo-camera` directly:
-
-1. **One-shot capture & gallery picking (`useCamera`)**:
-   - Powered by an injectable `CameraAdapter` provided via `<TempestProvider camera={...}>`.
-   - Defaults lazily to `createExpoImagePickerAdapter()` (never crashes on Web/Jest when native modules are absent).
-   - Inject `createMockCameraAdapter()` in tests, Storybook, or emulators for deterministic permission and capture flows.
-2. **Live embedded camera & QR/barcode scanning (`<CameraPreview />`)**:
-   - Lazily loads `expo-camera`, manages permission prompts (`undetermined`, `denied`, `blocked` -> `Linking.openSettings()`), and binds camera mounting to both `active` prop and `AppState === 'active'` so Android/iOS never lock the camera on background switches.
+Each subpath entry imports from the module that defines a symbol, never from a barrel, so an entry only reaches the native modules it uses. `npm run check:package` walks those import graphs and keeps `package.json` honest: every entry is in `exports`, every package an entry reaches is a peer, and only what the root and `/ui` reach is required.
 
 ---
 
 ## Platform Contract
 
-Every component, hook and module lives in one of three places:
-
 | Import | Source | When |
 | --- | --- | --- |
-| `@/sdk` (future `tempest-react-native-sdk`) | `src/sdk/index.ts` | Works on Android, iOS and web with the same API. Visual differences stay internal (`index.ios.tsx` / `index.android.tsx`). |
-| `@/sdk/ios` (future `tempest-react-native-sdk/ios`) | `src/sdk/ios.ts` → `src/ios/` | Only exists, or only exists faithfully, on iOS: SwiftUI controls via `@expo/ui`, Liquid Glass, SF Symbols, iOS haptics. |
-| `@/sdk/android` (future `tempest-react-native-sdk/android`) | `src/sdk/android.ts` → `src/android/` | Only exists, or only exists faithfully, on Android: Jetpack Compose controls, Material You. |
+| `tempest-react-native-sdk` and its domain subpaths | `src/sdk/*.ts` | Same API on Android, iOS and web. Visual differences stay internal (`index.ios.tsx` / `index.android.tsx`). |
+| `tempest-react-native-sdk/ios` | `src/sdk/ios.ts` → `src/ios/` | Only exists, or only exists faithfully, on iOS: SwiftUI controls via `@expo/ui`, Liquid Glass, SF Symbols, iOS haptics. |
+| `tempest-react-native-sdk/android` | `src/sdk/android.ts` → `src/android/` | Only exists, or only exists faithfully, on Android: Jetpack Compose controls, Material You. |
 
 Rules, enforced by `npm run check:platform`:
 
-- Only files inside `src/ios/` and the `src/sdk/ios.ts` entry may import `src/ios` (`@/ios`); the same holds for `src/android/` and `src/sdk/android.ts`.
-- The root entry `src/sdk/index.ts` never imports `src/sdk/ios.ts` or `src/sdk/android.ts`.
-- Only `src/app/`, `src/features/`, and tests may import `src/sdk/ios.ts` (`@/sdk/ios`) or `src/sdk/android.ts` (`@/sdk/android`), since everything else under `src/` is reachable from the root entry.
-- A platform component rendered on the wrong platform throws a clear `Error` in development (`__DEV__`) and renders `null` in production. Guard the call site with `Platform.OS === 'ios'` (or `'android'`):
+- Only files inside `src/ios/` and the `src/sdk/ios.ts` entry may import `src/ios`; the same holds for `src/android/` and `src/sdk/android.ts`.
+- No other subpath entry imports `src/sdk/ios.ts` or `src/sdk/android.ts`; inside the package only tests do.
+- A platform component rendered on the wrong platform throws a clear `Error` in development (`__DEV__`) and renders `null` in production. Guard the call site:
 
 ```tsx
 import { Platform } from 'react-native';
-import { DatePicker } from '@/sdk/ios';
+import { DatePicker } from 'tempest-react-native-sdk/ios';
 
 {Platform.OS === 'ios' ? <DatePicker value={date} onChange={setDate} /> : <FallbackField />}
 ```
 
 ---
 
-## Consuming `@/sdk`
+## License
 
-Import everything from the single public entrypoint `@/sdk`:
-
-```tsx
-import {
-  Button,
-  CameraPreview,
-  createMemoryStorage,
-  createMockCameraAdapter,
-  createTheme,
-  HomeShellScreen,
-  OnboardingScreen,
-  SettingsShellScreen,
-  TempestProvider,
-  useCamera,
-  useStyles,
-  useUserPreferences,
-} from '@/sdk';
-```
-
-### 1. Wrap Your App with `TempestProvider`
-
-```tsx
-import { TempestProvider, createExpoStorage } from '@/sdk';
-
-export function AppRoot({ children }: { children: React.ReactNode }) {
-  return (
-    <TempestProvider
-      storage={createExpoStorage()}
-      initialThemePreference="system"
-      themeOverrides={{
-        light: { colors: { accent: '#2563EB' } },
-        dark: { colors: { accent: '#60A5FA' } },
-      }}
-      defaultProfile={{ displayName: 'Alex Rivera', email: 'alex@tempest.dev' }}>
-      {children}
-    </TempestProvider>
-  );
-}
-```
-
-### 2. Hydrated First-Run Gate (Zero Route Flash)
-
-```tsx
-import { Stack, useRouter, useSegments } from 'expo-router';
-import { useEffect } from 'react';
-import { useUserPreferences } from '@/sdk';
-
-export function RootNavigator() {
-  const router = useRouter();
-  const segments = useSegments();
-  const { isHydrated, hasCompletedOnboarding } = useUserPreferences();
-
-  useEffect(() => {
-    if (isHydrated && !hasCompletedOnboarding && segments[0] !== 'onboarding') {
-      router.replace('/onboarding');
-    }
-  }, [hasCompletedOnboarding, isHydrated, router, segments]);
-
-  if (!isHydrated) return null;
-
-  return <Stack screenOptions={{ headerShown: false }} />;
-}
-```
-
-### 3. Hybrid Camera Usage
-
-```tsx
-import { Button, CameraPreview, useCamera } from '@/sdk';
-
-export function DocumentCapture() {
-  const { capturePhoto, status, lastCapture } = useCamera();
-
-  return (
-    <>
-      <Button label={`Capture (${status})`} onPress={() => void capturePhoto()} />
-      <CameraPreview
-        active
-        enableBarcodeScanner
-        onBarcodeScanned={({ data }) => console.log('Scanned:', data)}
-      />
-    </>
-  );
-}
-```
-
-### 4. Cached Themed Styles (`useStyles`)
-
-```tsx
-import { StyleSheet, View } from 'react-native';
-import { ThemedText, useStyles, type AppTheme } from '@/sdk';
-
-const createStyles = (theme: AppTheme) =>
-  StyleSheet.create({
-    box: {
-      padding: theme.spacing.lg,
-      borderRadius: theme.radius.md,
-      backgroundColor: theme.colors.surface,
-      borderWidth: 1,
-      borderColor: theme.colors.border,
-    },
-  });
-
-export function InfoBox() {
-  const styles = useStyles(createStyles);
-  return (
-    <View style={styles.box}>
-      <ThemedText type="heading">Cached per AppTheme instance</ThemedText>
-    </View>
-  );
-}
-```
-
----
-
-## Quality Guardrails
-
-- **SDK Boundary Check (`npm run check:sdk-boundary`)**: Scans `src/{styles,storage,store,core,layouts,shared,services,sdk}` and fails if any file imports app routes (`@/app`) or domain-specific consumer features.
-- **Component Size Check (`npm run check:component-size`)**: Enforces a hard ceiling of **150 lines** for every component and screen `index.tsx` / `index.web.tsx`, keeping components modular and readable.
-- **Platform Contract Check (`npm run check:platform`)**: Fails when anything outside `src/ios` / `src/android` imports them (except the `src/sdk/ios.ts` / `src/sdk/android.ts` entries), or when the root entry imports a platform entry. See [Platform Contract](#platform-contract).
-- **Parity Check (`npm run check:parity`)**: Compares the public surface of `tempest-react-sdk` (path via `TEMPEST_REACT_SDK_DIR`, default `../tempest-react-sdk`; `--check` skips only when the env var is unset and the sibling checkout is absent) with `src/sdk/index.ts` and `scripts/parity-status.json`, failing when `TEMPEST_REACT_SDK_DIR` is invalid, a web component/hook/module has no status, or [`docs/parity.md`](docs/parity.md) is missing or out of date; `npm run parity:write` regenerates `docs/parity.md`.
-- **Monorepo Readiness**: Because `src/sdk/index.ts` and all SDK layers are strictly decoupled from `src/app/` and showcase features, extracting the SDK into `packages/tempest-sdk` (with `peerDependencies` for React/React Native/Expo packages) + `apps/showcase` requires zero refactoring of internal imports.
+[MIT](LICENSE)
