@@ -102,7 +102,7 @@ describe('Tour focus on web', () => {
         <Tour open steps={steps} onClose={jest.fn()} />
       </View>
     );
-    const dialogFocus = () => focused().filter((instance) => instance.props.role === 'dialog');
+    const dialogFocus = () => focused().filter((instance) => instance.props.role === 'group');
     expect(dialogFocus()).toHaveLength(1);
     await fireEvent(screen.getByText('Primeiro'), 'keyDown', keyDown('ArrowRight'));
     expect(screen.getByText('Segundo')).toBeTruthy();
