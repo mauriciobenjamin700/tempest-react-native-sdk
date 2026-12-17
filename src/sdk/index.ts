@@ -287,6 +287,40 @@ export {
 
 export { ModalSheet, type ModalSheetProps } from '@/shared/components/ModalSheet';
 
+export {
+  ConfirmDialog,
+  Drawer,
+  Modal,
+  ModalsProvider,
+  NotificationCenter,
+  ToastProvider,
+  useModals,
+  useToast,
+  type ConfirmDialogProps,
+  type ConfirmModalOptions,
+  type DrawerPlacement,
+  type DrawerProps,
+  type ModalProps,
+  type ModalsApi,
+  type ModalSize,
+  type ModalsProviderProps,
+  type NotificationCenterProps,
+  type OpenModalOptions,
+  type ToastAlign,
+  type ToastApi,
+  type ToastOptions,
+  type ToastPosition,
+  type ToastProviderProps,
+  type ToastVariant,
+} from '@/shared/components/ui';
+
+export {
+  useNotificationInbox,
+  type NotificationItem,
+  type UseNotificationInboxOptions,
+  type UseNotificationInboxResult,
+} from '@/shared/hooks';
+
 // App Flows
 export {
   OnboardingScreen,

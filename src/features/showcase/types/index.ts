@@ -18,6 +18,8 @@ export type ShowcaseSlug =
   | 'feedback-display'
   | 'choice-controls'
   | 'layout-display'
+  | 'overlay-dialogs'
+  | 'toast-notifications'
   | 'form-selects'
   | 'sliders'
   | 'android-platform'

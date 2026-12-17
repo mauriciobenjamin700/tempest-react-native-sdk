@@ -118,22 +118,6 @@ const custom = createTheme('light', { colors: { accent: '#4F6EF7' } });`,
     tags: ['tag', 'chip', 'avatar-group', 'spacer', 'center', 'aspect-ratio', 'image', 'layout'],
   },
   {
-    slug: 'form-selects',
-    name: 'Selects & Search',
-    category: 'UI Primitives',
-    description:
-      'Select, Combobox, MultiSelect, ChipInput e SearchBar em JS puro: bottom sheet no Android/iOS, lista ancorada com teclado no web.',
-    importPath: '@/shared/components/ui',
-    snippet: `import { Combobox, MultiSelect, Select, toOptions, withAllOption } from '@/shared/components/ui';
-
-<Select label="Status" options={withAllOption(toOptions(STATUS))} value={status} onChange={setStatus} />
-<Combobox label="Cidade" options={cities} value={city} onChange={setCity} />
-<MultiSelect label="Cidades" options={cities} value={selected} onChange={setSelected} maxItems={3} />
-<ChipInput label="Tags" value={tags} onChange={setTags} />
-<SearchBar value={query} onChange={setQuery} fullWidth />`,
-    tags: ['select', 'combobox', 'multiselect', 'chip-input', 'search', 'picker', 'form'],
-  },
-  {
     slug: 'choice-controls',
     name: 'Choice Controls',
     category: 'UI Primitives',
@@ -206,6 +190,56 @@ const camera = useCamera();
 const cpf = formatCpf('12345678901');       // "123.456.789-01"
 const phone = formatPhoneBR('11987654321'); // "(11) 98765-4321"`,
     tags: ['masks', 'cpf', 'phone', 'format', 'utils'],
+  },
+  {
+    slug: 'overlay-dialogs',
+    name: 'Modal, ConfirmDialog & Drawer',
+    category: 'Overlays & Media',
+    description:
+      'Diálogos sobre o Modal nativo: fecham pelo fundo, Escape na web e voltar do Android; ModalsProvider abre e confirma de forma imperativa.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { ConfirmDialog, Drawer, Modal, useModals } from '@/shared/components/ui';
+
+<Modal open={open} onClose={close} title="Editar">{children}</Modal>
+<ConfirmDialog open={ask} title="Excluir?" variant="danger" loading={busy} onConfirm={del} onCancel={close} />
+<Drawer open={filters} onClose={close} title="Filtros" mobilePlacement="bottom" showHandle />
+
+const modals = useModals();
+modals.confirm({ message: 'Arquivar?', onConfirm: archive });`,
+    tags: ['modal', 'dialog', 'confirm', 'drawer', 'modals-provider', 'overlay'],
+  },
+  {
+    slug: 'toast-notifications',
+    name: 'Toast & NotificationCenter',
+    category: 'Overlays & Media',
+    description:
+      'Toasts imperativos com useToast (sucesso, erro, aviso, info) e caixa de notificações com useNotificationInbox.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { NotificationCenter, ToastProvider, useToast } from '@/shared/components/ui';
+import { useNotificationInbox } from '@/shared/hooks';
+
+const toast = useToast();
+toast.success('Salvo!');
+
+const inbox = useNotificationInbox();
+<NotificationCenter items={inbox.items} onMarkRead={inbox.markRead} onDismiss={inbox.remove} />`,
+    tags: ['toast', 'snackbar', 'notification', 'inbox', 'feedback'],
+  },
+  {
+    slug: 'form-selects',
+    name: 'Selects & Search',
+    category: 'UI Primitives',
+    description:
+      'Select, Combobox, MultiSelect, ChipInput e SearchBar em JS puro: bottom sheet no Android/iOS, lista ancorada com teclado no web.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { Combobox, MultiSelect, Select, toOptions, withAllOption } from '@/shared/components/ui';
+
+<Select label="Status" options={withAllOption(toOptions(STATUS))} value={status} onChange={setStatus} />
+<Combobox label="Cidade" options={cities} value={city} onChange={setCity} />
+<MultiSelect label="Cidades" options={cities} value={selected} onChange={setSelected} maxItems={3} />
+<ChipInput label="Tags" value={tags} onChange={setTags} />
+<SearchBar value={query} onChange={setQuery} fullWidth />`,
+    tags: ['select', 'combobox', 'multiselect', 'chip-input', 'search', 'picker', 'form'],
   },
   {
     slug: 'sliders',

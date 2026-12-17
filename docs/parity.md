@@ -9,7 +9,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 
 | Categoria | Total | ✅ | 🔁 | 🍎 | 🤖 | ⛔ | ⏳ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Componentes | 140 | 46 | 3 | 0 | 0 | 24 | 67 |
+| Componentes | 140 | 50 | 5 | 0 | 0 | 24 | 61 |
 | Hooks | 56 | 0 | 0 | 0 | 0 | 17 | 39 |
 | Módulos | 42 | 1 | 1 | 0 | 0 | 4 | 36 |
 
@@ -50,7 +50,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Combobox | ✅ portado | exportado por `src/sdk` |
 | Command | ⛔ não se aplica | Paleta de comandos guiada por teclado. |
 | ConditionalWrapper | ⏳ pendente |  |
-| ConfirmDialog | ⏳ pendente |  |
+| ConfirmDialog | ✅ portado | exportado por `src/sdk` |
 | ContextMenu | ⏳ pendente |  |
 | CopyButton | ⏳ pendente |  |
 | DataList | ⏳ pendente |  |
@@ -59,7 +59,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | DateRangePicker | ⏳ pendente |  |
 | DescriptionList | ⏳ pendente |  |
 | Divider | ✅ portado | exportado por `src/sdk` |
-| Drawer | ⏳ pendente |  |
+| Drawer | ✅ portado | exportado por `src/sdk` |
 | DropdownMenu | ⏳ pendente |  |
 | Dropzone | ⛔ não se aplica | Arrastar e soltar arquivos; no mobile use FileUpload/seletor de arquivos. |
 | EmptyState | ✅ portado | exportado por `src/sdk` |
@@ -87,14 +87,14 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Markdown | ⏳ pendente |  |
 | Masonry | ⏳ pendente |  |
 | Menubar | ⛔ não se aplica | Barra de menus de desktop; sem equivalente mobile. |
-| Modal | ⏳ pendente |  |
-| ModalsManager | ⏳ pendente |  |
+| Modal | ✅ portado | exportado por `src/sdk` |
+| ModalsManager | 🔁 equivalente nativo | `ModalsProvider / useModals` — A pasta web exporta ModalsProvider e useModals; mesmos nomes e mesma API aqui, cada entrada é um Modal nativo. |
 | Money | ✅ portado | exportado por `src/sdk` |
 | MultiSelect | ✅ portado | exportado por `src/sdk` |
 | Navbar | ⛔ não se aplica | Use AppBar. |
 | NavigationMenu | ⛔ não se aplica | Navegação de site; no app use Expo Router (AppTabs/stack). |
 | NavigationRail | ⏳ pendente |  |
-| NotificationCenter | ⏳ pendente |  |
+| NotificationCenter | ✅ portado | exportado por `src/sdk` |
 | NProgress | ⛔ não se aplica | Barra de progresso de navegação de página web. |
 | OfflineIndicator | ⏳ pendente |  |
 | Page | ⏳ pendente |  |
@@ -143,7 +143,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Textarea | ✅ portado | exportado por `src/sdk` |
 | Timeline | ⏳ pendente |  |
 | TimePicker | ⏳ pendente |  |
-| Toast | ⏳ pendente |  |
+| Toast | 🔁 equivalente nativo | `ToastProvider / useToast` — A pasta web exporta ToastProvider e useToast; mesmos nomes e mesma API aqui, pilha sem portal. |
 | Toggle | ✅ portado | exportado por `src/sdk` |
 | ToggleGroup | ✅ portado | exportado por `src/sdk` |
 | Tooltip | ⏳ pendente |  |
