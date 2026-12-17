@@ -664,7 +664,7 @@
     },
     "geo": {
       "status": "ported",
-      "note": "Portado em src/services/geo; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/geo/index.ts."
+      "note": "Portado em src/services/geo, incluindo o TrajectoryMap (react-native-svg). LiveRouteMap e LiveRouteMapLegend ainda não portados (reescrita própria: arraste/follow por gesture responder, painéis dos marcadores, animação do veículo); detalhes no JSDoc de src/services/geo/index.ts."
     },
     "http": {
       "status": "ported"

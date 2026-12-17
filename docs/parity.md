@@ -235,7 +235,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | error-boundary | ✅ portado |  |
 | feature-flags | ✅ portado |  |
 | forms | ✅ portado |  |
-| geo | ✅ portado | Portado em src/services/geo; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/geo/index.ts. |
+| geo | ✅ portado | Portado em src/services/geo, incluindo o TrajectoryMap (react-native-svg). LiveRouteMap e LiveRouteMapLegend ainda não portados (reescrita própria: arraste/follow por gesture responder, painéis dos marcadores, animação do veículo); detalhes no JSDoc de src/services/geo/index.ts. |
 | http | ✅ portado |  |
 | i18n | ✅ portado |  |
 | icons | ✅ portado | Mesmos nomes e props (Icon, IconPicker, registerIcons, fromMaterialSymbol...). Os slugs de iconNames (inclui todo alvo de materialToLucide) são desenhados com glifos Solar; outro slug do lucide só renderiza após registerIcons/IconProvider. loadIcon/preloadIcons são no-op (ícones vêm no bundle) e size é só numérico. |
