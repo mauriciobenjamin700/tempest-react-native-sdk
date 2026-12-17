@@ -25,6 +25,8 @@ import type { PasswordStrength } from './strength';
  *   `accessibilityHint`. The web `aria-pressed` toggle maps to
  *   `accessibilityRole="togglebutton"` + `accessibilityState.checked` on
  *   Android/iOS and stays `aria-pressed` on web (see `toggleA11yProps`).
+ * - Defaults `autoCapitalize="none"`, `autoCorrect={false}`, and
+ *   `spellCheck={false}` (overridable).
  */
 export type PasswordInputProps = Omit<TextInputProps, 'secureTextEntry'> & {
   /** Label rendered above the input. */
