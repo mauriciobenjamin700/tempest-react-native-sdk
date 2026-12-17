@@ -47,7 +47,7 @@ export function ToastItem({ toast, onDismiss, fromTop }: ToastItemProps) {
     if (Platform.OS === 'ios' && message) {
       AccessibilityInfo.announceForAccessibility(message);
     }
-  }, [title, description]);
+  }, [title, description, revision]);
 
   const icon = renderTextChildren(toast.icon);
   const centered = toast.align === 'center';

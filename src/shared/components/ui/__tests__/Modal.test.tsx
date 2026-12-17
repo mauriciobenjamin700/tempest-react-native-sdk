@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
-import { AccessibilityInfo, StyleSheet } from 'react-native';
+import { AccessibilityInfo, Platform, StyleSheet } from 'react-native';
 
 import { Modal, type ModalProps } from '../index';
 import { expectAvoidsKeyboard, findHostAncestor } from '../__testUtils__/overlay';
@@ -11,10 +11,15 @@ jest.mock('react-native-safe-area-context', () => ({
 
 const reduceMotionSpy = jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled');
 const HIDDEN = { includeHiddenElements: true };
+const originalOS = Platform.OS;
 
 beforeEach(() => {
   reduceMotionSpy.mockReset();
   reduceMotionSpy.mockResolvedValue(false);
+});
+
+afterEach(() => {
+  Object.defineProperty(Platform, 'OS', { value: originalOS, configurable: true });
 });
 
 async function renderModal(props: Partial<ModalProps> = {}, body: ReactNode = 'Conteúdo') {
@@ -116,5 +121,48 @@ describe('Modal', () => {
     reduceMotionSpy.mockResolvedValue(true);
     await renderModal();
     expect(findHostAncestor(screen.getByTestId('dlg'), 'Modal').props.animationType).toBe('none');
+  });
+
+  it('keeps the dialog above the Android software keyboard', async () => {
+    Object.defineProperty(Platform, 'OS', { value: 'android', configurable: true });
+    await renderModal();
+    await expectAvoidsKeyboard('dlg', 'keyboardDidShow');
+  });
+
+  describe('on web', () => {
+    beforeEach(() => {
+      Object.defineProperty(Platform, 'OS', { value: 'web', configurable: true });
+    });
+
+    it('renders a non-focusable backdrop that closes on click', async () => {
+      const onClose = await renderModal();
+      const backdrop = screen.getByTestId('dlg-backdrop', HIDDEN);
+      expect(backdrop.props.tabIndex).toBeUndefined();
+      expect(backdrop.props.focusable).toBeUndefined();
+      expect(backdrop.props['aria-hidden']).toBe(true);
+      backdrop.props.onClick();
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('omits backdrop onClick when closeOnBackdrop is false', async () => {
+      await renderModal({ closeOnBackdrop: false });
+      const backdrop = screen.getByTestId('dlg-backdrop', HIDDEN);
+      expect(backdrop.props.onClick).toBeUndefined();
+    });
+
+    it('passes aria-label to the Modal host and omits role and aria-modal on the card', async () => {
+      await renderModal();
+      const card = screen.getByTestId('dlg');
+      const host = findHostAncestor(card, 'Modal');
+      expect(host.props['aria-label']).toBe('Editar perfil');
+      expect(card.props.role).toBeUndefined();
+      expect(card.props['aria-modal']).toBeUndefined();
+    });
+
+    it('forwards aria-label to the Modal host when there is no title', async () => {
+      await renderModal({ title: undefined, 'aria-label': 'Aviso' });
+      const host = findHostAncestor(screen.getByTestId('dlg'), 'Modal');
+      expect(host.props['aria-label']).toBe('Aviso');
+    });
   });
 });

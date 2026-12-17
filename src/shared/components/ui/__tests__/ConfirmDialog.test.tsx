@@ -56,6 +56,12 @@ describe('ConfirmDialog', () => {
     expect(onCancel).not.toHaveBeenCalled();
   });
 
+  it('does not set busy state when not loading', async () => {
+    await renderDialog({ loading: false });
+    const confirm = screen.getByRole('button', { name: 'Confirmar' });
+    expect(confirm.props.accessibilityState?.busy).not.toBe(true);
+  });
+
   it('shows one button with hideCancel', async () => {
     await renderDialog({ hideCancel: true, confirmLabel: 'Entendi' });
     expect(screen.queryByRole('button', { name: 'Cancelar' })).toBeNull();

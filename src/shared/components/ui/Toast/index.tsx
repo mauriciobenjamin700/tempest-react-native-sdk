@@ -1,8 +1,5 @@
 import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react';
-import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useStyles, useTheme } from '@/shared/hooks';
 import { renderTextChildren } from '@/shared/utils';
 
 import {
@@ -12,9 +9,7 @@ import {
   type ToastOptions,
   type ToastPosition,
 } from './context';
-import { toastStackPosition } from './position';
-import { createStyles } from './styles.module';
-import { ToastItem } from './ToastItem';
+import { ToastStack } from './ToastStack';
 
 export {
   type ToastAlign,
@@ -46,15 +41,17 @@ function rendersSomething(node: ReactNode): boolean {
  * Renders the toast stack and exposes the imperative `useToast` API
  * (`show`, `dismiss`, `success`, `error`, `warning`, `info`).
  *
- * Portal-less: the stack is an absolutely positioned sibling of `children`
- * that lets touches through (`pointerEvents: 'box-none'`), so mount the
- * provider where it can cover the screen, near the app root. It is a
- * polite live region (`aria-live`), so Android and web announce new toasts.
+ * On web, the stack is portalled to `document.body` (`PickerPortal`) with
+ * `position: fixed` above `Modal`/`Drawer`, mounted after hydration. On
+ * Android and iOS, the stack is an absolutely positioned sibling of
+ * `children` that lets touches through (`pointerEvents: 'box-none'`), so
+ * mount the provider near the app root. It is a polite live region
+ * (`aria-live`), so Android and web announce new toasts.
  *
- * Caveat: on Android and iOS a React Native `Modal` is a separate native
- * window drawn above the app, so toasts shown while a Modal/Drawer is open
- * appear behind it. Show the toast after closing the dialog, or mount a
- * second `ToastProvider` inside the dialog content.
+ * Caveat (Android and iOS only): a React Native `Modal` is a separate
+ * native window drawn above the app, so toasts shown while a Modal/Drawer
+ * is open appear behind it. Show the toast after closing the dialog, or
+ * mount a second `ToastProvider` inside the dialog content.
  *
  * @example
  * <ToastProvider position="bottom-center">
@@ -68,9 +65,6 @@ export function ToastProvider({
   defaultDuration = 4000,
   position = 'top-right',
 }: ToastProviderProps) {
-  const theme = useTheme();
-  const styles = useStyles(createStyles);
-  const insets = useSafeAreaInsets();
   const [toasts, setToasts] = useState<ToastEntry[]>([]);
   const counter = useRef(0);
   const revision = useRef(0);
@@ -118,18 +112,7 @@ export function ToastProvider({
   return (
     <ToastContext.Provider value={api}>
       {children}
-      <View
-        aria-live="polite"
-        style={[styles.stack, toastStackPosition(position, insets, theme.spacing.lg)]}>
-        {toasts.map((toast) => (
-          <ToastItem
-            key={toast.id}
-            toast={toast}
-            onDismiss={dismiss}
-            fromTop={position.startsWith('top')}
-          />
-        ))}
-      </View>
+      <ToastStack toasts={toasts} position={position} onDismiss={dismiss} />
     </ToastContext.Provider>
   );
 }
