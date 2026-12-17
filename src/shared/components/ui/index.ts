@@ -45,11 +45,6 @@ export { ListRow, type ListRowProps } from './ListRow';
 export { ListSection, type ListSectionProps } from './ListSection';
 export { Money, type MoneyProps } from './Money';
 export {
-  PixCheckout,
-  type PixCheckoutLabels,
-  type PixCheckoutProps,
-} from './PixCheckout';
-export {
   RatingStars,
   type RatingSize,
   type RatingStarsProps,
@@ -124,6 +119,14 @@ export {
   type ToggleGroupProps,
   type ToggleGroupType,
 } from './ToggleGroup';
+export { Icon, type IconProps } from './Icon';
+export { IconPicker, type IconPickerProps } from './IconPicker';
+
+export {
+  PixCheckout,
+  type PixCheckoutLabels,
+  type PixCheckoutProps,
+} from './PixCheckout';
 
 export {
   GoogleSignIn,

@@ -27,6 +27,7 @@ import { FormsDemo } from '../demos/FormsDemo';
 import { FormSelectsDemo } from '../demos/FormSelectsDemo';
 import { FoundationsDemo } from '../demos/FoundationsDemo';
 import { HooksDemo } from '../demos/HooksDemo';
+import { IconsDemo } from '../demos/IconsDemo';
 import { IOSNativeDemo } from '../demos/IOSNativeDemo';
 import { LayoutDisplayDemo } from '../demos/LayoutDisplayDemo';
 import { LayoutHelpersDemo } from '../demos/LayoutHelpersDemo';
@@ -84,6 +85,8 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <ChoiceControlsDemo />;
     case 'layout-display':
       return <LayoutDisplayDemo />;
+    case 'icons':
+      return <IconsDemo />;
     case 'pix-checkout':
       return <PixCheckoutDemo />;
     case 'audio':

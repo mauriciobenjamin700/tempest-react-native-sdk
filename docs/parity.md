@@ -11,7 +11,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Componentes | 140 | 109 | 10 | 0 | 0 | 21 | 0 |
 | Hooks | 56 | 38 | 0 | 0 | 0 | 18 | 0 |
-| Módulos | 42 | 26 | 2 | 0 | 0 | 4 | 10 |
+| Módulos | 42 | 30 | 3 | 0 | 0 | 5 | 4 |
 
 ## Componentes
 
@@ -224,7 +224,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Item | Status | Observação |
 | --- | --- | --- |
 | access | ✅ portado |  |
-| app | ⏳ pendente |  |
+| app | ⏳ pendente | AppProviders exportado, mas parcial: compõe TempestProvider (tema, preferências, câmera, gesture/safe area), o tema de navegação do Expo Router e a status bar. As props query, theme, i18n e errorBoundary do web dependem de módulos ainda não portados e ficam pendentes. |
 | audio | ✅ portado |  |
 | auth | ✅ portado | Portado em src/services/auth; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/auth/index.ts. |
 | br | ✅ portado |  |
@@ -238,30 +238,30 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | geo | ✅ portado | Portado em src/services/geo; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/geo/index.ts. |
 | http | ✅ portado |  |
 | i18n | ✅ portado |  |
-| icons | ⏳ pendente |  |
+| icons | ✅ portado | Mesmos nomes e props (Icon, IconPicker, registerIcons, fromMaterialSymbol...). Os slugs de iconNames (inclui todo alvo de materialToLucide) são desenhados com glifos Solar; outro slug do lucide só renderiza após registerIcons/IconProvider. loadIcon/preloadIcons são no-op (ícones vêm no bundle) e size é só numérico. |
 | imaging | ✅ portado |  |
 | logger | ✅ portado |  |
-| neural | ⏳ pendente |  |
+| neural | ⛔ não se aplica | Supressor de ruído RNNoise roda em AudioWorklet + WebAssembly no navegador; o React Native não tem AudioWorklet nem um grafo de áudio programável (expo-audio não expõe DSP). |
 | node-css-loader | ⛔ não se aplica | Loader de CSS para Node; o app não usa CSS. |
 | oauth | ✅ portado |  |
 | offline | ✅ portado | Portado em src/services/offline; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/offline/index.ts. |
 | payments | ✅ portado |  |
-| perf | ⏳ pendente |  |
+| perf | ✅ portado | Mesma API. No Android/iOS os long frames vêm de um amostrador de gaps de requestAnimationFrame (thread JS, gaps que atravessam background são descartados) e deviceMemoryGb vem do expo-device; hardwareConcurrency e jsHeapUsedMb ficam null fora do web. |
 | push | ✅ portado |  |
 | query | ✅ portado |  |
-| router | ⏳ pendente |  |
+| router | 🔁 equivalente nativo | `expo-router + RouteGuard / useReturnTo / useUrlState` — Roteamento por arquivos do Expo Router substitui AppRouter/defineRoutes e as reexportações do react-router; RouteGuard, useReturnTo e useUrlState mantêm a API (from viaja como search param, escrita sempre in-place). |
 | share | ✅ portado | exportado por `src/sdk` |
 | speech | ✅ portado |  |
 | sse | ✅ portado |  |
 | store | ✅ portado |  |
 | styles | 🔁 equivalente nativo | `createStyles / useStyles + tokens de src/styles` — O módulo web entrega CSS; no nativo os estilos são StyleSheet tipado a partir dos mesmos tokens. |
 | sw | ⛔ não se aplica | Service worker não existe no nativo. |
-| tabular | ⏳ pendente |  |
-| telemetry | ⏳ pendente |  |
-| testing | ⏳ pendente |  |
+| tabular | ⏳ pendente | Só o CompactPredictor (JS puro, sem ONNX) e as exceções foram portados. TabularPredictor, useTabularPredictor, cache de modelo, manifest/loadEdgePackage e os assets WASM do ORT dependem de onnxruntime (não instalado) e ficam pendentes. |
+| telemetry | ✅ portado | Mesma API (adapters, createAppErrorReporter, createDeviceFacts...). A reconexão vem do expo-network; a fila de erros aceita também um StorageAdapter assíncrono (createExpoStorage) para persistir no nativo; o modelo do aparelho vem do expo-device. |
+| testing | ✅ portado | createMockHandlers e renderWithTempestProviders sobre @testing-library/react-native (render é assíncrono). |
 | theme | ✅ portado | createTheme aceita o formato de override do web SDK; tokens do web SDK expostos como aliases em theme.colors. |
 | utils | ✅ portado |  |
-| vision | ⏳ pendente |  |
+| vision | ⏳ pendente | Inferência ONNX no dispositivo exige onnxruntime-react-native (não instalado). Só os helpers puros de pré/pós-processamento foram portados (softmax, topK, nms, batchedNms, decodeYolo, BoundingBox, labels, normalização); sessão, Classifier/Detector/Segmenter e pipelines de imagem ficam pendentes. |
 | vite | ⛔ não se aplica | Plugin de build do Vite; o app usa Metro. |
 | webrtc | ⏳ pendente | Só os helpers puros (ajuste de SDP Opus, bitrate, estatísticas de link, useLinkStats). Captura e conexão de mídia exigem react-native-webrtc, que não está instalado. |
 | ws | ✅ portado |  |

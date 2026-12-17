@@ -43,6 +43,7 @@ jest.mock('react-native-gesture-handler', () => {
 });
 
 import * as TempestSDK from '@/sdk';
+import * as TempestTesting from '@/sdk/testing';
 
 describe('Tempest SDK public API contract (@/sdk)', () => {
   it('exports all Theme & Styles tokens, helpers, and hooks', () => {
@@ -271,6 +272,100 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.createInMemoryCsrfAdapter).toBe('function');
     expect(typeof TempestSDK.ErrorBoundary).toBe('function');
     expect(typeof TempestSDK.useErrorHandler).toBe('function');
+  });
+
+  it('exports Telemetry adapters, reporter and provider', () => {
+    expect(TempestSDK.consoleTelemetryAdapter).toBeDefined();
+    expect(typeof TempestSDK.createAppErrorReporter).toBe('function');
+    expect(typeof TempestSDK.createAppErrorTelemetryAdapter).toBe('function');
+    expect(typeof TempestSDK.createDeviceFacts).toBe('function');
+    expect(typeof TempestSDK.createPostHogTelemetryAdapter).toBe('function');
+    expect(typeof TempestSDK.createSentryTelemetryAdapter).toBe('function');
+    expect(typeof TempestSDK.describeAppError).toBe('function');
+    expect(typeof TempestSDK.TelemetryProvider).toBe('function');
+    expect(typeof TempestSDK.useTelemetry).toBe('function');
+  });
+
+  it('exports Performance monitor, profiler and helpers', () => {
+    expect(typeof TempestSDK.cachedResponseBytes).toBe('function');
+    expect(typeof TempestSDK.createInferenceProfiler).toBe('function');
+    expect(typeof TempestSDK.createPerfMonitor).toBe('function');
+    expect(typeof TempestSDK.formatDurationMs).toBe('function');
+    expect(typeof TempestSDK.perfReportToEvent).toBe('function');
+    expect(typeof TempestSDK.readDeviceProfile).toBe('function');
+    expect(typeof TempestSDK.usePerfMonitor).toBe('function');
+  });
+
+  it('exports the Tabular compact predictor and its errors', () => {
+    expect(typeof TempestSDK.CompactPredictor).toBe('function');
+    expect(typeof TempestSDK.CompactFormatError).toBe('function');
+    expect(typeof TempestSDK.FeatureShapeError).toBe('function');
+    expect(typeof TempestSDK.InferenceError).toBe('function');
+    expect(typeof TempestSDK.ModelFetchError).toBe('function');
+    expect(typeof TempestSDK.ModelLoadError).toBe('function');
+    expect(typeof TempestSDK.TabularError).toBe('function');
+    expect(typeof TempestSDK.UnsupportedGraphError).toBe('function');
+    expect(TempestSDK.SUPPORTED_COMPACT_SCHEMA).toBe(1);
+  });
+
+  it('exports the Icon components, registry and name helpers', () => {
+    expect(typeof TempestSDK.Icon).toBe('function');
+    expect(typeof TempestSDK.IconPicker).toBe('function');
+    expect(typeof TempestSDK.IconProvider).toBe('function');
+    expect(typeof TempestSDK.createIconRegistry).toBe('function');
+    expect(typeof TempestSDK.useIcon).toBe('function');
+    expect(typeof TempestSDK.useIconContext).toBe('function');
+    expect(typeof TempestSDK.registerIcons).toBe('function');
+    expect(typeof TempestSDK.peekIcon).toBe('function');
+    expect(typeof TempestSDK.iconStatus).toBe('function');
+    expect(typeof TempestSDK.loadIcon).toBe('function');
+    expect(typeof TempestSDK.preloadIcons).toBe('function');
+    expect(typeof TempestSDK.subscribeToIconErrors).toBe('function');
+    expect(typeof TempestSDK.isIconName).toBe('function');
+    expect(typeof TempestSDK.normalizeIconName).toBe('function');
+    expect(typeof TempestSDK.resolveIconAlias).toBe('function');
+    expect(typeof TempestSDK.validateIconName).toBe('function');
+    expect(typeof TempestSDK.fromMaterialSymbol).toBe('function');
+    expect(TempestSDK.materialToLucide.build).toBe('wrench');
+    expect(TempestSDK.iconNames).toContain('house');
+    expect(TempestSDK.iconAliases['alert-circle']).toBe('circle-exclamation-point');
+    expect(TempestSDK.MATERIAL_SYMBOL_FALLBACK).toBe('circle-question-mark');
+  });
+
+  it('exports the pure Vision pre/post-processing helpers', () => {
+    expect(typeof TempestSDK.BoundingBox).toBe('function');
+    expect(typeof TempestSDK.softmax).toBe('function');
+    expect(typeof TempestSDK.topK).toBe('function');
+    expect(typeof TempestSDK.nms).toBe('function');
+    expect(typeof TempestSDK.batchedNms).toBe('function');
+    expect(typeof TempestSDK.decodeYolo).toBe('function');
+    expect(typeof TempestSDK.decodeYoloAnchors).toBe('function');
+    expect(typeof TempestSDK.defaultLabels).toBe('function');
+    expect(typeof TempestSDK.resolveLabels).toBe('function');
+    expect(typeof TempestSDK.isUltralyticsClassifier).toBe('function');
+    expect(typeof TempestSDK.resolveNormalization).toBe('function');
+    expect(typeof TempestSDK.OrtVisionError).toBe('function');
+    expect(typeof TempestSDK.LabelMapError).toBe('function');
+    expect(TempestSDK.COCO_CLASSES).toHaveLength(80);
+    expect(TempestSDK.IMAGENET_MEAN).toEqual([0.485, 0.456, 0.406]);
+    expect(TempestSDK.IMAGENET_STD).toEqual([0.229, 0.224, 0.225]);
+    expect(TempestSDK.IDENTITY_MEAN).toEqual([0, 0, 0]);
+    expect(TempestSDK.IDENTITY_STD).toEqual([1, 1, 1]);
+    expect(TempestSDK.CUSTOM_NORMALIZATION).toBe('custom');
+  });
+
+  it('exports AppProviders and the Expo Router helpers', () => {
+    expect(typeof TempestSDK.AppProviders).toBe('function');
+    expect(typeof TempestSDK.RouteGuard).toBe('function');
+    expect(typeof TempestSDK.useReturnTo).toBe('function');
+    expect(typeof TempestSDK.useUrlState).toBe('function');
+  });
+
+  it('keeps the testing helpers out of the root and in the testing entry', () => {
+    expect(typeof TempestTesting.createMockHandlers).toBe('function');
+    expect(typeof TempestTesting.createTempestWrapper).toBe('function');
+    expect(typeof TempestTesting.renderWithTempestProviders).toBe('function');
+    expect('renderWithTempestProviders' in TempestSDK).toBe(false);
   });
 
   it('exports the Realtime transports', () => {

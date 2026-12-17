@@ -192,6 +192,21 @@ const phone = formatPhoneBR('11987654321'); // "(11) 98765-4321"`,
     tags: ['masks', 'cpf', 'phone', 'format', 'utils'],
   },
   {
+    slug: 'icons',
+    name: 'Icons',
+    category: 'Foundations',
+    description:
+      'Ícones por slug do lucide (mesma API do tempest-react-sdk) desenhados com Solar, registro de ícones extras e ponte para Material Symbols.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { Icon, IconPicker } from '@/shared/components/ui';
+import { fromMaterialSymbol, registerIcons } from '@/services/icons';
+
+<Icon name="search" size={18} />
+<Icon name={fromMaterialSymbol(category.icon_code)} />
+<IconPicker label="Ícone" value={slug} onChange={setSlug} />`,
+    tags: ['icon', 'icons', 'lucide', 'solar', 'material', 'picker'],
+  },
+  {
     slug: 'pix-checkout',
     name: 'Pix Checkout',
     category: 'Overlays & Media',
