@@ -52,12 +52,14 @@ export type ThemeRadius = {
 };
 
 /**
- * Native per-token overrides, applied verbatim on top of the theme.
+ * Per-token overrides, applied verbatim on top of the theme.
  *
- * Overriding a native color also updates its pure web aliases (`accent` →
- * `primary`, `background` → `bg`, …) unless the alias is overridden too. It
- * does not regenerate derived states such as `primaryHover`: pass the web
- * `primary` option for a full ramp.
+ * Color aliases stay synced in both directions (`accent` ↔ `primary`,
+ * `background` ↔ `bg`, `infoTint` ↔ `infoBg`, …) unless both sides are
+ * overridden. `chartGrid` and `chartAxis` are one-way: they follow `border`
+ * and `textMuted`, but overriding a chart color never changes borders or text.
+ * Overriding a color token does not regenerate derived states such as
+ * `primaryHover`: pass the web `primary` option for a full ramp.
  */
 export type ThemeOverrides = {
   colors?: Partial<ThemeColors>;
@@ -129,13 +131,35 @@ function mergeDefined<T extends object>(base: T, overrides?: Partial<T>): T {
   return merged;
 }
 
+const COLOR_ALIAS_PAIRS: readonly (readonly [keyof ThemeColors, keyof ThemeColors])[] = [
+  ...TEMPEST_COLOR_ALIASES,
+  ['infoBg', 'infoTint'],
+];
+
+const ONE_WAY_CHART_ALIASES = new Set<keyof ThemeColors>(['chartGrid', 'chartAxis']);
+
 function mergeColors(base: ThemeColors, overrides?: Partial<ThemeColors>): ThemeColors {
-  const merged = mergeDefined(base, overrides);
-  if (!overrides || merged === base) {
-    return merged;
+  if (!overrides) {
+    return base;
   }
-  for (const [alias, native] of TEMPEST_COLOR_ALIASES) {
-    if (overrides[native] !== undefined && overrides[alias] === undefined) {
+  const merged: Record<keyof ThemeColors, string> = mergeDefined(base, overrides);
+  const updatedNatives = new Set<keyof ThemeColors>();
+  for (const [alias, native] of COLOR_ALIAS_PAIRS) {
+    if (
+      !ONE_WAY_CHART_ALIASES.has(alias) &&
+      overrides[alias] !== undefined &&
+      overrides[native] === undefined &&
+      !updatedNatives.has(native)
+    ) {
+      merged[native] = merged[alias];
+      updatedNatives.add(native);
+    }
+  }
+  for (const [alias, native] of COLOR_ALIAS_PAIRS) {
+    if (
+      (overrides[native] !== undefined || updatedNatives.has(native)) &&
+      overrides[alias] === undefined
+    ) {
       merged[alias] = merged[native];
     }
   }
