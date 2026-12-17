@@ -496,6 +496,28 @@ describe('Data display primitives', () => {
       expect(fillOf(tree(), 4)).not.toEqual(filledFill);
     });
 
+    test('hover preview does not resurface when the control turns interactive again', async () => {
+      type JsonNode = { props: Record<string, unknown>; children?: JsonNode[] | null };
+      const pathFill = (node: JsonNode): unknown =>
+        node.props.d !== undefined
+          ? node.props.fill
+          : (node.children ?? []).map(pathFill).find((fill) => fill !== undefined);
+      const fillOf = (tree: JsonNode, star: number) =>
+        pathFill((tree.children ?? [])[star - 1]);
+      const { getByTestId, rerender, toJSON } = await render(
+        <RatingStars testID="rating" value={1} onChange={jest.fn()} />
+      );
+      const tree = () => toJSON() as unknown as JsonNode;
+      const filledFill = fillOf(tree(), 1);
+
+      await fireEvent(getByTestId('rating-star-4'), 'hoverIn');
+      await rerender(<RatingStars testID="rating" value={1} disabled />);
+      await rerender(<RatingStars testID="rating" value={1} onChange={jest.fn()} />);
+
+      expect(fillOf(tree(), 1)).toEqual(filledFill);
+      expect(fillOf(tree(), 4)).not.toEqual(filledFill);
+    });
+
     test('readonly blocks onChange without being announced as disabled; disabled does both', async () => {
       const onChange = jest.fn();
       const { getByRole, getByTestId, rerender } = await render(
