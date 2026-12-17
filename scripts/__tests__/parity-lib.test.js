@@ -82,10 +82,10 @@ describe('resolveItem', () => {
   });
 
   it('uses the status file entry otherwise', () => {
-    expect(resolveItem('ListTile', { status: 'native-equivalent', as: 'ListRow' }, exported)).toEqual({
+    expect(resolveItem('ListTile', { status: 'native-equivalent', as: 'ListTile' }, exported)).toEqual({
       name: 'ListTile',
       status: 'native-equivalent',
-      as: 'ListRow',
+      as: 'ListTile',
       auto: false,
     });
   });
@@ -125,7 +125,7 @@ describe('findMissing and summarize', () => {
 describe('renderMarkdown', () => {
   it('renders PT-BR sections with tables and the equivalent name', () => {
     const md = renderMarkdown({
-      components: [{ name: 'ListTile', status: 'native-equivalent', as: 'ListRow', note: 'linha de lista' }],
+      components: [{ name: 'ListTile', status: 'native-equivalent', as: 'ListTile', note: 'linha de lista' }],
       hooks: [{ name: 'useHover', status: 'not-applicable', reason: 'sem hover no toque' }],
       modules: [],
     });
@@ -133,7 +133,7 @@ describe('renderMarkdown', () => {
     expect(md).toContain('## Componentes');
     expect(md).toContain('## Hooks');
     expect(md).toContain('## Módulos');
-    expect(md).toContain('| ListTile | 🔁 equivalente nativo | `ListRow` — linha de lista |');
+    expect(md).toContain('| ListTile | 🔁 equivalente nativo | `ListTile` — linha de lista |');
     expect(md).toContain('| useHover | ⛔ não se aplica | sem hover no toque |');
   });
 });

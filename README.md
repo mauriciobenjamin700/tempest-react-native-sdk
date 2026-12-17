@@ -4,7 +4,7 @@ A modular **App Shell + Design System + Native Adapters SDK** built with Expo SD
 
 Tempest SDK ships with:
 - **Extensible Semantic Theme & Cached Styles** (`createTheme`, `useStyles` backed by `WeakMap`, light/dark/system persistence)
-- **Clean UI Primitives (`ui/`) & Isolated Composites** (`ModalSheet`, `CameraPreview`)
+- **Clean UI Primitives (`ui/`) & Isolated Composites** (`BottomSheet`, `CameraPreview`)
 - **Hybrid Camera Architecture** (`CameraAdapter` + `useCamera()` for native capture/library + embedded `CameraPreview` with lifecycle & QR/barcode scanning)
 - **Ready-to-use App Flows** (hydrated 3-step `OnboardingScreen`, `HomeShellScreen`, `SettingsShellScreen`, data-driven `AppTabs`)
 - **Live shadcn-style Component Showcase** responsive across Web, Tablet, and Mobile (`Overview`, `Components`, `Flows`, `Settings`)
@@ -76,8 +76,8 @@ src/
 ├── layouts/              # ScreenLayout & data-driven AppTabs (native floating pill + web header)
 ├── shared/
 │   ├── components/
-│   │   ├── ui/           # Pure, stateless/lightweight primitives (Button, Card, Input, Label, ListRow, ...)
-│   │   ├── ModalSheet/   # Composite overlay (animated bottom sheet with pan gesture & backdrop)
+│   │   ├── ui/           # Pure, stateless/lightweight primitives (Button, Card, Input, Label, ListTile, ...)
+│   │   ├── BottomSheet/   # Composite overlay (animated bottom sheet with pan gesture & backdrop)
 │   │   └── CameraPreview/# Composite embedded native camera with AppState lifecycle & permission gates
 │   ├── hooks/            # useTheme, useThemeMode, useStyles, useCamera, useColorScheme
 │   └── utils/            # Brazilian masks (onlyDigits, formatCpf, formatPhoneBR) + hardened HttpClient
@@ -91,8 +91,8 @@ src/
 
 ### `ui/` Primitives vs Composites
 
-- **`src/shared/components/ui/`** contains pure, lightweight design-system primitives (`Avatar`, `Badge`, `Button`, `Card`, `Collapsible`, `Divider`, `EmptyState`, `ExternalLink`, `Input`, `Label`, `ListRow`, `ListSection`, `SegmentedControl`, `ThemedText`, `ThemedView`). Primitives never couple to a specific icon library—they accept `ReactNode` slots (`leftIcon`, `leftSlot`, `rightSlot`, `icon`).
-- **Composites** live outside `ui/` (`ModalSheet`, `CameraPreview`) because they coordinate gestures, native modals, permissions, or `AppState` lifecycles.
+- **`src/shared/components/ui/`** contains pure, lightweight design-system primitives (`Avatar`, `Badge`, `Button`, `Card`, `Collapsible`, `Divider`, `EmptyState`, `ExternalLink`, `Input`, `Label`, `ListTile`, `ListSection`, `SegmentedControl`, `ThemedText`, `ThemedView`). Primitives never couple to a specific icon library—they accept `ReactNode` slots (`leftIcon`, `leftSlot`, `rightSlot`, `icon`).
+- **Composites** live outside `ui/` (`BottomSheet`, `CameraPreview`) because they coordinate gestures, native modals, permissions, or `AppState` lifecycles.
 
 ### Hybrid Camera Adapter Pattern
 

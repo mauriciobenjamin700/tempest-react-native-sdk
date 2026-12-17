@@ -45,12 +45,7 @@
     "BottomNavigation": {
       "status": "native-equivalent",
       "as": "AppTabs",
-      "note": "Abas nativas do Expo Router."
-    },
-    "BottomSheet": {
-      "status": "native-equivalent",
-      "as": "ModalSheet",
-      "note": "Folha modal nativa."
+      "note": "AppTabs é o navegador de abas do Expo Router (rotas + layout), não um componente de itens/valor; por isso não leva o nome BottomNavigation."
     },
     "Breadcrumbs": {
       "status": "not-applicable",
@@ -187,11 +182,6 @@
     },
     "Lightbox": {
       "status": "pending"
-    },
-    "ListTile": {
-      "status": "native-equivalent",
-      "as": "ListRow",
-      "note": "Linha de lista com ícone, título e ação."
     },
     "Markdown": {
       "status": "pending"

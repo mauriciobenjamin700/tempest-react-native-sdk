@@ -25,7 +25,7 @@ O `node_modules` local está sem o `eslint` declarado no `package.json`, e `npm 
 
 ## Fora de escopo
 
-Renomes da issue #7 (`ListRow` → `ListTile`, `ModalSheet` → `BottomSheet`, `AppTabs` × `BottomNavigation`): mudam a API pública e afetam os 25 PRs empilhados. Dependem de decisão dos mantenedores.
+Renomes da issue #7 (`ListTile` → `ListTile`, `BottomSheet` → `BottomSheet`, `AppTabs` × `BottomNavigation`): mudam a API pública e afetam os 25 PRs empilhados. Dependem de decisão dos mantenedores.
 
 ## Review Focus
 

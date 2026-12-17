@@ -22,12 +22,12 @@ beforeEach(() => {
   tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'parity-'));
   repo = path.join(tmp, 'native');
   webSdk = path.join(tmp, 'web-sdk');
-  for (const dir of ['scripts', 'docs', 'src/sdk']) fs.mkdirSync(path.join(repo, dir), { recursive: true });
+  for (const dir of ['scripts', 'docs', 'packages/tempest-react-native-sdk/src/sdk']) fs.mkdirSync(path.join(repo, dir), { recursive: true });
   for (const file of ['check-parity.mjs', 'parity-lib.cjs']) {
     fs.copyFileSync(path.join(SCRIPTS, file), path.join(repo, 'scripts', file));
   }
   fs.writeFileSync(path.join(repo, 'scripts', 'parity-status.json'), '{}');
-  fs.writeFileSync(path.join(repo, 'src/sdk/index.ts'), "export { Button } from './button';\n");
+  fs.writeFileSync(path.join(repo, 'packages/tempest-react-native-sdk/src/sdk/index.ts'), "export { Button } from './button';\n");
   fs.mkdirSync(path.join(webSdk, 'src/components/Button'), { recursive: true });
 });
 

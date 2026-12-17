@@ -5,7 +5,7 @@
  * Reads the web SDK public surface (component folders in `src/components`,
  * `use-*.ts` hooks in `src/hooks`, top-level module folders in `src/` plus the
  * subpaths in its `package.json` "exports"), the names exported by our
- * `src/sdk/index.ts`, and the committed decisions in
+ * subpath entries in `packages/tempest-react-native-sdk/src/sdk/`, and the committed decisions in
  * `scripts/parity-status.json`. A web item exported under the same name here
  * is auto-detected as ported.
  *
@@ -33,7 +33,8 @@ const { findMissing, hookFileToName, parseExportedNames, renderMarkdown, resolve
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const STATUS_FILE = path.join(ROOT, 'scripts', 'parity-status.json');
-const SDK_ENTRY = path.join(ROOT, 'src', 'sdk', 'index.ts');
+const SDK_ENTRIES = path.join(ROOT, 'packages', 'tempest-react-native-sdk', 'src', 'sdk');
+const PLATFORM_ENTRIES = new Set(['ios.ts', 'android.ts']);
 const OUTPUT = path.join(ROOT, 'docs', 'parity.md');
 const NON_MODULE_DIRS = new Set(['components', 'hooks']);
 
@@ -103,7 +104,11 @@ function main() {
   }
 
   const surface = readWebSurface(webDir);
-  const exported = parseExportedNames(readFileSync(SDK_ENTRY, 'utf8'));
+  const exported = new Set(
+    readdirSync(SDK_ENTRIES)
+      .filter((file) => file.endsWith('.ts') && !PLATFORM_ENTRIES.has(file))
+      .flatMap((file) => [...parseExportedNames(readFileSync(path.join(SDK_ENTRIES, file), 'utf8'))]),
+  );
   const statusFile = JSON.parse(readFileSync(STATUS_FILE, 'utf8'));
 
   const resolved = {};

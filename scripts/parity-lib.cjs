@@ -54,7 +54,7 @@ function stripComments(source) {
  * dependency with no extra precision. Comments are ignored before matching, and
  * type-only exports are included because a ported `FooProps` is still public surface.
  *
- * @param {string} source Contents of `src/sdk/index.ts`.
+ * @param {string} source Contents of a subpath entry (`src/sdk/*.ts`).
  * @returns {Set<string>} Exported identifiers (aliases resolve to the alias).
  */
 function parseExportedNames(source) {
@@ -87,7 +87,7 @@ function parseExportedNames(source) {
  * @param {string} name Web SDK item name.
  * @param {{status: string, as?: string, note?: string, reason?: string} | undefined} entry
  *   Entry from `scripts/parity-status.json`.
- * @param {Set<string>} exported Names exported by `src/sdk/index.ts`.
+ * @param {Set<string>} exported Names exported by the subpath entries.
  * @returns {{name: string, status: string, auto: boolean, as?: string, note?: string, reason?: string}}
  * @throws {Error} When the entry carries an unknown status.
  */
@@ -175,7 +175,7 @@ function renderMarkdown(resolved) {
     '# Matriz de paridade com o tempest-react-sdk',
     '',
     '> Arquivo gerado por `npm run parity:write` (`scripts/check-parity.mjs`). Não edite à mão:',
-    '> altere `scripts/parity-status.json` ou exporte o item em `src/sdk/index.ts`.',
+    '> altere `scripts/parity-status.json` ou exporte o item num entry de `packages/tempest-react-native-sdk/src/sdk/`.',
     '',
     'Legenda: ' + statusKeys.map(statusLabel).join(' · ') + '.',
     '',

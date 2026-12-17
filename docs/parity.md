@@ -1,7 +1,7 @@
 # Matriz de paridade com o tempest-react-sdk
 
 > Arquivo gerado por `npm run parity:write` (`scripts/check-parity.mjs`). Não edite à mão:
-> altere `scripts/parity-status.json` ou exporte o item em `src/sdk/index.ts`.
+> altere `scripts/parity-status.json` ou exporte o item num entry de `packages/tempest-react-native-sdk/src/sdk/`.
 
 Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Android · ⛔ não se aplica · ⏳ pendente.
 
@@ -9,7 +9,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 
 | Categoria | Total | ✅ | 🔁 | 🍎 | 🤖 | ⛔ | ⏳ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Componentes | 140 | 109 | 10 | 0 | 0 | 21 | 0 |
+| Componentes | 140 | 111 | 8 | 0 | 0 | 21 | 0 |
 | Hooks | 56 | 38 | 0 | 0 | 0 | 18 | 0 |
 | Módulos | 42 | 31 | 3 | 0 | 0 | 5 | 3 |
 
@@ -33,8 +33,8 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Banner | ✅ portado | exportado por `src/sdk` |
 | BarcodeScanner | ✅ portado | exportado por `src/sdk` |
 | BarList | ✅ portado | exportado por `src/sdk` |
-| BottomNavigation | 🔁 equivalente nativo | `AppTabs` — Abas nativas do Expo Router. |
-| BottomSheet | 🔁 equivalente nativo | `ModalSheet` — Folha modal nativa. |
+| BottomNavigation | 🔁 equivalente nativo | `AppTabs` — AppTabs é o navegador de abas do Expo Router (rotas + layout), não um componente de itens/valor; por isso não leva o nome BottomNavigation. |
+| BottomSheet | ✅ portado | exportado por `src/sdk` |
 | Breadcrumbs | ⛔ não se aplica | Padrão web; no mobile a navegação é por stack com botão voltar. |
 | Button | ✅ portado | exportado por `src/sdk` |
 | Calendar | ✅ portado | exportado por `src/sdk` |
@@ -83,7 +83,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Label | ✅ portado | exportado por `src/sdk` |
 | Layout | 🔁 equivalente nativo | `Container / Stack / Grid` — Mesmos nomes do web: a pasta Layout exporta Container, Stack e Grid. Grid usa linhas flex com peso por coluna (sem CSS grid no nativo). |
 | Lightbox | ✅ portado | exportado por `src/sdk` |
-| ListTile | 🔁 equivalente nativo | `ListRow` — Linha de lista com ícone, título e ação. |
+| ListTile | ✅ portado | exportado por `src/sdk` |
 | Markdown | ✅ portado | exportado por `src/sdk` |
 | Masonry | ✅ portado | exportado por `src/sdk` |
 | Menubar | ⛔ não se aplica | Barra de menus de desktop; sem equivalente mobile. |
