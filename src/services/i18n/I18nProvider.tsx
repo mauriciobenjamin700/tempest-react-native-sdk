@@ -33,6 +33,9 @@ export interface I18nProviderProps {
 /**
  * Provides the lightweight i18n helpers and `setLocale` to children. Storage
  * failures are logged and ignored: the locale switch already happened in state.
+ * A `setLocale` only outranks the stored value of the key it was made under:
+ * switching `storageKey` (e.g. a per-user `locale:<userId>`) or `storage`
+ * forgets it, so the new key's stored locale applies.
  */
 export function I18nProvider({
   children,
@@ -57,6 +60,10 @@ export function I18nProvider({
     () => (storageKey ? (storage ?? createExpoStorage()) : null),
     [storage, storageKey]
   );
+
+  useEffect(() => {
+    chosenByUser.current = false;
+  }, [adapter, storageKey]);
 
   useEffect(() => {
     if (!adapter || !storageKey) return;

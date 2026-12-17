@@ -68,6 +68,45 @@ describe('createOfflineSync', () => {
     expect(JSON.parse((await storage.getItem('notes:outbox')) ?? '[]')).toHaveLength(2);
   });
 
+  it('retries a failed read once for concurrent callers and keeps both writes', async () => {
+    const storage = createMemoryStorage();
+    const flaky: StorageAdapter = {
+      ...storage,
+      getItem: jest
+        .fn<Promise<string | null>, [string]>()
+        .mockRejectedValueOnce(new Error('disk busy'))
+        .mockImplementation((key: string) => storage.getItem(key)),
+    };
+    const sync = createOfflineSync<Note>({ databaseName: 'notes', storage: flaky, deliver: jest.fn(), isOnline: () => false });
+    await waitFor(() => expect(sync.getState().phase).toBe('error'));
+    await Promise.all([sync.enqueue('create', 'a', { title: 'a' }), sync.enqueue('create', 'b', { title: 'b' })]);
+    expect(await sync.pendingCount()).toBe(2);
+    expect(JSON.parse((await storage.getItem('notes:outbox')) ?? '[]')).toHaveLength(2);
+    const outboxReads = (flaky.getItem as jest.Mock).mock.calls.filter(([key]) => key === 'notes:outbox');
+    expect(outboxReads).toHaveLength(2);
+  });
+
+  it('clearOutbox wins over a save that was already queued', async () => {
+    const storage = createMemoryStorage();
+    let releaseWrite: () => void = () => undefined;
+    const slow: StorageAdapter = {
+      ...storage,
+      setItem: jest.fn(async (key: string, value: string) => {
+        await new Promise<void>((resolve) => (releaseWrite = resolve));
+        await storage.setItem(key, value);
+      }),
+    };
+    const sync = createOfflineSync<Note>({ databaseName: 'notes', storage: slow, deliver: jest.fn(), isOnline: () => false });
+    const pending = sync.enqueue('create', 'n1', { title: 'a' });
+    await waitFor(() => expect(slow.setItem).toHaveBeenCalled());
+    const clearing = sync.clearOutbox();
+    await Promise.resolve();
+    releaseWrite();
+    await pending;
+    await clearing;
+    expect(await storage.getItem('notes:outbox')).toBeNull();
+  });
+
   it('discards an outbox that does not parse', async () => {
     const storage = createMemoryStorage();
     await storage.setItem('notes:outbox', '{broken');

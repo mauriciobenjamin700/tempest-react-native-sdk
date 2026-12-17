@@ -17,12 +17,15 @@ function Me({ fetcher, enabled }: { fetcher: () => Promise<string>; enabled?: bo
 }
 
 describe('useQuery lifecycle', () => {
-  test('a mounted query refetches after client.clear()', async () => {
+  test('client.clear() empties a mounted query without refetching it until asked', async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: 60_000 } } });
     const fetcher = jest.fn().mockResolvedValueOnce('ana').mockResolvedValueOnce('bia');
     const screen = await render(<Me fetcher={fetcher} />, { wrapper: wrap(client) });
     await waitFor(() => expect(screen.getByText('me:ana|success')).toBeTruthy());
     await act(async () => client.clear());
+    expect(screen.getByText('me:-|pending')).toBeTruthy();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+    await act(async () => client.invalidateQueries({ queryKey: ['me'] }));
     await waitFor(() => expect(screen.getByText('me:bia|success')).toBeTruthy());
     expect(fetcher).toHaveBeenCalledTimes(2);
   });

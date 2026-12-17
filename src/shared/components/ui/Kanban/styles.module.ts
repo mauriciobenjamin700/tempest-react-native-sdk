@@ -2,6 +2,15 @@ import { StyleSheet } from 'react-native';
 
 import type { AppTheme } from '@/styles';
 
+/**
+ * Styles of {@link Kanban}. `columnDragSource` lifts the column that owns the
+ * dragged card with `zIndex` only: an Android `elevation` would also paint a
+ * material shadow around the whole (opaque, rounded) column for the length of
+ * the drag, and Fabric already honours `zIndex` between siblings.
+ *
+ * @param theme - Active theme.
+ * @returns The board stylesheet.
+ */
 export function createStyles(theme: AppTheme) {
   return StyleSheet.create({
     board: {
@@ -53,7 +62,6 @@ export function createStyles(theme: AppTheme) {
     },
     columnDragSource: {
       zIndex: 10,
-      elevation: 10,
     },
     cards: {
       gap: theme.spacing.sm,

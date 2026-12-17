@@ -161,6 +161,23 @@ describe('useOnline', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(result.current).toBe(true);
   });
+
+  it('ignores an older probe that settles after a newer one', async () => {
+    jest.useFakeTimers();
+    const pending: { resolve: (value: Response) => void; reject: (error: Error) => void }[] = [];
+    jest.spyOn(globalThis, 'fetch').mockImplementation(
+      () => new Promise<Response>((resolve, reject) => pending.push({ resolve, reject }))
+    );
+    const { result } = await renderHook(() =>
+      useOnline({ pingUrl: 'https://x.test/health', timeoutMs: 5000 })
+    );
+    await emitNetwork({ isConnected: true, isInternetReachable: true });
+    expect(pending).toHaveLength(2);
+    await act(async () => pending[1].resolve(new Response(null)));
+    expect(result.current).toBe(true);
+    await act(async () => pending[0].reject(new Error('timeout')));
+    expect(result.current).toBe(true);
+  });
 });
 
 describe('useGeolocation', () => {

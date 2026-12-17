@@ -22,9 +22,18 @@ type Options = {
  *
  * Unmounting mid-recording stops the recorder and switches
  * `allowsRecording` back off; otherwise iOS keeps the session in
- * `playAndRecord` and the rest of the app plays through the earpiece. A
- * failing `pause`/`resume` keeps the phase and is reported through
- * `onError`.
+ * `playAndRecord` and the rest of the app plays through the earpiece. The
+ * session is tracked apart from the recording (`sessionOpen`), so leaving the
+ * screen while `begin` is still awaiting the prompt or `prepareToRecordAsync`
+ * also closes it, and `begin` bails out after every await once unmounted
+ * instead of touching the released recorder or calling back into a dead
+ * component.
+ *
+ * The unmount `recorder.stop()` is issued synchronously inside the effect
+ * cleanup: `useAudioRecorder` releases the shared object on a microtask queued
+ * by its own (earlier) cleanup, and expo-modules-core only keeps it alive for
+ * calls made synchronously during cleanup. A failing `pause`/`resume` keeps the
+ * phase and is reported through `onError`.
  */
 export function useRecorderController({ maxDurationMs, audioBitsPerSecond, onRecorded, onError }: Options) {
   const audio = requireExpoAudio();
@@ -38,6 +47,16 @@ export function useRecorderController({ maxDurationMs, audioBitsPerSecond, onRec
   const [result, setResult] = useState<AudioRecording | null>(null);
   const stopping = useRef(false);
   const active = useRef(false);
+  const sessionOpen = useRef(false);
+  const unmounted = useRef(false);
+
+  const closeSession = (): void => {
+    if (!sessionOpen.current) {
+      return;
+    }
+    sessionOpen.current = false;
+    void audio.setAudioModeAsync({ allowsRecording: false }).catch(() => undefined);
+  };
 
   useEffect(() => {
     void audio
@@ -55,16 +74,32 @@ export function useRecorderController({ maxDurationMs, audioBitsPerSecond, onRec
     setPhase('requesting');
     try {
       const permission = await audio.requestRecordingPermissionsAsync();
+      if (unmounted.current) {
+        return;
+      }
       if (!permission.granted) {
         setPhase('denied');
         return;
       }
       await audio.setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+      sessionOpen.current = true;
+      if (unmounted.current) {
+        closeSession();
+        return;
+      }
       await recorder.prepareToRecordAsync();
+      if (unmounted.current) {
+        closeSession();
+        return;
+      }
       recorder.record();
       active.current = true;
       setPhase('recording');
     } catch (error) {
+      closeSession();
+      if (unmounted.current) {
+        return;
+      }
       setPhase('idle');
       onError?.(error);
     }
@@ -79,6 +114,7 @@ export function useRecorderController({ maxDurationMs, audioBitsPerSecond, onRec
     const durationMs = state.durationMillis;
     try {
       await recorder.stop();
+      sessionOpen.current = false;
       await audio.setAudioModeAsync({ allowsRecording: false });
     } catch (error) {
       onError?.(error);
@@ -113,18 +149,29 @@ export function useRecorderController({ maxDurationMs, audioBitsPerSecond, onRec
   };
 
   const releaseOnUnmount = useEffectEvent(() => {
+    unmounted.current = true;
     if (!active.current) {
+      closeSession();
       return;
     }
     active.current = false;
-    void Promise.resolve()
-      .then(() => recorder.stop())
+    sessionOpen.current = false;
+    let stopping: Promise<unknown>;
+    try {
+      stopping = recorder.stop();
+    } catch (error) {
+      stopping = Promise.reject(error);
+    }
+    void stopping
       .catch(() => undefined)
       .then(() => audio.setAudioModeAsync({ allowsRecording: false }))
       .catch(() => undefined);
   });
 
-  useEffect(() => () => releaseOnUnmount(), []);
+  useEffect(() => {
+    unmounted.current = false;
+    return () => releaseOnUnmount();
+  }, []);
 
   const reachedMax =
     phase === 'recording' && maxDurationMs !== undefined && state.durationMillis >= maxDurationMs;

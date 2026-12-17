@@ -5,17 +5,16 @@ describe('QueryClient lifecycle', () => {
     jest.useRealTimers();
   });
 
-  test('removeQueries refetches observed keys that have a queryFn', async () => {
+  test('clear() with a mounted observer resets the key without calling queryFn', async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const queryFn = jest.fn(async () => 'data');
     const unsubscribe = client.subscribe(['me'], () => undefined);
     await client.fetchQuery({ queryKey: ['me'], queryFn });
     client.clear();
-    await Promise.resolve();
-    await Promise.resolve();
-    expect(queryFn).toHaveBeenCalledTimes(2);
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(client.getQueryData(['me'])).toBe('data');
+    expect(queryFn).toHaveBeenCalledTimes(1);
+    expect(client.getQueryData(['me'])).toBeUndefined();
+    expect(client.getQueryState(['me']).status).toBe('pending');
     unsubscribe();
   });
 
@@ -41,6 +40,25 @@ describe('QueryClient lifecycle', () => {
     client.subscribe(['off'], () => undefined, true);
     await client.invalidateQueries({ queryKey: ['off'] });
     expect(queryFn).toHaveBeenCalledTimes(2);
+  });
+
+  test('runWithRetry stops waiting and never retries once the signal aborts', async () => {
+    jest.useFakeTimers();
+    const controller = new AbortController();
+    const failure = new Error('down');
+    const attempt = jest.fn(async () => {
+      throw failure;
+    });
+    const run = runWithRetry(attempt, 3, 30_000, controller.signal);
+    const settled = run.catch((error: unknown) => error);
+    await Promise.resolve();
+    await Promise.resolve();
+    controller.abort();
+    await expect(settled).resolves.toBe(failure);
+    jest.advanceTimersByTime(60_000);
+    await Promise.resolve();
+    expect(attempt).toHaveBeenCalledTimes(1);
+    expect(jest.getTimerCount()).toBe(0);
   });
 
   test('garbage collection of a removed entry never deletes its replacement', async () => {

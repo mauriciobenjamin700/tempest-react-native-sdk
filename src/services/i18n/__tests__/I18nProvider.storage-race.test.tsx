@@ -52,4 +52,23 @@ describe('I18nProvider storage', () => {
     expect(adapter.getItem).toHaveBeenCalledTimes(1);
     expect(screen.getByText('locale:pt-BR')).toBeTruthy();
   });
+
+  it('applies the stored locale of a new storageKey after an earlier setLocale', async () => {
+    const values: Record<string, string> = { 'loc:ana': 'en', 'loc:bia': 'pt-BR' };
+    const adapter: StorageAdapter = {
+      getItem: jest.fn(async (key: string) => values[key] ?? null),
+      setItem: jest.fn(async () => undefined),
+      removeItem: jest.fn(async () => undefined),
+    };
+    const tree = (storageKey: string) => (
+      <I18nProvider locale="en" messages={{ en: {}, 'pt-BR': {}, es: {} }} storageKey={storageKey} storage={adapter}>
+        <Sample />
+      </I18nProvider>
+    );
+    const view = await render(tree('loc:ana'));
+    await fireEvent.press(screen.getByRole('button'));
+    expect(screen.getByText('locale:es')).toBeTruthy();
+    await act(async () => view.rerender(tree('loc:bia')));
+    expect(screen.getByText('locale:pt-BR')).toBeTruthy();
+  });
 });

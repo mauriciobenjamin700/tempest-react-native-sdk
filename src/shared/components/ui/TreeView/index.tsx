@@ -7,7 +7,7 @@ import { useControllableState } from '../internal/useControllableState';
 import { type FlatTreeNode, flattenTree, type TreeNode } from './flatten';
 import { createStyles } from './styles.module';
 import { handleTreeKey } from './treeKeys';
-import { TreeRow, type TreeRowElement } from './TreeRow';
+import { TREE_ACTION_LABELS, type TreeActionLabels, TreeRow, type TreeRowElement } from './TreeRow';
 
 export type { TreeNode } from './flatten';
 
@@ -33,6 +33,8 @@ export type TreeViewProps = {
   toggleOnSelect?: boolean;
   /** Accessible name for the tree. */
   label?: string;
+  /** Expand/collapse action labels read by VoiceOver/TalkBack. Default PT-BR ("Expandir"/"Recolher"); native only. */
+  strings?: Partial<TreeActionLabels>;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -42,11 +44,12 @@ export type TreeViewProps = {
  * Exposes `role="tree"` with `treeitem` rows carrying `selected` and
  * `expanded`. Rows rove focus like the web SDK (one tabbable row, arrow keys
  * move) on web and hardware keyboards; screen-reader users on Android and
- * iOS get expand/collapse as accessibility actions labelled "Expandir" /
- * "Recolher", and the chevron is a separate touch target that toggles
+ * iOS get expand/collapse as accessibility actions labelled by `strings`
+ * (PT-BR "Expandir" / "Recolher" by default), and the chevron is a separate touch target that toggles
  * without selecting.
  *
- * Platform divergence: rows also carry `aria-level`, but only
+ * Platform divergence: `strings` has no web counterpart (the web tree uses
+ * `aria-expanded` alone). Rows also carry `aria-level`, but only
  * react-native-web passes it to assistive technology — React Native on
  * Android and iOS ignores it, so there the nesting depth is visual only.
  *
@@ -63,9 +66,11 @@ export function TreeView({
   onSelect,
   toggleOnSelect = true,
   label,
+  strings,
   style,
 }: TreeViewProps) {
   const styles = useStyles(createStyles);
+  const actionLabels = { ...TREE_ACTION_LABELS, ...strings };
   const [expanded, setExpanded] = useControllableState(
     expandedIds,
     defaultExpandedIds,
@@ -125,6 +130,7 @@ export function TreeView({
               select,
             })
           }
+          actionLabels={actionLabels}
           rowRef={(element) => {
             if (element) {
               rowRefs.current.set(row.node.id, element);

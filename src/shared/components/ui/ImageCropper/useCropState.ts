@@ -42,7 +42,10 @@ const displayedSize = (image: CropSize, frame: CropSize, zoom: number): CropSize
  * (`clampOffset`), so an export can never contain empty bands: the offset is
  * clamped on every pan and zoom and again when the frame is re-measured
  * (rotation, layout change). A new `src` recentres the crop at 100%, as the
- * web SDK does, without calling `onCropChange`.
+ * web SDK does, without calling `onCropChange`, and forgets the previous
+ * picture's natural size: until the new `Image.getSize` resolves, `crop()`
+ * resolves `null` instead of exporting with the old dimensions, and a size
+ * that resolves for a src that is no longer current is ignored.
  *
  * The pan is a `react-native-gesture-handler` gesture (`useJsPanGesture`),
  * so a vertical drag moves the image instead of scrolling a surrounding
@@ -57,17 +60,30 @@ export function useCropState({ src, maxZoom, maxSize, outputType, outputQuality,
   const [cropSrc, setCropSrc] = useState(src);
   if (cropSrc !== src) {
     setCropSrc(src);
+    setImage(ZERO);
     setZoom(1);
     setOffset(CENTER);
   }
   const dragStart = useRef<CropOffset | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
     Image.getSize(
       src,
-      (width, height) => setImage({ width, height }),
-      () => setImage(ZERO)
+      (width, height) => {
+        if (!cancelled) {
+          setImage({ width, height });
+        }
+      },
+      () => {
+        if (!cancelled) {
+          setImage(ZERO);
+        }
+      }
     );
+    return () => {
+      cancelled = true;
+    };
   }, [src]);
 
   const update = (nextZoom: number, nextOffset: CropOffset): void => {

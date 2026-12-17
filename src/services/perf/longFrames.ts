@@ -5,6 +5,8 @@ import { AppState, type NativeEventSubscription } from 'react-native';
  * counts as blocked. Same 50 ms threshold the browser uses for long tasks.
  */
 const LONG_FRAME_MS = 50;
+const MAX_PLAUSIBLE_GAP_MS = 1000;
+const BACKGROUND_STATES = new Set<string | null | undefined>(['background', 'inactive']);
 
 /** A frame (or task) that kept the main thread for 50 ms or more. */
 interface LongFrame {
@@ -64,6 +66,12 @@ export function supportsEntryType(type: string): boolean {
  * keeps one rAF callback scheduled until `stop()`. `requestAnimationFrame` is
  * suspended while the app is in the background, so a gap that spans an
  * `AppState` change is discarded instead of being counted as seconds of jank.
+ * The `change` event crosses the bridge asynchronously and may arrive after
+ * the first frame on resume (or let a frame through after `background`), so
+ * a gap is also discarded when `AppState.currentState` is `background` or
+ * `inactive` at tick time (`unknown`, reported before the first update,
+ * still counts), or when it exceeds 1000 ms — longer than any stall the user sat
+ * through on screen, and the signature of a suspended rAF.
  *
  * Observes with `buffered: true`, so frames from before the recorder existed
  * (up to the browser's buffer) still count.
@@ -102,9 +110,10 @@ export function createLongFrameRecorder(capacity: number): LongFrameRecorder {
     });
     const tick = (): void => {
       const now = performance.now();
+      const gap = now - last;
       if (interrupted) {
         interrupted = false;
-      } else if (now - last >= LONG_FRAME_MS) {
+      } else if (gap >= LONG_FRAME_MS && gap <= MAX_PLAUSIBLE_GAP_MS && !BACKGROUND_STATES.has(AppState.currentState)) {
         frames.push({ start: last, end: now });
         if (frames.length > capacity) frames.splice(0, frames.length - capacity);
       }

@@ -36,6 +36,9 @@ function isOnline(state: Network.NetworkState | null | undefined): boolean {
  * the foreground (the native counterpart of `visibilitychange`). A probe
  * triggered by a network change reads connectivity from that event's state,
  * not from the last render, so coming back online is probed right away.
+ * Probes are sequenced: starting one aborts the previous, and only the most
+ * recent probe may set the result, so a slow stale probe (e.g. one hanging
+ * until its timeout across a network flap) never overwrites a newer success.
  *
  * @param options Optional reachability-probe configuration.
  * @returns `true` when the device is online (and reachable, when probing).
@@ -65,14 +68,24 @@ export function useOnline(options: UseOnlineOptions = {}): boolean {
   useEffect(() => {
     if (!pingUrl) return;
     let cancelled = false;
+    let latest = 0;
+    let previous: AbortController | null = null;
 
     const probe = async (state?: Network.NetworkState) => {
+      latest += 1;
+      const seq = latest;
+      previous?.abort();
+      previous = null;
+      const settle = (value: boolean): void => {
+        if (!cancelled && seq === latest) setReachable(value);
+      };
       const online = state ? isOnline(state) : connectedRef.current;
       if (!online) {
-        if (!cancelled) setReachable(false);
+        settle(false);
         return;
       }
       const controller = new AbortController();
+      previous = controller;
       const timer = setTimeout(() => controller.abort(), optionsRef.current.timeoutMs);
       try {
         await fetch(optionsRef.current.pingUrl!, {
@@ -80,9 +93,9 @@ export function useOnline(options: UseOnlineOptions = {}): boolean {
           cache: 'no-store',
           signal: controller.signal,
         });
-        if (!cancelled) setReachable(true);
+        settle(true);
       } catch {
-        if (!cancelled) setReachable(false);
+        settle(false);
       } finally {
         clearTimeout(timer);
       }
@@ -96,6 +109,7 @@ export function useOnline(options: UseOnlineOptions = {}): boolean {
     });
     return () => {
       cancelled = true;
+      previous?.abort();
       clearInterval(id);
       network?.remove();
       appState.remove();

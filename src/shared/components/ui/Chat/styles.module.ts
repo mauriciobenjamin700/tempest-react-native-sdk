@@ -36,6 +36,7 @@ export function createStyles(theme: AppTheme) {
     run: { flexDirection: 'row', gap: theme.spacing.sm, alignItems: 'flex-start' },
     ownRun: { flexDirection: 'row-reverse' },
     avatar: { paddingTop: theme.spacing.lg },
+    avatarText: { color: theme.colors.textSecondary, textAlign: 'center', ...theme.typography.smallBold },
     runBody: { flexShrink: 1, gap: theme.spacing.xs, maxWidth: '85%' },
     ownRunBody: { alignItems: 'flex-end' },
     author: { color: theme.colors.textSecondary, ...theme.typography.caption },

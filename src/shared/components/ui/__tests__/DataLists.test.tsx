@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
-import { ScrollView, Text } from 'react-native';
+import { ScrollView, StyleSheet, Text } from 'react-native';
 
 import { DataList, VirtualList } from '../index';
 import { windowSizeFor } from '../VirtualList/windowSize';
@@ -102,6 +102,23 @@ describe('VirtualList', () => {
     expect(getByLabelText('Aninhada').props.nestedScrollEnabled).toBe(true);
     expect(error.mock.calls.flat().join(' ')).not.toMatch(/should never be nested/);
     error.mockRestore();
+  });
+
+  test('keeps the numeric viewport height when style tries to override it', async () => {
+    const { getByLabelText } = await render(
+      <NativeVerticalScrollView>
+        <VirtualList
+          items={many}
+          itemHeight={40}
+          height={400}
+          label="Fixa"
+          style={{ height: undefined, flexGrow: 1 }}
+          renderItem={(row) => row.name}
+        />
+      </NativeVerticalScrollView>
+    );
+
+    expect(StyleSheet.flatten(getByLabelText('Fixa').props.style).height).toBe(400);
   });
 
   test('keeps the nesting check when the viewport height is not a fixed number', async () => {

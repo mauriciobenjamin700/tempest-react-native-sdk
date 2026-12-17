@@ -319,4 +319,58 @@ describe('useSortable — groups', () => {
     await release(0);
     expect(onReorder).not.toHaveBeenCalled();
   });
+
+  it('forgets the frames of rows and empty areas that unmounted', async () => {
+    const onReorder = jest.fn();
+    function Board() {
+      const [groups, setGroups] = useState<Record<string, string[]>>({ A: ['a0', 'a1', 'a2'], B: [] });
+      const sortable = useSortable({
+        itemCount: groups.A.length + groups.B.length,
+        onReorder: (target) => {
+          onReorder(target);
+          setGroups((current) => {
+            const next = { A: [...current.A], B: [...current.B] };
+            const [moved] = next[target.fromGroup as 'A' | 'B'].splice(target.from, 1);
+            next[target.toGroup as 'A' | 'B'].splice(target.to, 0, moved);
+            return next;
+          });
+        },
+      });
+      return (
+        <View>
+          {(['A', 'B'] as const).map((group) =>
+            groups[group].length === 0 ? (
+              <View key={`empty-${group}`} testID={`empty-${group}`} {...sortable.getEmptyGroupProps(group)} />
+            ) : (
+              groups[group].map((item, index) => (
+                <View key={item} testID={`${group}-${index}`} {...sortable.getItemProps(index, group)} />
+              ))
+            )
+          )}
+        </View>
+      );
+    }
+    const layout = (testID: string, x: number, y: number) =>
+      fireEvent(screen.getByTestId(testID), 'layout', { nativeEvent: { layout: { x, y, width: 200, height: ROW } } });
+    const drag = async (testID: string, fromY: number, toX: number, toY: number) => {
+      await fireEvent(screen.getByTestId(testID), 'responderGrant', {
+        nativeEvent: { pageX: 100, pageY: fromY + ROW / 2, locationX: 100, locationY: ROW / 2 },
+      });
+      await fireEvent(screen.getByTestId(testID), 'responderMove', {
+        nativeEvent: { pageX: toX, pageY: toY + ROW / 2 },
+      });
+      await fireEvent(screen.getByTestId(testID), 'responderRelease');
+    };
+    await render(<Board />);
+    for (const index of [0, 1, 2]) await layout(`A-${index}`, 0, index * ROW);
+    await layout('empty-B', 300, 0);
+
+    await drag('A-2', 2 * ROW, 400, 0);
+    expect(onReorder).toHaveBeenLastCalledWith({ from: 2, to: 0, fromGroup: 'A', toGroup: 'B' });
+    await layout('B-0', 300, 0);
+
+    onReorder.mockClear();
+    await drag('A-0', 0, 100, 2 * ROW);
+    expect(onReorder).not.toHaveBeenCalled();
+  });
 });

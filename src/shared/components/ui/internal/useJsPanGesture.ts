@@ -1,5 +1,4 @@
-import { useMemo } from 'react';
-import { Gesture } from 'react-native-gesture-handler';
+import { usePanGesture } from 'react-native-gesture-handler';
 
 /** The part of a pan event the JS-thread handlers read. */
 export type JsPanEvent = {
@@ -9,10 +8,13 @@ export type JsPanEvent = {
   translationY: number;
 };
 
+/** The part of the begin event the JS-thread handlers read (no translation yet). */
+export type JsPanPoint = Pick<JsPanEvent, 'x' | 'y'>;
+
 type Options = {
   enabled: boolean;
   testId: string;
-  onBegin: (event: JsPanEvent) => void;
+  onBegin: (event: JsPanPoint) => void;
   onUpdate: (event: JsPanEvent) => void;
   onFinalize: () => void;
 };
@@ -25,22 +27,20 @@ type Options = {
  * handed to the page halfway. `onFinalize` runs on both end and
  * cancellation.
  *
- * The handlers must be referentially stable (`useCallback` reading refs):
- * the gesture is memoized on them, and rebuilding it reattaches the native
- * handler mid-interaction.
+ * Built on the hook API (`usePanGesture`), the same one `Kanban` uses; the
+ * `Gesture.Pan()` builder is deprecated in react-native-gesture-handler 3.
+ * The handlers must still be referentially stable (`useCallback` reading
+ * refs), so a re-render never swaps callbacks mid-interaction.
  */
 export function useJsPanGesture({ enabled, testId, onBegin, onUpdate, onFinalize }: Options) {
-  return useMemo(
-    () =>
-      Gesture.Pan()
-        .runOnJS(true)
-        .enabled(enabled)
-        .minDistance(0)
-        .shouldCancelWhenOutside(false)
-        .withTestId(testId)
-        .onBegin(onBegin)
-        .onUpdate(onUpdate)
-        .onFinalize(() => onFinalize()),
-    [enabled, testId, onBegin, onUpdate, onFinalize]
-  );
+  return usePanGesture({
+    runOnJS: true,
+    enabled,
+    minDistance: 0,
+    shouldCancelWhenOutside: false,
+    testID: testId,
+    onBegin,
+    onUpdate,
+    onFinalize: () => onFinalize(),
+  });
 }

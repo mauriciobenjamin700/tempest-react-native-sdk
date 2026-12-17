@@ -36,6 +36,11 @@ function discard(recorder: { stop: () => Promise<void> }): void {
  * exist because `expo-audio` writes one file and cannot stream chunks; the level
  * comes from the recorder's metering (dBFS converted to 0–1).
  *
+ * `start()` moves to `'recording'` before `prepareToRecordAsync` resolves; a
+ * start token, bumped by `stop()`, `cancel()`, the stream going `null` and
+ * unmount, keeps a take cancelled during that wait from calling `record()`
+ * afterwards and leaving the microphone running with no state tracking it.
+ *
  * @param stream - Microphone token, or `null` while permission is pending.
  * @param options - See {@link UseAudioRecorderOptions}.
  * @returns Recorder state and actions.
@@ -60,6 +65,7 @@ export function useAudioRecorder(
   const [error, setError] = useState<unknown>(null);
   const callbacks = useRef({ onRecorded, onError });
   const statusRef = useRef<AudioRecorderStatus>('idle');
+  const startToken = useRef(0);
   const ready = stream !== null;
 
   useEffect(() => {
@@ -85,6 +91,7 @@ export function useAudioRecorder(
 
   const stop = useCallback(async (): Promise<AudioRecording | null> => {
     if (statusRef.current !== 'recording' && statusRef.current !== 'paused') return null;
+    startToken.current += 1;
     const elapsed = recorder.getStatus().durationMillis;
     try {
       await recorder.stop();
@@ -116,10 +123,16 @@ export function useAudioRecorder(
     setRecording(null);
     setError(null);
     move('recording');
+    startToken.current += 1;
+    const token = startToken.current;
     void recorder
       .prepareToRecordAsync()
-      .then(() => recorder.record())
-      .catch(fail);
+      .then(() => {
+        if (token === startToken.current) recorder.record();
+      })
+      .catch((err: unknown) => {
+        if (token === startToken.current) fail(err);
+      });
   }, [ready, recorder, fail, move]);
 
   const pause = useCallback((): void => {
@@ -135,6 +148,7 @@ export function useAudioRecorder(
   }, [recorder, move]);
 
   const cancel = useCallback((): void => {
+    startToken.current += 1;
     if (statusRef.current === 'recording' || statusRef.current === 'paused') {
       discard(recorder);
     }
@@ -144,6 +158,7 @@ export function useAudioRecorder(
 
   useEffect(() => {
     if (ready) return;
+    startToken.current += 1;
     if (statusRef.current === 'recording' || statusRef.current === 'paused') {
       discard(recorder);
       setRecording(null);
@@ -153,6 +168,7 @@ export function useAudioRecorder(
 
   useEffect(
     () => () => {
+      startToken.current += 1;
       if (statusRef.current === 'recording' || statusRef.current === 'paused') {
         discard(recorder);
       }

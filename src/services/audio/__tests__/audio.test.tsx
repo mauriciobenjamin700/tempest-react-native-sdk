@@ -153,6 +153,41 @@ describe('microphone', () => {
     expect(result.current.status).toBe('error');
     expect(result.current.error).toEqual({ kind: 'permission-denied', message: 'Sem acesso' });
   });
+
+  it('useMicrophone ignores a request that resolves after stop()', async () => {
+    let grant: (value: { granted: boolean }) => void = () => undefined;
+    ExpoAudio.requestRecordingPermissionsAsync.mockImplementationOnce(
+      () => new Promise((resolve) => (grant = resolve))
+    );
+    const { result } = await renderHook(() => useMicrophone());
+    await act(async () => result.current.start());
+    await act(async () => result.current.stop());
+    await act(async () => grant({ granted: true }));
+    expect(result.current.status).toBe('idle');
+    expect(result.current.stream).toBeNull();
+    expect(ExpoAudio.setAudioModeAsync).not.toHaveBeenCalledWith(expect.objectContaining({ allowsRecording: true }));
+  });
+
+  it('useMicrophone switches recording mode off when unmounted while ready', async () => {
+    const { result, unmount } = await renderHook(() => useMicrophone());
+    await act(async () => result.current.start());
+    expect(result.current.status).toBe('ready');
+    ExpoAudio.setAudioModeAsync.mockClear();
+    await unmount();
+    expect(ExpoAudio.setAudioModeAsync).toHaveBeenCalledWith({ allowsRecording: false });
+  });
+
+  it('useMicrophone never enables recording mode for a request pending at unmount', async () => {
+    let grant: (value: { granted: boolean }) => void = () => undefined;
+    ExpoAudio.requestRecordingPermissionsAsync.mockImplementationOnce(
+      () => new Promise((resolve) => (grant = resolve))
+    );
+    const { result, unmount } = await renderHook(() => useMicrophone());
+    await act(async () => result.current.start());
+    await unmount();
+    await act(async () => grant({ granted: true }));
+    expect(ExpoAudio.setAudioModeAsync).not.toHaveBeenCalledWith(expect.objectContaining({ allowsRecording: true }));
+  });
 });
 
 describe('useAudio', () => {

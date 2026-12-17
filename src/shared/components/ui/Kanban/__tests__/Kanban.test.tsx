@@ -160,3 +160,13 @@ describe('Kanban model', () => {
     expect(nearestOpenColumn(BOARD, 2, -1)).toBe(1);
   });
 });
+
+describe('Kanban styles', () => {
+  test('raises the dragged column with zIndex only, without an Android elevation shadow', () => {
+    const { lightTheme } = jest.requireActual<typeof import('@/styles/theme')>('@/styles/theme');
+    const { createStyles } = jest.requireActual<typeof import('../styles.module')>('../styles.module');
+    const source = createStyles(lightTheme).columnDragSource;
+    expect(source.zIndex).toBe(10);
+    expect(source).not.toHaveProperty('elevation');
+  });
+});
