@@ -130,6 +130,14 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.ToggleGroup).toBe('function');
     expect(typeof TempestSDK.ToggleGroupItem).toBe('function');
 
+    expect(typeof TempestSDK.Accordion).toBe('function');
+    expect(typeof TempestSDK.Money).toBe('function');
+    expect(typeof TempestSDK.RatingStars).toBe('function');
+    expect(typeof TempestSDK.RelativeTime).toBe('function');
+    expect(typeof TempestSDK.SectionHeader).toBe('function');
+    expect(typeof TempestSDK.Stat).toBe('function');
+    expect(typeof TempestSDK.TruncateText).toBe('function');
+
     expect(typeof TempestSDK.ModalSheet).toBe('function');
   });
 

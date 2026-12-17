@@ -9,7 +9,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 
 | Categoria | Total | ✅ | 🔁 | 🍎 | 🤖 | ⛔ | ⏳ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Componentes | 140 | 31 | 3 | 0 | 0 | 24 | 82 |
+| Componentes | 140 | 38 | 3 | 0 | 0 | 24 | 75 |
 | Hooks | 56 | 0 | 0 | 0 | 0 | 17 | 39 |
 | Módulos | 42 | 0 | 0 | 0 | 0 | 4 | 38 |
 
@@ -17,7 +17,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 
 | Item | Status | Observação |
 | --- | --- | --- |
-| Accordion | ⏳ pendente |  |
+| Accordion | ✅ portado | exportado por `src/sdk` |
 | AIChat | ⏳ pendente |  |
 | Alert | ✅ portado | exportado por `src/sdk` |
 | AppBar | ⏳ pendente |  |
@@ -89,7 +89,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Menubar | ⛔ não se aplica | Barra de menus de desktop; sem equivalente mobile. |
 | Modal | ⏳ pendente |  |
 | ModalsManager | ⏳ pendente |  |
-| Money | ⏳ pendente |  |
+| Money | ✅ portado | exportado por `src/sdk` |
 | MultiSelect | ⏳ pendente |  |
 | Navbar | ⛔ não se aplica | Use AppBar. |
 | NavigationMenu | ⛔ não se aplica | Navegação de site; no app use Expo Router (AppTabs/stack). |
@@ -109,9 +109,9 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | QRCode | ⏳ pendente |  |
 | Radio | ✅ portado | exportado por `src/sdk` |
 | RangeSlider | ⏳ pendente |  |
-| RatingStars | ⏳ pendente |  |
+| RatingStars | ✅ portado | exportado por `src/sdk` |
 | RefreshIndicator | ⏳ pendente |  |
-| RelativeTime | ⏳ pendente |  |
+| RelativeTime | ✅ portado | exportado por `src/sdk` |
 | Resizable | ⛔ não se aplica | Painéis redimensionáveis por ponteiro não se aplicam ao mobile. |
 | Responsive | ⏳ pendente |  |
 | Reveal | ⏳ pendente |  |
@@ -119,7 +119,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Scheduler | ⏳ pendente |  |
 | ScrollArea | ⛔ não se aplica | ScrollView/FlatList já fazem a rolagem nativa. |
 | SearchBar | ⏳ pendente |  |
-| SectionHeader | ⏳ pendente |  |
+| SectionHeader | ✅ portado | exportado por `src/sdk` |
 | SegmentedControl | ✅ portado | exportado por `src/sdk` |
 | Select | ⏳ pendente |  |
 | ShareActions | ⏳ pendente |  |
@@ -131,7 +131,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Spacer | ✅ portado | exportado por `src/sdk` |
 | Sparkline | ⏳ pendente |  |
 | Spinner | ✅ portado | exportado por `src/sdk` |
-| Stat | ⏳ pendente |  |
+| Stat | ✅ portado | exportado por `src/sdk` |
 | Stepper | ⏳ pendente |  |
 | StepperInput | ⏳ pendente |  |
 | StorageUsage | ⛔ não se aplica | Depende da Storage API do navegador. |
@@ -150,7 +150,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Tour | ⏳ pendente |  |
 | Transfer | ⏳ pendente |  |
 | TreeView | ⏳ pendente |  |
-| TruncateText | ⏳ pendente |  |
+| TruncateText | ✅ portado | exportado por `src/sdk` |
 | UpdatePrompt | ⛔ não se aplica | Atualização de service worker; no nativo use expo-updates. |
 | VideoPlayer | ⏳ pendente |  |
 | VirtualList | ⏳ pendente |  |
