@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
 import { assertIOS } from '../internal/assertIOS';
@@ -6,11 +7,17 @@ import {
   accessibilityLabel,
   datePickerStyle,
   disabled as disabledModifier,
-  Host,
   labelsHidden,
   SwiftDatePicker,
 } from '../internal/swiftUI';
-import { type DatePickerMode, formatDateValue, parseDateValue } from './dateValue';
+import { ThemedHost } from '../internal/ThemedHost';
+import {
+  type DatePickerMode,
+  formatDateValue,
+  parseDateValue,
+  resolveDateRange,
+  resolveEmptySelection,
+} from './dateValue';
 
 export type { DatePickerMode } from './dateValue';
 
@@ -57,8 +64,10 @@ const COMPONENTS: Record<DatePickerMode, ('date' | 'hourAndMinute')[]> = {
  * same form state works with the web SDK and with this component.
  *
  * iOS-only (`tempest-react-native-sdk/ios`): throws in `__DEV__` and renders
- * `null` in production on other platforms. An empty `value` shows today's
- * date until the user picks one; `''` is never emitted back.
+ * `null` in production on other platforms. An empty `value` displays a stable
+ * fallback (today, clamped to `min`/`max`) without firing `onChange` on mount;
+ * tapping that already-shown date will not fire `onChange` because SwiftUI sees
+ * no change. Reversed bounds (`min > max`) are both ignored.
  *
  * @param props - {@link DatePickerProps}.
  * @returns The framed native picker, or `null` off iOS in production.
@@ -76,9 +85,13 @@ export function DatePicker({
   presentation = 'automatic',
   style,
 }: DatePickerProps) {
+  const [now] = useState(() => new Date());
+
   if (!assertIOS('DatePicker')) {
     return null;
   }
+  const range = resolveDateRange(min, max, mode);
+  const selection = parseDateValue(value, mode) ?? resolveEmptySelection(now, range, mode);
   const modifiers = [labelsHidden(), datePickerStyle(presentation), disabledModifier(disabled)];
   if (label) {
     modifiers.push(accessibilityLabel(label));
@@ -86,16 +99,16 @@ export function DatePicker({
 
   return (
     <FieldFrame label={label} helperText={helperText} error={error} disabled={disabled} style={style}>
-      <Host matchContents>
+      <ThemedHost matchContents>
         <SwiftDatePicker
           title={label}
-          selection={parseDateValue(value, mode)}
-          range={{ start: parseDateValue(min, mode), end: parseDateValue(max, mode) }}
+          selection={selection}
+          range={range}
           displayedComponents={COMPONENTS[mode]}
           onDateChange={(date) => onChange(formatDateValue(date, mode))}
           modifiers={modifiers}
         />
-      </Host>
+      </ThemedHost>
     </FieldFrame>
   );
 }

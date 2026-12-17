@@ -19,6 +19,11 @@ export function createStyles(theme: AppTheme) {
       alignItems: 'center',
       justifyContent: 'center',
     },
+    iconText: {
+      fontSize: theme.typography.heading.fontSize,
+      lineHeight: theme.typography.heading.lineHeight,
+      color: theme.colors.danger,
+    },
     textGroup: {
       alignItems: 'center',
       gap: theme.spacing.xs,

@@ -4,6 +4,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { useStyles, useTheme } from '@/shared/hooks';
 
+import { spaceKeyProps } from '../internal/spaceKeyProps';
 import { createStyles } from './styles.module';
 
 export type RatingSize = 'sm' | 'md' | 'lg';
@@ -52,8 +53,11 @@ function defaultStarLabel(count: number): string {
  * stars as disabled for assistive tech and dims them; a `readonly` star just
  * ignores presses and hover. The hover preview only applies while the control
  * is interactive, so turning `readonly`/`disabled` on mid-hover (when
- * `onHoverOut` is gone) never leaves a stuck preview. Exposed as a `radiogroup` of `radio` stars with
- * `accessibilityState.checked` and an `accessibilityValue` of `value`/`max`.
+ * `onHoverOut` is gone) never leaves a stuck preview. Exposed as a
+ * `radiogroup` of `radio` stars with `aria-checked` / `aria-disabled`, plus an
+ * `accessibilityValue` of `value`/`max` on the group. The checked star is the
+ * last filled one, so 4.5 checks the fourth. On web, Space selects a star (see
+ * `spaceKeyProps`).
  */
 export function RatingStars({
   value,
@@ -72,6 +76,7 @@ export function RatingStars({
   const [hover, setHover] = useState(0);
   const interactive = !readonly && !disabled;
   const displayed = interactive && hover > 0 ? hover : value;
+  const checkedStar = Math.min(Math.floor(value), max);
   const px = STAR_SIZE[size];
 
   return (
@@ -80,25 +85,29 @@ export function RatingStars({
       accessibilityRole="radiogroup"
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
+      aria-disabled={disabled}
       accessibilityValue={{ min: 0, max, now: value, text: `${value}/${max}` }}
       style={[styles.wrapper, disabled && styles.disabled, style]}>
       {Array.from({ length: max }, (_, index) => {
         const star = index + 1;
         const filled = star <= displayed;
+        const select = () => {
+          if (interactive) onChange?.(star);
+        };
         return (
           <Pressable
             key={star}
             testID={testID ? `${testID}-star-${star}` : undefined}
             accessibilityRole="radio"
             accessibilityLabel={getStarLabel(star)}
-            accessibilityState={{ checked: value === star, disabled }}
+            aria-checked={star === checkedStar}
+            aria-disabled={disabled}
             disabled={disabled}
             hitSlop={4}
             onHoverIn={interactive ? () => setHover(star) : undefined}
             onHoverOut={interactive ? () => setHover(0) : undefined}
-            onPress={() => {
-              if (interactive) onChange?.(star);
-            }}
+            onPress={select}
+            {...spaceKeyProps(select, !interactive)}
             style={({ pressed }) => [styles.star, pressed && interactive && styles.pressed]}>
             <Svg width={px} height={px} viewBox="0 0 24 24">
               <Path

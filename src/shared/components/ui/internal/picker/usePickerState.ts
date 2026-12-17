@@ -9,6 +9,12 @@ import type { PickerOption } from './foldText';
  */
 export const PICKER_BLUR_CLOSE_DELAY = 150;
 
+/**
+ * Duration (ms) after a keyboard navigation key during which pointer hover
+ * is ignored so scrolling the list does not hijack `activeIndex`.
+ */
+export const PICKER_HOVER_GUARD = 200;
+
 /** Inputs of {@link usePickerState}. */
 export type UsePickerStateOptions<O extends PickerOption> = {
   /** Every option, before filtering. */
@@ -23,6 +29,8 @@ export type UsePickerStateOptions<O extends PickerOption> = {
   disabled?: boolean;
   /** Option made active when the list opens (the selected one). Default `0`. */
   initialActiveIndex?: number;
+  /** Overrides `option.disabled` when deciding whether `commit` can pick it. */
+  isDisabled?: (option: O) => boolean;
 };
 
 /** What {@link usePickerState} hands back to the picker components. */
@@ -32,6 +40,7 @@ export type PickerState<O extends PickerOption> = {
   filtered: O[];
   activeIndex: number;
   setActiveIndex: (index: number) => void;
+  activateByHover: (index: number) => void;
   openList: (startIndex?: number) => void;
   close: () => void;
   setQuery: (text: string) => void;
@@ -64,11 +73,13 @@ export function usePickerState<O extends PickerOption>({
   closeOnCommit,
   disabled = false,
   initialActiveIndex = 0,
+  isDisabled,
 }: UsePickerStateOptions<O>): PickerState<O> {
   const [open, setOpen] = useState(false);
   const [query, setQueryState] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hoverGuardUntil = useRef(0);
   const filtered = filter ? options.filter((option) => filter(option, query)) : options;
 
   useEffect(
@@ -95,7 +106,11 @@ export function usePickerState<O extends PickerOption>({
   }
 
   function openList(startIndex = initialActiveIndex): void {
-    if (disabled || open) {
+    if (disabled) {
+      return;
+    }
+    cancelClose();
+    if (open) {
       return;
     }
     setActiveIndex(startIndex);
@@ -115,8 +130,16 @@ export function usePickerState<O extends PickerOption>({
     closeTimer.current = setTimeout(close, PICKER_BLUR_CLOSE_DELAY);
   }
 
+  function activateByHover(index: number): void {
+    if (Date.now() < hoverGuardUntil.current) {
+      return;
+    }
+    setActiveIndex(index);
+  }
+
   function commit(option: O): void {
-    if (option.disabled) {
+    const optionDisabled = isDisabled ? isDisabled(option) : Boolean(option.disabled);
+    if (optionDisabled) {
       return;
     }
     onCommit(option);
@@ -140,6 +163,7 @@ export function usePickerState<O extends PickerOption>({
     switch (key) {
       case 'ArrowDown':
       case 'ArrowUp':
+        hoverGuardUntil.current = Date.now() + PICKER_HOVER_GUARD;
         if (open) {
           move(key === 'ArrowDown' ? 1 : -1);
         } else {
@@ -149,6 +173,7 @@ export function usePickerState<O extends PickerOption>({
       case 'Home':
       case 'End':
         if (open) {
+          hoverGuardUntil.current = Date.now() + PICKER_HOVER_GUARD;
           setActiveIndex(key === 'Home' ? 0 : Math.max(0, filtered.length - 1));
         }
         return open;
@@ -180,6 +205,7 @@ export function usePickerState<O extends PickerOption>({
     filtered,
     activeIndex,
     setActiveIndex,
+    activateByHover,
     openList,
     close,
     setQuery,

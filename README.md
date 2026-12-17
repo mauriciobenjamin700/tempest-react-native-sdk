@@ -36,17 +36,17 @@ iOS **simulator** builds are unsigned, so they need no Apple Developer account a
 
 ```bash
 npx eas-cli@latest login   # free Expo account (not an Apple ID)
-npx eas-cli@latest init    # first time only: links the project to EAS
+npx eas-cli@latest init    # first time only: links the project to EAS (commit the app.json change)
 npm run build:ios:simulator
 ```
 
 The build page on expo.dev lets you download the result: a simulator `.app` bundle, compressed. You can run it in two ways:
 
-- **In the browser, without a Mac:** upload the archive to [Appetize.io](https://appetize.io), which runs iOS simulators in the cloud (the free plan has a limited number of minutes per month).
+- **In the browser, without a Mac:** upload the `.zip` or `.tar.gz` archive directly (without extracting it) to [Appetize.io](https://appetize.io), which runs iOS simulators in the cloud (the free plan has a limited number of minutes per month).
 - **On a Mac with Xcode:** `npx eas-cli@latest build:run -p ios --latest` installs the latest build on the simulator.
 
 > [!NOTE]
-> A simulator build **cannot** be installed on a physical iPhone, and it cannot be sent to TestFlight or the App Store. Device builds have to be signed, which requires an Apple Developer Program membership. With one, `eas build -p ios --profile production` and `eas submit` still run entirely in the cloud, with no Mac needed. The free EAS plan limits the number of builds per month.
+> A simulator build **cannot** be installed on a physical iPhone, and it cannot be sent to TestFlight or the App Store. Device builds have to be signed, which requires an Apple Developer Program membership. With one, `npx eas-cli@latest build -p ios --profile production` and `npx eas-cli@latest submit` still run entirely in the cloud, with no Mac needed. The free EAS plan limits the number of builds per month.
 
 ---
 
@@ -108,6 +108,7 @@ Rules, enforced by `npm run check:platform`:
 
 - Only files inside `src/ios/` and the `src/sdk/ios.ts` entry may import `src/ios` (`@/ios`); the same holds for `src/android/` and `src/sdk/android.ts`.
 - The root entry `src/sdk/index.ts` never imports `src/sdk/ios.ts` or `src/sdk/android.ts`.
+- Only `src/app/`, `src/features/`, and tests may import `src/sdk/ios.ts` (`@/sdk/ios`) or `src/sdk/android.ts` (`@/sdk/android`), since everything else under `src/` is reachable from the root entry.
 - A platform component rendered on the wrong platform throws a clear `Error` in development (`__DEV__`) and renders `null` in production. Guard the call site with `Platform.OS === 'ios'` (or `'android'`):
 
 ```tsx

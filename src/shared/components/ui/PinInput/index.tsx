@@ -111,10 +111,12 @@ export function PinInput({
             selectTextOnFocus
             keyboardType={type === 'numeric' ? 'number-pad' : 'default'}
             autoCapitalize="none"
+            autoCorrect={false}
+            spellCheck={false}
             autoComplete={index === 0 ? 'one-time-code' : 'off'}
             textContentType={index === 0 ? 'oneTimeCode' : 'none'}
             accessibilityLabel={`Dígito ${index + 1}`}
-            accessibilityHint={error}
+            accessibilityHint={error || (index === 0 ? helperText : undefined)}
             accessibilityState={{ disabled }}
             style={[
               styles.cell,

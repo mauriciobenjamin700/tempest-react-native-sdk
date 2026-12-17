@@ -1,11 +1,10 @@
-import { type ComponentRef, type ReactNode, useRef, useState } from 'react';
+import { type ComponentRef, useRef, useState } from 'react';
 import {
   type AccessibilityActionEvent,
   type GestureResponderEvent,
+  Platform,
   Pressable,
-  type StyleProp,
   type View,
-  type ViewStyle,
 } from 'react-native';
 
 import { FloatingLayer } from '../internal/FloatingLayer';
@@ -13,54 +12,21 @@ import { MenuList, type MenuRow } from '../internal/MenuList';
 import type { AnchorRect } from '../internal/anchorPosition';
 
 import { isSeparator, pointOf, type PointerLike } from './contextMenuPoint';
+import type { ContextMenuItem, ContextMenuProps, ContextMenuTrigger } from './types';
 
-export type ContextMenuItem =
-  | {
-      label: ReactNode;
-      onSelect?: () => void;
-      disabled?: boolean;
-      danger?: boolean;
-    }
-  | { separator: true };
-
-/** How the menu is opened by a pointer. Touch always gets the long press. */
-export type ContextMenuTrigger = 'contextmenu' | 'click' | 'both';
-
-/**
- * Props of {@link ContextMenu}. Mirrors the web SDK `ContextMenuProps`.
- *
- * Platform divergences: this is the JS menu (not the OS context menu); on
- * Android/iOS the long press (`longPressDelay`) is the gesture, on web the
- * right click (`onContextMenu`) is added; `className` becomes `style` and
- * styles the menu panel. Closing on scroll/resize is replaced by the
- * full-screen backdrop of the `Modal` the menu lives in.
- */
-export type ContextMenuProps = {
-  /** Menu entries — selectable items and separators. */
-  items: ContextMenuItem[];
-  /** Trigger area. A long press (or right click on web) opens the menu at the pointer. */
-  children: ReactNode;
-  /** Extra style of the menu panel. */
-  style?: StyleProp<ViewStyle>;
-  /** Which pointer gesture opens the menu. Default `"contextmenu"`. */
-  trigger?: ContextMenuTrigger;
-  /** Hold, in ms, that opens the menu by touch. Default `500`; `0` turns it off. */
-  longPressDelay?: number;
-  /** Gap, in px, kept between the menu and the window edge. Default `8`. */
-  viewportMargin?: number;
-  testID?: string;
-};
+export type { ContextMenuItem, ContextMenuProps, ContextMenuTrigger };
 
 /**
  * Context menu opened at the pointer: long press on touch, right click on
  * web, or a plain press with `trigger="click"`/`"both"`.
  *
  * The menu is clamped inside the window with `viewportMargin`, closes on an
- * outside press, Escape (web), back (Android) or item selection, and on web
- * supports ArrowUp/ArrowDown/Home/End and Enter like the web SDK. Opening with
- * a long press consumes the gesture, so the trigger's press does not also fire.
- * Assistive tech gets a `longpress` accessibility action that opens the menu
- * below the trigger's measured rect, since it has no pointer position.
+ * outside press, Escape (web), Tab (web), back (Android) or item selection,
+ * and on web supports ArrowUp/ArrowDown/Home/End and Enter like the web SDK.
+ * Opening with a long press consumes the gesture, so the trigger's press does
+ * not also fire. Assistive tech gets a `longpress` accessibility action that
+ * opens the menu below the trigger's measured rect, since it has no pointer
+ * position.
  *
  * @example
  * <ContextMenu items={[{ label: 'Apagar', danger: true, onSelect: remove }]}>
@@ -84,10 +50,22 @@ export function ContextMenu({
     setActiveIndex(-1);
     setPoint(rect);
   };
-  const openAt = (event: PointerLike): void => openRect(pointOf(event));
-  const onAccessibilityAction = (event: AccessibilityActionEvent): void => {
-    if (event.nativeEvent.actionName !== 'longpress') return;
+  const openAtTrigger = (): void => {
     triggerRef.current?.measureInWindow((x, y, width, height) => openRect({ x, y, width, height }));
+  };
+  const openAt = (event: PointerLike): void => {
+    const rect = pointOf(event);
+    if (rect) openRect(rect);
+    else openAtTrigger();
+  };
+  const onLongPress = (event: PointerLike): void => {
+    if (Platform.OS === 'web' && trigger === 'contextmenu' && event.nativeEvent?.type === 'mousedown') {
+      return;
+    }
+    openAt(event);
+  };
+  const onAccessibilityAction = (event: AccessibilityActionEvent): void => {
+    if (event.nativeEvent.actionName === 'longpress') openAtTrigger();
   };
   const close = (): void => {
     setPoint(null);
@@ -116,7 +94,7 @@ export function ContextMenu({
         accessibilityActions={[{ name: 'longpress', label: 'Abrir menu' }]}
         onAccessibilityAction={onAccessibilityAction}
         delayLongPress={longPressDelay > 0 ? longPressDelay : undefined}
-        onLongPress={longPressDelay > 0 ? (event: GestureResponderEvent) => openAt(event) : undefined}
+        onLongPress={longPressDelay > 0 ? onLongPress : undefined}
         onPress={trigger === 'contextmenu' ? undefined : (event: GestureResponderEvent) => openAt(event)}
         {...webProps}>
         {children}
@@ -124,6 +102,7 @@ export function ContextMenu({
       {point ? (
         <FloatingLayer
           visible
+          label="Menu de contexto"
           anchor={point}
           side="bottom"
           align="start"
@@ -140,6 +119,7 @@ export function ContextMenu({
               row.onSelect?.();
               close();
             }}
+            onDismiss={close}
           />
         </FloatingLayer>
       ) : null}

@@ -86,9 +86,9 @@ describe('App shell components', () => {
       expect(queryByRole('button', { name: 'Voltar' })).toBeNull();
     });
 
-    test('pads only the top safe-area edge when safeArea is on', async () => {
+    test('pads the top and horizontal safe-area edges when safeArea is on', async () => {
       const { getByTestId } = await render(<AppBar testID="bar" title="X" />);
-      expect(getByTestId('bar').props.edges).toEqual(['top']);
+      expect(getByTestId('bar').props.edges).toEqual(['top', 'left', 'right']);
     });
   });
 
