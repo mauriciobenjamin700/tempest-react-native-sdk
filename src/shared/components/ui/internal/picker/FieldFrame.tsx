@@ -17,6 +17,8 @@ export type FieldFrameProps = {
   error?: string;
   /** `nativeID` given to the label, so the control can point at it. */
   labelID?: string;
+  /** `nativeID` given to the error or helper message for `aria-describedby`. */
+  messageID?: string;
   /** Raises the frame above its siblings while the web list is open. */
   raised?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -39,6 +41,7 @@ export function FieldFrame({
   helperText,
   error,
   labelID,
+  messageID,
   raised = false,
   style,
   children,
@@ -58,9 +61,9 @@ export function FieldFrame({
       ) : null}
       {children}
       {error ? (
-        <ErrorText>{error}</ErrorText>
+        <ErrorText nativeID={messageID}>{error}</ErrorText>
       ) : helperText ? (
-        <ThemedText type="caption" style={styles.helper}>
+        <ThemedText nativeID={messageID} type="caption" style={styles.helper}>
           {helperText}
         </ThemedText>
       ) : null}

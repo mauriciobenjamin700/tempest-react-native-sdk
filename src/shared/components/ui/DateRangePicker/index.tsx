@@ -3,10 +3,17 @@ import { type StyleProp, Text, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
 
-import { getCalendarNames } from '../internal/calendarNames';
-import { addMonths, isOutOfRange, makeDate, type WeekStart } from '../internal/dates';
+import { capitalizeFirst, getCalendarNames } from '../internal/calendarNames';
+import {
+  addMonths,
+  clampDate,
+  isOutOfRange,
+  makeDate,
+  type WeekStart,
+} from '../internal/dates';
 import { MonthGrid } from '../internal/MonthGrid';
 import { MonthHeader } from '../internal/MonthHeader';
+import { useAnnounceOnIos } from '../internal/useAnnounceOnIos';
 import { type DateRange, nextRange, rangeDayState } from './rangeSelection';
 import { createStyles } from './styles.module';
 
@@ -60,11 +67,16 @@ export function DateRangePicker({
   const styles = useStyles(createStyles);
   const names = getCalendarNames(locale);
   const [visibleMonth, setVisibleMonth] = useState<Date>(() => {
-    const base = defaultMonth ?? value.start ?? new Date();
+    const base = defaultMonth ?? value.start ?? clampDate(new Date(), minDate, maxDate);
     return makeDate(base.getFullYear(), base.getMonth(), 1);
   });
   const [hovered, setHovered] = useState<Date | null>(null);
   const previewEnd = value.start && !value.end ? hovered : value.end;
+  const visibleMonths = Array.from({ length: Math.max(1, numberOfMonths) }, (_, offset) =>
+    addMonths(visibleMonth, offset)
+  );
+  const visibleTitles = visibleMonths.map((m) => capitalizeFirst(names.monthTitle(m)));
+  useAnnounceOnIos(visibleTitles.join(', '));
 
   const selectDate = (date: Date): void => {
     if (isOutOfRange(date, minDate, maxDate)) return;
@@ -80,25 +92,22 @@ export function DateRangePicker({
         onNext={() => setVisibleMonth((current) => addMonths(current, 1))}
       />
       <View style={styles.months} onPointerLeave={() => setHovered(null)}>
-        {Array.from({ length: Math.max(1, numberOfMonths) }, (_, offset) => {
-          const month = addMonths(visibleMonth, offset);
-          return (
-            <View key={offset} style={styles.month}>
-              <Text accessibilityLiveRegion="polite" style={styles.title}>
-                {names.monthTitle(month)}
-              </Text>
-              <MonthGrid
-                month={month}
-                weekStartsOn={weekStartsOn}
-                names={names}
-                dayState={(date) => rangeDayState(date, value.start, previewEnd)}
-                isDisabled={(date) => isOutOfRange(date, minDate, maxDate)}
-                onSelect={selectDate}
-                onHover={setHovered}
-              />
-            </View>
-          );
-        })}
+        {visibleMonths.map((month, offset) => (
+          <View key={offset} style={styles.month}>
+            <Text accessibilityLiveRegion="polite" style={styles.title}>
+              {visibleTitles[offset]}
+            </Text>
+            <MonthGrid
+              month={month}
+              weekStartsOn={weekStartsOn}
+              names={names}
+              dayState={(date) => rangeDayState(date, value.start, previewEnd)}
+              isDisabled={(date) => isOutOfRange(date, minDate, maxDate)}
+              onSelect={selectDate}
+              onHover={setHovered}
+            />
+          </View>
+        ))}
       </View>
     </View>
   );

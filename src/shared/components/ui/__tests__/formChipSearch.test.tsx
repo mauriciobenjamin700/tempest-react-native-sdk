@@ -1,15 +1,15 @@
 import { fireEvent, render } from '@testing-library/react-native';
 import { type ComponentRef, createRef, useState } from 'react';
-import { Platform, type TextInput } from 'react-native';
+import { Platform, TextInput } from 'react-native';
 
 import { ChipInput } from '../ChipInput';
 import { appendChips, splitDraft } from '../ChipInput/chipDraft';
 import { PICKER_MESSAGES } from '../internal/picker/messages';
 import { SearchBar } from '../SearchBar';
 
-function keyEvent(key: string) {
+function keyEvent(key: string, extra?: Record<string, unknown>) {
   const preventDefault = jest.fn();
-  return { nativeEvent: { key }, preventDefault };
+  return { nativeEvent: { key, ...extra }, preventDefault };
 }
 
 function Chips({ normalize, commitKeys }: { normalize?: boolean; commitKeys?: string[] }) {
@@ -84,6 +84,45 @@ describe('ChipInput', () => {
       Object.defineProperty(Platform, 'OS', { value: originalOS, configurable: true });
     }
   });
+
+  test('on web, empty Tab, Shift+Tab, and composing Enter are not consumed', async () => {
+    const originalOS = Platform.OS;
+    Object.defineProperty(Platform, 'OS', { value: 'web', configurable: true });
+    try {
+      const { getByLabelText, queryByRole } = await render(<Chips />);
+      const input = getByLabelText('Tags');
+
+      const emptyTab = keyEvent('Tab');
+      await fireEvent(input, 'keyPress', emptyTab);
+      expect(emptyTab.preventDefault).not.toHaveBeenCalled();
+
+      await fireEvent.changeText(input, 'Deno');
+      const shiftTab = keyEvent('Tab', { shiftKey: true });
+      await fireEvent(input, 'keyPress', shiftTab);
+      expect(shiftTab.preventDefault).not.toHaveBeenCalled();
+
+      await fireEvent.changeText(input, 'Bun');
+      const composingEnter = keyEvent('Enter', { isComposing: true });
+      await fireEvent(input, 'keyPress', composingEnter);
+      expect(composingEnter.preventDefault).not.toHaveBeenCalled();
+      expect(queryByRole('button', { name: 'Remover bun' })).toBeNull();
+    } finally {
+      Object.defineProperty(Platform, 'OS', { value: originalOS, configurable: true });
+    }
+  });
+
+  test('on native, responderRelease on the ChipInput field focuses the input', async () => {
+    const focusSpy = jest.spyOn(TextInput.prototype, 'focus');
+    try {
+      const { getByTestId } = await render(
+        <ChipInput testID="chips-field" label="Tags" value={['react']} onChange={jest.fn()} />
+      );
+      await fireEvent(getByTestId('chips-field'), 'responderRelease');
+      expect(focusSpy).toHaveBeenCalled();
+    } finally {
+      focusSpy.mockRestore();
+    }
+  });
 });
 
 describe('SearchBar', () => {
@@ -129,6 +168,13 @@ describe('SearchBar', () => {
     expect(ref.current).not.toBeNull();
     await fireEvent(getByRole('searchbox', { name: 'Procurar' }), 'submitEditing');
     expect(onSubmitEditing).toHaveBeenCalled();
+  });
+
+  test('hides the clear button when editable is false', async () => {
+    const { queryByRole } = await render(
+      <SearchBar value="x" onChange={jest.fn()} editable={false} />
+    );
+    expect(queryByRole('button', { name: 'Limpar busca' })).toBeNull();
   });
 });
 

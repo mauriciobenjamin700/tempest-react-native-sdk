@@ -4,7 +4,7 @@ import { type StyleProp, Text, View, type ViewStyle } from 'react-native';
 import { useStyles } from '@/shared/hooks';
 import { renderTextChildren } from '@/shared/utils';
 
-import { clampNumber } from '../internal/sliderMath';
+import { clampNumber, roundLike } from '../internal/sliderMath';
 import { StepperButton } from './StepperButton';
 import { createStyles } from './styles.module';
 
@@ -47,10 +47,12 @@ export type StepperInputProps = {
 
 /**
  * Numeric −/+ stepper, common in checkout quantity selectors and admin
- * forms. Clamps to `[min, max]` and emits already-bounded values; each
- * button disables itself at its bound. The value is a polite live region
- * (`role="status"`, `accessibilityLiveRegion` on Android), so the new number
- * is announced after each press.
+ * forms. Rounds `value + delta` to the precision of `value` and `step` before
+ * clamping to `[min, max]` (unlike the web SDK, which emits raw addition and
+ * can drift on floats such as `0.1 + 0.2`); each button disables itself at
+ * its bound. The value is a polite live region (`role="status"`,
+ * `accessibilityLiveRegion` on Android), so the new number is announced after
+ * each press.
  *
  * @example
  * <StepperInput value={qty} onChange={setQty} min={1} max={10} />
@@ -76,7 +78,7 @@ export function StepperInput({
   const styles = useStyles(createStyles);
   const move = (delta: number): void => {
     if (!disabled) {
-      onChange(clampNumber(value + delta, min, max));
+      onChange(clampNumber(roundLike(value + delta, value, step), min, max));
     }
   };
 

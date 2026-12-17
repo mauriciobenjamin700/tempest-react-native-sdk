@@ -1,6 +1,6 @@
 import type { AccessibilityActionEvent, KeyDownEvent, ViewProps } from 'react-native';
 
-import { clampNumber, type SliderScale, snapToStep, valueForKey } from './sliderMath';
+import { nudgeValue, type SliderScale, valueForKey } from './sliderMath';
 
 /** Input of {@link adjustableProps}. */
 export type AdjustableOptions = {
@@ -48,10 +48,6 @@ export function adjustableProps({
   disabled,
   onAdjust,
 }: AdjustableOptions): ViewProps {
-  const nudge = (delta: number): void => {
-    onAdjust(clampNumber(snapToStep(value + delta, scale), lower, upper));
-  };
-
   return {
     accessible: true,
     accessibilityRole: 'adjustable',
@@ -69,13 +65,21 @@ export function adjustableProps({
         return;
       }
       if (event.nativeEvent.actionName === 'increment') {
-        nudge(scale.step);
+        onAdjust(nudgeValue(value, 1, scale, lower, upper));
       } else if (event.nativeEvent.actionName === 'decrement') {
-        nudge(-scale.step);
+        onAdjust(nudgeValue(value, -1, scale, lower, upper));
       }
     },
     onKeyDown: (event: KeyDownEvent) => {
-      const next = valueForKey(event.nativeEvent.key, value, scale, lower, upper);
+      const { altKey, ctrlKey, metaKey, key } = event.nativeEvent as KeyDownEvent['nativeEvent'] & {
+        altKey?: boolean;
+        ctrlKey?: boolean;
+        metaKey?: boolean;
+      };
+      if (altKey || ctrlKey || metaKey) {
+        return;
+      }
+      const next = valueForKey(key, value, scale, lower, upper);
       if (next === null) {
         return;
       }

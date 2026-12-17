@@ -4,13 +4,15 @@ import type { AppTheme } from '@/styles';
 
 export function createStyles(theme: AppTheme) {
   return StyleSheet.create({
+    region: {
+      zIndex: 1000,
+      elevation: 6,
+    },
     bar: {
       ...theme.shadows.md,
       position: 'absolute',
       left: theme.spacing.lg,
       right: theme.spacing.lg,
-      zIndex: 1000,
-      elevation: 6,
       flexDirection: 'row',
       alignItems: 'center',
       gap: theme.spacing.sm,
@@ -19,8 +21,6 @@ export function createStyles(theme: AppTheme) {
       borderRadius: theme.radius.md,
       borderWidth: 1,
     },
-    top: { top: theme.spacing.xl },
-    bottom: { bottom: theme.spacing.xl },
     offline: {
       backgroundColor: theme.colors.warningTint,
       borderColor: theme.colors.warning,

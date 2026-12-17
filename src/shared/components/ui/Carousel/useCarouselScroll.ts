@@ -42,11 +42,17 @@ export function useCarouselScroll(
   const [width, setWidth] = useState(0);
   const [settled, setSettled] = useState(0);
   const programmatic = useRef(false);
+  const prevWidthRef = useRef(0);
 
   useEffect(() => {
     if (width <= 0) return;
+    const widthChanged = prevWidthRef.current !== width;
+    prevWidthRef.current = width;
     programmatic.current = true;
-    scrollRef.current?.scrollTo({ x: current * width, animated: true });
+    scrollRef.current?.scrollTo({
+      x: current * width,
+      animated: !widthChanged,
+    });
   }, [scrollRef, current, width, settled]);
 
   return {

@@ -1,18 +1,14 @@
-import {
-  type StyleProp,
-  Text,
-  useWindowDimensions,
-  View,
-  type ViewStyle,
-} from 'react-native';
+import { type StyleProp, Text, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
 
+import { useViewportBreakpoint } from '../internal/breakpoints';
 import { formatMessage, pickMessages } from '../internal/messages';
 import { buildRange, mergePageSizes } from './buildRange';
 import { PAGINATION_MESSAGES } from './messages';
 import { PageButton } from './PageButton';
 import { PageNumbers } from './PageNumbers';
+import { PageSizes } from './PageSizes';
 import { createStyles } from './styles.module';
 
 /**
@@ -20,8 +16,8 @@ import { createStyles } from './styles.module';
  *
  * Platform divergences: `className` becomes `style`. There is no `<select>`
  * on native, so the page-size control is a row of radio chips labelled
- * "{size} / página". `compactOnMobile` reads the window width
- * (`useWindowDimensions`) with the same 640 breakpoint as the web media
+ * "{size} / página". `compactOnMobile` reads the viewport width via
+ * `useViewportBreakpoint` with the same 640 breakpoint as the web media
  * query. The extra `locale` prop picks the catalog (PT-BR default, English
  * for `en`/`en-*`), since the native SDK has no `I18nProvider`.
  */
@@ -49,7 +45,6 @@ export type PaginationProps = {
 };
 
 const DEFAULT_PAGE_SIZE_OPTIONS: number[] = [10, 25, 50, 100];
-const COMPACT_BREAKPOINT = 640;
 
 /**
  * Numeric pagination controls: summary, previous/next arrows, numbered pages
@@ -73,9 +68,9 @@ export function Pagination({
   style,
 }: PaginationProps) {
   const styles = useStyles(createStyles);
-  const { width } = useWindowDimensions();
+  const { below } = useViewportBreakpoint();
   const text = pickMessages(PAGINATION_MESSAGES, locale);
-  const compact = compactOnMobile && width < COMPACT_BREAKPOINT;
+  const compact = compactOnMobile && below('sm');
 
   if (totalPages <= 1 && !onPageSizeChange) return null;
 
@@ -113,17 +108,13 @@ export function Pagination({
         />
       </View>
       {onPageSizeChange && !compact ? (
-        <View role="radiogroup" accessibilityLabel={text.pageSize} style={styles.sizes}>
-          {mergePageSizes(pageSize, pageSizeOptions).map((size) => (
-            <PageButton
-              key={size}
-              role="radio"
-              text={formatMessage(text.pageSizeOption, { size })}
-              active={size === pageSize}
-              onPress={() => onPageSizeChange(size)}
-            />
-          ))}
-        </View>
+        <PageSizes
+          sizes={mergePageSizes(pageSize, pageSizeOptions)}
+          pageSize={pageSize}
+          label={text.pageSize}
+          optionLabel={(size) => formatMessage(text.pageSizeOption, { size })}
+          onPageSizeChange={onPageSizeChange}
+        />
       ) : null}
     </View>
   );

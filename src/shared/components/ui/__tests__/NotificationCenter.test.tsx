@@ -61,6 +61,11 @@ describe('NotificationCenter', () => {
     expect(screen.getByText('icon-n1')).toBeOnTheScreen();
   });
 
+  it('omits the icon container when renderIcon returns null', async () => {
+    await renderCenter({ renderIcon: () => null });
+    expect(screen.getByTestId('notification-n1').children).toHaveLength(1);
+  });
+
   it('switches strings and timestamps with locale en', async () => {
     await renderCenter({ locale: 'en', onDismiss: jest.fn() });
     expect(screen.getByRole('heading', { name: 'Notifications' })).toBeOnTheScreen();

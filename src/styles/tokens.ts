@@ -114,7 +114,7 @@ export const Shadows = {
     shadowColor: '#0F172A',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.04,
-    shadowRadius: 2,
+    shadowRadius: 1,
     elevation: 1,
   },
   sm: {
@@ -135,14 +135,14 @@ export const Shadows = {
     shadowColor: '#0F172A',
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 0.12,
-    shadowRadius: 24,
+    shadowRadius: 16,
     elevation: 4,
   },
   xl: {
     shadowColor: '#0F172A',
     shadowOffset: { width: 0, height: 24 },
     shadowOpacity: 0.18,
-    shadowRadius: 36,
+    shadowRadius: 24,
     elevation: 8,
   },
 } as const;

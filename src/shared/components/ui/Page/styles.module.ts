@@ -13,6 +13,7 @@ export function createStyles(theme: AppTheme) {
     },
     toolbar: {
       flexDirection: 'row',
+      flexWrap: 'wrap',
       alignItems: 'center',
       gap: theme.spacing.sm,
     },
