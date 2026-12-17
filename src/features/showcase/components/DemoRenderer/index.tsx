@@ -22,6 +22,7 @@ import { FeedbackDisplayDemo } from '../demos/FeedbackDisplayDemo';
 import { FilesShareDemo } from '../demos/FilesShareDemo';
 import { FiltersDemo } from '../demos/FiltersDemo';
 import { FormControlsDemo } from '../demos/FormControlsDemo';
+import { FormsDemo } from '../demos/FormsDemo';
 import { FormSelectsDemo } from '../demos/FormSelectsDemo';
 import { FoundationsDemo } from '../demos/FoundationsDemo';
 import { HooksDemo } from '../demos/HooksDemo';
@@ -81,6 +82,8 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <ChoiceControlsDemo />;
     case 'layout-display':
       return <LayoutDisplayDemo />;
+    case 'forms':
+      return <FormsDemo />;
     case 'hooks':
       return <HooksDemo />;
     case 'chat':

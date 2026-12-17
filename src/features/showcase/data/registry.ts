@@ -192,6 +192,23 @@ const phone = formatPhoneBR('11987654321'); // "(11) 98765-4321"`,
     tags: ['masks', 'cpf', 'phone', 'format', 'utils'],
   },
   {
+    slug: 'forms',
+    name: 'Forms',
+    category: 'Utils',
+    description:
+      'useForm, FormField, Form layout e inputs com máscara (documentos, dinheiro) com validação por regras ou zodResolver.',
+    importPath: 'tempest-react-native-sdk',
+    snippet: `const form = useForm({ defaultValues: { name: '' } });
+
+<FormProvider {...form}>
+  <FormField name="name" label="Nome" rules={{ required: 'Obrigatório' }}>
+    <Input />
+  </FormField>
+  <Button label="Enviar" onPress={form.handleSubmit(save)} />
+</FormProvider>`,
+    tags: ['forms', 'useForm', 'validation', 'zod', 'money'],
+  },
+  {
     slug: 'hooks',
     name: 'Hooks',
     category: 'Utils',
