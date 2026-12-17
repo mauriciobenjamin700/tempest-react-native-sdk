@@ -10,6 +10,25 @@ const mockPreferences = {
 
 const mockReplace = jest.fn();
 
+jest.mock('expo-splash-screen', () => ({
+  preventAutoHideAsync: jest.fn(() => Promise.resolve(true)),
+  hide: jest.fn(),
+}));
+
+const splash = jest.requireMock<{
+  preventAutoHideAsync: jest.Mock;
+  hide: jest.Mock;
+}>('expo-splash-screen');
+const mockHide = splash.hide;
+const mockPreventAutoHide = splash.preventAutoHideAsync;
+
+jest.mock('@/layouts', () => {
+  const { Text: MockText } = jest.requireActual<typeof import('react-native')>(
+    'react-native'
+  );
+  return { BootScreen: () => <MockText>boot-screen</MockText> };
+});
+
 jest.mock('expo-router', () => ({
   ...jest.requireActual<typeof import('expo-router')>('expo-router'),
   useRouter: () => ({
@@ -56,6 +75,7 @@ const routes = {
 describe('RootLayout onboarding guard', () => {
   beforeEach(() => {
     mockReplace.mockClear();
+    mockHide.mockClear();
     mockPreferences.isHydrated = true;
     mockPreferences.hasCompletedOnboarding = false;
   });
@@ -78,13 +98,28 @@ describe('RootLayout onboarding guard', () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
-  test('renders nothing until preferences are hydrated', async () => {
+  test('keeps the native splash up from module scope', () => {
+    expect(mockPreventAutoHide).toHaveBeenCalledTimes(1);
+  });
+
+  test('shows the themed boot screen, not a blank page, until preferences are hydrated', async () => {
     mockPreferences.isHydrated = false;
 
     await renderRouter(routes, { initialUrl: '/' });
     await act(async () => {});
 
+    expect(screen.getByText('boot-screen')).toBeTruthy();
     expect(screen.queryByText('home')).toBeNull();
     expect(screen.queryByText('onboarding')).toBeNull();
+    expect(mockHide).not.toHaveBeenCalled();
+  });
+
+  test('hides the native splash once preferences are hydrated', async () => {
+    mockPreferences.hasCompletedOnboarding = true;
+
+    await renderRouter(routes, { initialUrl: '/' });
+
+    expect(await screen.findByText('home')).toBeTruthy();
+    expect(mockHide).toHaveBeenCalledTimes(1);
   });
 });
