@@ -1088,6 +1088,7 @@ export {
   ROAD_MATCH_DEFAULTS,
   ROAD_MATCHER_DEFAULT_LAG,
   toRadians,
+  TrajectoryMap,
   unprojectMercator,
   type CommittedMatch,
   type Coordinate,
@@ -1117,6 +1118,7 @@ export {
   type RoutingBackend,
   type TrackerStatus,
   type TrackPoint,
+  type TrajectoryMapProps,
   type TravelEstimate,
   type TravelMode,
 } from '@/services/geo';

@@ -1,11 +1,15 @@
 /**
  * Geo module: coordinates, distance, bounds, projection, travel estimate,
- * OSRM routing, road matching and the expo-location position tracker.
+ * OSRM routing, road matching, the expo-location position tracker and the
+ * `TrajectoryMap` view (react-native-svg).
  *
- * Not ported yet from the web SDK's `geo` module: the `TrajectoryMap`,
- * `LiveRouteMap` and `LiveRouteMapLegend` components and their internal
- * helpers (map scale, live-route snapping, glyphs). They are SVG/CSS map views
- * and need a react-native-svg rewrite of their own.
+ * Not ported yet from the web SDK's `geo` module: the `LiveRouteMap` and
+ * `LiveRouteMapLegend` components and their internal helpers (live-route
+ * snapping, road layer, glyphs, symbols). Their framing core
+ * (`live-route-view`, `scale`) is already ported and shared with
+ * `TrajectoryMap`; what is left is the drag/follow wiring on a gesture
+ * responder, the marker content panels and the vehicle glide animation — a
+ * component rewrite of its own, not a missing dependency.
  *
  * @packageDocumentation
  */
@@ -69,3 +73,4 @@ export {
   type RoadMatchResult,
   type RoadTraversal,
 } from './map-matching';
+export { TrajectoryMap, type TrajectoryMapProps } from './TrajectoryMap';

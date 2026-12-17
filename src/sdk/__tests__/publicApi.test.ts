@@ -447,6 +447,7 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(TempestSDK.POSITION_PERMISSION_DENIED).toBeDefined();
     expect(TempestSDK.POSITION_UNAVAILABLE).toBeDefined();
     expect(typeof TempestSDK.projectMercator).toBe('function');
+    expect(typeof TempestSDK.TrajectoryMap).toBe('function');
     expect(TempestSDK.ROAD_MATCH_DEFAULTS).toBeDefined();
     expect(TempestSDK.ROAD_MATCHER_DEFAULT_LAG).toBeDefined();
     expect(typeof TempestSDK.toRadians).toBe('function');

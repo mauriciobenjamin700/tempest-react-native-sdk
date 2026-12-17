@@ -226,7 +226,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | access | ✅ portado |  |
 | app | ✅ portado | AppProviders compõe errorBoundary → query → theme → i18n como no web, com as mesmas props. A camada theme é o TempestProvider (theme aceita defaultTheme e themeOverrides; storage, camera e defaultProfile ficam na raiz); storageKey, target, attribute e themeColor do web são de DOM e não existem: a preferência persiste pelo adapter storage. O tema de navegação do Expo Router, a status bar e o ToastProvider ficam sempre montados. |
 | audio | ✅ portado |  |
-| auth | ✅ portado | Portado em src/services/auth; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/auth/index.ts. |
+| auth | ✅ portado | Portado em src/services/auth. Passkeys (createPasskeyClient, usePasskey* e helpers WebAuthn) não se aplicam: são o encanamento de navigator.credentials, e no Android/iOS passkey passa por Credential Manager/ASAuthorization (módulo nativo não instalado). createTempestAuth ainda não portado (port próprio sobre createSecureStorage). Detalhes no JSDoc de src/services/auth/index.ts. |
 | br | ✅ portado |  |
 | capture | ✅ portado |  |
 | charts | 🔁 equivalente nativo | `AreaChart, BarChart, LineChart, PieChart` — Exportados da raiz e desenhados com react-native-svg (sem recharts). RadarChart e as escalas de token CSS (sequentialScale/divergingScale) ainda não portados. |
@@ -235,7 +235,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | error-boundary | ✅ portado |  |
 | feature-flags | ✅ portado |  |
 | forms | ✅ portado |  |
-| geo | ✅ portado | Portado em src/services/geo; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/geo/index.ts. |
+| geo | ✅ portado | Portado em src/services/geo, incluindo o TrajectoryMap (react-native-svg). LiveRouteMap e LiveRouteMapLegend ainda não portados (reescrita própria: arraste/follow por gesture responder, painéis dos marcadores, animação do veículo); detalhes no JSDoc de src/services/geo/index.ts. |
 | http | ✅ portado |  |
 | i18n | ✅ portado |  |
 | icons | ✅ portado | Mesmos nomes e props (Icon, IconPicker, registerIcons, fromMaterialSymbol...). Os slugs de iconNames (inclui todo alvo de materialToLucide) são desenhados com glifos Solar; outro slug do lucide só renderiza após registerIcons/IconProvider. loadIcon/preloadIcons são no-op (ícones vêm no bundle) e size é só numérico. |
@@ -244,7 +244,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | neural | ⛔ não se aplica | Supressor de ruído RNNoise roda em AudioWorklet + WebAssembly no navegador; o React Native não tem AudioWorklet nem um grafo de áudio programável (expo-audio não expõe DSP). |
 | node-css-loader | ⛔ não se aplica | Loader de CSS para Node; o app não usa CSS. |
 | oauth | ✅ portado |  |
-| offline | ✅ portado | Portado em src/services/offline; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/offline/index.ts. |
+| offline | ✅ portado | Portado em src/services/offline. createOfflineStore/ALL_OWNERS/createOfflineDatabase e os tipos de anexo do outbox não se aplicam: a superfície é o Dexie/IndexedDB, que não existe no Android/iOS (o outbox nativo persiste em AsyncStorage, sem anexos). Detalhes no JSDoc de src/services/offline/index.ts. |
 | payments | ✅ portado |  |
 | perf | ✅ portado | Mesma API. No Android/iOS os long frames vêm de um amostrador de gaps de requestAnimationFrame (thread JS, gaps que atravessam background são descartados) e deviceMemoryGb vem do expo-device; hardwareConcurrency e jsHeapUsedMb ficam null fora do web. |
 | push | ✅ portado |  |
