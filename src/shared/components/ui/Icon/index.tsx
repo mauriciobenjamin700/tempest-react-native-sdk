@@ -10,6 +10,8 @@ import {
 } from '@/services/icons';
 import { useTheme } from '@/shared/hooks';
 
+import { hiddenSvgProps, labelledSvgProps } from '../internal/svgProps';
+
 type IconBaseProps = {
   /** Width and height in px. Defaults to the provider's value, then `24`. */
   size?: number;
@@ -58,7 +60,9 @@ function warnUnknownIcon(name: string): void {
  * `iconNames` are drawn with Solar glyphs out of the box, and any other slug
  * renders once the app registers a component for it (`registerIcons` or
  * `<IconProvider registry>`). An unknown slug renders `fallback` and warns once
- * in development; it never throws. `size` is numeric only.
+ * in development; it never throws. `size` is numeric only. The accessibility
+ * props sent to the glyph follow the platform: `aria-hidden` / `role="img"` on
+ * web, the native `accessible` family on Android and iOS (see `svgProps`).
  *
  * @example
  * <Icon name="search" size={18} />
@@ -94,13 +98,7 @@ export function Icon({
     size: sizeValue,
     color: color ?? theme.colors.text,
     ...(stroke !== undefined ? { strokeWidth: stroke } : null),
-    ...(accessibilityLabel
-      ? { accessible: true, accessibilityLabel, accessibilityRole: 'image' as const }
-      : {
-          accessible: false,
-          accessibilityElementsHidden: true,
-          importantForAccessibility: 'no-hide-descendants' as const,
-        }),
+    ...(accessibilityLabel ? labelledSvgProps(accessibilityLabel) : hiddenSvgProps()),
     testID,
     style,
   };
