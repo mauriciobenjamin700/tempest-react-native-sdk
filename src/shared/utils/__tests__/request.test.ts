@@ -192,6 +192,23 @@ describe('HttpClient token refresh', () => {
     expect(onAuthFailure).not.toHaveBeenCalled();
   });
 
+  test('does not retry a GET whose shared refresh timed out', async () => {
+    const fetchMock = installFetch(async () => jsonResponse({}, 401));
+    const refreshAccessToken = jest.fn(() => new Promise<void>(() => undefined));
+    const client = createHttpClient({
+      baseURL: BASE_URL,
+      requestTimeoutMs: 30,
+      retry: { retries: 2, baseDelayMs: 1 },
+      auth: { getAccessToken: () => 'expired', refreshAccessToken },
+    });
+
+    await expect(client.get('/me')).rejects.toMatchObject({
+      isTimeoutError: true,
+    });
+    expect(refreshAccessToken).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   test('passes an AbortSignal to refreshAccessToken that fires on timeout', async () => {
     installFetch(async () => jsonResponse({}, 401));
     let received: AbortSignal | undefined;
