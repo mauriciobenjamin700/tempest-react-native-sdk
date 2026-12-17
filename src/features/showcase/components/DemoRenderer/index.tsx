@@ -38,6 +38,7 @@ import { NavigationStepsDemo } from '../demos/NavigationStepsDemo';
 import { OverlayDialogsDemo } from '../demos/OverlayDialogsDemo';
 import { OverlayPopoversDemo } from '../demos/OverlayPopoversDemo';
 import { OverlayStatusDemo } from '../demos/OverlayStatusDemo';
+import { PixCheckoutDemo } from '../demos/PixCheckoutDemo';
 import { PlanningDemo } from '../demos/PlanningDemo';
 import { SlidersDemo } from '../demos/SlidersDemo';
 import { TextInputsDemo } from '../demos/TextInputsDemo';
@@ -83,6 +84,8 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <ChoiceControlsDemo />;
     case 'layout-display':
       return <LayoutDisplayDemo />;
+    case 'pix-checkout':
+      return <PixCheckoutDemo />;
     case 'audio':
       return <AudioDemo />;
     case 'forms':

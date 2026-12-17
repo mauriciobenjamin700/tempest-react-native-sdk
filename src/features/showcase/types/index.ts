@@ -18,6 +18,7 @@ export type ShowcaseSlug =
   | 'feedback-display'
   | 'choice-controls'
   | 'layout-display'
+  | 'pix-checkout'
   | 'audio'
   | 'forms'
   | 'hooks'

@@ -273,6 +273,50 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.useErrorHandler).toBe('function');
   });
 
+  it('exports the Realtime transports', () => {
+    expect(typeof TempestSDK.createWebSocket).toBe('function');
+    expect(TempestSDK.HEARTBEAT_CLOSE_CODE).toBe(4408);
+    expect(typeof TempestSDK.isRejectionCloseCode).toBe('function');
+    expect(typeof TempestSDK.useWebSocket).toBe('function');
+    expect(typeof TempestSDK.createEventStream).toBe('function');
+    expect(typeof TempestSDK.createTicketEventStream).toBe('function');
+    expect(typeof TempestSDK.isRetriableTicketError).toBe('function');
+    expect(typeof TempestSDK.useEventStream).toBe('function');
+    expect(typeof TempestSDK.useTicketEventStream).toBe('function');
+  });
+
+  it('exports Feature Flags', () => {
+    expect(typeof TempestSDK.FeatureFlagsProvider).toBe('function');
+    expect(typeof TempestSDK.createInMemoryFlags).toBe('function');
+    expect(typeof TempestSDK.createGrowthBookFeatureFlagsAdapter).toBe('function');
+    expect(typeof TempestSDK.createLaunchDarklyFeatureFlagsAdapter).toBe('function');
+    expect(typeof TempestSDK.useFeatureFlag).toBe('function');
+    expect(typeof TempestSDK.useFlagValue).toBe('function');
+  });
+
+  it('exports Payments', () => {
+    expect(typeof TempestSDK.describeCardCharge).toBe('function');
+    expect(typeof TempestSDK.formatPixRemaining).toBe('function');
+    expect(typeof TempestSDK.isFinalPaymentStatus).toBe('function');
+    expect(typeof TempestSDK.CARD_STATUS_DETAIL_MESSAGES).toBe('object');
+    expect(typeof TempestSDK.PixCheckout).toBe('function');
+    expect(typeof TempestSDK.usePixCharge).toBe('function');
+  });
+
+  it('exports WebRTC helpers', () => {
+    expect(typeof TempestSDK.tuneOpus).toBe('function');
+    expect(typeof TempestSDK.setTunedLocalDescription).toBe('function');
+    expect(typeof TempestSDK.setSenderBitrate).toBe('function');
+    expect(typeof TempestSDK.createLinkStatsSampler).toBe('function');
+    expect(typeof TempestSDK.readAvailableOutgoingKbps).toBe('function');
+    expect(typeof TempestSDK.readQualityLimitation).toBe('function');
+    expect(typeof TempestSDK.readRelayed).toBe('function');
+    expect(typeof TempestSDK.readRoundTripMs).toBe('function');
+    expect(typeof TempestSDK.scaleForRoom).toBe('function');
+    expect(typeof TempestSDK.resolveDegradation).toBe('function');
+    expect(typeof TempestSDK.useLinkStats).toBe('function');
+  });
+
   it('exports the geo module and usePositionTracker', () => {
     expect(typeof TempestSDK.bearingDeg).toBe('function');
     expect(typeof TempestSDK.boundingBox).toBe('function');

@@ -11,7 +11,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Componentes | 140 | 109 | 10 | 0 | 0 | 21 | 0 |
 | Hooks | 56 | 38 | 0 | 0 | 0 | 18 | 0 |
-| Módulos | 42 | 22 | 2 | 0 | 0 | 4 | 14 |
+| Módulos | 42 | 26 | 2 | 0 | 0 | 4 | 10 |
 
 ## Componentes
 
@@ -233,7 +233,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | data | ✅ portado |  |
 | editor | ⛔ não se aplica | Editor rich text baseado em DOM. |
 | error-boundary | ✅ portado |  |
-| feature-flags | ⏳ pendente |  |
+| feature-flags | ✅ portado |  |
 | forms | ✅ portado |  |
 | geo | ✅ portado | Portado em src/services/geo; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/geo/index.ts. |
 | http | ✅ portado |  |
@@ -245,14 +245,14 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | node-css-loader | ⛔ não se aplica | Loader de CSS para Node; o app não usa CSS. |
 | oauth | ✅ portado |  |
 | offline | ✅ portado | Portado em src/services/offline; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/offline/index.ts. |
-| payments | ⏳ pendente |  |
+| payments | ✅ portado |  |
 | perf | ⏳ pendente |  |
 | push | ✅ portado |  |
 | query | ✅ portado |  |
 | router | ⏳ pendente |  |
 | share | ✅ portado | exportado por `src/sdk` |
 | speech | ✅ portado |  |
-| sse | ⏳ pendente |  |
+| sse | ✅ portado |  |
 | store | ✅ portado |  |
 | styles | 🔁 equivalente nativo | `createStyles / useStyles + tokens de src/styles` — O módulo web entrega CSS; no nativo os estilos são StyleSheet tipado a partir dos mesmos tokens. |
 | sw | ⛔ não se aplica | Service worker não existe no nativo. |
@@ -263,5 +263,5 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | utils | ✅ portado |  |
 | vision | ⏳ pendente |  |
 | vite | ⛔ não se aplica | Plugin de build do Vite; o app usa Metro. |
-| webrtc | ⏳ pendente |  |
-| ws | ⏳ pendente |  |
+| webrtc | ⏳ pendente | Só os helpers puros (ajuste de SDP Opus, bitrate, estatísticas de link, useLinkStats). Captura e conexão de mídia exigem react-native-webrtc, que não está instalado. |
+| ws | ✅ portado |  |

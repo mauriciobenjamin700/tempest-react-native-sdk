@@ -9,16 +9,41 @@ export {
   type ThemeContextValue,
 } from './useTheme';
 export {
+  useWebSocket,
+  type UseWebSocketOptions,
+  type UseWebSocketResult,
+} from './useWebSocket';
+export {
+  useEventStream,
+  type UseEventStreamOptions,
+  type UseEventStreamResult,
+} from './useEventStream';
+export {
+  useTicketEventStream,
+  type UseTicketEventStreamOptions,
+} from './useTicketEventStream';
+export { useFeatureFlag } from './useFeatureFlag';
+export { useFlagValue } from './useFlagValue';
+export {
+  usePixCharge,
+  type UsePixChargeOptions,
+  type UsePixChargeResult,
+} from './usePixCharge';
+export { useLinkStats, type UseLinkStatsOptions } from './useLinkStats';
+
+export {
   usePositionTracker,
   type UsePositionTrackerOptions,
   type UsePositionTrackerResult,
 } from './usePositionTracker';
+
 export {
   usePushNotificationListeners,
   usePushSubscription,
   type UsePushNotificationListenersOptions,
   type UsePushSubscriptionResult,
 } from './usePushSubscription';
+
 export {
   useShare,
   type ShareContent,
@@ -26,6 +51,7 @@ export {
   type UseShareOptions,
   type UseShareResult,
 } from './useShare';
+
 export {
   useOfflineSync,
   useSyncStatus,
@@ -35,11 +61,13 @@ export {
   type UseOfflineSyncOptions,
   type UseOfflineSyncResult,
 } from './useOfflineSync';
+
 export {
   useTextToSpeech,
   type TextToSpeechStatus,
   type UseTextToSpeechResult,
 } from './useTextToSpeech';
+
 export {
   useImagePreview,
   useImageProcessing,
@@ -47,9 +75,21 @@ export {
   type UseImagePreviewResult,
   type UseImageProcessingResult,
 } from './useImageProcessing';
-export { useAudio, useMicrophone, type UseAudioResult } from './useAudio';
-export { useAudioRecorder } from './useAudioRecorder';
-export { useTorch, type UseTorchResult } from './useTorch';
+
+export {
+  useAudio,
+  useMicrophone,
+  type UseAudioResult,
+} from './useAudio';
+
+export {
+  useAudioRecorder,
+} from './useAudioRecorder';
+
+export {
+  useTorch,
+  type UseTorchResult,
+} from './useTorch';
 
 export {
   useDescribeApiError,

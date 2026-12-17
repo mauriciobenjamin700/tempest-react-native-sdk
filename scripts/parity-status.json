@@ -656,7 +656,7 @@
       "status": "ported"
     },
     "feature-flags": {
-      "status": "pending"
+      "status": "ported"
     },
     "forms": {
       "status": "ported"
@@ -695,7 +695,7 @@
       "note": "Portado em src/services/offline; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/offline/index.ts."
     },
     "payments": {
-      "status": "pending"
+      "status": "ported"
     },
     "perf": {
       "status": "pending"
@@ -717,7 +717,7 @@
       "status": "ported"
     },
     "sse": {
-      "status": "pending"
+      "status": "ported"
     },
     "store": {
       "status": "ported"
@@ -755,10 +755,11 @@
       "reason": "Plugin de build do Vite; o app usa Metro."
     },
     "webrtc": {
-      "status": "pending"
+      "status": "pending",
+      "note": "Só os helpers puros (ajuste de SDP Opus, bitrate, estatísticas de link, useLinkStats). Captura e conexão de mídia exigem react-native-webrtc, que não está instalado."
     },
     "ws": {
-      "status": "pending"
+      "status": "ported"
     }
   }
 }
