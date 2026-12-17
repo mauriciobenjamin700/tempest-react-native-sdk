@@ -11,7 +11,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Componentes | 140 | 109 | 10 | 0 | 0 | 21 | 0 |
 | Hooks | 56 | 38 | 0 | 0 | 0 | 18 | 0 |
-| Módulos | 42 | 30 | 3 | 0 | 0 | 5 | 4 |
+| Módulos | 42 | 31 | 3 | 0 | 0 | 5 | 3 |
 
 ## Componentes
 
@@ -224,7 +224,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Item | Status | Observação |
 | --- | --- | --- |
 | access | ✅ portado |  |
-| app | ⏳ pendente | AppProviders exportado, mas parcial: compõe TempestProvider (tema, preferências, câmera, gesture/safe area), o tema de navegação do Expo Router e a status bar. As props query, theme, i18n e errorBoundary do web dependem de módulos ainda não portados e ficam pendentes. |
+| app | ✅ portado | AppProviders compõe errorBoundary → query → theme → i18n como no web, com as mesmas props. A camada theme é o TempestProvider (theme aceita defaultTheme e themeOverrides; storage, camera e defaultProfile ficam na raiz); storageKey, target, attribute e themeColor do web são de DOM e não existem: a preferência persiste pelo adapter storage. O tema de navegação do Expo Router, a status bar e o ToastProvider ficam sempre montados. |
 | audio | ✅ portado |  |
 | auth | ✅ portado | Portado em src/services/auth; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/auth/index.ts. |
 | br | ✅ portado |  |
