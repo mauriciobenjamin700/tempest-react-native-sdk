@@ -442,6 +442,16 @@ function makeHttpError(
   return error;
 }
 
+/**
+ * Errors that must never be retried, whatever `retry.shouldRetry` says. A
+ * refresh timeout lands here: the refresh is shared and already bounded by
+ * `requestTimeoutMs`, so retrying the request would only start another
+ * refresh that hangs just as long (a GET with the default 2 retries used to
+ * stay pending for ~3 × `requestTimeoutMs`, ~45s). A WeakSet keeps the public
+ * `HttpError` shape unchanged (`isTimeoutError` stays `true`).
+ */
+const NON_RETRYABLE_ERRORS = new WeakSet<HttpError>();
+
 function defaultShouldRetry(error: HttpError, method: HttpMethod): boolean {
   if (!SAFE_TO_RETRY_METHODS.has(method)) return false;
   if (error.isTimeoutError || error.isNetworkError) return true;
@@ -548,6 +558,7 @@ export class HttpClient {
 
       if (!retryConfig) throw httpError;
       if (httpError.isCancelledError) throw httpError;
+      if (NON_RETRYABLE_ERRORS.has(httpError)) throw httpError;
 
       const signal = options.signal;
       const url = buildUrl(this.config.baseURL, path, options.params);
@@ -777,7 +788,7 @@ export class HttpClient {
   }
 
   /**
-   * runRefresh performs one refresh for the single-flight in handleUnauthorized. It is bounded by the client's `requestTimeoutMs` (the refresh is shared, so no single caller's timeout or signal governs it): on expiry the AbortSignal handed to `refreshAccessToken` fires and the refresh rejects with an `isTimeoutError` HttpError, without calling `onAuthFailure` — a slow network is not a lost session.
+   * runRefresh performs one refresh for the single-flight in handleUnauthorized. It is bounded by the client's `requestTimeoutMs` (the refresh is shared, so no single caller's timeout or signal governs it): on expiry the AbortSignal handed to `refreshAccessToken` fires and the refresh rejects with an `isTimeoutError` HttpError, without calling `onAuthFailure` — a slow network is not a lost session. That error is never retried by `executeWithRetry` (see `NON_RETRYABLE_ERRORS`), so a stuck refresh fails the waiting requests after one timeout instead of one per retry.
    * `onAuthFailure` runs here, once per failed refresh, when `refreshAccessToken` rejects or when it resolves without leaving an access token; every waiting request then rejects with the same "session expired" error.
    * @param auth - the configured AuthAdapter.
    * @returns a Promise that resolves once a new access token is available.
@@ -793,6 +804,7 @@ export class HttpClient {
           { isTimeoutError: true },
         );
         error.name = "RequestTimeoutError";
+        NON_RETRYABLE_ERRORS.add(error);
         reject(error);
         controller.abort(error);
       }, timeout);

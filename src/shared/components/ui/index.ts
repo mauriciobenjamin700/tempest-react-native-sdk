@@ -39,7 +39,7 @@ export { ErrorState, type ErrorStateProps } from './ErrorState';
 export { ErrorText, type ErrorTextProps } from './ErrorText';
 export { ExternalLink, type ExternalLinkProps } from './ExternalLink';
 export { Image, type ImageProps } from './Image';
-export { Input, type InputProps } from './Input';
+export { Input, type InputProps, type InputSize } from './Input';
 export { Label, type LabelProps, type LabelTone } from './Label';
 export { ListRow, type ListRowProps } from './ListRow';
 export { ListSection, type ListSectionProps } from './ListSection';

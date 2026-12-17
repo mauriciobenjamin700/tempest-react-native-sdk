@@ -1,8 +1,13 @@
 import { type Href, Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { useEffect } from 'react';
 
 import { AppProviders } from '@/core/providers/AppProviders';
+import { BootScreen } from '@/layouts';
 import { useTheme } from '@/shared/hooks';
 import { useUserPreferences } from '@/store';
+
+void SplashScreen.preventAutoHideAsync();
 
 /**
  * Root stack gated on the persisted onboarding flag.
@@ -11,15 +16,25 @@ import { useUserPreferences } from '@/store';
  * `hasCompletedOnboarding` is `false`, the guarded screens are unreachable and
  * Expo Router sends the user to `redirectTo` (the `onboarding` route name, per
  * the SDK 58 docs). An extra imperative `router.replace` here would race with
- * the guard. Nothing renders until preferences are hydrated, so the guard
- * never runs against the default `false` value.
+ * the guard. The stack only mounts once preferences are hydrated, so the
+ * guard never runs against the default `false` value.
+ *
+ * Until then the native splash stays up (`preventAutoHideAsync` runs at module
+ * scope, as the SDK 58 `expo-splash-screen` docs recommend) and the themed
+ * {@link BootScreen} is rendered underneath, so the web (which has no native
+ * splash) shows the theme background and a spinner instead of a blank page.
+ * `SplashScreen.hide()` runs right after hydration, when real content is ready.
  */
 function RootNavigator() {
   const theme = useTheme();
   const { isHydrated, hasCompletedOnboarding } = useUserPreferences();
 
+  useEffect(() => {
+    if (isHydrated) SplashScreen.hide();
+  }, [isHydrated]);
+
   if (!isHydrated) {
-    return null;
+    return <BootScreen />;
   }
 
   return (
@@ -45,6 +60,9 @@ function RootNavigator() {
   );
 }
 
+/**
+ * Root layout: mounts {@link AppProviders} once around the gated navigator.
+ */
 export default function RootLayout() {
   return (
     <AppProviders>

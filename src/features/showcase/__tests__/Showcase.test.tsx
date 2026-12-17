@@ -334,6 +334,23 @@ describe('Showcase feature', () => {
     });
   });
 
+  describe('FlowsHubScreen storage failures', () => {
+    test('shows an error and stays put when the onboarding reset fails', async () => {
+      const storage = createMemoryStorage();
+      storage.setItem = () => Promise.reject(new Error('disk full'));
+      const { getByText, findByText } = await render(
+        <TempestProvider storage={storage}>
+          <FlowsHubScreen />
+        </TempestProvider>
+      );
+
+      await fireEvent.press(getByText('Resetar & Rever'));
+
+      expect(await findByText('Não foi possível reiniciar a apresentação.')).toBeTruthy();
+      expect(mockPush).not.toHaveBeenCalled();
+    });
+  });
+
   describe('ChoiceControlsDemo', () => {
     test('drives the indeterminate select-all and the global disabled control', async () => {
       const { getByRole, getByTestId, getByText } = await renderWithProviders(

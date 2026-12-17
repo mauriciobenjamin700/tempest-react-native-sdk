@@ -53,7 +53,9 @@ function defaultStarLabel(count: number): string {
  * stars as disabled for assistive tech and dims them; a `readonly` star just
  * ignores presses and hover. The hover preview only applies while the control
  * is interactive, so turning `readonly`/`disabled` on mid-hover (when
- * `onHoverOut` is gone) never leaves a stuck preview. Exposed as a
+ * `onHoverOut` is gone) never leaves a stuck preview; the stored hover is
+ * also cleared during that render, so turning the control interactive again
+ * does not resurface the stale preview. Exposed as a
  * `radiogroup` of `radio` stars with `aria-checked` / `aria-disabled`, plus an
  * `accessibilityValue` of `value`/`max` on the group. The checked star is the
  * last filled one, so 4.5 checks the fourth. On web, Space selects a star (see
@@ -75,6 +77,7 @@ export function RatingStars({
   const theme = useTheme();
   const [hover, setHover] = useState(0);
   const interactive = !readonly && !disabled;
+  if (!interactive && hover !== 0) setHover(0);
   const displayed = interactive && hover > 0 ? hover : value;
   const checkedStar = Math.min(Math.floor(value), max);
   const px = STAR_SIZE[size];

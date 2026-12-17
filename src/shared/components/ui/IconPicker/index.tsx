@@ -67,7 +67,7 @@ export function IconPicker({
         value={value}
         error={error}
         onChangeText={(text) => onChange(normalizeIconName(text))}
-        leftSlot={
+        leftIcon={
           <View
             style={styles.preview}
             accessibilityElementsHidden

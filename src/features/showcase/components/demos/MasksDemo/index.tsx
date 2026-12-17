@@ -48,7 +48,7 @@ export function MasksDemo() {
           keyboardType="numeric"
           value={cpf}
           onChangeText={(text) => setCpf(formatCpf(text))}
-          hint={`onlyDigits: ${onlyDigits(cpf) || '—'}`}
+          helperText={`onlyDigits: ${onlyDigits(cpf) || '—'}`}
         />
 
         <Input
@@ -57,7 +57,7 @@ export function MasksDemo() {
           keyboardType="phone-pad"
           value={phone}
           onChangeText={(text) => setPhone(formatPhoneBR(text))}
-          hint={`onlyDigits: ${onlyDigits(phone) || '—'}`}
+          helperText={`onlyDigits: ${onlyDigits(phone) || '—'}`}
         />
 
         <View style={styles.metaRow}>

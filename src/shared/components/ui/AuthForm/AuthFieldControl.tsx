@@ -104,7 +104,7 @@ export function AuthFieldControl({
       {richLabel}
       <Input
         {...shared}
-        hint={helper}
+        helperText={helper}
         accessibilityLabel={plainLabel}
         keyboardType={type === 'email' ? 'email-address' : mask ? 'number-pad' : 'default'}
         autoCapitalize={type === 'email' ? 'none' : undefined}

@@ -62,7 +62,7 @@ export function FormControlsDemo() {
           onChangeText={setEmail}
           required={required}
           error={errorMessage}
-          hint="Usado para notificações do workspace."
+          helperText="Usado para notificações do workspace."
           editable={!disabled}
         />
 
@@ -73,7 +73,7 @@ export function FormControlsDemo() {
             required={required}
             disabled={disabled}
             error={hasError ? 'Selecione um ciclo ativo.' : undefined}
-            hint="Preferência de ciclo de faturamento.">
+            helperText="Preferência de ciclo de faturamento.">
             Periodicidade
           </Label>
           <SegmentedControl
