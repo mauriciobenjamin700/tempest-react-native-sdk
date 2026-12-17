@@ -39,7 +39,10 @@ export type VirtualListProps<T> = {
   itemHeight: number;
   /** Render a single row. Text is wrapped in a themed `Text`. */
   renderItem: (item: T, index: number) => ReactNode;
-  /** Height of the scroll viewport. */
+  /**
+   * Height of the scroll viewport. Applied after `style`, so a `height` in
+   * `style` cannot unbound a numeric viewport that silenced the nesting check.
+   */
   height: DimensionValue;
   /** Rows rendered above/below the viewport. Default `4`. */
   overscan?: number;
@@ -132,7 +135,7 @@ export function VirtualList<T>({
         nestedScrollEnabled
         role="list"
         accessibilityLabel={label}
-        style={[styles.list, { height }, style]}
+        style={[styles.list, style, { height }]}
       />
     </BoundedScrollScope>
   );
