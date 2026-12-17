@@ -31,7 +31,9 @@ type Measures = {
  * a stale closure. Pointer updates only touch that ref: React state changes
  * when a drag starts or ends and when the column under the pointer changes,
  * so the board does not re-render on every gesture frame (the card follows
- * the finger through a Reanimated shared value, see `KanbanCardView`). A
+ * the finger through a core `Animated.ValueXY` updated with `setValue`, see
+ * `KanbanCardView`; Reanimated is avoided so the root barrel does not load
+ * the worklet runtime). A
  * release resolves through {@link kanbanDropTarget}; dropping a card back
  * where it was reports nothing.
  *
