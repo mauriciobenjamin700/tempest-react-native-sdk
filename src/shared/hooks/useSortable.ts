@@ -21,8 +21,12 @@ export interface SortableDropTarget {
   toGroup?: string;
 }
 
-/** Props to spread on each sortable item (a `View`). */
+/**
+ * Props to spread on each sortable item (a `View`). Spread them last, or
+ * merge `ref` yourself: the `ref` drops the item's frame when it unmounts.
+ */
 export interface SortableItemProps {
+  ref: (node: unknown) => void;
   onLayout: (event: LayoutChangeEvent) => void;
   onStartShouldSetResponder: () => boolean;
   onResponderTerminationRequest: () => boolean;
@@ -57,7 +61,10 @@ export interface UseSortableResult {
   activeGroup?: string;
   overGroup?: string;
   getItemProps: (index: number, group?: string) => SortableItemProps;
-  getEmptyGroupProps: (group: string) => { onLayout: (event: LayoutChangeEvent) => void };
+  getEmptyGroupProps: (group: string) => {
+    ref: (node: unknown) => void;
+    onLayout: (event: LayoutChangeEvent) => void;
+  };
   getListProps: () => { accessibilityRole: 'list' };
   cancel: () => void;
   /** Accepted for API parity with the web SDK; hit-testing uses `onLayout` frames. */
@@ -114,8 +121,10 @@ const frameKey = (index: number, group?: string) => `i:${group ?? ''}:${index}`;
  *   descendant, not the item, so on grant the item is measured
  *   (`currentTarget.measure`) and the offset is taken from page coordinates.
  *   Until that answers (or where `measure` is missing), `location*` is used.
- *   Frames whose index is past `itemCount` (left by removed items) are
- *   ignored by hit-testing.
+ * - **Frame lifetime:** item and empty-area props carry a `ref` (stable per
+ *   index/group) that drops their frame when the view unmounts, so a row
+ *   that moved to another group, or an empty area that filled up, can no
+ *   longer be hit by the next drag.
  * - `setContainer` is a no-op kept for parity; `Escape` from a hardware
  *   keyboard is not listened to (call `cancel()`).
  *
@@ -133,6 +142,7 @@ export function useSortable(options: UseSortableOptions): UseSortableResult {
   const dragRef = useRef<DragState | null>(null);
   const gestureRef = useRef<Gesture | null>(null);
   const framesRef = useRef(new Map<string, SortableFrame>());
+  const frameRefs = useRef(new Map<string, (node: unknown) => void>());
   const onReorderRef = useLatestRef(onReorder);
   const itemCountRef = useLatestRef(itemCount);
 
@@ -164,6 +174,17 @@ export function useSortable(options: UseSortableOptions): UseSortableResult {
     [onReorderRef, reset]
   );
 
+  const frameRef = useCallback((key: string): ((node: unknown) => void) => {
+    let callback = frameRefs.current.get(key);
+    if (!callback) {
+      callback = (node: unknown) => {
+        if (node === null) framesRef.current.delete(key);
+      };
+      frameRefs.current.set(key, callback);
+    }
+    return callback;
+  }, []);
+
   const pickUp = useCallback(
     (index: number, group?: string) =>
       setDrag({
@@ -192,6 +213,7 @@ export function useSortable(options: UseSortableOptions): UseSortableResult {
 
   const getItemProps = useCallback(
     (index: number, group?: string): SortableItemProps => ({
+      ref: frameRef(frameKey(index, group)),
       onLayout: (event) => {
         framesRef.current.set(frameKey(index, group), { ...event.nativeEvent.layout, index, group });
       },
@@ -222,11 +244,7 @@ export function useSortable(options: UseSortableOptions): UseSortableResult {
         if (!value || !gesture) return;
         const x = gesture.originX + event.nativeEvent.pageX - gesture.startX;
         const y = gesture.originY + event.nativeEvent.pageY - gesture.startY;
-        const count = itemCountRef.current;
-        const frames = [...framesRef.current.values()].filter(
-          (frame) => frame.empty || frame.index < count
-        );
-        const hit = hitTestFrames(frames, x, y);
+        const hit = hitTestFrames([...framesRef.current.values()], x, y);
         if (!hit || (hit.index === value.overIndex && hit.group === value.overGroup)) return;
         setDrag({ ...value, overIndex: hit.index, overGroup: hit.group });
       },
@@ -260,11 +278,12 @@ export function useSortable(options: UseSortableOptions): UseSortableResult {
         }
       },
     }),
-    [commit, current, disabled, itemCountRef, live, pickUp, reset, roleDescription, setDrag, step]
+    [commit, current, disabled, frameRef, live, pickUp, reset, roleDescription, setDrag, step]
   );
 
   const getEmptyGroupProps = useCallback(
     (group: string) => ({
+      ref: frameRef(`e:${group}`),
       onLayout: (event: LayoutChangeEvent) => {
         framesRef.current.set(`e:${group}`, {
           ...event.nativeEvent.layout,
@@ -274,7 +293,7 @@ export function useSortable(options: UseSortableOptions): UseSortableResult {
         });
       },
     }),
-    []
+    [frameRef]
   );
 
   const getListProps = useCallback(() => ({ accessibilityRole: 'list' as const }), []);
