@@ -9,24 +9,24 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 
 | Categoria | Total | ✅ | 🔁 | 🍎 | 🤖 | ⛔ | ⏳ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Componentes | 140 | 104 | 10 | 0 | 0 | 21 | 5 |
+| Componentes | 140 | 108 | 10 | 0 | 0 | 21 | 1 |
 | Hooks | 56 | 0 | 0 | 0 | 0 | 17 | 39 |
-| Módulos | 42 | 1 | 2 | 0 | 0 | 4 | 35 |
+| Módulos | 42 | 2 | 2 | 0 | 0 | 4 | 34 |
 
 ## Componentes
 
 | Item | Status | Observação |
 | --- | --- | --- |
 | Accordion | ✅ portado | exportado por `src/sdk` |
-| AIChat | ⏳ pendente |  |
+| AIChat | ✅ portado | exportado por `src/sdk` |
 | Alert | ✅ portado | exportado por `src/sdk` |
 | AppBar | ✅ portado | exportado por `src/sdk` |
 | AppShell | ✅ portado | exportado por `src/sdk` |
 | AspectRatio | ✅ portado | exportado por `src/sdk` |
 | AudioPlayer | ✅ portado | exportado por `src/sdk` |
 | AudioRecorder | ✅ portado | exportado por `src/sdk` |
-| AuthForm | ⏳ pendente |  |
-| AuthPage | ⏳ pendente |  |
+| AuthForm | ✅ portado | exportado por `src/sdk` |
+| AuthPage | ✅ portado | exportado por `src/sdk` |
 | Avatar | ✅ portado | exportado por `src/sdk` |
 | AvatarGroup | ✅ portado | exportado por `src/sdk` |
 | Badge | ✅ portado | exportado por `src/sdk` |
@@ -41,7 +41,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Card | ✅ portado | exportado por `src/sdk` |
 | Carousel | ✅ portado | exportado por `src/sdk` |
 | Center | ✅ portado | exportado por `src/sdk` |
-| Chat | ⏳ pendente |  |
+| Chat | ✅ portado | exportado por `src/sdk` |
 | Checkbox | ✅ portado | exportado por `src/sdk` |
 | ChipInput | ✅ portado | exportado por `src/sdk` |
 | ClickOutside | ⛔ não se aplica | Conceito de DOM; no toque use Pressable/Modal com onRequestClose. |
@@ -232,7 +232,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | charts | 🔁 equivalente nativo | `AreaChart, BarChart, LineChart, PieChart` — Exportados da raiz e desenhados com react-native-svg (sem recharts). RadarChart e as escalas de token CSS (sequentialScale/divergingScale) ainda não portados. |
 | data | ⏳ pendente |  |
 | editor | ⛔ não se aplica | Editor rich text baseado em DOM. |
-| error-boundary | ⏳ pendente |  |
+| error-boundary | ✅ portado |  |
 | feature-flags | ⏳ pendente |  |
 | forms | ⏳ pendente |  |
 | geo | ⏳ pendente |  |

@@ -21,40 +21,6 @@ export {
 } from '@/styles';
 
 export {
-  Breakpoints,
-  contrastRatio,
-  createColorScale,
-  FocusRing,
-  getThemePreset,
-  hexToOklch,
-  hexToRgb,
-  hexToRgbaString,
-  Motion,
-  oklchToHex,
-  RADIUS_PRESETS,
-  readableForeground,
-  relativeLuminance,
-  rgbToHex,
-  SpaceScale,
-  THEME_STATUSES,
-  themeContrast,
-  themePresets,
-  ZIndex,
-  type ColorScale,
-  type ColorScaleOptions,
-  type CreateThemeOptions,
-  type GeneratedTheme,
-  type Oklch,
-  type ResolvedTheme,
-  type ScaleStep,
-  type TempestColorTokens,
-  type ThemePresetName,
-  type ThemeRadiusPreset,
-  type ThemeRadiusStep,
-  type ThemeStatus,
-} from '@/styles';
-
-export {
   ThemeModeContext,
   useColorScheme,
   useStyles,
@@ -244,6 +210,211 @@ export {
 } from '@/shared/components/ui';
 
 export {
+  Chat,
+  ChatBubble,
+  ChatComposer,
+  DEFAULT_GROUP_WINDOW_MS,
+  receiptLabel,
+  resolveReceiptState,
+  type ChatAttachment,
+  type ChatAttachmentKind,
+  type ChatBubbleProps,
+  type ChatComposerHandle,
+  type ChatComposerProps,
+  type ChatDay,
+  type ChatLocale,
+  type ChatMessage,
+  type ChatMessageAction,
+  type ChatProps,
+  type ChatQuote,
+  type ChatReaction,
+  type ChatReceipt,
+  type ChatReceiptState,
+  type ChatRun,
+  type ChatSection,
+} from '@/shared/components/ui';
+
+export {
+  AIChat,
+  AIChatComposer,
+  AIChatTurn,
+  aiChatStrings,
+  isGenerating,
+  lastAssistantId,
+  roleLabel,
+  tailSignature,
+  turnTime,
+  visibleTurns,
+  type AIChatAttachment,
+  type AIChatComposerHandle,
+  type AIChatComposerProps,
+  type AIChatMessage,
+  type AIChatProps,
+  type AIChatRole,
+  type AIChatStrings,
+  type AIChatTurnProps,
+  type AIChatVote,
+} from '@/shared/components/ui';
+
+export {
+  useAIChatStream,
+  type AIChatStreamChunk,
+  type AIChatStreamRequest,
+  type AIChatStreamSource,
+  type UseAIChatStreamOptions,
+  type UseAIChatStreamResult,
+} from '@/shared/hooks';
+
+export {
+  AuthForm,
+  authEmail,
+  authPassword,
+  createAuthSchemas,
+  DEFAULT_AUTH_FORM_LABELS,
+  FORGOT_PASSWORD_FIELDS,
+  ForgotPasswordForm,
+  forgotPasswordSchema,
+  LOGIN_FIELDS,
+  LoginForm,
+  loginSchema,
+  RESET_PASSWORD_FIELDS,
+  ResetPasswordForm,
+  resetPasswordSchema,
+  SIGN_UP_FIELDS,
+  SignUpForm,
+  signUpSchema,
+  type AuthField,
+  type AuthFieldName,
+  type AuthFieldRenderProps,
+  type AuthFieldType,
+  type AuthFormLabels,
+  type AuthFormProps,
+  type AuthFormValues,
+  type AuthLocale,
+  type AuthPresetProps,
+  type AuthSchema,
+  type AuthSchemaIssue,
+  type AuthSchemaMessages,
+  type AuthSchemaResult,
+  type AuthSchemas,
+  type ForgotPasswordFormLabels,
+  type ForgotPasswordFormLinks,
+  type ForgotPasswordFormProps,
+  type LoginFormLabels,
+  type LoginFormLinks,
+  type LoginFormProps,
+  type ResetPasswordFormLabels,
+  type ResetPasswordFormLinks,
+  type ResetPasswordFormProps,
+  type SignUpFormLabels,
+  type SignUpFormLinks,
+  type SignUpFormProps,
+} from '@/shared/components/ui';
+
+export {
+  AuthPage,
+  type AuthPageAside,
+  type AuthPageBackAction,
+  type AuthPageHeadingLevel,
+  type AuthPageProps,
+  type AuthPageVariant,
+} from '@/shared/components/ui';
+
+// Composite Overlays & Media
+export {
+  CameraPreview,
+  type CameraBarcodeResult,
+  type CameraPreviewProps,
+} from '@/shared/components/CameraPreview';
+
+export { ModalSheet, type ModalSheetProps } from '@/shared/components/ModalSheet';
+
+// App Flows
+export {
+  OnboardingScreen,
+  OnboardingSlide,
+  StepIndicator,
+  type OnboardingScreenProps,
+  type OnboardingSlideProps,
+  type OnboardingStep,
+  type StepIndicatorProps,
+} from '@/features/onboarding';
+
+export {
+  HomeShellScreen,
+  QuickActionCard,
+  type HomeQuickAction,
+  type HomeShellScreenProps,
+  type QuickActionCardProps,
+} from '@/features/home';
+
+export {
+  EditProfileModal,
+  SettingsShellScreen,
+  UserProfileCard,
+  type EditProfileModalProps,
+  type SettingsShellScreenProps,
+  type UserProfileCardProps,
+} from '@/features/settings';
+
+// Utils & HTTP
+export { formatCpf, formatPhoneBR, onlyDigits } from '@/shared/utils';
+export {
+  createHttpClient,
+  createInMemoryCsrfAdapter,
+  HttpClient,
+  type AuthAdapter,
+  type CsrfAdapter,
+  type HttpClientConfig,
+  type HttpError,
+  type HttpMethod,
+  type RequestOptions,
+  type ResponseType,
+  type RetryOptions,
+} from '@/shared/utils/request';
+
+export {
+  ErrorBoundary,
+  useErrorHandler,
+  type ErrorBoundaryProps,
+  type ErrorBoundaryRenderProps,
+} from '@/services/error-boundary';
+
+export {
+  Breakpoints,
+  contrastRatio,
+  createColorScale,
+  FocusRing,
+  getThemePreset,
+  hexToOklch,
+  hexToRgb,
+  hexToRgbaString,
+  Motion,
+  oklchToHex,
+  RADIUS_PRESETS,
+  readableForeground,
+  relativeLuminance,
+  rgbToHex,
+  SpaceScale,
+  THEME_STATUSES,
+  themeContrast,
+  themePresets,
+  ZIndex,
+  type ColorScale,
+  type ColorScaleOptions,
+  type CreateThemeOptions,
+  type GeneratedTheme,
+  type Oklch,
+  type ResolvedTheme,
+  type ScaleStep,
+  type TempestColorTokens,
+  type ThemePresetName,
+  type ThemeRadiusPreset,
+  type ThemeRadiusStep,
+  type ThemeStatus,
+} from '@/styles';
+
+export {
   AreaChart,
   BarChart,
   DEFAULT_CHART_COLORS,
@@ -271,9 +442,6 @@ export {
   type SparklineLocale,
   type SparklineProps,
   type SparklineVariant,
-} from '@/shared/components/ui';
-
-export {
   encodeQR,
   matrixToPath,
   QRCapacityError,
@@ -283,27 +451,18 @@ export {
   type QRErrorCorrection,
   type QRMatrix,
   type QRMode,
-} from '@/shared/components/ui';
-
-export { CopyButton, type CopyButtonProps } from '@/shared/components/ui';
-
-export {
+  CopyButton,
+  type CopyButtonProps,
   CodeBlock,
   type CodeBlockProps,
   type CodeLanguage,
   type Token,
   type TokenKind,
-} from '@/shared/components/ui';
-
-export {
   Markdown,
   type MarkdownAlign,
   type MarkdownBlock,
   type MarkdownInline,
   type MarkdownProps,
-} from '@/shared/components/ui';
-
-export {
   applyKanbanMove,
   Kanban,
   type KanbanCard,
@@ -311,9 +470,6 @@ export {
   type KanbanLocale,
   type KanbanMove,
   type KanbanProps,
-} from '@/shared/components/ui';
-
-export {
   Scheduler,
   type DayWindow,
   type PlacedEvent,
@@ -453,20 +609,6 @@ export {
   type SliderProps,
   type StepperInputProps,
   type StepperInputSize,
-} from '@/shared/components/ui';
-
-// Composite Overlays & Media
-export {
-  CameraPreview,
-  type CameraBarcodeBounds,
-  type CameraBarcodePoint,
-  type CameraBarcodeResult,
-  type CameraPreviewProps,
-} from '@/shared/components/CameraPreview';
-
-export { ModalSheet, type ModalSheetProps } from '@/shared/components/ModalSheet';
-
-export {
   AudioPlayer,
   AudioRecorder,
   createUploadFormData,
@@ -497,22 +639,6 @@ export {
   type SignaturePadHandle,
   type SignaturePadProps,
   type VideoPlayerProps,
-} from '@/shared/components/ui';
-
-export {
-  BarcodeScanner,
-  type BarcodeFormat,
-  type BarcodePoint,
-  type BarcodeScannerProps,
-  type BarcodeScanResult,
-} from '@/shared/components/BarcodeScanner';
-export {
-  Reveal,
-  type RevealProps,
-  type RevealState,
-  type RevealVariant,
-} from '@/shared/components/Reveal';
-export {
   ContextMenu,
   DropdownMenu,
   FloatingActionButton,
@@ -551,9 +677,6 @@ export {
   type TourProps,
   type TourStep,
   type TourTargetProps,
-} from '@/shared/components/ui';
-
-export {
   ConfirmDialog,
   Drawer,
   Modal,
@@ -581,52 +704,28 @@ export {
 } from '@/shared/components/ui';
 
 export {
+  type CameraBarcodeBounds,
+  type CameraBarcodePoint,
+} from '@/shared/components/CameraPreview';
+
+export {
+  BarcodeScanner,
+  type BarcodeFormat,
+  type BarcodePoint,
+  type BarcodeScannerProps,
+  type BarcodeScanResult,
+} from '@/shared/components/BarcodeScanner';
+
+export {
+  Reveal,
+  type RevealProps,
+  type RevealState,
+  type RevealVariant,
+} from '@/shared/components/Reveal';
+
+export {
   useNotificationInbox,
   type NotificationItem,
   type UseNotificationInboxOptions,
   type UseNotificationInboxResult,
 } from '@/shared/hooks';
-
-// App Flows
-export {
-  OnboardingScreen,
-  OnboardingSlide,
-  StepIndicator,
-  type OnboardingScreenProps,
-  type OnboardingSlideProps,
-  type OnboardingStep,
-  type StepIndicatorProps,
-} from '@/features/onboarding';
-
-export {
-  HomeShellScreen,
-  QuickActionCard,
-  type HomeQuickAction,
-  type HomeShellScreenProps,
-  type QuickActionCardProps,
-} from '@/features/home';
-
-export {
-  EditProfileModal,
-  SettingsShellScreen,
-  UserProfileCard,
-  type EditProfileModalProps,
-  type SettingsShellScreenProps,
-  type UserProfileCardProps,
-} from '@/features/settings';
-
-// Utils & HTTP
-export { formatCpf, formatPhoneBR, onlyDigits } from '@/shared/utils';
-export {
-  createHttpClient,
-  createInMemoryCsrfAdapter,
-  HttpClient,
-  type AuthAdapter,
-  type CsrfAdapter,
-  type HttpClientConfig,
-  type HttpError,
-  type HttpMethod,
-  type RequestOptions,
-  type ResponseType,
-  type RetryOptions,
-} from '@/shared/utils/request';

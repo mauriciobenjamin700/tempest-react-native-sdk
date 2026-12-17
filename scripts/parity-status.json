@@ -651,7 +651,7 @@
       "reason": "Editor rich text baseado em DOM."
     },
     "error-boundary": {
-      "status": "pending"
+      "status": "ported"
     },
     "feature-flags": {
       "status": "pending"

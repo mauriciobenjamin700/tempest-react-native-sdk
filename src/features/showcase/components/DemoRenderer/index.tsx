@@ -3,17 +3,21 @@ import { View } from 'react-native';
 import { useStyles } from '@/shared/hooks';
 
 import type { ShowcaseSlug } from '../../types';
+import { AIChatDemo } from '../demos/AIChatDemo';
 import { AndroidPlatformDemo } from '../demos/AndroidPlatformDemo';
+import { AuthFlowDemo } from '../demos/AuthFlowDemo';
 import { ButtonBadgeDemo } from '../demos/ButtonBadgeDemo';
 import { CameraDemo } from '../demos/CameraDemo';
 import { CardsListsDemo } from '../demos/CardsListsDemo';
 import { ChartsDemo } from '../demos/ChartsDemo';
+import { ChatDemo } from '../demos/ChatDemo';
 import { ChoiceControlsDemo } from '../demos/ChoiceControlsDemo';
 import { ContentDemo } from '../demos/ContentDemo';
 import { DataDisplayDemo } from '../demos/DataDisplayDemo';
 import { DataListsDemo } from '../demos/DataListsDemo';
 import { DatePickersDemo } from '../demos/DatePickersDemo';
 import { DisplayDemo } from '../demos/DisplayDemo';
+import { ErrorBoundaryDemo } from '../demos/ErrorBoundaryDemo';
 import { FeedbackDisplayDemo } from '../demos/FeedbackDisplayDemo';
 import { FilesShareDemo } from '../demos/FilesShareDemo';
 import { FiltersDemo } from '../demos/FiltersDemo';
@@ -76,6 +80,14 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <ChoiceControlsDemo />;
     case 'layout-display':
       return <LayoutDisplayDemo />;
+    case 'chat':
+      return <ChatDemo />;
+    case 'ai-chat':
+      return <AIChatDemo />;
+    case 'auth-flow':
+      return <AuthFlowDemo />;
+    case 'error-boundary':
+      return <ErrorBoundaryDemo />;
     case 'media-capture':
       return <MediaCaptureDemo />;
     case 'files-share':

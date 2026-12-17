@@ -156,6 +156,43 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.SectionHeader).toBe('function');
     expect(typeof TempestSDK.Stat).toBe('function');
     expect(typeof TempestSDK.TruncateText).toBe('function');
+    expect(typeof TempestSDK.Chat).toBe('function');
+    expect(typeof TempestSDK.ChatBubble).toBe('function');
+    expect(typeof TempestSDK.ChatComposer).toBe('function');
+    expect(typeof TempestSDK.receiptLabel).toBe('function');
+    expect(typeof TempestSDK.resolveReceiptState).toBe('function');
+    expect(TempestSDK.DEFAULT_GROUP_WINDOW_MS).toBe(300000);
+    expect(typeof TempestSDK.AIChat).toBe('function');
+    expect(typeof TempestSDK.AIChatComposer).toBe('function');
+    expect(typeof TempestSDK.AIChatTurn).toBe('function');
+    expect(typeof TempestSDK.aiChatStrings).toBe('function');
+    expect(typeof TempestSDK.isGenerating).toBe('function');
+    expect(typeof TempestSDK.lastAssistantId).toBe('function');
+    expect(typeof TempestSDK.roleLabel).toBe('function');
+    expect(typeof TempestSDK.tailSignature).toBe('function');
+    expect(typeof TempestSDK.turnTime).toBe('function');
+    expect(typeof TempestSDK.visibleTurns).toBe('function');
+    expect(typeof TempestSDK.useAIChatStream).toBe('function');
+    expect(typeof TempestSDK.AuthForm).toBe('function');
+    expect(typeof TempestSDK.LoginForm).toBe('function');
+    expect(typeof TempestSDK.SignUpForm).toBe('function');
+    expect(typeof TempestSDK.ForgotPasswordForm).toBe('function');
+    expect(typeof TempestSDK.ResetPasswordForm).toBe('function');
+    expect(typeof TempestSDK.authEmail).toBe('function');
+    expect(typeof TempestSDK.authPassword).toBe('function');
+    expect(typeof TempestSDK.createAuthSchemas).toBe('function');
+    expect(typeof TempestSDK.loginSchema.safeParse).toBe('function');
+    expect(typeof TempestSDK.signUpSchema.safeParse).toBe('function');
+    expect(typeof TempestSDK.forgotPasswordSchema.safeParse).toBe('function');
+    expect(typeof TempestSDK.resetPasswordSchema.safeParse).toBe('function');
+    expect(TempestSDK.LOGIN_FIELDS).toHaveLength(2);
+    expect(TempestSDK.SIGN_UP_FIELDS).toHaveLength(3);
+    expect(TempestSDK.FORGOT_PASSWORD_FIELDS).toHaveLength(1);
+    expect(TempestSDK.RESET_PASSWORD_FIELDS).toHaveLength(2);
+    expect(TempestSDK.DEFAULT_AUTH_FORM_LABELS.divider).toBe('ou');
+    expect(typeof TempestSDK.AuthPage).toBe('function');
+
+    expect(typeof TempestSDK.ModalSheet).toBe('function');
     expect(typeof TempestSDK.Stepper).toBe('function');
     expect(typeof TempestSDK.Wizard).toBe('function');
     expect(typeof TempestSDK.Pagination).toBe('function');
@@ -164,7 +201,6 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.DateRangePicker).toBe('function');
     expect(typeof TempestSDK.DatePicker).toBe('function');
     expect(typeof TempestSDK.TimePicker).toBe('function');
-
     expect(typeof TempestSDK.Select).toBe('function');
     expect(typeof TempestSDK.MultiSelect).toBe('function');
     expect(typeof TempestSDK.Combobox).toBe('function');
@@ -178,7 +214,6 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.RangeSlider).toBe('function');
     expect(typeof TempestSDK.Slider).toBe('function');
     expect(typeof TempestSDK.StepperInput).toBe('function');
-
     expect(typeof TempestSDK.DataList).toBe('function');
     expect(typeof TempestSDK.VirtualList).toBe('function');
     expect(typeof TempestSDK.Masonry).toBe('function');
@@ -194,8 +229,6 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.filtersToSearchParams).toBe('function');
     expect(typeof TempestSDK.operatorsFor).toBe('function');
     expect(typeof TempestSDK.FilterPanel).toBe('function');
-
-    expect(typeof TempestSDK.ModalSheet).toBe('function');
     expect(typeof TempestSDK.ContextMenu).toBe('function');
     expect(typeof TempestSDK.DropdownMenu).toBe('function');
     expect(typeof TempestSDK.FloatingActionButton).toBe('function');
@@ -216,6 +249,28 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.useToast).toBe('function');
     expect(typeof TempestSDK.NotificationCenter).toBe('function');
     expect(typeof TempestSDK.useNotificationInbox).toBe('function');
+  });
+
+  it('exports App Flows and Utility / HTTP helpers', () => {
+    expect(typeof TempestSDK.OnboardingScreen).toBe('function');
+    expect(typeof TempestSDK.StepIndicator).toBe('function');
+    expect(typeof TempestSDK.OnboardingSlide).toBe('function');
+
+    expect(typeof TempestSDK.HomeShellScreen).toBe('function');
+    expect(typeof TempestSDK.QuickActionCard).toBe('function');
+
+    expect(typeof TempestSDK.SettingsShellScreen).toBe('function');
+    expect(typeof TempestSDK.UserProfileCard).toBe('function');
+    expect(typeof TempestSDK.EditProfileModal).toBe('function');
+
+    expect(typeof TempestSDK.onlyDigits).toBe('function');
+    expect(typeof TempestSDK.formatCpf).toBe('function');
+    expect(typeof TempestSDK.formatPhoneBR).toBe('function');
+    expect(typeof TempestSDK.HttpClient).toBe('function');
+    expect(typeof TempestSDK.createHttpClient).toBe('function');
+    expect(typeof TempestSDK.createInMemoryCsrfAdapter).toBe('function');
+    expect(typeof TempestSDK.ErrorBoundary).toBe('function');
+    expect(typeof TempestSDK.useErrorHandler).toBe('function');
   });
 
   it('exports navigation shells and logic helpers', () => {
@@ -249,26 +304,6 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.SignaturePad).toBe('function');
     expect(typeof TempestSDK.ImageCropper).toBe('function');
     expect(TempestSDK.DEFAULT_PLAYBACK_RATES).toEqual([0.5, 0.75, 1, 1.25, 1.5, 2]);
-  });
-
-  it('exports App Flows and Utility / HTTP helpers', () => {
-    expect(typeof TempestSDK.OnboardingScreen).toBe('function');
-    expect(typeof TempestSDK.StepIndicator).toBe('function');
-    expect(typeof TempestSDK.OnboardingSlide).toBe('function');
-
-    expect(typeof TempestSDK.HomeShellScreen).toBe('function');
-    expect(typeof TempestSDK.QuickActionCard).toBe('function');
-
-    expect(typeof TempestSDK.SettingsShellScreen).toBe('function');
-    expect(typeof TempestSDK.UserProfileCard).toBe('function');
-    expect(typeof TempestSDK.EditProfileModal).toBe('function');
-
-    expect(typeof TempestSDK.onlyDigits).toBe('function');
-    expect(typeof TempestSDK.formatCpf).toBe('function');
-    expect(typeof TempestSDK.formatPhoneBR).toBe('function');
-    expect(typeof TempestSDK.HttpClient).toBe('function');
-    expect(typeof TempestSDK.createHttpClient).toBe('function');
-    expect(typeof TempestSDK.createInMemoryCsrfAdapter).toBe('function');
   });
 
   it('exports Data Visualization components and charts', () => {
