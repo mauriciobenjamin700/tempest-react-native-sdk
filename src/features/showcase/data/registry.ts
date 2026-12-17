@@ -74,6 +74,21 @@ const custom = createTheme('light', { colors: { accent: '#4F6EF7' } });`,
     tags: ['avatar', 'empty', 'text', 'view', 'link', 'typography'],
   },
   {
+    slug: 'text-inputs',
+    name: 'Text Inputs',
+    category: 'UI Primitives',
+    description:
+      'Textarea multilinha, PasswordInput com alternância mostrar/ocultar e medidor de força, PinInput com N caixas, colagem e onComplete, e ErrorText anunciado como alerta.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { ErrorText, PasswordInput, PinInput, Textarea } from '@/shared/components/ui';
+
+<Textarea label="Observações" rows={4} value={notes} onChangeText={setNotes} />
+<PasswordInput label="Senha" showStrength autoComplete="new-password" />
+<PinInput length={6} onComplete={(otp) => verify(otp)} />
+<ErrorText>{error}</ErrorText>`,
+    tags: ['textarea', 'password', 'pin', 'otp', 'error', 'form', 'field'],
+  },
+  {
     slug: 'modal-sheet',
     name: 'ModalSheet',
     category: 'Overlays & Media',

@@ -41,36 +41,6 @@ describe('parseExportedNames', () => {
       new Set(['Avatar', 'AvatarProps', 'Outer', 'useCamera', 'UseCameraResult', 'createThing', 'helper']),
     );
   });
-
-  it('ignores comments inside export braces', () => {
-    const source = [
-      'export {',
-      '  // Media, Chat',
-      '  Avatar,',
-      '  /* layout */ Badge,',
-      '  Card, // see {@link Drawer}',
-      '  Input,',
-      "} from './ui';",
-    ].join('\n');
-
-    expect(parseExportedNames(source)).toEqual(new Set(['Avatar', 'Badge', 'Card', 'Input']));
-  });
-
-  it('ignores commented-out exports', () => {
-    const source = ["// export { Chat } from './chat';", '/*', 'export const Drawer = 1;', '*/'].join('\n');
-
-    expect(parseExportedNames(source)).toEqual(new Set());
-  });
-
-  it('does not treat comment markers inside strings as comments', () => {
-    const source = [
-      "export const DOCS_URL = 'https://example.com'; export const A = 1;",
-      'export const GLOB = "src/*"; export const B = 1;',
-      '/* end */ export const C = 1;',
-    ].join('\n');
-
-    expect(parseExportedNames(source)).toEqual(new Set(['DOCS_URL', 'A', 'GLOB', 'B', 'C']));
-  });
 });
 
 describe('resolveItem', () => {

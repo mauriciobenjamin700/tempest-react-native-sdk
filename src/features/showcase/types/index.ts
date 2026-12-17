@@ -10,6 +10,7 @@ export type ShowcaseSlug =
   | 'form-controls'
   | 'cards-lists'
   | 'display'
+  | 'text-inputs'
   | 'modal-sheet'
   | 'camera'
   | 'masks';

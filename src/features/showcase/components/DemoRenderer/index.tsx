@@ -11,6 +11,7 @@ import { FormControlsDemo } from '../demos/FormControlsDemo';
 import { FoundationsDemo } from '../demos/FoundationsDemo';
 import { MasksDemo } from '../demos/MasksDemo';
 import { ModalSheetDemo } from '../demos/ModalSheetDemo';
+import { TextInputsDemo } from '../demos/TextInputsDemo';
 import { createStyles } from './styles.module';
 
 export type DemoRendererProps = {
@@ -35,6 +36,8 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <CardsListsDemo />;
     case 'display':
       return <DisplayDemo />;
+    case 'text-inputs':
+      return <TextInputsDemo />;
     case 'modal-sheet':
       return <ModalSheetDemo />;
     case 'camera':
