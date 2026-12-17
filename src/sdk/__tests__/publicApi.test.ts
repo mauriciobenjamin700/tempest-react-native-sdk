@@ -109,6 +109,7 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
   it('exports Layouts, UI Primitives, and Composite Overlays', () => {
     expect(typeof TempestSDK.ScreenLayout).toBe('function');
     expect(typeof TempestSDK.AppTabs).toBe('function');
+    expect(typeof TempestSDK.BootScreen).toBe('function');
 
     expect(typeof TempestSDK.Alert).toBe('function');
     expect(typeof TempestSDK.AspectRatio).toBe('function');

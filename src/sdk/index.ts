@@ -76,9 +76,11 @@ export { CameraContext, useCamera, type UseCameraResult } from '@/shared/hooks';
 // Layouts
 export {
   AppTabs,
+  BootScreen,
   ScreenLayout,
   type AppTabItem,
   type AppTabsProps,
+  type BootScreenProps,
   type ScreenLayoutProps,
 } from '@/layouts';
 
