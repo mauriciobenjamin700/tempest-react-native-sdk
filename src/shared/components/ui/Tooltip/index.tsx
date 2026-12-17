@@ -1,5 +1,5 @@
 import { cloneElement, type ReactElement, type ReactNode, useId } from 'react';
-import { type GestureResponderEvent, type KeyDownEvent, Platform, View } from 'react-native';
+import { type GestureResponderEvent, Platform, View } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
 import { renderTextChildren, textOf } from '@/shared/utils';
@@ -16,8 +16,8 @@ type TriggerProps = {
   onHoverOut?: (event: unknown) => void;
   onFocus?: (event: unknown) => void;
   onBlur?: (event: unknown) => void;
-  onKeyDown?: (event: KeyDownEvent) => void;
   accessibilityHint?: string;
+  'aria-describedby'?: string;
 };
 
 /**
@@ -104,10 +104,7 @@ export function Tooltip({
       own.onBlur?.(event);
       hide();
     },
-    onKeyDown: (event) => {
-      own.onKeyDown?.(event);
-      if (open && event.nativeEvent.key === 'Escape') hide();
-    },
+    'aria-describedby': web && open ? id : own['aria-describedby'],
     accessibilityHint: own.accessibilityHint ?? textOf(content),
   };
 

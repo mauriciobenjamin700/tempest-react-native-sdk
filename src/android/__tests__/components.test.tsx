@@ -1,10 +1,13 @@
 import { fireEvent, render } from '@testing-library/react-native';
 import { Platform, StyleSheet, Text } from 'react-native';
 
-import { createTheme } from '@/styles';
+import { ThemeModeContext } from '@/shared/hooks/useTheme';
+import { createTheme, themes } from '@/styles';
 
 import { MaterialChipGroup } from '../components/MaterialChipGroup';
+import { MaterialDatePicker } from '../components/MaterialDatePicker';
 import { MaterialFloatingActionButton } from '../components/MaterialFloatingActionButton';
+import { MaterialSnackbarProvider } from '../components/MaterialSnackbar';
 
 jest.mock('@expo/ui/jetpack-compose', () => jest.requireActual('../__mocks__/jetpackCompose'));
 jest.setTimeout(20_000);
@@ -135,10 +138,38 @@ describe('MaterialFloatingActionButton', () => {
     expect(getByText('Novo')).toHaveStyle({ color: theme.colors.text });
   });
 
+  test('a text icon is wrapped in Text with the foreground of the variant', async () => {
+    const theme = createTheme('light');
+    const { getByText } = await render(
+      <MaterialFloatingActionButton icon="+" accessibilityLabel="Adicionar" />
+    );
+    expect(getByText('+', { includeHiddenElements: true })).toHaveStyle({ color: theme.colors.accentText });
+  });
+
   test('renders nothing on iOS in production', async () => {
     setOS('ios');
     globals.__DEV__ = false;
     const { toJSON } = await render(<MaterialFloatingActionButton icon={<Text>+</Text>} />);
     expect(toJSON()).toBeNull();
   });
+});
+
+test.each([
+  ['MaterialChipGroup', <MaterialChipGroup key="c" options={[]} />],
+  ['MaterialDatePicker', <MaterialDatePicker key="d" value="2026-03-04" onChange={jest.fn()} />],
+  ['MaterialSnackbarProvider', <MaterialSnackbarProvider key="s"><Text>x</Text></MaterialSnackbarProvider>],
+])('%s follows the app theme, not the system one', async (_name, element) => {
+  const value = {
+    mode: 'dark' as const,
+    preference: 'dark' as const,
+    theme: themes.dark,
+    setMode: jest.fn(),
+    setPreference: jest.fn(),
+    toggleMode: jest.fn(),
+    toggleTheme: jest.fn(),
+  };
+  const { getByTestId } = await render(
+    <ThemeModeContext.Provider value={value}>{element}</ThemeModeContext.Provider>
+  );
+  expect(getByTestId('compose-host').props.colorScheme).toBe('dark');
 });

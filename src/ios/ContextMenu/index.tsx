@@ -2,7 +2,8 @@ import type { ReactElement } from 'react';
 import { type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { assertIOS } from '../internal/assertIOS';
-import { Host, RNHostView, SwiftContextMenu, SwiftMenu } from '../internal/swiftUI';
+import { RNHostView, SwiftContextMenu, SwiftMenu } from '../internal/swiftUI';
+import { ThemedHost } from '../internal/ThemedHost';
 import { type ContextMenuItem, renderMenuItems } from './menuItems';
 
 export type { ContextMenuItem } from './menuItems';
@@ -56,7 +57,7 @@ export function ContextMenu({ items, children, trigger = 'contextmenu', style }:
 
   return (
     <View style={style}>
-      <Host matchContents>
+      <ThemedHost matchContents>
         {trigger === 'contextmenu' ? (
           <SwiftContextMenu>
             <SwiftContextMenu.Trigger>{triggerView}</SwiftContextMenu.Trigger>
@@ -65,7 +66,7 @@ export function ContextMenu({ items, children, trigger = 'contextmenu', style }:
         ) : (
           <SwiftMenu label={triggerView}>{renderMenuItems(items)}</SwiftMenu>
         )}
-      </Host>
+      </ThemedHost>
     </View>
   );
 }

@@ -1,4 +1,4 @@
-import type { ComponentRef, ReactNode, RefObject } from 'react';
+import { type ComponentRef, type ReactNode, type RefObject, useRef } from 'react';
 import {
   Animated,
   KeyboardAvoidingView,
@@ -16,6 +16,7 @@ import { PICKER_MESSAGES } from './messages';
 import { PickerPortal } from './PickerPortal';
 import { createPickerStyles } from './styles.module';
 import type { PickerState } from './usePickerState';
+import { useRevealActiveOption } from './useRevealActiveOption';
 import { useSheetSlideIn } from './useSheetSlideIn';
 import { isWebPicker } from './webAria';
 import { useWebDropdownPlacement } from './webDropdownPlacement';
@@ -23,7 +24,7 @@ import { useWebDropdownPlacement } from './webDropdownPlacement';
 /** Props of {@link PickerOverlay}. */
 export type PickerOverlayProps = {
   /** Open state, close actions and the field anchor of the picker. */
-  picker: Pick<PickerState<PickerOption>, 'open' | 'close' | 'cancelClose'>;
+  picker: Pick<PickerState<PickerOption>, 'open' | 'close' | 'cancelClose' | 'activeIndex'>;
   /** The field `View`: the portalled web list is placed against it. */
   anchorRef: RefObject<ComponentRef<typeof View> | null>;
   /** Web: lift the list out of the tree (default `true`), see the component docs. */
@@ -75,6 +76,8 @@ export function PickerOverlay({
   const web = isWebPicker();
   const translateY = useSheetSlideIn(open && !web);
   const placement = useWebDropdownPlacement(anchorRef, open && web && portal);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  useRevealActiveOption(scrollRef, picker.activeIndex, open && web && (!portal || placement !== null));
 
   if (!open) {
     return null;
@@ -88,7 +91,9 @@ export function PickerOverlay({
           portal ? [styles.dropdownPortal, placement ?? styles.dropdownUnmeasured] : styles.dropdownInFlow,
         ]}
         {...webListMouseDown(picker.cancelClose)}>
-        <ScrollView keyboardShouldPersistTaps="handled">{children}</ScrollView>
+        <ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled">
+          {children}
+        </ScrollView>
       </View>
     );
     return portal ? <PickerPortal>{list}</PickerPortal> : list;

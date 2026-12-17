@@ -1,7 +1,21 @@
 import { act, fireEvent, render } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import { Platform, StyleSheet, Text } from 'react-native';
 
 import { Stepper, Wizard, type WizardStep } from '../index';
+
+jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
+  __esModule: true,
+  default: jest.fn(() => ({
+    width: 1024,
+    height: 768,
+    scale: 2,
+    fontScale: 1,
+  })),
+}));
+
+const useWindowDimensions = jest.requireMock(
+  'react-native/Libraries/Utilities/useWindowDimensions'
+).default as jest.Mock;
 
 describe('Stepper', () => {
   const steps = [
@@ -46,6 +60,59 @@ describe('Stepper', () => {
     expect(button.parent?.parent?.props.role).toBe('list');
     expect(button.props.accessibilityState.selected).toBe(true);
     expect(getByRole('button', { name: 'Revisão' })).toBeTruthy();
+  });
+
+  test('switches horizontal Stepper to column below 640 and keeps vertical unchanged', async () => {
+    useWindowDimensions.mockReturnValue({
+      width: 390,
+      height: 844,
+      scale: 2,
+      fontScale: 1,
+    });
+    const { getByLabelText, rerender } = await render(
+      <Stepper steps={steps} current={1} orientation="horizontal" />
+    );
+    expect(StyleSheet.flatten(getByLabelText('Dados').parent?.props.style).flexDirection).toBe(
+      'column'
+    );
+
+    useWindowDimensions.mockReturnValue({
+      width: 1024,
+      height: 768,
+      scale: 2,
+      fontScale: 1,
+    });
+    await rerender(<Stepper steps={steps} current={1} orientation="horizontal" />);
+    expect(StyleSheet.flatten(getByLabelText('Dados').parent?.props.style).flexDirection).toBe(
+      'row'
+    );
+
+    await rerender(<Stepper steps={steps} current={1} orientation="vertical" />);
+    expect(StyleSheet.flatten(getByLabelText('Dados').parent?.props.style).flexDirection).toBe(
+      'column'
+    );
+  });
+
+  test('exposes aria-current="step" on web, accessible on read-only text steps, and hitSlop on clickable steps', async () => {
+    const originalOS = Platform.OS;
+    Object.defineProperty(Platform, 'OS', { value: 'web', configurable: true });
+    try {
+      const { getByLabelText, getByRole, rerender } = await render(
+        <Stepper steps={steps} current={1} />
+      );
+      const activeItem = getByLabelText('Endereço, opcional');
+      expect(activeItem.props['aria-current']).toBe('step');
+      expect(activeItem.props.accessible).toBe(true);
+      expect(getByLabelText('Revisão').props['aria-current']).toBeUndefined();
+
+      await rerender(<Stepper steps={steps} current={1} onStepClick={jest.fn()} />);
+      const activeBtn = getByRole('button', { name: 'Endereço, opcional' });
+      expect(activeBtn.props['aria-current']).toBe('step');
+      expect(activeBtn.props.hitSlop).toEqual({ top: 8, bottom: 8 });
+      expect(getByRole('button', { name: 'Revisão' }).props['aria-current']).toBeUndefined();
+    } finally {
+      Object.defineProperty(Platform, 'OS', { value: originalOS, configurable: true });
+    }
   });
 });
 

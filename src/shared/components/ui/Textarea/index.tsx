@@ -95,7 +95,7 @@ export function Textarea({
         textAlignVertical="top"
         editable={!isDisabled}
         accessibilityLabel={accessibilityLabel ?? label}
-        accessibilityHint={error ?? helperText}
+        accessibilityHint={error || helperText}
         accessibilityState={{ disabled: isDisabled }}
         placeholderTextColor={theme.colors.textMuted}
         style={[

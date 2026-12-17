@@ -18,35 +18,56 @@ export function clampNumber(value: number, lower: number, upper: number): number
 }
 
 /**
- * Counts the decimal places of `step`, so snapped values can be rounded back
- * and `0.1 + 0.2` style float drift never reaches `onChange`.
+ * Counts the decimal places of `n`, supporting scientific notation (e.g. `1e-7`)
+ * and clamping to `[0, 100]` (the valid range for `Number.prototype.toFixed`).
  *
- * @param step - Step of the scale.
- * @returns Number of decimals (0 for integers).
+ * @param n - Number to inspect.
+ * @returns Number of decimals (0 for integers or non-finite values).
  */
-function decimalsOf(step: number): number {
-  const text = String(step);
-  const dot = text.indexOf('.');
-  return dot === -1 ? 0 : text.length - dot - 1;
+function decimalsOf(n: number): number {
+  if (!Number.isFinite(n)) {
+    return 0;
+  }
+  const [mantissa, exponent] = String(n).split(/[eE]/);
+  const dot = mantissa.indexOf('.');
+  const mantissaDecimals = dot === -1 ? 0 : mantissa.length - dot - 1;
+  const exp = exponent ? Number(exponent) : 0;
+  return clampNumber(mantissaDecimals - exp, 0, 100);
+}
+
+/**
+ * Rounds `value` to the highest number of decimal places among `references`,
+ * eliminating floating-point drift such as `0.1 + 0.2`.
+ *
+ * @param value - Number to round.
+ * @param references - Reference numbers whose precision should be preserved.
+ * @returns The rounded number.
+ */
+export function roundLike(value: number, ...references: number[]): number {
+  const decimals = references.reduce((max, ref) => Math.max(max, decimalsOf(ref)), 0);
+  return Number(value.toFixed(decimals));
 }
 
 /**
  * Snaps `value` to the nearest step counted from `min` and clamps it into the
  * scale, matching how a native `<input type="range">` sanitizes its value.
- * A non-positive `step` disables snapping.
+ * Returns `min` when `max <= min`; a non-positive `step` disables snapping.
  *
  * @param value - Raw value.
  * @param scale - {@link SliderScale}.
  * @returns The snapped, bounded value.
  */
 export function snapToStep(value: number, { min, max, step }: SliderScale): number {
+  if (max <= min) {
+    return min;
+  }
   const bounded = clampNumber(value, min, max);
   if (step <= 0) {
     return bounded;
   }
-  const snapped = min + Math.round((bounded - min) / step) * step;
-  const rounded = Number(snapped.toFixed(decimalsOf(step)));
-  return rounded > max ? rounded - step : rounded;
+  const steps = Math.round((bounded - min) / step);
+  const rounded = roundLike(min + steps * step, min, step);
+  return rounded > max ? roundLike(min + (steps - 1) * step, min, step) : rounded;
 }
 
 /**
@@ -80,11 +101,38 @@ export function valueFromRatio(ratio: number, scale: SliderScale): number {
 }
 
 /**
+ * Moves `value` by one step (or 1% of the range when `step <= 0`) in `direction`,
+ * snaps to the scale, and clamps into `[lower, upper]`.
+ *
+ * @param value - Current value.
+ * @param direction - `1` to increment, `-1` to decrement.
+ * @param scale - {@link SliderScale}.
+ * @param lower - Lowest value allowed. Defaults to `scale.min`.
+ * @param upper - Highest value allowed. Defaults to `scale.max`.
+ * @returns The next snapped and bounded value.
+ */
+export function nudgeValue(
+  value: number,
+  direction: 1 | -1,
+  scale: SliderScale,
+  lower: number = scale.min,
+  upper: number = scale.max
+): number {
+  if (scale.max <= scale.min) {
+    return scale.min;
+  }
+  const step = scale.step > 0 ? scale.step : (scale.max - scale.min) / 100;
+  const delta = direction * step;
+  const next = roundLike(value + delta, value, delta);
+  return clampNumber(snapToStep(next, scale), lower, upper);
+}
+
+/**
  * Resolves the value a key press moves a slider thumb to, following the ARIA
  * APG slider contract the native `<input type="range">` implements: arrows
- * move one step, PageUp/PageDown a tenth of the range (at least one step),
- * Home/End jump to the bounds. `lower`/`upper` let a range thumb stop at the
- * other thumb.
+ * move one step (or 1% of the range when `step <= 0`), PageUp/PageDown a tenth
+ * of the range (at least one step), Home/End jump to the bounds (snapping `End`
+ * to the scale). `lower`/`upper` let a range thumb stop at the other thumb.
  *
  * @param key - DOM `KeyboardEvent.key` (also the RN hardware-keyboard key).
  * @param value - Current value.
@@ -100,24 +148,23 @@ export function valueForKey(
   lower: number = scale.min,
   upper: number = scale.max
 ): number | null {
-  const page = Math.max(scale.step, (scale.max - scale.min) / 10);
-  const deltas: Record<string, number> = {
-    ArrowRight: scale.step,
-    ArrowUp: scale.step,
-    ArrowLeft: -scale.step,
-    ArrowDown: -scale.step,
-    PageUp: page,
-    PageDown: -page,
-  };
+  if (key === 'ArrowRight' || key === 'ArrowUp') {
+    return nudgeValue(value, 1, scale, lower, upper);
+  }
+  if (key === 'ArrowLeft' || key === 'ArrowDown') {
+    return nudgeValue(value, -1, scale, lower, upper);
+  }
   if (key === 'Home') {
     return lower;
   }
   if (key === 'End') {
-    return upper;
+    return clampNumber(snapToStep(upper, scale), lower, upper);
   }
-  const delta = deltas[key];
-  if (delta === undefined) {
-    return null;
+  if (key === 'PageUp' || key === 'PageDown') {
+    const page = Math.max(scale.step, (scale.max - scale.min) / 10);
+    const delta = key === 'PageUp' ? page : -page;
+    const next = roundLike(value + delta, value, delta);
+    return clampNumber(snapToStep(next, scale), lower, upper);
   }
-  return clampNumber(snapToStep(value + delta, scale), lower, upper);
+  return null;
 }

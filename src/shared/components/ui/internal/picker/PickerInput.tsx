@@ -11,7 +11,8 @@ import { useStyles, useTheme } from '@/shared/hooks';
 import type { PickerOption } from './foldText';
 import { createPickerStyles } from './styles.module';
 import type { PickerState } from './usePickerState';
-import type { WebAriaProps } from './webAria';
+import { type WebAriaProps, webAriaProps } from './webAria';
+import { isComposingKey, swallowEscapeKeyUp } from './webKeys';
 
 /** Props of {@link PickerInput}. */
 export type PickerInputProps = {
@@ -71,12 +72,20 @@ export function PickerInput({
   const inField = role === 'combobox';
 
   function handleKeyPress(event: TextInputKeyPressEvent): void {
+    if (isComposingKey(event)) {
+      return;
+    }
     const { key } = event.nativeEvent;
     if (!inField && key === 'Enter') {
       return;
     }
     onKey?.(key);
-    if (picker.handleKey(key) || (inField && key === 'Enter')) {
+    const handled = key !== 'Home' && key !== 'End' && picker.handleKey(key);
+    if (inField && key === 'Escape' && handled) {
+      swallowEscapeKeyUp();
+      event.stopPropagation?.();
+    }
+    if (handled || (inField && key === 'Enter')) {
       event.preventDefault();
     }
   }
@@ -107,6 +116,7 @@ export function PickerInput({
       onFocus={inField ? () => picker.openList() : undefined}
       onBlur={inField ? picker.scheduleClose : undefined}
       style={[styles.input, style]}
+      {...webAriaProps({ 'aria-disabled': disabled || undefined })}
       {...webAria}
     />
   );

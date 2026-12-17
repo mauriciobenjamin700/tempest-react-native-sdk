@@ -98,7 +98,7 @@ export function SearchBar({
         style={[styles.input, style]}
         {...props}
       />
-      {value ? (
+      {value && props.editable !== false ? (
         <Pressable
           role="button"
           accessibilityLabel={PICKER_MESSAGES.searchBarClear}

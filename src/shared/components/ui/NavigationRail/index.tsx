@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
-import { Pressable, Text, View, type ViewProps } from 'react-native';
+import { Pressable, ScrollView, Text, View, type ViewProps } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
-import { renderTextChildren, textOf } from '@/shared/utils';
+import { renderTextChildren } from '@/shared/utils';
 
+import { navItemLabel } from '../internal/navItemLabel';
 import { themedTextWrap } from '../internal/themedTextWrap';
 import { createStyles } from './styles.module';
 
@@ -28,10 +29,10 @@ export type NavigationRailLabelVisibility = 'all' | 'selected' | 'none';
  *
  * Platform divergences: `className` becomes `style`; the landmark name is
  * `accessibilityLabel` (default the PT-BR "Navegação lateral", no i18n
- * catalog on native); the active item reports `accessibilityState.selected`
- * instead of `aria-current="page"`. Icons do not inherit a color as in CSS:
- * tint them yourself for the active state. Plain-string `header`, `footer`
- * and `icon` (an emoji) are wrapped in the theme's body text.
+ * catalog on native); the active item sets `aria-current="page"` for web
+ * alongside `accessibilityState.selected` for native. Icons do not inherit a
+ * color as in CSS: tint them yourself for the active state. Plain-string
+ * `header`, `footer` and `icon` (an emoji) are wrapped in the theme's body text.
  */
 export type NavigationRailProps = Omit<ViewProps, 'children'> & {
   items: NavigationRailItem[];
@@ -67,6 +68,8 @@ export function NavigationRail({
   ...props
 }: NavigationRailProps) {
   const styles = useStyles(createStyles);
+  const headerNode = renderTextChildren(header, themedTextWrap);
+  const footerNode = renderTextChildren(footer, themedTextWrap);
 
   return (
     <View
@@ -74,22 +77,26 @@ export function NavigationRail({
       accessibilityLabel={accessibilityLabel}
       style={[styles.rail, style]}
       {...props}>
-      {header !== undefined ? (
-        <View style={styles.header}>{renderTextChildren(header, themedTextWrap)}</View>
-      ) : null}
-      <View style={styles.list}>
+      {headerNode != null ? <View style={styles.header}>{headerNode}</View> : null}
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        style={styles.list}
+        contentContainerStyle={styles.listContent}>
         {items.map((item) => {
           const active = item.key === value;
           const disabled = Boolean(item.disabled);
           const showLabel = labelVisibility === 'all' || (labelVisibility === 'selected' && active);
+          const badgeNode = renderTextChildren(item.badge, styles.badgeText);
+          const currentProps = active ? { 'aria-current': 'page' as const } : {};
           return (
             <Pressable
               key={item.key}
               accessibilityRole="button"
-              accessibilityLabel={textOf(item.label)}
+              accessibilityLabel={navItemLabel(item.label, item.badge)}
               accessibilityState={{ selected: active, disabled }}
               disabled={disabled}
               onPress={() => onChange(item.key)}
+              {...currentProps}
               style={({ pressed }) => [
                 styles.item,
                 active && styles.itemActive,
@@ -98,11 +105,7 @@ export function NavigationRail({
               ]}>
               <View style={styles.iconWrap}>
                 {renderTextChildren(item.icon, themedTextWrap)}
-                {item.badge !== undefined ? (
-                  <View style={styles.badge}>
-                    {renderTextChildren(item.badge, styles.badgeText)}
-                  </View>
-                ) : null}
+                {badgeNode != null ? <View style={styles.badge}>{badgeNode}</View> : null}
               </View>
               {showLabel
                 ? renderTextChildren(item.label, (text) => (
@@ -114,10 +117,8 @@ export function NavigationRail({
             </Pressable>
           );
         })}
-      </View>
-      {footer !== undefined ? (
-        <View style={styles.footer}>{renderTextChildren(footer, themedTextWrap)}</View>
-      ) : null}
+      </ScrollView>
+      {footerNode != null ? <View style={styles.footer}>{footerNode}</View> : null}
     </View>
   );
 }

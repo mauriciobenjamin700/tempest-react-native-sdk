@@ -60,7 +60,6 @@ describe('menu focus on web', () => {
     );
     await fireEvent.press(screen.getByText('Mais'));
     await fireEvent(screen.getByTestId('menu-list'), 'keyDown', keyDown('ArrowDown'));
-    await fireEvent(screen.getByTestId('menu-list'), 'keyDown', keyDown('ArrowDown'));
     const last = focused()[focused().length - 1];
     expect(last.props.role).toBe('menuitem');
     expect(last.props.accessibilityLabel).toBe('Copiar');
@@ -103,7 +102,7 @@ describe('Tour focus on web', () => {
         <Tour open steps={steps} onClose={jest.fn()} />
       </View>
     );
-    const dialogFocus = () => focused().filter((instance) => instance.props.role === 'dialog');
+    const dialogFocus = () => focused().filter((instance) => instance.props.role === 'group');
     expect(dialogFocus()).toHaveLength(1);
     await fireEvent(screen.getByText('Primeiro'), 'keyDown', keyDown('ArrowRight'));
     expect(screen.getByText('Segundo')).toBeTruthy();
