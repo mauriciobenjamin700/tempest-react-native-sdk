@@ -290,9 +290,12 @@ export class QueryClient {
 
   /**
    * Drops matching keys from the cache. Observed keys are reset to the empty
-   * state instead, so their `useQuery` stays subscribed; the ones with an
-   * enabled observer and a known `queryFn` refetch right away, so a mounted
-   * screen does not stay pending after `clear()`.
+   * state instead, so their `useQuery` stays subscribed. Nothing is refetched,
+   * as in TanStack Query: a mounted screen stays `pending` until it remounts,
+   * its key changes, or the app calls `invalidateQueries`/`refetch`. An
+   * automatic refetch would fire unauthenticated requests (and a 401 →
+   * `onUnauthorized` → logout → `clear()` loop) right after sign-out, or put
+   * the previous user's data back into the emptied cache.
    *
    * @param filters - Key prefix (or exact key).
    */
@@ -303,11 +306,13 @@ export class QueryClient {
       clearTimeout(entry.gcTimer);
       if (entry.listeners.size === 0 && this.isCached(entry)) this.cache.delete(hashKey(entry.key));
       this.write(entry, EMPTY_STATE);
-      if (entry.queryFn && this.hasEnabledObserver(entry)) this.run(entry).catch(() => undefined);
     }
   }
 
-  /** Empties the cache (sign-out); observed keys refetch as in `removeQueries`. */
+  /**
+   * Empties the cache (sign-out). Like `removeQueries`, it never refetches:
+   * observed keys are left `pending` until the screen remounts or refetches.
+   */
   clear(): void {
     this.removeQueries();
   }

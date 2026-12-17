@@ -5,17 +5,16 @@ describe('QueryClient lifecycle', () => {
     jest.useRealTimers();
   });
 
-  test('removeQueries refetches observed keys that have a queryFn', async () => {
+  test('clear() with a mounted observer resets the key without calling queryFn', async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const queryFn = jest.fn(async () => 'data');
     const unsubscribe = client.subscribe(['me'], () => undefined);
     await client.fetchQuery({ queryKey: ['me'], queryFn });
     client.clear();
-    await Promise.resolve();
-    await Promise.resolve();
-    expect(queryFn).toHaveBeenCalledTimes(2);
     await new Promise((resolve) => setTimeout(resolve, 0));
-    expect(client.getQueryData(['me'])).toBe('data');
+    expect(queryFn).toHaveBeenCalledTimes(1);
+    expect(client.getQueryData(['me'])).toBeUndefined();
+    expect(client.getQueryState(['me']).status).toBe('pending');
     unsubscribe();
   });
 
