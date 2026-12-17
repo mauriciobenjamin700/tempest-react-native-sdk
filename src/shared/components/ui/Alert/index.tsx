@@ -32,7 +32,7 @@ export type AlertProps = Omit<ViewProps, 'style' | 'children'> & {
   title?: ReactNode;
   /** Optional body text. Text content (including interpolation) is wrapped in a themed `Text`. */
   description?: ReactNode;
-  /** Optional leading icon. */
+  /** Optional leading icon. Text content (including interpolation) is wrapped in a themed `Text`. */
   icon?: ReactNode;
   /** Show a close button and invoke this when it is pressed. */
   onClose?: () => void;
@@ -48,8 +48,9 @@ export type AlertProps = Omit<ViewProps, 'style' | 'children'> & {
  * appearance (soft/solid/outline). Accepts an optional `icon`, `title`,
  * `description` and a dismiss button via `onClose`.
  *
- * Exposes `role="alert"` so screen readers announce it on native (live
- * region) and web (ARIA alert).
+ * Exposes `role="alert"` and `aria-live="assertive"` so Android and web
+ * screen readers announce it; iOS has no live regions, so there it is read on
+ * focus.
  *
  * @example
  * <Alert variant="danger" title="Falha" description="Tente de novo." onClose={hide} />
@@ -73,9 +74,14 @@ export function Alert({
   return (
     <View
       role="alert"
+      aria-live="assertive"
       style={[styles.base, tone.container, style]}
       {...rest}>
-      {icon ? <View style={styles.icon}>{icon}</View> : null}
+      {icon ? (
+        <View style={styles.icon}>
+          {renderTextChildren(icon, [styles.description, tone.text])}
+        </View>
+      ) : null}
       <View style={styles.content}>
         {renderTextChildren(title, [styles.title, tone.text])}
         {renderTextChildren(description, [styles.description, tone.text])}

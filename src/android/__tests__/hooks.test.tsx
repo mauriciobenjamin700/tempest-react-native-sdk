@@ -2,6 +2,8 @@ import { render, renderHook } from '@testing-library/react-native';
 import { useLayoutEffect } from 'react';
 import { BackHandler, Platform, ToastAndroid } from 'react-native';
 
+import { createTheme } from '@/styles';
+
 import {
   materialColorsToThemeOverrides,
   useAndroidBackHandler,
@@ -51,6 +53,27 @@ describe('Material You', () => {
     });
     expect(colors).not.toHaveProperty('success');
     expect(colors).not.toHaveProperty('warning');
+  });
+
+  test('no primary or danger token keeps the Tempest color under Material You', () => {
+    const { colors } = createTheme('light', materialColorsToThemeOverrides(palette as never));
+    expect(colors).toMatchObject({
+      primary: palette.primary,
+      primaryHover: palette.primary,
+      primaryActive: palette.primary,
+      primarySoft: palette.primaryContainer,
+      primarySoftHover: palette.primaryContainer,
+      primaryOnSoft: palette.onPrimaryContainer,
+      focusRingColor: palette.primary,
+      selectedIndicator: palette.primary,
+      surface3: palette.surfaceContainerHighest,
+      borderStrong: palette.outline,
+      dangerFg: palette.onErrorContainer,
+      dangerBorder: palette.error,
+      dangerSolid: palette.error,
+      dangerOnSolid: palette.onError,
+      dangerHover: palette.error,
+    });
   });
 
   test('useMaterialYouColors returns the palette for the requested scheme', async () => {
@@ -167,5 +190,12 @@ describe('useAndroidDoubleBackToExit', () => {
     backListeners[0]();
     expect(toast).toHaveBeenCalledTimes(2);
     expect(exitApp).not.toHaveBeenCalled();
+  });
+
+  test('the default exit hint is in Portuguese', async () => {
+    const toast = jest.spyOn(ToastAndroid, 'show').mockImplementation(() => undefined);
+    await renderHook(() => useAndroidDoubleBackToExit());
+    backListeners[0]();
+    expect(toast).toHaveBeenCalledWith('Toque em voltar de novo para sair', ToastAndroid.SHORT);
   });
 });

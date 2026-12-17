@@ -47,8 +47,8 @@ export type TruncateTextProps = {
 
 /**
  * Clamps text to `lines` lines with a trailing ellipsis. With `expandable`
- * a link-styled toggle (`accessibilityRole="button"`,
- * `accessibilityState.expanded`) shows the full text and back, but only when
+ * a link-styled toggle (`accessibilityRole="button"`, `aria-expanded`) shows
+ * the full text and back, but only when
  * the text actually overflows `lines`. Overflow is measured on native by an
  * invisible, unclamped copy of the text laid out at the same width (the
  * clamped `Text` cannot tell "exactly `lines` lines" from "cut off", since
@@ -86,30 +86,32 @@ export function TruncateText({
 
   return (
     <View testID={testID} style={[styles.container, style]}>
-      <Text
-        testID={testID ? `${testID}-text` : undefined}
-        numberOfLines={isExpanded ? undefined : lines}
-        ellipsizeMode="tail"
-        style={[styles.text, textStyle]}>
-        {children}
-      </Text>
-      {measure ? (
+      <View>
         <Text
-          testID={testID ? `${testID}-measure` : undefined}
-          aria-hidden
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-          pointerEvents="none"
-          onTextLayout={onMeasure}
-          style={[styles.text, textStyle, styles.measure]}>
+          testID={testID ? `${testID}-text` : undefined}
+          numberOfLines={isExpanded ? undefined : lines}
+          ellipsizeMode="tail"
+          style={[styles.text, textStyle]}>
           {children}
         </Text>
-      ) : null}
+        {measure ? (
+          <Text
+            testID={testID ? `${testID}-measure` : undefined}
+            aria-hidden
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            pointerEvents="none"
+            onTextLayout={onMeasure}
+            style={[styles.text, textStyle, styles.measure]}>
+            {children}
+          </Text>
+        ) : null}
+      </View>
       {expandable && overflows ? (
         <Pressable
           testID={testID ? `${testID}-toggle` : undefined}
           accessibilityRole="button"
-          accessibilityState={{ expanded: isExpanded }}
+          aria-expanded={isExpanded}
           hitSlop={8}
           onPress={toggle}
           style={({ pressed }) => [styles.toggle, pressed && styles.togglePressed]}>

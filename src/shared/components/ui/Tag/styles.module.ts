@@ -17,6 +17,7 @@ export function createStyles(theme: AppTheme) {
   return StyleSheet.create({
     base: {
       alignSelf: 'flex-start',
+      maxWidth: '100%',
       flexDirection: 'row',
       alignItems: 'center',
       gap: theme.spacing.xs,
@@ -53,6 +54,7 @@ export function createStyles(theme: AppTheme) {
       backgroundColor: theme.colors.accentTint,
     },
     label: {
+      flexShrink: 1,
       fontWeight: '500',
     },
     label_sm: {

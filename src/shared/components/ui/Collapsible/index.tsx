@@ -13,6 +13,8 @@ import { createStyles } from './styles.module';
  *
  * `open` + `onOpenChange` make it controlled (this is how `Accordion` drives
  * each item); without `open` it keeps its own state seeded by `defaultOpen`.
+ * Text-like `children` (strings, numbers, or arrays/fragments mixing them) are
+ * wrapped in a themed `Text`.
  */
 export type CollapsibleProps = PropsWithChildren<{
   /**
@@ -28,7 +30,7 @@ export type CollapsibleProps = PropsWithChildren<{
   onOpenChange?: (open: boolean) => void;
   /** Blocks the toggle and announces the trigger as disabled. */
   disabled?: boolean;
-  /** Replaces the default chevron. */
+  /** Replaces the default chevron. Text-like values are wrapped in a `Text`. */
   icon?: ReactNode;
   /** Extra style for the content box (e.g. `Accordion` drops its own border). */
   contentStyle?: StyleProp<ViewStyle>;
@@ -39,7 +41,7 @@ export type CollapsibleProps = PropsWithChildren<{
 
 /**
  * Disclosure section: a pressable header that shows or hides its content.
- * Exposes `accessibilityRole="button"` with `accessibilityState.expanded`.
+ * Exposes `accessibilityRole="button"` with `aria-expanded` and `aria-disabled`.
  */
 export function Collapsible({
   children,
@@ -70,7 +72,8 @@ export function Collapsible({
         testID={testID}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel ?? textOf(title)}
-        accessibilityState={{ expanded: isOpen, disabled }}
+        aria-expanded={isOpen}
+        aria-disabled={disabled}
         disabled={disabled}
         style={({ pressed }) => [
           styles.heading,
@@ -80,7 +83,13 @@ export function Collapsible({
         onPress={toggle}>
         <View style={styles.iconChip}>
           <View style={isOpen ? styles.chevronOpen : undefined}>
-            {icon ?? (
+            {icon != null ? (
+              renderTextChildren(icon, (text) => (
+                <ThemedText type="smallBold" themeColor="textSecondary" style={styles.chevron}>
+                  {text}
+                </ThemedText>
+              ))
+            ) : (
               <ThemedText type="smallBold" themeColor="textSecondary" style={styles.chevron}>
                 ›
               </ThemedText>
@@ -89,13 +98,17 @@ export function Collapsible({
         </View>
 
         {renderTextChildren(title, (text) => (
-          <ThemedText type="smallBold">{text}</ThemedText>
+          <ThemedText type="smallBold" style={styles.title}>
+            {text}
+          </ThemedText>
         ))}
       </Pressable>
 
       {isOpen ? (
         <ThemedView type="surfaceSubtle" style={[styles.content, contentStyle]}>
-          {children}
+          {renderTextChildren(children, (text) => (
+            <ThemedText type="small">{text}</ThemedText>
+          ))}
         </ThemedView>
       ) : null}
     </View>
