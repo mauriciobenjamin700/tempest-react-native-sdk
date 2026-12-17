@@ -1,18 +1,54 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { type Href, Stack } from 'expo-router';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { AppProviders } from '@/core/providers/AppProviders';
+import { useTheme } from '@/shared/hooks';
+import { useUserPreferences } from '@/store';
 
-SplashScreen.preventAutoHideAsync();
+/**
+ * Root stack gated on the persisted onboarding flag.
+ *
+ * `Stack.Protected` is the single redirect mechanism: while
+ * `hasCompletedOnboarding` is `false`, the guarded screens are unreachable and
+ * Expo Router sends the user to `redirectTo` (the `onboarding` route name, per
+ * the SDK 58 docs). An extra imperative `router.replace` here would race with
+ * the guard. Nothing renders until preferences are hydrated, so the guard
+ * never runs against the default `false` value.
+ */
+function RootNavigator() {
+  const theme = useTheme();
+  const { isHydrated, hasCompletedOnboarding } = useUserPreferences();
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  if (!isHydrated) {
+    return null;
+  }
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Protected
+        guard={hasCompletedOnboarding}
+        redirectTo={'onboarding' as Href}>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="components/[slug]"
+          options={{
+            headerShown: true,
+            title: '',
+            headerShadowVisible: false,
+            headerStyle: { backgroundColor: theme.colors.background },
+            headerTintColor: theme.colors.text,
+            headerBackButtonDisplayMode: 'minimal',
+          }}
+        />
+      </Stack.Protected>
+      <Stack.Screen name="onboarding" options={{ headerShown: false }} />
+    </Stack>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <AppProviders>
+      <RootNavigator />
+    </AppProviders>
   );
 }

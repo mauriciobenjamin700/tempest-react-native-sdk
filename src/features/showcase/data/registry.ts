@@ -1,0 +1,155 @@
+import {
+  SHOWCASE_CATEGORIES,
+  type ShowcaseCategory,
+  type ShowcaseItem,
+  type ShowcaseSlug,
+} from '../types';
+
+export const SHOWCASE_REGISTRY: readonly ShowcaseItem[] = [
+  {
+    slug: 'foundations',
+    name: 'Tokens & Theme',
+    category: 'Foundations',
+    description:
+      'Paleta semântica Light/Dark, escala de espaçamento, raios de borda e tipografia consumidos via useTheme e useStyles.',
+    importPath: '@/styles',
+    snippet: `import { useTheme, useStyles } from '@/shared/hooks';
+import { createTheme } from '@/styles';
+
+const theme = useTheme();
+const custom = createTheme('light', { colors: { accent: '#4F6EF7' } });`,
+    tags: ['palette', 'tokens', 'spacing', 'radius', 'typography', 'theme'],
+  },
+  {
+    slug: 'button-badge',
+    name: 'Button & Badge',
+    category: 'UI Primitives',
+    description:
+      'Ações interativas com variantes primary, secondary e ghost, três tamanhos e badges semânticos para status.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { Button, Badge } from '@/shared/components/ui';
+
+<Button label="Continuar" variant="primary" size="md" onPress={handleSave} />
+<Badge label="Ativo" tone="success" />`,
+    tags: ['button', 'badge', 'actions', 'status', 'cta'],
+  },
+  {
+    slug: 'form-controls',
+    name: 'Form Controls',
+    category: 'UI Primitives',
+    description:
+      'Campos de texto acessíveis com Label, estado obrigatório/erro/desabilitado e seletor segmentado.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { Input, Label, SegmentedControl } from '@/shared/components/ui';
+
+<Input label="E-mail" required error={error} value={email} onChangeText={setEmail} />
+<SegmentedControl options={options} value={plan} onChange={setPlan} />`,
+    tags: ['input', 'label', 'segmented', 'form', 'field'],
+  },
+  {
+    slug: 'cards-lists',
+    name: 'Cards & Lists',
+    category: 'UI Primitives',
+    description:
+      'Superfícies agrupadas com Card, ListSection, ListRow, Divider e seções expansíveis com Collapsible.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { Card, ListSection, ListRow, Divider, Collapsible } from '@/shared/components/ui';
+
+<ListSection title="Conta">
+  <ListRow title="Perfil" value="Ativo" showChevron onPress={openProfile} />
+</ListSection>`,
+    tags: ['card', 'list', 'row', 'divider', 'collapsible', 'accordion'],
+  },
+  {
+    slug: 'display',
+    name: 'Display & Feedback',
+    category: 'UI Primitives',
+    description:
+      'Avatar com iniciais automáticas, EmptyState acionável, superfícies ThemedView, ThemedText e ExternalLink.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { Avatar, EmptyState, ThemedText, ExternalLink } from '@/shared/components/ui';
+
+<Avatar name="Tempest User" size="md" />
+<EmptyState title="Sem itens" description="Crie o primeiro item." actionLabel="Criar" onAction={add} />`,
+    tags: ['avatar', 'empty', 'text', 'view', 'link', 'typography'],
+  },
+  {
+    slug: 'modal-sheet',
+    name: 'ModalSheet',
+    category: 'Overlays & Media',
+    description:
+      'Bottom sheet animado com gesto de arraste, suporte a conteúdo rolável, cabeçalho e rodapé fixo.',
+    importPath: '@/shared/components/ModalSheet',
+    snippet: `import { ModalSheet } from '@/shared/components/ModalSheet';
+
+<ModalSheet visible={open} title="Opções" scrollable onClose={close} footer={footer}>
+  {children}
+</ModalSheet>`,
+    tags: ['modal', 'sheet', 'bottom-sheet', 'overlay', 'dialog'],
+  },
+  {
+    slug: 'camera',
+    name: 'Hybrid Camera',
+    category: 'Overlays & Media',
+    description:
+      'Arquitetura híbrida: hook useCamera() com CameraAdapter desacoplado e CameraPreview com lifecycle seguro e leitura de QR.',
+    importPath: '@/shared/components/CameraPreview',
+    snippet: `import { useCamera } from '@/shared/hooks';
+import { CameraPreview } from '@/shared/components/CameraPreview';
+
+const camera = useCamera();
+<CameraPreview active={isOpen} enableBarcodeScanner onBarcodeScanned={handleScan} />`,
+    tags: ['camera', 'media', 'qr', 'barcode', 'photo', 'picker'],
+  },
+  {
+    slug: 'masks',
+    name: 'Input Masks',
+    category: 'Utils',
+    description:
+      'Formatadores determinísticos para documentos e telefones brasileiros com extração limpa de dígitos.',
+    importPath: '@/shared/utils',
+    snippet: `import { formatCpf, formatPhoneBR, onlyDigits } from '@/shared/utils';
+
+const cpf = formatCpf('12345678901');       // "123.456.789-01"
+const phone = formatPhoneBR('11987654321'); // "(11) 98765-4321"`,
+    tags: ['masks', 'cpf', 'phone', 'format', 'utils'],
+  },
+] as const;
+
+export function findShowcaseItem(slug?: string): ShowcaseItem | undefined {
+  if (!slug) {
+    return undefined;
+  }
+  return SHOWCASE_REGISTRY.find((item) => item.slug === slug);
+}
+
+export function filterShowcaseItems(query: string): ShowcaseItem[] {
+  const normalized = query.trim().toLowerCase();
+  if (!normalized) {
+    return [...SHOWCASE_REGISTRY];
+  }
+
+  return SHOWCASE_REGISTRY.filter((item) => {
+    const haystack = [
+      item.name,
+      item.slug,
+      item.category,
+      item.description,
+      ...item.tags,
+    ]
+      .join(' ')
+      .toLowerCase();
+    return haystack.includes(normalized);
+  });
+}
+
+export function groupShowcaseByCategory(
+  items: readonly ShowcaseItem[]
+): { category: ShowcaseCategory; items: ShowcaseItem[] }[] {
+  return SHOWCASE_CATEGORIES.map((category) => ({
+    category,
+    items: items.filter((item) => item.category === category),
+  })).filter((group) => group.items.length > 0);
+}
+
+export type { ShowcaseCategory, ShowcaseItem, ShowcaseSlug };

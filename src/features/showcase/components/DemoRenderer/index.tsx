@@ -1,0 +1,45 @@
+import { View } from 'react-native';
+
+import { useStyles } from '@/shared/hooks';
+
+import type { ShowcaseSlug } from '../../types';
+import { ButtonBadgeDemo } from '../demos/ButtonBadgeDemo';
+import { CameraDemo } from '../demos/CameraDemo';
+import { CardsListsDemo } from '../demos/CardsListsDemo';
+import { DisplayDemo } from '../demos/DisplayDemo';
+import { FormControlsDemo } from '../demos/FormControlsDemo';
+import { FoundationsDemo } from '../demos/FoundationsDemo';
+import { MasksDemo } from '../demos/MasksDemo';
+import { ModalSheetDemo } from '../demos/ModalSheetDemo';
+import { createStyles } from './styles.module';
+
+export type DemoRendererProps = {
+  slug: ShowcaseSlug;
+};
+
+export function DemoRenderer({ slug }: DemoRendererProps) {
+  const styles = useStyles(createStyles);
+
+  return <View style={styles.wrapper}>{renderDemoBySlug(slug)}</View>;
+}
+
+function renderDemoBySlug(slug: ShowcaseSlug) {
+  switch (slug) {
+    case 'foundations':
+      return <FoundationsDemo />;
+    case 'button-badge':
+      return <ButtonBadgeDemo />;
+    case 'form-controls':
+      return <FormControlsDemo />;
+    case 'cards-lists':
+      return <CardsListsDemo />;
+    case 'display':
+      return <DisplayDemo />;
+    case 'modal-sheet':
+      return <ModalSheetDemo />;
+    case 'camera':
+      return <CameraDemo />;
+    case 'masks':
+      return <MasksDemo />;
+  }
+}

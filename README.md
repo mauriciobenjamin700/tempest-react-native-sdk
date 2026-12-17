@@ -1,56 +1,196 @@
-# Welcome to your Expo app 👋
+# Tempest React Native SDK
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A modular **App Shell + Design System + Native Adapters SDK** built with Expo SDK 58, Expo Router, React 19 (React Compiler), React Native 0.88, and strict TypeScript.
 
-## Get started
+Tempest SDK ships with:
+- **Extensible Semantic Theme & Cached Styles** (`createTheme`, `useStyles` backed by `WeakMap`, light/dark/system persistence)
+- **Clean UI Primitives (`ui/`) & Isolated Composites** (`ModalSheet`, `CameraPreview`)
+- **Hybrid Camera Architecture** (`CameraAdapter` + `useCamera()` for native capture/library + embedded `CameraPreview` with lifecycle & QR/barcode scanning)
+- **Ready-to-use App Flows** (hydrated 3-step `OnboardingScreen`, `HomeShellScreen`, `SettingsShellScreen`, data-driven `AppTabs`)
+- **Live shadcn-style Component Showcase** responsive across Web, Tablet, and Mobile (`Overview`, `Components`, `Flows`, `Settings`)
 
-1. Install dependencies
+---
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Quick Start
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Run verification scripts:
 
-### Other setup steps
+```bash
+npm test                     # Jest unit & component test suites
+npm run typecheck            # Strict TypeScript check (tsc --noEmit)
+npm run check:sdk-boundary   # Ensures SDK layers stay 100% domain-agnostic
+npm run check:component-size # Enforces <= 150 lines per component index.tsx
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+---
 
-## Learn more
+## Architecture
 
-To learn more about developing your project with Expo, look at the following resources:
+```text
+src/
+├── sdk/                  # Single unified public API (@/sdk)
+├── styles/               # Tokens (Palette, Spacing, Radius, Typography, Shadows) + createTheme
+├── storage/              # StorageAdapter (Expo AsyncStorage + in-memory + typed createStorageKey)
+├── store/                # UserPreferencesProvider (hydrated theme, onboarding, profile)
+├── services/camera/      # CameraAdapter (expo-image-picker lazy adapter + deterministic mock adapter)
+├── core/providers/       # TempestProvider (router-agnostic) & AppProviders (Expo Router bridge)
+├── layouts/              # ScreenLayout & data-driven AppTabs (native floating pill + web header)
+├── shared/
+│   ├── components/
+│   │   ├── ui/           # Pure, stateless/lightweight primitives (Button, Card, Input, Label, ListRow, ...)
+│   │   ├── ModalSheet/   # Composite overlay (animated bottom sheet with pan gesture & backdrop)
+│   │   └── CameraPreview/# Composite embedded native camera with AppState lifecycle & permission gates
+│   ├── hooks/            # useTheme, useThemeMode, useStyles, useCamera, useColorScheme
+│   └── utils/            # Brazilian masks (onlyDigits, formatCpf, formatPhoneBR) + hardened HttpClient
+├── features/
+│   ├── onboarding/       # Configurable 3-step OnboardingScreen, OnboardingSlide, StepIndicator
+│   ├── home/             # HomeShellScreen & QuickActionCard
+│   ├── settings/         # SettingsShellScreen, UserProfileCard, EditProfileModal
+│   └── showcase/         # Interactive shadcn-style catalog (desktop sidebar + mobile detail routes)
+└── app/                  # Thin Expo Router routes & hydrated first-run onboarding gate
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+### `ui/` Primitives vs Composites
 
-## Join the community
+- **`src/shared/components/ui/`** contains pure, lightweight design-system primitives (`Avatar`, `Badge`, `Button`, `Card`, `Collapsible`, `Divider`, `EmptyState`, `ExternalLink`, `Input`, `Label`, `ListRow`, `ListSection`, `SegmentedControl`, `ThemedText`, `ThemedView`). Primitives never couple to a specific icon library—they accept `ReactNode` slots (`leftIcon`, `leftSlot`, `rightSlot`, `icon`).
+- **Composites** live outside `ui/` (`ModalSheet`, `CameraPreview`) because they coordinate gestures, native modals, permissions, or `AppState` lifecycles.
 
-Join our community of developers creating universal apps.
+### Hybrid Camera Adapter Pattern
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Consumer screens never import `expo-image-picker` or `expo-camera` directly:
+
+1. **One-shot capture & gallery picking (`useCamera`)**:
+   - Powered by an injectable `CameraAdapter` provided via `<TempestProvider camera={...}>`.
+   - Defaults lazily to `createExpoImagePickerAdapter()` (never crashes on Web/Jest when native modules are absent).
+   - Inject `createMockCameraAdapter()` in tests, Storybook, or emulators for deterministic permission and capture flows.
+2. **Live embedded camera & QR/barcode scanning (`<CameraPreview />`)**:
+   - Lazily loads `expo-camera`, manages permission prompts (`undetermined`, `denied`, `blocked` -> `Linking.openSettings()`), and binds camera mounting to both `active` prop and `AppState === 'active'` so Android/iOS never lock the camera on background switches.
+
+---
+
+## Consuming `@/sdk`
+
+Import everything from the single public entrypoint `@/sdk`:
+
+```tsx
+import {
+  Button,
+  CameraPreview,
+  createMemoryStorage,
+  createMockCameraAdapter,
+  createTheme,
+  HomeShellScreen,
+  OnboardingScreen,
+  SettingsShellScreen,
+  TempestProvider,
+  useCamera,
+  useStyles,
+  useUserPreferences,
+} from '@/sdk';
+```
+
+### 1. Wrap Your App with `TempestProvider`
+
+```tsx
+import { TempestProvider, createExpoStorage } from '@/sdk';
+
+export function AppRoot({ children }: { children: React.ReactNode }) {
+  return (
+    <TempestProvider
+      storage={createExpoStorage()}
+      initialThemePreference="system"
+      themeOverrides={{
+        light: { colors: { accent: '#2563EB' } },
+        dark: { colors: { accent: '#60A5FA' } },
+      }}
+      defaultProfile={{ displayName: 'Alex Rivera', email: 'alex@tempest.dev' }}>
+      {children}
+    </TempestProvider>
+  );
+}
+```
+
+### 2. Hydrated First-Run Gate (Zero Route Flash)
+
+```tsx
+import { Stack, useRouter, useSegments } from 'expo-router';
+import { useEffect } from 'react';
+import { useUserPreferences } from '@/sdk';
+
+export function RootNavigator() {
+  const router = useRouter();
+  const segments = useSegments();
+  const { isHydrated, hasCompletedOnboarding } = useUserPreferences();
+
+  useEffect(() => {
+    if (isHydrated && !hasCompletedOnboarding && segments[0] !== 'onboarding') {
+      router.replace('/onboarding');
+    }
+  }, [hasCompletedOnboarding, isHydrated, router, segments]);
+
+  if (!isHydrated) return null;
+
+  return <Stack screenOptions={{ headerShown: false }} />;
+}
+```
+
+### 3. Hybrid Camera Usage
+
+```tsx
+import { Button, CameraPreview, useCamera } from '@/sdk';
+
+export function DocumentCapture() {
+  const { capturePhoto, status, lastCapture } = useCamera();
+
+  return (
+    <>
+      <Button label={`Capture (${status})`} onPress={() => void capturePhoto()} />
+      <CameraPreview
+        active
+        enableBarcodeScanner
+        onBarcodeScanned={({ data }) => console.log('Scanned:', data)}
+      />
+    </>
+  );
+}
+```
+
+### 4. Cached Themed Styles (`useStyles`)
+
+```tsx
+import { StyleSheet, View } from 'react-native';
+import { ThemedText, useStyles, type AppTheme } from '@/sdk';
+
+const createStyles = (theme: AppTheme) =>
+  StyleSheet.create({
+    box: {
+      padding: theme.spacing.lg,
+      borderRadius: theme.radius.md,
+      backgroundColor: theme.colors.surface,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+    },
+  });
+
+export function InfoBox() {
+  const styles = useStyles(createStyles);
+  return (
+    <View style={styles.box}>
+      <ThemedText type="heading">Cached per AppTheme instance</ThemedText>
+    </View>
+  );
+}
+```
+
+---
+
+## Quality Guardrails
+
+- **SDK Boundary Check (`npm run check:sdk-boundary`)**: Scans `src/{styles,storage,store,core,layouts,shared,services,sdk}` and fails if any file imports app routes (`@/app`) or domain-specific consumer features.
+- **Component Size Check (`npm run check:component-size`)**: Enforces a hard ceiling of **150 lines** for every component and screen `index.tsx` / `index.web.tsx`, keeping components modular and readable.
+- **Monorepo Readiness**: Because `src/sdk/index.ts` and all SDK layers are strictly decoupled from `src/app/` and showcase features, extracting the SDK into `packages/tempest-sdk` (with `peerDependencies` for React/React Native/Expo packages) + `apps/showcase` requires zero refactoring of internal imports.
