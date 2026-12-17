@@ -42,8 +42,29 @@ export function shouldRetry(retry: RetryValue | undefined, failureCount: number,
   return retry === true;
 }
 
+function sleep(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise<void>((resolve) => {
+    if (signal?.aborted) {
+      resolve();
+      return;
+    }
+    const onAbort = (): void => {
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
+}
+
 /**
- * Runs `fn` with the retry policy.
+ * Runs `fn` with the retry policy. The wait between attempts ends as soon as
+ * `signal` aborts and no further attempt is made (the last error is thrown),
+ * so a `queryFn` that ignores its signal never fires after `cancelQueries`,
+ * `removeQueries` or `clear()`.
  *
  * @param fn - The attempt.
  * @param retry - Retry option.
@@ -66,7 +87,8 @@ export async function runWithRetry<T>(
       if (signal?.aborted || !shouldRetry(retry, failures, error)) throw error;
       const delay =
         typeof retryDelay === 'function' ? retryDelay(failures) : (retryDelay ?? Math.min(1000 * 2 ** (failures - 1), 30_000));
-      await new Promise((resolve) => setTimeout(resolve, delay));
+      await sleep(delay, signal);
+      if (signal?.aborted) throw error;
     }
   }
 }
