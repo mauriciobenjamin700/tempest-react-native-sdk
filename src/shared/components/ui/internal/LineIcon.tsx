@@ -1,5 +1,7 @@
 import Svg, { Path } from 'react-native-svg';
 
+import { hiddenSvgProps } from './svgProps';
+
 /** Props of {@link LineIcon}. */
 export type LineIconProps = {
   /** SVG path data drawn on a 24×24 stroke grid (lucide geometry). */
@@ -45,8 +47,7 @@ export function LineIcon({ paths, size = 16, color }: LineIconProps) {
       strokeWidth={2}
       strokeLinecap="round"
       strokeLinejoin="round"
-      aria-hidden
-      importantForAccessibility="no-hide-descendants">
+      {...hiddenSvgProps()}>
       {paths.map((d) => (
         <Path key={d} d={d} />
       ))}

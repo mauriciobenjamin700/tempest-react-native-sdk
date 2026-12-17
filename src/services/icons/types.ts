@@ -15,6 +15,7 @@ export interface IconComponentProps {
   accessibilityRole?: 'image';
   accessibilityElementsHidden?: boolean;
   importantForAccessibility?: 'no-hide-descendants';
+  'aria-hidden'?: boolean;
   testID?: string;
   style?: StyleProp<ViewStyle>;
 }

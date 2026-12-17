@@ -1,5 +1,7 @@
 import Svg, { Path } from 'react-native-svg';
 
+import { hiddenSvgProps } from './svgProps';
+
 const PATHS = {
   play: 'M7 4.5v15l12-7.5z',
   pause: 'M7 4h3.5v16H7zM13.5 4H17v16h-3.5z',
@@ -46,9 +48,7 @@ export function MediaIcon({
       height={size}
       viewBox="0 0 24 24"
       fill="none"
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      aria-hidden>
+      {...hiddenSvgProps()}>
       <Path
         d={PATHS[name]}
         fill={filled ? color : 'none'}
