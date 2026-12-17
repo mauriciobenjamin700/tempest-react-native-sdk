@@ -113,6 +113,28 @@ describe('ImageCropper', () => {
     expect(mockContext.crop).toHaveBeenCalledWith({ originX: 1000, originY: 0, width: 2000, height: 2000 });
   });
 
+  test('does not export with the previous picture size while the new src is being measured', async () => {
+    const { ref, view } = await setup();
+    jest.spyOn(Image, 'getSize').mockImplementation(() => undefined);
+    await view.rerender(<ImageCropper ref={ref} src="file:///other.jpg" />);
+    await expect(ref.current?.crop()).resolves.toBeNull();
+    expect(mockManipulate).not.toHaveBeenCalled();
+  });
+
+  test('ignores a size that resolves after src already changed', async () => {
+    const pending = new Map<string, (width: number, height: number) => void>();
+    jest.spyOn(Image, 'getSize').mockImplementation((uri, success) => {
+      pending.set(uri, success);
+    });
+    const { ref, view } = await setup({ src: 'https://a.b/old.jpg' });
+    await view.rerender(<ImageCropper ref={ref} src="https://a.b/new.jpg" />);
+    await act(async () => pending.get('https://a.b/new.jpg')?.(4000, 2000));
+    await act(async () => pending.get('https://a.b/old.jpg')?.(1000, 1000));
+    await ref.current?.crop();
+    expect(mockManipulate).toHaveBeenCalledWith('https://a.b/new.jpg');
+    expect(mockContext.crop).toHaveBeenCalledWith({ originX: 1000, originY: 0, width: 2000, height: 2000 });
+  });
+
   test('resolves null when the image cannot be measured or the export fails', async () => {
     jest.spyOn(Image, 'getSize').mockImplementation((_uri, _success, failure) => failure?.(new Error('x')));
     const { ref } = await setup();
