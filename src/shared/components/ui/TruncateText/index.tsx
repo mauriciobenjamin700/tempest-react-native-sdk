@@ -52,7 +52,9 @@ export type TruncateTextProps = {
  * the text actually overflows `lines`. Overflow is measured on native by an
  * invisible, unclamped copy of the text laid out at the same width (the
  * clamped `Text` cannot tell "exactly `lines` lines" from "cut off", since
- * Android reports the clamped line count). react-native-web has no
+ * Android reports the clamped line count). Until that first measurement
+ * arrives the toggle stays hidden, so text that fits never flashes a
+ * "Ver mais" that disappears a frame later. react-native-web has no
  * `onTextLayout`, so there the toggle stays visible.
  */
 export function TruncateText({
@@ -73,7 +75,9 @@ export function TruncateText({
   const [measuredLines, setMeasuredLines] = useState<number | undefined>(undefined);
   const isExpanded = expandable && (expanded ?? internalExpanded);
   const measure = expandable && Platform.OS !== 'web';
-  const overflows = measuredLines === undefined || measuredLines > lines;
+  const overflows = measure
+    ? measuredLines !== undefined && measuredLines > lines
+    : true;
 
   const onMeasure = (event: TextLayoutEvent) =>
     setMeasuredLines(event.nativeEvent.lines.length);

@@ -313,6 +313,29 @@ describe('Data display primitives', () => {
   });
 
   describe('TruncateText', () => {
+    const textLayout = (count: number) => ({
+      nativeEvent: {
+        lines: Array.from({ length: count }, () => ({ text: 'x' })),
+      },
+    });
+
+    test('does not flash the toggle on native before the text is measured', async () => {
+      const { getByTestId, queryByRole } = await render(
+        <TruncateText testID="tt" lines={2} expandable>
+          Texto curto
+        </TruncateText>
+      );
+
+      expect(queryByRole('button')).toBeNull();
+
+      await fireEvent(
+        getByTestId('tt-measure', { includeHiddenElements: true }),
+        'textLayout',
+        textLayout(3)
+      );
+      expect(queryByRole('button', { name: 'Ver mais' })).toBeTruthy();
+    });
+
     test('clamps to lines and has no toggle by default', async () => {
       const { getByText, queryByRole } = await render(
         <TruncateText lines={2}>Texto longo</TruncateText>
@@ -323,10 +346,15 @@ describe('Data display primitives', () => {
 
     test('uncontrolled expandable toggle expands and collapses', async () => {
       const onExpandedChange = jest.fn();
-      const { getByText, getByRole } = await render(
-        <TruncateText expandable onExpandedChange={onExpandedChange}>
+      const { getByText, getByRole, getByTestId } = await render(
+        <TruncateText testID="tt" expandable onExpandedChange={onExpandedChange}>
           Texto longo
         </TruncateText>
+      );
+      await fireEvent(
+        getByTestId('tt-measure', { includeHiddenElements: true }),
+        'textLayout',
+        textLayout(2)
       );
 
       await fireEvent.press(getByRole('button', { name: 'Ver mais' }));
@@ -389,10 +417,19 @@ describe('Data display primitives', () => {
 
     test('controlled expanded ignores presses until the parent updates', async () => {
       const onExpandedChange = jest.fn();
-      const { getByText, getByRole } = await render(
-        <TruncateText expandable expanded={false} onExpandedChange={onExpandedChange}>
+      const { getByText, getByRole, getByTestId } = await render(
+        <TruncateText
+          testID="tt"
+          expandable
+          expanded={false}
+          onExpandedChange={onExpandedChange}>
           Texto longo
         </TruncateText>
+      );
+      await fireEvent(
+        getByTestId('tt-measure', { includeHiddenElements: true }),
+        'textLayout',
+        textLayout(2)
       );
 
       await fireEvent.press(getByRole('button'));
