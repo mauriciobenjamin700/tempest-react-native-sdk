@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
 import { useControllableState } from '@/shared/components/ui/internal/useControllableState';
@@ -7,13 +8,13 @@ import { FieldFrame } from '../internal/FieldFrame';
 import {
   accessibilityLabel,
   disabled as disabledModifier,
-  Host,
   labelsHidden,
   pickerStyle,
   SwiftPicker,
   SwiftText,
   tag,
 } from '../internal/swiftUI';
+import { ThemedHost } from '../internal/ThemedHost';
 
 /** One entry of {@link Select}. Same shape as the web SDK `SelectOption`. */
 export type SelectOption = {
@@ -83,6 +84,7 @@ export function Select({
   style,
 }: SelectProps) {
   const [current, setCurrent] = useControllableState(value, defaultValue, onChange);
+  const [resetKey, setResetKey] = useState(0);
   if (!assertIOS('Select')) {
     return null;
   }
@@ -91,14 +93,22 @@ export function Select({
   if (label) {
     modifiers.push(accessibilityLabel(label));
   }
+  const handleSelectionChange = (nextValue: string | number) => {
+    if (options.some((option) => option.value === nextValue && option.disabled)) {
+      setResetKey((k) => k + 1);
+      return;
+    }
+    setCurrent(nextValue);
+  };
 
   return (
     <FieldFrame label={label} helperText={helperText} error={error} disabled={disabled} style={style}>
-      <Host matchContents>
+      <ThemedHost matchContents>
         <SwiftPicker<string | number>
+          key={resetKey}
           label={label}
           selection={current}
-          onSelectionChange={setCurrent}
+          onSelectionChange={handleSelectionChange}
           modifiers={modifiers}>
           {showEmpty ? <SwiftText modifiers={[tag('')]}>{placeholder ?? ''}</SwiftText> : null}
           {options.map((option) => (
@@ -109,7 +119,7 @@ export function Select({
             </SwiftText>
           ))}
         </SwiftPicker>
-      </Host>
+      </ThemedHost>
     </FieldFrame>
   );
 }

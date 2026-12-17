@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Platform } from 'react-native';
 
 import { Select } from '../Select';
+import { withAllOption, withEmptyOption } from '../Select/options';
 
 const OPTIONS = [
   { value: 'a', label: 'Alfa' },
@@ -46,6 +47,30 @@ describe('Select (native)', () => {
 
     await rerender(<Select aria-label="Letra" options={OPTIONS} />);
     expect(getByRole('combobox').props.accessibilityValue).toEqual({ text: 'Alfa' });
+  });
+
+  test('uncontrolled select with withAllOption(withEmptyOption(...)) keeps empty option when chosen', async () => {
+    const { getByRole } = await render(
+      <Select
+        aria-label="Letra"
+        options={withAllOption(withEmptyOption([{ value: 'a', label: 'Alfa' }]))}
+      />
+    );
+
+    await fireEvent.press(getByRole('combobox'));
+    await fireEvent.press(getByRole('option', { name: '— Não definido —' }));
+    expect(getByRole('combobox').props.accessibilityValue).toEqual({ text: '— Não definido —' });
+  });
+
+  test('the placeholder wins over an empty entry while the value is empty', async () => {
+    const { getByText } = await render(
+      <Select
+        label="Letra"
+        placeholder="Escolha"
+        options={withEmptyOption([{ value: 'a', label: 'Alfa' }])}
+      />
+    );
+    expect(getByText('Escolha')).toBeTruthy();
   });
 
   test('controlled value wins until the parent updates it; numbers come back as strings', async () => {
@@ -217,5 +242,12 @@ describe('Select (web keyboard)', () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+
+  test('does not set aria-activedescendant when opened with no options', async () => {
+    const { getByRole } = await render(<Select aria-label="Letra" options={[]} />);
+
+    await fireEvent.press(getByRole('combobox'));
+    expect(getByRole('combobox').props['aria-activedescendant']).toBeUndefined();
   });
 });

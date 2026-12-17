@@ -39,9 +39,7 @@ export type MonthGridProps = {
   onHover?: (date: Date | null) => void;
 };
 
-const IS_WEB = Platform.OS === 'web';
 const WEEKS = [0, 1, 2, 3, 4, 5] as const;
-const DAY_ROLE = (IS_WEB ? 'gridcell' : 'button') as Role;
 const KEY_STEPS: Record<string, number> = {
   ArrowLeft: -1,
   ArrowRight: 1,
@@ -49,16 +47,27 @@ const KEY_STEPS: Record<string, number> = {
   ArrowDown: 7,
 };
 
+type WebKeyPayload = {
+  key?: string;
+  repeat?: boolean;
+  altKey?: boolean;
+  ctrlKey?: boolean;
+  metaKey?: boolean;
+  shiftKey?: boolean;
+};
+
 /**
  * The 6x7 day grid of one month, shared by `Calendar`, `DateRangePicker` and
  * the `DatePicker` panel.
  *
- * On web it keeps the web SDK ARIA structure (`grid` → `row` → `gridcell`) and
- * keyboard contract (arrows move a roving focus by day or week, Enter/Space
- * select). On Android and iOS a day is a `button` with `selected` state and a
- * full-date label, the roles TalkBack and VoiceOver actually announce.
- * `gridcell` is missing from React Native's `Role` type but react-native-web
- * forwards any role to the DOM, hence the cast on `DAY_ROLE`.
+ * On web it keeps the web SDK ARIA structure (`grid` → `row` → `gridcell` with
+ * `aria-selected`) and keyboard contract (arrows move a roving focus by day
+ * or week, Space selects on `keydown` without repeat, `Enter` is left to
+ * `Pressable`, and modified keys are ignored). On Android and iOS a day is a
+ * `button` with `selected` state and a full-date label, the roles TalkBack
+ * and VoiceOver actually announce. `gridcell` is missing from React Native's
+ * `Role` type but react-native-web forwards any role to the DOM, hence the
+ * cast on `dayRole`.
  *
  * @returns The weekday header and the day cells.
  */
@@ -72,19 +81,25 @@ export function MonthGrid({
   onHover,
 }: MonthGridProps) {
   const styles = useStyles(createMonthGridStyles);
+  const isWeb = Platform.OS === 'web';
+  const dayRole = (isWeb ? 'gridcell' : 'button') as Role;
   const cells = buildMonthGrid(month, weekStartsOn);
   const today = startOfDay(new Date());
   const [focused, setFocused] = useState<number | null>(null);
   const refs = useRef<(ComponentRef<typeof View> | null)[]>([]);
 
   const onKeyDown = (event: KeyDownEvent, index: number): void => {
-    const { key } = event.nativeEvent;
-    if (key === 'Enter' || key === ' ') {
-      event.preventDefault();
-      if (!isDisabled(cells[index])) onSelect(cells[index]);
+    const native = event.nativeEvent as WebKeyPayload;
+    if (native.altKey || native.ctrlKey || native.metaKey || native.shiftKey) {
       return;
     }
-    const step = KEY_STEPS[key];
+    const { key, repeat } = native;
+    if (key === ' ' || key === 'Spacebar') {
+      event.preventDefault();
+      if (!repeat && !isDisabled(cells[index])) onSelect(cells[index]);
+      return;
+    }
+    const step = key ? KEY_STEPS[key] : undefined;
     if (step === undefined) return;
     event.preventDefault();
     const target = Math.max(0, Math.min(DAYS_IN_GRID - 1, index + step));
@@ -94,22 +109,22 @@ export function MonthGrid({
 
   return (
     <View
-      role={IS_WEB ? 'grid' : undefined}
+      role={isWeb ? 'grid' : undefined}
       accessibilityLabel={names.monthTitle(month)}
       style={styles.table}>
-      <View role={IS_WEB ? 'row' : undefined} style={styles.row}>
+      <View role={isWeb ? 'row' : undefined} style={styles.row}>
         {Array.from({ length: 7 }, (_, i) => (
           <Text
             key={i}
-            role={IS_WEB ? 'columnheader' : undefined}
-            aria-hidden={!IS_WEB}
+            role={isWeb ? 'columnheader' : undefined}
+            aria-hidden={!isWeb}
             style={styles.weekday}>
             {names.weekdays[(i + weekStartsOn) % 7]}
           </Text>
         ))}
       </View>
       {WEEKS.map((week) => (
-        <View key={week} role={IS_WEB ? 'row' : undefined} style={styles.row}>
+        <View key={week} role={isWeb ? 'row' : undefined} style={styles.row}>
           {cells.slice(week * 7, week * 7 + 7).map((date, dayOfWeek) => {
             const index = week * 7 + dayOfWeek;
             const state = dayState(date);
@@ -123,15 +138,16 @@ export function MonthGrid({
                 ref={(node) => {
                   refs.current[index] = node;
                 }}
-                role={DAY_ROLE}
+                role={dayRole}
                 accessibilityLabel={names.dayLabel(date)}
                 accessibilityState={{ selected: state.selected, disabled }}
+                aria-selected={isWeb ? state.selected : undefined}
                 aria-current={isSameDay(date, today) ? 'date' : undefined}
-                tabIndex={IS_WEB ? (focusTarget ? 0 : -1) : undefined}
+                tabIndex={isWeb ? (focusTarget ? 0 : -1) : undefined}
                 disabled={disabled}
                 onPress={() => onSelect(date)}
                 onHoverIn={onHover ? () => onHover(date) : undefined}
-                onKeyDown={IS_WEB ? (event) => onKeyDown(event, index) : undefined}
+                onKeyDown={isWeb ? (event) => onKeyDown(event, index) : undefined}
                 style={({ pressed }) => [
                   styles.day,
                   pressed && styles.dayPressed,

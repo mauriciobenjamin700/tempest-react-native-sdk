@@ -33,6 +33,9 @@ export function createStyles(theme: AppTheme) {
       alignItems: 'center',
       justifyContent: 'space-between',
     },
+    content: {
+      gap: theme.spacing.sm,
+    },
     progress: {
       color: theme.colors.textMuted,
       fontSize: theme.typography.caption.fontSize,

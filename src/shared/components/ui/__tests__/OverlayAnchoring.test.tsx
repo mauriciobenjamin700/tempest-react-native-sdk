@@ -61,7 +61,7 @@ describe('anchored panels are measured whenever they open', () => {
     await fireEvent.press(screen.getByText('Abrir'));
     await layout('pop', 100, 50);
     expect(panelStyle('pop').opacity).not.toBe(0);
-    await fireEvent.press(screen.getByTestId('floating-layer-backdrop'));
+    await fireEvent.press(screen.getByTestId('floating-layer-backdrop', { includeHiddenElements: true }));
     measureInWindow.mockImplementation(() => undefined);
     await fireEvent.press(screen.getByText('Abrir'));
     await layout('pop', 100, 50);

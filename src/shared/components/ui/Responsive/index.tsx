@@ -50,8 +50,9 @@ function shouldRender(
 /**
  * Renders children only when the window matches the breakpoint condition.
  * Built on `useWindowDimensions`, so it follows rotation, split screen and
- * browser resizes. Unlike the web there is no SSR first pass: the real width
- * is known on the first render.
+ * browser resizes. On web SSR and the initial hydration pass the width starts
+ * at `0` (`xs`) so server and client match before updating to the real window
+ * width; on native the real width is known on the first render.
  *
  * @example
  * <Show above="md"><Sidebar items={items} /></Show>

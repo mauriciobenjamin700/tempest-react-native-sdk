@@ -1,17 +1,19 @@
 import { Pressable, Text } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
-import { renderTextChildren, textOf } from '@/shared/utils';
+import { renderTextChildren } from '@/shared/utils';
 
+import { navItemLabel } from '../internal/navItemLabel';
 import { themedTextWrap } from '../internal/themedTextWrap';
 import { createStyles } from './styles.module';
 import type { SidebarItem } from './types';
 
 /**
- * One `Sidebar` row: icon, label and badge, pressable. The active row reports
- * `accessibilityState.selected` (the native stand-in for
- * `aria-current="page"`); collapsed rows keep the label as accessible name. A plain-string `icon`
- * (an emoji) is wrapped in the theme's body text.
+ * One `Sidebar` row: icon, label and badge, pressable. The active row sets
+ * `aria-current="page"` for web alongside `accessibilityState.selected` for
+ * native; collapsed rows keep the label (and badge when present) as the
+ * accessible name. A plain-string `icon` (an emoji) is wrapped in the
+ * theme's body text.
  */
 export function SidebarEntry({
   item,
@@ -26,13 +28,17 @@ export function SidebarEntry({
 }) {
   const styles = useStyles(createStyles);
   const disabled = Boolean(item.disabled);
+  const currentProps = active ? { 'aria-current': 'page' as const } : {};
+  const badgeNode = !collapsed ? renderTextChildren(item.badge, styles.badge) : null;
+
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={textOf(item.label)}
+      accessibilityLabel={navItemLabel(item.label, item.badge)}
       accessibilityState={{ selected: active, disabled }}
       disabled={disabled}
       onPress={() => onSelect?.(item.key)}
+      {...currentProps}
       style={({ pressed }) => [
         styles.item,
         collapsed && styles.itemCollapsed,
@@ -48,7 +54,7 @@ export function SidebarEntry({
             </Text>
           ))
         : null}
-      {!collapsed && item.badge !== undefined ? renderTextChildren(item.badge, styles.badge) : null}
+      {badgeNode}
     </Pressable>
   );
 }

@@ -14,6 +14,7 @@ import { PickerOverlay } from '../internal/picker/PickerOverlay';
 import { PickerSheetSearch } from '../internal/picker/PickerSheetSearch';
 import { PickerTrigger } from '../internal/picker/PickerTrigger';
 import { createPickerStyles } from '../internal/picker/styles.module';
+import { useFieldPress } from '../internal/picker/useFieldPress';
 import { usePickerState } from '../internal/picker/usePickerState';
 import { isWebPicker } from '../internal/picker/webAria';
 import type { ComboboxProps } from './types';
@@ -53,6 +54,8 @@ export function Combobox({
   const styles = useStyles(createPickerStyles);
   const id = useId();
   const listId = `${id}-listbox`;
+  const messageId = `${id}-message`;
+  const describedBy = error || helperText ? messageId : undefined;
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const anchorRef = useRef<ComponentRef<typeof View>>(null);
   const web = isWebPicker();
@@ -70,6 +73,18 @@ export function Combobox({
   });
   const selectedLabel = options.find((option) => option.value === value)?.label ?? '';
 
+  const fieldPress = useFieldPress(() => {
+    inputRef.current?.focus();
+    picker.openList();
+  }, disabled);
+  const frame = { label, disabled, helperText, error, messageID: messageId, style };
+  const fieldStyle = [
+    styles.field,
+    picker.open && styles.fieldFocused,
+    Boolean(error) && styles.fieldError,
+    disabled && styles.fieldDisabled,
+  ];
+
   const list = (
     <OptionList
       id={listId}
@@ -78,29 +93,19 @@ export function Combobox({
       activeIndex={picker.activeIndex}
       isSelected={(option) => option.value === value}
       onPick={picker.commit}
-      onActivate={picker.setActiveIndex}
+      onActivate={picker.activateByHover}
       emptyMessage={emptyMessage}
     />
   );
 
   return (
-    <FieldFrame
-      label={label}
-      disabled={disabled}
-      helperText={helperText}
-      error={error}
-      raised={picker.open}
-      style={style}>
+    <FieldFrame {...frame} raised={picker.open}>
       <View ref={anchorRef} style={styles.anchor}>
         {web ? (
           <View
             testID={testID}
-            style={[
-              styles.field,
-              picker.open && styles.fieldFocused,
-              Boolean(error) && styles.fieldError,
-              disabled && styles.fieldDisabled,
-            ]}>
+            {...fieldPress}
+            style={fieldStyle}>
             <PickerInput
               ref={inputRef}
               role="combobox"
@@ -110,7 +115,7 @@ export function Combobox({
               placeholder={placeholder}
               disabled={disabled}
               value={picker.open ? picker.query : selectedLabel}
-              webAria={comboboxAria(listId, picker, Boolean(error))}
+              webAria={comboboxAria(listId, picker, Boolean(error), describedBy)}
             />
             <CaretIcon color={theme.colors.textMuted} />
           </View>

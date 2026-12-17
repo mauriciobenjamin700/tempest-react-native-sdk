@@ -1,13 +1,15 @@
-import type { ReactNode } from 'react';
-import { Platform, Pressable, Text, View, type ViewProps } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { type ReactNode, useContext } from 'react';
+import { Text, View, type ViewProps } from 'react-native';
+import { type Edge, SafeAreaView } from 'react-native-safe-area-context';
 
 import { useStyles, useTheme } from '@/shared/hooks';
 import { renderTextChildren } from '@/shared/utils';
 
+import { MainLandmarkContext } from '../AppShell/landmark';
 import { themedTextWrap } from '../internal/themedTextWrap';
-import { BackIcon } from './BackIcon';
+import { AppBarLeading } from './AppBarLeading';
 import { createStyles, getAppBarToneColors } from './styles.module';
+import { useSideBalance } from './useSideBalance';
 
 export type AppBarTone = 'surface' | 'primary' | 'inverse' | 'transparent';
 
@@ -26,7 +28,9 @@ export type AppBarTone = 'surface' | 'primary' | 'inverse' | 'transparent';
  *   the `ScrollView` and it stays on top.
  * - `tone="inverse"` swaps the theme `text`/`background` tokens; components
  *   in `actions` keep the page theme.
- * - `safeArea` pads the top inset through `react-native-safe-area-context`.
+ * - `safeArea` pads `['top', 'left', 'right']` through
+ *   `react-native-safe-area-context`, or only `['top']` inside `AppShell`
+ *   where the shell already accounts for horizontal edges.
  * - The back button is 40dp with a 4dp `hitSlop`, a 48dp touch target.
  * - Plain-string `leading` and `actions` are wrapped in the theme's body
  *   text; `brand` keeps its width next to the title and stays on one line.
@@ -48,19 +52,10 @@ export type AppBarProps = Omit<ViewProps, 'children'> & {
 };
 
 /**
- * Fallback of `onBack`: pops the browser history on web, does nothing on
- * native (there is no history to pop).
- */
-function defaultBack(): void {
-  if (Platform.OS === 'web' && typeof window !== 'undefined') {
-    window.history.back();
-  }
-}
-
-/**
  * Mobile top app bar: leading (back button / brand), title and trailing
  * actions, with safe-area padding out of the box. The title is announced as a
- * level-1 header and as a polite live region, so a changed title is read out.
+ * level-1 header and as a polite live region on Android and web (iOS has no
+ * live-region equivalent), so a changed title is read out.
  *
  * @example
  * <AppBar title="Perfil" showBack onBack={router.back} actions={<Button label="Salvar" />} />
@@ -84,58 +79,70 @@ export function AppBar({
 }: AppBarProps) {
   const styles = useStyles(createStyles);
   const colors = getAppBarToneColors(useTheme())[tone];
-  const canGoBack = onBack !== undefined || Platform.OS === 'web';
-  const leadingContent =
-    leading != null ? (
-      renderTextChildren(leading, themedTextWrap)
-    ) : (
-      <>
-        {showBack && canGoBack ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={backLabel}
-            hitSlop={4}
-            onPress={onBack ?? defaultBack}
-            style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}>
-            {backIcon ?? <BackIcon color={colors.ink} />}
-          </Pressable>
-        ) : null}
-        {brand
-          ? renderTextChildren(brand, (text) => (
-              <Text numberOfLines={1} style={[styles.brand, { color: colors.ink }]}>
-                {text}
-              </Text>
-            ))
-          : null}
-      </>
-    );
+  const inShell = useContext(MainLandmarkContext);
   const hasTitle = title != null && title !== '';
+  const balance = centered && hasTitle;
+  const { leadingPad, actionsPad, onLeadingLayout, onActionsLayout } = useSideBalance();
   const headingProps = { 'aria-level': 1 };
   const Root = safeArea ? SafeAreaView : View;
+  const edges: Edge[] = inShell ? ['top'] : ['top', 'left', 'right'];
+
+  const leadingNode = (
+    <AppBarLeading
+      leading={leading}
+      showBack={showBack}
+      onBack={onBack}
+      backLabel={backLabel}
+      backIcon={backIcon}
+      brand={brand}
+      hasTitle={hasTitle}
+      inkColor={colors.ink}
+      styles={styles}
+    />
+  );
+  const actionsNode = renderTextChildren(actions, themedTextWrap);
 
   return (
     <Root
       role="banner"
-      edges={safeArea ? ['top'] : undefined}
+      edges={safeArea ? edges : undefined}
       style={[{ backgroundColor: colors.background }, bordered && styles.bordered, style]}
       {...props}>
       <View style={styles.bar}>
-        <View style={[styles.leading, centered && styles.side]}>{leadingContent}</View>
+        {balance ? (
+          <View style={[styles.leading, styles.sideCentered, { paddingEnd: leadingPad }]}>
+            <View style={styles.leading} onLayout={onLeadingLayout}>
+              {leadingNode}
+            </View>
+          </View>
+        ) : (
+          <View style={[styles.leading, !hasTitle && styles.leadingShrink]}>{leadingNode}</View>
+        )}
         {hasTitle
           ? renderTextChildren(title, (text) => (
               <Text
                 accessibilityRole="header"
                 accessibilityLiveRegion="polite"
                 numberOfLines={1}
-                style={[styles.title, centered && styles.titleCentered, { color: colors.ink }]}
+                style={[
+                  styles.title,
+                  centered ? styles.titleCentered : styles.titleFill,
+                  { color: colors.ink },
+                ]}
                 {...headingProps}>
                 {text}
               </Text>
             ))
           : null}
-        <View style={[styles.actions, (centered || !hasTitle) && styles.side]}>
-          {renderTextChildren(actions, themedTextWrap)}
-        </View>
+        {balance ? (
+          <View style={[styles.actions, styles.sideCentered, { paddingStart: actionsPad }]}>
+            <View style={styles.actions} onLayout={onActionsLayout}>
+              {actionsNode}
+            </View>
+          </View>
+        ) : (
+          <View style={[styles.actions, !hasTitle && styles.actionsFill]}>{actionsNode}</View>
+        )}
       </View>
     </Root>
   );

@@ -1,6 +1,5 @@
 import { type ReactNode, useRef } from 'react';
 import {
-  type KeyDownEvent,
   Platform,
   ScrollView,
   type ScrollViewInstance,
@@ -10,26 +9,27 @@ import {
 } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
-import { renderTextChildren } from '@/shared/utils';
 
 import { formatMessage, pickMessages } from '../internal/messages';
 import { useControllableState } from '../internal/useControllableState';
 import { CarouselArrows, CarouselDots } from './CarouselControls';
+import { type CarouselNode, CarouselSlide } from './CarouselSlide';
 import { CAROUSEL_MESSAGES } from './messages';
-import { ThemedText } from '../ThemedText';
 import { createStyles } from './styles.module';
+import { useCarouselKeyboard } from './useCarouselKeyboard';
 import { useCarouselScroll } from './useCarouselScroll';
 
 /**
  * Props of {@link Carousel}. Mirrors the web SDK `CarouselProps`.
  *
  * Platform divergences: on Android and iOS the track is a paging
- * `ScrollView`, so a settled swipe also updates the index. On web it does not
- * scroll, as in the web SDK (react-native-web never reports where a DOM
- * scroll settled, so a swipe would desync the index). HTML attributes become
- * `style`; Arrow Left/Right on the focused region work on web, the only
+ * `ScrollView`, so a settled swipe also updates the index. On web the track
+ * keeps `overflowX: 'hidden'` (without `scrollEnabled={false}`, so vertical
+ * touch scrolling on mobile browsers still scrolls the page). HTML attributes
+ * become `style`; Arrow Left/Right on the focused region work on web, the only
  * platform where the region is focusable (so it never groups the arrows and
- * dots into one element for TalkBack/VoiceOver). The extra `locale` prop picks the labels (PT-BR default, English for `en`).
+ * dots into one element for TalkBack/VoiceOver). The extra `locale` prop picks
+ * the labels (PT-BR default, English for `en`).
  */
 export type CarouselProps = {
   /** Slides — one visible at a time. */
@@ -76,28 +76,33 @@ export function Carousel({
   const text = pickMessages(CAROUSEL_MESSAGES, locale);
   const count = children.length;
   const [current, setCurrent] = useControllableState(index, defaultIndex, onIndexChange);
+  const safeCurrent = count > 0 ? Math.max(0, Math.min(current, count - 1)) : 0;
+  const isWeb = Platform.OS === 'web';
 
   const goTo = (next: number): void => {
     let target = next;
     if (target < 0) target = loop ? count - 1 : 0;
     else if (target >= count) target = loop ? 0 : count - 1;
-    if (target !== current) setCurrent(target);
+    if (target !== safeCurrent) setCurrent(target);
   };
+  const regionRef = useRef<CarouselNode | null>(null);
   const scrollRef = useRef<ScrollViewInstance>(null);
-  const scroll = useCarouselScroll(scrollRef, current, goTo);
-  const onKeyDown = (event: KeyDownEvent): void => {
-    const { key } = event.nativeEvent;
-    if (key !== 'ArrowRight' && key !== 'ArrowLeft') return;
-    event.preventDefault();
-    goTo(current + (key === 'ArrowRight' ? 1 : -1));
-  };
+  const scroll = useCarouselScroll(scrollRef, safeCurrent, goTo);
+  const onKeyDown = useCarouselKeyboard(
+    () => goTo(safeCurrent - 1),
+    () => goTo(safeCurrent + 1)
+  );
+  const webTrackStyle = isWeb ? ({ overflowX: 'hidden' } as ViewStyle) : undefined;
 
   return (
     <View
+      ref={(node) => {
+        regionRef.current = node as CarouselNode | null;
+      }}
       role="region"
       accessibilityLabel={text.carousel}
-      focusable={Platform.OS === 'web'}
-      onKeyDown={Platform.OS === 'web' ? onKeyDown : undefined}
+      focusable={isWeb}
+      onKeyDown={isWeb ? onKeyDown : undefined}
       style={[styles.root, style]}>
       <View testID="carousel-viewport" style={styles.viewport} onLayout={scroll.onLayout}>
         <ScrollView
@@ -105,41 +110,36 @@ export function Carousel({
           testID="carousel-track"
           horizontal
           pagingEnabled
-          scrollEnabled={Platform.OS !== 'web'}
+          style={webTrackStyle}
           showsHorizontalScrollIndicator={false}
           onScrollBeginDrag={scroll.onScrollBeginDrag}
           onMomentumScrollEnd={scroll.onMomentumScrollEnd}>
           {children.map((slide, slideIndex) => (
-            <View
+            <CarouselSlide
               key={slideIndex}
-              role="group"
-              accessibilityLabel={formatMessage(text.position, {
-                index: slideIndex + 1,
-                count,
-              })}
-              aria-hidden={slideIndex !== current}
-              style={[styles.slide, scroll.width > 0 && { width: scroll.width }]}>
-              {renderTextChildren(slide, (text) => (
-                <ThemedText>{text}</ThemedText>
-              ))}
-            </View>
+              slide={slide}
+              label={formatMessage(text.position, { index: slideIndex + 1, count })}
+              hidden={slideIndex !== safeCurrent}
+              width={scroll.width}
+              regionRef={regionRef}
+            />
           ))}
         </ScrollView>
         {showArrows && count > 1 ? (
           <CarouselArrows
             previousLabel={text.previous}
             nextLabel={text.next}
-            prevDisabled={!loop && current <= 0}
-            nextDisabled={!loop && current >= count - 1}
-            onPrev={() => goTo(current - 1)}
-            onNext={() => goTo(current + 1)}
+            prevDisabled={!loop && safeCurrent <= 0}
+            nextDisabled={!loop && safeCurrent >= count - 1}
+            onPrev={() => goTo(safeCurrent - 1)}
+            onNext={() => goTo(safeCurrent + 1)}
           />
         ) : null}
       </View>
       {showDots && count > 1 ? (
         <CarouselDots
           count={count}
-          current={current}
+          current={safeCurrent}
           label={text.slides}
           goToLabel={text.goTo}
           onSelect={goTo}

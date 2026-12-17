@@ -28,13 +28,22 @@ type Options = {
 export function useLightboxNavigation({ items, open, index, loop, onIndexChange }: Options) {
   const [internal, setInternal] = useState(index);
   const [seenIndex, setSeenIndex] = useState(index);
+  const [wasOpen, setWasOpen] = useState(open);
   const controlled = onIndexChange !== undefined;
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    if (open && !controlled) {
+      setInternal(index);
+      setSeenIndex(index);
+    }
+  }
   if (!controlled && seenIndex !== index) {
     setSeenIndex(index);
     setInternal(index);
   }
-  const current = controlled ? index : internal;
+  const rawCurrent = controlled ? index : internal;
   const count = items.length;
+  const current = count > 0 ? Math.max(0, Math.min(rawCurrent, count - 1)) : 0;
 
   const move = (next: number): void => {
     if (count === 0) return;
