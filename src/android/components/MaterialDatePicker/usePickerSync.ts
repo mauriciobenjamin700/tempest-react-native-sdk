@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { type MaterialDatePickerMode, toPickerInitialDate } from './dateValue';
+import { type MaterialDatePickerMode, normalizeFieldValue, toPickerInitialDate } from './dateValue';
 
 type SyncState = {
   initial: string;
@@ -32,11 +32,11 @@ export type PickerSync = {
  * picker emitted, so any parent change, including a reset to the original
  * value or a rejected pick, shows on screen. The Kotlin picker reports its
  * selection on every mount (`LaunchedEffect`); since it is only mounted on a
- * parseable value, that echo always repeats the current value and `accept`
- * drops it by equality. No event is dropped by position, so a lost or late
- * echo can never swallow a real pick. A pick made while disabled (pointer
- * events are off, but TalkBack actions still reach Compose) bumps the `key`
- * so the picker snaps back to the value.
+ * parseable value, that echo always repeats the current value (normalized to
+ * `HH:mm` in `time` mode) and `accept` drops it by equality. No event is
+ * dropped by position, so a lost or late echo can never swallow a real pick. A
+ * pick made while disabled (pointer events are off, but TalkBack actions still
+ * reach Compose) bumps the `key` so the picker snaps back to the value.
  *
  * @param value - Controlled field value.
  * @param mode - Picker mode.
@@ -59,7 +59,7 @@ export function usePickerSync(value: string, mode: MaterialDatePickerMode): Pick
   }
 
   const accept = (next: string, disabled = false): boolean => {
-    if (next === current.emitted) {
+    if (next === normalizeFieldValue(current.emitted, mode)) {
       return false;
     }
     if (disabled) {

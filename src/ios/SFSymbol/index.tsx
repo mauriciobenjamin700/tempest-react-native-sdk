@@ -24,17 +24,26 @@ export type SFSymbolProps = {
   name: SFSymbolName;
   /** Width and height in points. Default `24`. */
   size?: number;
-  /** Theme token used as the tint. Default `text`. */
+  /**
+   * Theme token used as the tint. Default `text`. Ignored when `type` is
+   * `multicolor`, or `palette` with two or more `paletteColors`.
+   */
   color?: ThemeColor;
   /** Rendering mode. Default `monochrome`. */
   type?: SymbolType;
-  /** Theme tokens for the `palette` rendering mode, outermost layer first. */
+  /**
+   * Theme tokens for the `palette` rendering mode, outermost layer first.
+   * Requires at least two colors; with fewer, native falls back to `color`.
+   */
   paletteColors?: ThemeColor[];
   weight?: SymbolWeight;
   scale?: SymbolScale;
   /** Symbol effect (`bounce`, `pulse`, `scale`). */
   animationSpec?: AnimationSpec;
-  /** Rendered while the symbol does not exist on this iOS version. */
+  /**
+   * Rendered only when `expo-symbols` receives no symbol name; a symbol newer
+   * than the running iOS version renders blank.
+   */
   fallback?: ReactNode;
   /**
    * Announced by VoiceOver. Without it the symbol is decorative and hidden
@@ -72,13 +81,15 @@ export function SFSymbol({
   if (!assertIOS('SFSymbol')) {
     return null;
   }
+  const hasPalette = type === 'palette' && (paletteColors?.length ?? 0) >= 2;
+  const tintColor = type === 'multicolor' || hasPalette ? undefined : theme.colors[color];
 
   return (
     <SymbolView
       name={name}
       size={size}
       type={type}
-      tintColor={theme.colors[color]}
+      tintColor={tintColor}
       colors={paletteColors?.map((token) => theme.colors[token])}
       weight={weight}
       scale={scale}

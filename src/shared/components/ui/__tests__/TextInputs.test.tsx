@@ -103,6 +103,17 @@ describe('Text input primitives', () => {
     });
   });
 
+  test.each([
+    ['Textarea', Textarea],
+    ['PasswordInput', PasswordInput],
+  ] as const)('%s reads the helper text when error is empty', async (_, Field) => {
+    const { getByLabelText } = await render(
+      <Field label="Campo" helperText="Ajuda" error="" />
+    );
+
+    expect(getByLabelText('Campo').props.accessibilityHint).toBe('Ajuda');
+  });
+
   describe('PasswordInput', () => {
     test('estimatePasswordStrength matches the web heuristic', () => {
       expect(estimatePasswordStrength('')).toBe(0);
@@ -232,6 +243,41 @@ describe('Text input primitives', () => {
       expect(getByText('Fraca demais')).toBeTruthy();
       expect(queryByText('Dica')).toBeNull();
     });
+
+    test('keeps keyboard corrections off, also while revealed', async () => {
+      const { getByLabelText, getByRole } = await render(
+        <PasswordInput label="Senha" />
+      );
+      const off = { autoCapitalize: 'none', autoCorrect: false, spellCheck: false };
+
+      expect(getByLabelText('Senha').props).toMatchObject(off);
+      await fireEvent.press(getByRole('togglebutton', { name: 'Mostrar senha' }));
+      expect(getByLabelText('Senha').props).toMatchObject(off);
+    });
+
+    test('lets the consumer override the keyboard defaults', async () => {
+      const { getByLabelText } = await render(
+        <PasswordInput label="Senha" autoCapitalize="words" />
+      );
+
+      expect(getByLabelText('Senha').props.autoCapitalize).toBe('words');
+    });
+
+    test('keeps the consumer placeholder color and accessibility hint', async () => {
+      const { getByLabelText } = await render(
+        <PasswordInput
+          label="Senha"
+          placeholderTextColor="#123456"
+          accessibilityHint="Dica própria"
+          helperText="Ajuda"
+        />
+      );
+
+      expect(getByLabelText('Senha').props).toMatchObject({
+        placeholderTextColor: '#123456',
+        accessibilityHint: 'Dica própria',
+      });
+    });
   });
 
   describe('PinInput', () => {
@@ -342,6 +388,37 @@ describe('Text input primitives', () => {
       expect(cell.props.accessibilityHint).toBe('Código inválido');
       expect(getByText('Código inválido')).toBeTruthy();
       expect(queryByText('Dica')).toBeNull();
+    });
+
+    test('keeps keyboard corrections off in every cell', async () => {
+      const { getAllByLabelText } = await render(
+        <PinInput length={3} type="alphanumeric" />
+      );
+
+      for (const cell of getAllByLabelText(/^Dígito \d$/)) {
+        expect(cell.props).toMatchObject({ autoCorrect: false, spellCheck: false });
+      }
+    });
+
+    test.each([undefined, ''])(
+      'reads the helper text on the first cell only (error: %p)',
+      async (error) => {
+        const { getByLabelText } = await render(
+          <PinInput length={2} helperText="Ajuda" error={error} />
+        );
+
+        expect(getByLabelText('Dígito 1').props.accessibilityHint).toBe('Ajuda');
+        expect(getByLabelText('Dígito 2').props.accessibilityHint).toBeUndefined();
+      }
+    );
+
+    test('reads the error on every cell instead of the helper text', async () => {
+      const { getByLabelText } = await render(
+        <PinInput length={2} helperText="Ajuda" error="Inválido" />
+      );
+
+      expect(getByLabelText('Dígito 1').props.accessibilityHint).toBe('Inválido');
+      expect(getByLabelText('Dígito 2').props.accessibilityHint).toBe('Inválido');
     });
   });
 });

@@ -51,7 +51,7 @@ export function useAndroidBackHandler(
 
 /** Options of {@link useAndroidDoubleBackToExit}. */
 export type UseAndroidDoubleBackToExitOptions = {
-  /** Toast shown on the first press. Default `'Press back again to exit'`. */
+  /** Toast shown on the first press. Default `'Toque em voltar de novo para sair'`. */
   message?: string;
   /** Window, in ms, for the second press to exit. Default `2000`. */
   timeoutMs?: number;
@@ -72,7 +72,7 @@ export type UseAndroidDoubleBackToExitOptions = {
  */
 export function useAndroidDoubleBackToExit(options: UseAndroidDoubleBackToExitOptions = {}): void {
   assertAndroidPlatform('useAndroidDoubleBackToExit');
-  const { message = 'Press back again to exit', timeoutMs = 2000, enabled = true } = options;
+  const { message = 'Toque em voltar de novo para sair', timeoutMs = 2000, enabled = true } = options;
   const lastPressRef = useRef(0);
 
   useAndroidBackHandler(
