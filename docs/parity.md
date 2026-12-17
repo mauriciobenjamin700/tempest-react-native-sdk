@@ -9,7 +9,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 
 | Categoria | Total | ✅ | 🔁 | 🍎 | 🤖 | ⛔ | ⏳ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Componentes | 140 | 14 | 3 | 0 | 0 | 24 | 99 |
+| Componentes | 140 | 19 | 3 | 0 | 0 | 24 | 94 |
 | Hooks | 56 | 0 | 0 | 0 | 0 | 17 | 39 |
 | Módulos | 42 | 0 | 0 | 0 | 0 | 4 | 38 |
 
@@ -42,7 +42,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Carousel | ⏳ pendente |  |
 | Center | ⏳ pendente |  |
 | Chat | ⏳ pendente |  |
-| Checkbox | ⏳ pendente |  |
+| Checkbox | ✅ portado | exportado por `src/sdk` |
 | ChipInput | ⏳ pendente |  |
 | ClickOutside | ⛔ não se aplica | Conceito de DOM; no toque use Pressable/Modal com onRequestClose. |
 | CodeBlock | ⏳ pendente |  |
@@ -107,7 +107,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | PostInstallPrompt | ⛔ não se aplica | Instalação de PWA; o app nativo vem da loja. |
 | Progress | ⏳ pendente |  |
 | QRCode | ⏳ pendente |  |
-| Radio | ⏳ pendente |  |
+| Radio | ✅ portado | exportado por `src/sdk` |
 | RangeSlider | ⏳ pendente |  |
 | RatingStars | ⏳ pendente |  |
 | RefreshIndicator | ⏳ pendente |  |
@@ -135,7 +135,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Stepper | ⏳ pendente |  |
 | StepperInput | ⏳ pendente |  |
 | StorageUsage | ⛔ não se aplica | Depende da Storage API do navegador. |
-| Switch | ⏳ pendente |  |
+| Switch | ✅ portado | exportado por `src/sdk` |
 | SyncStatusBadge | ⏳ pendente |  |
 | Table | ⛔ não se aplica | Use DataList. |
 | Tabs | ⏳ pendente |  |
@@ -144,8 +144,8 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Timeline | ⏳ pendente |  |
 | TimePicker | ⏳ pendente |  |
 | Toast | ⏳ pendente |  |
-| Toggle | ⏳ pendente |  |
-| ToggleGroup | ⏳ pendente |  |
+| Toggle | ✅ portado | exportado por `src/sdk` |
+| ToggleGroup | ✅ portado | exportado por `src/sdk` |
 | Tooltip | ⏳ pendente |  |
 | Tour | ⏳ pendente |  |
 | Transfer | ⏳ pendente |  |

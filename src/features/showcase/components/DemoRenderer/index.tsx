@@ -6,6 +6,7 @@ import type { ShowcaseSlug } from '../../types';
 import { ButtonBadgeDemo } from '../demos/ButtonBadgeDemo';
 import { CameraDemo } from '../demos/CameraDemo';
 import { CardsListsDemo } from '../demos/CardsListsDemo';
+import { ChoiceControlsDemo } from '../demos/ChoiceControlsDemo';
 import { DisplayDemo } from '../demos/DisplayDemo';
 import { FormControlsDemo } from '../demos/FormControlsDemo';
 import { FoundationsDemo } from '../demos/FoundationsDemo';
@@ -44,5 +45,7 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <CameraDemo />;
     case 'masks':
       return <MasksDemo />;
+    case 'choice-controls':
+      return <ChoiceControlsDemo />;
   }
 }

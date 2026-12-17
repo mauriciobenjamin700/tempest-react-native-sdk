@@ -74,6 +74,24 @@ const custom = createTheme('light', { colors: { accent: '#4F6EF7' } });`,
     tags: ['avatar', 'empty', 'text', 'view', 'link', 'typography'],
   },
   {
+    slug: 'choice-controls',
+    name: 'Choice Controls',
+    category: 'UI Primitives',
+    description:
+      'Checkbox com estado indeterminado, Radio/RadioGroup, Switch, Toggle e ToggleGroup (single/multiple), controlados ou não.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { Checkbox, RadioGroup, Radio, Switch, ToggleGroup, ToggleGroupItem } from '@/shared/components/ui';
+
+<Checkbox label="Aceito os termos" checked={accepted} onChange={setAccepted} />
+<RadioGroup value={plan} onChange={setPlan}>
+  <Radio value="pro" label="Pro" />
+</RadioGroup>
+<ToggleGroup type="multiple" value={formats} onValueChange={setFormats}>
+  <ToggleGroupItem value="bold">B</ToggleGroupItem>
+</ToggleGroup>`,
+    tags: ['checkbox', 'radio', 'switch', 'toggle', 'toggle-group', 'choice', 'form'],
+  },
+  {
     slug: 'text-inputs',
     name: 'Text Inputs',
     category: 'UI Primitives',

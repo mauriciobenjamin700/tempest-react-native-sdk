@@ -13,7 +13,8 @@ export type ShowcaseSlug =
   | 'text-inputs'
   | 'modal-sheet'
   | 'camera'
-  | 'masks';
+  | 'masks'
+  | 'choice-controls';
 
 export type ShowcaseItem = {
   slug: ShowcaseSlug;
