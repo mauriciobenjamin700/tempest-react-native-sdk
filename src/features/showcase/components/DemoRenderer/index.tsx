@@ -5,6 +5,7 @@ import { useStyles } from '@/shared/hooks';
 import type { ShowcaseSlug } from '../../types';
 import { AIChatDemo } from '../demos/AIChatDemo';
 import { AndroidPlatformDemo } from '../demos/AndroidPlatformDemo';
+import { AudioDemo } from '../demos/AudioDemo';
 import { AuthFlowDemo } from '../demos/AuthFlowDemo';
 import { ButtonBadgeDemo } from '../demos/ButtonBadgeDemo';
 import { CameraDemo } from '../demos/CameraDemo';
@@ -82,6 +83,8 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <ChoiceControlsDemo />;
     case 'layout-display':
       return <LayoutDisplayDemo />;
+    case 'audio':
+      return <AudioDemo />;
     case 'forms':
       return <FormsDemo />;
     case 'hooks':

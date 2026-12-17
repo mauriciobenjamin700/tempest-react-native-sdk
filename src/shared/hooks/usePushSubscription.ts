@@ -1,0 +1,187 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+import {
+  addPushNotificationListener,
+  addPushResponseListener,
+  ExpoPushClient,
+  isPushSupported,
+  PushUnsubscribeError,
+  type PushClientConfig,
+  type PushNotification,
+  type PushNotificationResponse,
+  type PushPermission,
+  type PushToken,
+} from '@/services/push';
+
+/** What {@link usePushSubscription} returns. */
+export interface UsePushSubscriptionResult {
+  /** True on Android and iOS. */
+  supported: boolean;
+  /** Current permission, or `"unsupported"`. */
+  permission: PushPermission;
+  /** True when a token is registered on this device. */
+  subscribed: boolean;
+  /** True while a subscribe/unsubscribe call is in flight. */
+  loading: boolean;
+  /** Last error thrown by subscribe/unsubscribe, if any. */
+  error: Error | null;
+  /** Native addition: the registered token, or `null`. */
+  token: PushToken | null;
+  subscribe: () => Promise<void>;
+  unsubscribe: () => Promise<void>;
+  /** Re-read the permission and subscription state. */
+  refresh: () => Promise<void>;
+}
+
+function toError(error: unknown): Error {
+  return error instanceof Error ? error : new Error(String(error));
+}
+
+/**
+ * React hook around {@link ExpoPushClient}: tracks permission, token and
+ * loading state and exposes `subscribe`/`unsubscribe`, with the same result
+ * shape as the web SDK's `usePushSubscription` (plus `token`). The config takes
+ * `onSubscribe(token)` instead of a VAPID key; callbacks are read from the
+ * latest render. On mount it restores `subscribed`/`token` from the OS when the
+ * permission is already granted, so a cold start can still `unsubscribe`.
+ *
+ * @param config - Backend callbacks and token options.
+ * @returns Push state and actions.
+ */
+export function usePushSubscription(config: PushClientConfig): UsePushSubscriptionResult {
+  const configRef = useRef<PushClientConfig>(config);
+  useEffect(() => {
+    configRef.current = config;
+  });
+  const { tokenType, projectId } = config;
+  const channelKey = JSON.stringify(config.androidChannel ?? null);
+  const clientRef = useRef<ExpoPushClient | null>(null);
+  const [supported] = useState<boolean>(() => isPushSupported());
+  const [permission, setPermission] = useState<PushPermission>(supported ? 'default' : 'unsupported');
+  const [token, setToken] = useState<PushToken | null>(null);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [error, setError] = useState<Error | null>(null);
+
+  const getClient = useCallback((): ExpoPushClient => {
+    if (!clientRef.current) {
+      clientRef.current = new ExpoPushClient({
+        tokenType,
+        projectId,
+        androidChannel: JSON.parse(channelKey) ?? undefined,
+        onSubscribe: (next) => configRef.current.onSubscribe(next),
+        onUnsubscribe: (next) => configRef.current.onUnsubscribe?.(next),
+      });
+    }
+    return clientRef.current;
+  }, [tokenType, projectId, channelKey]);
+
+  const refresh = useCallback(async () => {
+    if (!supported) return;
+    try {
+      const client = getClient();
+      const nextPermission = await client.getPermission();
+      const active = await client.isSubscribed();
+      const nextToken = active ? await client.getSubscription() : null;
+      setPermission(nextPermission);
+      setToken(nextToken);
+    } catch (err) {
+      setError(toError(err));
+    }
+  }, [getClient, supported]);
+
+  useEffect(() => {
+    clientRef.current = null;
+    let cancelled = false;
+    if (!supported) return;
+    const client = getClient();
+    (async () => {
+      const nextPermission = await client.getPermission();
+      if (cancelled) return;
+      setPermission(nextPermission);
+      const nextToken = nextPermission === 'granted' ? await client.getSubscription() : null;
+      if (!cancelled) setToken(nextToken);
+    })().catch((err: unknown) => {
+      if (!cancelled) setError(toError(err));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [getClient, supported]);
+
+  const subscribe = useCallback(async () => {
+    if (!supported) return;
+    const client = getClient();
+    setLoading(true);
+    setError(null);
+    try {
+      setToken(await client.subscribe());
+    } catch (err) {
+      setError(toError(err));
+      throw err;
+    } finally {
+      setPermission(await client.getPermission().catch(() => 'denied' as const));
+      setLoading(false);
+    }
+  }, [getClient, supported]);
+
+  const unsubscribe = useCallback(async () => {
+    if (!supported) return;
+    const client = getClient();
+    setLoading(true);
+    setError(null);
+    try {
+      await client.unsubscribe();
+      setToken(null);
+    } catch (err) {
+      if (err instanceof PushUnsubscribeError && err.deviceUnsubscribed) setToken(null);
+      setError(toError(err));
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  }, [getClient, supported]);
+
+  return {
+    supported,
+    permission,
+    subscribed: token !== null,
+    loading,
+    error,
+    token,
+    subscribe,
+    unsubscribe,
+    refresh,
+  };
+}
+
+/** Options of {@link usePushNotificationListeners}. */
+export interface UsePushNotificationListenersOptions {
+  /** Called for each notification received while the app runs. */
+  onNotification?: (notification: PushNotification) => void;
+  /** Called when the user taps a notification. */
+  onResponse?: (response: PushNotificationResponse) => void;
+}
+
+/**
+ * Listen to received notifications and taps for the lifetime of a component.
+ * Native-only addition (the web SDK handles messages in the service worker).
+ * Callbacks are read from the latest render.
+ *
+ * @param options - The two listeners.
+ */
+export function usePushNotificationListeners(options: UsePushNotificationListenersOptions): void {
+  const ref = useRef<UsePushNotificationListenersOptions>(options);
+  useEffect(() => {
+    ref.current = options;
+  });
+  useEffect(() => {
+    const removeReceived = addPushNotificationListener((notification) =>
+      ref.current.onNotification?.(notification)
+    );
+    const removeResponse = addPushResponseListener((response) => ref.current.onResponse?.(response));
+    return () => {
+      removeReceived();
+      removeResponse();
+    };
+  }, []);
+}

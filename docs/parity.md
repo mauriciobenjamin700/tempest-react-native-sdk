@@ -11,7 +11,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Componentes | 140 | 109 | 10 | 0 | 0 | 21 | 0 |
 | Hooks | 56 | 38 | 0 | 0 | 0 | 18 | 0 |
-| Módulos | 42 | 11 | 2 | 0 | 0 | 4 | 25 |
+| Módulos | 42 | 22 | 2 | 0 | 0 | 4 | 14 |
 
 ## Componentes
 
@@ -223,35 +223,35 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 
 | Item | Status | Observação |
 | --- | --- | --- |
-| access | ⏳ pendente |  |
+| access | ✅ portado |  |
 | app | ⏳ pendente |  |
-| audio | ⏳ pendente |  |
-| auth | ⏳ pendente |  |
+| audio | ✅ portado |  |
+| auth | ✅ portado | Portado em src/services/auth; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/auth/index.ts. |
 | br | ✅ portado |  |
-| capture | ⏳ pendente |  |
+| capture | ✅ portado |  |
 | charts | 🔁 equivalente nativo | `AreaChart, BarChart, LineChart, PieChart` — Exportados da raiz e desenhados com react-native-svg (sem recharts). RadarChart e as escalas de token CSS (sequentialScale/divergingScale) ainda não portados. |
 | data | ✅ portado |  |
 | editor | ⛔ não se aplica | Editor rich text baseado em DOM. |
 | error-boundary | ✅ portado |  |
 | feature-flags | ⏳ pendente |  |
 | forms | ✅ portado |  |
-| geo | ⏳ pendente |  |
+| geo | ✅ portado | Portado em src/services/geo; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/geo/index.ts. |
 | http | ✅ portado |  |
 | i18n | ✅ portado |  |
 | icons | ⏳ pendente |  |
-| imaging | ⏳ pendente |  |
+| imaging | ✅ portado |  |
 | logger | ✅ portado |  |
 | neural | ⏳ pendente |  |
 | node-css-loader | ⛔ não se aplica | Loader de CSS para Node; o app não usa CSS. |
-| oauth | ⏳ pendente |  |
-| offline | ⏳ pendente |  |
+| oauth | ✅ portado |  |
+| offline | ✅ portado | Portado em src/services/offline; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/offline/index.ts. |
 | payments | ⏳ pendente |  |
 | perf | ⏳ pendente |  |
-| push | ⏳ pendente |  |
+| push | ✅ portado |  |
 | query | ✅ portado |  |
 | router | ⏳ pendente |  |
-| share | ⏳ pendente |  |
-| speech | ⏳ pendente |  |
+| share | ✅ portado | exportado por `src/sdk` |
+| speech | ✅ portado |  |
 | sse | ⏳ pendente |  |
 | store | ✅ portado |  |
 | styles | 🔁 equivalente nativo | `createStyles / useStyles + tokens de src/styles` — O módulo web entrega CSS; no nativo os estilos são StyleSheet tipado a partir dos mesmos tokens. |

@@ -622,22 +622,23 @@
   },
   "modules": {
     "access": {
-      "status": "pending"
+      "status": "ported"
     },
     "app": {
       "status": "pending"
     },
     "audio": {
-      "status": "pending"
+      "status": "ported"
     },
     "auth": {
-      "status": "pending"
+      "status": "ported",
+      "note": "Portado em src/services/auth; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/auth/index.ts."
     },
     "br": {
       "status": "ported"
     },
     "capture": {
-      "status": "pending"
+      "status": "ported"
     },
     "charts": {
       "status": "native-equivalent",
@@ -661,7 +662,8 @@
       "status": "ported"
     },
     "geo": {
-      "status": "pending"
+      "status": "ported",
+      "note": "Portado em src/services/geo; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/geo/index.ts."
     },
     "http": {
       "status": "ported"
@@ -673,7 +675,7 @@
       "status": "pending"
     },
     "imaging": {
-      "status": "pending"
+      "status": "ported"
     },
     "logger": {
       "status": "ported"
@@ -686,10 +688,11 @@
       "reason": "Loader de CSS para Node; o app não usa CSS."
     },
     "oauth": {
-      "status": "pending"
+      "status": "ported"
     },
     "offline": {
-      "status": "pending"
+      "status": "ported",
+      "note": "Portado em src/services/offline; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/offline/index.ts."
     },
     "payments": {
       "status": "pending"
@@ -698,7 +701,7 @@
       "status": "pending"
     },
     "push": {
-      "status": "pending"
+      "status": "ported"
     },
     "query": {
       "status": "ported"
@@ -707,10 +710,11 @@
       "status": "pending"
     },
     "share": {
-      "status": "pending"
+      "status": "ported",
+      "note": "Portado em src/services/share; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/share/index.ts."
     },
     "speech": {
-      "status": "pending"
+      "status": "ported"
     },
     "sse": {
       "status": "pending"
