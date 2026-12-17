@@ -50,6 +50,19 @@ The build page on expo.dev lets you download the result: a simulator `.app` bund
 
 ---
 
+## Android Emulator from WSL2 (No Linux SDK)
+
+Developing inside WSL2? Use the Android Studio emulator already installed on Windows: the Linux `adb` client talks to the Windows adb server, the emulator runs natively on Windows, and Metro stays in WSL. The only Linux dependency is `sudo apt install adb`; WSL must use `networkingMode=mirrored`.
+
+```bash
+npm run wsl:android -- install   # adb/emulator shims + bridge ANDROID_HOME
+export ANDROID_HOME="$HOME/.local/share/android-wsl/sdk"
+android-wsl up Pixel_7_Pro       # boots the Windows AVD and waits for it
+npx expo start --android         # no --localhost: the device reaches Metro via LAN IP
+```
+
+Full guide, limits, and troubleshooting (PT-BR): [`docs/wsl-android-emulator.md`](docs/wsl-android-emulator.md).
+
 ## Architecture
 
 ```text
