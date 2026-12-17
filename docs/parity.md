@@ -9,7 +9,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 
 | Categoria | Total | ✅ | 🔁 | 🍎 | 🤖 | ⛔ | ⏳ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Componentes | 140 | 70 | 7 | 0 | 0 | 24 | 39 |
+| Componentes | 140 | 78 | 7 | 0 | 0 | 24 | 31 |
 | Hooks | 56 | 0 | 0 | 0 | 0 | 17 | 39 |
 | Módulos | 42 | 1 | 1 | 0 | 0 | 4 | 36 |
 
@@ -37,9 +37,9 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | BottomSheet | 🔁 equivalente nativo | `ModalSheet` — Folha modal nativa. |
 | Breadcrumbs | ⛔ não se aplica | Padrão web; no mobile a navegação é por stack com botão voltar. |
 | Button | ✅ portado | exportado por `src/sdk` |
-| Calendar | ⏳ pendente |  |
+| Calendar | ✅ portado | exportado por `src/sdk` |
 | Card | ✅ portado | exportado por `src/sdk` |
-| Carousel | ⏳ pendente |  |
+| Carousel | ✅ portado | exportado por `src/sdk` |
 | Center | ✅ portado | exportado por `src/sdk` |
 | Chat | ⏳ pendente |  |
 | Checkbox | ✅ portado | exportado por `src/sdk` |
@@ -55,8 +55,8 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | CopyButton | ⏳ pendente |  |
 | DataList | ⏳ pendente |  |
 | DataTable | ⛔ não se aplica | Use DataList. |
-| DatePicker | ⏳ pendente |  |
-| DateRangePicker | ⏳ pendente |  |
+| DatePicker | ✅ portado | exportado por `src/sdk` |
+| DateRangePicker | ✅ portado | exportado por `src/sdk` |
 | DescriptionList | ⏳ pendente |  |
 | Divider | ✅ portado | exportado por `src/sdk` |
 | Drawer | ✅ portado | exportado por `src/sdk` |
@@ -98,7 +98,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | NProgress | ⛔ não se aplica | Barra de progresso de navegação de página web. |
 | OfflineIndicator | ✅ portado | exportado por `src/sdk` |
 | Page | ✅ portado | exportado por `src/sdk` |
-| Pagination | ⏳ pendente |  |
+| Pagination | ✅ portado | exportado por `src/sdk` |
 | PasswordInput | ✅ portado | exportado por `src/sdk` |
 | PerfHud | ⛔ não se aplica | Métricas de navegador; use as ferramentas de dev do React Native. |
 | PinInput | ✅ portado | exportado por `src/sdk` |
@@ -132,7 +132,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Sparkline | ⏳ pendente |  |
 | Spinner | ✅ portado | exportado por `src/sdk` |
 | Stat | ✅ portado | exportado por `src/sdk` |
-| Stepper | ⏳ pendente |  |
+| Stepper | ✅ portado | exportado por `src/sdk` |
 | StepperInput | ✅ portado | exportado por `src/sdk` |
 | StorageUsage | ⛔ não se aplica | Depende da Storage API do navegador. |
 | Switch | ✅ portado | exportado por `src/sdk` |
@@ -142,7 +142,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Tag | ✅ portado | exportado por `src/sdk` |
 | Textarea | ✅ portado | exportado por `src/sdk` |
 | Timeline | ⏳ pendente |  |
-| TimePicker | ⏳ pendente |  |
+| TimePicker | ✅ portado | exportado por `src/sdk` |
 | Toast | 🔁 equivalente nativo | `ToastProvider / useToast` — A pasta web exporta ToastProvider e useToast; mesmos nomes e mesma API aqui, pilha sem portal. |
 | Toggle | ✅ portado | exportado por `src/sdk` |
 | ToggleGroup | ✅ portado | exportado por `src/sdk` |
@@ -156,7 +156,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | VirtualList | ⏳ pendente |  |
 | VirtualTable | ⛔ não se aplica | Use DataList. |
 | VisuallyHidden | ⛔ não se aplica | Use accessibilityLabel/accessibilityHint. |
-| Wizard | ⏳ pendente |  |
+| Wizard | ✅ portado | exportado por `src/sdk` |
 
 ## Hooks
 

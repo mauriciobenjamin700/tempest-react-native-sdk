@@ -9,6 +9,7 @@ import { CameraDemo } from '../demos/CameraDemo';
 import { CardsListsDemo } from '../demos/CardsListsDemo';
 import { ChoiceControlsDemo } from '../demos/ChoiceControlsDemo';
 import { DataDisplayDemo } from '../demos/DataDisplayDemo';
+import { DatePickersDemo } from '../demos/DatePickersDemo';
 import { DisplayDemo } from '../demos/DisplayDemo';
 import { FeedbackDisplayDemo } from '../demos/FeedbackDisplayDemo';
 import { FormControlsDemo } from '../demos/FormControlsDemo';
@@ -20,6 +21,7 @@ import { LayoutHelpersDemo } from '../demos/LayoutHelpersDemo';
 import { MasksDemo } from '../demos/MasksDemo';
 import { ModalSheetDemo } from '../demos/ModalSheetDemo';
 import { NavigationShellDemo } from '../demos/NavigationShellDemo';
+import { NavigationStepsDemo } from '../demos/NavigationStepsDemo';
 import { OverlayDialogsDemo } from '../demos/OverlayDialogsDemo';
 import { OverlayPopoversDemo } from '../demos/OverlayPopoversDemo';
 import { OverlayStatusDemo } from '../demos/OverlayStatusDemo';
@@ -66,6 +68,10 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <ChoiceControlsDemo />;
     case 'layout-display':
       return <LayoutDisplayDemo />;
+    case 'navigation-steps':
+      return <NavigationStepsDemo />;
+    case 'date-pickers':
+      return <DatePickersDemo />;
     case 'navigation-shell':
       return <NavigationShellDemo />;
     case 'layout-helpers':

@@ -192,6 +192,36 @@ const phone = formatPhoneBR('11987654321'); // "(11) 98765-4321"`,
     tags: ['masks', 'cpf', 'phone', 'format', 'utils'],
   },
   {
+    slug: 'navigation-steps',
+    name: 'Navigation & Steps',
+    category: 'UI Primitives',
+    description:
+      'Stepper, Wizard com validação assíncrona por passo, Pagination com tamanhos de página e Carousel com swipe.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { Carousel, Pagination, Stepper, Wizard } from '@/shared/components/ui';
+
+<Stepper steps={[{ label: 'Conta' }, { label: 'Revisão' }]} current={0} />
+<Wizard steps={steps} onComplete={submit} />
+<Pagination page={page} totalPages={12} onPageChange={setPage} />
+<Carousel loop>{slides}</Carousel>`,
+    tags: ['stepper', 'wizard', 'pagination', 'carousel', 'steps', 'navigation'],
+  },
+  {
+    slug: 'date-pickers',
+    name: 'Date & Time Pickers',
+    category: 'UI Primitives',
+    description:
+      'Calendar, DateRangePicker, DatePicker (date, datetime-local, time, month) e TimePicker em JS puro, com nomes via Intl.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { Calendar, DatePicker, DateRangePicker, TimePicker } from '@/shared/components/ui';
+
+<Calendar value={day} onChange={setDay} weekStartsOn={1} />
+<DateRangePicker value={range} onChange={setRange} />
+<DatePicker label="Data" value={date} onChange={setDate} min="2026-01-01" />
+<TimePicker value={time} onChange={setTime} minuteStep={15} />`,
+    tags: ['calendar', 'date', 'time', 'picker', 'range', 'datepicker', 'timepicker'],
+  },
+  {
     slug: 'navigation-shell',
     name: 'Navigation Shell',
     category: 'UI Primitives',
