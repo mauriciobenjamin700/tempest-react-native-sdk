@@ -23,8 +23,12 @@ export type PreloadableLazy<T extends AnyComponent> = ReturnType<typeof lazy<T>>
 
 /**
  * `React.lazy` with retries and exponential backoff, plus `preload()`. Same
- * options as the web SDK. A failed load is forgotten, so the next render
- * tries again instead of rethrowing the cached rejection.
+ * options as the web SDK. A failed load is forgotten by `preload()`, so the
+ * next `preload()` tries again. The rendered component is not reset:
+ * `React.lazy` caches the final rejection in its own payload, so an error
+ * boundary that re-renders the same component rethrows that error without a
+ * new attempt. To retry after the final failure, create a new
+ * `lazyWithRetry` component (e.g. keyed by the boundary's reset count).
  *
  * Native divergence: `reloadOnFinalFailure` only acts on web (there is no
  * page to reload in an app); on Android/iOS the last error reaches the
