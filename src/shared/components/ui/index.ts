@@ -167,6 +167,48 @@ export {
   type ToggleGroupProps,
   type ToggleGroupType,
 } from './ToggleGroup';
+export { DataList, type DataListProps } from './DataList';
+export { VirtualList, type VirtualListProps } from './VirtualList';
+export { Masonry, type MasonryProps } from './Masonry';
+export {
+  DescriptionList,
+  type DescriptionListItem,
+  type DescriptionListProps,
+} from './DescriptionList';
+export {
+  Timeline,
+  type TimelineItem,
+  type TimelineMarker,
+  type TimelineProps,
+} from './Timeline';
+export { TreeView, type TreeNode, type TreeViewProps } from './TreeView';
+export {
+  Transfer,
+  type TransferItem,
+  type TransferProps,
+  type TransferSide,
+} from './Transfer';
+export {
+  applyFilters,
+  describeFilter,
+  FilterBar,
+  filtersFromSearchParams,
+  filtersToQueryParams,
+  filtersToSearchParams,
+  operatorsFor,
+  type Filter,
+  type FilterBarProps,
+  type FilterField,
+  type FilterFieldType,
+  type FilterOperator,
+  type FiltersToQueryParamsOptions,
+  type FilterWords,
+} from './FilterBar';
+export {
+  FilterPanel,
+  type FilterPanelLabels,
+  type FilterPanelProps,
+} from './FilterPanel';
 export { Stepper, type StepItem, type StepperProps } from './Stepper';
 export {
   Wizard,

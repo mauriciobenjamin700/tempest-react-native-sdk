@@ -9,9 +9,11 @@ import { CameraDemo } from '../demos/CameraDemo';
 import { CardsListsDemo } from '../demos/CardsListsDemo';
 import { ChoiceControlsDemo } from '../demos/ChoiceControlsDemo';
 import { DataDisplayDemo } from '../demos/DataDisplayDemo';
+import { DataListsDemo } from '../demos/DataListsDemo';
 import { DatePickersDemo } from '../demos/DatePickersDemo';
 import { DisplayDemo } from '../demos/DisplayDemo';
 import { FeedbackDisplayDemo } from '../demos/FeedbackDisplayDemo';
+import { FiltersDemo } from '../demos/FiltersDemo';
 import { FormControlsDemo } from '../demos/FormControlsDemo';
 import { FormSelectsDemo } from '../demos/FormSelectsDemo';
 import { FoundationsDemo } from '../demos/FoundationsDemo';
@@ -28,6 +30,7 @@ import { OverlayStatusDemo } from '../demos/OverlayStatusDemo';
 import { SlidersDemo } from '../demos/SlidersDemo';
 import { TextInputsDemo } from '../demos/TextInputsDemo';
 import { ToastNotificationsDemo } from '../demos/ToastNotificationsDemo';
+import { TreeTransferDemo } from '../demos/TreeTransferDemo';
 import { createStyles } from './styles.module';
 
 export type DemoRendererProps = {
@@ -68,6 +71,12 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <ChoiceControlsDemo />;
     case 'layout-display':
       return <LayoutDisplayDemo />;
+    case 'data-lists':
+      return <DataListsDemo />;
+    case 'tree-transfer':
+      return <TreeTransferDemo />;
+    case 'filters':
+      return <FiltersDemo />;
     case 'navigation-steps':
       return <NavigationStepsDemo />;
     case 'date-pickers':

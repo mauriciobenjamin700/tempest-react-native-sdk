@@ -179,6 +179,22 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.Slider).toBe('function');
     expect(typeof TempestSDK.StepperInput).toBe('function');
 
+    expect(typeof TempestSDK.DataList).toBe('function');
+    expect(typeof TempestSDK.VirtualList).toBe('function');
+    expect(typeof TempestSDK.Masonry).toBe('function');
+    expect(typeof TempestSDK.DescriptionList).toBe('function');
+    expect(typeof TempestSDK.Timeline).toBe('function');
+    expect(typeof TempestSDK.TreeView).toBe('function');
+    expect(typeof TempestSDK.Transfer).toBe('function');
+    expect(typeof TempestSDK.FilterBar).toBe('function');
+    expect(typeof TempestSDK.applyFilters).toBe('function');
+    expect(typeof TempestSDK.describeFilter).toBe('function');
+    expect(typeof TempestSDK.filtersFromSearchParams).toBe('function');
+    expect(typeof TempestSDK.filtersToQueryParams).toBe('function');
+    expect(typeof TempestSDK.filtersToSearchParams).toBe('function');
+    expect(typeof TempestSDK.operatorsFor).toBe('function');
+    expect(typeof TempestSDK.FilterPanel).toBe('function');
+
     expect(typeof TempestSDK.ModalSheet).toBe('function');
     expect(typeof TempestSDK.ContextMenu).toBe('function');
     expect(typeof TempestSDK.DropdownMenu).toBe('function');

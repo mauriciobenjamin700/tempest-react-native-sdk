@@ -104,8 +104,9 @@
       "status": "pending"
     },
     "DataTable": {
-      "status": "not-applicable",
-      "reason": "Use DataList."
+      "status": "native-equivalent",
+      "as": "DataList",
+      "note": "Tabela com colunas não cabe no celular; cada linha vira um item da DataList (use applyFilters/FilterBar para filtrar)."
     },
     "DatePicker": {
       "status": "pending"
@@ -363,8 +364,9 @@
       "status": "pending"
     },
     "Table": {
-      "status": "not-applicable",
-      "reason": "Use DataList."
+      "status": "native-equivalent",
+      "as": "DataList",
+      "note": "Tabela vira lista: cada linha é um item renderizado por renderItem."
     },
     "Tabs": {
       "status": "pending"
@@ -418,8 +420,9 @@
       "status": "pending"
     },
     "VirtualTable": {
-      "status": "not-applicable",
-      "reason": "Use DataList."
+      "status": "native-equivalent",
+      "as": "DataList",
+      "note": "Linhas viram itens de lista como na DataList; para milhares de linhas use VirtualList (FlatList)."
     },
     "VisuallyHidden": {
       "status": "not-applicable",

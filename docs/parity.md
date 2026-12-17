@@ -9,7 +9,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 
 | Categoria | Total | ✅ | 🔁 | 🍎 | 🤖 | ⛔ | ⏳ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Componentes | 140 | 78 | 7 | 0 | 0 | 24 | 31 |
+| Componentes | 140 | 87 | 10 | 0 | 0 | 21 | 22 |
 | Hooks | 56 | 0 | 0 | 0 | 0 | 17 | 39 |
 | Módulos | 42 | 1 | 1 | 0 | 0 | 4 | 36 |
 
@@ -53,11 +53,11 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | ConfirmDialog | ✅ portado | exportado por `src/sdk` |
 | ContextMenu | ✅ portado | exportado por `src/sdk` |
 | CopyButton | ⏳ pendente |  |
-| DataList | ⏳ pendente |  |
-| DataTable | ⛔ não se aplica | Use DataList. |
+| DataList | ✅ portado | exportado por `src/sdk` |
+| DataTable | 🔁 equivalente nativo | `DataList` — Tabela com colunas não cabe no celular; cada linha vira um item da DataList (use applyFilters/FilterBar para filtrar). |
 | DatePicker | ✅ portado | exportado por `src/sdk` |
 | DateRangePicker | ✅ portado | exportado por `src/sdk` |
-| DescriptionList | ⏳ pendente |  |
+| DescriptionList | ✅ portado | exportado por `src/sdk` |
 | Divider | ✅ portado | exportado por `src/sdk` |
 | Drawer | ✅ portado | exportado por `src/sdk` |
 | DropdownMenu | ✅ portado | exportado por `src/sdk` |
@@ -66,8 +66,8 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | ErrorState | ✅ portado | exportado por `src/sdk` |
 | ErrorText | ✅ portado | exportado por `src/sdk` |
 | FileUpload | ⏳ pendente |  |
-| FilterBar | ⏳ pendente |  |
-| FilterPanel | ⏳ pendente |  |
+| FilterBar | ✅ portado | exportado por `src/sdk` |
+| FilterPanel | ✅ portado | exportado por `src/sdk` |
 | FloatingActionButton | ✅ portado | exportado por `src/sdk` |
 | Footer | ⛔ não se aplica | Rodapé de site; no app use AppTabs ou ações na tela. |
 | For | ✅ portado | exportado por `src/sdk` |
@@ -85,7 +85,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Lightbox | ✅ portado | exportado por `src/sdk` |
 | ListTile | 🔁 equivalente nativo | `ListRow` — Linha de lista com ícone, título e ação. |
 | Markdown | ⏳ pendente |  |
-| Masonry | ⏳ pendente |  |
+| Masonry | ✅ portado | exportado por `src/sdk` |
 | Menubar | ⛔ não se aplica | Barra de menus de desktop; sem equivalente mobile. |
 | Modal | ✅ portado | exportado por `src/sdk` |
 | ModalsManager | 🔁 equivalente nativo | `ModalsProvider / useModals` — A pasta web exporta ModalsProvider e useModals; mesmos nomes e mesma API aqui, cada entrada é um Modal nativo. |
@@ -137,24 +137,24 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | StorageUsage | ⛔ não se aplica | Depende da Storage API do navegador. |
 | Switch | ✅ portado | exportado por `src/sdk` |
 | SyncStatusBadge | ✅ portado | exportado por `src/sdk` |
-| Table | ⛔ não se aplica | Use DataList. |
+| Table | 🔁 equivalente nativo | `DataList` — Tabela vira lista: cada linha é um item renderizado por renderItem. |
 | Tabs | ✅ portado | exportado por `src/sdk` |
 | Tag | ✅ portado | exportado por `src/sdk` |
 | Textarea | ✅ portado | exportado por `src/sdk` |
-| Timeline | ⏳ pendente |  |
+| Timeline | ✅ portado | exportado por `src/sdk` |
 | TimePicker | ✅ portado | exportado por `src/sdk` |
 | Toast | 🔁 equivalente nativo | `ToastProvider / useToast` — A pasta web exporta ToastProvider e useToast; mesmos nomes e mesma API aqui, pilha sem portal. |
 | Toggle | ✅ portado | exportado por `src/sdk` |
 | ToggleGroup | ✅ portado | exportado por `src/sdk` |
 | Tooltip | ✅ portado | exportado por `src/sdk` |
 | Tour | ✅ portado | exportado por `src/sdk` |
-| Transfer | ⏳ pendente |  |
-| TreeView | ⏳ pendente |  |
+| Transfer | ✅ portado | exportado por `src/sdk` |
+| TreeView | ✅ portado | exportado por `src/sdk` |
 | TruncateText | ✅ portado | exportado por `src/sdk` |
 | UpdatePrompt | ⛔ não se aplica | Atualização de service worker; no nativo use expo-updates. |
 | VideoPlayer | ⏳ pendente |  |
-| VirtualList | ⏳ pendente |  |
-| VirtualTable | ⛔ não se aplica | Use DataList. |
+| VirtualList | ✅ portado | exportado por `src/sdk` |
+| VirtualTable | 🔁 equivalente nativo | `DataList` — Linhas viram itens de lista como na DataList; para milhares de linhas use VirtualList (FlatList). |
 | VisuallyHidden | ⛔ não se aplica | Use accessibilityLabel/accessibilityHint. |
 | Wizard | ✅ portado | exportado por `src/sdk` |
 

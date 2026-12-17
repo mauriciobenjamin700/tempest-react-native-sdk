@@ -192,6 +192,47 @@ const phone = formatPhoneBR('11987654321'); // "(11) 98765-4321"`,
     tags: ['masks', 'cpf', 'phone', 'format', 'utils'],
   },
   {
+    slug: 'data-lists',
+    name: 'Data Lists',
+    category: 'UI Primitives',
+    description:
+      'DataList, VirtualList sobre FlatList, Masonry por altura medida, DescriptionList e Timeline de eventos.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { DataList, Timeline, VirtualList } from '@/shared/components/ui';
+
+<DataList items={orders} keyExtractor={(o) => o.id} renderItem={(o) => o.label} empty="Sem pedidos" />
+<VirtualList items={logs} itemHeight={44} height={400} label="Eventos" renderItem={(log) => log.text} />
+<Timeline items={[{ id: '1', title: 'Pedido criado', meta: '10:24' }]} />`,
+    tags: ['data-list', 'virtual-list', 'flatlist', 'masonry', 'description-list', 'timeline', 'list'],
+  },
+  {
+    slug: 'tree-transfer',
+    name: 'Tree & Transfer',
+    category: 'UI Primitives',
+    description:
+      'TreeView acessível com foco por teclado e ações de expandir, e Transfer para escolher um subconjunto de um catálogo.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { Transfer, TreeView } from '@/shared/components/ui';
+
+<TreeView nodes={nodes} defaultExpandedIds={['vendas']} onSelect={(node) => open(node.id)} />
+<Transfer items={allRoles} value={roles} onChange={setRoles} />`,
+    tags: ['tree', 'tree-view', 'hierarchy', 'transfer', 'dual-list', 'permissions'],
+  },
+  {
+    slug: 'filters',
+    name: 'Filters',
+    category: 'UI Primitives',
+    description:
+      'FilterBar com chips e editor de filtro, applyFilters em memória e FilterPanel com grade que segue a largura.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { applyFilters, FilterBar, FilterPanel } from '@/shared/components/ui';
+
+<FilterBar fields={FIELDS} value={filters} onChange={setFilters} />
+const visible = applyFilters(orders, filters);
+<FilterPanel onApply={apply} onClear={clear}>{fields}</FilterPanel>`,
+    tags: ['filter', 'filter-bar', 'filter-panel', 'search', 'query'],
+  },
+  {
     slug: 'navigation-steps',
     name: 'Navigation & Steps',
     category: 'UI Primitives',
