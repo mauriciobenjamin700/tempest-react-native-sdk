@@ -63,11 +63,16 @@ export function createStyles(theme: AppTheme) {
       alignSelf: 'center',
       width: '100%',
       maxWidth: 380,
+      flexShrink: 1,
       gap: theme.spacing.md,
       padding: theme.spacing.md,
       borderRadius: theme.radius.lg,
       backgroundColor: theme.colors.background,
       ...theme.shadows.md,
+    },
+    scroll: {
+      flexGrow: 0,
+      flexShrink: 1,
     },
     actions: {
       flexDirection: 'row',

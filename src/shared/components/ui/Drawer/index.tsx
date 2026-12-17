@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 import {
   Animated,
   Platform,
-  Pressable,
   ScrollView,
   type StyleProp,
   View,
@@ -14,6 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStyles } from '@/shared/hooks';
 import { renderTextChildren, textOf } from '@/shared/utils';
 
+import { OverlayBackdrop } from '../internal/OverlayBackdrop';
 import { OverlayHeader } from '../internal/OverlayHeader';
 import { OverlayWindow } from '../internal/OverlayWindow';
 import { useEnterTransition } from '../internal/useEnterTransition';
@@ -100,23 +100,25 @@ export function Drawer({
       <View aria-hidden style={styles.handle} />
     ) : null;
 
+  const isWeb = Platform.OS === 'web';
+
   return (
-    <OverlayWindow open={open} onRequestClose={closeOnEsc ? onClose : undefined}>
+    <OverlayWindow
+      open={open}
+      label={textOf(title)}
+      onRequestClose={closeOnEsc ? onClose : undefined}>
       <View style={styles.root}>
         <Animated.View style={[styles.backdrop, { opacity: progress }]}>
-          <Pressable
+          <OverlayBackdrop
             testID={testID ? `${testID}-backdrop` : 'tempest-drawer-backdrop'}
-            accessible={false}
-            aria-hidden
             style={styles.fill}
             onPress={closeOnBackdrop ? onClose : undefined}
           />
         </Animated.View>
         <Animated.View
           testID={testID}
-          role="dialog"
-          aria-modal
-          aria-label={Platform.OS === 'web' ? textOf(title) : undefined}
+          role={isWeb ? undefined : 'dialog'}
+          aria-modal={isWeb ? undefined : true}
           style={[
             styles.panel,
             styles[`edge_${effective}`],

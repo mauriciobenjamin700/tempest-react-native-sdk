@@ -142,6 +142,20 @@ describe('Choice controls', () => {
       expect(groupChange).not.toHaveBeenCalled();
       expect(radioChange).not.toHaveBeenCalled();
     });
+
+    test('a disabled radio stays disabled inside an enabled group', async () => {
+      const onChange = jest.fn();
+      const { getByRole } = await render(
+        <RadioGroup disabled={false} onChange={onChange}>
+          <Radio value="a" label="A" disabled />
+        </RadioGroup>
+      );
+
+      await fireEvent.press(getByRole('radio'));
+
+      expect(onChange).not.toHaveBeenCalled();
+      expect(getByRole('radio').props.accessibilityState.disabled).toBe(true);
+    });
   });
 
   describe('Switch', () => {

@@ -26,7 +26,7 @@ export type WizardControls = {
   activeIndex: number;
   /** The current step. */
   step: WizardStep;
-  /** `true` while a `validate` promise is pending. */
+  /** `true` while a `validate` or `onComplete` promise is pending. */
   validating: boolean;
   isFirst: boolean;
   isLast: boolean;

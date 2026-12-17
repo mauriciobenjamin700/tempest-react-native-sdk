@@ -37,7 +37,7 @@ describe('Popover', () => {
         Painel
       </Popover>
     );
-    await fireEvent.press(getByTestId('floating-layer-backdrop'));
+    await fireEvent.press(getByTestId('floating-layer-backdrop', { includeHiddenElements: true }));
     expect(queryByText('Painel')).toBeNull();
 
     await rerender(
@@ -45,7 +45,7 @@ describe('Popover', () => {
         Painel
       </Popover>
     );
-    await fireEvent.press(getByTestId('floating-layer-backdrop'));
+    await fireEvent.press(getByTestId('floating-layer-backdrop', { includeHiddenElements: true }));
     expect(queryByText('Painel')).toBeTruthy();
   });
 
@@ -186,7 +186,7 @@ describe('DropdownMenu', () => {
       <DropdownMenu trigger={<Button label="Mais" />} items={entries(jest.fn(), jest.fn())} />
     );
     await fireEvent.press(screen.getByText('Mais'));
-    await fireEvent.press(screen.getByTestId('floating-layer-backdrop'));
+    await fireEvent.press(screen.getByTestId('floating-layer-backdrop', { includeHiddenElements: true }));
     expect(screen.queryAllByRole('menuitem')).toHaveLength(0);
   });
 });

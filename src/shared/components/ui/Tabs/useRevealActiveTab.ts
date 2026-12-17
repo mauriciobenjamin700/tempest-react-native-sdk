@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef } from 'react';
 import type {
   LayoutChangeEvent,
   NativeScrollEvent,
@@ -43,15 +43,18 @@ export function useRevealActiveTab(activeId: string | undefined, margin: number)
   const boxes = useRef(new Map<string, Box>());
   const viewport = useRef({ x: 0, width: 0 });
 
-  const reveal = (id: string | undefined): void => {
-    const box = id === undefined ? undefined : boxes.current.get(id);
-    if (!box || viewport.current.width === 0) return;
-    const next = revealOffset(box, viewport.current.x, viewport.current.width, margin);
-    if (next !== undefined) {
-      viewport.current.x = next;
-      scrollRef.current?.scrollTo({ x: next, animated: true });
-    }
-  };
+  const reveal = useCallback(
+    (id: string | undefined): void => {
+      const box = id === undefined ? undefined : boxes.current.get(id);
+      if (!box || viewport.current.width === 0) return;
+      const next = revealOffset(box, viewport.current.x, viewport.current.width, margin);
+      if (next !== undefined) {
+        viewport.current.x = next;
+        scrollRef.current?.scrollTo({ x: next, animated: true });
+      }
+    },
+    [margin]
+  );
 
   const revealActive = useEffectEvent(() => reveal(activeId));
 
@@ -61,6 +64,7 @@ export function useRevealActiveTab(activeId: string | undefined, margin: number)
 
   return {
     scrollRef,
+    reveal,
     onListLayout: (event: LayoutChangeEvent) => {
       viewport.current.width = event.nativeEvent.layout.width;
       reveal(activeId);

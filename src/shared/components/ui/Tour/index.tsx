@@ -1,18 +1,34 @@
-import { useState } from 'react';
-import { type KeyDownEvent, Modal, Pressable, View } from 'react-native';
+import { isValidElement, type ReactNode, useState } from 'react';
+import { type KeyDownEvent, Modal, View } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
 
+import { OverlayBackdrop } from '../internal/OverlayBackdrop';
 import { createStyles } from './styles.module';
 import { TourCard } from './TourCard';
 import { backdropRects } from './tourPosition';
-import { TOUR_STRINGS } from './tourStrings';
+import { fillTourText, TOUR_STRINGS } from './tourStrings';
 import type { TourProps } from './types';
 import { useTourLayout } from './useTourLayout';
 
 export type { TourPlacement } from './tourPosition';
 export { TourTarget, type TourTargetProps } from './TourTarget';
 export type { TourProps, TourStep } from './types';
+
+function plainTextOf(node: ReactNode): string | undefined {
+  if (typeof node === 'string' || typeof node === 'number') {
+    const text = String(node).trim();
+    return text.length > 0 ? text : undefined;
+  }
+  if (Array.isArray(node)) {
+    const joined = node.map(plainTextOf).filter(Boolean).join('');
+    return joined.length > 0 ? joined : undefined;
+  }
+  if (isValidElement<{ children?: ReactNode }>(node)) {
+    return plainTextOf(node.props.children);
+  }
+  return undefined;
+}
 
 /**
  * A guided tour: dim the screen, highlight one {@link TourTarget} at a time
@@ -69,14 +85,21 @@ export function Tour({
     if (key === 'ArrowLeft' && current > 0) goTo(current - 1);
   };
   const { target } = layout;
+  const stepLabel =
+    plainTextOf(step.title) ?? fillTourText(strings.progress, { current: current + 1, total: steps.length });
 
   return (
-    <Modal visible transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
+    <Modal
+      visible
+      transparent
+      animationType="fade"
+      statusBarTranslucent
+      aria-label={stepLabel}
+      onRequestClose={onClose}>
       {backdropRects(target, layout.viewport, spotlightPadding).map((rect) => (
-        <Pressable
+        <OverlayBackdrop
           key={`${rect.top}-${rect.left}`}
           testID="tour-backdrop"
-          accessible={false}
           onPress={onClose}
           style={[styles.backdrop, rect]}
         />
@@ -99,6 +122,7 @@ export function Tour({
       <TourCard
         title={step.title}
         body={step.body}
+        label={stepLabel}
         current={current}
         total={steps.length}
         strings={strings}

@@ -9,7 +9,7 @@ import { SliderFrame } from '../internal/SliderFrame';
 import { percentOf, valueFromRatio } from '../internal/sliderMath';
 import { useTrackGesture } from '../internal/useTrackGesture';
 import { createStyles, SLIDER_THUMB_SIZE } from '../Slider/styles.module';
-import { moveThumb, nearestThumb, type RangeThumb, type RangeValue } from './rangeMath';
+import { grabThumb, moveThumb, type RangeThumb, type RangeValue } from './rangeMath';
 
 export type { RangeValue } from './rangeMath';
 
@@ -48,13 +48,13 @@ export type RangeSliderProps = {
 
 /**
  * Dual-thumb range slider. A tap or a drag moves the thumb nearest to the
- * touch (see `nearestThumb`) and keeps that thumb for the whole drag; the
- * low thumb is capped at `high` and the high thumb floored at `low`, so the
- * pair never crosses.
+ * touch (see `grabThumb` / `nearestThumb`) and keeps it for the whole drag;
+ * when both thumbs overlap the touch, the thumb is picked once the drag leaves
+ * that value. `low` is capped at `high` and `high` floored at `low`.
  *
- * Each thumb is its own adjustable element (`increment`/`decrement` on
- * native, focusable `role="slider"` with arrows/PageUp/PageDown/Home/End on
- * web), so screen reader and keyboard users move the ends independently.
+ * Each thumb is its own adjustable element (`increment`/`decrement` on native,
+ * focusable `role="slider"` with arrows/PageUp/PageDown/Home/End on web)
+ * announcing its own raw value.
  *
  * @param props - {@link RangeSliderProps}.
  * @returns The range slider field.
@@ -74,7 +74,7 @@ export function RangeSlider({
   testID,
 }: RangeSliderProps) {
   const styles = useStyles(createStyles);
-  const active = useRef<RangeThumb>('low');
+  const active = useRef<RangeThumb | null>(null);
   const [low, high] = value;
   const scale = { min, max, step };
   const lowPct = percentOf(low, min, max);
@@ -87,15 +87,19 @@ export function RangeSlider({
       onChange(pair);
     }
   };
+  const drag = (ratio: number): void => {
+    const target = valueFromRatio(ratio, scale);
+    const thumb = (active.current ??= grabThumb(target, value));
+    if (thumb) commit(thumb, target);
+  };
   const track = useTrackGesture({
     disabled,
     inset: SLIDER_THUMB_SIZE / 2,
     onGrab: (ratio) => {
-      const target = valueFromRatio(ratio, scale);
-      active.current = nearestThumb(target, value);
-      commit(active.current, target);
+      active.current = null;
+      drag(ratio);
     },
-    onDrag: (ratio) => commit(active.current, valueFromRatio(ratio, scale)),
+    onDrag: drag,
   });
 
   const thumbStyle = [styles.thumb, disabled && styles.thumbDisabled];
@@ -108,13 +112,11 @@ export function RangeSlider({
       helperText={helperText}
       style={style}
       testID={testID}>
-      <GestureDetector gesture={track.gesture}>
+      <GestureDetector gesture={track.gesture} touchAction="pan-y">
         <View onLayout={track.onLayout} style={[styles.field, disabled && styles.disabled]}>
           <View style={styles.rail}>
             <View style={styles.track} />
-            <View
-              style={[styles.fill, { left: `${lowPct}%`, right: `${100 - highPct}%` }]}
-            />
+            <View style={[styles.fill, { left: `${lowPct}%`, right: `${100 - highPct}%` }]} />
             <View
               style={[thumbStyle, { left: `${lowPct}%` }]}
               {...adjustableProps({
@@ -122,6 +124,7 @@ export function RangeSlider({
                 value: low,
                 scale,
                 upper: high,
+                valueText: String(low),
                 disabled,
                 onAdjust: (next) => commit('low', next),
               })}
@@ -133,6 +136,7 @@ export function RangeSlider({
                 value: high,
                 scale,
                 lower: low,
+                valueText: String(high),
                 disabled,
                 onAdjust: (next) => commit('high', next),
               })}

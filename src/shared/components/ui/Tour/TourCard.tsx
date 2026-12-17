@@ -13,12 +13,14 @@ import {
 import { useStyles } from '@/shared/hooks';
 import { renderTextChildren } from '@/shared/utils';
 
+import { useRestoreFocus } from '../internal/useRestoreFocus';
 import { createStyles } from './styles.module';
 import { fillTourText, type TourStrings } from './tourStrings';
 
 type Props = {
   title?: ReactNode;
   body: ReactNode;
+  label: string;
   current: number;
   total: number;
   strings: TourStrings;
@@ -40,6 +42,7 @@ type Props = {
 export function TourCard({
   title,
   body,
+  label,
   current,
   total,
   strings,
@@ -52,20 +55,22 @@ export function TourCard({
   onNext,
   onKeyDown,
 }: Props) {
+  useRestoreFocus();
   const styles = useStyles(createStyles);
   const last = current === total - 1;
   const cardRef = useRef<ComponentRef<typeof View>>(null);
+  const web = Platform.OS === 'web';
 
   useEffect(() => {
-    if (Platform.OS === 'web') cardRef.current?.focus();
-  }, [current]);
+    if (web) cardRef.current?.focus();
+  }, [web, current]);
 
   return (
     <View
       ref={cardRef}
-      role="dialog"
-      aria-modal
-      aria-label={typeof title === 'string' ? title : undefined}
+      role={web ? 'group' : 'dialog'}
+      aria-modal={web ? undefined : true}
+      aria-label={label}
       tabIndex={-1}
       onKeyDown={onKeyDown}
       onLayout={onLayout}
@@ -78,14 +83,16 @@ export function TourCard({
           <Text style={styles.closeText}>×</Text>
         </Pressable>
       </View>
-      {title
-        ? renderTextChildren(title, (text) => (
-            <Text role="heading" style={styles.title}>
-              {text}
-            </Text>
-          ))
-        : null}
-      <View>{renderTextChildren(body, styles.body)}</View>
+      <View aria-live="polite" style={styles.content}>
+        {title
+          ? renderTextChildren(title, (text) => (
+              <Text role="heading" style={styles.title}>
+                {text}
+              </Text>
+            ))
+          : null}
+        <View>{renderTextChildren(body, styles.body)}</View>
+      </View>
       <View style={styles.footer}>
         {!last ? (
           <Pressable role="button" onPress={onClose} style={styles.button}>

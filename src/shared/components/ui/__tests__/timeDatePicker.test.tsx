@@ -1,5 +1,6 @@
 import { fireEvent, render, within } from '@testing-library/react-native';
 import { useState } from 'react';
+import { ScrollView } from 'react-native';
 
 import { displayValue, parseIsoDate } from '../DatePicker/dateValue';
 import { DatePicker, type DatePickerMode, TimePicker } from '../index';
@@ -152,5 +153,67 @@ describe('DatePicker', () => {
     );
     expect(getByText('Obrigatório')).toBeTruthy();
     expect(queryByText('Dica')).toBeNull();
+  });
+
+  test('TimeColumn enables nestedScrollEnabled and scrolls to measured onLayout y', async () => {
+    const scrollTo = jest
+      .spyOn(ScrollView.prototype, 'scrollTo')
+      .mockImplementation(() => {});
+    try {
+      const { getByLabelText } = await render(
+        <TimePicker value="09:30" onChange={jest.fn()} minuteStep={15} />
+      );
+      const h09 = within(getByLabelText('Horas')).getByRole('radio', { name: '09' });
+      let current = h09.parent;
+      while (current && current.type !== 'RCTScrollView') {
+        current = current.parent;
+      }
+      expect(current?.props.nestedScrollEnabled).toBe(true);
+      await fireEvent(h09, 'layout', {
+        nativeEvent: { layout: { x: 0, y: 500, width: 48, height: 60 } },
+      });
+      expect(scrollTo).toHaveBeenCalledWith({
+        y: expect.any(Number),
+        animated: false,
+      });
+      const lastCall = scrollTo.mock.calls[scrollTo.mock.calls.length - 1]?.[0] as {
+        y: number;
+        animated: boolean;
+      };
+      expect(lastCall.y).toBeGreaterThan(400);
+      expect(lastCall.animated).toBe(false);
+    } finally {
+      scrollTo.mockRestore();
+    }
+  });
+
+  test('datetime-local without value clamps emitted date to max, and MonthPicker clamps initial year', async () => {
+    const onDateTimeChange = jest.fn();
+    const { getByRole, getByLabelText } = await render(
+      <DatePicker
+        label="Quando"
+        value=""
+        onChange={onDateTimeChange}
+        mode="datetime-local"
+        max="2010-06-15"
+      />
+    );
+    await fireEvent.press(getByRole('button', { name: 'Quando' }));
+    await fireEvent.press(
+      within(getByLabelText('Horas')).getByRole('radio', { name: '14' })
+    );
+    expect(onDateTimeChange).toHaveBeenCalledWith('2010-06-15T14:00');
+
+    const { getByRole: getMonthRole, getByText } = await render(
+      <DatePicker
+        label="Mês"
+        value=""
+        onChange={jest.fn()}
+        mode="month"
+        max="2008-11"
+      />
+    );
+    await fireEvent.press(getMonthRole('button', { name: 'Mês' }));
+    expect(getByText('2008')).toBeTruthy();
   });
 });

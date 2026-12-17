@@ -6,7 +6,7 @@ export function createStyles(theme: AppTheme) {
   return StyleSheet.create({
     rail: {
       width: 80,
-      flexGrow: 1,
+      height: '100%',
       alignItems: 'center',
       gap: theme.spacing.sm,
       paddingVertical: theme.spacing.md,
@@ -21,7 +21,11 @@ export function createStyles(theme: AppTheme) {
       marginBottom: theme.spacing.sm,
     },
     list: {
+      flexGrow: 0,
+      flexShrink: 1,
       width: '100%',
+    },
+    listContent: {
       gap: theme.spacing.xs,
     },
     footer: {

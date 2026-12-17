@@ -1,6 +1,6 @@
 import { act, render } from '@testing-library/react-native';
 import { isGlassEffectAPIAvailable, isLiquidGlassAvailable } from 'expo-glass-effect';
-import { AccessibilityInfo, Text } from 'react-native';
+import { AccessibilityInfo, StyleSheet, Text } from 'react-native';
 
 import { lightTheme } from '@/styles';
 
@@ -70,6 +70,16 @@ describe('GlassSurface', () => {
     expect(queryByTestId('glass-view')).toBeNull();
     expect(queryByTestId('surface')).toBeTruthy();
   });
+
+  test('keeps the fallback surface clipped and without a shadow iOS would cut off', async () => {
+    (isLiquidGlassAvailable as jest.Mock).mockReturnValue(false);
+
+    const { getByTestId } = await render(<GlassSurface testID="surface" />);
+    const style = StyleSheet.flatten(getByTestId('surface').props.style);
+
+    expect(style.overflow).toBe('hidden');
+    expect(style.shadowOpacity).toBeUndefined();
+  });
 });
 
 describe('SFSymbol', () => {
@@ -91,5 +101,17 @@ describe('SFSymbol', () => {
     const { getByRole } = await render(<SFSymbol name="star" accessibilityLabel="Favorito" />);
 
     expect(getByRole('image', { name: 'Favorito' })).toBeTruthy();
+  });
+
+  test.each([
+    ['multicolor', undefined],
+    ['palette', ['accent', 'danger']],
+  ] as const)('does not flatten %s symbols with a tint', async (type, colors) => {
+    const { getByTestId } = await render(
+      <SFSymbol name="cloud.sun.fill" type={type} paletteColors={colors ? [...colors] : undefined} />
+    );
+
+    const symbol = getByTestId('symbol-view', { includeHiddenElements: true });
+    expect(symbol.props.tintColor).toBeUndefined();
   });
 });

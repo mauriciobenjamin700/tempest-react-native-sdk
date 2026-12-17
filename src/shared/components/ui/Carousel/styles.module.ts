@@ -44,8 +44,8 @@ export function createStyles(theme: AppTheme) {
     },
     dots: {
       flexDirection: 'row',
+      flexWrap: 'wrap',
       justifyContent: 'center',
-      gap: theme.spacing.xs,
     },
     dot: {
       width: 8,
@@ -58,7 +58,10 @@ export function createStyles(theme: AppTheme) {
       backgroundColor: theme.colors.accent,
     },
     dotHit: {
-      padding: theme.spacing.xs,
+      minWidth: 24,
+      minHeight: 24,
+      alignItems: 'center',
+      justifyContent: 'center',
     },
   });
 }
