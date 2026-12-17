@@ -129,6 +129,16 @@ describe('Feedback display primitives', () => {
       const { getByRole } = await render(<Alert title="X" onClose={() => {}} />);
       expect(getByRole('button', { name: 'Fechar' })).toBeTruthy();
     });
+
+    test('is an assertive live region so Android announces it', async () => {
+      const { getByTestId } = await render(<Alert testID="alert" title="Falha" />);
+      expect(getByTestId('alert').props['aria-live']).toBe('assertive');
+    });
+
+    test('wraps a text icon in a toned Text', async () => {
+      const { getByText } = await render(<Alert variant="danger" title="Falha" icon="⚠️" />);
+      expect(flat(getByText('⚠️')).color).toBe(lightTheme.colors.danger);
+    });
   });
 
   describe('Banner', () => {
@@ -178,6 +188,16 @@ describe('Feedback display primitives', () => {
       const { queryByRole } = await render(<Banner>Info</Banner>);
       expect(queryByRole('button')).toBeNull();
     });
+
+    test('wraps a text icon and a text action in Text', async () => {
+      const { getByText } = await render(
+        <Banner icon="⚠️" action="Ver">
+          Aviso
+        </Banner>
+      );
+      expect(getByText('⚠️')).toBeTruthy();
+      expect(getByText('Ver')).toBeTruthy();
+    });
   });
 
   describe('ErrorState', () => {
@@ -213,6 +233,11 @@ describe('Feedback display primitives', () => {
 
       await rerender(<ErrorState testID="err" error={new Error('boom')} />);
       expect(queryByTestId('err')).toBeTruthy();
+    });
+
+    test('wraps a text icon in Text', async () => {
+      const { getByText } = await render(<ErrorState icon="⚠️" />);
+      expect(flat(getByText('⚠️')).color).toBe(lightTheme.colors.danger);
     });
   });
 
@@ -281,6 +306,19 @@ describe('Feedback display primitives', () => {
       });
       expect(stop).toHaveBeenCalledTimes(start.mock.calls.length);
     });
+
+    test.each([
+      [0.5, 1, 50, 100],
+      [250, 100, 100, 100],
+      [-5, 100, 0, 100],
+      [Number.NaN, 100, 0, 100],
+      [5, 0, 0, 100],
+    ])('exposes a valid integer range for value %p of %p', async (value, max, now, rangeMax) => {
+      const { getByRole } = await render(<Progress value={value} max={max} />);
+      const bar = getByRole('progressbar');
+      expect(bar.props['aria-valuenow']).toBe(now);
+      expect(bar.props['aria-valuemax']).toBe(rangeMax);
+    });
   });
 
   describe('Spinner', () => {
@@ -338,6 +376,15 @@ describe('Feedback display primitives', () => {
       const n = 3;
       const { getByText } = await render(<Spinner caption={['Faltam ', n, ' itens']} />);
       expect(getByText('Faltam 3 itens')).toBeTruthy();
+    });
+
+    test('announces an interpolated caption and ignores an empty one', async () => {
+      const n = 3;
+      const { getByRole, rerender } = await render(<Spinner caption={<>Faltam {n} itens</>} />);
+      expect(getByRole('status', { name: 'Carregando, Faltam 3 itens' })).toBeTruthy();
+
+      await rerender(<Spinner caption="" />);
+      expect(getByRole('status').props.accessibilityLabel).toBe('Carregando');
     });
   });
 

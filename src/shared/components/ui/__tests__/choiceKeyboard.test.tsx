@@ -81,4 +81,19 @@ describe('Choice controls keyboard (web)', () => {
 
     expect(getByRole('checkbox').props.onKeyDown).toBeUndefined();
   });
+
+  test('Space typed in a field nested in the label is left alone', async () => {
+    const onChange = jest.fn();
+    const { getByRole } = await render(<Checkbox label="Outro" onChange={onChange} />);
+    const { event, preventDefault } = keyEvent(' ');
+
+    await fireEvent(getByRole('checkbox'), 'keyDown', {
+      ...event,
+      target: { id: 'nested-input' },
+      currentTarget: { id: 'checkbox' },
+    });
+
+    expect(onChange).not.toHaveBeenCalled();
+    expect(preventDefault).not.toHaveBeenCalled();
+  });
 });

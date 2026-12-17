@@ -3,6 +3,7 @@ import { type StyleProp, View, type ViewStyle } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { useStyles, useTheme } from '@/shared/hooks';
+import { renderTextChildren } from '@/shared/utils';
 
 import { Button } from '../Button';
 import { ThemedText } from '../ThemedText';
@@ -43,7 +44,7 @@ export type ErrorStateProps = {
   onRetry?: () => void;
   /** Retry button label. Default `"Tentar novamente"`. */
   retryLabel?: string;
-  /** Replaces the default warning-triangle icon. */
+  /** Replaces the default warning-triangle icon. Text content is wrapped in a `Text`. */
   icon?: ReactNode;
   /**
    * The caught error this state reports. When it is an abort (`AbortError`,
@@ -87,7 +88,9 @@ export function ErrorState({
   return (
     <View testID={testID} style={[styles.container, style]}>
       <View style={styles.iconWrapper}>
-        {icon ?? (
+        {icon != null ? (
+          renderTextChildren(icon, styles.iconText)
+        ) : (
           <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
             <Path
               d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"

@@ -85,7 +85,8 @@ function useClock(
  * computed and, under the React Compiler, may stay memoized across parent
  * re-renders while `date` is unchanged; pass `updateEvery` (e.g. `15_000`) for
  * a lone timestamp or the app's clock as `now` for lists. The absolute
- * date-time is exposed as `accessibilityHint` so screen readers can read it.
+ * date-time is exposed as a localized `accessibilityHint` so screen readers
+ * can read it.
  */
 export function RelativeTime({
   date,
@@ -99,10 +100,18 @@ export function RelativeTime({
   const reference = useClock(now, updateEvery);
   const target = (date instanceof Date ? date : new Date(date)).getTime();
   const label = formatRelativeTime(target, reference, locale);
-  const iso = Number.isNaN(target) ? undefined : new Date(target).toISOString();
+  const hint = Number.isNaN(target)
+    ? undefined
+    : new Date(target).toLocaleString(locale === 'en' ? 'en-US' : 'pt-BR', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
 
   return (
-    <Text accessibilityHint={iso} style={[styles.text, style]} {...rest}>
+    <Text accessibilityHint={hint} style={[styles.text, style]} {...rest}>
       {label}
     </Text>
   );

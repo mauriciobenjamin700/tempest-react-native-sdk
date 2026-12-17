@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import {
+  Platform,
   Pressable,
   type PressableProps,
   type StyleProp,
@@ -10,6 +11,7 @@ import {
 import { useStyles } from '@/shared/hooks';
 
 import { ChoiceLabel } from '../internal/ChoiceLabel';
+import { choiceA11yProps } from '../internal/choiceA11yProps';
 import { spaceKeyProps } from '../internal/spaceKeyProps';
 import { useControllableState } from '../internal/useControllableState';
 import { createStyles } from './styles.module';
@@ -68,6 +70,7 @@ export function Checkbox({
   disabled = false,
   style,
   accessibilityLabel,
+  accessibilityHint,
   onKeyDown,
   ...rest
 }: CheckboxProps) {
@@ -83,9 +86,10 @@ export function Checkbox({
   return (
     <Pressable
       accessibilityRole="checkbox"
-      accessibilityLabel={
-        accessibilityLabel ?? (typeof label === 'string' ? label : undefined)
-      }
+      {...choiceA11yProps(
+        { label, description, accessibilityLabel, accessibilityHint },
+        Platform.OS
+      )}
       aria-checked={indeterminate ? 'mixed' : isChecked}
       aria-disabled={disabled}
       disabled={disabled}
