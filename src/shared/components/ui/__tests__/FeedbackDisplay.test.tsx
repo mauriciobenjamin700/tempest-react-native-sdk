@@ -311,6 +311,8 @@ describe('Feedback display primitives', () => {
       [0.5, 1, 50, 100],
       [250, 100, 100, 100],
       [-5, 100, 0, 100],
+      [1.5, 1, 100, 100],
+      [-0.5, 1, 0, 100],
       [Number.NaN, 100, 0, 100],
       [5, 0, 0, 100],
     ])('exposes a valid integer range for value %p of %p', async (value, max, now, rangeMax) => {
