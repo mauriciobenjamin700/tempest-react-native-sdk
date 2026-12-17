@@ -1,7 +1,7 @@
 import 'react-native-gesture-handler/jestSetup';
 import { createRef } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { GestureHandlerRootView, State } from 'react-native-gesture-handler';
+import { Gesture, GestureHandlerRootView, State } from 'react-native-gesture-handler';
 import { fireGestureHandler, getByGestureTestId } from 'react-native-gesture-handler/jest-utils';
 
 import { SignaturePad, type SignaturePadHandle } from '../index';
@@ -134,6 +134,13 @@ describe('SignaturePad', () => {
     expect(onBegin).not.toHaveBeenCalled();
     expect(ref.current?.isEmpty()).toBe(true);
     expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  test('uses the hook gesture API, not the deprecated Gesture.Pan builder', async () => {
+    const builder = jest.spyOn(Gesture, 'Pan');
+    await render(<SignaturePad width={100} height={50} />, wrapper);
+    expect(builder).not.toHaveBeenCalled();
+    builder.mockRestore();
   });
 
   test('builds paths and SVG markup', () => {

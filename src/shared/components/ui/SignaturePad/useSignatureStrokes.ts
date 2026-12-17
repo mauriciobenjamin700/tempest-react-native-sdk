@@ -1,6 +1,6 @@
 import { type Ref, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
 
-import { type JsPanEvent, useJsPanGesture } from '../internal/useJsPanGesture';
+import { type JsPanEvent, type JsPanPoint, useJsPanGesture } from '../internal/useJsPanGesture';
 
 import { type SignaturePoint, signatureToSvg, svgToDataUrl } from './signatureSvg';
 
@@ -107,7 +107,7 @@ export function useSignatureStrokes(options: Options) {
     },
   }));
 
-  const begin = useCallback(({ x, y }: JsPanEvent): void => {
+  const begin = useCallback(({ x, y }: JsPanPoint): void => {
     const current = live.current;
     if (current.disabled) {
       return;
