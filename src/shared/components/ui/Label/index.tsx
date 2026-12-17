@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ComponentRef, ReactNode, Ref } from 'react';
 import {
   type StyleProp,
   type TextStyle,
@@ -11,38 +11,72 @@ import { useStyles } from '@/shared/hooks';
 import { ThemedText } from '../ThemedText';
 import { createStyles } from './styles.module';
 
+/** Color tone of the {@link Label} text. `error` is forced when `error` is set. */
 export type LabelTone = 'default' | 'muted' | 'error';
 
+/**
+ * Props for {@link Label}.
+ *
+ * Same names as the web SDK `LabelProps` (`required`, `children`, `ref`),
+ * plus native helper/error text. `hint` is the original native name and keeps
+ * working as a deprecated alias of `helperText`; when both are set
+ * `helperText` wins. React Native has no `htmlFor`: link the label to a field
+ * with `nativeID` + the field's `accessibilityLabelledBy`.
+ */
 export type LabelProps = {
+  /** Label text. */
   children: ReactNode;
+  /** Appends a danger-colored asterisk marking the field as required. */
   required?: boolean;
+  /** Dims the label and exposes `accessibilityState.disabled`. */
   disabled?: boolean;
+  /** Text color tone. Default `'default'`. */
   tone?: LabelTone;
+  /** Helper text below the label — replaced by `error` when set. */
+  helperText?: string;
+  /** @deprecated Use `helperText` (web SDK name). */
   hint?: string;
+  /** Error message. Forces the `error` tone and replaces the helper text. */
   error?: string;
+  /** Style of the outer container. */
   style?: StyleProp<ViewStyle>;
+  /** Style of the label text. */
   textStyle?: StyleProp<TextStyle>;
+  /** Native id of the label text, for `accessibilityLabelledBy`. */
   nativeID?: string;
+  /** Test id of the outer container. */
   testID?: string;
+  /** Ref to the outer `View` (web `forwardRef` to `<label>`). */
+  ref?: Ref<ComponentRef<typeof View>>;
 };
 
+/**
+ * Form field label with optional required marker and helper/error text.
+ *
+ * @example
+ * <Label required helperText="Use seu e-mail corporativo">E-mail</Label>
+ */
 export function Label({
   children,
   required = false,
   disabled = false,
   tone = 'default',
+  helperText,
   hint,
   error,
   style,
   textStyle,
   nativeID,
   testID,
+  ref,
 }: LabelProps) {
   const styles = useStyles(createStyles);
   const effectiveTone: LabelTone = error ? 'error' : tone;
+  const helper = helperText ?? hint;
 
   return (
     <View
+      ref={ref}
       testID={testID}
       accessibilityState={{ disabled }}
       style={[styles.container, disabled && styles.disabled, style]}>
@@ -67,9 +101,9 @@ export function Label({
         <ThemedText type="caption" style={styles.errorText}>
           {error}
         </ThemedText>
-      ) : hint ? (
+      ) : helper ? (
         <ThemedText type="caption" style={styles.hintText}>
-          {hint}
+          {helper}
         </ThemedText>
       ) : null}
     </View>

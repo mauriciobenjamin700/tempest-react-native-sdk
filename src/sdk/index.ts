@@ -166,6 +166,7 @@ export {
   type IconProps,
   type ImageProps,
   type InputProps,
+  type InputSize,
   type LabelProps,
   type LabelTone,
   type ListRowProps,
