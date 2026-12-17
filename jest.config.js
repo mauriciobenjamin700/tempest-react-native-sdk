@@ -3,6 +3,16 @@ const jestExpoPreset = require('jest-expo/jest-preset');
 /** @type {import('jest').Config} */
 module.exports = {
   preset: 'jest-expo',
+  /**
+   * Half of the cores instead of Jest's cores-1 default. Each suite pays a cold
+   * first render (lazy `react-native` getters such as `Modal`, the reconciler
+   * warming up) inside its first test. With cores-1 workers, three or four
+   * concurrent `jest` runs oversubscribe the CPU several times over and those
+   * first tests blow the 5s test timeout (#48). On a 24-core machine `50%`
+   * costs under a second on a lone run and halves the wall time of four
+   * concurrent runs, with no failures.
+   */
+  maxWorkers: '50%',
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
     '^@solar-icons/react-native/(bold|bold-duotone|broken|line-duotone|linear|outline)/(.+)$':
