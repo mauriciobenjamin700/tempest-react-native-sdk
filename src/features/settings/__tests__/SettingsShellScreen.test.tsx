@@ -221,4 +221,28 @@ describe('SettingsShellScreen', () => {
     expect(getByText('Informe seu nome.')).toBeTruthy();
     expect(await storage.getItem(STORAGE_KEYS.userProfile)).toBeNull();
   });
+
+  test('surfaces failed theme and onboarding writes instead of leaving rejected promises', async () => {
+    const storage = createMemoryStorage();
+    storage.setItem = () => Promise.reject(new Error('disk full'));
+    const onReplayOnboarding = jest.fn();
+
+    const { getByRole, getByText, findByText } = await render(
+      <TempestProvider storage={storage} initialThemePreference="system">
+        <SettingsShellScreen onReplayOnboarding={onReplayOnboarding} />
+      </TempestProvider>
+    );
+
+    await waitFor(() => {
+      expect(getByRole('tab', { name: 'Sistema' }).props.accessibilityState.selected).toBe(true);
+    });
+
+    await fireEvent.press(getByText('Escuro'));
+    expect(await findByText('Não foi possível salvar o tema.')).toBeTruthy();
+    expect(getByRole('tab', { name: 'Sistema' }).props.accessibilityState.selected).toBe(true);
+
+    await fireEvent.press(getByText('Rever apresentação'));
+    expect(await findByText('Não foi possível reiniciar a apresentação.')).toBeTruthy();
+    expect(onReplayOnboarding).not.toHaveBeenCalled();
+  });
 });

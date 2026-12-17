@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { ScreenLayout } from '@/layouts';
 import {
   Divider,
+  ErrorText,
   ListRow,
   ListSection,
   SegmentedControl,
@@ -18,14 +19,24 @@ import { EditProfileModal } from '../../components/EditProfileModal';
 import { UserProfileCard } from '../../components/UserProfileCard';
 import { createStyles } from './styles.module';
 
+/** Props of {@link SettingsShellScreen}. */
 export type SettingsShellScreenProps = {
+  /** Screen title. Default `'Configurações'`. */
   title?: string;
+  /** Text under the title. */
   subtitle?: string;
+  /** Version shown in the "Aplicativo" section (a `v` is prepended). */
   appVersion?: string;
+  /** Consumer sections rendered between "Aparência" and "Aplicativo". */
   extraSections?: ReactNode;
+  /** Called after the onboarding flag was reset successfully. */
   onReplayOnboarding?: () => void;
+  /** Caption at the bottom of the screen. */
   footerNote?: string;
 };
+
+const THEME_ERROR = 'Não foi possível salvar o tema.';
+const REPLAY_ERROR = 'Não foi possível reiniciar a apresentação.';
 
 const THEME_OPTIONS: SegmentedControlOption<ThemePreference>[] = [
   { value: 'light', label: 'Claro' },
@@ -39,6 +50,15 @@ function formatVersion(version: string): string {
   return version.startsWith('v') ? version : `v${version}`;
 }
 
+/**
+ * Settings template: profile card with edit sheet, persisted theme picker,
+ * consumer sections, onboarding replay and app version.
+ *
+ * Storage writes can reject (full disk, revoked permission). The preferences
+ * store already rolls the optimistic value back; this screen catches the
+ * rejection and shows an {@link ErrorText} under the section that failed, and
+ * `onReplayOnboarding` only runs when the reset actually persisted.
+ */
 export function SettingsShellScreen({
   title = 'Configurações',
   subtitle = DEFAULT_SUBTITLE,
@@ -51,10 +71,20 @@ export function SettingsShellScreen({
     useUserPreferences();
   const styles = useStyles(createStyles);
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
+  const [themeError, setThemeError] = useState<string>();
+  const [replayError, setReplayError] = useState<string>();
 
-  const handleReplayOnboarding = async () => {
-    await resetOnboarding();
-    onReplayOnboarding?.();
+  const handleThemeChange = (next: ThemePreference) => {
+    setThemeError(undefined);
+    setThemePreference(next).catch(() => setThemeError(THEME_ERROR));
+  };
+
+  const handleReplayOnboarding = () => {
+    setReplayError(undefined);
+    resetOnboarding().then(
+      () => onReplayOnboarding?.(),
+      () => setReplayError(REPLAY_ERROR)
+    );
   };
 
   return (
@@ -79,10 +109,9 @@ export function SettingsShellScreen({
           <SegmentedControl
             options={THEME_OPTIONS}
             value={themePreference}
-            onChange={(nextPreference) => {
-              void setThemePreference(nextPreference);
-            }}
+            onChange={handleThemeChange}
           />
+          <ErrorText>{themeError}</ErrorText>
         </View>
       </ListSection>
 
@@ -93,13 +122,12 @@ export function SettingsShellScreen({
           title="Rever apresentação"
           subtitle="Exibir novamente a introdução"
           showChevron
-          onPress={() => {
-            void handleReplayOnboarding();
-          }}
+          onPress={handleReplayOnboarding}
         />
         <Divider spacing="none" />
         <ListRow title="Versão" value={formatVersion(appVersion)} />
       </ListSection>
+      <ErrorText>{replayError}</ErrorText>
 
       {footerNote ? (
         <ThemedText type="caption" themeColor="textMuted" style={styles.footerNote}>

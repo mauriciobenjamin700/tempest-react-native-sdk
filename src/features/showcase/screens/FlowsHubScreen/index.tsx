@@ -1,13 +1,19 @@
 import { type Href, useRouter } from 'expo-router';
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { ScreenLayout } from '@/layouts';
-import { Badge, Button, Card, ThemedText } from '@/shared/components/ui';
+import { Badge, Button, Card, ErrorText, ThemedText } from '@/shared/components/ui';
 import { useCamera, useStyles } from '@/shared/hooks';
 import { useUserPreferences } from '@/store';
 
 import { createStyles } from './styles.module';
 
+/**
+ * Showcase hub of the app flows (onboarding, home, settings, camera). A failed
+ * onboarding reset (storage write rejected) shows an {@link ErrorText} in the
+ * onboarding card instead of navigating or leaving a rejected promise.
+ */
 export function FlowsHubScreen() {
   const router = useRouter();
   const styles = useStyles(createStyles);
@@ -18,10 +24,14 @@ export function FlowsHubScreen() {
     resetOnboarding,
   } = useUserPreferences();
   const camera = useCamera();
+  const [replayError, setReplayError] = useState<string>();
 
-  const handleReplayOnboarding = async () => {
-    await resetOnboarding();
-    router.push('/onboarding' as Href);
+  const handleReplayOnboarding = () => {
+    setReplayError(undefined);
+    resetOnboarding().then(
+      () => router.push('/onboarding' as Href),
+      () => setReplayError('Não foi possível reiniciar a apresentação.')
+    );
   };
 
   return (
@@ -56,9 +66,10 @@ export function FlowsHubScreen() {
                 size="sm"
                 variant="secondary"
                 label="Resetar & Rever"
-                onPress={() => void handleReplayOnboarding()}
+                onPress={handleReplayOnboarding}
               />
             </View>
+            <ErrorText>{replayError}</ErrorText>
           </View>
         </Card>
 
