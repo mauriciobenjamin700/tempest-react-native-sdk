@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 import { type StyleProp, Text, View, type ViewProps, type ViewStyle } from 'react-native';
 
 import { useStyles, useTheme } from '@/shared/hooks';
@@ -74,7 +74,9 @@ function PresentationalBadge({
 }
 
 function ConnectedBadge({ sync, ...rest }: PresentationalProps & { sync: SyncStatusBadgeSource }) {
-  const state = useSyncExternalStore(sync.subscribe, sync.getState, sync.getState);
+  const subscribe = useCallback((listener: () => void) => sync.subscribe(listener), [sync]);
+  const getSnapshot = useCallback(() => sync.getState(), [sync]);
+  const state = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
   return <PresentationalBadge {...rest} tone={syncToneFromState(state)} pending={state.pending} />;
 }
 
