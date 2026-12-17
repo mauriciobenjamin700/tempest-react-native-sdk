@@ -43,7 +43,9 @@ function toError(error: unknown): Error {
  * shape as the web SDK's `usePushSubscription` (plus `token`). The config takes
  * `onSubscribe(token)` instead of a VAPID key; callbacks are read from the
  * latest render. On mount it restores `subscribed`/`token` from the OS when the
- * permission is already granted, so a cold start can still `unsubscribe`.
+ * client's durable flag says this device subscribed and the permission is
+ * still granted; it never registers a device that did not subscribe (or
+ * unsubscribed). `unsubscribe` releases the device even without the flag.
  *
  * @param config - Backend callbacks and token options.
  * @returns Push state and actions.
@@ -53,7 +55,7 @@ export function usePushSubscription(config: PushClientConfig): UsePushSubscripti
   useEffect(() => {
     configRef.current = config;
   });
-  const { tokenType, projectId } = config;
+  const { tokenType, projectId, storage, storageKey } = config;
   const channelKey = JSON.stringify(config.androidChannel ?? null);
   const clientRef = useRef<ExpoPushClient | null>(null);
   const [supported] = useState<boolean>(() => isPushSupported());
@@ -68,12 +70,14 @@ export function usePushSubscription(config: PushClientConfig): UsePushSubscripti
         tokenType,
         projectId,
         androidChannel: JSON.parse(channelKey) ?? undefined,
+        storage,
+        storageKey,
         onSubscribe: (next) => configRef.current.onSubscribe(next),
         onUnsubscribe: (next) => configRef.current.onUnsubscribe?.(next),
       });
     }
     return clientRef.current;
-  }, [tokenType, projectId, channelKey]);
+  }, [tokenType, projectId, channelKey, storage, storageKey]);
 
   const refresh = useCallback(async () => {
     if (!supported) return;

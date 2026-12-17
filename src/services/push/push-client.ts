@@ -2,7 +2,11 @@ import * as Notifications from 'expo-notifications';
 import { AndroidImportance, IosAuthorizationStatus } from 'expo-notifications';
 import { Platform } from 'react-native';
 
+import { createExpoStorage, type StorageAdapter } from '@/storage';
+
 import { isPushSupported } from './utils';
+
+const PUSH_SUBSCRIBED_KEY = '@tempest/push-subscribed';
 
 /**
  * Notification permission, with the browser's vocabulary so code shared with
@@ -47,6 +51,13 @@ export interface PushClientConfig {
   projectId?: string;
   /** Channel created on Android 13+ before the permission prompt. */
   androidChannel?: PushAndroidChannel;
+  /**
+   * Native addition: where the durable "subscribed" flag lives. Default
+   * `createExpoStorage()` (AsyncStorage). Pass a stable adapter.
+   */
+  storage?: StorageAdapter;
+  /** Native addition: key of that flag. Default `"@tempest/push-subscribed"`. */
+  storageKey?: string;
 }
 
 /** Thrown when push is not available on this platform. */
@@ -113,19 +124,55 @@ export function mapPushPermission(
  *
  * Divergences: `permission()` is asynchronous (`getPermission`), and the
  * "subscription" is a token. `expo-notifications` keeps no "is subscribed"
- * flag, so when no token is in memory (e.g. after a cold start) and the
- * permission is granted, `getSubscription` / `isSubscribed` / `unsubscribe`
- * fetch the token again — the token calls are idempotent and return the same
- * token the device registered before, so a restart never strands the device
- * subscribed. A device that was granted permission but never subscribed is
- * therefore reported as subscribed; `unsubscribe` on it is harmless.
+ * flag, and asking it for a token (`getExpoPushTokenAsync` /
+ * `getDevicePushTokenAsync`) re-registers the device for remote push. So the
+ * client keeps its own durable flag in `storage`: `subscribe` sets it,
+ * `unsubscribe` clears it, and `getSubscription` / `isSubscribed` only fetch
+ * the token again after a cold start when the flag is set. Like the web
+ * `pushManager.getSubscription()`, reading the state therefore never creates
+ * a subscription — neither after an explicit `unsubscribe` nor on a device
+ * that granted permission only for local notifications. `unsubscribe` still
+ * fetches the token without the flag, so a logout always releases the device.
  */
 export class ExpoPushClient {
   private readonly config: PushClientConfig;
+  private readonly storage: StorageAdapter;
+  private readonly storageKey: string;
   private token: PushToken | null = null;
 
   constructor(config: PushClientConfig) {
     this.config = config;
+    this.storage = config.storage ?? createExpoStorage();
+    this.storageKey = config.storageKey ?? PUSH_SUBSCRIBED_KEY;
+  }
+
+  private async wasSubscribed(): Promise<boolean> {
+    try {
+      return (await this.storage.getItem(this.storageKey)) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  private async markSubscribed(subscribed: boolean): Promise<void> {
+    try {
+      if (subscribed) await this.storage.setItem(this.storageKey, '1');
+      else await this.storage.removeItem(this.storageKey);
+    } catch (error) {
+      console.warn('[tempest/push] could not persist the subscription flag', error);
+    }
+  }
+
+  private async recoverToken(): Promise<PushToken | null> {
+    if (this.token) return this.token;
+    if (!isPushSupported()) return null;
+    if ((await this.getPermission()) !== 'granted') return null;
+    try {
+      this.token = await this.fetchToken();
+    } catch {
+      return null;
+    }
+    return this.token;
   }
 
   /** Whether the platform supports remote push. */
@@ -169,22 +216,19 @@ export class ExpoPushClient {
   }
 
   /**
-   * The device token: the one in memory, or — when permission is granted and
-   * this run has none (cold start) — the token fetched again from the OS.
+   * The device token: the one in memory, or — when this run has none (cold
+   * start), the durable flag says the device subscribed and permission is
+   * granted — the token fetched again from the OS. Never registers a device
+   * that is not subscribed.
    *
-   * @returns The token, or `null` off Android/iOS, without permission, or when
-   *   the OS cannot hand one out.
+   * @returns The token, or `null` off Android/iOS, when not subscribed,
+   *   without permission, or when the OS cannot hand one out.
    */
   async getSubscription(): Promise<PushToken | null> {
     if (this.token) return this.token;
     if (!isPushSupported()) return null;
-    if ((await this.getPermission()) !== 'granted') return null;
-    try {
-      this.token = await this.fetchToken();
-    } catch {
-      return null;
-    }
-    return this.token;
+    if (!(await this.wasSubscribed())) return null;
+    return this.recoverToken();
   }
 
   /** Whether permission is granted and the device has a push token. */
@@ -207,6 +251,7 @@ export class ExpoPushClient {
     const token = await this.fetchToken();
     await this.config.onSubscribe(token);
     this.token = token;
+    await this.markSubscribed(true);
     return token;
   }
 
@@ -215,15 +260,19 @@ export class ExpoPushClient {
    * backend call failed, so the next user of the device does not keep receiving
    * this account's notifications.
    *
-   * The token is fetched again when this run has none, so a logout after a
-   * cold start still releases the device.
+   * The token is fetched again when this run has none, even without the
+   * durable flag, so a logout after a cold start still releases the device.
+   * The flag is cleared once the device is released.
    *
    * @returns `true` when a token was released, `false` when there was none.
    * @throws {PushUnsubscribeError} After unregistering, when `onUnsubscribe` failed.
    */
   async unsubscribe(): Promise<boolean> {
-    const token = await this.getSubscription();
-    if (!token) return false;
+    const token = await this.recoverToken();
+    if (!token) {
+      await this.markSubscribed(false);
+      return false;
+    }
     let backendError: { cause: unknown } | null = null;
     if (this.config.onUnsubscribe) {
       try {
@@ -240,6 +289,7 @@ export class ExpoPushClient {
       if (!backendError) throw deviceError;
     }
     this.token = null;
+    if (released) await this.markSubscribed(false);
     if (backendError) throw new PushUnsubscribeError(token, released, backendError.cause);
     return true;
   }
