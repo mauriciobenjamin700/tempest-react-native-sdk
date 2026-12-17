@@ -18,6 +18,7 @@
     "lint": "eslint .",
     "check:parity": "node scripts/check-parity.mjs --check",
     "parity:write": "node scripts/check-parity.mjs --write",
+    "docs:reference": "node scripts/gen-subpath-reference.mjs --write",
     "check:platform": "node scripts/check-platform.mjs",
     "check:sdk-boundary": "node scripts/check-sdk-boundary.mjs",
     "check:component-size": "node scripts/check-component-size.mjs",

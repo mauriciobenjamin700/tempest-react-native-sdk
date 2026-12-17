@@ -45,3 +45,6 @@ example
 
 # package build output
 packages/*/lib/
+
+# MkDocs build output
+site/

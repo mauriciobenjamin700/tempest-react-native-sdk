@@ -1,0 +1,727 @@
+# Referência dos subpaths
+
+> Página gerada por `npm run docs:reference` (`scripts/gen-subpath-reference.mjs`) a partir de
+> `packages/tempest-react-native-sdk/src/sdk/*.ts`. Não edite à mão.
+
+Cada seção é um ponto de entrada do pacote. Importe só do subpath que você usa: o Metro empacota apenas o que é importado.
+
+## Visão geral
+
+| Subpath | Para quê | Exports |
+| --- | --- | ---: |
+| [`tempest-react-native-sdk`](#tempest-react-native-sdk) | Núcleo: tema, tokens, `TempestProvider`, `AppProviders`, preferências do usuário e storage. | 74 |
+| [`tempest-react-native-sdk/access`](#tempest-react-native-sdkaccess) | Controle de acesso por papel e permissão (`Can`, `useCan`). | 14 |
+| [`tempest-react-native-sdk/android`](#tempest-react-native-sdkandroid) | APIs só do Android: controles Jetpack Compose, Material You, back handler, toast nativo. | 31 |
+| [`tempest-react-native-sdk/animated`](#tempest-react-native-sdkanimated) | Componentes animados com Reanimated (`BottomSheet`, `Reveal`). | 6 |
+| [`tempest-react-native-sdk/audio`](#tempest-react-native-sdkaudio) | Reprodução e gravação de áudio sobre o `expo-audio`. | 24 |
+| [`tempest-react-native-sdk/auth`](#tempest-react-native-sdkauth) | Sessão, JWT, fila de refresh, storage seguro e `AuthGuard`. | 22 |
+| [`tempest-react-native-sdk/br`](#tempest-react-native-sdkbr) | Utilitários brasileiros: Pix, boleto, chave NF-e, feriados, UFs e municípios. | 105 |
+| [`tempest-react-native-sdk/camera`](#tempest-react-native-sdkcamera) | Câmera embutida, leitor de código de barras e adapters de captura. | 19 |
+| [`tempest-react-native-sdk/capture`](#tempest-react-native-sdkcapture) | Normalização de formatos de código de barras entre web e `expo-camera`. | 9 |
+| [`tempest-react-native-sdk/charts`](#tempest-react-native-sdkcharts) | Gráficos SVG (linha, área, barra, pizza) que seguem o tema. | 13 |
+| [`tempest-react-native-sdk/data`](#tempest-react-native-sdkdata) | Data provider estilo CRUD em cima do query client (`useList`, `useOne`...). | 25 |
+| [`tempest-react-native-sdk/error-boundary`](#tempest-react-native-sdkerror-boundary) | `ErrorBoundary` e `useErrorHandler`. | 4 |
+| [`tempest-react-native-sdk/feature-flags`](#tempest-react-native-sdkfeature-flags) | Feature flags com adapters em memória, GrowthBook e LaunchDarkly. | 12 |
+| [`tempest-react-native-sdk/forms`](#tempest-react-native-sdkforms) | Formulários: `useForm`, `FormField`, validação, Zod e inputs com máscara. | 79 |
+| [`tempest-react-native-sdk/geo`](#tempest-react-native-sdkgeo) | Geolocalização, cálculo de rotas e mapa de trajetória. | 69 |
+| [`tempest-react-native-sdk/hooks`](#tempest-react-native-sdkhooks) | Hooks utilitários e de recursos nativos (câmera, rede, clipboard, notificações...). | 115 |
+| [`tempest-react-native-sdk/http`](#tempest-react-native-sdkhttp) | Cliente HTTP tipado, erros, retry, uploads e uploads retomáveis. | 49 |
+| [`tempest-react-native-sdk/i18n`](#tempest-react-native-sdki18n) | Internacionalização: `I18nProvider`, `useTranslate`, locale do aparelho. | 16 |
+| [`tempest-react-native-sdk/icons`](#tempest-react-native-sdkicons) | Registro de ícones sob demanda e mapeamento de Material Symbols. | 29 |
+| [`tempest-react-native-sdk/imaging`](#tempest-react-native-sdkimaging) | Redimensionar, recortar, girar e comprimir imagens. | 40 |
+| [`tempest-react-native-sdk/ios`](#tempest-react-native-sdkios) | APIs só do iOS: controles SwiftUI, Liquid Glass, SF Symbols, haptics. | 23 |
+| [`tempest-react-native-sdk/layouts`](#tempest-react-native-sdklayouts) | Layouts de app: `AppTabs`, `ScreenLayout`, `BootScreen`. | 7 |
+| [`tempest-react-native-sdk/logger`](#tempest-react-native-sdklogger) | Logger estruturado com sinks. | 7 |
+| [`tempest-react-native-sdk/media`](#tempest-react-native-sdkmedia) | — | 24 |
+| [`tempest-react-native-sdk/oauth`](#tempest-react-native-sdkoauth) | Callback de OAuth (leitura e troca de código). | 19 |
+| [`tempest-react-native-sdk/offline`](#tempest-react-native-sdkoffline) | Sincronização offline e monitoramento de rede. | 31 |
+| [`tempest-react-native-sdk/payments`](#tempest-react-native-sdkpayments) | Helpers de pagamento (status de cartão, contagem do Pix). | 14 |
+| [`tempest-react-native-sdk/perf`](#tempest-react-native-sdkperf) | Monitor de performance e perfil do aparelho. | 26 |
+| [`tempest-react-native-sdk/push`](#tempest-react-native-sdkpush) | Notificações push com Expo. | 21 |
+| [`tempest-react-native-sdk/query`](#tempest-react-native-sdkquery) | Query client próprio: `useQuery`, `useMutation`, paginação, chaves. | 48 |
+| [`tempest-react-native-sdk/router`](#tempest-react-native-sdkrouter) | Helpers do Expo Router: `RouteGuard`, `useReturnTo`, `useUrlState`. | 10 |
+| [`tempest-react-native-sdk/screens`](#tempest-react-native-sdkscreens) | Telas prontas: onboarding, home, configurações, perfil. | 19 |
+| [`tempest-react-native-sdk/share`](#tempest-react-native-sdkshare) | Compartilhamento nativo e área de transferência. | 15 |
+| [`tempest-react-native-sdk/speech`](#tempest-react-native-sdkspeech) | Síntese de voz (text-to-speech). | 12 |
+| [`tempest-react-native-sdk/sse`](#tempest-react-native-sdksse) | Server-Sent Events com reconexão. | 15 |
+| [`tempest-react-native-sdk/store`](#tempest-react-native-sdkstore) | Store reativo mínimo com seletores. | 10 |
+| [`tempest-react-native-sdk/tabular`](#tempest-react-native-sdktabular) | Inferência de modelos tabulares compactos. | 15 |
+| [`tempest-react-native-sdk/telemetry`](#tempest-react-native-sdktelemetry) | Telemetria e relatório de erros (PostHog, Sentry, console). | 28 |
+| [`tempest-react-native-sdk/testing`](#tempest-react-native-sdktesting) | Helpers de teste: render com providers e handlers de mock. | 9 |
+| [`tempest-react-native-sdk/ui`](#tempest-react-native-sdkui) | O design system: todos os componentes visuais e o `useToast`. | 471 |
+| [`tempest-react-native-sdk/utils`](#tempest-react-native-sdkutils) | Utilitários gerais: strings, números, datas, máscaras, `HttpClient`. | 92 |
+| [`tempest-react-native-sdk/vision`](#tempest-react-native-sdkvision) | Pós-processamento de visão computacional (YOLO, NMS, labels). | 28 |
+| [`tempest-react-native-sdk/webrtc`](#tempest-react-native-sdkwebrtc) | Ajustes e métricas de WebRTC (bitrate, Opus, qualidade do link). | 22 |
+| [`tempest-react-native-sdk/ws`](#tempest-react-native-sdkws) | WebSocket com heartbeat e reconexão. | 12 |
+
+## `tempest-react-native-sdk`
+
+Núcleo: tema, tokens, `TempestProvider`, `AppProviders`, preferências do usuário e storage.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk';`
+
+**Peers opcionais necessários:** nenhum além dos obrigatórios.
+
+**Componentes e classes** (16): `AppProviders`, `Breakpoints`, `FocusRing`, `Fonts`, `Motion`, `Palette`, `Radius`, `Shadows`, `SpaceScale`, `Spacing`, `TempestProvider`, `ThemeModeContext`, `TypographyScale`, `UserPreferencesContext`, `UserPreferencesProvider`, `ZIndex`
+
+**Hooks** (5): `useColorScheme`, `useStyles`, `useTheme`, `useThemeMode`, `useUserPreferences`
+
+**Funções** (20): `contrastRatio`, `createColorScale`, `createExpoStorage`, `createMemoryStorage`, `createNavigationTheme`, `createStorageKey`, `createTheme`, `darkTheme`, `getThemePreset`, `hexToOklch`, `hexToRgb`, `hexToRgbaString`, `lightTheme`, `oklchToHex`, `readableForeground`, `relativeLuminance`, `rgbToHex`, `themeContrast`, `themePresets`, `themes`
+
+**Constantes** (4): `DEFAULT_USER_PROFILE`, `RADIUS_PRESETS`, `STORAGE_KEYS`, `THEME_STATUSES`
+
+**Tipos** (29): `AppProvidersProps`, `AppProvidersThemeOptions`, `AppTheme`, `ColorScaleOptions`, `CreateThemeOptions`, `GeneratedTheme`, `NavigationTheme`, `Oklch`, `ResolvedTheme`, `ScaleStep`, `StorageAdapter`, `StorageKey`, `TempestColorTokens`, `TempestProviderProps`, `ThemeColor`, `ThemeColors`, `ThemeContextValue`, `ThemeMode`, `ThemeOverrides`, `ThemePreference`, `ThemePresetName`, `ThemeRadius`, `ThemeRadiusPreset`, `ThemeRadiusStep`, `ThemeSpacing`, `ThemeStatus`, `UserPreferencesContextValue`, `UserPreferencesProviderProps`, `UserProfile`
+
+## `tempest-react-native-sdk/access`
+
+Controle de acesso por papel e permissão (`Can`, `useCan`).
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/access';`
+
+**Peers opcionais necessários:** nenhum além dos obrigatórios.
+
+**Componentes e classes** (2): `AccessControlProvider`, `Can`
+
+**Hooks** (2): `useAccessControl`, `useCan`
+
+**Funções** (2): `createRoleAccessControl`, `permissionsFromToken`
+
+**Tipos** (8): `AccessControl`, `AccessControlProviderProps`, `CanParams`, `CanProps`, `CanResult`, `PermissionsFromTokenOptions`, `RoleAccessControlConfig`, `UseCanResult`
+
+## `tempest-react-native-sdk/android`
+
+APIs só do Android: controles Jetpack Compose, Material You, back handler, toast nativo.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/android';`
+
+**Peers opcionais necessários:** `@expo/ui`
+
+**Componentes e classes** (4): `MaterialChipGroup`, `MaterialDatePicker`, `MaterialFloatingActionButton`, `MaterialSnackbarProvider`
+
+**Hooks** (5): `useAndroidBackHandler`, `useAndroidDoubleBackToExit`, `useMaterialSnackbar`, `useMaterialYouColors`, `useMaterialYouThemeOverrides`
+
+**Funções** (3): `assertAndroidPlatform`, `materialColorsToThemeOverrides`, `showAndroidToast`
+
+**Tipos** (19): `AndroidToastDuration`, `MaterialChipGroupProps`, `MaterialChipGroupType`, `MaterialChipOption`, `MaterialDatePickerMode`, `MaterialDatePickerProps`, `MaterialFloatingActionButtonPosition`, `MaterialFloatingActionButtonProps`, `MaterialFloatingActionButtonSize`, `MaterialFloatingActionButtonVariant`, `MaterialSnackbarApi`, `MaterialSnackbarOptions`, `MaterialSnackbarProviderProps`, `MaterialSnackbarResult`, `MaterialYouColorsOptions`, `MaterialYouColorsResult`, `MaterialYouThemeOverrides`, `UseAndroidBackHandlerOptions`, `UseAndroidDoubleBackToExitOptions`
+
+## `tempest-react-native-sdk/animated`
+
+Componentes animados com Reanimated (`BottomSheet`, `Reveal`).
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/animated';`
+
+**Peers opcionais necessários:** `react-native-reanimated`, `react-native-worklets`
+
+**Componentes e classes** (2): `BottomSheet`, `Reveal`
+
+**Tipos** (4): `BottomSheetProps`, `RevealProps`, `RevealState`, `RevealVariant`
+
+## `tempest-react-native-sdk/audio`
+
+Reprodução e gravação de áudio sobre o `expo-audio`.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/audio';`
+
+**Peers opcionais necessários:** `expo-audio`
+
+**Hooks** (3): `useAudio`, `useAudioRecorder`, `useMicrophone`
+
+**Funções** (7): `createAudioPlayer`, `formatDuration`, `isMediaCaptureSupported`, `meteringToLevel`, `playAudio`, `requestMicrophoneAccess`, `stopAudio`
+
+**Tipos** (14): `AudioPlayerHandle`, `AudioRecorderStatus`, `AudioRecording`, `MediaAccessError`, `MediaAccessErrorKind`, `MicrophoneStatus`, `MicrophoneStream`, `PlayAudioOptions`, `RequestMicrophoneAccessOptions`, `UseAudioRecorderOptions`, `UseAudioRecorderResult`, `UseAudioResult`, `UseMicrophoneOptions`, `UseMicrophoneResult`
+
+## `tempest-react-native-sdk/auth`
+
+Sessão, JWT, fila de refresh, storage seguro e `AuthGuard`.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/auth';`
+
+**Peers opcionais necessários:** `expo-secure-store`
+
+**Componentes e classes** (2): `AuthGuard`, `SessionSupersededError`
+
+**Funções** (8): `createAuthStore`, `createRefreshQueue`, `createSecureStorage`, `decodeJWT`, `isJWTExpired`, `lazyWithRetry`, `toSecureStoreKey`, `withSession`
+
+**Tipos** (12): `AuthGuardProps`, `AuthState`, `AuthStoreHook`, `AuthStorePersistApi`, `CreateAuthStoreOptions`, `CreateRefreshQueueOptions`, `DecodedJWT`, `LazyWithRetryOptions`, `PreloadableLazy`, `RefreshQueueContext`, `SecureStorageOptions`, `SessionScope`
+
+## `tempest-react-native-sdk/br`
+
+Utilitários brasileiros: Pix, boleto, chave NF-e, feriados, UFs e municípios.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/br';`
+
+**Peers opcionais necessários:** nenhum além dos obrigatórios.
+
+**Componentes e classes** (3): `BoletoError`, `ChaveNFeError`, `PixError`
+
+**Funções** (58): `addBusinessDays`, `administrativeRegionsByUf`, `boletoDueDate`, `boletoKind`, `chaveNFeCheckDigit`, `citiesByUf`, `cityChoices`, `codigoBarrasToLinhaDigitavel`, `datasetVintage`, `easterSunday`, `fatorVencimento`, `formatChaveNFe`, `formatLinhaDigitavel`, `geocodeMunicipality`, `getState`, `holidaysFor`, `isBusinessDay`, `isHoliday`, `isValidCity`, `isValidUf`, `linhaDigitavelToCodigoBarras`, `listStates`, `loadBrUfGeoJson`, `loadStateMunicipalities`, `mod10Dac`, `mod11DacArrecadacao`, `mod11DacCobranca`, `municipalitiesByUf`, `municipalityCentroid`, `municipalitySeat`, `nearestMunicipality`, `nextBusinessDay`, `normalizePixKey`, `normalizeUf`, `openWhatsApp`, `parseChaveNFe`, `parseCodigoBarras`, `parseLinhaDigitavel`, `parsePixPayload`, `pendingGeometryIds`, `pixCrc16`, `pixKeyType`, `pixPayload`, `quantizeScale`, `regionLegendItems`, `resolveMunicipality`, `reverseGeocode`, `searchMunicipalities`, `sequentialScale`, `stateCentroid`, `statesByRegion`, `thresholdScale`, `toWhatsAppNumber`, `ufChoices`, `validateBoleto`, `validateChaveNFe`, `whatsAppShareUrl`, `whatsAppUrl`
+
+**Constantes** (5): `DIVERGING_RDBU`, `REGION_COLORS`, `SEQUENTIAL_BLUES`, `SEQUENTIAL_GREENS`, `SEQUENTIAL_VIRIDIS`
+
+**Tipos** (39): `Boleto`, `BoletoArrecadacao`, `BoletoBanco`, `BoletoEpoch`, `BoletoKind`, `BoletoOptions`, `BrRegion`, `BrUfFeature`, `BrUfFeatureCollection`, `BrUfGeometry`, `BrazilAdministrativeRegion`, `BrazilMunicipality`, `BrazilState`, `BusinessDayOptions`, `ChaveNFe`, `Choice`, `ColorScale`, `DateInput`, `Holiday`, `HolidayKind`, `LegendItem`, `MunicipalityCentroid`, `MunicipalityFeature`, `MunicipalityPoint`, `MunicipalityPointKind`, `MunicipalityPointOptions`, `NearestMunicipality`, `NormalizedPixKey`, `ParsePixOptions`, `PixData`, `PixDynamicInput`, `PixField`, `PixInput`, `PixKeyType`, `PixStaticInput`, `ReverseGeocodeResult`, `Ring`, `StateMunicipalities`, `UF`
+
+## `tempest-react-native-sdk/camera`
+
+Câmera embutida, leitor de código de barras e adapters de captura.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/camera';`
+
+**Peers opcionais necessários:** `expo-camera`
+
+**Componentes e classes** (2): `BarcodeScanner`, `CameraPreview`
+
+**Hooks** (1): `useMediaPermission`
+
+**Funções** (3): `createExpoImagePickerAdapter`, `createMockCameraAdapter`, `mapExpoPermissionStatus`
+
+**Tipos** (13): `BarcodeScannerProps`, `CameraAdapter`, `CameraBarcodeBounds`, `CameraBarcodePoint`, `CameraBarcodeResult`, `CameraCaptureOptions`, `CameraPermissionStatus`, `CameraPreviewProps`, `CapturedMedia`, `MediaPermissionName`, `MediaPermissionState`, `MockCameraAdapterConfig`, `UseMediaPermissionResult`
+
+## `tempest-react-native-sdk/capture`
+
+Normalização de formatos de código de barras entre web e `expo-camera`.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/capture';`
+
+**Peers opcionais necessários:** nenhum além dos obrigatórios.
+
+**Funções** (2): `normalizeBarcode`, `toExpoBarcodeTypes`
+
+**Constantes** (2): `ALL_BARCODE_FORMATS`, `DEFAULT_BARCODE_FORMATS`
+
+**Tipos** (5): `BarcodeBox`, `BarcodeFormat`, `BarcodePoint`, `BarcodeScanResult`, `DetectedBarcodeLike`
+
+## `tempest-react-native-sdk/charts`
+
+Gráficos SVG (linha, área, barra, pizza) que seguem o tema.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/charts';`
+
+**Peers opcionais necessários:** nenhum além dos obrigatórios.
+
+**Componentes e classes** (4): `AreaChart`, `BarChart`, `LineChart`, `PieChart`
+
+**Hooks** (2): `useChartChrome`, `useChartColors`
+
+**Constantes** (1): `DEFAULT_CHART_COLORS`
+
+**Tipos** (6): `CartesianAxisChartProps`, `CartesianChartProps`, `ChartChrome`, `ChartData`, `PieChartProps`, `ValueAxisProps`
+
+## `tempest-react-native-sdk/data`
+
+Data provider estilo CRUD em cima do query client (`useList`, `useOne`...).
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/data';`
+
+**Peers opcionais necessários:** nenhum além dos obrigatórios.
+
+**Componentes e classes** (1): `TempestDataProvider`
+
+**Hooks** (7): `useCreate`, `useDataProvider`, `useDelete`, `useDeleteMany`, `useList`, `useOne`, `useUpdate`
+
+**Funções** (4): `createDataProvider`, `encodeIdSegment`, `listQueryKey`, `oneQueryKey`
+
+**Tipos** (13): `DataFilters`, `DataProvider`, `DataProviderOptions`, `DeleteManyResult`, `GetListParams`, `TempestDataProviderProps`, `UpdateVariables`, `UseCreateOptions`, `UseDeleteManyOptions`, `UseDeleteOptions`, `UseListOptions`, `UseOneOptions`, `UseUpdateOptions`
+
+## `tempest-react-native-sdk/error-boundary`
+
+`ErrorBoundary` e `useErrorHandler`.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/error-boundary';`
+
+**Peers opcionais necessários:** nenhum além dos obrigatórios.
+
+**Componentes e classes** (1): `ErrorBoundary`
+
+**Hooks** (1): `useErrorHandler`
+
+**Tipos** (2): `ErrorBoundaryProps`, `ErrorBoundaryRenderProps`
+
+## `tempest-react-native-sdk/feature-flags`
+
+Feature flags com adapters em memória, GrowthBook e LaunchDarkly.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/feature-flags';`
+
+**Peers opcionais necessários:** nenhum além dos obrigatórios.
+
+**Componentes e classes** (1): `FeatureFlagsProvider`
+
+**Funções** (3): `createGrowthBookFeatureFlagsAdapter`, `createInMemoryFlags`, `createLaunchDarklyFeatureFlagsAdapter`
+
+**Tipos** (8): `CreateGrowthBookFeatureFlagsAdapterOptions`, `CreateLaunchDarklyFeatureFlagsAdapterOptions`, `FeatureFlagsAdapter`, `FeatureFlagsProviderProps`, `FlagValue`, `GrowthBookLike`, `InMemoryFlagsOptions`, `LDClientLike`
+
+## `tempest-react-native-sdk/forms`
+
+Formulários: `useForm`, `FormField`, validação, Zod e inputs com máscara.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/forms';`
+
+**Peers opcionais necessários:** nenhum além dos obrigatórios.
+
+**Componentes e classes** (8): `CEPInput`, `CNPJInput`, `CPFInput`, `Controller`, `FormField`, `FormProvider`, `MoneyInput`, `PhoneInput`
+
+**Hooks** (9): `useController`, `useFieldArray`, `useForm`, `useFormContext`, `useFormState`, `useMoneyMask`, `useViaCEP`, `useWatch`, `useZodForm`
+
+**Funções** (10): `applyApiFieldErrors`, `centsFromDigits`, `createFormControl`, `formatCEP`, `formatCNPJ`, `unmask`, `validateCNPJ`, `validateCPF`, `validateForm`, `zodResolver`
+
+**Constantes** (1): `VIACEP_MESSAGES`
+
+**Tipos** (51): `ApiFieldErrorsTarget`, `ApplyApiFieldErrorsOptions`, `ApplyApiFieldErrorsResult`, `Control`, `ControllerProps`, `ControllerRenderProps`, `FieldArrayWithId`, `FieldError`, `FieldErrors`, `FieldPath`, `FieldRules`, `FieldState`, `FieldValues`, `FormFieldChildProps`, `FormFieldProps`, `FormProviderProps`, `FormState`, `MaskedFieldProps`, `MoneyInputProps`, `MoneyMaskInputProps`, `MoneyNameFormat`, `Path`, `Resolver`, `ResolverOptions`, `ResolverResult`, `SchemaInput`, `SchemaOutput`, `SetValueOptions`, `SubmitErrorHandler`, `SubmitHandler`, `UseControllerProps`, `UseControllerReturn`, `UseFieldArrayProps`, `UseFieldArrayReturn`, `UseFormProps`, `UseFormRegister`, `UseFormRegisterReturn`, `UseFormReturn`, `UseFormStateProps`, `UseMoneyMaskOptions`, `UseViaCEPOptions`, `UseViaCEPResult`, `UseWatchProps`, `ValidateFormFailure`, `ValidateFormResult`, `ValidateFormSuccess`, `ValidationMode`, `ViaCEPErrorCode`, `ViaCEPResult`, `ZodLikeIssue`, `ZodLikeSchema`
+
+## `tempest-react-native-sdk/geo`
+
+Geolocalização, cálculo de rotas e mapa de trajetória.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/geo';`
+
+**Peers opcionais necessários:** `expo-location`
+
+**Componentes e classes** (1): `TrajectoryMap`
+
+**Hooks** (2): `useGeolocation`, `usePositionTracker`
+
+**Funções** (21): `bearingDeg`, `boundingBox`, `boundsCenter`, `clampLatitude`, `createOSRMBackend`, `createPositionTracker`, `createRoadGraph`, `createRoadMatcher`, `estimateTravel`, `expandBounds`, `fitProjection`, `haversineKm`, `isCoordinate`, `isValidLatitude`, `isValidLongitude`, `matchToRoads`, `normalizeLongitude`, `pathLengthKm`, `projectMercator`, `toRadians`, `unprojectMercator`
+
+**Constantes** (8): `DEFAULT_CAR_SPEED_KMH`, `DEFAULT_CIRCUITY_FACTOR`, `DEFAULT_MODE_DURATION_FACTORS`, `EARTH_RADIUS_KM`, `POSITION_PERMISSION_DENIED`, `POSITION_UNAVAILABLE`, `ROAD_MATCHER_DEFAULT_LAG`, `ROAD_MATCH_DEFAULTS`
+
+**Tipos** (37): `CommittedMatch`, `Coordinate`, `CreatePositionTrackerOptions`, `CreateRoadGraphInput`, `CreateRoadMatcherOptions`, `EstimateTravelOptions`, `FitProjectionOptions`, `FittedProjection`, `GeoBounds`, `GeoMarker`, `GeolocationCoords`, `GeolocationError`, `GeolocationState`, `MatchToRoadsOptions`, `MatchedFix`, `MatchedRoute`, `MercatorPoint`, `OSRMBackendOptions`, `PixelPoint`, `PositionTracker`, `PositionTrackerError`, `RoadEdge`, `RoadFix`, `RoadGraph`, `RoadMatchResult`, `RoadMatcher`, `RoadMatcherUpdate`, `RoadTraversal`, `RoutingBackend`, `TrackPoint`, `TrackerStatus`, `TrajectoryMapProps`, `TravelEstimate`, `TravelMode`, `UseGeolocationOptions`, `UsePositionTrackerOptions`, `UsePositionTrackerResult`
+
+## `tempest-react-native-sdk/hooks`
+
+Hooks utilitários e de recursos nativos (câmera, rede, clipboard, notificações...).
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/hooks';`
+
+**Peers opcionais necessários:** `expo`
+
+**Componentes e classes** (1): `CameraContext`
+
+**Hooks** (47): `useAIChatStream`, `useAnnounce`, `useAsync`, `useBreakpoint`, `useCamera`, `useClientFilter`, `useCountdown`, `useCounter`, `useDebounce`, `useDeepMemo`, `useDescribeApiError`, `useDisclosure`, `useDocumentVisibility`, `useDraftFilters`, `useEventStream`, `useFeatureFlag`, `useFlagValue`, `useIdle`, `useInterval`, `useIsFirstRender`, `useLatestRef`, `useLinkStats`, `useListState`, `useLocalStorage`, `useLongPress`, `useLongPressHandlers`, `useMap`, `useMediaDevices`, `useMediaQuery`, `useNotificationInbox`, `usePagination`, `usePixCharge`, `usePoll`, `usePrefersReducedMotion`, `usePrevious`, `usePushToTalk`, `useQueue`, `useSet`, `useSortable`, `useStableCallback`, `useThrottle`, `useTicketEventStream`, `useTimeout`, `useToggle`, `useTorch`, `useTypewriter`, `useWindowSize`
+
+**Funções** (5): `announce`, `clearAnnouncer`, `moveItem`, `notifyUserActivity`, `pushToTalkKeyLabel`
+
+**Constantes** (3): `BREAKPOINTS`, `DEFAULT_PUSH_TO_TALK_KEY`, `PUSH_TO_TALK_KEYS`
+
+**Tipos** (59): `AIChatStreamChunk`, `AIChatStreamRequest`, `AIChatStreamSource`, `AnnouncePoliteness`, `AsyncStatus`, `Breakpoint`, `BreakpointHelpers`, `CounterHandlers`, `DisclosureHandlers`, `DocumentVisibility`, `DraftFiltersPatch`, `FilterPredicate`, `ListStateHandlers`, `LocalStorageOptions`, `LocalStorageResult`, `LongPressHandlers`, `LongPressTouchProps`, `MediaDeviceKindName`, `MediaDeviceOption`, `NotificationItem`, `PushToTalkKey`, `PushToTalkPressHandlers`, `ReorderPayload`, `SortableDropTarget`, `SortableItemProps`, `ToggleHelpers`, `UseAIChatStreamOptions`, `UseAIChatStreamResult`, `UseAsyncResult`, `UseCameraResult`, `UseCountdownOptions`, `UseCounterOptions`, `UseDraftFiltersOptions`, `UseDraftFiltersResult`, `UseEventStreamOptions`, `UseEventStreamResult`, `UseLinkStatsOptions`, `UseLongPressHandlersOptions`, `UseLongPressHandlersResult`, `UseLongPressOptions`, `UseMapResult`, `UseMediaDevicesResult`, `UseNotificationInboxOptions`, `UseNotificationInboxResult`, `UsePaginationResult`, `UsePixChargeOptions`, `UsePixChargeResult`, `UsePollOptions`, `UsePollResult`, `UsePushToTalkOptions`, `UseQueueOptions`, `UseQueueResult`, `UseSetResult`, `UseSortableOptions`, `UseSortableResult`, `UseTicketEventStreamOptions`, `UseTorchResult`, `UseTypewriterResult`, `WindowSize`
+
+## `tempest-react-native-sdk/http`
+
+Cliente HTTP tipado, erros, retry, uploads e uploads retomáveis.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/http';`
+
+**Peers opcionais necessários:** `expo-crypto`
+
+**Componentes e classes** (2): `ResumableUploadSupersededError`, `TempestApiError`
+
+**Funções** (16): `buildApiUrl`, `createApiClient`, `createLocalUploadStorage`, `createResumableUpload`, `csrfHeaders`, `describeApiError`, `generateIdempotencyKey`, `isAbortLikeError`, `isApiError`, `isRetriableStatus`, `isTrustedCredentialTarget`, `parseResponse`, `retry`, `uploadFingerprint`, `uploadPresignedPost`, `uploadWithProgress`
+
+**Constantes** (7): `API_ERROR_MESSAGES`, `API_ERROR_OFFLINE_KEY`, `API_ERROR_VALIDATION_KEY`, `DEFAULT_API_ERROR_STRINGS`, `DEFAULT_CHUNK_SIZE`, `DEFAULT_CSRF_COOKIE_NAME`, `DEFAULT_CSRF_HEADER_NAME`
+
+**Tipos** (24): `ApiClient`, `ApiClientConfig`, `ApiClientLogger`, `ApiError`, `ApiErrorStrings`, `BuildApiUrlOptions`, `CsrfHeadersInput`, `CsrfOptions`, `DescribeApiErrorOptions`, `LocalUploadStorage`, `NativeUploadFile`, `PresignedPost`, `RequestAuthContext`, `ResumableUpload`, `ResumableUploadOptions`, `ResumableUploadProgress`, `ResumableUploadRecord`, `ResumableUploadResult`, `ResumableUploadState`, `ResumableUploadStorage`, `UploadKeyValueStore`, `UploadPresignedPostOptions`, `UploadProgressEvent`, `UploadWithProgressOptions`
+
+## `tempest-react-native-sdk/i18n`
+
+Internacionalização: `I18nProvider`, `useTranslate`, locale do aparelho.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/i18n';`
+
+**Peers opcionais necessários:** nenhum além dos obrigatórios.
+
+**Componentes e classes** (1): `I18nProvider`
+
+**Hooks** (3): `useI18n`, `useOptionalI18n`, `useTranslate`
+
+**Funções** (2): `createI18n`, `resolveDeviceLocale`
+
+**Constantes** (1): `TEMPEST_MESSAGES`
+
+**Tipos** (9): `Catalog`, `CreateI18nOptions`, `I18n`, `I18nContextValue`, `I18nProviderProps`, `InterpolationValues`, `Messages`, `TempestMessageKey`, `TranslateOptions`
+
+## `tempest-react-native-sdk/icons`
+
+Registro de ícones sob demanda e mapeamento de Material Symbols.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/icons';`
+
+**Peers opcionais necessários:** nenhum além dos obrigatórios.
+
+**Componentes e classes** (1): `IconProvider`
+
+**Hooks** (2): `useIcon`, `useIconContext`
+
+**Funções** (15): `createIconRegistry`, `fromMaterialSymbol`, `iconAliases`, `iconNames`, `iconStatus`, `isIconName`, `loadIcon`, `materialToLucide`, `normalizeIconName`, `peekIcon`, `preloadIcons`, `registerIcons`, `resolveIconAlias`, `subscribeToIconErrors`, `validateIconName`
+
+**Constantes** (3): `BUILT_IN_ICONS`, `DEFAULT_ICON_PICKER_MESSAGE`, `MATERIAL_SYMBOL_FALLBACK`
+
+**Tipos** (8): `BuiltInIconName`, `IconComponent`, `IconComponentProps`, `IconContextValue`, `IconLoadError`, `IconName`, `IconProviderProps`, `IconRegistry`
+
+## `tempest-react-native-sdk/imaging`
+
+Redimensionar, recortar, girar e comprimir imagens.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/imaging';`
+
+**Peers opcionais necessários:** `expo-image-manipulator`
+
+**Componentes e classes** (5): `ImageDecodeError`, `ImageEncodeError`, `ImagingError`, `ImagingUnavailableError`, `UnsupportedImageTypeError`
+
+**Hooks** (2): `useImagePreview`, `useImageProcessing`
+
+**Funções** (12): `base64ByteLength`, `bestSupportedType`, `compressToTarget`, `createThumbnails`, `cropImage`, `encodeImage`, `flipImage`, `layoutResize`, `readImageInfo`, `resizeImage`, `rotateImage`, `supportsImageType`
+
+**Constantes** (6): `DEFAULT_BACKGROUND`, `DEFAULT_COMPRESS_STEPS`, `DEFAULT_MAX_QUALITY`, `DEFAULT_MIN_QUALITY`, `DEFAULT_QUALITY`, `DEFAULT_TYPE`
+
+**Tipos** (15): `CompressOptions`, `CompressedImage`, `CropRect`, `EncodeOptions`, `ImageInfo`, `ImageProcessingStatus`, `ImageSource`, `ImageType`, `ProcessedImage`, `ResizeFit`, `ResizeOptions`, `Thumbnail`, `ThumbnailSpec`, `UseImagePreviewResult`, `UseImageProcessingResult`
+
+## `tempest-react-native-sdk/ios`
+
+APIs só do iOS: controles SwiftUI, Liquid Glass, SF Symbols, haptics.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/ios';`
+
+**Peers opcionais necessários:** `@expo/ui`, `expo-glass-effect`, `expo-haptics`, `expo-symbols`
+
+**Componentes e classes** (6): `ContextMenu`, `DatePicker`, `GlassSurface`, `SFSymbol`, `Select`, `Switch`
+
+**Hooks** (1): `useLiquidGlass`
+
+**Funções** (2): `canRenderLiquidGlass`, `triggerHaptic`
+
+**Constantes** (1): `HAPTIC_PRESETS`
+
+**Tipos** (13): `ContextMenuItem`, `ContextMenuProps`, `ContextMenuTrigger`, `DatePickerMode`, `DatePickerPresentation`, `DatePickerProps`, `GlassSurfaceProps`, `HapticPreset`, `SFSymbolProps`, `SelectOption`, `SelectPresentation`, `SelectProps`, `SwitchProps`
+
+## `tempest-react-native-sdk/layouts`
+
+Layouts de app: `AppTabs`, `ScreenLayout`, `BootScreen`.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/layouts';`
+
+**Peers opcionais necessários:** nenhum além dos obrigatórios.
+
+**Componentes e classes** (3): `AppTabs`, `BootScreen`, `ScreenLayout`
+
+**Tipos** (4): `AppTabItem`, `AppTabsProps`, `BootScreenProps`, `ScreenLayoutProps`
+
+## `tempest-react-native-sdk/logger`
+
+Logger estruturado com sinks.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/logger';`
+
+**Peers opcionais necessários:** nenhum além dos obrigatórios.
+
+**Funções** (2): `consoleSink`, `createLogger`
+
+**Tipos** (5): `CreateLoggerOptions`, `LogEntry`, `LogLevel`, `Logger`, `LoggerSink`
+
+## `tempest-react-native-sdk/media`
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/media';`
+
+**Peers opcionais necessários:** `expo-audio`, `expo-document-picker`, `expo-image-manipulator`, `expo-video`
+
+**Componentes e classes** (7): `AudioPlayer`, `AudioRecorder`, `FileUpload`, `ImageCropper`, `ShareActions`, `ShareButton`, `VideoPlayer`
+
+**Funções** (1): `createUploadFormData`
+
+**Constantes** (1): `DEFAULT_PLAYBACK_RATES`
+
+**Tipos** (15): `AudioPlayerProps`, `AudioRecorderProps`, `CropOffset`, `FileUploadFile`, `FileUploadProps`, `FileUploadRejection`, `ImageCropResult`, `ImageCropperHandle`, `ImageCropperProps`, `ShareAction`, `ShareActionsLabels`, `ShareActionsProps`, `ShareButtonLabels`, `ShareButtonProps`, `VideoPlayerProps`
+
+## `tempest-react-native-sdk/oauth`
+
+Callback de OAuth (leitura e troca de código).
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/oauth';`
+
+**Peers opcionais necessários:** `expo-auth-session`, `expo-crypto`
+
+**Componentes e classes** (2): `GoogleSignIn`, `OAuthCallbackError`
+
+**Hooks** (1): `useOAuthCallback`
+
+**Funções** (2): `exchangeOAuthCallback`, `readOAuthCallbackParams`
+
+**Tipos** (14): `ExchangeOAuthCallbackOptions`, `GoogleClientId`, `GoogleSignInProps`, `GoogleSignInShape`, `GoogleSignInSize`, `GoogleSignInText`, `GoogleSignInTheme`, `OAuthCallbackErrorReason`, `OAuthCallbackParams`, `OAuthCredential`, `OAuthError`, `ReadOAuthCallbackOptions`, `UseOAuthCallbackOptions`, `UseOAuthCallbackResult`
+
+## `tempest-react-native-sdk/offline`
+
+Sincronização offline e monitoramento de rede.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/offline';`
+
+**Peers opcionais necessários:** `expo-network`
+
+**Componentes e classes** (2): `OfflineIndicator`, `StorageFullError`
+
+**Hooks** (3): `useOfflineSync`, `useOnline`, `useSyncStatus`
+
+**Funções** (6): `createOfflineSync`, `higherVersionWins`, `isNetworkStateOnline`, `isQuotaExceededError`, `lastWriteWins`, `watchNetwork`
+
+**Tipos** (20): `NetworkWatcher`, `OfflineIndicatorPosition`, `OfflineIndicatorProps`, `OfflineSync`, `OfflineSyncConfig`, `OutboxCoalesce`, `OutboxEntry`, `OutboxOp`, `PullPage`, `SyncPhase`, `SyncRunSummary`, `SyncState`, `SyncStatus`, `SyncStatusSource`, `SyncTone`, `SyncTrigger`, `UseOfflineSyncOptions`, `UseOfflineSyncResult`, `UseOnlineOptions`, `WatermarkStore`
+
+## `tempest-react-native-sdk/payments`
+
+Helpers de pagamento (status de cartão, contagem do Pix).
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/payments';`
+
+**Peers opcionais necessários:** nenhum além dos obrigatórios.
+
+**Componentes e classes** (1): `PixCheckout`
+
+**Funções** (3): `describeCardCharge`, `formatPixRemaining`, `isFinalPaymentStatus`
+
+**Constantes** (1): `CARD_STATUS_DETAIL_MESSAGES`
+
+**Tipos** (9): `CardCharge`, `CardChargeRequest`, `PaymentOutcome`, `PaymentOutcomeTone`, `PaymentPayer`, `PaymentStatus`, `PixCharge`, `PixCheckoutLabels`, `PixCheckoutProps`
+
+## `tempest-react-native-sdk/perf`
+
+Monitor de performance e perfil do aparelho.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/perf';`
+
+**Peers opcionais necessários:** `expo-device`
+
+**Hooks** (1): `usePerfMonitor`
+
+**Funções** (6): `cachedResponseBytes`, `createInferenceProfiler`, `createPerfMonitor`, `formatDurationMs`, `perfReportToEvent`, `readDeviceProfile`
+
+**Tipos** (19): `BatterySnapshot`, `BatteryStatus`, `CpuPressureState`, `DeviceProfile`, `InferenceProfiler`, `InferenceReport`, `InferenceReportOptions`, `InputTiming`, `InteractionReport`, `InteractionTrace`, `PerfMonitor`, `PerfMonitorOptions`, `PerfSnapshot`, `PerfSupport`, `ProfiledModel`, `ProfiledModelSize`, `TraceCpuCost`, `TraceScope`, `TraceSpan`
+
+## `tempest-react-native-sdk/push`
+
+Notificações push com Expo.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/push';`
+
+**Peers opcionais necessários:** `expo-notifications`
+
+**Componentes e classes** (4): `ExpoPushClient`, `PushPermissionDeniedError`, `PushUnsubscribeError`, `PushUnsupportedError`
+
+**Hooks** (2): `usePushNotificationListeners`, `usePushSubscription`
+
+**Funções** (6): `addPushNotificationListener`, `addPushResponseListener`, `configureForegroundNotifications`, `isPushSupported`, `mapPushPermission`, `urlBase64ToUint8Array`
+
+**Tipos** (9): `ForegroundNotificationBehavior`, `PushAndroidChannel`, `PushClientConfig`, `PushNotification`, `PushNotificationResponse`, `PushPermission`, `PushToken`, `UsePushNotificationListenersOptions`, `UsePushSubscriptionResult`
+
+## `tempest-react-native-sdk/query`
+
+Query client próprio: `useQuery`, `useMutation`, paginação, chaves.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/query';`
+
+**Peers opcionais necessários:** nenhum além dos obrigatórios.
+
+**Componentes e classes** (3): `QueryClient`, `QueryClientProvider`, `QueryProvider`
+
+**Hooks** (5): `useCursorQuery`, `useMutation`, `usePaginatedQuery`, `useQuery`, `useQueryClient`
+
+**Funções** (11): `createQueryClient`, `createQueryKeys`, `emptyOffsetPage`, `hashKey`, `isCursorPage`, `isOffsetPage`, `keepPreviousData`, `matchesKey`, `removeById`, `shouldRetryQuery`, `upsertById`
+
+**Constantes** (3): `CACHE_TIME`, `REFETCH_TIME`, `STALE_TIME`
+
+**Tipos** (26): `CursorPage`, `CursorParams`, `DefaultOptions`, `FetchQueryOptions`, `MutateOptions`, `MutationDefaults`, `OffsetPage`, `OffsetParams`, `QueryClientProviderProps`, `QueryDefaults`, `QueryFilters`, `QueryFunction`, `QueryFunctionContext`, `QueryKey`, `QueryKeys`, `QueryProviderProps`, `QueryState`, `RetryValue`, `UseCursorQueryOptions`, `UseCursorQueryResult`, `UseMutationOptions`, `UseMutationResult`, `UsePaginatedQueryOptions`, `UsePaginatedQueryResult`, `UseQueryOptions`, `UseQueryResult`
+
+## `tempest-react-native-sdk/router`
+
+Helpers do Expo Router: `RouteGuard`, `useReturnTo`, `useUrlState`.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/router';`
+
+**Peers opcionais necessários:** nenhum além dos obrigatórios.
+
+**Componentes e classes** (1): `RouteGuard`
+
+**Hooks** (2): `useReturnTo`, `useUrlState`
+
+**Tipos** (7): `RouteGuardProps`, `RouteGuardResult`, `UrlStateDefaults`, `UrlStatePatch`, `UrlStateValue`, `UrlStateWriteOptions`, `UseUrlStateResult`
+
+## `tempest-react-native-sdk/screens`
+
+Telas prontas: onboarding, home, configurações, perfil.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/screens';`
+
+**Peers opcionais necessários:** `expo-constants`, `react-native-reanimated`, `react-native-worklets`
+
+**Componentes e classes** (9): `EditProfileModal`, `HomeShellScreen`, `OnboardingScreen`, `OnboardingSlide`, `QuickActionCard`, `SettingsScreen`, `SettingsShellScreen`, `StepIndicator`, `UserProfileCard`
+
+**Tipos** (10): `EditProfileModalProps`, `HomeQuickAction`, `HomeShellScreenProps`, `OnboardingScreenProps`, `OnboardingSlideProps`, `OnboardingStep`, `QuickActionCardProps`, `SettingsShellScreenProps`, `StepIndicatorProps`, `UserProfileCardProps`
+
+## `tempest-react-native-sdk/share`
+
+Compartilhamento nativo e área de transferência.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/share';`
+
+**Peers opcionais necessários:** `expo-sharing`
+
+**Hooks** (2): `useClipboard`, `useShare`
+
+**Funções** (4): `isShareSupported`, `share`, `shareText`, `writeToClipboard`
+
+**Tipos** (9): `ShareContent`, `ShareFile`, `ShareOutcome`, `SharePayload`, `ShareResult`, `UseClipboardOptions`, `UseClipboardResult`, `UseShareOptions`, `UseShareResult`
+
+## `tempest-react-native-sdk/speech`
+
+Síntese de voz (text-to-speech).
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/speech';`
+
+**Peers opcionais necessários:** `expo-speech`
+
+**Hooks** (1): `useTextToSpeech`
+
+**Funções** (7): `canPauseSpeech`, `getSpeechVoices`, `isSpeaking`, `pauseSpeaking`, `resumeSpeaking`, `speak`, `stopSpeaking`
+
+**Tipos** (4): `SpeakOptions`, `SpeechVoice`, `TextToSpeechStatus`, `UseTextToSpeechResult`
+
+## `tempest-react-native-sdk/sse`
+
+Server-Sent Events com reconexão.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/sse';`
+
+**Peers opcionais necessários:** `expo`
+
+**Funções** (3): `createEventStream`, `createTicketEventStream`, `isRetriableTicketError`
+
+**Tipos** (12): `CreateEventStreamOptions`, `CreateTicketEventStreamOptions`, `EventStreamController`, `EventStreamError`, `EventStreamMessage`, `EventStreamRawEvent`, `EventStreamStatus`, `EventStreamUrl`, `SessionKey`, `SseTicketResponse`, `TicketEventStreamClient`, `TicketEventStreamSource`
+
+## `tempest-react-native-sdk/store`
+
+Store reativo mínimo com seletores.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/store';`
+
+**Peers opcionais necessários:** nenhum além dos obrigatórios.
+
+**Funções** (2): `createSelectors`, `createStore`
+
+**Tipos** (8): `CreateStoreOptions`, `CreateStorePersistOptions`, `StateCreator`, `StoreApi`, `StoreListener`, `StorePersistApi`, `UseBoundStore`, `WithSelectors`
+
+## `tempest-react-native-sdk/tabular`
+
+Inferência de modelos tabulares compactos.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/tabular';`
+
+**Peers opcionais necessários:** nenhum além dos obrigatórios.
+
+**Componentes e classes** (8): `CompactFormatError`, `CompactPredictor`, `FeatureShapeError`, `InferenceError`, `ModelFetchError`, `ModelLoadError`, `TabularError`, `UnsupportedGraphError`
+
+**Constantes** (1): `SUPPORTED_COMPACT_SCHEMA`
+
+**Tipos** (6): `CompactKind`, `CompactPredictorInfo`, `FeatureRow`, `PredictedLabel`, `TabularModelSource`, `TabularPrediction`
+
+## `tempest-react-native-sdk/telemetry`
+
+Telemetria e relatório de erros (PostHog, Sentry, console).
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/telemetry';`
+
+**Peers opcionais necessários:** `expo-crypto`, `expo-device`, `expo-network`
+
+**Componentes e classes** (1): `TelemetryProvider`
+
+**Hooks** (1): `useTelemetry`
+
+**Funções** (7): `consoleTelemetryAdapter`, `createAppErrorReporter`, `createAppErrorTelemetryAdapter`, `createDeviceFacts`, `createPostHogTelemetryAdapter`, `createSentryTelemetryAdapter`, `describeAppError`
+
+**Tipos** (19): `AppErrorDescription`, `AppErrorDeviceSchema`, `AppErrorFlushResult`, `AppErrorPlatform`, `AppErrorQueueEntry`, `AppErrorQueueStorage`, `AppErrorReportSchema`, `AppErrorReporter`, `CreateAppErrorReporterOptions`, `CreateAppErrorTelemetryAdapterOptions`, `CreateDeviceFactsOptions`, `CreatePostHogTelemetryAdapterOptions`, `CreateSentryTelemetryAdapterOptions`, `PostHogLike`, `SentryLike`, `TelemetryAdapter`, `TelemetryEvent`, `TelemetryProviderProps`, `TelemetryUser`
+
+## `tempest-react-native-sdk/testing`
+
+Helpers de teste: render com providers e handlers de mock.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/testing';`
+
+**Peers opcionais necessários:** `@testing-library/react-native`
+
+**Funções** (3): `createMockHandlers`, `createTempestWrapper`, `renderWithTempestProviders`
+
+**Constantes** (1): `TEST_SAFE_AREA_METRICS`
+
+**Tipos** (5): `MockHandler`, `MockHandlerInput`, `MockHandlerMethod`, `RenderWithTempestProvidersOptions`, `TempestTestProvidersOptions`
+
+## `tempest-react-native-sdk/ui`
+
+O design system: todos os componentes visuais e o `useToast`.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/ui';`
+
+**Peers opcionais necessários:** nenhum além dos obrigatórios.
+
+**Componentes e classes** (128): `AIChat`, `AIChatComposer`, `AIChatTurn`, `Accordion`, `Alert`, `AppBar`, `AppShell`, `AspectRatio`, `AuthForm`, `AuthPage`, `Avatar`, `AvatarGroup`, `Badge`, `Banner`, `BarList`, `Button`, `Calendar`, `Card`, `Carousel`, `Center`, `Chat`, `ChatBubble`, `ChatComposer`, `Checkbox`, `ChipInput`, `CodeBlock`, `Collapsible`, `Combobox`, `ConditionalWrapper`, `ConfirmDialog`, `Container`, `ContextMenu`, `CopyButton`, `DataList`, `DatePicker`, `DateRangePicker`, `DescriptionList`, `Divider`, `Drawer`, `DropdownMenu`, `EmptyState`, `ErrorState`, `ErrorText`, `ExternalLink`, `FilterBar`, `FilterPanel`, `FloatingActionButton`, `For`, `ForgotPasswordForm`, `Form`, `FormActions`, `FormRow`, `FormSection`, `Grid`, `Hide`, `Icon`, `IconPicker`, `Image`, `Input`, `Kanban`, `Label`, `Lightbox`, `ListSection`, `ListTile`, `LoginForm`, `Markdown`, `Masonry`, `Modal`, `ModalsProvider`, `Money`, `MultiSelect`, `NavigationRail`, `NotificationCenter`, `Page`, `Pagination`, `PasswordInput`, `PinInput`, `Popover`, `Progress`, `QRCapacityError`, `QRCode`, `Radio`, `RadioGroup`, `RangeSlider`, `RatingStars`, `RefreshIndicator`, `RelativeTime`, `ResetPasswordForm`, `SafeArea`, `Scheduler`, `SearchBar`, `SectionHeader`, `SegmentedControl`, `Select`, `Show`, `Sidebar`, `SignUpForm`, `SignaturePad`, `Skeleton`, `Slider`, `Spacer`, `Sparkline`, `Spinner`, `Stack`, `Stat`, `Stepper`, `StepperInput`, `Switch`, `SyncStatusBadge`, `Tabs`, `Tag`, `Textarea`, `ThemedText`, `ThemedView`, `TimePicker`, `Timeline`, `ToastProvider`, `Toggle`, `ToggleGroup`, `ToggleGroupItem`, `Tooltip`, `Tour`, `TourTarget`, `Transfer`, `TreeView`, `TruncateText`, `VirtualList`, `Wizard`
+
+**Hooks** (3): `useModals`, `useOptionLabels`, `useToast`
+
+**Funções** (31): `activeNavKey`, `aiChatStrings`, `applyFilters`, `applyKanbanMove`, `authEmail`, `authPassword`, `buildBarListRows`, `createAuthSchemas`, `describeFilter`, `encodeQR`, `estimatePasswordStrength`, `filtersFromSearchParams`, `filtersToQueryParams`, `filtersToSearchParams`, `forgotPasswordSchema`, `isGenerating`, `lastAssistantId`, `loginSchema`, `matrixToPath`, `operatorsFor`, `receiptLabel`, `resetPasswordSchema`, `resolveReceiptState`, `roleLabel`, `signUpSchema`, `tailSignature`, `toOptions`, `turnTime`, `visibleTurns`, `withAllOption`, `withEmptyOption`
+
+**Constantes** (7): `ALL_OPTION_VALUE`, `DEFAULT_AUTH_FORM_LABELS`, `DEFAULT_GROUP_WINDOW_MS`, `FORGOT_PASSWORD_FIELDS`, `LOGIN_FIELDS`, `RESET_PASSWORD_FIELDS`, `SIGN_UP_FIELDS`
+
+**Tipos** (302): `AIChatAttachment`, `AIChatComposerHandle`, `AIChatComposerProps`, `AIChatMessage`, `AIChatProps`, `AIChatRole`, `AIChatStrings`, `AIChatTurnProps`, `AIChatVote`, `AccordionItem`, `AccordionProps`, `AlertAppearance`, `AlertProps`, `AlertVariant`, `AppBarProps`, `AppBarTone`, `AppShellProps`, `AspectRatioProps`, `AuthField`, `AuthFieldName`, `AuthFieldRenderProps`, `AuthFieldType`, `AuthFormLabels`, `AuthFormProps`, `AuthFormValues`, `AuthLocale`, `AuthPageAside`, `AuthPageBackAction`, `AuthPageHeadingLevel`, `AuthPageProps`, `AuthPageVariant`, `AuthPresetProps`, `AuthSchema`, `AuthSchemaIssue`, `AuthSchemaMessages`, `AuthSchemaResult`, `AuthSchemas`, `AvatarGroupItem`, `AvatarGroupProps`, `AvatarProps`, `AvatarSize`, `BadgeProps`, `BadgeTone`, `BannerProps`, `BannerVariant`, `BarListItem`, `BarListProps`, `BarListRow`, `BarListSort`, `BuildBarListRowsOptions`, `ButtonProps`, `ButtonSize`, `ButtonVariant`, `CalendarProps`, `CardPadding`, `CardProps`, `CardVariant`, `CarouselProps`, `CenterAxis`, `CenterProps`, `ChatAttachment`, `ChatAttachmentKind`, `ChatBubbleProps`, `ChatComposerHandle`, `ChatComposerProps`, `ChatDay`, `ChatLocale`, `ChatMessage`, `ChatMessageAction`, `ChatProps`, `ChatQuote`, `ChatReaction`, `ChatReceipt`, `ChatReceiptState`, `ChatRun`, `ChatSection`, `CheckboxProps`, `ChipInputProps`, `CodeBlockProps`, `CodeLanguage`, `CollapsibleProps`, `ComboboxOption`, `ComboboxProps`, `ConditionalWrapperProps`, `ConfirmDialogProps`, `ConfirmModalOptions`, `ContainerProps`, `ContainerSize`, `ContextMenuItem`, `ContextMenuProps`, `ContextMenuTrigger`, `CopyButtonProps`, `DataListProps`, `DatePickerMode`, `DatePickerProps`, `DateRange`, `DateRangePickerProps`, `DayWindow`, `DescriptionListItem`, `DescriptionListProps`, `DividerProps`, `DividerSpacing`, `DrawerPlacement`, `DrawerProps`, `DropdownMenuEntry`, `DropdownMenuPlacement`, `DropdownMenuProps`, `EmptyStateProps`, `ErrorStateProps`, `ErrorTextProps`, `ExternalLinkProps`, `Filter`, `FilterBarProps`, `FilterField`, `FilterFieldType`, `FilterOperator`, `FilterPanelLabels`, `FilterPanelProps`, `FilterWords`, `FiltersToQueryParamsOptions`, `FloatingActionButtonPosition`, `FloatingActionButtonProps`, `FloatingActionButtonSize`, `FloatingActionButtonVariant`, `ForProps`, `ForgotPasswordFormLabels`, `ForgotPasswordFormLinks`, `ForgotPasswordFormProps`, `FormActionsAlign`, `FormActionsProps`, `FormLayout`, `FormProps`, `FormRowProps`, `FormSectionProps`, `GridProps`, `HideProps`, `IconPickerProps`, `IconProps`, `ImageProps`, `InputProps`, `InputSize`, `KanbanCard`, `KanbanColumn`, `KanbanLocale`, `KanbanMove`, `KanbanProps`, `LabelProps`, `LabelTone`, `LightboxItem`, `LightboxProps`, `ListSectionProps`, `ListTileProps`, `LoginFormLabels`, `LoginFormLinks`, `LoginFormProps`, `MarkdownAlign`, `MarkdownBlock`, `MarkdownInline`, `MarkdownProps`, `MasonryProps`, `MediaLocale`, `ModalProps`, `ModalSize`, `ModalsApi`, `ModalsProviderProps`, `MoneyProps`, `MultiSelectOption`, `MultiSelectProps`, `NavigationRailItem`, `NavigationRailLabelVisibility`, `NavigationRailProps`, `NotificationCenterProps`, `OpenModalOptions`, `OptionEntry`, `OptionLabels`, `PageProps`, `PaginationProps`, `PasswordInputProps`, `PasswordStrength`, `PinInputProps`, `PinInputSize`, `PinInputType`, `PlacedEvent`, `PopoverPlacement`, `PopoverProps`, `ProgressProps`, `ProgressVariant`, `QRCodeProps`, `QREncodeOptions`, `QRErrorCorrection`, `QRMatrix`, `QRMode`, `RadioGroupProps`, `RadioProps`, `RangeSliderProps`, `RangeValue`, `RatingSize`, `RatingStarsProps`, `RefreshIndicatorProps`, `RelativeTimeLocale`, `RelativeTimeProps`, `ResetPasswordFormLabels`, `ResetPasswordFormLinks`, `ResetPasswordFormProps`, `ResponsiveValue`, `SafeAreaEdge`, `SafeAreaProps`, `SchedulerEvent`, `SchedulerProps`, `SearchBarProps`, `SectionHeaderAlign`, `SectionHeaderLevel`, `SectionHeaderProps`, `SegmentedControlOption`, `SegmentedControlProps`, `SelectBareProps`, `SelectBaseProps`, `SelectChipProps`, `SelectFieldProps`, `SelectOption`, `SelectProps`, `ShowProps`, `SidebarEntry`, `SidebarItem`, `SidebarProps`, `SidebarSection`, `SidebarSeparator`, `SignUpFormLabels`, `SignUpFormLinks`, `SignUpFormProps`, `SignaturePadHandle`, `SignaturePadProps`, `SkeletonProps`, `SkeletonVariant`, `SliderProps`, `SpacerAxis`, `SpacerProps`, `SparklineLocale`, `SparklineProps`, `SparklineVariant`, `SpinnerProps`, `SpinnerSize`, `StackAlign`, `StackDirection`, `StackJustify`, `StackProps`, `StatProps`, `StatTone`, `StatTrend`, `StepItem`, `StepperInputProps`, `StepperInputSize`, `StepperProps`, `SwitchProps`, `SyncStatusBadgeProps`, `SyncStatusBadgeSource`, `SyncStatusBadgeState`, `SyncStatusBadgeTone`, `TabItem`, `TabsProps`, `TagProps`, `TagSize`, `TagVariant`, `TextareaProps`, `ThemedTextProps`, `ThemedTextType`, `ThemedViewProps`, `TimePickerProps`, `TimelineItem`, `TimelineMarker`, `TimelineProps`, `ToastAlign`, `ToastApi`, `ToastOptions`, `ToastPosition`, `ToastProviderProps`, `ToastVariant`, `ToggleGroupItemProps`, `ToggleGroupProps`, `ToggleGroupType`, `ToggleProps`, `ToggleSize`, `ToggleVariant`, `Token`, `TokenKind`, `TooltipPlacement`, `TooltipProps`, `TourPlacement`, `TourProps`, `TourStep`, `TourTargetProps`, `TransferItem`, `TransferProps`, `TransferSide`, `TreeNode`, `TreeViewProps`, `TruncateTextProps`, `VirtualListProps`, `WeekStart`, `WizardControls`, `WizardProps`, `WizardStep`
+
+## `tempest-react-native-sdk/utils`
+
+Utilitários gerais: strings, números, datas, máscaras, `HttpClient`.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/utils';`
+
+**Peers opcionais necessários:** `expo-crypto`
+
+**Componentes e classes** (1): `HttpClient`
+
+**Funções** (59): `assertNever`, `camelCase`, `capitalize`, `chunk`, `clamp`, `compareValues`, `createHttpClient`, `createInMemoryCsrfAdapter`, `createJsonStorage`, `createZip`, `debounce`, `deepMerge`, `foldText`, `formatBytes`, `formatCPF`, `formatCents`, `formatCompactNumber`, `formatCpf`, `formatCurrency`, `formatDate`, `formatDateForInput`, `formatDateTime`, `formatDateTimeForInput`, `formatPercent`, `formatPhone`, `formatPhoneBR`, `formatTime`, `groupBy`, `isDefined`, `isEmpty`, `isNumber`, `isPlainObject`, `isString`, `kebabCase`, `memoizeOne`, `omit`, `once`, `onlyDigits`, `percentOf`, `pick`, `pluralize`, `randomId`, `range`, `relativeDayLabel`, `relativeTime`, `safeAttachmentUrl`, `safeImageUrl`, `safeLinkUrl`, `setDevBuild`, `sleep`, `slugify`, `storage`, `throttle`, `toCsv`, `truncate`, `uniqueBy`, `validateWithSchema`, `withTimeout`, `writeXlsx`
+
+**Constantes** (1): `ABSENT_TEXT`
+
+**Tipos** (31): `AuthAdapter`, `CreateZipOptions`, `CsrfAdapter`, `CsvColumn`, `CsvOptions`, `DeepPartial`, `FormatCentsOptions`, `FormatFallbackOptions`, `FormatPercentOptions`, `FormatPhoneOptions`, `HttpClientConfig`, `HttpError`, `HttpMethod`, `HttpRequestOptions`, `HttpRetryOptions`, `JsonStorage`, `RelativeDayLabelOptions`, `RelativeDayLabels`, `RelativeTimeFormatLocale`, `RequestOptions`, `ResponseType`, `RetryOptions`, `SafeParseSchemaLike`, `SchemaIssue`, `SchemaLike`, `SchemaValidation`, `StandardSchemaLike`, `StorageCodec`, `ZipEntry`, `ZipLevel`, `ZipProgress`
+
+## `tempest-react-native-sdk/vision`
+
+Pós-processamento de visão computacional (YOLO, NMS, labels).
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/vision';`
+
+**Peers opcionais necessários:** nenhum além dos obrigatórios.
+
+**Componentes e classes** (3): `BoundingBox`, `LabelMapError`, `OrtVisionError`
+
+**Funções** (10): `batchedNms`, `decodeYolo`, `decodeYoloAnchors`, `defaultLabels`, `isUltralyticsClassifier`, `nms`, `resolveLabels`, `resolveNormalization`, `softmax`, `topK`
+
+**Constantes** (6): `COCO_CLASSES`, `CUSTOM_NORMALIZATION`, `IDENTITY_MEAN`, `IDENTITY_STD`, `IMAGENET_MEAN`, `IMAGENET_STD`
+
+**Tipos** (9): `DecodeYoloAnchorsOptions`, `DecodeYoloOptions`, `DecodedAnchors`, `DecodedDetection`, `LabelSpec`, `Normalization`, `ResolveLabelsOptions`, `ResolvedNormalization`, `TopKResult`
+
+## `tempest-react-native-sdk/webrtc`
+
+Ajustes e métricas de WebRTC (bitrate, Opus, qualidade do link).
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/webrtc';`
+
+**Peers opcionais necessários:** nenhum além dos obrigatórios.
+
+**Funções** (10): `createLinkStatsSampler`, `readAvailableOutgoingKbps`, `readQualityLimitation`, `readRelayed`, `readRoundTripMs`, `resolveDegradation`, `scaleForRoom`, `setSenderBitrate`, `setTunedLocalDescription`, `tuneOpus`
+
+**Tipos** (12): `LinkStats`, `LinkStatsKind`, `LinkStatsSampler`, `LinkStatsSamplerOptions`, `MeshQuality`, `OpusProfile`, `OpusProfileMap`, `TunedDescriptionResult`, `WebRtcDescriptionTarget`, `WebRtcSenderLike`, `WebRtcStatsReportLike`, `WebRtcStatsSource`
+
+## `tempest-react-native-sdk/ws`
+
+WebSocket com heartbeat e reconexão.
+
+**Importação:** `import { ... } from 'tempest-react-native-sdk/ws';`
+
+**Peers opcionais necessários:** `expo-network`
+
+**Hooks** (1): `useWebSocket`
+
+**Funções** (2): `createWebSocket`, `isRejectionCloseCode`
+
+**Constantes** (1): `HEARTBEAT_CLOSE_CODE`
+
+**Tipos** (8): `CreateWebSocketOptions`, `UseWebSocketOptions`, `UseWebSocketResult`, `WebSocketController`, `WebSocketLostReason`, `WebSocketMessage`, `WebSocketPayload`, `WebSocketStatus`

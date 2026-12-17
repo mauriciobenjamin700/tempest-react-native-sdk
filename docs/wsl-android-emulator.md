@@ -42,13 +42,17 @@ WSL2 (Linux)                                  Windows
    sudo apt install adb
    ```
 
-> [!NOTE]
-> **Por que o cliente Linux e não só o `adb.exe`?** O Expo instala APKs (por
-> exemplo o Expo Go) passando caminhos do Linux para o `adb install`. O `adb.exe`
-> não entende `/home/...`; o cliente Linux envia o arquivo pelo protocolo para o
-> servidor do Windows.
+!!! note "Por que o cliente Linux e não só o `adb.exe`?"
+    O Expo instala APKs (por exemplo o Expo Go) passando caminhos do Linux para o
+    `adb install`. O `adb.exe` não entende `/home/...`; o cliente Linux envia o arquivo
+    pelo protocolo para o servidor do Windows.
 
 ## Instalação
+
+!!! info "Script do repositório"
+    A ponte é o script `scripts/wsl/android-wsl.sh` do repositório do SDK. Para usá-la no
+    seu próprio app, clone o repositório (ou copie o script) e rode-o com
+    `bash scripts/wsl/android-wsl.sh install`.
 
 Na raiz do repositório:
 
