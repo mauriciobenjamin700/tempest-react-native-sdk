@@ -24,7 +24,7 @@ export type SectionHeaderProps = {
   eyebrow?: ReactNode;
   /** Supporting text rendered below the title. */
   description?: ReactNode;
-  /** Trailing slot for buttons or menus. */
+  /** Trailing slot for buttons or menus. Text-like values are wrapped in a `Text`. */
   actions?: ReactNode;
   /** Heading level, semantics only (`aria-level` on web). Default `2`. */
   level?: SectionHeaderLevel;
@@ -38,7 +38,7 @@ export type SectionHeaderProps = {
 
 /**
  * Header of a screen or of one section of it: eyebrow, title, description
- * and actions. Text-like `eyebrow` / `description` (strings, numbers, arrays
+ * and actions. Text-like `eyebrow` / `description` / `actions` (strings, numbers, arrays
  * mixing them) get the themed `Text`; React elements (a Badge as eyebrow) are
  * rendered as they are, never nested in a `Text`. The title gets `accessibilityRole="header"` so screen readers
  * can jump between headings; the level only changes semantics (`aria-level`
@@ -82,7 +82,13 @@ export function SectionHeader({
             ))
           : null}
       </View>
-      {actions ? <View style={styles.actions}>{actions}</View> : null}
+      {actions ? (
+        <View style={styles.actions}>
+          {renderTextChildren(actions, (text) => (
+            <Text style={styles.actionText}>{text}</Text>
+          ))}
+        </View>
+      ) : null}
     </View>
   );
 }

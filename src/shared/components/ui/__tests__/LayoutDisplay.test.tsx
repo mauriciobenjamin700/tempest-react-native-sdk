@@ -1,9 +1,9 @@
 import { fireEvent, render } from '@testing-library/react-native';
-import { StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { lightTheme } from '@/styles';
 
-import { AspectRatio, AvatarGroup, Center, Image, Spacer, Tag } from '../index';
+import { AspectRatio, Avatar, AvatarGroup, Center, Image, Spacer, Tag } from '../index';
 
 const people = [
   { name: 'Ada Lovelace', src: 'https://example.com/ada.png' },
@@ -67,6 +67,38 @@ describe('Layout & Display primitives', () => {
 
       expect(getByRole('button', { name: 'Remover' })).toBeTruthy();
       expect(getByText('Custom')).toBeTruthy();
+    });
+
+    test('long text wraps inside the parent instead of pushing the remove button out', async () => {
+      const { getByTestId, getByText } = await render(
+        <Tag testID="tag" onRemove={() => undefined}>
+          Texto longo
+        </Tag>
+      );
+
+      expect(StyleSheet.flatten(getByTestId('tag').props.style).maxWidth).toBe('100%');
+      expect(StyleSheet.flatten(getByText('Texto longo').props.style).flexShrink).toBe(1);
+    });
+  });
+
+  describe('Avatar', () => {
+    test('shows the initials when the picture fails and retries on a new uri', async () => {
+      const { getByTestId, getByText, queryByText, rerender } = await render(
+        <Avatar testID="avatar" name="Ada Lovelace" uri="https://example.com/broken.png" />
+      );
+
+      await fireEvent(getByTestId('avatar-image'), 'error', { nativeEvent: { error: 'boom' } });
+      expect(getByText('AL')).toBeTruthy();
+
+      await rerender(<Avatar testID="avatar" name="Ada Lovelace" uri="https://example.com/ok.png" />);
+      expect(queryByText('AL')).toBeNull();
+      expect(getByTestId('avatar-image').props.source).toEqual({ uri: 'https://example.com/ok.png' });
+    });
+
+    test('falls back to a generic accessible name when the name is blank', async () => {
+      const { getByRole } = await render(<Avatar name="  " />);
+
+      expect(getByRole('image', { name: 'Avatar' })).toBeTruthy();
     });
   });
 
@@ -208,6 +240,38 @@ describe('Layout & Display primitives', () => {
         lightTheme.colors.text
       );
     });
+
+    test('stretches each element child, letting its own size win', async () => {
+      const { getByTestId } = await render(
+        <AspectRatio>
+          <Image testID="cover" src="https://example.com/a.png" alt="Capa" />
+          <View testID="badge" style={{ width: 40, height: 20 }} />
+        </AspectRatio>
+      );
+
+      expect(StyleSheet.flatten(getByTestId('cover').props.style)).toMatchObject({
+        width: '100%',
+        height: '100%',
+      });
+      expect(StyleSheet.flatten(getByTestId('badge').props.style)).toMatchObject({
+        width: 40,
+        height: 20,
+      });
+    });
+
+    test('keeps function styles of a stretched child', async () => {
+      const { getByTestId } = await render(
+        <AspectRatio>
+          <Pressable testID="press" style={() => ({ opacity: 0.5 })} />
+        </AspectRatio>
+      );
+
+      expect(StyleSheet.flatten(getByTestId('press').props.style)).toMatchObject({
+        width: '100%',
+        height: '100%',
+        opacity: 0.5,
+      });
+    });
   });
 
   describe('Image', () => {
@@ -286,6 +350,23 @@ describe('Layout & Display primitives', () => {
 
       await fireEvent(getByTestId('img'), 'error', { nativeEvent: { error: 'boom' } });
       expect(uriOf(getByTestId('img'))).toBe(fallback);
+    });
+
+    test.each(['', '  ', null])('uses the fallback right away when src is blank (%p)', async (src) => {
+      const { getByTestId } = await render(
+        <Image testID="img" src={src as string} fallback="https://example.com/f.png" alt="Foto" />
+      );
+
+      expect(uriOf(getByTestId('img'))).toBe('https://example.com/f.png');
+    });
+
+    test('an empty alt hides the decorative image from screen readers', async () => {
+      const { getByTestId } = await render(
+        <Image testID="img" src="https://example.com/a.png" alt="" />
+      );
+
+      expect(getByTestId('img').props.accessible).toBe(false);
+      expect(getByTestId('img').props.accessibilityRole).toBeUndefined();
     });
   });
 });

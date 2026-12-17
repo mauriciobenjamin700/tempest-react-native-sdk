@@ -39,7 +39,9 @@ export type TagProps = Omit<ViewProps, 'style' | 'children'> & {
 
 /**
  * Removable chip for filter tokens, applied search filters and selected
- * entities. Different from `Badge` (status-only, not removable).
+ * entities. Different from `Badge` (status-only, not removable). Long text
+ * wraps inside the tag (`maxWidth: '100%'` and `flexShrink: 1`) instead of
+ * pushing the remove button outside the parent.
  *
  * Divergences from the web SDK: `className` becomes `style`; the remove label
  * defaults to the PT-BR `'Remover'` because this SDK has no i18n catalog yet;
