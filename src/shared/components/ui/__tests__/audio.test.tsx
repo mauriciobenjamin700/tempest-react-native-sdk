@@ -15,13 +15,21 @@ const mockStatus = {
   didJustFinish: false,
   isLoaded: true,
 };
+const mockLifecycle = { released: false, stopsOnLiveRecorder: 0 };
 const mockRecorder = {
   prepareToRecordAsync: jest.fn(() => Promise.resolve()),
   record: jest.fn(),
   pause: jest.fn(),
-  stop: jest.fn(() => Promise.resolve()),
+  stop: jest.fn(() => {
+    if (mockLifecycle.released) {
+      return Promise.reject(new Error('released'));
+    }
+    mockLifecycle.stopsOnLiveRecorder += 1;
+    return Promise.resolve();
+  }),
   uri: 'file:///cache/note.m4a' as string | null,
 };
+const mockRequestPermission = jest.fn(() => Promise.resolve(mockPermission));
 const mockRecorderState = { durationMillis: 0, metering: -30 as number | undefined };
 const mockSetAudioMode = jest.fn((_mode: unknown) => Promise.resolve());
 const mockPermission = { granted: true, canAskAgain: true, status: 'granted' };
@@ -29,11 +37,22 @@ const mockPermission = { granted: true, canAskAgain: true, status: 'granted' };
 jest.mock('expo-audio', () => ({
   useAudioPlayer: () => mockPlayer,
   useAudioPlayerStatus: () => ({ ...mockStatus }),
-  useAudioRecorder: () => mockRecorder,
+  useAudioRecorder: () => {
+    const { useEffect } = jest.requireActual<typeof import('react')>('react');
+    useEffect(
+      () => () => {
+        void Promise.resolve().then(() => {
+          mockLifecycle.released = true;
+        });
+      },
+      [],
+    );
+    return mockRecorder;
+  },
   useAudioRecorderState: () => ({ ...mockRecorderState }),
   RecordingPresets: { HIGH_QUALITY: { extension: '.m4a' } },
   getRecordingPermissionsAsync: () => Promise.resolve(mockPermission),
-  requestRecordingPermissionsAsync: () => Promise.resolve(mockPermission),
+  requestRecordingPermissionsAsync: () => mockRequestPermission(),
   setAudioModeAsync: (mode: unknown) => mockSetAudioMode(mode),
 }));
 
@@ -43,7 +62,16 @@ beforeEach(() => {
   Object.assign(mockRecorderState, { durationMillis: 0, metering: -30 });
   Object.assign(mockPermission, { granted: true, canAskAgain: true });
   mockRecorder.uri = 'file:///cache/note.m4a';
+  Object.assign(mockLifecycle, { released: false, stopsOnLiveRecorder: 0 });
 });
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((done) => {
+    resolve = done;
+  });
+  return { promise, resolve };
+}
 
 describe('AudioPlayer', () => {
   test('plays, pauses and shows the caller duration', async () => {
@@ -144,7 +172,38 @@ describe('AudioRecorder', () => {
     mockSetAudioMode.mockClear();
     await view.unmount();
     expect(mockRecorder.stop).toHaveBeenCalledTimes(1);
+    expect(mockLifecycle.stopsOnLiveRecorder).toBe(1);
     expect(mockSetAudioMode).toHaveBeenCalledWith({ allowsRecording: false });
+  });
+
+  test('bails out without touching the recorder when unmounted during the permission prompt', async () => {
+    const onError = jest.fn();
+    const prompt = deferred<typeof mockPermission>();
+    mockRequestPermission.mockImplementationOnce(() => prompt.promise);
+    const view = await render(<AudioRecorder onError={onError} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Gravar' }));
+    await view.unmount();
+    prompt.resolve(mockPermission);
+    await waitFor(() => expect(mockLifecycle.released).toBe(true));
+    await Promise.resolve();
+    expect(mockRecorder.prepareToRecordAsync).not.toHaveBeenCalled();
+    expect(mockRecorder.record).not.toHaveBeenCalled();
+    expect(mockSetAudioMode).not.toHaveBeenCalledWith(expect.objectContaining({ allowsRecording: true }));
+    expect(onError).not.toHaveBeenCalled();
+  });
+
+  test('closes the recording session when unmounted while preparing', async () => {
+    const onError = jest.fn();
+    const preparing = deferred<void>();
+    mockRecorder.prepareToRecordAsync.mockImplementationOnce(() => preparing.promise);
+    const view = await render(<AudioRecorder onError={onError} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Gravar' }));
+    await waitFor(() => expect(mockRecorder.prepareToRecordAsync).toHaveBeenCalled());
+    await view.unmount();
+    preparing.resolve();
+    await waitFor(() => expect(mockSetAudioMode).toHaveBeenLastCalledWith({ allowsRecording: false }));
+    expect(mockRecorder.record).not.toHaveBeenCalled();
+    expect(onError).not.toHaveBeenCalled();
   });
 
   test('leaves the audio mode alone when unmounted while idle', async () => {
