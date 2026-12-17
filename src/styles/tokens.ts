@@ -49,11 +49,18 @@ export const Spacing = {
   xxxl: 48,
 } as const;
 
+/**
+ * Corner radius scale in density-independent pixels. `xs` and `2xl` mirror the
+ * web SDK's `--tempest-radius-xs` / `--tempest-radius-2xl` steps; the values
+ * follow the native scale, not the web's, so existing components keep their look.
+ */
 export const Radius = {
+  xs: 4,
   sm: 8,
   md: 12,
   lg: 16,
   xl: 20,
+  '2xl': 28,
   full: 9999,
 } as const;
 
@@ -88,6 +95,13 @@ export const Fonts = Platform.select({
   },
 });
 
+/**
+ * Elevation presets as React Native shadow props (iOS/web `shadow*`, Android
+ * `elevation`). `xs`, `lg` and `xl` mirror the web SDK's `--tempest-shadow-*`
+ * steps using the first layer of each web shadow, with the blur halved because
+ * `shadowRadius` is a radius and CSS blur is a diameter. The inset
+ * `--tempest-shadow-inner` has no native equivalent.
+ */
 export const Shadows = {
   none: {
     shadowColor: 'transparent',
@@ -95,6 +109,13 @@ export const Shadows = {
     shadowOpacity: 0,
     shadowRadius: 0,
     elevation: 0,
+  },
+  xs: {
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 1,
+    elevation: 1,
   },
   sm: {
     shadowColor: '#0F172A',
@@ -109,5 +130,19 @@ export const Shadows = {
     shadowOpacity: 0.08,
     shadowRadius: 16,
     elevation: 2,
+  },
+  lg: {
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.12,
+    shadowRadius: 16,
+    elevation: 4,
+  },
+  xl: {
+    shadowColor: '#0F172A',
+    shadowOffset: { width: 0, height: 24 },
+    shadowOpacity: 0.18,
+    shadowRadius: 24,
+    elevation: 8,
   },
 } as const;
