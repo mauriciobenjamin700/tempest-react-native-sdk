@@ -45,5 +45,9 @@ export function createStyles(theme: AppTheme) {
       alignItems: 'center',
       gap: theme.spacing.sm,
     },
+    actionText: {
+      ...theme.typography.small,
+      color: theme.colors.text,
+    },
   });
 }

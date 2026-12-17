@@ -15,6 +15,7 @@ export function createStyles(theme: AppTheme) {
     },
     sidebar: {
       flexShrink: 0,
+      backgroundColor: theme.colors.surface,
     },
     main: {
       flex: 1,

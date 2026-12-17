@@ -7,6 +7,15 @@ import { lightTheme } from '@/styles';
 import { toastStackPosition } from '../Toast/position';
 import { type ToastApi, ToastProvider, type ToastProviderProps, useToast } from '../index';
 
+jest.mock('../internal/picker/PickerPortal', () => {
+  const { View: MockView } = jest.requireActual('react-native');
+  return {
+    PickerPortal: ({ children }: { children: ReactNode }) => (
+      <MockView testID="picker-portal">{children}</MockView>
+    ),
+  };
+});
+
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 40, right: 0, bottom: 20, left: 0 }),
 }));
@@ -14,6 +23,7 @@ jest.mock('react-native-safe-area-context', () => ({
 const reduceMotionSpy = jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled');
 const announceSpy = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
 const HIDDEN = { includeHiddenElements: true };
+const originalOS = Platform.OS;
 
 beforeEach(() => {
   jest.useFakeTimers();
@@ -24,6 +34,7 @@ beforeEach(() => {
 
 afterEach(() => {
   jest.useRealTimers();
+  Object.defineProperty(Platform, 'OS', { value: originalOS, configurable: true });
 });
 
 async function renderToast(props: Omit<ToastProviderProps, 'children'> = {}): Promise<ToastApi> {
@@ -127,14 +138,59 @@ describe('ToastProvider / useToast', () => {
   });
 
   it('announces the text on iOS', async () => {
-    const original = Platform.OS;
     Object.defineProperty(Platform, 'OS', { value: 'ios', configurable: true });
     const toast = await renderToast();
     await act(async () => {
       toast.show({ title: 'Pronto', description: 'Arquivo salvo' });
     });
     expect(announceSpy).toHaveBeenCalledWith('Pronto. Arquivo salvo');
-    Object.defineProperty(Platform, 'OS', { value: original, configurable: true });
+  });
+
+  it('announces twice on iOS when the same id and text are shown again', async () => {
+    Object.defineProperty(Platform, 'OS', { value: 'ios', configurable: true });
+    const toast = await renderToast();
+    await act(async () => {
+      toast.show({ id: 'x', title: 'Pronto' });
+    });
+    await act(async () => {
+      toast.show({ id: 'x', title: 'Pronto' });
+    });
+    expect(announceSpy).toHaveBeenCalledTimes(2);
+  });
+
+  it('portals the live stack on web with fixed position above modals', async () => {
+    Object.defineProperty(Platform, 'OS', { value: 'web', configurable: true });
+    const toast = await renderToast();
+    await act(async () => {
+      toast.success('Salvo');
+    });
+    const portal = screen.getByTestId('picker-portal');
+    const stack = portal.children[0];
+    if (typeof stack === 'string' || !stack) {
+      throw new Error('Expected live stack View inside PickerPortal');
+    }
+    expect(stack.props['aria-live']).toBe('polite');
+    const stackStyle = StyleSheet.flatten(stack.props.style);
+    expect(stackStyle.position).toBe('fixed');
+    expect(stackStyle.zIndex).toBeGreaterThan(10000);
+    expect(screen.getByText('Salvo')).toBeOnTheScreen();
+  });
+
+  it('keeps the stack non-fixed on native and renders the toast', async () => {
+    Object.defineProperty(Platform, 'OS', { value: 'ios', configurable: true });
+    const toast = await renderToast();
+    await act(async () => {
+      toast.success('Salvo');
+    });
+    const portal = screen.getByTestId('picker-portal');
+    const stack = portal.children[0];
+    if (typeof stack === 'string' || !stack) {
+      throw new Error('Expected live stack View inside PickerPortal');
+    }
+    expect(stack.props['aria-live']).toBe('polite');
+    const stackStyle = StyleSheet.flatten(stack.props.style);
+    expect(stackStyle.position).not.toBe('fixed');
+    expect(screen.getByText('Salvo')).toBeOnTheScreen();
   });
 });
 

@@ -1,4 +1,5 @@
-import { useWindowDimensions } from 'react-native';
+import { useSyncExternalStore } from 'react';
+import { Platform, useWindowDimensions } from 'react-native';
 
 /**
  * Breakpoint keys, the same as the web SDK `Breakpoint` (`--tempest-bp-*`).
@@ -72,17 +73,26 @@ export function viewportBreakpoint(width: number): ViewportBreakpoint {
   };
 }
 
+const emptySubscribe = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
+
 /**
  * Internal port of the web `useBreakpoint`, driven by `useWindowDimensions`
  * (which follows rotation, split screen and browser resizes). Kept internal
  * so the public `useBreakpoint` hook can land with the hooks port without a
  * name clash.
  *
+ * On web SSR and the initial hydration pass, width is `0` (`xs`) so server
+ * and client match before updating to the real window width. Native is
+ * unaffected.
+ *
  * @returns Breakpoint helpers for the current window width.
  */
 export function useViewportBreakpoint(): ViewportBreakpoint {
   const { width } = useWindowDimensions();
-  return viewportBreakpoint(width);
+  const hydrated = useSyncExternalStore(emptySubscribe, getClientSnapshot, getServerSnapshot);
+  return viewportBreakpoint(Platform.OS === 'web' && !hydrated ? 0 : width);
 }
 
 /**

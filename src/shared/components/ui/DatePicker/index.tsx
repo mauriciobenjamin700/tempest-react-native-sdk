@@ -1,5 +1,12 @@
-import { useState } from 'react';
-import { Pressable, type StyleProp, Text, View, type ViewStyle } from 'react-native';
+import { useId, useState } from 'react';
+import {
+  Platform,
+  Pressable,
+  type StyleProp,
+  Text,
+  View,
+  type ViewStyle,
+} from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
 
@@ -69,8 +76,19 @@ export function DatePicker({
 }: DatePickerProps) {
   const styles = useStyles(createStyles);
   const [open, setOpen] = useState(false);
+  const messageId = useId();
   const text = pickMessages(DATE_PICKER_MESSAGES, locale);
   const shown = displayValue(value, mode, locale);
+  const displayText = shown || placeholder || text.placeholder;
+  const baseLabel = label ?? placeholder ?? text.placeholder;
+  const hasMessage = Boolean(error || helperText);
+  const isWeb = Platform.OS === 'web';
+  const webFieldAria: Record<string, string | boolean> = isWeb
+    ? {
+        'aria-haspopup': 'dialog',
+        ...(hasMessage ? { 'aria-describedby': messageId } : {}),
+      }
+    : {};
   const close = (): void => setOpen(false);
 
   return (
@@ -81,11 +99,13 @@ export function DatePicker({
         </Label>
       ) : null}
       <Pressable
+        {...webFieldAria}
         role="button"
-        accessibilityLabel={label ?? placeholder ?? text.placeholder}
-        accessibilityValue={{ text: shown }}
+        accessibilityLabel={isWeb ? `${baseLabel}, ${displayText}` : baseLabel}
+        accessibilityValue={isWeb ? undefined : { text: shown }}
         accessibilityState={{ disabled, expanded: open }}
-        accessibilityHint={error}
+        aria-expanded={isWeb ? open : undefined}
+        accessibilityHint={isWeb ? undefined : (error ?? helperText)}
         disabled={disabled}
         onPress={() => setOpen(true)}
         style={[
@@ -95,14 +115,18 @@ export function DatePicker({
           disabled && styles.fieldDisabled,
         ]}>
         <Text style={[styles.value, !shown && styles.placeholder]} numberOfLines={1}>
-          {shown || placeholder || text.placeholder}
+          {displayText}
         </Text>
         <Text style={styles.chevron}>▾</Text>
       </Pressable>
       {error ? (
-        <Text style={styles.error}>{error}</Text>
+        <Text nativeID={messageId} style={styles.error}>
+          {error}
+        </Text>
       ) : helperText ? (
-        <Text style={styles.hint}>{helperText}</Text>
+        <Text nativeID={messageId} style={styles.hint}>
+          {helperText}
+        </Text>
       ) : null}
       <DatePickerDialog
         open={open}
@@ -111,7 +135,7 @@ export function DatePicker({
         min={min}
         max={max}
         locale={locale}
-        label={label}
+        label={baseLabel}
         labels={text}
         onChange={onChange}
         onClose={close}

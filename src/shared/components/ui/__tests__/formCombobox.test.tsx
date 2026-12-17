@@ -11,9 +11,9 @@ const CITIES = [
   { value: 'bh', label: 'Belo Horizonte', disabled: true },
 ];
 
-function keyEvent(key: string) {
+function keyEvent(key: string, extra?: Record<string, unknown>) {
   const preventDefault = jest.fn();
-  return { nativeEvent: { key }, preventDefault };
+  return { nativeEvent: { key, ...extra }, preventDefault };
 }
 
 function Multi({ maxItems }: { maxItems?: number }) {
@@ -171,5 +171,50 @@ describe('Combobox and MultiSelect (web keyboard)', () => {
     await fireEvent(input(), 'keyPress', keyEvent('Backspace'));
     expect(queryByRole('button', { name: 'Remover São Paulo' })).toBeNull();
     expect(getByRole('button', { name: 'Remover Rio de Janeiro' })).toBeTruthy();
+  });
+
+  test('Combobox ignores Enter during IME composition', async () => {
+    const onChange = jest.fn();
+    const { getByRole } = await render(
+      <Combobox label="Cidade" options={CITIES} value="" onChange={onChange} />
+    );
+    const input = getByRole('combobox', { name: 'Cidade' });
+
+    await fireEvent(input, 'focus');
+    const enter = keyEvent('Enter', { isComposing: true });
+    await fireEvent(input, 'keyPress', enter);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(enter.preventDefault).not.toHaveBeenCalled();
+  });
+
+  test('Home and End stay with the Combobox text cursor', async () => {
+    const { getByRole } = await render(
+      <Combobox label="Cidade" options={CITIES} value="" onChange={jest.fn()} />
+    );
+    const input = () => getByRole('combobox', { name: 'Cidade' });
+
+    await fireEvent(input(), 'focus');
+    await fireEvent(input(), 'keyPress', keyEvent('ArrowDown'));
+    const activeBefore = input().props['aria-activedescendant'];
+
+    const home = keyEvent('Home');
+    await fireEvent(input(), 'keyPress', home);
+    expect(home.preventDefault).not.toHaveBeenCalled();
+    expect(input().props['aria-activedescendant']).toBe(activeBefore);
+
+    const end = keyEvent('End');
+    await fireEvent(input(), 'keyPress', end);
+    expect(end.preventDefault).not.toHaveBeenCalled();
+    expect(input().props['aria-activedescendant']).toBe(activeBefore);
+  });
+
+  test('MultiSelect at maxItems keeps the search query when Enter hits a disabled option', async () => {
+    const { getByRole } = await render(<Multi maxItems={1} />);
+    const input = () => getByRole('combobox', { name: 'Cidades' });
+
+    await fireEvent(input(), 'focus');
+    await fireEvent.changeText(input(), 'sao');
+    await fireEvent(input(), 'keyPress', keyEvent('Enter'));
+    expect(input().props.value).toBe('sao');
   });
 });

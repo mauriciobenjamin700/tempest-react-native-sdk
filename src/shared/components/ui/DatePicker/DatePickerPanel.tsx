@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 
 import { Calendar } from '../Calendar';
+import { clampDate } from '../internal/dates';
 import { TimePicker } from '../TimePicker';
 import { type DatePickerMode, parseIsoDate, timePart, toIsoDate } from './dateValue';
 import { MonthPicker } from './MonthPicker';
@@ -94,7 +95,11 @@ export function DatePickerPanel({
         value={timePart(value)}
         minuteStep={1}
         locale={locale}
-        onChange={(next) => onChange(`${toIsoDate(selected ?? new Date())}T${next}`)}
+        onChange={(next) =>
+          onChange(
+            `${toIsoDate(selected ?? clampDate(new Date(), bounds.minDate, bounds.maxDate))}T${next}`
+          )
+        }
       />
     </View>
   );

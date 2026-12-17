@@ -21,7 +21,7 @@ export type { MaterialDatePickerMode };
  * `placeholder` (label of the empty-state button) are Android additions.
  */
 export type MaterialDatePickerProps = {
-  /** `YYYY-MM-DD` in `date` mode, `HH:mm` in `time` mode, or `''`. */
+  /** `YYYY-MM-DD` in `date` mode, `HH:mm` or `HH:mm:ss` in `time` mode (always emits `HH:mm`), or `''`. */
   value: string;
   /** Called with the picked value, in the same format as `value`. */
   onChange: (value: string) => void;
@@ -90,7 +90,7 @@ function MaterialDatePickerImpl({
             onChange={onChange}
           />
         ) : (
-          <Host matchContents>
+          <Host matchContents colorScheme={theme.mode}>
             <DateTimePicker
               key={picker.key}
               initialDate={picker.initialDate}

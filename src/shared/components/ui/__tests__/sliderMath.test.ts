@@ -1,4 +1,4 @@
-import { percentOf, snapToStep, valueForKey, valueFromRatio } from '../internal/sliderMath';
+import { nudgeValue, percentOf, roundLike, snapToStep, valueForKey, valueFromRatio } from '../internal/sliderMath';
 import { moveThumb, nearestThumb } from '../RangeSlider/rangeMath';
 
 const scale = { min: 0, max: 100, step: 5 };
@@ -42,5 +42,31 @@ describe('slider math', () => {
     expect(nearestThumb(40, [50, 50])).toBe('low');
     expect(moveThumb('low', 90, [20, 80])).toEqual([80, 80]);
     expect(moveThumb('high', 10, [20, 80])).toEqual([20, 20]);
+  });
+
+  test('snapToStep keeps the decimals of min and never drifts at the end', () => {
+    expect(snapToStep(2.3, { min: 0.5, max: 10, step: 1 })).toBe(2.5);
+    expect(snapToStep(0.5, { min: 0.5, max: 10, step: 1 })).toBe(0.5);
+    expect(snapToStep(1, { min: 0, max: 1, step: 0.4 })).toBe(0.8);
+    expect(snapToStep(1, { min: 0, max: 1, step: 0.1 })).toBe(1);
+    expect(snapToStep(3e-7, { min: 0, max: 1e-6, step: 1e-7 })).toBe(3e-7);
+    expect(snapToStep(5, { min: 10, max: 0, step: 1 })).toBe(10);
+  });
+
+  test('End lands on the last step of the scale, or on the other thumb', () => {
+    expect(valueForKey('End', 0, { min: 0, max: 10, step: 4 })).toBe(8);
+    expect(valueForKey('End', 20, scale, 0, 43)).toBe(43);
+  });
+
+  test('a scale without steps still moves by 1% with keys and actions', () => {
+    const free = { min: 0, max: 10, step: 0 };
+    expect(valueForKey('ArrowRight', 5, free)).toBe(5.1);
+    expect(nudgeValue(0.2, 1, free)).toBe(0.3);
+    expect(nudgeValue(0, -1, free)).toBe(0);
+  });
+
+  test('roundLike follows the most precise reference', () => {
+    expect(roundLike(0.1 + 0.2, 0.1, 0.2)).toBe(0.3);
+    expect(roundLike(1.25 + 0.5, 1.25, 0.5)).toBe(1.75);
   });
 });

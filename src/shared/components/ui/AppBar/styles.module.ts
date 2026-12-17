@@ -36,11 +36,18 @@ export function createStyles(theme: AppTheme) {
       alignItems: 'center',
       gap: theme.spacing.sm,
     },
-    side: {
-      flex: 1,
+    leadingShrink: {
+      flexShrink: 1,
+    },
+    actionsFill: {
+      flexGrow: 1,
+    },
+    sideCentered: {
+      flexGrow: 1,
+      flexShrink: 0,
+      flexBasis: 'auto',
     },
     title: {
-      flex: 1,
       fontSize: theme.typography.heading.fontSize,
       lineHeight: theme.typography.heading.lineHeight,
       fontWeight: theme.typography.heading.fontWeight,
@@ -51,8 +58,16 @@ export function createStyles(theme: AppTheme) {
       lineHeight: theme.typography.heading.lineHeight,
       fontWeight: theme.typography.heading.fontWeight,
     },
+    brandShrink: {
+      flexShrink: 1,
+    },
+    titleFill: {
+      flex: 1,
+    },
+    // Never combine with `flex: 1`: Yoga then resolves the basis to 0 and the title disappears.
     titleCentered: {
-      flex: 0,
+      flexGrow: 0,
+      flexShrink: 1,
       textAlign: 'center',
     },
     actions: {

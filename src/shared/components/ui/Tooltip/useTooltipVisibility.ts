@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Platform } from 'react-native';
 
 /** How long a tooltip opened by a long press stays up after the finger lifts. */
 export const TOOLTIP_TOUCH_HIDE_MS = 1500;
@@ -16,7 +17,13 @@ export const TOOLTIP_TOUCH_HIDE_MS = 1500;
  */
 export function useTooltipVisibility(disabled: boolean, openDelay: number) {
   const [open, setOpen] = useState(false);
+  const [prevDisabled, setPrevDisabled] = useState(disabled);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  if (prevDisabled !== disabled) {
+    setPrevDisabled(disabled);
+    if (disabled) setOpen(false);
+  }
 
   const clear = useCallback((): void => {
     if (timer.current !== null) {
@@ -26,6 +33,10 @@ export function useTooltipVisibility(disabled: boolean, openDelay: number) {
   }, []);
 
   useEffect(() => clear, [clear]);
+
+  useEffect(() => {
+    if (disabled) clear();
+  }, [disabled, clear]);
 
   const show = (): void => {
     if (disabled) return;
@@ -39,10 +50,19 @@ export function useTooltipVisibility(disabled: boolean, openDelay: number) {
     setOpen(true);
   };
 
-  const hide = (): void => {
+  const hide = useCallback((): void => {
     clear();
     setOpen(false);
-  };
+  }, [clear]);
+
+  useEffect(() => {
+    if (!open || Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') hide();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [open, hide]);
 
   const hideLater = (): void => {
     clear();

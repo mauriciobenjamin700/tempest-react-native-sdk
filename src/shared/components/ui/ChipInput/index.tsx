@@ -1,9 +1,8 @@
-import { useId, useState } from 'react';
+import { type ComponentRef, useId, useRef } from 'react';
 import {
   Platform,
   type StyleProp,
   TextInput,
-  type TextInputKeyPressEvent,
   View,
   type ViewStyle,
 } from 'react-native';
@@ -14,8 +13,9 @@ import { FieldFrame } from '../internal/picker/FieldFrame';
 import { PICKER_MESSAGES } from '../internal/picker/messages';
 import { SelectedChips } from '../internal/picker/SelectedChips';
 import { createPickerStyles } from '../internal/picker/styles.module';
+import { useFieldPress } from '../internal/picker/useFieldPress';
 import { webAriaProps } from '../internal/picker/webAria';
-import { appendChips, splitDraft } from './chipDraft';
+import { useChipDraft } from './useChipDraft';
 
 /**
  * Props of {@link ChipInput}. Same API as the web SDK `ChipInputProps`;
@@ -74,41 +74,34 @@ export function ChipInput({
   const theme = useTheme();
   const styles = useStyles(createPickerStyles);
   const generatedId = useId();
-  const [draft, setDraft] = useState('');
-  const [focused, setFocused] = useState(false);
+  const inputId = id ?? generatedId;
+  const messageId = `${inputId}-message`;
+  const describedBy = error || helperText ? messageId : undefined;
+  const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const web = Platform.OS === 'web';
+  const {
+    draft,
+    focused,
+    setFocused,
+    handleChangeText,
+    handleKeyPress,
+    handleSubmitEditing,
+    handleBlur,
+  } = useChipDraft({ value, onChange, commitKeys, normalize, web });
 
-  function commit(drafts: string[], rest = ''): void {
-    const next = appendChips(value, drafts, normalize);
-    if (next !== value) {
-      onChange(next);
-    }
-    setDraft(rest);
-  }
-
-  function handleChangeText(text: string): void {
-    const { commit: parts, rest } = splitDraft(text, commitKeys);
-    if (parts.length > 0) {
-      commit(parts, rest);
-    } else {
-      setDraft(text);
-    }
-  }
-
-  function handleKeyPress(event: TextInputKeyPressEvent): void {
-    const { key } = event.nativeEvent;
-    if (web && key.length > 1 && commitKeys.includes(key)) {
-      event.preventDefault();
-      commit([draft]);
-    } else if (key === 'Backspace' && draft === '' && value.length > 0) {
-      onChange(value.slice(0, -1));
-    }
-  }
+  const fieldPress = useFieldPress(() => inputRef.current?.focus(), disabled);
 
   return (
-    <FieldFrame label={label} disabled={disabled} helperText={helperText} error={error} style={style}>
+    <FieldFrame
+      label={label}
+      disabled={disabled}
+      helperText={helperText}
+      error={error}
+      messageID={messageId}
+      style={style}>
       <View
         testID={testID}
+        {...fieldPress}
         style={[
           styles.field,
           focused && styles.fieldFocused,
@@ -121,7 +114,8 @@ export function ChipInput({
           onRemove={(chip) => onChange(value.filter((item) => item !== chip))}
         />
         <TextInput
-          nativeID={id ?? generatedId}
+          ref={inputRef}
+          nativeID={inputId}
           accessibilityLabel={label ?? ariaLabel}
           accessibilityHint={error ?? helperText}
           accessibilityState={{ disabled }}
@@ -133,14 +127,15 @@ export function ChipInput({
           submitBehavior="submit"
           onChangeText={handleChangeText}
           onKeyPress={handleKeyPress}
-          onSubmitEditing={() => commitKeys.includes('Enter') && commit([draft])}
+          onSubmitEditing={handleSubmitEditing}
           onFocus={() => setFocused(true)}
-          onBlur={() => {
-            setFocused(false);
-            commit([draft]);
-          }}
+          onBlur={handleBlur}
           style={styles.input}
-          {...webAriaProps({ 'aria-invalid': error ? true : undefined })}
+          {...webAriaProps({
+            'aria-invalid': error ? true : undefined,
+            'aria-disabled': disabled || undefined,
+            'aria-describedby': describedBy,
+          })}
         />
       </View>
     </FieldFrame>

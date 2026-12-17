@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { type StyleProp, View, type ViewStyle } from 'react-native';
+import { Platform, type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
 import { renderTextChildren } from '@/shared/utils';
@@ -135,6 +135,7 @@ export function Wizard({
             label={isLast ? (finishLabel ?? text.finish) : (nextLabel ?? text.next)}
             onPress={() => void controls.next()}
             disabled={validating}
+            aria-busy={Platform.OS === 'web' ? validating : undefined}
             accessibilityState={{ disabled: validating, busy: validating }}
             leftIcon={validating ? <Spinner size="sm" /> : undefined}
           />

@@ -1,8 +1,9 @@
 import { Image as ExpoImage, type ImageProps as ExpoImageProps } from 'expo-image';
-import { useState } from 'react';
+import { Platform } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
 
+import { useSourceFailure } from '../internal/useSourceFailure';
 import { createStyles } from './styles.module';
 
 /**
@@ -25,11 +26,18 @@ export type ImageProps = Omit<ExpoImageProps, 'source' | 'alt' | 'accessibilityL
  * Image with lazy loading and a one-shot fallback, rendered with `expo-image`
  * (disk/memory cache, `placeholder`, `contentFit`) on Android, iOS and web.
  *
- * On the first load error the source is swapped to `fallback` (when provided).
- * The failure is tracked per `src`, so a failing fallback cannot loop the
- * `onError` handler. The failure is cleared whenever `src` changes (reset
- * during render, not in an effect), so every new `src` gets a fresh attempt,
- * including one that failed earlier. When `src === fallback` no swap happens.
+ * On the first load error, or when `src` is null or blank, the source is swapped
+ * to `fallback` (when provided and different from `src`). Failure state is
+ * tracked per `src` via {@link useSourceFailure} and cleared during render
+ * whenever `src` changes, so a failing fallback cannot loop `onError` and every
+ * new `src` gets a fresh attempt.
+ *
+ * Pass `alt=""` for decorative images: on native platforms `accessible` is set
+ * to `false` with no role, hiding the image from screen readers; on web it
+ * renders `<img alt="">`. `alt` is forwarded through `accessibilityLabel`
+ * because `expo-image` on web only passes `accessibilityLabel` to the final
+ * `<img>` element (`alt` only reaches the placeholder), and `accessibilityRole`
+ * is omitted on web so the wrapper does not become an unnamed `role="img"`.
  *
  * Divergences from the web SDK: `className` becomes `style`; `onError`
  * receives the `expo-image` `{ error }` payload instead of a DOM event; `lazy`
@@ -50,26 +58,23 @@ export function Image({
   ...rest
 }: ImageProps) {
   const styles = useStyles(createStyles);
-  const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const [trackedSrc, setTrackedSrc] = useState(src);
-  if (trackedSrc !== src) {
-    setTrackedSrc(src);
-    setFailedSrc(null);
-  }
-  const showFallback = Boolean(fallback) && failedSrc === src && src !== fallback;
-  const currentSrc = showFallback ? (fallback as string) : src;
+  const [failed, markFailed] = useSourceFailure(src);
+  const isBlank = !src?.trim();
+  const hasFallback = Boolean(fallback) && src !== fallback;
+  const currentSrc = (failed || isBlank) && hasFallback ? (fallback as string) : src;
+  const isDecorative = alt === '';
 
   return (
     <ExpoImage
       source={{ uri: currentSrc }}
-      alt={alt}
-      accessible
-      accessibilityRole="image"
+      accessibilityLabel={alt}
+      accessible={!isDecorative}
+      accessibilityRole={Platform.OS !== 'web' && !isDecorative ? 'image' : undefined}
       loading={lazy ? 'lazy' : 'eager'}
       style={[styles.image, style]}
       onError={(event) => {
-        if (fallback && failedSrc !== src) {
-          setFailedSrc(src);
+        if (hasFallback && !failed) {
+          markFailed();
         }
         onError?.(event);
       }}

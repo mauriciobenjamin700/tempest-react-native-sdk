@@ -89,7 +89,7 @@ export function ConfirmDialog({
           <Button
             label={confirmLabel ?? 'Confirmar'}
             disabled={loading}
-            accessibilityState={{ disabled: loading, busy: loading }}
+            aria-busy={loading || undefined}
             leftIcon={
               loading ? (
                 <ActivityIndicator size="small" color={theme.colors.accentText} />

@@ -3,7 +3,9 @@ import { Pressable, Text, View } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
 
+import { clampDate } from '../internal/dates';
 import { MonthHeader } from '../internal/MonthHeader';
+import { useRovingOptions } from '../internal/useRovingOptions';
 import { parseIsoDate, toIsoMonth } from './dateValue';
 import { createStyles } from './styles.module';
 
@@ -36,7 +38,14 @@ export function MonthPicker({
 }: MonthPickerProps) {
   const styles = useStyles(createStyles);
   const selected = parseIsoDate(value);
-  const [year, setYear] = useState(() => (selected ?? new Date()).getFullYear());
+  const [year, setYear] = useState(() => {
+    if (selected) return selected.getFullYear();
+    return clampDate(
+      new Date(),
+      parseIsoDate(min) ?? undefined,
+      parseIsoDate(max) ?? undefined
+    ).getFullYear();
+  });
   const minKey = min?.slice(0, 7);
   const maxKey = max?.slice(0, 7);
   let formatter: Intl.DateTimeFormat | null = null;
@@ -45,6 +54,24 @@ export function MonthPicker({
   } catch {
     formatter = null;
   }
+
+  const isMonthDisabled = (month: number): boolean => {
+    const key = toIsoMonth(year, month);
+    return (
+      (minKey !== undefined && key < minKey) || (maxKey !== undefined && key > maxKey)
+    );
+  };
+
+  const selectedIndex =
+    selected !== null && selected.getFullYear() === year ? selected.getMonth() : -1;
+
+  const getOptionProps = useRovingOptions({
+    count: 12,
+    selectedIndex,
+    isDisabled: isMonthDisabled,
+    selectOnArrow: false,
+    onSelect: (month) => onChange(toIsoMonth(year, month)),
+  });
 
   return (
     <View>
@@ -58,9 +85,7 @@ export function MonthPicker({
       <View role="radiogroup" accessibilityLabel={String(year)} style={styles.months}>
         {Array.from({ length: 12 }, (_, month) => {
           const key = toIsoMonth(year, month);
-          const disabled =
-            (minKey !== undefined && key < minKey) ||
-            (maxKey !== undefined && key > maxKey);
+          const disabled = isMonthDisabled(month);
           const active =
             selected !== null &&
             selected.getFullYear() === year &&
@@ -71,7 +96,9 @@ export function MonthPicker({
           return (
             <Pressable
               key={month}
+              {...getOptionProps(month)}
               role="radio"
+              aria-checked={active}
               accessibilityLabel={`${name} ${year}`}
               accessibilityState={{ checked: active, disabled }}
               disabled={disabled}
