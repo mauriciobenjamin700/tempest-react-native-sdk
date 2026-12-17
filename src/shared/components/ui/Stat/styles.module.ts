@@ -24,6 +24,7 @@ export function createStyles(theme: AppTheme) {
     label: {
       ...theme.typography.small,
       color: theme.colors.textSecondary,
+      flexShrink: 1,
     },
     row: {
       flexDirection: 'row',
