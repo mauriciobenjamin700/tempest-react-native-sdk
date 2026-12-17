@@ -10,6 +10,7 @@ import { ChoiceControlsDemo } from '../demos/ChoiceControlsDemo';
 import { DisplayDemo } from '../demos/DisplayDemo';
 import { FormControlsDemo } from '../demos/FormControlsDemo';
 import { FoundationsDemo } from '../demos/FoundationsDemo';
+import { LayoutDisplayDemo } from '../demos/LayoutDisplayDemo';
 import { MasksDemo } from '../demos/MasksDemo';
 import { ModalSheetDemo } from '../demos/ModalSheetDemo';
 import { TextInputsDemo } from '../demos/TextInputsDemo';
@@ -47,5 +48,7 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <MasksDemo />;
     case 'choice-controls':
       return <ChoiceControlsDemo />;
+    case 'layout-display':
+      return <LayoutDisplayDemo />;
   }
 }

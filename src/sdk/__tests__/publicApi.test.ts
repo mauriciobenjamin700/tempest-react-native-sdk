@@ -90,10 +90,13 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.ScreenLayout).toBe('function');
     expect(typeof TempestSDK.AppTabs).toBe('function');
 
+    expect(typeof TempestSDK.AspectRatio).toBe('function');
     expect(typeof TempestSDK.Avatar).toBe('function');
+    expect(typeof TempestSDK.AvatarGroup).toBe('function');
     expect(typeof TempestSDK.Badge).toBe('function');
     expect(typeof TempestSDK.Button).toBe('function');
     expect(typeof TempestSDK.Card).toBe('function');
+    expect(typeof TempestSDK.Center).toBe('function');
     expect(typeof TempestSDK.Checkbox).toBe('function');
     expect(typeof TempestSDK.Collapsible).toBe('function');
     expect(typeof TempestSDK.Divider).toBe('function');
@@ -101,6 +104,7 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.ErrorText).toBe('function');
     expect(typeof TempestSDK.estimatePasswordStrength).toBe('function');
     expect(typeof TempestSDK.ExternalLink).toBe('function');
+    expect(typeof TempestSDK.Image).toBe('function');
     expect(typeof TempestSDK.Input).toBe('function');
     expect(typeof TempestSDK.Label).toBe('function');
     expect(typeof TempestSDK.ListRow).toBe('function');
@@ -110,7 +114,9 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.Radio).toBe('function');
     expect(typeof TempestSDK.RadioGroup).toBe('function');
     expect(typeof TempestSDK.SegmentedControl).toBe('function');
+    expect(typeof TempestSDK.Spacer).toBe('function');
     expect(typeof TempestSDK.Switch).toBe('function');
+    expect(typeof TempestSDK.Tag).toBe('function');
     expect(typeof TempestSDK.Textarea).toBe('function');
     expect(typeof TempestSDK.ThemedText).toBe('function');
     expect(typeof TempestSDK.ThemedView).toBe('function');

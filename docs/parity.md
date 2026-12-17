@@ -9,7 +9,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 
 | Categoria | Total | ✅ | 🔁 | 🍎 | 🤖 | ⛔ | ⏳ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Componentes | 140 | 19 | 3 | 0 | 0 | 24 | 94 |
+| Componentes | 140 | 25 | 3 | 0 | 0 | 24 | 88 |
 | Hooks | 56 | 0 | 0 | 0 | 0 | 17 | 39 |
 | Módulos | 42 | 0 | 0 | 0 | 0 | 4 | 38 |
 
@@ -22,13 +22,13 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Alert | ⏳ pendente |  |
 | AppBar | ⏳ pendente |  |
 | AppShell | ⏳ pendente |  |
-| AspectRatio | ⏳ pendente |  |
+| AspectRatio | ✅ portado | exportado por `src/sdk` |
 | AudioPlayer | ⏳ pendente |  |
 | AudioRecorder | ⏳ pendente |  |
 | AuthForm | ⏳ pendente |  |
 | AuthPage | ⏳ pendente |  |
 | Avatar | ✅ portado | exportado por `src/sdk` |
-| AvatarGroup | ⏳ pendente |  |
+| AvatarGroup | ✅ portado | exportado por `src/sdk` |
 | Badge | ✅ portado | exportado por `src/sdk` |
 | Banner | ⏳ pendente |  |
 | BarcodeScanner | ⏳ pendente |  |
@@ -40,7 +40,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Calendar | ⏳ pendente |  |
 | Card | ✅ portado | exportado por `src/sdk` |
 | Carousel | ⏳ pendente |  |
-| Center | ⏳ pendente |  |
+| Center | ✅ portado | exportado por `src/sdk` |
 | Chat | ⏳ pendente |  |
 | Checkbox | ✅ portado | exportado por `src/sdk` |
 | ChipInput | ⏳ pendente |  |
@@ -73,7 +73,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | For | ⏳ pendente |  |
 | Form | ⏳ pendente |  |
 | HoverCard | ⛔ não se aplica | Não há hover em telas de toque. |
-| Image | ⏳ pendente |  |
+| Image | ✅ portado | exportado por `src/sdk` |
 | ImageCropper | ⏳ pendente |  |
 | Input | ✅ portado | exportado por `src/sdk` |
 | InstallBanner | ⛔ não se aplica | Instalação de PWA; o app nativo vem da loja. |
@@ -128,7 +128,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | SignaturePad | ⏳ pendente |  |
 | Skeleton | ⏳ pendente |  |
 | Slider | ⏳ pendente |  |
-| Spacer | ⏳ pendente |  |
+| Spacer | ✅ portado | exportado por `src/sdk` |
 | Sparkline | ⏳ pendente |  |
 | Spinner | ⏳ pendente |  |
 | Stat | ⏳ pendente |  |
@@ -139,7 +139,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | SyncStatusBadge | ⏳ pendente |  |
 | Table | ⛔ não se aplica | Use DataList. |
 | Tabs | ⏳ pendente |  |
-| Tag | ⏳ pendente |  |
+| Tag | ✅ portado | exportado por `src/sdk` |
 | Textarea | ✅ portado | exportado por `src/sdk` |
 | Timeline | ⏳ pendente |  |
 | TimePicker | ⏳ pendente |  |
