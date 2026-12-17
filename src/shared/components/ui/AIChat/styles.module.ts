@@ -26,6 +26,7 @@ export function createStyles(theme: AppTheme) {
     systemTurn: { opacity: 0.8 },
     turnHeader: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm },
     role: { color: theme.colors.text, ...theme.typography.smallBold },
+    avatarText: { color: theme.colors.textSecondary, textAlign: 'center', ...theme.typography.smallBold },
     meta: { color: theme.colors.textMuted, ...theme.typography.caption },
     body: { maxWidth: '100%' },
     userBody: {

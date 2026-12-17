@@ -112,6 +112,13 @@ describe('Chat', () => {
     expect(getByText('Anexar').type).toBe('Text');
   });
 
+  test('wraps a string avatar in Text', async () => {
+    const { getAllByText } = await render(
+      <Chat messages={messages} currentUserId="me" now={now} renderAvatar={(message) => (message.authorName ?? message.authorId)[0]} />
+    );
+    expect(getAllByText('A', { includeHiddenElements: true })[0].type).toBe('Text');
+  });
+
   test('the actions menu claims touches on its padding so the backdrop does not close it', async () => {
     const onClose = jest.fn();
     const onSelect = jest.fn();

@@ -129,6 +129,13 @@ describe('AIChat', () => {
     expect(empty.getByText('Comece aqui').type).toBe('Text');
   });
 
+  test('wraps a string avatar in Text', async () => {
+    const { getAllByText } = await render(
+      <AIChat messages={turns} renderAvatar={(message) => message.role[0].toUpperCase()} />
+    );
+    expect(getAllByText('U', { includeHiddenElements: true })[0].type).toBe('Text');
+  });
+
   test('the copied state resets and a clipboard failure is handled', async () => {
     jest.useFakeTimers();
     try {

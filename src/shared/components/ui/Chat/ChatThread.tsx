@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
+import { renderTextChildren } from '@/shared/utils';
 
 import { ChatBubble, type ChatBubbleProps } from './ChatBubble';
 import { CHAT_STRINGS, dayLabel, type ChatLocale, type ChatMessage, type ChatSection } from './chatGroups';
@@ -31,7 +32,7 @@ export function ChatSections({
       <View key={section.key} style={[styles.run, section.own && styles.ownRun]}>
         {renderAvatar ? (
           <View style={styles.avatar} importantForAccessibility="no-hide-descendants" aria-hidden>
-            {renderAvatar(section.messages[0])}
+            {renderTextChildren(renderAvatar(section.messages[0]), styles.avatarText)}
           </View>
         ) : null}
         <View style={[styles.runBody, section.own && styles.ownRunBody]}>

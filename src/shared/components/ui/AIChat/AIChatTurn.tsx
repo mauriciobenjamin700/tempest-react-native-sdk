@@ -74,7 +74,7 @@ export function AIChatTurn({
       aria-busy={streaming || undefined}
       accessibilityLabel={roleLabel(role, strings)}>
       <View style={styles.turnHeader}>
-        {renderAvatar ? <View aria-hidden>{renderAvatar(message)}</View> : null}
+        {renderAvatar ? <View aria-hidden>{renderTextChildren(renderAvatar(message), styles.avatarText)}</View> : null}
         {!isUser ? <Text style={styles.role}>{roleLabel(role, strings)}</Text> : null}
         {model && !isUser ? <Text style={styles.meta}>{model}</Text> : null}
         {createdAt !== undefined ? <Text style={styles.meta}>{turnTime(createdAt, locale)}</Text> : null}
