@@ -1,5 +1,5 @@
 import { type ComponentRef, useCallback, useEffect, useRef, useState } from 'react';
-import type { View } from 'react-native';
+import { useWindowDimensions, type View } from 'react-native';
 
 import type { AnchorRect } from './anchorPosition';
 
@@ -21,18 +21,24 @@ import type { AnchorRect } from './anchorPosition';
 export function useAnchorRect(open: boolean) {
   const ref = useRef<ComponentRef<typeof View>>(null);
   const [rect, setRect] = useState<AnchorRect | null>(null);
+  const [wasOpen, setWasOpen] = useState(open);
+  const { width, height } = useWindowDimensions();
+
+  if (wasOpen !== open) {
+    setWasOpen(open);
+    if (!open) setRect(null);
+  }
 
   const measure = useCallback((): void => {
-    ref.current?.measureInWindow((x, y, width, height) => {
-      setRect({ x, y, width, height });
+    ref.current?.measureInWindow((x, y, w, h) => {
+      setRect({ x, y, width: w, height: h });
     });
   }, []);
 
   useEffect(() => {
     if (!open) return;
     measure();
-    return () => setRect(null);
-  }, [open, measure]);
+  }, [open, measure, width, height]);
 
   return { ref, rect: open ? rect : null, measure };
 }

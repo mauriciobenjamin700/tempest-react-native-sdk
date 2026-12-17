@@ -80,6 +80,18 @@ function dateFormat(
 }
 
 /**
+ * Upper-cases only the first character of `text`, preserving prepositions such
+ * as `"de"` in Portuguese month titles (`"Dezembro de 2026"`).
+ *
+ * @param text - Input string.
+ * @returns The string with its first character upper-cased.
+ */
+export function capitalizeFirst(text: string): string {
+  if (!text) return text;
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/**
  * Day and month names of `Calendar`, `DateRangePicker` and `DatePicker`.
  *
  * Ported from the web SDK `useCalendarNames`. Names come from

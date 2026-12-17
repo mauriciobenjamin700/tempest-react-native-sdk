@@ -18,7 +18,7 @@ describe('Side navigation', () => {
       const { getByRole, getByText } = await render(
         <NavigationRail items={railItems} value="home" onChange={onChange} />
       );
-      expect(getByRole('button', { name: 'Início' })).toBeSelected();
+      expect(getByRole('button', { name: 'Início, 3' })).toBeSelected();
       expect(getByRole('button', { name: 'Caixa' })).not.toBeSelected();
       expect(getByText('3')).toBeTruthy();
       await fireEvent.press(getByRole('button', { name: 'Caixa' }));

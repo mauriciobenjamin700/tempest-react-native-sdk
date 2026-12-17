@@ -26,7 +26,6 @@ export function createStyles(theme: AppTheme) {
       ...theme.typography.smallBold,
       color: theme.colors.text,
       textAlign: 'center',
-      textTransform: 'capitalize',
     },
   });
 }

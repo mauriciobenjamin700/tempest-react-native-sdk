@@ -59,4 +59,16 @@ describe('StepperInput', () => {
     expect(getByText('Itens')).toBeTruthy();
     expect(ref.current).not.toBeNull();
   });
+
+  test.each([
+    [0.1, 0.2, 0.3],
+    [1.25, 0.5, 1.75],
+  ])('emits %d + %d without float drift', async (value, step, expected) => {
+    const onChange = jest.fn();
+    const { getByRole } = await render(<StepperInput value={value} step={step} onChange={onChange} />);
+
+    await fireEvent.press(getByRole('button', { name: 'Aumentar' }));
+
+    expect(onChange).toHaveBeenCalledWith(expected);
+  });
 });

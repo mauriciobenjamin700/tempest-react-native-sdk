@@ -1,9 +1,10 @@
-import { Modal, Pressable, type StyleProp, Text, View, type ViewStyle } from 'react-native';
+import { Modal, Platform, Pressable, type StyleProp, Text, View, type ViewStyle } from 'react-native';
 
 import { useStyles, useTheme } from '@/shared/hooks';
 
 import { Image } from '../Image';
 import { LINE_ICONS, LineIcon } from '../internal/LineIcon';
+import { useOverlayInsets } from '../internal/useOverlayInsets';
 import { LightboxThumbnails } from './LightboxThumbnails';
 import { createStyles } from './styles.module';
 import type { LightboxItem } from './types';
@@ -70,6 +71,7 @@ export function Lightbox({
 }: LightboxProps) {
   const styles = useStyles(createStyles);
   const theme = useTheme();
+  const insets = useOverlayInsets();
   const { current, move, panHandlers } = useLightboxNavigation({ items, open, index, loop, onIndexChange });
 
   if (!open || items.length === 0) return null;
@@ -78,6 +80,13 @@ export function Lightbox({
   const item = items[safe];
   const multiple = items.length > 1;
   const iconColor = theme.colors.accentText;
+  const web = Platform.OS === 'web';
+  const insetPadding: ViewStyle = {
+    paddingTop: Math.max(theme.spacing.xl, insets.top),
+    paddingBottom: Math.max(theme.spacing.xl, insets.bottom),
+    paddingLeft: insets.left,
+    paddingRight: insets.right,
+  };
 
   const navButton = (label: string, step: number, icon: readonly string[], disabled: boolean) => (
     <Pressable
@@ -92,8 +101,18 @@ export function Lightbox({
   );
 
   return (
-    <Modal visible transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
-      <View role="dialog" aria-modal aria-label={item.alt} style={[styles.overlay, style]}>
+    <Modal
+      visible
+      transparent
+      animationType="fade"
+      statusBarTranslucent
+      aria-label={item.alt}
+      onRequestClose={onClose}>
+      <View
+        role={web ? undefined : 'dialog'}
+        aria-modal={web ? undefined : true}
+        aria-label={web ? undefined : item.alt}
+        style={[styles.overlay, insetPadding, style]}>
         <View style={styles.topBar}>
           {showCounter && multiple ? (
             <Text style={styles.counter}>{`${safe + 1} / ${items.length}`}</Text>

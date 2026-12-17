@@ -1,5 +1,5 @@
 import { fireEvent, render } from '@testing-library/react-native';
-import { Platform, Text } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { Carousel } from '../index';
 
@@ -46,15 +46,42 @@ describe('Carousel scroll sync', () => {
     expect(onIndexChange.mock.calls).toEqual([[1], [0]]);
   });
 
-  test('swiping is off on web, where momentum end never fires', async () => {
+  test('on web, track omits scrollEnabled={false} and sets overflowX: hidden; native omits overflowX', async () => {
     Object.defineProperty(Platform, 'OS', { value: 'web', configurable: true });
     const { getByTestId } = await render(<Carousel>{slides}</Carousel>);
-    expect(getByTestId('carousel-track').props.scrollEnabled).toBe(false);
+    const webTrack = getByTestId('carousel-track');
+    expect(webTrack.props.scrollEnabled).not.toBe(false);
+    expect(StyleSheet.flatten(webTrack.props.style)).toMatchObject({
+      overflowX: 'hidden',
+    });
 
     Object.defineProperty(Platform, 'OS', { value: 'ios', configurable: true });
     const native = await render(<Carousel>{slides}</Carousel>);
-    expect(native.getAllByTestId('carousel-track').at(-1)?.props.scrollEnabled).not.toBe(
-      false
-    );
+    const nativeTrack = native.getAllByTestId('carousel-track').at(-1);
+    expect(nativeTrack?.props.scrollEnabled).not.toBe(false);
+    expect(StyleSheet.flatten(nativeTrack?.props.style)?.overflowX).toBeUndefined();
+  });
+
+  test('scrollTo is non-animated on first layout and width change, animated on index change', async () => {
+    const scrollTo = jest
+      .spyOn(ScrollView.prototype, 'scrollTo')
+      .mockImplementation(() => {});
+    try {
+      const { getByTestId, getByRole } = await render(
+        <Carousel defaultIndex={2}>{slides}</Carousel>
+      );
+      await fireEvent(getByTestId('carousel-viewport'), 'layout', layout);
+      expect(scrollTo).toHaveBeenLastCalledWith({ x: 600, animated: false });
+
+      await fireEvent.press(getByRole('button', { name: 'Slide anterior' }));
+      expect(scrollTo).toHaveBeenLastCalledWith({ x: 300, animated: true });
+
+      await fireEvent(getByTestId('carousel-viewport'), 'layout', {
+        nativeEvent: { layout: { width: 400, height: 200, x: 0, y: 0 } },
+      });
+      expect(scrollTo).toHaveBeenLastCalledWith({ x: 400, animated: false });
+    } finally {
+      scrollTo.mockRestore();
+    }
   });
 });

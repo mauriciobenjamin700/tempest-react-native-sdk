@@ -99,6 +99,33 @@ describe('createTheme with the web SDK options shape', () => {
     expect(theme.colors.accent).toBe('#010203');
     expect(theme.colors.primary).toBe('#0a0b0c');
   });
+
+  test('a web token name in colors updates the native token and its other names', () => {
+    const { colors } = createTheme('light', {
+      colors: { primary: '#112233', bg: '#eeeeee', textOnPrimary: '#fafafa', infoTint: '#ddeeff' },
+    });
+    expect(colors.accent).toBe('#112233');
+    expect(colors.background).toBe('#eeeeee');
+    expect(colors.accentText).toBe('#fafafa');
+    expect(colors.primaryForeground).toBe('#fafafa');
+    expect(colors.infoBg).toBe('#ddeeff');
+  });
+
+  test('a web token name in colors wins over the generated brand', () => {
+    const { colors } = createTheme('dark', { primary: '#7c3aed', colors: { primary: '#112233' } });
+    expect(colors.accent).toBe('#112233');
+    expect(colors.primary).toBe('#112233');
+  });
+
+  test('chart colors follow the native tokens but never change them', () => {
+    const chart = createTheme('light', { colors: { chartGrid: '#111111', chartAxis: '#222222' } });
+    expect(chart.colors.border).toBe(lightTheme.colors.border);
+    expect(chart.colors.textMuted).toBe(lightTheme.colors.textMuted);
+
+    const muted = createTheme('light', { colors: { textSubtle: '#333333' } });
+    expect(muted.colors.textMuted).toBe('#333333');
+    expect(muted.colors.chartAxis).toBe('#333333');
+  });
 });
 
 describe('themeContrast', () => {
@@ -158,5 +185,11 @@ describe('ported scales', () => {
     expect(Object.keys(Shadows)).toEqual(['none', 'xs', 'sm', 'md', 'lg', 'xl']);
     expect(Shadows.sm.shadowRadius).toBe(8);
     expect(Shadows.lg.shadowOffset.height).toBeGreaterThan(Shadows.md.shadowOffset.height);
+  });
+
+  test('halve the web blur in the ported shadow steps', () => {
+    expect(Shadows.xs.shadowRadius).toBe(1);
+    expect(Shadows.lg.shadowRadius).toBe(16);
+    expect(Shadows.xl.shadowRadius).toBe(24);
   });
 });

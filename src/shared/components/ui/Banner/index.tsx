@@ -26,11 +26,11 @@ export type BannerVariant = 'info' | 'success' | 'warning' | 'danger';
 export type BannerProps = Omit<ViewProps, 'style' | 'children'> & {
   /** Visual variant. Default `"info"`. */
   variant?: BannerVariant;
-  /** Optional leading icon. */
+  /** Optional leading icon. Text content (including interpolation) is wrapped in a themed `Text`. */
   icon?: ReactNode;
   /** Optional title displayed before the description. */
   title?: ReactNode;
-  /** Optional action (e.g. a `Button`) rendered on the right side. */
+  /** Optional action (e.g. a `Button`) rendered on the right side. Text content is wrapped in a themed `Text`. */
   action?: ReactNode;
   /** Show a dismiss button on the right. */
   dismissible?: boolean;
@@ -81,12 +81,20 @@ export function Banner({
       aria-live="polite"
       style={[styles.base, tone.container, border, style]}
       {...rest}>
-      {icon ? <View style={styles.icon}>{icon}</View> : null}
+      {icon ? (
+        <View style={styles.icon}>
+          {renderTextChildren(icon, [styles.description, tone.text])}
+        </View>
+      ) : null}
       <View style={styles.body}>
         {renderTextChildren(title, [styles.title, tone.text])}
         {renderTextChildren(children, [styles.description, tone.text])}
       </View>
-      {action ? <View style={styles.action}>{action}</View> : null}
+      {action ? (
+        <View style={styles.action}>
+          {renderTextChildren(action, [styles.description, tone.text])}
+        </View>
+      ) : null}
       {dismissible ? (
         <Pressable
           accessibilityRole="button"

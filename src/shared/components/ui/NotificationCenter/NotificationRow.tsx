@@ -47,9 +47,11 @@ export function NotificationRow({
     .filter(Boolean)
     .join(', ');
 
+  const renderedIcon = renderTextChildren(icon);
+
   return (
     <View testID={`notification-${item.id}`} style={[styles.item, !item.read && styles.unread]}>
-      {icon !== undefined ? <View style={styles.icon}>{renderTextChildren(icon)}</View> : null}
+      {renderedIcon !== null ? <View style={styles.icon}>{renderedIcon}</View> : null}
       <View style={styles.body}>
         {onActivate ? (
           <Pressable

@@ -14,9 +14,11 @@ export type SpaceKeyProps = {
  * ARIA APG keyboard contract. On web this returns an `onKeyDown` that calls
  * `onActivate` on Space (ignoring auto-repeat) and prevents the page scroll.
  * The key is read from `event.nativeEvent`, which is the DOM `KeyboardEvent`
- * on react-native-web and the RN `KeyEvent` elsewhere. On native, where
- * Pressable already activates through the accessibility action, the caller's
- * `onKeyDown` is returned untouched.
+ * on react-native-web and the RN `KeyEvent` elsewhere. Events bubbling from a
+ * nested focusable element (`event.target !== event.currentTarget`, e.g. a text
+ * input inside a label) are left alone so Space can still be typed there. On
+ * native, where Pressable already activates through the accessibility action,
+ * the caller's `onKeyDown` is returned untouched.
  *
  * @param onActivate - Same handler the `Pressable` uses for `onPress`.
  * @param disabled - When `true`, Space is ignored.
@@ -34,6 +36,9 @@ export function spaceKeyProps(
   return {
     onKeyDown: (event) => {
       onKeyDown?.(event);
+      if (event.target !== event.currentTarget) {
+        return;
+      }
       const { key, repeat } = event.nativeEvent;
       if (key !== ' ' && key !== 'Spacebar') {
         return;

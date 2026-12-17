@@ -12,6 +12,10 @@ export function createStyles(theme: AppTheme) {
     fill: {
       ...StyleSheet.absoluteFill,
     },
+    child: {
+      width: '100%',
+      height: '100%',
+    },
     text: {
       color: theme.colors.text,
     },
