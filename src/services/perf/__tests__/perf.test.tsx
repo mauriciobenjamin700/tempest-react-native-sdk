@@ -109,6 +109,44 @@ describe('createLongFrameRecorder across app backgrounding', () => {
   });
 });
 
+describe('createLongFrameRecorder when AppState events arrive late', () => {
+  it('drops a gap seen while not active or longer than a plausible stall', () => {
+    let now = 0;
+    const callbacks: FrameRequestCallback[] = [];
+    const originalNow = performance.now;
+    performance.now = () => now;
+    const rafSpy = jest
+      .spyOn(globalThis, 'requestAnimationFrame')
+      .mockImplementation((callback: FrameRequestCallback) => callbacks.push(callback));
+    const cancelSpy = jest.spyOn(globalThis, 'cancelAnimationFrame').mockImplementation(() => undefined);
+    const appStateSpy = jest.spyOn(AppState, 'addEventListener').mockImplementation(() => ({ remove: jest.fn() }));
+    const original = Object.getOwnPropertyDescriptor(AppState, 'currentState');
+    const setState = (value: string) =>
+      Object.defineProperty(AppState, 'currentState', { value, configurable: true, writable: true });
+    setState('active');
+    const recorder = createLongFrameRecorder(10);
+    const step = (to: number) => {
+      now = to;
+      callbacks.shift()?.(now);
+    };
+    step(16);
+    step(60_016);
+    expect(recorder.costBetween(0, 70_000)).toEqual({ ms: 0, count: 0 });
+    setState('background');
+    step(60_216);
+    expect(recorder.costBetween(0, 70_000)).toEqual({ ms: 0, count: 0 });
+    setState('active');
+    step(60_316);
+    expect(recorder.costBetween(0, 70_000)).toEqual({ ms: 100, count: 1 });
+    recorder.stop();
+    if (original) Object.defineProperty(AppState, 'currentState', original);
+    performance.now = originalNow;
+    rafSpy.mockRestore();
+    cancelSpy.mockRestore();
+    appStateSpy.mockRestore();
+  });
+});
+
 describe('createPerfMonitor', () => {
   it('reports nested spans, failures and flattens them into an event', async () => {
     const onReport = jest.fn();
