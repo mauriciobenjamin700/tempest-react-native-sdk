@@ -24,21 +24,24 @@ export type PixCopyCodeProps = {
  * `CopyButton`. Uses `expo-clipboard`; on web `setStringAsync` may resolve
  * `false` (async clipboard refused) or reject; either way the copy is
  * treated as not done, the label stays idle and `onCopied` is not called.
+ * Every successful copy stores its timestamp, so tapping again restarts the
+ * two-second "copied" window from the last tap.
  */
 export function PixCopyCode({ code, copyLabel, copiedLabel, onCopied }: PixCopyCodeProps) {
   const styles = useStyles(createStyles);
-  const [copied, setCopied] = useState(false);
+  const [copiedAt, setCopiedAt] = useState<number | null>(null);
+  const copied = copiedAt !== null;
 
   useEffect(() => {
-    if (!copied) return undefined;
-    const timer = setTimeout(() => setCopied(false), 2000);
+    if (copiedAt === null) return undefined;
+    const timer = setTimeout(() => setCopiedAt(null), 2000);
     return () => clearTimeout(timer);
-  }, [copied]);
+  }, [copiedAt]);
 
   const copy = async (): Promise<void> => {
     const ok = await Clipboard.setStringAsync(code).catch(() => false);
     if (!ok) return;
-    setCopied(true);
+    setCopiedAt(Date.now());
     onCopied?.();
   };
 

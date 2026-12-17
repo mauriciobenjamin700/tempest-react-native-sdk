@@ -65,6 +65,27 @@ describe('PixCheckout', () => {
     expect(getByRole('button', { name: 'Copiado' })).toBeTruthy();
   });
 
+  test('restarts the copied timer on every successful copy', async () => {
+    const { getByRole } = await render(<PixCheckout charge={charge()} />);
+    await act(async () => {
+      fireEvent.press(getByRole('button', { name: 'Copiar código' }));
+    });
+    await act(async () => {
+      jest.advanceTimersByTime(1500);
+    });
+    await act(async () => {
+      fireEvent.press(getByRole('button', { name: 'Copiado' }));
+    });
+    await act(async () => {
+      jest.advanceTimersByTime(1000);
+    });
+    expect(getByRole('button', { name: 'Copiado' })).toBeTruthy();
+    await act(async () => {
+      jest.advanceTimersByTime(1000);
+    });
+    expect(getByRole('button', { name: 'Copiar código' })).toBeTruthy();
+  });
+
   test('hides the QR and says it is confirming once the deadline passes', async () => {
     const { getByText, queryByTestId } = await render(<PixCheckout charge={charge()} />);
     await act(async () => {
