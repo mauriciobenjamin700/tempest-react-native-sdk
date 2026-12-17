@@ -361,6 +361,15 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.useUrlState).toBe('function');
   });
 
+  it('exports the AppProviders theme options type', () => {
+    const themeOptions: TempestSDK.AppProvidersThemeOptions = { defaultTheme: 'dark' };
+    const props: Omit<TempestSDK.AppProvidersProps, 'children'> = {
+      theme: themeOptions,
+      query: false,
+    };
+    expect(props.theme).toEqual({ defaultTheme: 'dark' });
+  });
+
   it('keeps the testing helpers out of the root and in the testing entry', () => {
     expect(typeof TempestTesting.createMockHandlers).toBe('function');
     expect(typeof TempestTesting.createTempestWrapper).toBe('function');
