@@ -1,0 +1,267 @@
+# Matriz de paridade com o tempest-react-sdk
+
+> Arquivo gerado por `npm run parity:write` (`scripts/check-parity.mjs`). Não edite à mão:
+> altere `scripts/parity-status.json` ou exporte o item em `src/sdk/index.ts`.
+
+Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Android · ⛔ não se aplica · ⏳ pendente.
+
+## Resumo
+
+| Categoria | Total | ✅ | 🔁 | 🍎 | 🤖 | ⛔ | ⏳ |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Componentes | 140 | 10 | 3 | 0 | 0 | 24 | 103 |
+| Hooks | 56 | 0 | 0 | 0 | 0 | 17 | 39 |
+| Módulos | 42 | 0 | 0 | 0 | 0 | 4 | 38 |
+
+## Componentes
+
+| Item | Status | Observação |
+| --- | --- | --- |
+| Accordion | ⏳ pendente |  |
+| AIChat | ⏳ pendente |  |
+| Alert | ⏳ pendente |  |
+| AppBar | ⏳ pendente |  |
+| AppShell | ⏳ pendente |  |
+| AspectRatio | ⏳ pendente |  |
+| AudioPlayer | ⏳ pendente |  |
+| AudioRecorder | ⏳ pendente |  |
+| AuthForm | ⏳ pendente |  |
+| AuthPage | ⏳ pendente |  |
+| Avatar | ✅ portado | exportado por `src/sdk` |
+| AvatarGroup | ⏳ pendente |  |
+| Badge | ✅ portado | exportado por `src/sdk` |
+| Banner | ⏳ pendente |  |
+| BarcodeScanner | ⏳ pendente |  |
+| BarList | ⏳ pendente |  |
+| BottomNavigation | 🔁 equivalente nativo | `AppTabs` — Abas nativas do Expo Router. |
+| BottomSheet | 🔁 equivalente nativo | `ModalSheet` — Folha modal nativa. |
+| Breadcrumbs | ⛔ não se aplica | Padrão web; no mobile a navegação é por stack com botão voltar. |
+| Button | ✅ portado | exportado por `src/sdk` |
+| Calendar | ⏳ pendente |  |
+| Card | ✅ portado | exportado por `src/sdk` |
+| Carousel | ⏳ pendente |  |
+| Center | ⏳ pendente |  |
+| Chat | ⏳ pendente |  |
+| Checkbox | ⏳ pendente |  |
+| ChipInput | ⏳ pendente |  |
+| ClickOutside | ⛔ não se aplica | Conceito de DOM; no toque use Pressable/Modal com onRequestClose. |
+| CodeBlock | ⏳ pendente |  |
+| Collapsible | ✅ portado | exportado por `src/sdk` |
+| Combobox | ⏳ pendente |  |
+| Command | ⛔ não se aplica | Paleta de comandos guiada por teclado. |
+| ConditionalWrapper | ⏳ pendente |  |
+| ConfirmDialog | ⏳ pendente |  |
+| ContextMenu | ⏳ pendente |  |
+| CopyButton | ⏳ pendente |  |
+| DataList | ⏳ pendente |  |
+| DataTable | ⛔ não se aplica | Use DataList. |
+| DatePicker | ⏳ pendente |  |
+| DateRangePicker | ⏳ pendente |  |
+| DescriptionList | ⏳ pendente |  |
+| Divider | ✅ portado | exportado por `src/sdk` |
+| Drawer | ⏳ pendente |  |
+| DropdownMenu | ⏳ pendente |  |
+| Dropzone | ⛔ não se aplica | Arrastar e soltar arquivos; no mobile use FileUpload/seletor de arquivos. |
+| EmptyState | ✅ portado | exportado por `src/sdk` |
+| ErrorState | ⏳ pendente |  |
+| ErrorText | ⏳ pendente |  |
+| FileUpload | ⏳ pendente |  |
+| FilterBar | ⏳ pendente |  |
+| FilterPanel | ⏳ pendente |  |
+| FloatingActionButton | ⏳ pendente |  |
+| Footer | ⛔ não se aplica | Rodapé de site; no app use AppTabs ou ações na tela. |
+| For | ⏳ pendente |  |
+| Form | ⏳ pendente |  |
+| HoverCard | ⛔ não se aplica | Não há hover em telas de toque. |
+| Image | ⏳ pendente |  |
+| ImageCropper | ⏳ pendente |  |
+| Input | ✅ portado | exportado por `src/sdk` |
+| InstallBanner | ⛔ não se aplica | Instalação de PWA; o app nativo vem da loja. |
+| InstallButton | ⛔ não se aplica | Instalação de PWA; o app nativo vem da loja. |
+| Kanban | ⏳ pendente |  |
+| Kbd | ⛔ não se aplica | Atalhos de teclado físico não se aplicam ao mobile. |
+| Label | ✅ portado | exportado por `src/sdk` |
+| Layout | ⏳ pendente |  |
+| Lightbox | ⏳ pendente |  |
+| ListTile | 🔁 equivalente nativo | `ListRow` — Linha de lista com ícone, título e ação. |
+| Markdown | ⏳ pendente |  |
+| Masonry | ⏳ pendente |  |
+| Menubar | ⛔ não se aplica | Barra de menus de desktop; sem equivalente mobile. |
+| Modal | ⏳ pendente |  |
+| ModalsManager | ⏳ pendente |  |
+| Money | ⏳ pendente |  |
+| MultiSelect | ⏳ pendente |  |
+| Navbar | ⛔ não se aplica | Use AppBar. |
+| NavigationMenu | ⛔ não se aplica | Navegação de site; no app use Expo Router (AppTabs/stack). |
+| NavigationRail | ⏳ pendente |  |
+| NotificationCenter | ⏳ pendente |  |
+| NProgress | ⛔ não se aplica | Barra de progresso de navegação de página web. |
+| OfflineIndicator | ⏳ pendente |  |
+| Page | ⏳ pendente |  |
+| Pagination | ⏳ pendente |  |
+| PasswordInput | ⏳ pendente |  |
+| PerfHud | ⛔ não se aplica | Métricas de navegador; use as ferramentas de dev do React Native. |
+| PinInput | ⏳ pendente |  |
+| Popover | ⏳ pendente |  |
+| Portal | ⛔ não se aplica | Sem DOM; overlays usam Modal ou o host do navegador. |
+| PostInstallPrompt | ⛔ não se aplica | Instalação de PWA; o app nativo vem da loja. |
+| Progress | ⏳ pendente |  |
+| QRCode | ⏳ pendente |  |
+| Radio | ⏳ pendente |  |
+| RangeSlider | ⏳ pendente |  |
+| RatingStars | ⏳ pendente |  |
+| RefreshIndicator | ⏳ pendente |  |
+| RelativeTime | ⏳ pendente |  |
+| Resizable | ⛔ não se aplica | Painéis redimensionáveis por ponteiro não se aplicam ao mobile. |
+| Responsive | ⏳ pendente |  |
+| Reveal | ⏳ pendente |  |
+| SafeArea | ⏳ pendente |  |
+| Scheduler | ⏳ pendente |  |
+| ScrollArea | ⛔ não se aplica | ScrollView/FlatList já fazem a rolagem nativa. |
+| SearchBar | ⏳ pendente |  |
+| SectionHeader | ⏳ pendente |  |
+| SegmentedControl | ✅ portado | exportado por `src/sdk` |
+| Select | ⏳ pendente |  |
+| ShareActions | ⏳ pendente |  |
+| ShareButton | ⏳ pendente |  |
+| Sidebar | ⏳ pendente |  |
+| SignaturePad | ⏳ pendente |  |
+| Skeleton | ⏳ pendente |  |
+| Slider | ⏳ pendente |  |
+| Spacer | ⏳ pendente |  |
+| Sparkline | ⏳ pendente |  |
+| Spinner | ⏳ pendente |  |
+| Stat | ⏳ pendente |  |
+| Stepper | ⏳ pendente |  |
+| StepperInput | ⏳ pendente |  |
+| StorageUsage | ⛔ não se aplica | Depende da Storage API do navegador. |
+| Switch | ⏳ pendente |  |
+| SyncStatusBadge | ⏳ pendente |  |
+| Table | ⛔ não se aplica | Use DataList. |
+| Tabs | ⏳ pendente |  |
+| Tag | ⏳ pendente |  |
+| Textarea | ⏳ pendente |  |
+| Timeline | ⏳ pendente |  |
+| TimePicker | ⏳ pendente |  |
+| Toast | ⏳ pendente |  |
+| Toggle | ⏳ pendente |  |
+| ToggleGroup | ⏳ pendente |  |
+| Tooltip | ⏳ pendente |  |
+| Tour | ⏳ pendente |  |
+| Transfer | ⏳ pendente |  |
+| TreeView | ⏳ pendente |  |
+| TruncateText | ⏳ pendente |  |
+| UpdatePrompt | ⛔ não se aplica | Atualização de service worker; no nativo use expo-updates. |
+| VideoPlayer | ⏳ pendente |  |
+| VirtualList | ⏳ pendente |  |
+| VirtualTable | ⛔ não se aplica | Use DataList. |
+| VisuallyHidden | ⛔ não se aplica | Use accessibilityLabel/accessibilityHint. |
+| Wizard | ⏳ pendente |  |
+
+## Hooks
+
+| Item | Status | Observação |
+| --- | --- | --- |
+| useAnnounce | ⏳ pendente |  |
+| useAsync | ⏳ pendente |  |
+| useBeforeInstallPrompt | ⛔ não se aplica | Instalação de PWA. |
+| useBreakpoint | ⏳ pendente |  |
+| useClickOutside | ⛔ não se aplica | Conceito de DOM; use Pressable/Modal. |
+| useClientFilter | ⏳ pendente |  |
+| useClipboard | ⏳ pendente |  |
+| useCountdown | ⏳ pendente |  |
+| useCounter | ⏳ pendente |  |
+| useDebounce | ⏳ pendente |  |
+| useDeepMemo | ⏳ pendente |  |
+| useDisclosure | ⏳ pendente |  |
+| useDocumentTitle | ⛔ não se aplica | Não há título de documento; o título vem do header do Expo Router. |
+| useDocumentVisibility | ⏳ pendente |  |
+| useDraftFilters | ⏳ pendente |  |
+| useEventListener | ⛔ não se aplica | Eventos de DOM; no nativo use as APIs de cada módulo. |
+| useFavicon | ⛔ não se aplica | Não há favicon no app nativo. |
+| useFocusTrap | ⛔ não se aplica | Modal nativo já isola o foco de acessibilidade. |
+| useFullscreen | ⛔ não se aplica | Fullscreen API do navegador. |
+| useFullscreenElement | ⏳ pendente |  |
+| useGeolocation | ⏳ pendente |  |
+| useHover | ⛔ não se aplica | Não há hover em telas de toque. |
+| useIdle | ⏳ pendente |  |
+| useInstallPrompt | ⛔ não se aplica | Instalação de PWA. |
+| useIntersectionObserver | ⛔ não se aplica | Use onViewableItemsChanged do FlatList. |
+| useInterval | ⏳ pendente |  |
+| useIsFirstRender | ⏳ pendente |  |
+| useKeyboardShortcut | ⛔ não se aplica | Atalhos de teclado físico não se aplicam ao mobile. |
+| useLatestRef | ⏳ pendente |  |
+| useListState | ⏳ pendente |  |
+| useLocalStorage | ⏳ pendente |  |
+| useLongPress | ⏳ pendente |  |
+| useLongPressHandlers | ⏳ pendente |  |
+| useMap | ⏳ pendente |  |
+| useMediaDevices | ⏳ pendente |  |
+| useMediaPermission | ⏳ pendente |  |
+| useMediaQuery | ⏳ pendente |  |
+| useObjectUrl | ⛔ não se aplica | Blob URLs do navegador; no nativo use URIs de arquivo. |
+| useOnline | ⏳ pendente |  |
+| usePagination | ⏳ pendente |  |
+| usePrevious | ⏳ pendente |  |
+| usePushToTalk | ⏳ pendente |  |
+| useQueue | ⏳ pendente |  |
+| useResizeObserver | ⛔ não se aplica | Use onLayout. |
+| useScrollLock | ⛔ não se aplica | Use scrollEnabled no ScrollView. |
+| useScrollOverflow | ⛔ não se aplica | Use onContentSizeChange/onLayout do ScrollView. |
+| useServiceWorkerUpdate | ⛔ não se aplica | Service worker não existe no nativo; use expo-updates. |
+| useSet | ⏳ pendente |  |
+| useSortable | ⏳ pendente |  |
+| useStableCallback | ⏳ pendente |  |
+| useStorageEstimate | ⛔ não se aplica | Depende da Storage API do navegador. |
+| useThrottle | ⏳ pendente |  |
+| useTimeout | ⏳ pendente |  |
+| useToggle | ⏳ pendente |  |
+| useTypewriter | ⏳ pendente |  |
+| useWindowSize | ⏳ pendente |  |
+
+## Módulos
+
+| Item | Status | Observação |
+| --- | --- | --- |
+| access | ⏳ pendente |  |
+| app | ⏳ pendente |  |
+| audio | ⏳ pendente |  |
+| auth | ⏳ pendente |  |
+| br | ⏳ pendente |  |
+| capture | ⏳ pendente |  |
+| charts | ⏳ pendente |  |
+| data | ⏳ pendente |  |
+| editor | ⛔ não se aplica | Editor rich text baseado em DOM. |
+| error-boundary | ⏳ pendente |  |
+| feature-flags | ⏳ pendente |  |
+| forms | ⏳ pendente |  |
+| geo | ⏳ pendente |  |
+| http | ⏳ pendente |  |
+| i18n | ⏳ pendente |  |
+| icons | ⏳ pendente |  |
+| imaging | ⏳ pendente |  |
+| logger | ⏳ pendente |  |
+| neural | ⏳ pendente |  |
+| node-css-loader | ⛔ não se aplica | Loader de CSS para Node; o app não usa CSS. |
+| oauth | ⏳ pendente |  |
+| offline | ⏳ pendente |  |
+| payments | ⏳ pendente |  |
+| perf | ⏳ pendente |  |
+| push | ⏳ pendente |  |
+| query | ⏳ pendente |  |
+| router | ⏳ pendente |  |
+| share | ⏳ pendente |  |
+| speech | ⏳ pendente |  |
+| sse | ⏳ pendente |  |
+| store | ⏳ pendente |  |
+| styles | ⏳ pendente |  |
+| sw | ⛔ não se aplica | Service worker não existe no nativo. |
+| tabular | ⏳ pendente |  |
+| telemetry | ⏳ pendente |  |
+| testing | ⏳ pendente |  |
+| theme | ⏳ pendente |  |
+| utils | ⏳ pendente |  |
+| vision | ⏳ pendente |  |
+| vite | ⛔ não se aplica | Plugin de build do Vite; o app usa Metro. |
+| webrtc | ⏳ pendente |  |
+| ws | ⏳ pendente |  |
