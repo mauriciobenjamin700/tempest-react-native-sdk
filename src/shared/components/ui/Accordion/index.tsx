@@ -40,7 +40,7 @@ export type AccordionProps = {
  * default (opening one closes the other); pass `multiple` to allow several.
  * Controlled via `value` + `onChange` or uncontrolled via `defaultValue`.
  * Each trigger exposes `accessibilityRole="button"` with
- * `accessibilityState.expanded` / `disabled` (`aria-expanded` on web).
+ * `aria-expanded` / `aria-disabled`.
  * Items are split by a hairline separator (none after the last one, so it
  * does not double the container border), and each panel drops the
  * Collapsible's own border because the accordion already frames it.

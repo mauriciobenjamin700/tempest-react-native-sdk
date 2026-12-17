@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 /** One entry in the inbox. Same shape as the web SDK `NotificationItem`. */
 export type NotificationItem = {
@@ -114,14 +114,17 @@ export function useNotificationInbox(
   const [items, setItems] = useState<NotificationItem[]>(() =>
     sortAndCap([...initialItems], limit)
   );
+  const itemsRef = useRef(items);
 
   const update = useCallback(
     (next: (current: NotificationItem[]) => NotificationItem[]) => {
-      setItems((current) => {
-        const result = next(current);
-        onChange?.(result);
-        return result;
-      });
+      const result = next(itemsRef.current);
+      if (result === itemsRef.current) {
+        return;
+      }
+      itemsRef.current = result;
+      setItems(result);
+      onChange?.(result);
     },
     [onChange]
   );
@@ -137,7 +140,12 @@ export function useNotificationInbox(
 
   const setRead = useCallback(
     (id: string, read: boolean) => {
-      update((current) => current.map((entry) => (entry.id === id ? { ...entry, read } : entry)));
+      update((current) => {
+        if (!current.some((entry) => entry.id === id && Boolean(entry.read) !== read)) {
+          return current;
+        }
+        return current.map((entry) => (entry.id === id ? { ...entry, read } : entry));
+      });
     },
     [update]
   );
@@ -145,13 +153,26 @@ export function useNotificationInbox(
   const markRead = useCallback((id: string) => setRead(id, true), [setRead]);
   const markUnread = useCallback((id: string) => setRead(id, false), [setRead]);
   const markAllRead = useCallback(() => {
-    update((current) => current.map((entry) => ({ ...entry, read: true })));
+    update((current) => {
+      if (current.every((entry) => entry.read)) {
+        return current;
+      }
+      return current.map((entry) => (entry.read ? entry : { ...entry, read: true }));
+    });
   }, [update]);
   const remove = useCallback(
-    (id: string) => update((current) => current.filter((entry) => entry.id !== id)),
+    (id: string) =>
+      update((current) =>
+        current.some((entry) => entry.id === id)
+          ? current.filter((entry) => entry.id !== id)
+          : current
+      ),
     [update]
   );
-  const clear = useCallback(() => update(() => []), [update]);
+  const clear = useCallback(
+    () => update((current) => (current.length === 0 ? current : [])),
+    [update]
+  );
 
   useEffect(() => {
     const source = listenToServiceWorker ? serviceWorkerSource() : undefined;

@@ -97,7 +97,7 @@ export function Slider({
       helperText={helperText}
       style={style}
       testID={testID}>
-      <GestureDetector gesture={track.gesture}>
+      <GestureDetector gesture={track.gesture} touchAction="pan-y">
         <View
           onLayout={track.onLayout}
           style={[styles.field, disabled && styles.disabled]}

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import {
+  Platform,
   Pressable,
   type PressableProps,
   type StyleProp,
@@ -10,6 +11,7 @@ import {
 import { useStyles } from '@/shared/hooks';
 
 import { ChoiceLabel } from '../internal/ChoiceLabel';
+import { choiceA11yProps } from '../internal/choiceA11yProps';
 import { spaceKeyProps } from '../internal/spaceKeyProps';
 import { useControllableState } from '../internal/useControllableState';
 import { createStyles } from './styles.module';
@@ -56,6 +58,7 @@ export function Switch({
   disabled = false,
   style,
   accessibilityLabel,
+  accessibilityHint,
   onKeyDown,
   ...rest
 }: SwitchProps) {
@@ -66,9 +69,10 @@ export function Switch({
   return (
     <Pressable
       accessibilityRole="switch"
-      accessibilityLabel={
-        accessibilityLabel ?? (typeof label === 'string' ? label : undefined)
-      }
+      {...choiceA11yProps(
+        { label, accessibilityLabel, accessibilityHint },
+        Platform.OS
+      )}
       aria-checked={isOn}
       aria-disabled={disabled}
       disabled={disabled}

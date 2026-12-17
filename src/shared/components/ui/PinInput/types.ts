@@ -29,7 +29,7 @@ export type PinInputProps = {
   masked?: boolean;
   /** Label rendered above the cells. */
   label?: string;
-  /** Helper text below the cells. */
+  /** Helper text below the cells (read as `accessibilityHint` on the first cell). */
   helperText?: string;
   /** Error message — turns cells red and replaces helperText. */
   error?: string;
