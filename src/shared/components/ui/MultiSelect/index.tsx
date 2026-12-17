@@ -14,6 +14,7 @@ import { PickerSheetSearch } from '../internal/picker/PickerSheetSearch';
 import { PickerTrigger } from '../internal/picker/PickerTrigger';
 import { SelectedChips } from '../internal/picker/SelectedChips';
 import { createPickerStyles } from '../internal/picker/styles.module';
+import { useFieldPress } from '../internal/picker/useFieldPress';
 import { usePickerState } from '../internal/picker/usePickerState';
 import { isWebPicker } from '../internal/picker/webAria';
 import type { MultiSelectProps } from './types';
@@ -52,6 +53,8 @@ export function MultiSelect({
   const styles = useStyles(createPickerStyles);
   const id = useId();
   const listId = `${id}-listbox`;
+  const messageId = `${id}-message`;
+  const describedBy = error || helperText ? messageId : undefined;
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const anchorRef = useRef<ComponentRef<typeof View>>(null);
   const web = isWebPicker();
@@ -61,6 +64,7 @@ export function MultiSelect({
     filter,
     disabled,
     closeOnCommit: false,
+    isDisabled: selection.isDisabled,
     onCommit: (option) => {
       selection.toggle(option.value);
       if (web) {
@@ -73,6 +77,13 @@ export function MultiSelect({
       selection.remove(value[value.length - 1]);
     }
   };
+  const fieldPress = useFieldPress(() => {
+    if (web) {
+      inputRef.current?.focus();
+    }
+    picker.openList();
+  }, disabled);
+  const frame = { label, disabled, helperText, error, messageID: messageId, style };
   const fieldStyle = [
     styles.field,
     picker.open && web && styles.fieldFocused,
@@ -80,20 +91,13 @@ export function MultiSelect({
     disabled && styles.fieldDisabled,
   ];
   return (
-    <FieldFrame
-      label={label}
-      disabled={disabled}
-      helperText={helperText}
-      error={error}
-      raised={picker.open}
-      style={style}>
+    <FieldFrame {...frame} raised={picker.open}>
       <View ref={anchorRef} style={styles.anchor}>
-        <View testID={testID} style={fieldStyle}>
-          <SelectedChips
-            options={selection.selectedOptions}
-            disabled={disabled}
-            onRemove={selection.remove}
-          />
+        <View
+          testID={testID}
+          {...fieldPress}
+          style={fieldStyle}>
+          <SelectedChips options={selection.selectedOptions} disabled={disabled} onRemove={selection.remove} />
           {web ? (
             <PickerInput
               ref={inputRef}
@@ -104,7 +108,7 @@ export function MultiSelect({
               placeholder={value.length === 0 ? placeholder : ''}
               disabled={disabled}
               onKey={onKey}
-              webAria={comboboxAria(listId, picker, Boolean(error))}
+              webAria={comboboxAria(listId, picker, Boolean(error), describedBy)}
             />
           ) : (
             <PickerTrigger
@@ -123,9 +127,7 @@ export function MultiSelect({
           anchorRef={anchorRef}
           portal={portal}
           title={label}
-          header={
-            <PickerSheetSearch ref={inputRef} picker={picker} label={label} onKey={onKey} />
-          }>
+          header={<PickerSheetSearch ref={inputRef} picker={picker} label={label} onKey={onKey} />}>
           <OptionList
             id={listId}
             label={label}
@@ -136,7 +138,7 @@ export function MultiSelect({
             isSelected={(option) => selection.selected.has(option.value)}
             isDisabled={selection.isDisabled}
             onPick={picker.commit}
-            onActivate={picker.setActiveIndex}
+            onActivate={picker.activateByHover}
           />
         </PickerOverlay>
       </View>

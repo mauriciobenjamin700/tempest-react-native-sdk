@@ -68,6 +68,21 @@ export function isOutOfRange(date: Date, minDate?: Date, maxDate?: Date): boolea
 }
 
 /**
+ * Clamps `date` to the inclusive `[minDate, maxDate]` bounds.
+ *
+ * @param date - Candidate date.
+ * @param minDate - Optional lower bound.
+ * @param maxDate - Optional upper bound.
+ * @returns `date` if inside bounds, otherwise the nearest bound.
+ */
+export function clampDate(date: Date, minDate?: Date, maxDate?: Date): Date {
+  let result = date;
+  if (minDate && result.getTime() < minDate.getTime()) result = minDate;
+  if (maxDate && result.getTime() > maxDate.getTime()) result = maxDate;
+  return result;
+}
+
+/**
  * Whether a day lies strictly between `a` and `b`, in either order.
  *
  * @param date - Candidate day.

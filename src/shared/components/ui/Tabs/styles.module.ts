@@ -26,6 +26,8 @@ export function createStyles(theme: AppTheme) {
       backgroundColor: theme.colors.surfaceSubtle,
     },
     tab: {
+      minHeight: 44,
+      justifyContent: 'center',
       paddingVertical: theme.spacing.sm,
       paddingHorizontal: theme.spacing.md,
       borderBottomWidth: 2,

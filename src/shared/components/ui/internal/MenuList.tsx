@@ -1,5 +1,5 @@
 import { type ComponentRef, type ReactNode, useEffect, useRef } from 'react';
-import { type KeyDownEvent, Platform, Pressable, View } from 'react-native';
+import { type KeyDownEvent, Platform, Pressable, type Role, ScrollView, View } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
 import { renderTextChildren, textOf } from '@/shared/utils';
@@ -28,6 +28,7 @@ export type MenuListProps = {
   activeIndex: number;
   onActiveChange: (index: number) => void;
   onActivate: (row: Extract<MenuRow, { kind: 'item' | 'checkbox' }>) => void;
+  onDismiss: () => void;
 };
 
 /** Indexes of the rows that can be activated. */
@@ -46,10 +47,10 @@ export function selectableRows(rows: readonly MenuRow[]): number[] {
  * On web the list takes focus when it mounts so the keys reach it, and DOM
  * focus then follows the active row (roving `tabIndex`, like the web SDK), so
  * screen readers announce arrow-key navigation; keys bubble back to the list.
- * Checkbox rows are `menuitem` with `accessibilityState.checked`, because
- * React Native has no `menuitemcheckbox` role.
+ * Checkbox rows use `menuitemcheckbox` on web and `menuitem` with
+ * `accessibilityState.checked` on native.
  */
-export function MenuList({ rows, activeIndex, onActiveChange, onActivate }: MenuListProps) {
+export function MenuList({ rows, activeIndex, onActiveChange, onActivate, onDismiss }: MenuListProps) {
   const styles = useStyles(createMenuStyles);
   const selectable = selectableRows(rows);
   const listRef = useRef<ComponentRef<typeof View>>(null);
@@ -64,6 +65,11 @@ export function MenuList({ rows, activeIndex, onActiveChange, onActivate }: Menu
 
   const onKeyDown = (event: KeyDownEvent): void => {
     const { key } = event.nativeEvent;
+    if (key === 'Tab') {
+      event.preventDefault();
+      onDismiss();
+      return;
+    }
     const last = selectable[selectable.length - 1] ?? -1;
     const target: Record<string, number | undefined> = {
       ArrowDown: stepSelectable(selectable, activeIndex, 1),
@@ -92,54 +98,56 @@ export function MenuList({ rows, activeIndex, onActiveChange, onActivate }: Menu
       tabIndex={-1}
       onKeyDown={onKeyDown}
       style={styles.menu}>
-      {rows.map((row, index) => {
-        if (row.kind === 'separator') {
-          return <View key={row.key} role="separator" aria-hidden style={styles.separator} />;
-        }
-        if (row.kind === 'label') {
-          return (
-            <View key={row.key} role="presentation" style={styles.labelRow}>
-              {renderTextChildren(row.label, styles.labelText)}
-            </View>
-          );
-        }
-        const active = activeIndex === index;
-        return (
-          <Pressable
-            key={row.key}
-            ref={(node) => {
-              if (node) rowRefs.current.set(index, node);
-              else rowRefs.current.delete(index);
-            }}
-            role="menuitem"
-            tabIndex={web ? (active ? 0 : -1) : undefined}
-            aria-label={textOf(row.label)}
-            accessibilityState={{
-              disabled: Boolean(row.disabled),
-              checked: row.kind === 'checkbox' ? row.checked : undefined,
-            }}
-            aria-checked={row.kind === 'checkbox' ? row.checked : undefined}
-            disabled={row.disabled}
-            onPress={() => onActivate(row)}
-            onHoverIn={() => onActiveChange(index)}
-            style={({ pressed }) => [
-              styles.item,
-              (active || pressed) && styles.itemActive,
-              row.disabled && styles.itemDisabled,
-            ]}>
-            {row.kind === 'checkbox' ? (
-              <View style={styles.check}>
-                {renderTextChildren(row.checked ? '✓' : '', styles.itemText)}
+      <ScrollView>
+        {rows.map((row, index) => {
+          if (row.kind === 'separator') {
+            return <View key={row.key} role="separator" aria-hidden style={styles.separator} />;
+          }
+          if (row.kind === 'label') {
+            return (
+              <View key={row.key} role="presentation" style={styles.labelRow}>
+                {renderTextChildren(row.label, styles.labelText)}
               </View>
-            ) : null}
-            {row.icon ? <View aria-hidden>{renderTextChildren(row.icon, styles.itemText)}</View> : null}
-            {renderTextChildren(row.label, [
-              styles.itemText,
-              row.kind === 'item' && row.danger && styles.itemDanger,
-            ])}
-          </Pressable>
-        );
-      })}
+            );
+          }
+          const active = activeIndex === index;
+          return (
+            <Pressable
+              key={row.key}
+              ref={(node) => {
+                if (node) rowRefs.current.set(index, node);
+                else rowRefs.current.delete(index);
+              }}
+              role={(web && row.kind === 'checkbox' ? 'menuitemcheckbox' : 'menuitem') as Role}
+              tabIndex={web ? (active ? 0 : -1) : undefined}
+              aria-label={textOf(row.label)}
+              accessibilityState={{
+                disabled: Boolean(row.disabled),
+                checked: row.kind === 'checkbox' ? row.checked : undefined,
+              }}
+              aria-checked={row.kind === 'checkbox' ? row.checked : undefined}
+              disabled={row.disabled}
+              onPress={() => onActivate(row)}
+              onHoverIn={() => onActiveChange(index)}
+              style={({ pressed }) => [
+                styles.item,
+                (active || pressed) && styles.itemActive,
+                row.disabled && styles.itemDisabled,
+              ]}>
+              {row.kind === 'checkbox' ? (
+                <View style={styles.check}>
+                  {renderTextChildren(row.checked ? '✓' : '', styles.itemText)}
+                </View>
+              ) : null}
+              {row.icon ? <View aria-hidden>{renderTextChildren(row.icon, styles.itemText)}</View> : null}
+              {renderTextChildren(row.label, [
+                styles.itemText,
+                row.kind === 'item' && row.danger && styles.itemDanger,
+              ])}
+            </Pressable>
+          );
+        })}
+      </ScrollView>
     </View>
   );
 }

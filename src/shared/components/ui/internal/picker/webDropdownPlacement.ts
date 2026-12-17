@@ -10,6 +10,9 @@ export const PICKER_DROPDOWN_GAP = 4;
 /** Distance kept between the web option list and the viewport edge, in px. */
 export const PICKER_DROPDOWN_MARGIN = 8;
 
+/** Minimum width of the portalled web option list, in px, when the viewport fits. */
+export const PICKER_DROPDOWN_MIN_WIDTH = 200;
+
 /** A box in window (viewport) coordinates, as `measureInWindow` reports it. */
 export type PickerAnchorRect = { x: number; y: number; width: number; height: number };
 
@@ -23,17 +26,34 @@ export type PickerAnchorRect = { x: number; y: number; width: number; height: nu
  *
  * @param rect - Field box in viewport coordinates.
  * @param viewportHeight - Window height.
+ * @param viewportWidth - Window width.
  * @returns The style for the list container.
  */
-export function placeWebDropdown(rect: PickerAnchorRect, viewportHeight: number): ViewStyle {
+export function placeWebDropdown(
+  rect: PickerAnchorRect,
+  viewportHeight: number,
+  viewportWidth: number
+): ViewStyle {
   const below = viewportHeight - (rect.y + rect.height) - PICKER_DROPDOWN_GAP;
   const above = rect.y - PICKER_DROPDOWN_GAP;
   const flip = below < PICKER_DROPDOWN_MAX_HEIGHT && above > below;
   const room = Math.max(0, (flip ? above : below) - PICKER_DROPDOWN_MARGIN);
+  const minWidth = Math.min(
+    PICKER_DROPDOWN_MIN_WIDTH,
+    Math.max(0, viewportWidth - PICKER_DROPDOWN_MARGIN * 2)
+  );
+  const width = Math.max(rect.width, minWidth);
+  const left =
+    width > rect.width
+      ? Math.max(
+          PICKER_DROPDOWN_MARGIN,
+          Math.min(rect.x, viewportWidth - PICKER_DROPDOWN_MARGIN - width)
+        )
+      : rect.x;
   return {
     position: 'fixed' as ViewStyle['position'],
-    left: rect.x,
-    width: rect.width,
+    left,
+    width,
     maxHeight: Math.min(PICKER_DROPDOWN_MAX_HEIGHT, room),
     ...(flip
       ? { bottom: viewportHeight - rect.y + PICKER_DROPDOWN_GAP }
@@ -61,7 +81,7 @@ export function useWebDropdownPlacement(
   anchorRef: RefObject<ComponentRef<typeof View> | null>,
   enabled: boolean
 ): ViewStyle | null {
-  const { height } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const [rect, setRect] = useState<PickerAnchorRect | null>(null);
 
   useEffect(() => {
@@ -105,5 +125,5 @@ export function useWebDropdownPlacement(
     };
   }, [enabled, anchorRef]);
 
-  return enabled && rect ? placeWebDropdown(rect, height) : null;
+  return enabled && rect ? placeWebDropdown(rect, height, width) : null;
 }

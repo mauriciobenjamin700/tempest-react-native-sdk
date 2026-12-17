@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { AccessibilityInfo, StyleSheet } from 'react-native';
+import { AccessibilityInfo, Platform, StyleSheet } from 'react-native';
 
 import { getDrawerFrame } from '../Drawer/placement';
 import { Drawer, type DrawerProps } from '../index';
@@ -12,10 +12,15 @@ jest.mock('react-native-safe-area-context', () => ({
 const reduceMotionSpy = jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled');
 const HIDDEN = { includeHiddenElements: true };
 const INSETS = { top: 30, right: 4, bottom: 20, left: 6 };
+const originalOS = Platform.OS;
 
 beforeEach(() => {
   reduceMotionSpy.mockReset();
   reduceMotionSpy.mockResolvedValue(true);
+});
+
+afterEach(() => {
+  Object.defineProperty(Platform, 'OS', { value: originalOS, configurable: true });
 });
 
 async function renderDrawer(props: Partial<DrawerProps> = {}) {
@@ -69,6 +74,43 @@ describe('Drawer', () => {
   it('keeps a bottom sheet above the iOS software keyboard', async () => {
     await renderDrawer({ placement: 'bottom' });
     await expectAvoidsKeyboard('drawer');
+  });
+
+  it('keeps a bottom sheet above the Android software keyboard', async () => {
+    Object.defineProperty(Platform, 'OS', { value: 'android', configurable: true });
+    await renderDrawer({ placement: 'bottom' });
+    await expectAvoidsKeyboard('drawer', 'keyboardDidShow');
+  });
+
+  describe('on web', () => {
+    beforeEach(() => {
+      Object.defineProperty(Platform, 'OS', { value: 'web', configurable: true });
+    });
+
+    it('renders a non-focusable backdrop that closes on click', async () => {
+      const onClose = await renderDrawer();
+      const backdrop = screen.getByTestId('drawer-backdrop', HIDDEN);
+      expect(backdrop.props.tabIndex).toBeUndefined();
+      expect(backdrop.props.focusable).toBeUndefined();
+      expect(backdrop.props['aria-hidden']).toBe(true);
+      backdrop.props.onClick();
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('omits backdrop onClick when closeOnBackdrop is false', async () => {
+      await renderDrawer({ closeOnBackdrop: false });
+      const backdrop = screen.getByTestId('drawer-backdrop', HIDDEN);
+      expect(backdrop.props.onClick).toBeUndefined();
+    });
+
+    it('passes aria-label to the Modal host and omits role and aria-modal on the panel', async () => {
+      await renderDrawer();
+      const panel = screen.getByTestId('drawer');
+      const host = findHostAncestor(panel, 'Modal');
+      expect(host.props['aria-label']).toBe('Filtros');
+      expect(panel.props.role).toBeUndefined();
+      expect(panel.props['aria-modal']).toBeUndefined();
+    });
   });
 });
 

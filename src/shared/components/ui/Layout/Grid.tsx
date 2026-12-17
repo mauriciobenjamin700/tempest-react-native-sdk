@@ -35,7 +35,9 @@ export type GridProps = ViewProps & {
  * spans). Grid only sees its own children: arrays, `Fragment`s and `For` are
  * expanded into one cell per item (see `gridItems`), any other component
  * returning several elements fills one cell. Plain-text items are wrapped in
- * the theme's body text.
+ * the theme's body text. Changing the number of columns (for example on
+ * rotation) remounts the cells, so any field state should live outside the
+ * grid.
  *
  * @example
  * <Grid columns={{ mobile: 2, desktop: 4 }} gap={2}>

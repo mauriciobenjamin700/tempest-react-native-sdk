@@ -50,6 +50,7 @@ export function CarouselArrows({
     <Pressable
       key={arrow.key}
       role="button"
+      hitSlop={4}
       accessibilityLabel={arrow.label}
       accessibilityState={{ disabled: arrow.disabled }}
       disabled={arrow.disabled}
@@ -86,17 +87,22 @@ export function CarouselDots({
 
   return (
     <View role="tablist" accessibilityLabel={label} style={styles.dots}>
-      {Array.from({ length: count }, (_, index) => (
-        <Pressable
-          key={index}
-          role="tab"
-          accessibilityLabel={formatMessage(goToLabel, { index: index + 1 })}
-          accessibilityState={{ selected: index === current }}
-          onPress={() => onSelect(index)}
-          style={styles.dotHit}>
-          <View style={[styles.dot, index === current && styles.dotActive]} />
-        </Pressable>
-      ))}
+      {Array.from({ length: count }, (_, index) => {
+        const selected = index === current;
+        return (
+          <Pressable
+            key={index}
+            role="tab"
+            hitSlop={{ top: 10, bottom: 10 }}
+            aria-selected={selected}
+            accessibilityLabel={formatMessage(goToLabel, { index: index + 1 })}
+            accessibilityState={{ selected }}
+            onPress={() => onSelect(index)}
+            style={styles.dotHit}>
+            <View style={[styles.dot, selected && styles.dotActive]} />
+          </Pressable>
+        );
+      })}
     </View>
   );
 }

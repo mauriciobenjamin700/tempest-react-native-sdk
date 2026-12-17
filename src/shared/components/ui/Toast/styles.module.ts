@@ -1,4 +1,4 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, type ViewStyle } from 'react-native';
 
 import type { AppTheme } from '@/styles';
 
@@ -26,6 +26,10 @@ export function createStyles(theme: AppTheme) {
     stack: {
       gap: theme.spacing.sm,
       pointerEvents: 'box-none',
+    },
+    webStack: {
+      position: 'fixed' as ViewStyle['position'],
+      zIndex: 10001,
     },
     toast: {
       width: '100%',

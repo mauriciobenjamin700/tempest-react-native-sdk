@@ -5,6 +5,7 @@ import { useStyles } from '@/shared/hooks';
 import { getCalendarNames } from '../internal/calendarNames';
 import {
   addMonths,
+  clampDate,
   isOutOfRange,
   isSameDay,
   makeDate,
@@ -82,7 +83,8 @@ export function Calendar({
       if (date) onChange?.(date);
     }
   );
-  const initialMonth = month ?? value ?? defaultValue ?? new Date();
+  const initialMonth =
+    month ?? value ?? defaultValue ?? clampDate(new Date(), minDate, maxDate);
   const [visible, setVisible] = useControllableState(
     month,
     makeDate(initialMonth.getFullYear(), initialMonth.getMonth(), 1),

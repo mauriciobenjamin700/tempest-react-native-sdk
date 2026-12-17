@@ -1,10 +1,10 @@
 import { type ReactElement, type ReactNode, useId } from 'react';
-import { type StyleProp, View, type ViewStyle } from 'react-native';
+import { Platform, type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
 import { renderTextChildren } from '@/shared/utils';
 
-import { cloneTrigger, type TriggerElementProps } from '../internal/cloneTrigger';
+import { cloneTrigger, type TriggerElementProps, triggerLabel } from '../internal/cloneTrigger';
 import { FloatingLayer } from '../internal/FloatingLayer';
 import { useAnchorRect } from '../internal/useAnchorRect';
 import { useControllableState } from '../internal/useControllableState';
@@ -84,11 +84,12 @@ export function Popover({
       {isOpen ? (
         <FloatingLayer
           visible
+          label={triggerLabel(trigger)}
           anchor={anchorRect}
           side={placement}
           offset={POPOVER_OFFSET}
           nativeID={id}
-          role="dialog"
+          role={Platform.OS === 'web' ? undefined : 'dialog'}
           testID={testID}
           onBackdropPress={closeOnOutsideClick ? () => setOpen(false) : undefined}
           onRequestClose={() => {

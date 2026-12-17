@@ -3,22 +3,41 @@ import type { MaterialColors } from '@expo/ui/jetpack-compose';
 import type { ThemeColors, ThemeOverrides } from '@/styles';
 
 /**
- * Material 3 role that feeds each Tempest color token. `success`, `warning`
- * and their tints have no Material 3 role, so they keep the Tempest palette.
+ * Material 3 role that feeds each Tempest color token. Derived tokens
+ * (`primaryHover`, `dangerFg`, `surface3`, etc.) are mapped explicitly because
+ * `createTheme` only syncs direct aliases; hover/pressed states reuse `primary`
+ * or `error` since Material 3 has no separate role for them. `success`,
+ * `warning` and their tints have no Material 3 role, so they keep the Tempest
+ * palette.
  */
 const MATERIAL_ROLE_BY_TOKEN: Partial<Record<keyof ThemeColors, keyof MaterialColors>> = {
   background: 'background',
   surface: 'surfaceContainerLow',
   surfaceSubtle: 'surfaceContainerHigh',
+  surface3: 'surfaceContainerHighest',
   border: 'outlineVariant',
+  borderStrong: 'outline',
   text: 'onSurface',
   textSecondary: 'onSurfaceVariant',
   textMuted: 'outline',
   accent: 'primary',
   accentTint: 'primaryContainer',
   accentText: 'onPrimary',
+  primary: 'primary',
+  primaryHover: 'primary',
+  primaryActive: 'primary',
+  primarySoft: 'primaryContainer',
+  primarySoftHover: 'primaryContainer',
+  primaryOnSoft: 'onPrimaryContainer',
+  focusRingColor: 'primary',
+  selectedIndicator: 'primary',
   danger: 'error',
   dangerTint: 'errorContainer',
+  dangerFg: 'onErrorContainer',
+  dangerBorder: 'error',
+  dangerSolid: 'error',
+  dangerOnSolid: 'onError',
+  dangerHover: 'error',
 };
 
 /**
