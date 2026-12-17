@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Animated, type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
-import { renderTextChildren } from '@/shared/utils';
+import { renderTextChildren, textOf } from '@/shared/utils';
 
 import { createStyles } from './styles.module';
 import { useSpinnerRotation } from './useSpinnerRotation';
@@ -24,8 +24,9 @@ export type SpinnerProps = {
   label?: string;
   /**
    * Visible caption under the spinner; wraps both in a centered column.
-   * Text content (including interpolation) is wrapped in a `Text`, and a
-   * string or number caption is appended to the accessible name.
+   * Text content (including interpolation) is wrapped in a `Text`, and
+   * text-only captions (including interpolation) are appended to the accessible
+   * name.
    */
   caption?: ReactNode;
   /** Center the spinner over its parent's whole area. Implies the wrapped layout. */
@@ -41,9 +42,10 @@ export type SpinnerProps = {
  *
  * Exposes `role="status"` with an accessible `label`. The wrapped layout
  * groups ring and caption into one node named `"<label>, <caption>"` when the
- * caption is a string or number (otherwise just `label`), and marks it as a
- * polite live region. Android and web announce caption changes through that
- * region; iOS has no live regions, so there the caption is read on focus.
+ * caption is text-only (including interpolation; otherwise just `label`), and
+ * marks it as a polite live region. Android and web announce caption changes
+ * through that region; iOS has no live regions, so there the caption is read on
+ * focus.
  *
  * @example
  * <Spinner size="lg" caption="Carregando…" overlay />
@@ -72,10 +74,8 @@ export function Spinner({
     );
   }
 
-  const name =
-    typeof caption === 'string' || typeof caption === 'number'
-      ? `${label}, ${caption}`
-      : label;
+  const captionText = textOf(caption);
+  const name = captionText ? `${label}, ${captionText}` : label;
 
   return (
     <View

@@ -1,5 +1,6 @@
 import { type ReactNode, useContext } from 'react';
 import {
+  Platform,
   Pressable,
   type PressableProps,
   type StyleProp,
@@ -10,6 +11,7 @@ import {
 import { useStyles } from '@/shared/hooks';
 
 import { ChoiceLabel } from '../internal/ChoiceLabel';
+import { choiceA11yProps } from '../internal/choiceA11yProps';
 import { spaceKeyProps } from '../internal/spaceKeyProps';
 import { RadioGroupContext } from './context';
 import { createStyles } from './styles.module';
@@ -40,7 +42,11 @@ export type RadioProps = Omit<
   checked?: boolean;
   /** Called with `value` when the radio is selected. */
   onChange?: (value: string) => void;
-  /** Disables interaction. Inside a group, the group's `disabled` wins. */
+  /**
+   * Disables interaction. Inside a group, either the group or the radio
+   * disables it (matches `ToggleGroup`, unlike the web SDK where
+   * `disabled={false}` on the group re-enables a disabled radio).
+   */
   disabled?: boolean;
   /** Style of the outer row (replaces `wrapperClassName`). */
   style?: StyleProp<ViewStyle>;
@@ -67,13 +73,14 @@ export function Radio({
   disabled,
   style,
   accessibilityLabel,
+  accessibilityHint,
   name: _name,
   onKeyDown,
   ...rest
 }: RadioProps) {
   const styles = useStyles(createStyles);
   const group = useContext(RadioGroupContext);
-  const isDisabled = Boolean(group?.disabled ?? disabled);
+  const isDisabled = Boolean(group?.disabled || disabled);
   const isChecked = group ? group.value === value : Boolean(checked);
 
   function handlePress(): void {
@@ -87,9 +94,10 @@ export function Radio({
   return (
     <Pressable
       accessibilityRole="radio"
-      accessibilityLabel={
-        accessibilityLabel ?? (typeof label === 'string' ? label : undefined)
-      }
+      {...choiceA11yProps(
+        { label, description, accessibilityLabel, accessibilityHint },
+        Platform.OS
+      )}
       aria-checked={isChecked}
       aria-disabled={isDisabled}
       disabled={isDisabled}

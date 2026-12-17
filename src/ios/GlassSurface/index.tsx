@@ -34,7 +34,7 @@ export type GlassSurfaceProps = {
  * Fallback: on iOS < 26, on builds without the glass API (some iOS 26 betas,
  * an old Xcode, `UIDesignRequiresCompatibility`), and when the user turned on
  * Reduce Transparency, it renders an opaque themed surface instead (`surface`
- * background, `border` hairline, small shadow), so content stays legible.
+ * background, `border` hairline), so content stays legible.
  * Never set `opacity` below `1` on it or a parent: Apple's glass stops
  * rendering at low opacity.
  *

@@ -29,8 +29,8 @@ export type ModalsProviderProps = {
  * presents from its parent modal and sits on top on Android, iOS and web;
  * the Android back button and `Escape` on web close the top one first.
  * Closing an entry that has newer entries above it remounts those entries
- * under the next one down, so their local state (e.g. a confirm's loading
- * lock) restarts.
+ * under the next one down, so local state inside their content restarts,
+ * while a confirm's loading lock lives in the provider stack and survives.
  *
  * Caveat: the provider's stack lives at the root, so on iOS it cannot
  * present over a component `Modal`/`Drawer` that is already open. Inside
@@ -56,6 +56,14 @@ export function ModalsProvider({ children }: ModalsProviderProps) {
     setStack((current) => current.filter((entry) => entry.id !== id));
   }, []);
 
+  const setLoading = useCallback((id: string, loading: boolean): void => {
+    setStack((current) =>
+      current.map((entry) =>
+        entry.kind === 'confirm' && entry.id === id ? { ...entry, loading } : entry
+      )
+    );
+  }, []);
+
   const closeAll = useCallback((): void => {
     setStack([]);
   }, []);
@@ -72,7 +80,7 @@ export function ModalsProvider({ children }: ModalsProviderProps) {
   const api = useMemo<ModalsApi>(
     () => ({
       open: (options) => push((id) => ({ kind: 'content', id, options })),
-      confirm: (options) => push((id) => ({ kind: 'confirm', id, options })),
+      confirm: (options) => push((id) => ({ kind: 'confirm', id, options, loading: false })),
       close,
       closeAll,
     }),
@@ -88,7 +96,7 @@ export function ModalsProvider({ children }: ModalsProviderProps) {
             {entry.kind === 'content' ? (
               <StackedContentModal entry={entry} close={close} />
             ) : (
-              <StackedConfirmModal entry={entry} close={close} />
+              <StackedConfirmModal entry={entry} close={close} setLoading={setLoading} />
             )}
           </OverlayLayerContext.Provider>
         ),
