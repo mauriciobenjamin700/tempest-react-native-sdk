@@ -118,6 +118,22 @@ const custom = createTheme('light', { colors: { accent: '#4F6EF7' } });`,
     tags: ['tag', 'chip', 'avatar-group', 'spacer', 'center', 'aspect-ratio', 'image', 'layout'],
   },
   {
+    slug: 'form-selects',
+    name: 'Selects & Search',
+    category: 'UI Primitives',
+    description:
+      'Select, Combobox, MultiSelect, ChipInput e SearchBar em JS puro: bottom sheet no Android/iOS, lista ancorada com teclado no web.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { Combobox, MultiSelect, Select, toOptions, withAllOption } from '@/shared/components/ui';
+
+<Select label="Status" options={withAllOption(toOptions(STATUS))} value={status} onChange={setStatus} />
+<Combobox label="Cidade" options={cities} value={city} onChange={setCity} />
+<MultiSelect label="Cidades" options={cities} value={selected} onChange={setSelected} maxItems={3} />
+<ChipInput label="Tags" value={tags} onChange={setTags} />
+<SearchBar value={query} onChange={setQuery} fullWidth />`,
+    tags: ['select', 'combobox', 'multiselect', 'chip-input', 'search', 'picker', 'form'],
+  },
+  {
     slug: 'choice-controls',
     name: 'Choice Controls',
     category: 'UI Primitives',

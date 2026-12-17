@@ -157,6 +157,16 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.Stat).toBe('function');
     expect(typeof TempestSDK.TruncateText).toBe('function');
 
+    expect(typeof TempestSDK.Select).toBe('function');
+    expect(typeof TempestSDK.MultiSelect).toBe('function');
+    expect(typeof TempestSDK.Combobox).toBe('function');
+    expect(typeof TempestSDK.ChipInput).toBe('function');
+    expect(typeof TempestSDK.SearchBar).toBe('function');
+    expect(typeof TempestSDK.toOptions).toBe('function');
+    expect(typeof TempestSDK.withAllOption).toBe('function');
+    expect(typeof TempestSDK.withEmptyOption).toBe('function');
+    expect(typeof TempestSDK.useOptionLabels).toBe('function');
+    expect(TempestSDK.ALL_OPTION_VALUE).toBe('all');
     expect(typeof TempestSDK.RangeSlider).toBe('function');
     expect(typeof TempestSDK.Slider).toBe('function');
     expect(typeof TempestSDK.StepperInput).toBe('function');
