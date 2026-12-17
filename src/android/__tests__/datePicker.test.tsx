@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Platform, Pressable, Text } from 'react-native';
 
 import { MaterialDatePicker } from '../components/MaterialDatePicker';
+import { defaultPickValue, parseDateValue } from '../components/MaterialDatePicker/dateValue';
 import { usePickerSync } from '../components/MaterialDatePicker/usePickerSync';
 
 jest.mock('@expo/ui/jetpack-compose', () => jest.requireActual('../__mocks__/jetpackCompose'));
@@ -259,5 +260,41 @@ describe('MaterialDatePicker chrome', () => {
     await expect(render(<MaterialDatePicker value="" onChange={jest.fn()} />)).rejects.toThrow(
       'MaterialDatePicker is Android-only'
     );
+  });
+});
+
+describe('MaterialDatePicker invalid values', () => {
+  test.each([
+    ['date', '2026-02-31', 'Selecionar data'],
+    ['date', '2026-13-01', 'Selecionar data'],
+    ['time', '24:00', 'Selecionar horário'],
+    ['time', '25:99', 'Selecionar horário'],
+  ] as const)('treats the impossible %s value %s as empty', async (mode, value, placeholder) => {
+    const onChange = jest.fn();
+    const { getByRole, queryByTestId } = await render(
+      <MaterialDatePicker mode={mode} value={value} onChange={onChange} />
+    );
+    expect(queryByTestId('compose-date-picker')).toBeNull();
+    expect(getByRole('button', { name: placeholder })).toBeTruthy();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  test('shows a time that carries seconds without emitting on mount', async () => {
+    const onChange = jest.fn();
+    const { getByTestId } = await render(
+      <MaterialDatePicker mode="time" value="08:30:15" onChange={onChange} />
+    );
+    expect(new Date(picker(getByTestId).initialDate).getMinutes()).toBe(30);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  test('accepts the last minute of the day and days whose midnight is skipped', () => {
+    expect(parseDateValue('23:59', 'time')?.getHours()).toBe(23);
+    expect(parseDateValue('2018-11-04', 'date')?.getDate()).toBe(4);
+  });
+
+  test('an impossible bound never becomes the picked value', () => {
+    const now = new Date(2026, 0, 10);
+    expect(defaultPickValue('date', '2026-02-31', undefined, now)).toBe('2026-01-10');
   });
 });

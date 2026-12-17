@@ -75,7 +75,9 @@ function FabImpl({
         style,
       ]}
       {...rest}>
-      <View importantForAccessibility="no-hide-descendants">{icon}</View>
+      <View importantForAccessibility="no-hide-descendants">
+        {renderTextChildren(icon, [styles.label, primary ? styles.labelPrimary : styles.labelSurface])}
+      </View>
       {extended
         ? renderTextChildren(label, [styles.label, primary ? styles.labelPrimary : styles.labelSurface])
         : null}
@@ -90,8 +92,9 @@ function FabImpl({
  * follow Material 3.
  *
  * Extended whenever `label` is not `undefined` (`label={null}` included), as
- * on the web. The `icon` is not recolored: give it `accentText` (`primary`) or
- * `text` (`surface`) so it contrasts with the fill.
+ * on the web. Only text `icon` values (string/number) are wrapped in `Text`
+ * and receive `accentText` (`primary`) or `text` (`surface`); element icons are
+ * not recolored, so give them a contrasting color.
  *
  * Divergences: `position` places the FAB `absolute` inside its parent (React
  * Native has no `position: fixed`), so render it as a direct child of the

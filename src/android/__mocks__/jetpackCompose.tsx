@@ -17,15 +17,19 @@ export const palette = {
   primary: '#6750A4FF',
   onPrimary: '#FFFFFFFF',
   primaryContainer: '#EADDFFFF',
+  onPrimaryContainer: '#21005DFF',
   background: '#FEF7FFFF',
   surfaceContainerLow: '#F7F2FAFF',
   surfaceContainerHigh: '#ECE6F0FF',
+  surfaceContainerHighest: '#E6E0E9FF',
   outlineVariant: '#CAC4D0FF',
   onSurface: '#1D1B20FF',
   onSurfaceVariant: '#49454FFF',
   outline: '#79747EFF',
   error: '#B3261EFF',
+  onError: '#FFFFFFFE',
   errorContainer: '#F9DEDCFF',
+  onErrorContainer: '#410E0BFF',
 };
 
 export const isDynamicColorAvailable = true;
@@ -35,8 +39,12 @@ export const getMaterialColors = jest.fn((options: { scheme?: string }) => ({
   background: options?.scheme === 'dark' ? '#141218FF' : palette.background,
 }));
 
-export function Host({ children }: AnyProps) {
-  return <View testID="compose-host">{children}</View>;
+export function Host({ children, ...props }: AnyProps) {
+  return (
+    <View testID="compose-host" {...props}>
+      {children}
+    </View>
+  );
 }
 
 export function FlowRow({ children }: AnyProps) {

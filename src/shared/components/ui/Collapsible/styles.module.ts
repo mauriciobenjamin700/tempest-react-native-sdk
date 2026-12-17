@@ -33,6 +33,9 @@ export function createStyles(theme: AppTheme) {
     chevronOpen: {
       transform: [{ rotate: '90deg' }],
     },
+    title: {
+      flexShrink: 1,
+    },
     content: {
       borderRadius: theme.radius.md,
       padding: theme.spacing.lg,

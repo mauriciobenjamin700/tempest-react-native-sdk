@@ -5,7 +5,12 @@ import { useControllableState } from '@/shared/components/ui/internal/useControl
 import { textOf } from '@/shared/utils';
 
 import { assertIOS } from '../internal/assertIOS';
-import { disabled as disabledModifier, Host, SwiftToggle } from '../internal/swiftUI';
+import {
+  accessibilityLabel as accessibilityLabelModifier,
+  disabled as disabledModifier,
+  SwiftToggle,
+} from '../internal/swiftUI';
+import { ThemedHost } from '../internal/ThemedHost';
 
 /**
  * Props of the iOS {@link Switch}. Mirrors the web SDK `SwitchProps` (and the
@@ -23,6 +28,7 @@ export type SwitchProps = {
   defaultChecked?: boolean;
   onChange?: (checked: boolean) => void;
   disabled?: boolean;
+  accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -43,23 +49,28 @@ export function Switch({
   defaultChecked = false,
   onChange,
   disabled = false,
+  accessibilityLabel,
   style,
 }: SwitchProps) {
   const [isOn, setOn] = useControllableState(checked, defaultChecked, onChange);
   if (!assertIOS('Switch')) {
     return null;
   }
+  const modifiers = [disabledModifier(disabled)];
+  if (accessibilityLabel) {
+    modifiers.push(accessibilityLabelModifier(accessibilityLabel));
+  }
 
   return (
     <View style={style}>
-      <Host matchContents={{ vertical: true }}>
+      <ThemedHost matchContents={{ vertical: true }}>
         <SwiftToggle
           label={label === undefined ? undefined : textOf(label)}
           isOn={isOn}
           onIsOnChange={setOn}
-          modifiers={[disabledModifier(disabled)]}
+          modifiers={modifiers}
         />
-      </Host>
+      </ThemedHost>
     </View>
   );
 }
