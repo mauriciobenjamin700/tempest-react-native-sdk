@@ -192,6 +192,20 @@ const phone = formatPhoneBR('11987654321'); // "(11) 98765-4321"`,
     tags: ['masks', 'cpf', 'phone', 'format', 'utils'],
   },
   {
+    slug: 'sliders',
+    name: 'Sliders & Stepper',
+    category: 'UI Primitives',
+    description:
+      'Slider e RangeSlider com toque, arraste, teclado (setas, PageUp/PageDown, Home/End) e ações de acessibilidade, mais StepperInput −/+ com limites.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { RangeSlider, Slider, StepperInput } from '@/shared/components/ui';
+
+<Slider label="Volume" value={volume} onChange={setVolume} step={5} />
+<RangeSlider label="Preço" value={price} onChange={setPrice} max={1000} step={50} />
+<StepperInput value={qty} onChange={setQty} min={1} max={10} />`,
+    tags: ['slider', 'range', 'range-slider', 'stepper', 'number', 'form'],
+  },
+  {
     slug: 'android-platform',
     name: 'Android (Material)',
     category: 'Overlays & Media',

@@ -17,6 +17,7 @@ import { IOSNativeDemo } from '../demos/IOSNativeDemo';
 import { LayoutDisplayDemo } from '../demos/LayoutDisplayDemo';
 import { MasksDemo } from '../demos/MasksDemo';
 import { ModalSheetDemo } from '../demos/ModalSheetDemo';
+import { SlidersDemo } from '../demos/SlidersDemo';
 import { TextInputsDemo } from '../demos/TextInputsDemo';
 import { createStyles } from './styles.module';
 
@@ -58,6 +59,8 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <ChoiceControlsDemo />;
     case 'layout-display':
       return <LayoutDisplayDemo />;
+    case 'sliders':
+      return <SlidersDemo />;
     case 'android-platform':
       return <AndroidPlatformDemo />;
     case 'ios-native':
