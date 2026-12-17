@@ -111,4 +111,32 @@ describe('useAudioRecorder', () => {
     expect(result.current.status).toBe('idle');
     expect(result.current.recording).toBeNull();
   });
+
+  it('never starts recording when cancelled while prepare is pending', async () => {
+    let prepared: () => void = () => undefined;
+    ExpoAudio.__recorder.prepareToRecordAsync.mockImplementationOnce(
+      () => new Promise<void>((resolve) => (prepared = resolve)),
+    );
+    const { result } = await renderHook(() => useAudioRecorder(MIC));
+    await act(async () => result.current.start());
+    await act(async () => result.current.cancel());
+    await act(async () => prepared());
+    expect(ExpoAudio.__recorder.record).not.toHaveBeenCalled();
+    expect(result.current.status).toBe('idle');
+  });
+
+  it('never starts recording when the stream goes away while prepare is pending', async () => {
+    let prepared: () => void = () => undefined;
+    ExpoAudio.__recorder.prepareToRecordAsync.mockImplementationOnce(
+      () => new Promise<void>((resolve) => (prepared = resolve)),
+    );
+    const { result, rerender } = await renderHook(
+      ({ stream }: { stream: typeof MIC | null }) => useAudioRecorder(stream),
+      { initialProps: { stream: MIC as typeof MIC | null } },
+    );
+    await act(async () => result.current.start());
+    await rerender({ stream: null });
+    await act(async () => prepared());
+    expect(ExpoAudio.__recorder.record).not.toHaveBeenCalled();
+  });
 });
