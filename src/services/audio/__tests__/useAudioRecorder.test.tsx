@@ -87,15 +87,20 @@ describe('useAudioRecorder', () => {
   });
 
   it('stops by itself at maxDurationMs', async () => {
-    const onRecorded = jest.fn();
-    const { result } = await renderHook(() => useAudioRecorder(MIC, { maxDurationMs: 1000, onRecorded, tickMs: 10 }));
-    await act(async () => result.current.start());
-    expect(ExpoAudio.__recorder.stop).not.toHaveBeenCalled();
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 40));
-    });
-    expect(ExpoAudio.__recorder.stop).toHaveBeenCalled();
-    expect(onRecorded).toHaveBeenCalled();
+    jest.useFakeTimers();
+    try {
+      const onRecorded = jest.fn();
+      const { result } = await renderHook(() => useAudioRecorder(MIC, { maxDurationMs: 1000, onRecorded, tickMs: 10 }));
+      await act(async () => result.current.start());
+      expect(ExpoAudio.__recorder.stop).not.toHaveBeenCalled();
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(10);
+      });
+      expect(ExpoAudio.__recorder.stop).toHaveBeenCalled();
+      expect(onRecorded).toHaveBeenCalled();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('reports a prepare failure and cancels cleanly', async () => {
