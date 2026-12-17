@@ -37,19 +37,30 @@ function hookFileToName(fileName) {
 }
 
 /**
+ * Strips line (`//`) and block (`/* ... *\/`) comments while preserving string literals.
+ *
+ * @param {string} source TypeScript source text.
+ * @returns {string} Source text with comments replaced by spaces.
+ */
+function stripComments(source) {
+  return source.replace(/'[^'\n]*'|"[^"\n]*"|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, (m) => (m[0] === '/' ? ' ' : m));
+}
+
+/**
  * Extracts every name exported by a TypeScript barrel file.
  *
  * Regex-based on purpose: the SDK entry is a flat list of `export { ... } from`
  * blocks plus occasional declarations, so a TypeScript parser would be a
- * dependency with no extra precision. Type-only exports are included because
- * a ported `FooProps` is still public surface.
+ * dependency with no extra precision. Comments are ignored before matching, and
+ * type-only exports are included because a ported `FooProps` is still public surface.
  *
  * @param {string} source Contents of `src/sdk/index.ts`.
  * @returns {Set<string>} Exported identifiers (aliases resolve to the alias).
  */
 function parseExportedNames(source) {
+  const cleanSource = stripComments(source);
   const names = new Set();
-  for (const block of source.matchAll(/export\s+(?:type\s+)?\{([^}]*)\}/g)) {
+  for (const block of cleanSource.matchAll(/export\s+(?:type\s+)?\{([^}]*)\}/g)) {
     for (const raw of block[1].split(',')) {
       const spec = raw.trim().replace(/^type\s+/, '');
       if (!spec) continue;
@@ -57,7 +68,7 @@ function parseExportedNames(source) {
       names.add(alias ? alias[1] : spec.split(/\s+/)[0]);
     }
   }
-  for (const decl of source.matchAll(
+  for (const decl of cleanSource.matchAll(
     /export\s+(?:declare\s+)?(?:async\s+)?(?:const|let|var|function\*?|class|type|interface|enum)\s+(\w+)/g,
   )) {
     names.add(decl[1]);
