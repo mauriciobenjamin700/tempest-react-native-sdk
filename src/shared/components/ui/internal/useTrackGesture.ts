@@ -29,8 +29,9 @@ export type TrackGestureOptions = {
  * may be clamped or rejected), not a UI-thread shared value that could drift
  * from it. The pan activates only after 4px of horizontal travel and fails
  * after 12px of vertical travel, so a slider inside a `ScrollView` does not
- * steal vertical scrolls. Requires a `GestureHandlerRootView` ancestor, which
- * `TempestProvider` already renders.
+ * steal vertical scrolls. Pass `touchAction="pan-y"` to `GestureDetector` so
+ * touch browsers can still scroll the page vertically. Requires a
+ * `GestureHandlerRootView` ancestor, which `TempestProvider` already renders.
  *
  * @param options - {@link TrackGestureOptions}.
  * @returns The composed gesture for `GestureDetector` and the `onLayout` that

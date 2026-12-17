@@ -49,6 +49,11 @@ export function PasswordInput({
   onFocus,
   onBlur,
   accessibilityLabel,
+  accessibilityHint,
+  placeholderTextColor,
+  autoCapitalize = 'none',
+  autoCorrect = false,
+  spellCheck = false,
   ref,
   ...textInputProps
 }: PasswordInputProps) {
@@ -87,10 +92,13 @@ export function PasswordInput({
           defaultValue={defaultValue}
           secureTextEntry={!revealed}
           editable={!isDisabled}
+          autoCapitalize={autoCapitalize}
+          autoCorrect={autoCorrect}
+          spellCheck={spellCheck}
           accessibilityLabel={accessibilityLabel ?? label}
-          accessibilityHint={error ?? helperText}
+          accessibilityHint={accessibilityHint ?? (error || helperText)}
           accessibilityState={{ disabled: isDisabled }}
-          placeholderTextColor={theme.colors.textMuted}
+          placeholderTextColor={placeholderTextColor ?? theme.colors.textMuted}
           style={[styles.input, styles[`text_${size}`], style]}
           onChangeText={(text) => {
             setInternal(text);

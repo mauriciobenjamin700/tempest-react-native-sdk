@@ -5,6 +5,7 @@ import { lightTheme } from '@/styles';
 
 import {
   Accordion,
+  Collapsible,
   Money,
   RatingStars,
   RelativeTime,
@@ -18,6 +19,9 @@ const items = [
   { id: 'a', title: 'A', children: <Text>panel-a</Text> },
   { id: 'b', title: 'B', children: <Text>panel-b</Text> },
 ];
+
+const flat = (node: { props: Record<string, unknown> }) =>
+  (StyleSheet.flatten(node.props.style as never) ?? {}) as Record<string, unknown>;
 
 describe('Data display primitives', () => {
   describe('Accordion', () => {
@@ -110,6 +114,28 @@ describe('Data display primitives', () => {
       const panel = getByText('panel-a').parent as unknown as Styled;
       expect(border(panel).borderWidth).toBe(0);
     });
+
+    test('wraps text panel content in a Text', async () => {
+      const n = 3;
+      const { getByText } = await render(
+        <Accordion
+          multiple
+          defaultValue={['a', 'b']}
+          items={[
+            { id: 'a', title: 'A', children: 'Resposta' },
+            { id: 'b', title: 'B', children: <>Restam {n} itens</> },
+          ]}
+        />
+      );
+      expect(getByText('Resposta').type).toBe('Text');
+      expect(getByText('Restam 3 itens').type).toBe('Text');
+    });
+
+    test('Collapsible wraps a text icon and lets a long title shrink', async () => {
+      const { getByText } = await render(<Collapsible title="Título" icon="+" />);
+      expect(getByText('+').type).toBe('Text');
+      expect(flat(getByText('Título')).flexShrink).toBe(1);
+    });
   });
 
   describe('SectionHeader', () => {
@@ -153,6 +179,11 @@ describe('Data display primitives', () => {
       const centered = await render(<SectionHeader testID="hdr" title="T" align="center" />);
       expect(StyleSheet.flatten(centered.getByTestId('hdr').props.style).alignItems).toBe('center');
     });
+
+    test('wraps text actions in a Text', async () => {
+      const { getByText } = await render(<SectionHeader title="T" actions="Ver tudo" />);
+      expect(getByText('Ver tudo').type).toBe('Text');
+    });
   });
 
   describe('Stat', () => {
@@ -182,6 +213,12 @@ describe('Data display primitives', () => {
       const { getByText } = await render(<Stat label="Total" value={['R$ ', 12]} />);
       expect(getByText('R$ 12').type).toBe('Text');
     });
+
+    test('wraps a text icon and lets the label shrink beside it', async () => {
+      const { getByText } = await render(<Stat label="Receita" value="1" icon="💰" />);
+      expect(getByText('💰').type).toBe('Text');
+      expect(flat(getByText('Receita')).flexShrink).toBe(1);
+    });
   });
 
   describe('Money', () => {
@@ -204,15 +241,14 @@ describe('Data display primitives', () => {
         <RelativeTime testID="t" date={NOW - 5 * 60_000} now={NOW} />
       );
       expect(getByTestId('t').props.children).toBe('5 min atrás');
-      expect(getByTestId('t').props.accessibilityHint).toBe(
-        new Date(NOW - 5 * 60_000).toISOString()
-      );
+      expect(getByTestId('t').props.accessibilityHint).toMatch(/17 de maio de 2026/);
 
       await rerender(<RelativeTime testID="t" date={NOW + 2 * 86_400_000} now={NOW} locale="en" />);
       expect(getByTestId('t').props.children).toBe('in 2d');
 
       await rerender(<RelativeTime testID="t" date="invalid" now={NOW} />);
       expect(getByTestId('t').props.children).toBe('');
+      expect(getByTestId('t').props.accessibilityHint).toBeUndefined();
     });
 
     test.each([
@@ -363,6 +399,17 @@ describe('Data display primitives', () => {
       expect(onExpandedChange).toHaveBeenCalledWith(true);
       expect(getByText('Texto longo').props.numberOfLines).toBe(1);
     });
+
+    test('measures at the same width as the text when style has padding', async () => {
+      const { getByTestId } = await render(
+        <TruncateText testID="tt" expandable style={{ padding: 16 }}>
+          Texto
+        </TruncateText>
+      );
+      const measure = getByTestId('tt-measure', { includeHiddenElements: true });
+      expect(measure.parent).toBe(getByTestId('tt-text').parent);
+      expect(flat(measure.parent as never).padding).toBeUndefined();
+    });
   });
 
   describe('RatingStars', () => {
@@ -433,6 +480,34 @@ describe('Data display primitives', () => {
       );
       await fireEvent.press(getByRole('radio', { name: '1 estrela' }));
       expect(onChange).not.toHaveBeenCalled();
+    });
+
+    test.each([
+      [0, []],
+      [4.5, ['4 estrelas']],
+      [7, ['5 estrelas']],
+    ])('value %p checks the last filled star', async (value, expected) => {
+      const { getAllByRole } = await render(<RatingStars value={value} readonly />);
+      const checked = getAllByRole('radio').filter((star) => star.props.accessibilityState.checked);
+      expect(checked.map((star) => star.props.accessibilityLabel)).toEqual(expected);
+    });
+
+    test('Space selects a star on web, unless readonly', async () => {
+      const originalOS = Platform.OS;
+      Object.defineProperty(Platform, 'OS', { value: 'web', configurable: true });
+      try {
+        const onChange = jest.fn();
+        const event = { nativeEvent: { key: ' ', repeat: false }, preventDefault: jest.fn() };
+        const { getByRole, rerender } = await render(<RatingStars value={1} onChange={onChange} />);
+        await fireEvent(getByRole('radio', { name: '3 estrelas' }), 'keyDown', event);
+        expect(onChange).toHaveBeenCalledWith(3);
+
+        await rerender(<RatingStars value={1} onChange={onChange} readonly />);
+        await fireEvent(getByRole('radio', { name: '2 estrelas' }), 'keyDown', event);
+        expect(onChange).toHaveBeenCalledTimes(1);
+      } finally {
+        Object.defineProperty(Platform, 'OS', { value: originalOS, configurable: true });
+      }
     });
   });
 });

@@ -1,8 +1,9 @@
 import { Host, Snackbar, SnackbarHost, type SnackbarHostRef } from '@expo/ui/jetpack-compose';
-import { type ReactNode, useMemo, useRef } from 'react';
+import { type ReactNode, useContext, useMemo, useRef } from 'react';
 import { type ColorValue, type StyleProp, View, type ViewStyle } from 'react-native';
+import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
-import { useStyles } from '@/shared/hooks';
+import { useStyles, useTheme } from '@/shared/hooks';
 
 import { assertAndroidPlatform } from '../../platform';
 import { type MaterialSnackbarApi, MaterialSnackbarContext } from './context';
@@ -39,6 +40,8 @@ function SnackbarLayer({
   ...snackbarProps
 }: MaterialSnackbarProviderProps) {
   const styles = useStyles(createStyles);
+  const theme = useTheme();
+  const bottomInset = useContext(SafeAreaInsetsContext)?.bottom ?? 0;
   const hostRef = useRef<SnackbarHostRef>(null);
   const api = useMemo<MaterialSnackbarApi>(
     () => ({
@@ -52,8 +55,12 @@ function SnackbarLayer({
     <MaterialSnackbarContext.Provider value={api}>
       <View style={[styles.root, style]}>
         {children}
-        <View style={styles.host} pointerEvents="box-none" accessibilityLiveRegion="polite">
-          <Host matchContents={{ vertical: true }}>
+        <View
+          testID="material-snackbar-layer"
+          style={[styles.host, { bottom: Math.max(bottomInset, theme.spacing.lg) }]}
+          pointerEvents="box-none"
+          accessibilityLiveRegion="polite">
+          <Host matchContents={{ vertical: true }} colorScheme={theme.mode}>
             <SnackbarHost ref={hostRef}>
               <Snackbar {...snackbarProps} />
             </SnackbarHost>
@@ -67,6 +74,9 @@ function SnackbarLayer({
 /**
  * Hosts Material 3 snackbars (Jetpack Compose `SnackbarHost` through
  * `@expo/ui`) at the bottom of its subtree and exposes `useMaterialSnackbar`.
+ * Sits `Math.max(bottomInset, theme.spacing.lg)` above the bottom edge so
+ * edge-to-edge Android navigation bars never overlap the snackbar (falling
+ * back to `theme.spacing.lg` when no `SafeAreaProvider` is present).
  * This is the Android-native sibling of the web SDK `ToastProvider` /
  * `useToast`; the API follows Compose (`message`, `actionLabel`, `duration`,
  * `withDismissAction`, promise of the result) rather than the web toast

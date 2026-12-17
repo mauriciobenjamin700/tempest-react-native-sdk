@@ -70,6 +70,8 @@ export function Sidebar({
 }: SidebarProps) {
   const styles = useStyles(createStyles);
   const activeKey = resolveActiveKey(items, value, match);
+  const headerNode = renderTextChildren(header, themedTextWrap);
+  const footerNode = renderTextChildren(footer, themedTextWrap);
   const row = (item: SidebarItem) => (
     <SidebarRow
       key={item.key}
@@ -84,9 +86,7 @@ export function Sidebar({
     <View
       style={[styles.sidebar, { width: toDimension(collapsed ? collapsedWidth : width) }, style]}
       {...props}>
-      {header ? (
-        <View style={styles.header}>{renderTextChildren(header, themedTextWrap)}</View>
-      ) : null}
+      {headerNode != null ? <View style={styles.header}>{headerNode}</View> : null}
       <ScrollView
         role="navigation"
         accessibilityLabel={accessibilityLabel}
@@ -119,9 +119,7 @@ export function Sidebar({
           );
         })}
       </ScrollView>
-      {footer ? (
-        <View style={styles.footer}>{renderTextChildren(footer, themedTextWrap)}</View>
-      ) : null}
+      {footerNode != null ? <View style={styles.footer}>{footerNode}</View> : null}
     </View>
   );
 }

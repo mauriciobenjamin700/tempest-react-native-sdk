@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import {
   Platform,
-  Pressable,
   ScrollView,
   type StyleProp,
   View,
@@ -13,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePrefersReducedMotion, useStyles } from '@/shared/hooks';
 import { renderTextChildren, textOf } from '@/shared/utils';
 
+import { OverlayBackdrop } from '../internal/OverlayBackdrop';
 import { OverlayHeader } from '../internal/OverlayHeader';
 import { OverlayWindow } from '../internal/OverlayWindow';
 import { fullscreenPadding, MODAL_MAX_WIDTH, MODAL_MOBILE_BREAKPOINT } from './sizes';
@@ -103,24 +103,24 @@ export function Modal({
   const isFullscreen = fullscreen || (fullscreenOnMobile && width < MODAL_MOBILE_BREAKPOINT);
   const label = textOf(title) ?? ariaLabel;
 
+  const isWeb = Platform.OS === 'web';
+
   return (
     <OverlayWindow
       open={open}
+      label={label}
       animationType={reduced ? 'none' : 'fade'}
       onRequestClose={closeOnEsc ? onClose : undefined}>
       <View style={[styles.overlay, isFullscreen && styles.overlayFullscreen]}>
-        <Pressable
+        <OverlayBackdrop
           testID={testID ? `${testID}-backdrop` : 'tempest-modal-backdrop'}
-          accessible={false}
-          aria-hidden
           style={styles.backdrop}
           onPress={closeOnBackdrop ? onClose : undefined}
         />
         <View
           testID={testID}
-          role="dialog"
-          aria-modal
-          aria-label={Platform.OS === 'web' ? label : undefined}
+          role={isWeb ? undefined : 'dialog'}
+          aria-modal={isWeb ? undefined : true}
           style={[
             styles.dialog,
             { maxWidth: MODAL_MAX_WIDTH[size] },

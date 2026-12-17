@@ -1,7 +1,7 @@
 export type MaterialDatePickerMode = 'date' | 'time';
 
 const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
-const TIME_PATTERN = /^(\d{2}):(\d{2})$/;
+const TIME_PATTERN = /^(\d{2}):(\d{2})(?::(\d{2}))?$/;
 
 function pad(value: number): string {
   return String(value).padStart(2, '0');
@@ -13,12 +13,13 @@ function pad(value: number): string {
  * `date` mode reads `YYYY-MM-DD` as local midnight, which is what the Kotlin
  * side expects for `selectableDates` (it converts each bound from the local
  * day to the UTC day). It is not the right instant for `initialDate`: use
- * {@link toPickerInitialDate} for that. `time` mode reads `HH:mm` on today's
- * date.
+ * {@link toPickerInitialDate} for that. `time` mode reads `HH:mm` or
+ * `HH:mm:ss` on today's date. Impossible calendar dates (such as `2026-02-31`)
+ * and out-of-range times (`24:00`) return `null`.
  *
  * @param value - Field value, or `''` for empty.
  * @param mode - Picker mode.
- * @returns The local date, or `null` when the value is empty or malformed.
+ * @returns The local date, or `null` when the value is empty, malformed, or out of range.
  */
 export function parseDateValue(value: string, mode: MaterialDatePickerMode): Date | null {
   if (mode === 'time') {
@@ -26,15 +27,53 @@ export function parseDateValue(value: string, mode: MaterialDatePickerMode): Dat
     if (!match) {
       return null;
     }
+    const hours = Number(match[1]);
+    const minutes = Number(match[2]);
+    const seconds = match[3] ? Number(match[3]) : 0;
+    if (hours > 23 || minutes > 59 || seconds > 59) {
+      return null;
+    }
     const today = new Date();
-    today.setHours(Number(match[1]), Number(match[2]), 0, 0);
+    today.setHours(hours, minutes, seconds, 0);
     return today;
   }
   const match = DATE_PATTERN.exec(value);
   if (!match) {
     return null;
   }
-  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const date = new Date(year, month - 1, day);
+  if (
+    date.getFullYear() !== year ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day
+  ) {
+    return null;
+  }
+  return date;
+}
+
+/**
+ * Normalizes a field value to the format emitted by the picker.
+ *
+ * In `time` mode, valid `HH:mm:ss` inputs are truncated to `HH:mm` so mount
+ * echoes from the native picker match the controlled value. Other modes and
+ * invalid values are returned unchanged.
+ *
+ * @param value - Controlled field value.
+ * @param mode - Picker mode.
+ * @returns Normalized value for comparison with native picks.
+ */
+export function normalizeFieldValue(value: string, mode: MaterialDatePickerMode): string {
+  if (mode === 'time') {
+    const parsed = parseDateValue(value, 'time');
+    if (parsed) {
+      return `${pad(parsed.getHours())}:${pad(parsed.getMinutes())}`;
+    }
+  }
+  return value;
 }
 
 /**
@@ -123,10 +162,10 @@ export function defaultPickValue(
     return `${pad(now.getHours())}:${pad(now.getMinutes())}`;
   }
   const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-  if (min && DATE_PATTERN.test(min) && today < min) {
+  if (min && parseDateValue(min, 'date') && today < min) {
     return min;
   }
-  if (max && DATE_PATTERN.test(max) && today > max) {
+  if (max && parseDateValue(max, 'date') && today > max) {
     return max;
   }
   return today;

@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 import { ConfirmDialog } from '../ConfirmDialog';
 import { Modal } from '../Modal';
 import type { ConfirmModalOptions, OpenModalOptions } from './context';
@@ -7,11 +5,15 @@ import type { ConfirmModalOptions, OpenModalOptions } from './context';
 /** One entry of the provider's stack. */
 export type StackEntry =
   | { kind: 'content'; id: string; options: OpenModalOptions }
-  | { kind: 'confirm'; id: string; options: ConfirmModalOptions };
+  | { kind: 'confirm'; id: string; options: ConfirmModalOptions; loading: boolean };
 
 type StackedProps<K extends StackEntry['kind']> = {
   entry: Extract<StackEntry, { kind: K }>;
   close: (id: string) => void;
+};
+
+type StackedConfirmProps = StackedProps<'confirm'> & {
+  setLoading: (id: string, loading: boolean) => void;
 };
 
 /**
@@ -42,16 +44,18 @@ export function StackedContentModal({ entry, close }: StackedProps<'content'>) {
  * dialog in its loading lock until the promise settles; the dialog is
  * popped afterwards whether it resolved or rejected, like the web SDK.
  */
-export function StackedConfirmModal({ entry, close }: StackedProps<'confirm'>) {
-  const { options, id } = entry;
-  const [loading, setLoading] = useState(false);
+export function StackedConfirmModal({ entry, close, setLoading }: StackedConfirmProps) {
+  const { options, id, loading } = entry;
 
   const handleConfirm = async (): Promise<void> => {
+    if (loading) {
+      return;
+    }
     try {
-      setLoading(true);
+      setLoading(id, true);
       await options.onConfirm?.();
     } finally {
-      setLoading(false);
+      setLoading(id, false);
       close(id);
     }
   };

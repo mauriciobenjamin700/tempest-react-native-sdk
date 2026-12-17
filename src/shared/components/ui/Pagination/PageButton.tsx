@@ -1,7 +1,8 @@
-import { Pressable, Text } from 'react-native';
+import { Platform, Pressable, Text } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
 
+import type { RovingOptionProps } from '../internal/useRovingOptions';
 import { createStyles } from './styles.module';
 
 /** Props of {@link PageButton}. */
@@ -13,12 +14,14 @@ export type PageButtonProps = {
   disabled?: boolean;
   role?: 'button' | 'radio';
   onLayoutX?: (x: number) => void;
+  rovingProps?: RovingOptionProps;
 };
 
 /**
  * One square button of the `Pagination` row (arrow, page number or page
- * size). The active page reports `selected` for `role="button"` and `checked`
- * for `role="radio"`, the native stand-ins for `aria-current="page"`.
+ * size). Exposes `aria-current="page"` on web for the active page button and
+ * `aria-checked` for `role="radio"`, while keeping `accessibilityState` for
+ * native screen readers.
  *
  * @returns The pressable cell.
  */
@@ -30,12 +33,21 @@ export function PageButton({
   disabled = false,
   role = 'button',
   onLayoutX,
+  rovingProps,
 }: PageButtonProps) {
   const styles = useStyles(createStyles);
+  const webCurrentProps: Record<string, string> =
+    Platform.OS === 'web' && role === 'button' && active
+      ? { 'aria-current': 'page' }
+      : {};
 
   return (
     <Pressable
+      {...rovingProps}
+      {...webCurrentProps}
       role={role}
+      hitSlop={4}
+      aria-checked={role === 'radio' ? active : undefined}
       accessibilityLabel={accessibilityLabel}
       accessibilityState={
         role === 'radio' ? { checked: active, disabled } : { selected: active, disabled }

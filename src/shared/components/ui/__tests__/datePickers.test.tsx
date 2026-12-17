@@ -68,7 +68,7 @@ describe('Calendar', () => {
       />
     );
 
-    expect(getByText('dezembro de 2026')).toBeTruthy();
+    expect(getByText('Dezembro de 2026')).toBeTruthy();
     expect(
       getByRole('button', { name: '10 de dezembro de 2026' }).props.accessibilityState
         .selected
@@ -131,8 +131,8 @@ describe('DateRangePicker', () => {
     }
     const { getByRole, getByText } = await render(<Harness />);
 
-    expect(getByText('março de 2026')).toBeTruthy();
-    expect(getByText('abril de 2026')).toBeTruthy();
+    expect(getByText('Março de 2026')).toBeTruthy();
+    expect(getByText('Abril de 2026')).toBeTruthy();
 
     await fireEvent.press(getByRole('button', { name: '20 de março de 2026' }));
     await fireEvent.press(getByRole('button', { name: '10 de março de 2026' }));
@@ -167,6 +167,40 @@ describe('DateRangePicker', () => {
     expect(onChange).not.toHaveBeenCalled();
 
     await fireEvent.press(getByRole('button', { name: 'Próximo mês' }));
-    expect(getByText('abril de 2026')).toBeTruthy();
+    expect(getByText('Abril de 2026')).toBeTruthy();
+  });
+
+  test('clamps the initial month to minDate/maxDate only when no value or month is provided', async () => {
+    const { getByText, rerender } = await render(
+      <Calendar maxDate={new Date(2008, 11, 20)} />
+    );
+    expect(getByText('Dezembro de 2008')).toBeTruthy();
+
+    await rerender(
+      <Calendar
+        key="future"
+        minDate={new Date(2035, 4, 10)}
+      />
+    );
+    expect(getByText('Maio de 2035')).toBeTruthy();
+
+    await rerender(
+      <Calendar
+        key="explicit-value"
+        defaultValue={new Date(2026, 11, 10)}
+        maxDate={new Date(2008, 11, 20)}
+      />
+    );
+    expect(getByText('Dezembro de 2026')).toBeTruthy();
+
+    const { getByText: getRangeText } = await render(
+      <DateRangePicker
+        value={{ start: null, end: null }}
+        onChange={jest.fn()}
+        numberOfMonths={1}
+        maxDate={new Date(2008, 11, 20)}
+      />
+    );
+    expect(getRangeText('Dezembro de 2008')).toBeTruthy();
   });
 });

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { View, type ViewProps } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { type Edge, SafeAreaView } from 'react-native-safe-area-context';
 
 import { useStyles } from '@/shared/hooks';
 import { renderTextChildren } from '@/shared/utils';
@@ -15,13 +15,15 @@ import { createStyles } from './styles.module';
  *
  * Platform divergences: the web publishes the bottom bar height as the CSS
  * variable `--tempest-bottom-nav-height`; React Native has no document root,
- * so the shell instead pads the bottom bar by the safe-area inset itself.
- * `className` and the HTML attributes become `ViewProps`. The shell is a
- * visual frame only: it does not read or drive Expo Router, so pass the
- * active key and handlers to the navigation you put in the slots.
- * `bottomNav` is a horizontal bar: the web `BottomNavigation` is not ported
- * yet, so use a `SegmentedControl` or your own row of tabs there, never the
- * vertical `NavigationRail`.
+ * so the shell instead pads the `sidebar` (`left`, plus `top` without
+ * `navbar` and `bottom` without `footer`), `footer` (`left` and `right`,
+ * plus `bottom` when `bottomNav` is hidden) and `bottomNav` (`bottom`,
+ * `left`, `right`) by the safe-area insets itself. `className` and the HTML
+ * attributes become `ViewProps`. The shell is a visual frame only: it does
+ * not read or drive Expo Router, so pass the active key and handlers to the
+ * navigation you put in the slots. `bottomNav` is a horizontal bar: the web
+ * `BottomNavigation` is not ported yet, so use a `SegmentedControl` or your
+ * own row of tabs there, never the vertical `NavigationRail`.
  */
 export type AppShellProps = Omit<ViewProps, 'children'> & {
   /** Top bar (`AppBar` or custom). Renders on every breakpoint. */
@@ -66,12 +68,19 @@ export function AppShell({
   const styles = useStyles(createStyles);
   const showSidebar = useViewportBreakpoint().above(sidebarBreakpoint);
   const hasBottomNav = Boolean(bottomNav) && !showSidebar;
+  const sidebarEdges: Edge[] = ['left'];
+  if (!navbar) sidebarEdges.push('top');
+  if (!footer) sidebarEdges.push('bottom');
 
   return (
     <View style={[styles.shell, style]} {...props}>
       {renderTextChildren(navbar, themedTextWrap)}
       <View style={styles.row}>
-        {sidebar && showSidebar ? <View style={styles.sidebar}>{renderTextChildren(sidebar, themedTextWrap)}</View> : null}
+        {sidebar && showSidebar ? (
+          <SafeAreaView edges={sidebarEdges} style={styles.sidebar}>
+            {renderTextChildren(sidebar, themedTextWrap)}
+          </SafeAreaView>
+        ) : null}
         <View role="main" style={styles.main}>
           <MainLandmarkContext.Provider value={true}>
             {renderTextChildren(children, themedTextWrap)}
@@ -79,12 +88,15 @@ export function AppShell({
         </View>
       </View>
       {footer ? (
-        <View role="contentinfo" style={styles.footer}>
+        <SafeAreaView
+          role="contentinfo"
+          edges={hasBottomNav ? ['left', 'right'] : ['left', 'right', 'bottom']}
+          style={styles.footer}>
           {renderTextChildren(footer, themedTextWrap)}
-        </View>
+        </SafeAreaView>
       ) : null}
       {hasBottomNav ? (
-        <SafeAreaView edges={['bottom']} style={styles.bottomNav}>
+        <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.bottomNav}>
           {renderTextChildren(bottomNav, themedTextWrap)}
         </SafeAreaView>
       ) : null}

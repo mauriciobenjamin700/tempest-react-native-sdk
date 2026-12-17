@@ -21,10 +21,13 @@ export function findHostAncestor(element: HostElement, type: string): HostElemen
 
 /**
  * Lays out the overlay's keyboard avoider over an 800px-tall window, shows
- * a 300px iOS keyboard, and expects the avoider to pad its content above
- * it, with the dialog identified by `testID` inside that padded area.
+ * a 300px keyboard, and expects the avoider to pad its content above it,
+ * with the dialog identified by `testID` inside that padded area.
  */
-export async function expectAvoidsKeyboard(testID: string): Promise<void> {
+export async function expectAvoidsKeyboard(
+  testID: string,
+  event: 'keyboardWillShow' | 'keyboardDidShow' = 'keyboardWillShow'
+): Promise<void> {
   const avoider = screen.getByTestId('tempest-overlay-keyboard-avoider');
   expect(isDescendant(screen.getByTestId(testID), avoider)).toBe(true);
   await fireEvent(avoider, 'layout', {
@@ -32,7 +35,7 @@ export async function expectAvoidsKeyboard(testID: string): Promise<void> {
     nativeEvent: { layout: { x: 0, y: 0, width: 400, height: 800 } },
   });
   await act(async () => {
-    DeviceEventEmitter.emit('keyboardWillShow', {
+    DeviceEventEmitter.emit(event, {
       duration: 0,
       endCoordinates: { screenX: 0, screenY: 500, width: 400, height: 300 },
     });

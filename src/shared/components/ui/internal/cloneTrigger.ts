@@ -1,14 +1,24 @@
-import { cloneElement, type ReactElement } from 'react';
-import type { GestureResponderEvent } from 'react-native';
+import { cloneElement, type ReactElement, type ReactNode } from 'react';
+import type { GestureResponderEvent, KeyDownEvent } from 'react-native';
+
+import { textOf } from '@/shared/utils';
 
 /** Props a floating component injects into its trigger element. */
 export type TriggerElementProps = {
   onPress?: (event: GestureResponderEvent) => void;
+  onKeyDown?: (event: KeyDownEvent) => void;
   accessibilityState?: Record<string, unknown>;
   'aria-expanded'?: boolean;
   'aria-controls'?: string;
   'aria-haspopup'?: boolean | 'menu' | 'dialog';
+  'aria-label'?: string;
+  label?: ReactNode;
 };
+
+/** Accessible name of a trigger element, from `aria-label` or its `label` prop. */
+export function triggerLabel(trigger: ReactElement<TriggerElementProps>): string | undefined {
+  return trigger.props['aria-label'] ?? textOf(trigger.props.label);
+}
 
 /**
  * Clones a trigger element so a press toggles the floating panel, keeping
@@ -23,6 +33,7 @@ export type TriggerElementProps = {
  * @param expanded - Whether the panel is open.
  * @param controls - `nativeID` of the panel, exposed as `aria-controls`.
  * @param popup - The kind of popup the trigger opens.
+ * @param onKeyDown - Optional key handler called after the trigger's own `onKeyDown`.
  * @returns The cloned trigger.
  */
 export function cloneTrigger(
@@ -30,7 +41,8 @@ export function cloneTrigger(
   onToggle: () => void,
   expanded: boolean,
   controls: string,
-  popup: 'menu' | 'dialog'
+  popup: 'menu' | 'dialog',
+  onKeyDown?: (event: KeyDownEvent) => void
 ): ReactElement {
   const own = trigger.props;
   return cloneElement(trigger, {
@@ -38,6 +50,14 @@ export function cloneTrigger(
       own.onPress?.(event);
       onToggle();
     },
+    ...(onKeyDown
+      ? {
+          onKeyDown: (event: KeyDownEvent) => {
+            own.onKeyDown?.(event);
+            onKeyDown(event);
+          },
+        }
+      : {}),
     accessibilityState: { ...own.accessibilityState, expanded },
     'aria-expanded': expanded,
     'aria-controls': controls,
