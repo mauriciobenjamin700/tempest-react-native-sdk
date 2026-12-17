@@ -237,6 +237,20 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.Reveal).toBe('function');
   });
 
+  it('exports Media & Capture components', () => {
+    expect(typeof TempestSDK.AudioPlayer).toBe('function');
+    expect(typeof TempestSDK.AudioRecorder).toBe('function');
+    expect(typeof TempestSDK.VideoPlayer).toBe('function');
+    expect(typeof TempestSDK.BarcodeScanner).toBe('function');
+    expect(typeof TempestSDK.FileUpload).toBe('function');
+    expect(typeof TempestSDK.createUploadFormData).toBe('function');
+    expect(typeof TempestSDK.ShareButton).toBe('function');
+    expect(typeof TempestSDK.ShareActions).toBe('function');
+    expect(typeof TempestSDK.SignaturePad).toBe('function');
+    expect(typeof TempestSDK.ImageCropper).toBe('function');
+    expect(TempestSDK.DEFAULT_PLAYBACK_RATES).toEqual([0.5, 0.75, 1, 1.25, 1.5, 2]);
+  });
+
   it('exports App Flows and Utility / HTTP helpers', () => {
     expect(typeof TempestSDK.OnboardingScreen).toBe('function');
     expect(typeof TempestSDK.StepIndicator).toBe('function');

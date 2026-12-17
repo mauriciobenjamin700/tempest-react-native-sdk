@@ -6,11 +6,13 @@ import { useStyles } from '@/shared/hooks';
 import { EmptyState, ThemedText } from '../ui';
 import { createStyles } from './styles.module';
 import {
+  type CameraBarcodeBounds,
+  type CameraBarcodePoint,
   type CameraBarcodeResult,
   useCameraLifecycle,
 } from './useCameraLifecycle';
 
-export type { CameraBarcodeResult };
+export type { CameraBarcodeBounds, CameraBarcodePoint, CameraBarcodeResult };
 
 export type CameraPreviewProps = {
   active?: boolean;
@@ -19,6 +21,10 @@ export type CameraPreviewProps = {
   barcodeTypes?: string[];
   onBarcodeScanned?: (result: CameraBarcodeResult) => void;
   overlay?: ReactNode;
+  /** Turns the torch on while the preview is live. */
+  enableTorch?: boolean;
+  /** Rendered instead of the "camera unavailable" state, e.g. a manual-entry field. */
+  fallback?: ReactNode;
   unavailableTitle?: string;
   unavailableDescription?: string;
   style?: StyleProp<ViewStyle>;
@@ -35,6 +41,8 @@ export function CameraPreview({
   barcodeTypes,
   onBarcodeScanned,
   overlay,
+  enableTorch = false,
+  fallback,
   unavailableTitle = DEFAULT_UNAVAILABLE_TITLE,
   unavailableDescription = DEFAULT_UNAVAILABLE_DESCRIPTION,
   style,
@@ -59,10 +67,7 @@ export function CameraPreview({
   if (!isAvailable || !CameraView) {
     return (
       <View style={[styles.container, style]}>
-        <EmptyState
-          title={unavailableTitle}
-          description={unavailableDescription}
-        />
+        {fallback ?? <EmptyState title={unavailableTitle} description={unavailableDescription} />}
       </View>
     );
   }
@@ -129,6 +134,7 @@ export function CameraPreview({
         testID="camera-preview-view"
         style={styles.camera}
         facing={facing}
+        enableTorch={enableTorch}
         barcodeScannerSettings={barcodeScannerSettings}
         onBarcodeScanned={handleBarcodeScanned}
       />

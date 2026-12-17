@@ -192,6 +192,37 @@ const phone = formatPhoneBR('11987654321'); // "(11) 98765-4321"`,
     tags: ['masks', 'cpf', 'phone', 'format', 'utils'],
   },
   {
+    slug: 'media-capture',
+    name: 'Media & Barcode',
+    category: 'Overlays & Media',
+    description:
+      'AudioPlayer e AudioRecorder sobre expo-audio, VideoPlayer sobre expo-video e BarcodeScanner sobre o CameraPreview, com a mesma API do SDK web.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { AudioPlayer, AudioRecorder, VideoPlayer } from '@/shared/components/ui';
+import { BarcodeScanner } from '@/shared/components/BarcodeScanner';
+
+<AudioRecorder maxDurationMs={60_000} onRecorded={({ uri }) => upload(uri)} />
+<AudioPlayer src={recording.uri} durationMs={recording.durationMs} />
+<VideoPlayer src="https://cdn.example/intro.mp4" poster={thumb} />
+<BarcodeScanner formats={['ean_13']} onScan={({ rawValue }) => addToCart(rawValue)} />`,
+    tags: ['audio', 'video', 'recorder', 'player', 'barcode', 'qr', 'scanner', 'media'],
+  },
+  {
+    slug: 'files-share',
+    name: 'Files, Signature & Share',
+    category: 'Overlays & Media',
+    description:
+      'FileUpload com expo-document-picker, ImageCropper com expo-image-manipulator, SignaturePad vetorial em SVG e ShareButton/ShareActions com WhatsApp, share sheet e copiar link.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { FileUpload, ImageCropper, ShareActions, SignaturePad } from '@/shared/components/ui';
+
+<FileUpload value={files} onChange={setFiles} accept="image/*,application/pdf" multiple />
+<ImageCropper ref={cropper} src={photo.uri} shape="circle" maxSize={512} />
+<SignaturePad ref={pad} onEmptyChange={setEmpty} />
+<ShareActions url={link} title="Carona" text="Sexta, 07:05" />`,
+    tags: ['upload', 'file', 'cropper', 'image', 'signature', 'share', 'whatsapp', 'clipboard'],
+  },
+  {
     slug: 'charts',
     name: 'Charts & Data Viz',
     category: 'UI Primitives',

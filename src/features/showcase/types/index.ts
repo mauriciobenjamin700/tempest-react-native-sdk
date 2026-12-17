@@ -18,6 +18,8 @@ export type ShowcaseSlug =
   | 'feedback-display'
   | 'choice-controls'
   | 'layout-display'
+  | 'media-capture'
+  | 'files-share'
   | 'charts'
   | 'content-display'
   | 'planning'

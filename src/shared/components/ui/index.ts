@@ -167,6 +167,49 @@ export {
   type ToggleGroupProps,
   type ToggleGroupType,
 } from './ToggleGroup';
+export { AudioPlayer, type AudioPlayerProps } from './AudioPlayer';
+export {
+  AudioRecorder,
+  type AudioRecorderProps,
+  type AudioRecording,
+} from './AudioRecorder';
+export type { MediaLocale } from './internal/mediaLocale';
+export {
+  DEFAULT_PLAYBACK_RATES,
+  VideoPlayer,
+  type VideoPlayerProps,
+} from './VideoPlayer';
+export {
+  createUploadFormData,
+  FileUpload,
+  type FileUploadFile,
+  type FileUploadProps,
+  type FileUploadRejection,
+} from './FileUpload';
+export {
+  ShareActions,
+  type ShareAction,
+  type ShareActionsLabels,
+  type ShareActionsProps,
+} from './ShareActions';
+export {
+  ShareButton,
+  type ShareButtonLabels,
+  type ShareButtonProps,
+  type ShareOutcome,
+} from './ShareButton';
+export {
+  SignaturePad,
+  type SignaturePadHandle,
+  type SignaturePadProps,
+} from './SignaturePad';
+export {
+  ImageCropper,
+  type CropOffset,
+  type ImageCropperHandle,
+  type ImageCropperProps,
+  type ImageCropResult,
+} from './ImageCropper';
 export {
   BarList,
   buildBarListRows,

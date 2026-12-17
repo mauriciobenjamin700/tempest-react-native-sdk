@@ -15,6 +15,7 @@ import { DataListsDemo } from '../demos/DataListsDemo';
 import { DatePickersDemo } from '../demos/DatePickersDemo';
 import { DisplayDemo } from '../demos/DisplayDemo';
 import { FeedbackDisplayDemo } from '../demos/FeedbackDisplayDemo';
+import { FilesShareDemo } from '../demos/FilesShareDemo';
 import { FiltersDemo } from '../demos/FiltersDemo';
 import { FormControlsDemo } from '../demos/FormControlsDemo';
 import { FormSelectsDemo } from '../demos/FormSelectsDemo';
@@ -23,6 +24,7 @@ import { IOSNativeDemo } from '../demos/IOSNativeDemo';
 import { LayoutDisplayDemo } from '../demos/LayoutDisplayDemo';
 import { LayoutHelpersDemo } from '../demos/LayoutHelpersDemo';
 import { MasksDemo } from '../demos/MasksDemo';
+import { MediaCaptureDemo } from '../demos/MediaCaptureDemo';
 import { ModalSheetDemo } from '../demos/ModalSheetDemo';
 import { NavigationShellDemo } from '../demos/NavigationShellDemo';
 import { NavigationStepsDemo } from '../demos/NavigationStepsDemo';
@@ -74,6 +76,10 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <ChoiceControlsDemo />;
     case 'layout-display':
       return <LayoutDisplayDemo />;
+    case 'media-capture':
+      return <MediaCaptureDemo />;
+    case 'files-share':
+      return <FilesShareDemo />;
     case 'charts':
       return <ChartsDemo />;
     case 'content-display':

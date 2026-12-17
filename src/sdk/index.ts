@@ -458,12 +458,54 @@ export {
 // Composite Overlays & Media
 export {
   CameraPreview,
+  type CameraBarcodeBounds,
+  type CameraBarcodePoint,
   type CameraBarcodeResult,
   type CameraPreviewProps,
 } from '@/shared/components/CameraPreview';
 
 export { ModalSheet, type ModalSheetProps } from '@/shared/components/ModalSheet';
 
+export {
+  AudioPlayer,
+  AudioRecorder,
+  createUploadFormData,
+  DEFAULT_PLAYBACK_RATES,
+  FileUpload,
+  ImageCropper,
+  ShareActions,
+  ShareButton,
+  SignaturePad,
+  VideoPlayer,
+  type AudioPlayerProps,
+  type AudioRecorderProps,
+  type AudioRecording,
+  type CropOffset,
+  type FileUploadFile,
+  type FileUploadProps,
+  type FileUploadRejection,
+  type ImageCropperHandle,
+  type ImageCropperProps,
+  type ImageCropResult,
+  type MediaLocale,
+  type ShareAction,
+  type ShareActionsLabels,
+  type ShareActionsProps,
+  type ShareButtonLabels,
+  type ShareButtonProps,
+  type ShareOutcome,
+  type SignaturePadHandle,
+  type SignaturePadProps,
+  type VideoPlayerProps,
+} from '@/shared/components/ui';
+
+export {
+  BarcodeScanner,
+  type BarcodeFormat,
+  type BarcodePoint,
+  type BarcodeScannerProps,
+  type BarcodeScanResult,
+} from '@/shared/components/BarcodeScanner';
 export {
   Reveal,
   type RevealProps,

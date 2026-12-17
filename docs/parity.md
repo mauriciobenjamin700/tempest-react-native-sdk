@@ -9,7 +9,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 
 | Categoria | Total | ✅ | 🔁 | 🍎 | 🤖 | ⛔ | ⏳ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Componentes | 140 | 95 | 10 | 0 | 0 | 21 | 14 |
+| Componentes | 140 | 104 | 10 | 0 | 0 | 21 | 5 |
 | Hooks | 56 | 0 | 0 | 0 | 0 | 17 | 39 |
 | Módulos | 42 | 1 | 2 | 0 | 0 | 4 | 35 |
 
@@ -23,15 +23,15 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | AppBar | ✅ portado | exportado por `src/sdk` |
 | AppShell | ✅ portado | exportado por `src/sdk` |
 | AspectRatio | ✅ portado | exportado por `src/sdk` |
-| AudioPlayer | ⏳ pendente |  |
-| AudioRecorder | ⏳ pendente |  |
+| AudioPlayer | ✅ portado | exportado por `src/sdk` |
+| AudioRecorder | ✅ portado | exportado por `src/sdk` |
 | AuthForm | ⏳ pendente |  |
 | AuthPage | ⏳ pendente |  |
 | Avatar | ✅ portado | exportado por `src/sdk` |
 | AvatarGroup | ✅ portado | exportado por `src/sdk` |
 | Badge | ✅ portado | exportado por `src/sdk` |
 | Banner | ✅ portado | exportado por `src/sdk` |
-| BarcodeScanner | ⏳ pendente |  |
+| BarcodeScanner | ✅ portado | exportado por `src/sdk` |
 | BarList | ✅ portado | exportado por `src/sdk` |
 | BottomNavigation | 🔁 equivalente nativo | `AppTabs` — Abas nativas do Expo Router. |
 | BottomSheet | 🔁 equivalente nativo | `ModalSheet` — Folha modal nativa. |
@@ -65,7 +65,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | EmptyState | ✅ portado | exportado por `src/sdk` |
 | ErrorState | ✅ portado | exportado por `src/sdk` |
 | ErrorText | ✅ portado | exportado por `src/sdk` |
-| FileUpload | ⏳ pendente |  |
+| FileUpload | ✅ portado | exportado por `src/sdk` |
 | FilterBar | ✅ portado | exportado por `src/sdk` |
 | FilterPanel | ✅ portado | exportado por `src/sdk` |
 | FloatingActionButton | ✅ portado | exportado por `src/sdk` |
@@ -74,7 +74,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Form | ⏳ pendente |  |
 | HoverCard | ⛔ não se aplica | Não há hover em telas de toque. |
 | Image | ✅ portado | exportado por `src/sdk` |
-| ImageCropper | ⏳ pendente |  |
+| ImageCropper | ✅ portado | exportado por `src/sdk` |
 | Input | ✅ portado | exportado por `src/sdk` |
 | InstallBanner | ⛔ não se aplica | Instalação de PWA; o app nativo vem da loja. |
 | InstallButton | ⛔ não se aplica | Instalação de PWA; o app nativo vem da loja. |
@@ -122,10 +122,10 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | SectionHeader | ✅ portado | exportado por `src/sdk` |
 | SegmentedControl | ✅ portado | exportado por `src/sdk` |
 | Select | ✅ portado | exportado por `src/sdk` |
-| ShareActions | ⏳ pendente |  |
-| ShareButton | ⏳ pendente |  |
+| ShareActions | ✅ portado | exportado por `src/sdk` |
+| ShareButton | ✅ portado | exportado por `src/sdk` |
 | Sidebar | ✅ portado | exportado por `src/sdk` |
-| SignaturePad | ⏳ pendente |  |
+| SignaturePad | ✅ portado | exportado por `src/sdk` |
 | Skeleton | ✅ portado | exportado por `src/sdk` |
 | Slider | ✅ portado | exportado por `src/sdk` |
 | Spacer | ✅ portado | exportado por `src/sdk` |
@@ -152,7 +152,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | TreeView | ✅ portado | exportado por `src/sdk` |
 | TruncateText | ✅ portado | exportado por `src/sdk` |
 | UpdatePrompt | ⛔ não se aplica | Atualização de service worker; no nativo use expo-updates. |
-| VideoPlayer | ⏳ pendente |  |
+| VideoPlayer | ✅ portado | exportado por `src/sdk` |
 | VirtualList | ✅ portado | exportado por `src/sdk` |
 | VirtualTable | 🔁 equivalente nativo | `DataList` — Linhas viram itens de lista como na DataList; para milhares de linhas use VirtualList (FlatList). |
 | VisuallyHidden | ⛔ não se aplica | Use accessibilityLabel/accessibilityHint. |
