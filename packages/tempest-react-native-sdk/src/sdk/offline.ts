@@ -22,3 +22,21 @@ export {
   type SyncTrigger,
   type WatermarkStore,
 } from '../services/offline/types';
+
+export {
+  useOfflineSync,
+  useSyncStatus,
+  type SyncStatus,
+  type SyncStatusSource,
+  type SyncTone,
+  type UseOfflineSyncOptions,
+  type UseOfflineSyncResult,
+} from '../shared/hooks/useOfflineSync';
+
+export { useOnline, type UseOnlineOptions } from '../shared/hooks/useOnline';
+
+export {
+  OfflineIndicator,
+  type OfflineIndicatorPosition,
+  type OfflineIndicatorProps,
+} from '../shared/components/ui/OfflineIndicator';

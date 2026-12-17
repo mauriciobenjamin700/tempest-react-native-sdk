@@ -4,11 +4,6 @@
 export { CameraContext, useCamera, type UseCameraResult } from '../shared/hooks/useCamera';
 
 export {
-  useWebSocket,
-  type UseWebSocketOptions,
-  type UseWebSocketResult,
-} from '../shared/hooks/useWebSocket';
-export {
   useEventStream,
   type UseEventStreamOptions,
   type UseEventStreamResult,
@@ -25,47 +20,6 @@ export {
   type UsePixChargeResult,
 } from '../shared/hooks/usePixCharge';
 export { useLinkStats, type UseLinkStatsOptions } from '../shared/hooks/useLinkStats';
-export {
-  usePositionTracker,
-  type UsePositionTrackerOptions,
-  type UsePositionTrackerResult,
-} from '../shared/hooks/usePositionTracker';
-export {
-  usePushNotificationListeners,
-  usePushSubscription,
-  type UsePushNotificationListenersOptions,
-  type UsePushSubscriptionResult,
-} from '../shared/hooks/usePushSubscription';
-export {
-  useShare,
-  type ShareContent,
-  type ShareOutcome,
-  type UseShareOptions,
-  type UseShareResult,
-} from '../shared/hooks/useShare';
-export {
-  useOfflineSync,
-  useSyncStatus,
-  type SyncStatus,
-  type SyncStatusSource,
-  type SyncTone,
-  type UseOfflineSyncOptions,
-  type UseOfflineSyncResult,
-} from '../shared/hooks/useOfflineSync';
-export {
-  useTextToSpeech,
-  type TextToSpeechStatus,
-  type UseTextToSpeechResult,
-} from '../shared/hooks/useTextToSpeech';
-export {
-  useImagePreview,
-  useImageProcessing,
-  type ImageProcessingStatus,
-  type UseImagePreviewResult,
-  type UseImageProcessingResult,
-} from '../shared/hooks/useImageProcessing';
-export { useAudio, useMicrophone, type UseAudioResult } from '../shared/hooks/useAudio';
-export { useAudioRecorder } from '../shared/hooks/useAudioRecorder';
 export { useTorch, type UseTorchResult } from '../shared/hooks/useTorch';
 export { useDescribeApiError } from '../shared/hooks/useDescribeApiError';
 export { usePoll, type UsePollOptions, type UsePollResult } from '../shared/hooks/usePoll';
@@ -96,28 +50,15 @@ export {
 } from '../shared/hooks/useBreakpoint';
 export { notifyUserActivity, useIdle } from '../shared/hooks/useIdle';
 export {
-  useClipboard,
-  type UseClipboardOptions,
-  type UseClipboardResult,
-} from '../shared/hooks/useClipboard';
-export {
   useDocumentVisibility,
   type DocumentVisibility,
 } from '../shared/hooks/useDocumentVisibility';
-export {
-  useGeolocation,
-  type GeolocationCoords,
-  type GeolocationError,
-  type GeolocationState,
-  type UseGeolocationOptions,
-} from '../shared/hooks/useGeolocation';
 export {
   useLocalStorage,
   type LocalStorageOptions,
   type LocalStorageResult,
 } from '../shared/hooks/useLocalStorage';
 export { useMediaQuery } from '../shared/hooks/useMediaQuery';
-export { useOnline, type UseOnlineOptions } from '../shared/hooks/useOnline';
 export { useWindowSize, type WindowSize } from '../shared/hooks/useWindowSize';
 export {
   DEFAULT_PUSH_TO_TALK_KEY,
@@ -145,12 +86,6 @@ export {
   type MediaDeviceOption,
   type UseMediaDevicesResult,
 } from '../shared/hooks/useMediaDevices';
-export {
-  useMediaPermission,
-  type MediaPermissionName,
-  type MediaPermissionState,
-  type UseMediaPermissionResult,
-} from '../shared/hooks/useMediaPermission';
 export {
   announce,
   clearAnnouncer,

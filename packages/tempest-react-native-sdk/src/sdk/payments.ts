@@ -16,3 +16,7 @@ export {
   type PaymentStatus,
   type PixCharge,
 } from '../services/payments/types';
+
+export { PixCheckout, type PixCheckoutProps } from '../shared/components/ui/PixCheckout';
+
+export { type PixCheckoutLabels } from '../shared/components/ui/PixCheckout/labels';

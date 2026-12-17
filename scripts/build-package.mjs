@@ -59,6 +59,6 @@ function copyAssets(dir, outDir) {
 rmSync(LIB, { recursive: true, force: true });
 tsc(['--outDir', path.join(LIB, 'module'), '--module', 'esnext', '--moduleResolution', 'bundler']);
 tsc(['--outDir', path.join(LIB, 'commonjs'), '--module', 'commonjs', '--moduleResolution', 'bundler']);
-tsc(['--outDir', path.join(LIB, 'typescript'), '--declaration', '--emitDeclarationOnly', '--sourceMap', 'false']);
+tsc(['--outDir', path.join(LIB, 'typescript'), '--declaration', '--emitDeclarationOnly']);
 for (const out of ['module', 'commonjs']) copyAssets(SRC, path.join(LIB, out));
 console.log('built', path.relative(process.cwd(), LIB));

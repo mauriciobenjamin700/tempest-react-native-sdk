@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { useStyles } from 'tempest-react-native-sdk';
+import { OfflineIndicator } from 'tempest-react-native-sdk/offline';
 import {
   Button,
   Lightbox,
-  OfflineIndicator,
   RefreshIndicator,
   SegmentedControl,
   SyncStatusBadge,

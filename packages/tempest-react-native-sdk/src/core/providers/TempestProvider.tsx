@@ -1,7 +1,7 @@
 import { type PropsWithChildren, useCallback, useMemo } from 'react';
 import { Platform, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { type Metrics, SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { CameraContext } from '../../shared/hooks/useCamera';
 import { ThemeModeContext } from '../../shared/hooks/useTheme';
@@ -66,6 +66,14 @@ export type TempestProviderProps = PropsWithChildren<{
     dark?: ThemeOverrides | CreateThemeOptions;
   };
   defaultProfile?: UserProfile;
+  /**
+   * Frame and insets the safe-area provider starts with, forwarded to
+   * `SafeAreaProvider`'s `initialMetrics`. Leave it out in apps: the native
+   * module measures them. Tests need it, since Jest has no native module and
+   * `SafeAreaProvider` renders nothing until it gets metrics;
+   * `createTempestWrapper` passes a default.
+   */
+  safeAreaInitialMetrics?: Metrics | null;
 }>;
 
 const WEB_FONT_STACK =
@@ -182,6 +190,14 @@ function ThemeModeBridge({
   );
 }
 
+/**
+ * Root provider of the SDK: gesture handler root, safe-area context, camera
+ * adapter, persisted user preferences and the theme (light/dark/system with
+ * overrides). Mount it once, around the app's navigator.
+ *
+ * @param props See {@link TempestProviderProps}.
+ * @returns The provider tree around `children`.
+ */
 export function TempestProvider({
   children,
   storage,
@@ -189,6 +205,7 @@ export function TempestProvider({
   initialThemePreference,
   themeOverrides,
   defaultProfile,
+  safeAreaInitialMetrics,
 }: TempestProviderProps) {
   const resolvedCamera = useMemo<CameraAdapter>(
     () => camera ?? createExpoImagePickerAdapter(),
@@ -197,7 +214,7 @@ export function TempestProvider({
 
   return (
     <GestureHandlerRootView style={styles.root}>
-      <SafeAreaProvider>
+      <SafeAreaProvider initialMetrics={safeAreaInitialMetrics}>
         <CameraContext.Provider value={resolvedCamera}>
           <UserPreferencesProvider
             storage={storage}

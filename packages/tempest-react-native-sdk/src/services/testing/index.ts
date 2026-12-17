@@ -8,4 +8,8 @@ export {
   renderWithTempestProviders,
   type RenderWithTempestProvidersOptions,
 } from './renderWithTempestProviders';
-export { createTempestWrapper, type TempestTestProvidersOptions } from './TempestTestProviders';
+export {
+  createTempestWrapper,
+  TEST_SAFE_AREA_METRICS,
+  type TempestTestProvidersOptions,
+} from './TempestTestProviders';

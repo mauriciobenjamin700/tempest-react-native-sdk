@@ -46,3 +46,11 @@ export {
   type ResizeFit,
   type ResizeOptions,
 } from '../services/imaging/types';
+
+export {
+  useImagePreview,
+  useImageProcessing,
+  type ImageProcessingStatus,
+  type UseImagePreviewResult,
+  type UseImageProcessingResult,
+} from '../shared/hooks/useImageProcessing';

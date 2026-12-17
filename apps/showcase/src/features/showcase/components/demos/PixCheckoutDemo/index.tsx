@@ -3,7 +3,8 @@ import { View } from 'react-native';
 
 import type { PaymentStatus, PixCharge } from 'tempest-react-native-sdk/payments';
 import { useStyles } from 'tempest-react-native-sdk';
-import { Button, PixCheckout } from 'tempest-react-native-sdk/ui';
+import { PixCheckout } from 'tempest-react-native-sdk/payments';
+import { Button } from 'tempest-react-native-sdk/ui';
 
 import { findShowcaseItem } from '../../../data/registry';
 import { PlaygroundFrame } from '../../PlaygroundFrame';

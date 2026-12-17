@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { useStyles } from 'tempest-react-native-sdk';
-import { usePrefersReducedMotion ,
+import {
+  usePrefersReducedMotion,
   moveItem,
   useBreakpoint,
   useCounter,

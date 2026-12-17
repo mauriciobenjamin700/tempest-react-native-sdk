@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 import { useStyles } from 'tempest-react-native-sdk';
 import { formatDuration } from 'tempest-react-native-sdk/audio';
-import { useAudio, useAudioRecorder, useMicrophone } from 'tempest-react-native-sdk/hooks';
+import { useAudio, useAudioRecorder, useMicrophone } from 'tempest-react-native-sdk/audio';
 import { Badge, type BadgeTone, Button, Progress, ThemedText } from 'tempest-react-native-sdk/ui';
 
 import { findShowcaseItem } from '../../../data/registry';

@@ -26,3 +26,7 @@ export {
   type UseMicrophoneOptions,
   type UseMicrophoneResult,
 } from '../services/audio/types';
+
+export { useAudio, useMicrophone, type UseAudioResult } from '../shared/hooks/useAudio';
+
+export { useAudioRecorder } from '../shared/hooks/useAudioRecorder';

@@ -75,3 +75,17 @@ export {
   type PixelPoint,
 } from '../services/geo/projection';
 export { TrajectoryMap, type TrajectoryMapProps } from '../services/geo/TrajectoryMap';
+
+export {
+  usePositionTracker,
+  type UsePositionTrackerOptions,
+  type UsePositionTrackerResult,
+} from '../shared/hooks/usePositionTracker';
+
+export {
+  useGeolocation,
+  type GeolocationCoords,
+  type GeolocationError,
+  type GeolocationState,
+  type UseGeolocationOptions,
+} from '../shared/hooks/useGeolocation';

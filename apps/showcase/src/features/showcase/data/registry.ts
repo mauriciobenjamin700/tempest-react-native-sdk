@@ -58,7 +58,8 @@ const custom = createTheme('light', { colors: { accent: '#4F6EF7' } });`,
     description:
       'Superfícies agrupadas com Card, ListSection, ListTile, Divider e seções expansíveis com Collapsible.',
     importPath: 'tempest-react-native-sdk',
-    snippet: `import { Card, ListSection, ListTile, Divider, Collapsible } from 'tempest-react-native-sdk/ui';
+    snippet: `import { ListTile } from 'tempest-react-native-sdk/ui';
+import { Card, ListSection, Divider, Collapsible } from 'tempest-react-native-sdk/ui';
 
 <ListSection title="Conta">
   <ListTile title="Perfil" value="Ativo" showChevron onPress={openProfile} />
@@ -231,7 +232,7 @@ const phone = formatPhoneBR('11987654321'); // "(11) 98765-4321"`,
       'Tela de Pix com valor, QR, copia-e-cola via expo-clipboard, contagem regressiva e o estado que o backend informa; usePixCharge acompanha a cobrança.',
     importPath: 'tempest-react-native-sdk',
     snippet: `import { usePixCharge } from 'tempest-react-native-sdk/hooks';
-import { PixCheckout } from 'tempest-react-native-sdk/ui';
+import { PixCheckout } from 'tempest-react-native-sdk/payments';
 
 const { charge } = usePixCharge(created, {
   refresh: (signal) => readCharge(created.provider_charge_id, signal),
@@ -246,7 +247,7 @@ const { charge } = usePixCharge(created, {
     description:
       'Permissão de microfone, gravação com relógio e nível (expo-audio) e reprodução com createAudioPlayer/useAudio.',
     importPath: 'tempest-react-native-sdk',
-    snippet: `import { useAudio, useAudioRecorder, useMicrophone } from 'tempest-react-native-sdk/hooks';
+    snippet: `import { useAudio, useAudioRecorder, useMicrophone } from 'tempest-react-native-sdk/audio';
 
 const mic = useMicrophone();
 const rec = useAudioRecorder(mic.stream, { maxDurationMs: 120_000 });
@@ -357,7 +358,7 @@ const chat = useAIChatStream({
     description:
       'AudioPlayer e AudioRecorder sobre expo-audio, VideoPlayer sobre expo-video e BarcodeScanner sobre o CameraPreview, com a mesma API do SDK web.',
     importPath: 'tempest-react-native-sdk',
-    snippet: `import { AudioPlayer, AudioRecorder, VideoPlayer } from 'tempest-react-native-sdk/ui';
+    snippet: `import { AudioPlayer, AudioRecorder, VideoPlayer } from 'tempest-react-native-sdk/media';
 
 <AudioRecorder maxDurationMs={60_000} onRecorded={({ uri }) => upload(uri)} />
 <AudioPlayer src={recording.uri} durationMs={recording.durationMs} />
@@ -372,7 +373,8 @@ const chat = useAIChatStream({
     description:
       'FileUpload com expo-document-picker, ImageCropper com expo-image-manipulator, SignaturePad vetorial em SVG e ShareButton/ShareActions com WhatsApp, share sheet e copiar link.',
     importPath: 'tempest-react-native-sdk',
-    snippet: `import { FileUpload, ImageCropper, ShareActions, SignaturePad } from 'tempest-react-native-sdk/ui';
+    snippet: `import { FileUpload, ImageCropper, ShareActions } from 'tempest-react-native-sdk/media';
+import { SignaturePad } from 'tempest-react-native-sdk/ui';
 
 <FileUpload value={files} onChange={setFiles} accept="image/*,application/pdf" multiple />
 <ImageCropper ref={cropper} src={photo.uri} shape="circle" maxSize={512} />
@@ -549,13 +551,8 @@ const visible = applyFilters(orders, filters);
     description:
       'Lightbox com swipe e miniaturas, Tour com TourTarget, RefreshIndicator sobre RefreshControl, OfflineIndicator via expo-network e SyncStatusBadge.',
     importPath: 'tempest-react-native-sdk',
-    snippet: `import {
-  Lightbox,
-  OfflineIndicator,
-  SyncStatusBadge,
-  Tour,
-  TourTarget,
-} from 'tempest-react-native-sdk/ui';
+    snippet: `import { OfflineIndicator } from 'tempest-react-native-sdk/offline';
+import { Lightbox, SyncStatusBadge, Tour, TourTarget } from 'tempest-react-native-sdk/ui';
 
 <Lightbox open={open} items={photos} onClose={hide} />
 <TourTarget name="novo"><Button label="Novo" /></TourTarget>

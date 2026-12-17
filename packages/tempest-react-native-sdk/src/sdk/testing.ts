@@ -6,6 +6,7 @@ export {
 } from '../services/testing/createMockHandlers';
 export {
   createTempestWrapper,
+  TEST_SAFE_AREA_METRICS,
   type TempestTestProvidersOptions,
 } from '../services/testing/TempestTestProviders';
 export {

@@ -5,15 +5,8 @@ import { useStyles } from 'tempest-react-native-sdk';
 import { type AudioRecording } from 'tempest-react-native-sdk/audio';
 import { BarcodeScanner } from 'tempest-react-native-sdk/camera';
 import { type BarcodeScanResult } from 'tempest-react-native-sdk/capture';
-import {
-  AudioPlayer,
-  AudioRecorder,
-  Badge,
-  Button,
-  Divider,
-  ThemedText,
-  VideoPlayer,
-} from 'tempest-react-native-sdk/ui';
+import { AudioPlayer, AudioRecorder, VideoPlayer } from 'tempest-react-native-sdk/media';
+import { Badge, Button, Divider, ThemedText } from 'tempest-react-native-sdk/ui';
 
 import { findShowcaseItem } from '../../../data/registry';
 import { PlaygroundFrame } from '../../PlaygroundFrame';

@@ -12,3 +12,9 @@ export {
   type SpeakOptions,
   type SpeechVoice,
 } from '../services/speech/text-to-speech';
+
+export {
+  useTextToSpeech,
+  type TextToSpeechStatus,
+  type UseTextToSpeechResult,
+} from '../shared/hooks/useTextToSpeech';

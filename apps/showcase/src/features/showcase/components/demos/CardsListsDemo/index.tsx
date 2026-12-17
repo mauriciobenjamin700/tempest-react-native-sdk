@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { useStyles } from 'tempest-react-native-sdk';
+import { ListTile } from 'tempest-react-native-sdk/ui';
 import {
   Badge,
   Card,
   type CardVariant,
   Collapsible,
   Divider,
-  ListTile,
   ListSection,
   SegmentedControl,
   ThemedText,

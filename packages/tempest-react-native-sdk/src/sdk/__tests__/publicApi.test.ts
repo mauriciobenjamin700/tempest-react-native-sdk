@@ -1,6 +1,6 @@
 import * as Core from '..';
-import * as Entry_animated from '../animated';
 import * as Entry_access from '../access';
+import * as Entry_animated from '../animated';
 import * as Entry_audio from '../audio';
 import * as Entry_auth from '../auth';
 import * as Entry_br from '../br';
@@ -19,6 +19,7 @@ import * as Entry_icons from '../icons';
 import * as Entry_imaging from '../imaging';
 import * as Entry_layouts from '../layouts';
 import * as Entry_logger from '../logger';
+import * as Entry_media from '../media';
 import * as Entry_oauth from '../oauth';
 import * as Entry_offline from '../offline';
 import * as Entry_payments from '../payments';
@@ -87,8 +88,8 @@ jest.mock('react-native-gesture-handler', () => {
 /** Every cross-platform subpath merged, so one contract covers the whole surface. */
 const TempestSDK = {
   ...Core,
-  ...Entry_animated,
   ...Entry_access,
+  ...Entry_animated,
   ...Entry_audio,
   ...Entry_auth,
   ...Entry_br,
@@ -107,6 +108,7 @@ const TempestSDK = {
   ...Entry_imaging,
   ...Entry_layouts,
   ...Entry_logger,
+  ...Entry_media,
   ...Entry_oauth,
   ...Entry_offline,
   ...Entry_payments,

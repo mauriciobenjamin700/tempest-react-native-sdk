@@ -14,3 +14,9 @@ export {
   type WebSocketPayload,
   type WebSocketStatus,
 } from '../services/ws/types';
+
+export {
+  useWebSocket,
+  type UseWebSocketOptions,
+  type UseWebSocketResult,
+} from '../shared/hooks/useWebSocket';

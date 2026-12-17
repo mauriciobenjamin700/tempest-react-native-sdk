@@ -120,17 +120,6 @@ export { type PasswordInputProps } from '../shared/components/ui/PasswordInput/t
 export { type PinInputProps } from '../shared/components/ui/PinInput/types';
 export { type PinInputSize, type PinInputType } from '../shared/components/ui/PinInput/logic';
 
-export { PixCheckout, type PixCheckoutProps } from '../shared/components/ui/PixCheckout';
-export { type PixCheckoutLabels } from '../shared/components/ui/PixCheckout/labels';
-export { GoogleSignIn } from '../shared/components/ui/GoogleSignIn';
-export { type GoogleClientId } from '../shared/components/ui/GoogleSignIn/googleAuth';
-export {
-  type GoogleSignInProps,
-  type GoogleSignInShape,
-  type GoogleSignInSize,
-  type GoogleSignInText,
-  type GoogleSignInTheme,
-} from '../shared/components/ui/GoogleSignIn/types';
 export {
   Form,
   FormActions,
@@ -442,38 +431,6 @@ export {
   type StepperInputSize,
 } from '../shared/components/ui/StepperInput';
 export { type RangeValue } from '../shared/components/ui/RangeSlider/rangeMath';
-export { AudioPlayer, type AudioPlayerProps } from '../shared/components/ui/AudioPlayer';
-export { AudioRecorder, type AudioRecorderProps } from '../shared/components/ui/AudioRecorder';
-export { createUploadFormData } from '../shared/components/ui/FileUpload/files';
-export {
-  DEFAULT_PLAYBACK_RATES,
-  VideoPlayer,
-  type VideoPlayerProps,
-} from '../shared/components/ui/VideoPlayer';
-export {
-  FileUpload,
-  type FileUploadFile,
-  type FileUploadProps,
-  type FileUploadRejection,
-} from '../shared/components/ui/FileUpload';
-export {
-  ImageCropper,
-  type CropOffset,
-  type ImageCropperHandle,
-  type ImageCropperProps,
-  type ImageCropResult,
-} from '../shared/components/ui/ImageCropper';
-export {
-  ShareActions,
-  type ShareAction,
-  type ShareActionsLabels,
-  type ShareActionsProps,
-} from '../shared/components/ui/ShareActions';
-export {
-  ShareButton,
-  type ShareButtonLabels,
-  type ShareButtonProps,
-} from '../shared/components/ui/ShareButton';
 export {
   SignaturePad,
   type SignaturePadHandle,
@@ -500,11 +457,6 @@ export {
   type FloatingActionButtonVariant,
 } from '../shared/components/ui/FloatingActionButton';
 export { Lightbox, type LightboxProps } from '../shared/components/ui/Lightbox';
-export {
-  OfflineIndicator,
-  type OfflineIndicatorPosition,
-  type OfflineIndicatorProps,
-} from '../shared/components/ui/OfflineIndicator';
 export { Popover, type PopoverPlacement, type PopoverProps } from '../shared/components/ui/Popover';
 export {
   RefreshIndicator,

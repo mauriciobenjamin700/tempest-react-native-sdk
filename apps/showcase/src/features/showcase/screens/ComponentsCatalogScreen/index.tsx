@@ -4,12 +4,12 @@ import { ScrollView, useWindowDimensions, View } from 'react-native';
 
 import { useStyles } from 'tempest-react-native-sdk';
 import { ScreenLayout } from 'tempest-react-native-sdk/layouts';
+import { ListTile } from 'tempest-react-native-sdk/ui';
 import {
   Badge,
   Divider,
   EmptyState,
   Input,
-  ListTile,
   ListSection,
   ThemedText,
 } from 'tempest-react-native-sdk/ui';

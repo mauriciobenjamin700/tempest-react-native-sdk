@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "App shell, design system and native adapters for Expo / React Native, mirroring tempest-react-sdk.",
   "license": "MIT",
-  "author": "Mauricio Benjamin",
+  "author": "Mauricio Benjamin <mauriciobenjamin700@gmail.com>",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/mauriciobenjamin700/tempest-react-native-sdk.git",
@@ -40,6 +40,11 @@
       "types": "./lib/typescript/sdk/android.d.ts",
       "import": "./lib/module/sdk/android.js",
       "require": "./lib/commonjs/sdk/android.js"
+    },
+    "./animated": {
+      "types": "./lib/typescript/sdk/animated.d.ts",
+      "import": "./lib/module/sdk/animated.js",
+      "require": "./lib/commonjs/sdk/animated.js"
     },
     "./audio": {
       "types": "./lib/typescript/sdk/audio.d.ts",
@@ -135,6 +140,11 @@
       "types": "./lib/typescript/sdk/logger.d.ts",
       "import": "./lib/module/sdk/logger.js",
       "require": "./lib/commonjs/sdk/logger.js"
+    },
+    "./media": {
+      "types": "./lib/typescript/sdk/media.d.ts",
+      "import": "./lib/module/sdk/media.js",
+      "require": "./lib/commonjs/sdk/media.js"
     },
     "./oauth": {
       "types": "./lib/typescript/sdk/oauth.d.ts",
@@ -236,10 +246,13 @@
       "import": "./lib/module/sdk/ws.js",
       "require": "./lib/commonjs/sdk/ws.js"
     },
+    "./jest-preset": "./jest-preset.js",
+    "./jest-preset.js": "./jest-preset.js",
     "./package.json": "./package.json"
   },
   "files": [
     "lib",
+    "jest-preset.js",
     "README.md",
     "LICENSE"
   ],
@@ -259,6 +272,7 @@
     "expo-auth-session": ">=58.0.0",
     "expo-camera": ">=58.0.0",
     "expo-clipboard": ">=58.0.0",
+    "expo-constants": ">=58.0.0",
     "expo-crypto": ">=58.0.0",
     "expo-device": ">=58.0.0",
     "expo-document-picker": ">=58.0.0",
@@ -279,6 +293,7 @@
     "expo-symbols": ">=58.0.0",
     "expo-video": ">=58.0.0",
     "expo-web-browser": ">=58.1.0",
+    "jest-expo": ">=58.0.0",
     "react": ">=19.3.0",
     "react-dom": ">=19.3.0",
     "react-native": ">=0.88.0",
@@ -292,10 +307,10 @@
     "@expo/ui": {
       "optional": true
     },
-    "@solar-icons/react-native": {
+    "@testing-library/react-native": {
       "optional": true
     },
-    "@testing-library/react-native": {
+    "expo": {
       "optional": true
     },
     "expo-audio": {
@@ -307,7 +322,7 @@
     "expo-camera": {
       "optional": true
     },
-    "expo-clipboard": {
+    "expo-constants": {
       "optional": true
     },
     "expo-crypto": {
@@ -323,9 +338,6 @@
       "optional": true
     },
     "expo-haptics": {
-      "optional": true
-    },
-    "expo-image": {
       "optional": true
     },
     "expo-image-manipulator": {
@@ -355,7 +367,7 @@
     "expo-video": {
       "optional": true
     },
-    "expo-web-browser": {
+    "jest-expo": {
       "optional": true
     },
     "react-dom": {
@@ -378,6 +390,7 @@
     "expo-auth-session": "~58.0.20",
     "expo-camera": "~58.0.15",
     "expo-clipboard": "~58.0.4",
+    "expo-constants": "~58.0.16",
     "expo-crypto": "~58.0.9",
     "expo-device": "~58.0.5",
     "expo-document-picker": "~58.0.5",
@@ -398,6 +411,7 @@
     "expo-symbols": "~58.0.5",
     "expo-video": "~58.0.14",
     "expo-web-browser": "~58.1.0",
+    "jest-expo": "~58.0.17",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.2",

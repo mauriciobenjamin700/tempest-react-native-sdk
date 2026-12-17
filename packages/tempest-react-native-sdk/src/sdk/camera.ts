@@ -29,3 +29,10 @@ export {
   BarcodeScanner,
   type BarcodeScannerProps,
 } from '../shared/components/BarcodeScanner';
+
+export {
+  useMediaPermission,
+  type MediaPermissionName,
+  type MediaPermissionState,
+  type UseMediaPermissionResult,
+} from '../shared/hooks/useMediaPermission';

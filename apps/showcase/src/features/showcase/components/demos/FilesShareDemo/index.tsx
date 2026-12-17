@@ -3,8 +3,6 @@ import { Image, View } from 'react-native';
 
 import { useStyles } from 'tempest-react-native-sdk';
 import {
-  Badge,
-  Button,
   FileUpload,
   type FileUploadFile,
   ImageCropper,
@@ -12,6 +10,10 @@ import {
   type ImageCropResult,
   ShareActions,
   ShareButton,
+} from 'tempest-react-native-sdk/media';
+import {
+  Badge,
+  Button,
   SignaturePad,
   type SignaturePadHandle,
   ThemedText,
