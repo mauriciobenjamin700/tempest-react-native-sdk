@@ -192,6 +192,37 @@ const phone = formatPhoneBR('11987654321'); // "(11) 98765-4321"`,
     tags: ['masks', 'cpf', 'phone', 'format', 'utils'],
   },
   {
+    slug: 'overlay-popovers',
+    name: 'Popovers & Menus',
+    category: 'Overlays & Media',
+    description:
+      'Popover, Tooltip (long-press no nativo, hover/foco na web), DropdownMenu com itens checkbox, ContextMenu em JS (long-press / clique direito) e FloatingActionButton.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { ContextMenu, DropdownMenu, Popover, Tooltip } from '@/shared/components/ui';
+
+<Popover trigger={<Button label="Filtros" />}>Conteúdo</Popover>
+<Tooltip content="Copiar link"><Button label="Copiar" /></Tooltip>
+<DropdownMenu trigger={<Button label="Ações" />} items={[{ type: 'item', id: 'edit', label: 'Editar', onSelect: edit }]} />
+<ContextMenu items={[{ label: 'Apagar', danger: true, onSelect: remove }]}><Bubble /></ContextMenu>`,
+    tags: ['popover', 'tooltip', 'dropdown', 'menu', 'context-menu', 'fab', 'overlay'],
+  },
+  {
+    slug: 'overlay-status',
+    name: 'Lightbox, Tour & Status',
+    category: 'Overlays & Media',
+    description:
+      'Lightbox com swipe e miniaturas, Tour com TourTarget, RefreshIndicator sobre RefreshControl, OfflineIndicator via expo-network e SyncStatusBadge.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { Lightbox, OfflineIndicator, SyncStatusBadge, Tour, TourTarget } from '@/shared/components/ui';
+
+<Lightbox open={open} items={photos} onClose={hide} />
+<TourTarget name="novo"><Button label="Novo" /></TourTarget>
+<Tour open={tour} steps={[{ target: 'novo', body: 'Comece aqui.' }]} onClose={endTour} />
+<SyncStatusBadge tone="pending" pending={3} />
+<OfflineIndicator position="top" />`,
+    tags: ['lightbox', 'tour', 'refresh', 'offline', 'sync', 'network', 'gallery'],
+  },
+  {
     slug: 'overlay-dialogs',
     name: 'Modal, ConfirmDialog & Drawer',
     category: 'Overlays & Media',

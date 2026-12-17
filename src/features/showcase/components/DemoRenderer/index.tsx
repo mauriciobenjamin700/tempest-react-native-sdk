@@ -19,6 +19,8 @@ import { LayoutDisplayDemo } from '../demos/LayoutDisplayDemo';
 import { MasksDemo } from '../demos/MasksDemo';
 import { ModalSheetDemo } from '../demos/ModalSheetDemo';
 import { OverlayDialogsDemo } from '../demos/OverlayDialogsDemo';
+import { OverlayPopoversDemo } from '../demos/OverlayPopoversDemo';
+import { OverlayStatusDemo } from '../demos/OverlayStatusDemo';
 import { SlidersDemo } from '../demos/SlidersDemo';
 import { TextInputsDemo } from '../demos/TextInputsDemo';
 import { ToastNotificationsDemo } from '../demos/ToastNotificationsDemo';
@@ -62,6 +64,10 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <ChoiceControlsDemo />;
     case 'layout-display':
       return <LayoutDisplayDemo />;
+    case 'overlay-popovers':
+      return <OverlayPopoversDemo />;
+    case 'overlay-status':
+      return <OverlayStatusDemo />;
     case 'overlay-dialogs':
       return <OverlayDialogsDemo />;
     case 'toast-notifications':

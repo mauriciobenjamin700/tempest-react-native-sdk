@@ -9,7 +9,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 
 | Categoria | Total | ✅ | 🔁 | 🍎 | 🤖 | ⛔ | ⏳ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Componentes | 140 | 50 | 5 | 0 | 0 | 24 | 61 |
+| Componentes | 140 | 60 | 5 | 0 | 0 | 24 | 51 |
 | Hooks | 56 | 0 | 0 | 0 | 0 | 17 | 39 |
 | Módulos | 42 | 1 | 1 | 0 | 0 | 4 | 36 |
 
@@ -51,7 +51,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Command | ⛔ não se aplica | Paleta de comandos guiada por teclado. |
 | ConditionalWrapper | ⏳ pendente |  |
 | ConfirmDialog | ✅ portado | exportado por `src/sdk` |
-| ContextMenu | ⏳ pendente |  |
+| ContextMenu | ✅ portado | exportado por `src/sdk` |
 | CopyButton | ⏳ pendente |  |
 | DataList | ⏳ pendente |  |
 | DataTable | ⛔ não se aplica | Use DataList. |
@@ -60,7 +60,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | DescriptionList | ⏳ pendente |  |
 | Divider | ✅ portado | exportado por `src/sdk` |
 | Drawer | ✅ portado | exportado por `src/sdk` |
-| DropdownMenu | ⏳ pendente |  |
+| DropdownMenu | ✅ portado | exportado por `src/sdk` |
 | Dropzone | ⛔ não se aplica | Arrastar e soltar arquivos; no mobile use FileUpload/seletor de arquivos. |
 | EmptyState | ✅ portado | exportado por `src/sdk` |
 | ErrorState | ✅ portado | exportado por `src/sdk` |
@@ -68,7 +68,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | FileUpload | ⏳ pendente |  |
 | FilterBar | ⏳ pendente |  |
 | FilterPanel | ⏳ pendente |  |
-| FloatingActionButton | ⏳ pendente |  |
+| FloatingActionButton | ✅ portado | exportado por `src/sdk` |
 | Footer | ⛔ não se aplica | Rodapé de site; no app use AppTabs ou ações na tela. |
 | For | ⏳ pendente |  |
 | Form | ⏳ pendente |  |
@@ -82,7 +82,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Kbd | ⛔ não se aplica | Atalhos de teclado físico não se aplicam ao mobile. |
 | Label | ✅ portado | exportado por `src/sdk` |
 | Layout | ⏳ pendente |  |
-| Lightbox | ⏳ pendente |  |
+| Lightbox | ✅ portado | exportado por `src/sdk` |
 | ListTile | 🔁 equivalente nativo | `ListRow` — Linha de lista com ícone, título e ação. |
 | Markdown | ⏳ pendente |  |
 | Masonry | ⏳ pendente |  |
@@ -96,13 +96,13 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | NavigationRail | ⏳ pendente |  |
 | NotificationCenter | ✅ portado | exportado por `src/sdk` |
 | NProgress | ⛔ não se aplica | Barra de progresso de navegação de página web. |
-| OfflineIndicator | ⏳ pendente |  |
+| OfflineIndicator | ✅ portado | exportado por `src/sdk` |
 | Page | ⏳ pendente |  |
 | Pagination | ⏳ pendente |  |
 | PasswordInput | ✅ portado | exportado por `src/sdk` |
 | PerfHud | ⛔ não se aplica | Métricas de navegador; use as ferramentas de dev do React Native. |
 | PinInput | ✅ portado | exportado por `src/sdk` |
-| Popover | ⏳ pendente |  |
+| Popover | ✅ portado | exportado por `src/sdk` |
 | Portal | ⛔ não se aplica | Sem DOM; overlays usam Modal ou o host do navegador. |
 | PostInstallPrompt | ⛔ não se aplica | Instalação de PWA; o app nativo vem da loja. |
 | Progress | ✅ portado | exportado por `src/sdk` |
@@ -110,7 +110,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Radio | ✅ portado | exportado por `src/sdk` |
 | RangeSlider | ✅ portado | exportado por `src/sdk` |
 | RatingStars | ✅ portado | exportado por `src/sdk` |
-| RefreshIndicator | ⏳ pendente |  |
+| RefreshIndicator | ✅ portado | exportado por `src/sdk` |
 | RelativeTime | ✅ portado | exportado por `src/sdk` |
 | Resizable | ⛔ não se aplica | Painéis redimensionáveis por ponteiro não se aplicam ao mobile. |
 | Responsive | ⏳ pendente |  |
@@ -136,7 +136,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | StepperInput | ✅ portado | exportado por `src/sdk` |
 | StorageUsage | ⛔ não se aplica | Depende da Storage API do navegador. |
 | Switch | ✅ portado | exportado por `src/sdk` |
-| SyncStatusBadge | ⏳ pendente |  |
+| SyncStatusBadge | ✅ portado | exportado por `src/sdk` |
 | Table | ⛔ não se aplica | Use DataList. |
 | Tabs | ⏳ pendente |  |
 | Tag | ✅ portado | exportado por `src/sdk` |
@@ -146,8 +146,8 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Toast | 🔁 equivalente nativo | `ToastProvider / useToast` — A pasta web exporta ToastProvider e useToast; mesmos nomes e mesma API aqui, pilha sem portal. |
 | Toggle | ✅ portado | exportado por `src/sdk` |
 | ToggleGroup | ✅ portado | exportado por `src/sdk` |
-| Tooltip | ⏳ pendente |  |
-| Tour | ⏳ pendente |  |
+| Tooltip | ✅ portado | exportado por `src/sdk` |
+| Tour | ✅ portado | exportado por `src/sdk` |
 | Transfer | ⏳ pendente |  |
 | TreeView | ⏳ pendente |  |
 | TruncateText | ✅ portado | exportado por `src/sdk` |

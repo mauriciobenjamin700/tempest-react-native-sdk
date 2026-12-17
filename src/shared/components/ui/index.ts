@@ -167,6 +167,49 @@ export {
   type ToggleGroupProps,
   type ToggleGroupType,
 } from './ToggleGroup';
+export {
+  ContextMenu,
+  type ContextMenuItem,
+  type ContextMenuProps,
+  type ContextMenuTrigger,
+} from './ContextMenu';
+export {
+  DropdownMenu,
+  type DropdownMenuEntry,
+  type DropdownMenuPlacement,
+  type DropdownMenuProps,
+} from './DropdownMenu';
+export {
+  FloatingActionButton,
+  type FloatingActionButtonPosition,
+  type FloatingActionButtonProps,
+  type FloatingActionButtonSize,
+  type FloatingActionButtonVariant,
+} from './FloatingActionButton';
+export { Lightbox, type LightboxItem, type LightboxProps } from './Lightbox';
+export {
+  OfflineIndicator,
+  type OfflineIndicatorPosition,
+  type OfflineIndicatorProps,
+} from './OfflineIndicator';
+export { Popover, type PopoverPlacement, type PopoverProps } from './Popover';
+export { RefreshIndicator, type RefreshIndicatorProps } from './RefreshIndicator';
+export {
+  SyncStatusBadge,
+  type SyncStatusBadgeProps,
+  type SyncStatusBadgeSource,
+  type SyncStatusBadgeState,
+  type SyncStatusBadgeTone,
+} from './SyncStatusBadge';
+export { Tooltip, type TooltipPlacement, type TooltipProps } from './Tooltip';
+export {
+  Tour,
+  TourTarget,
+  type TourPlacement,
+  type TourProps,
+  type TourStep,
+  type TourTargetProps,
+} from './Tour';
 export { RangeSlider, type RangeSliderProps, type RangeValue } from './RangeSlider';
 export { Slider, type SliderProps } from './Slider';
 export {
