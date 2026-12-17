@@ -29,6 +29,26 @@ npm run check:component-size # Enforces <= 150 lines per component index.tsx
 
 ---
 
+## iOS Without a Mac, an iPhone, or an Apple ID
+
+iOS **simulator** builds are unsigned, so they need no Apple Developer account and no local Xcode. EAS Build compiles them on a macOS machine in the cloud, using the `simulator` profile in [`eas.json`](./eas.json):
+
+```bash
+npx eas-cli@latest login   # free Expo account (not an Apple ID)
+npx eas-cli@latest init    # first time only: links the project to EAS (commit the app.json change)
+npm run build:ios:simulator
+```
+
+The build page on expo.dev lets you download the result: a simulator `.app` bundle, compressed. You can run it in two ways:
+
+- **In the browser, without a Mac:** upload the `.zip` or `.tar.gz` archive directly (without extracting it) to [Appetize.io](https://appetize.io), which runs iOS simulators in the cloud (the free plan has a limited number of minutes per month).
+- **On a Mac with Xcode:** `npx eas-cli@latest build:run -p ios --latest` installs the latest build on the simulator.
+
+> [!NOTE]
+> A simulator build **cannot** be installed on a physical iPhone, and it cannot be sent to TestFlight or the App Store. Device builds have to be signed, which requires an Apple Developer Program membership. With one, `npx eas-cli@latest build -p ios --profile production` and `npx eas-cli@latest submit` still run entirely in the cloud, with no Mac needed. The free EAS plan limits the number of builds per month.
+
+---
+
 ## Architecture
 
 ```text
