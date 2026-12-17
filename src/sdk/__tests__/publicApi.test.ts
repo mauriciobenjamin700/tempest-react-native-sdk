@@ -179,4 +179,10 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.createHttpClient).toBe('function');
     expect(typeof TempestSDK.createInMemoryCsrfAdapter).toBe('function');
   });
+
+  it('keeps the iOS-only entry (@/sdk/ios) out of the root', () => {
+    expect('GlassSurface' in TempestSDK).toBe(false);
+    expect('SFSymbol' in TempestSDK).toBe(false);
+    expect('triggerHaptic' in TempestSDK).toBe(false);
+  });
 });
