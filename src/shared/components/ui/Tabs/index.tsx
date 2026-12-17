@@ -1,13 +1,15 @@
-import type { ReactNode } from 'react';
-import { Pressable, ScrollView, type StyleProp, Text, View, type ViewStyle } from 'react-native';
+import { type ReactNode, useId } from 'react';
+import { ScrollView, type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { useStyles, useTheme } from '@/shared/hooks';
-import { renderTextChildren, textOf } from '@/shared/utils';
+import { renderTextChildren } from '@/shared/utils';
 
 import { themedTextWrap } from '../internal/themedTextWrap';
 import { useControllableState } from '../internal/useControllableState';
 import { createStyles } from './styles.module';
+import { TabButton } from './TabButton';
 import { useRevealActiveTab } from './useRevealActiveTab';
+import { useTabKeyboard } from './useTabKeyboard';
 
 /** One tab of {@link Tabs}. Same shape as the web SDK. */
 export type TabItem = {
@@ -22,10 +24,10 @@ export type TabItem = {
  * `onChange` or uncontrolled via `defaultId`.
  *
  * Platform divergences: `className` becomes `style` (plus `testID`).
- * `activation` drives the web SDK's arrow-key navigation, which touch
- * platforms do not have; it is accepted for parity and has no effect here,
- * since a press always activates. This is a content-tabs component: it does
- * not touch Expo Router (use `AppTabs` for router tabs).
+ * `activation` drives arrow-key navigation on web (`'automatic'` activates
+ * on focus, `'manual'` moves focus without activating) and has no effect on
+ * touch platforms, where a press always activates. This is a content-tabs
+ * component: it does not touch Expo Router (use `AppTabs` for router tabs).
  */
 export type TabsProps = {
   items: TabItem[];
@@ -60,10 +62,11 @@ export function Tabs({
   activeId,
   onChange,
   variant = 'underline',
-  activation: _activation,
+  activation = 'automatic',
   style,
   testID,
 }: TabsProps) {
+  const instanceId = useId();
   const styles = useStyles(createStyles);
   const theme = useTheme();
   const firstEnabled = items.find((item) => !item.disabled);
@@ -75,11 +78,20 @@ export function Tabs({
     }
   );
   const active = items.find((item) => item.id === current) ?? firstEnabled;
-  const { scrollRef, onListLayout, onScroll, onTabLayout } = useRevealActiveTab(
+  const { scrollRef, reveal, onListLayout, onScroll, onTabLayout } = useRevealActiveTab(
     active?.id,
     theme.spacing.lg
   );
+  const getKeyboardProps = useTabKeyboard({
+    items,
+    activeId: active?.id,
+    activation,
+    onActivate: (id) => setCurrent(id),
+    reveal,
+  });
   const pill = variant === 'pill';
+  const tabId = (id: string) => `${instanceId}-tab-${id}`;
+  const activePanelId = active ? `${instanceId}-panel-${active.id}` : undefined;
 
   return (
     <View testID={testID} style={[styles.root, style]}>
@@ -93,42 +105,28 @@ export function Tabs({
         onLayout={onListLayout}
         onScroll={onScroll}
         scrollEventThrottle={32}>
-        {items.map((item) => {
-          const selected = item.id === active?.id;
-          const disabled = Boolean(item.disabled);
-          return (
-            <Pressable
-              key={item.id}
-              nativeID={`tab-${item.id}`}
-              accessibilityRole="tab"
-              accessibilityLabel={textOf(item.label)}
-              accessibilityState={{ selected, disabled }}
-              disabled={disabled}
-              onLayout={onTabLayout(item.id)}
-              onPress={() => setCurrent(item.id)}
-              style={({ pressed }) => [
-                styles.tab,
-                pill && styles.tabPill,
-                selected && (pill ? styles.tabPillActive : styles.tabActive),
-                pressed && !selected && styles.tabPressed,
-                disabled && styles.tabDisabled,
-              ]}>
-              {renderTextChildren(item.label, (text) => (
-                <Text
-                  numberOfLines={1}
-                  style={[
-                    styles.label,
-                    selected && (pill ? styles.labelPillActive : styles.labelActive),
-                  ]}>
-                  {text}
-                </Text>
-              ))}
-            </Pressable>
-          );
-        })}
+        {items.map((item, index) => (
+          <TabButton
+            key={item.id}
+            tabId={tabId(item.id)}
+            label={item.label}
+            selected={item.id === active?.id}
+            disabled={Boolean(item.disabled)}
+            pill={pill}
+            panelId={activePanelId}
+            keyboardProps={getKeyboardProps(index, item.id)}
+            onLayout={onTabLayout(item.id)}
+            onPress={() => setCurrent(item.id)}
+            styles={styles}
+          />
+        ))}
       </ScrollView>
       {active ? (
-        <View role="tabpanel" nativeID={`panel-${active.id}`} aria-labelledby={`tab-${active.id}`}>
+        <View
+          key={active.id}
+          role="tabpanel"
+          nativeID={activePanelId}
+          aria-labelledby={tabId(active.id)}>
           {renderTextChildren(active.content, themedTextWrap)}
         </View>
       ) : null}

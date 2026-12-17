@@ -5,7 +5,7 @@ import type { AppTheme } from '@/styles';
 export function createStyles(theme: AppTheme) {
   return StyleSheet.create({
     sidebar: {
-      flexGrow: 1,
+      height: '100%',
       backgroundColor: theme.colors.surface,
       borderRightWidth: StyleSheet.hairlineWidth,
       borderRightColor: theme.colors.border,
@@ -45,6 +45,7 @@ export function createStyles(theme: AppTheme) {
       paddingTop: theme.spacing.md,
     },
     item: {
+      minHeight: 44,
       flexDirection: 'row',
       alignItems: 'center',
       gap: theme.spacing.md,

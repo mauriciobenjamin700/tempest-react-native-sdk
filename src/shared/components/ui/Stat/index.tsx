@@ -32,7 +32,7 @@ export type StatProps = {
   higherIsBetter?: boolean;
   /** Supporting line below the value. */
   hint?: ReactNode;
-  /** Leading icon next to the label. */
+  /** Leading icon next to the label. Text-like values are wrapped in a `Text`. */
   icon?: ReactNode;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -95,7 +95,11 @@ export function Stat({
   return (
     <View testID={testID} style={[styles.stat, style]}>
       <View style={styles.header}>
-        {icon ? <View style={styles.icon}>{icon}</View> : null}
+        {icon ? (
+          <View style={styles.icon}>
+            <Slot node={icon} style={styles.label} />
+          </View>
+        ) : null}
         <Slot node={label} style={styles.label} />
       </View>
       <View style={styles.row}>

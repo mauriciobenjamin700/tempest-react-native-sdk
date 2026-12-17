@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import type { WizardControls, WizardStep } from './types';
 
@@ -15,7 +15,9 @@ export type UseWizardControlsOptions = {
  * State machine of `Wizard`, ported from the web SDK body: the active index
  * (controlled or not), the async gate before advancing and the completion
  * call. A gate that throws counts as "not allowed", so a `validate` wired to a
- * network check never strands the user on a half-advanced flow.
+ * network check never strands the user on a half-advanced flow. Concurrent
+ * forward calls are ignored while a gate or `onComplete` is pending, and
+ * going back or unmounting cancels any in-flight forward transition.
  *
  * @returns The controls handed to step bodies and `renderActions`.
  */
@@ -29,6 +31,18 @@ export function useWizardControls({
   const isControlled = activeIndex !== undefined;
   const [internalIndex, setInternalIndex] = useState(defaultActiveIndex);
   const [validating, setValidating] = useState(false);
+  const runIdRef = useRef(0);
+  const pendingRef = useRef(false);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      runIdRef.current += 1;
+    };
+  }, []);
+
   const current = Math.max(
     0,
     Math.min(isControlled ? activeIndex : internalIndex, steps.length - 1)
@@ -40,6 +54,12 @@ export function useWizardControls({
     onStepChange?.(index, steps[index]);
   };
 
+  const cancelPending = (): void => {
+    runIdRef.current += 1;
+    pendingRef.current = false;
+    setValidating(false);
+  };
+
   const runValidate = async (candidate: WizardStep): Promise<boolean> => {
     if (!candidate.validate) return true;
     setValidating(true);
@@ -47,35 +67,62 @@ export function useWizardControls({
       return await candidate.validate();
     } catch {
       return false;
-    } finally {
-      setValidating(false);
     }
   };
 
   const next = async (): Promise<void> => {
-    if (!(await runValidate(step))) return;
-    if (current === steps.length - 1) {
-      await onComplete?.();
-      return;
+    if (pendingRef.current) return;
+    const runId = ++runIdRef.current;
+    pendingRef.current = true;
+    try {
+      const ok = await runValidate(step);
+      if (!mountedRef.current || runIdRef.current !== runId || !ok) return;
+      if (current === steps.length - 1) {
+        const completion = onComplete?.();
+        if (completion) {
+          setValidating(true);
+          await completion;
+        }
+        return;
+      }
+      moveTo(current + 1);
+    } finally {
+      if (runIdRef.current === runId) {
+        pendingRef.current = false;
+        if (mountedRef.current) setValidating(false);
+      }
     }
-    moveTo(current + 1);
   };
 
   const back = (): void => {
-    if (current > 0) moveTo(current - 1);
+    if (current === 0) return;
+    cancelPending();
+    moveTo(current - 1);
   };
 
   const goTo = async (index: number): Promise<void> => {
     const target = Math.max(0, Math.min(index, steps.length - 1));
     if (target === current) return;
     if (target < current) {
+      cancelPending();
       moveTo(target);
       return;
     }
-    for (let i = current; i < target; i += 1) {
-      if (!(await runValidate(steps[i]))) return;
+    if (pendingRef.current) return;
+    const runId = ++runIdRef.current;
+    pendingRef.current = true;
+    try {
+      for (let i = current; i < target; i += 1) {
+        const ok = await runValidate(steps[i]);
+        if (!mountedRef.current || runIdRef.current !== runId || !ok) return;
+      }
+      moveTo(target);
+    } finally {
+      if (runIdRef.current === runId) {
+        pendingRef.current = false;
+        if (mountedRef.current) setValidating(false);
+      }
     }
-    moveTo(target);
   };
 
   return {

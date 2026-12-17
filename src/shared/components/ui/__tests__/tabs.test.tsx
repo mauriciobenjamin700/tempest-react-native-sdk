@@ -66,10 +66,11 @@ describe('Tabs', () => {
 
   test('labels the panel with its tab', async () => {
     const { getByRole, getByText } = await render(<Tabs items={items} />);
-    expect(getByRole('tab', { name: 'Dados' }).props.nativeID).toBe('tab-info');
+    const tabId = getByRole('tab', { name: 'Dados' }).props.nativeID;
+    expect(tabId).toMatch(/-tab-info$/);
     const panel = getByText('painel dados').parent;
     expect(panel?.props.role).toBe('tabpanel');
-    expect(panel?.props['aria-labelledby']).toBe('tab-info');
+    expect(panel?.props['aria-labelledby']).toBe(tabId);
   });
 
   test('scrolls the list to reveal the active tab past the visible edge', async () => {

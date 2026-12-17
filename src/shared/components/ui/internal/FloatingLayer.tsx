@@ -2,7 +2,6 @@ import { type ReactNode, useState } from 'react';
 import {
   type LayoutChangeEvent,
   Modal,
-  Pressable,
   StyleSheet,
   type StyleProp,
   useWindowDimensions,
@@ -18,10 +17,15 @@ import {
   type AnchorSize,
   computeAnchorPosition,
 } from './anchorPosition';
+import { OverlayBackdrop } from './OverlayBackdrop';
+import { useOverlayInsets } from './useOverlayInsets';
+import { useRestoreFocus } from './useRestoreFocus';
 
 /** Props of {@link FloatingLayer}. */
 export type FloatingLayerProps = Omit<ViewProps, 'style' | 'children'> & {
   visible: boolean;
+  /** Accessible name applied to the host `Modal`. */
+  label?: string;
   /** Anchor in window coordinates; `null` keeps the panel invisible until measured. */
   anchor: AnchorRect | null;
   side?: AnchorSide;
@@ -49,6 +53,7 @@ export type FloatingLayerProps = Omit<ViewProps, 'style' | 'children'> & {
  */
 export function FloatingLayer({
   visible,
+  label,
   anchor,
   side = 'bottom',
   align = 'center',
@@ -60,7 +65,9 @@ export function FloatingLayer({
   children,
   ...rest
 }: FloatingLayerProps) {
+  useRestoreFocus();
   const viewport = useWindowDimensions();
+  const insets = useOverlayInsets();
   const [size, setSize] = useState<AnchorSize | null>(null);
 
   const onLayout = (event: LayoutChangeEvent): void => {
@@ -70,10 +77,34 @@ export function FloatingLayer({
     }
   };
 
-  const position =
-    anchor && size
-      ? computeAnchorPosition({ anchor, floating: size, viewport, side, align, offset, margin })
+  const safeViewport: AnchorSize = {
+    width: Math.max(0, viewport.width - insets.left - insets.right),
+    height: Math.max(0, viewport.height - insets.top - insets.bottom),
+  };
+  const maxHeight = Math.max(0, safeViewport.height - margin * 2);
+  const shiftedAnchor = anchor
+    ? {
+        x: anchor.x - insets.left,
+        y: anchor.y - insets.top,
+        width: anchor.width,
+        height: anchor.height,
+      }
+    : null;
+  const computed =
+    shiftedAnchor && size
+      ? computeAnchorPosition({
+          anchor: shiftedAnchor,
+          floating: size,
+          viewport: safeViewport,
+          side,
+          align,
+          offset,
+          margin,
+        })
       : null;
+  const position = computed
+    ? { top: computed.top + insets.top, left: computed.left + insets.left }
+    : null;
 
   return (
     <Modal
@@ -81,18 +112,20 @@ export function FloatingLayer({
       visible={visible}
       animationType="none"
       statusBarTranslucent
+      aria-label={label}
       onRequestClose={onRequestClose}>
-      <Pressable
+      <OverlayBackdrop
         testID="floating-layer-backdrop"
-        accessible={false}
         style={StyleSheet.absoluteFill}
         onPress={onBackdropPress}
       />
       <View
         {...rest}
+        onAccessibilityEscape={rest.onAccessibilityEscape ?? onRequestClose}
         onLayout={onLayout}
         style={[
           layerStyles.panel,
+          { maxHeight },
           style,
           position ? { top: position.top, left: position.left } : layerStyles.hidden,
         ]}>

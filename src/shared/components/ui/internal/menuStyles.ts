@@ -8,6 +8,7 @@ export function createMenuStyles(theme: AppTheme) {
     menu: {
       minWidth: 180,
       maxWidth: 300,
+      flexShrink: 1,
       paddingVertical: theme.spacing.xs,
       borderRadius: theme.radius.md,
       borderWidth: 1,

@@ -18,17 +18,20 @@ export type ComboboxAriaState = {
  * @param listId - `nativeID` of the listbox.
  * @param state - {@link ComboboxAriaState}.
  * @param invalid - Whether the field has an error.
+ * @param describedBy - `nativeID` of the helper or error message, if any.
  * @returns Props to spread on the input.
  */
 export function comboboxAria(
   listId: string,
   { open, activeIndex, filtered }: ComboboxAriaState,
-  invalid: boolean
+  invalid: boolean,
+  describedBy?: string
 ): WebAriaProps {
   return webAriaProps({
     'aria-autocomplete': 'list',
     'aria-controls': listId,
     'aria-invalid': invalid || undefined,
+    'aria-describedby': describedBy,
     'aria-activedescendant':
       open && activeIndex < filtered.length ? pickerOptionId(listId, activeIndex) : undefined,
   });

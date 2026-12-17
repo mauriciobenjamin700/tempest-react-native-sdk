@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import { useControllableState } from '../internal/useControllableState';
 import type { SelectBaseProps, SelectOption } from './types';
 
@@ -44,10 +46,12 @@ export function useSelectValue({
     defaultValue === undefined ? fallback : String(defaultValue),
     onChange
   );
-  const current = value === undefined && stored === '' ? fallback : stored;
+  const [touched, setTouched] = useState(false);
+  const current = value === undefined && !touched && stored === '' ? fallback : stored;
   const selectedIndex = entries.findIndex((option) => String(option.value) === current);
 
   function choose(next: string): void {
+    setTouched(true);
     if (next !== current) {
       setCurrent(next);
     }

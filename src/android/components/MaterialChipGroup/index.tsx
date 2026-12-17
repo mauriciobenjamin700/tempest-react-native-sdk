@@ -68,7 +68,7 @@ function MaterialChipGroupImpl({
       role={type === 'single' ? 'radiogroup' : 'group'}
       accessibilityLabel={accessibilityLabel}
       style={style}>
-      <Host matchContents={{ vertical: true }}>
+      <Host matchContents={{ vertical: true }} colorScheme={theme.mode}>
         <FlowRow horizontalArrangement={{ spacedBy: theme.spacing.sm }}>
           {options.map((option) => (
             <FilterChip

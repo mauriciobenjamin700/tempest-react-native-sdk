@@ -28,7 +28,9 @@ export function createMonthGridStyles(theme: AppTheme) {
       ...theme.typography.smallBold,
       color: theme.colors.text,
       textAlign: 'center',
-      textTransform: 'capitalize',
+      flex: 1,
+    },
+    titleSpacer: {
       flex: 1,
     },
     table: {

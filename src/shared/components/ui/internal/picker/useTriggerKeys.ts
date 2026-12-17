@@ -3,6 +3,7 @@ import type { KeyDownEvent } from 'react-native';
 
 import type { PickerOption } from './foldText';
 import type { PickerState } from './usePickerState';
+import { swallowEscapeKeyUp } from './webKeys';
 
 /** Handlers {@link useTriggerKeys} hands back for a `PickerTrigger`. */
 export type TriggerKeyHandlers = {
@@ -45,6 +46,10 @@ export function useTriggerKeys<O extends PickerOption>(
         picker.handleKey('Enter');
       }
     } else if (picker.handleKey(key)) {
+      if (key === 'Escape') {
+        swallowEscapeKeyUp();
+        event.stopPropagation?.();
+      }
       event.preventDefault();
     }
   }

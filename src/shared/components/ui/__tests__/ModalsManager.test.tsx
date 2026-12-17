@@ -130,4 +130,36 @@ describe('ModalsProvider / useModals', () => {
     });
     expect(screen.getAllByText('Único')).toHaveLength(1);
   });
+
+  it('keeps a confirm dialog loading lock when a modal below it closes', async () => {
+    const api = await renderProvider();
+    let resolve: () => void = () => undefined;
+    const onConfirm = jest.fn(
+      () =>
+        new Promise<void>((done) => {
+          resolve = done;
+        })
+    );
+    let baseId = '';
+    await act(async () => {
+      baseId = api.open({ title: 'Base', children: 'Corpo base' });
+      api.confirm({ title: 'Confirmar ação?', message: 'Aguarde.', onConfirm });
+    });
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Confirmar' }));
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      api.close(baseId);
+    });
+    expect(screen.queryByText('Corpo base')).toBeNull();
+
+    const confirm = screen.getByRole('button', { name: 'Confirmar' });
+    expect(confirm.props.accessibilityState).toMatchObject({ disabled: true, busy: true });
+    await fireEvent.press(confirm);
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+
+    await act(async () => resolve());
+    await waitFor(() => expect(screen.queryByText('Aguarde.')).toBeNull());
+  });
 });
