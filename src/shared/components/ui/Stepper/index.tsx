@@ -1,9 +1,10 @@
 import { Fragment, type ReactNode } from 'react';
-import { Pressable, type StyleProp, View, type ViewStyle } from 'react-native';
+import { Platform, Pressable, type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '@/shared/hooks';
 import { textOf } from '@/shared/utils';
 
+import { useViewportBreakpoint } from '../internal/breakpoints';
 import { StepContent } from './StepContent';
 import { createStyles } from './styles.module';
 
@@ -20,7 +21,9 @@ export type StepItem = {
  *
  * Platform divergences: `className` becomes `style`. The `<ol>`/`<li>` list
  * semantics become `role="list"`/`"listitem"`; the active step exposes
- * `accessibilityState.selected` (React Native has no `aria-current="step"`).
+ * `aria-current="step"` on web and `accessibilityState.selected` on native.
+ * Below 640 dp (`sm`), a horizontal `Stepper` switches to vertical layout so
+ * labels do not squeeze into narrow columns.
  */
 export type StepperProps = {
   steps: StepItem[];
@@ -69,7 +72,9 @@ export function Stepper({
   style,
 }: StepperProps) {
   const styles = useStyles(createStyles);
-  const horizontal = orientation === 'horizontal';
+  const { below } = useViewportBreakpoint();
+  const horizontal = orientation === 'horizontal' && !below('sm');
+  const isWeb = Platform.OS === 'web';
 
   return (
     <View role="list" style={[horizontal ? styles.horizontal : styles.vertical, style]}>
@@ -87,12 +92,16 @@ export function Stepper({
         );
         const stepStyle = [styles.step, horizontal && styles.stepHorizontal];
         const label = stepAccessibilityLabel(step);
+        const currentAria: Record<string, string> =
+          isWeb && active ? { 'aria-current': 'step' } : {};
         return (
           <Fragment key={index}>
             {onStepClick ? (
               <View role="listitem" style={horizontal && styles.stepHorizontal}>
                 <Pressable
+                  {...currentAria}
                   role="button"
+                  hitSlop={{ top: 8, bottom: 8 }}
                   accessibilityLabel={label}
                   accessibilityState={{ selected: active }}
                   onPress={() => onStepClick(index)}
@@ -102,7 +111,9 @@ export function Stepper({
               </View>
             ) : (
               <View
+                {...currentAria}
                 role="listitem"
+                accessible={Boolean(label)}
                 accessibilityLabel={label}
                 accessibilityState={{ selected: active }}
                 style={stepStyle}>
