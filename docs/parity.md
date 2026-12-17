@@ -9,7 +9,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 
 | Categoria | Total | ✅ | 🔁 | 🍎 | 🤖 | ⛔ | ⏳ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Componentes | 140 | 25 | 3 | 0 | 0 | 24 | 88 |
+| Componentes | 140 | 31 | 3 | 0 | 0 | 24 | 82 |
 | Hooks | 56 | 0 | 0 | 0 | 0 | 17 | 39 |
 | Módulos | 42 | 0 | 0 | 0 | 0 | 4 | 38 |
 
@@ -19,7 +19,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | --- | --- | --- |
 | Accordion | ⏳ pendente |  |
 | AIChat | ⏳ pendente |  |
-| Alert | ⏳ pendente |  |
+| Alert | ✅ portado | exportado por `src/sdk` |
 | AppBar | ⏳ pendente |  |
 | AppShell | ⏳ pendente |  |
 | AspectRatio | ✅ portado | exportado por `src/sdk` |
@@ -30,7 +30,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Avatar | ✅ portado | exportado por `src/sdk` |
 | AvatarGroup | ✅ portado | exportado por `src/sdk` |
 | Badge | ✅ portado | exportado por `src/sdk` |
-| Banner | ⏳ pendente |  |
+| Banner | ✅ portado | exportado por `src/sdk` |
 | BarcodeScanner | ⏳ pendente |  |
 | BarList | ⏳ pendente |  |
 | BottomNavigation | 🔁 equivalente nativo | `AppTabs` — Abas nativas do Expo Router. |
@@ -63,7 +63,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | DropdownMenu | ⏳ pendente |  |
 | Dropzone | ⛔ não se aplica | Arrastar e soltar arquivos; no mobile use FileUpload/seletor de arquivos. |
 | EmptyState | ✅ portado | exportado por `src/sdk` |
-| ErrorState | ⏳ pendente |  |
+| ErrorState | ✅ portado | exportado por `src/sdk` |
 | ErrorText | ✅ portado | exportado por `src/sdk` |
 | FileUpload | ⏳ pendente |  |
 | FilterBar | ⏳ pendente |  |
@@ -105,7 +105,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Popover | ⏳ pendente |  |
 | Portal | ⛔ não se aplica | Sem DOM; overlays usam Modal ou o host do navegador. |
 | PostInstallPrompt | ⛔ não se aplica | Instalação de PWA; o app nativo vem da loja. |
-| Progress | ⏳ pendente |  |
+| Progress | ✅ portado | exportado por `src/sdk` |
 | QRCode | ⏳ pendente |  |
 | Radio | ✅ portado | exportado por `src/sdk` |
 | RangeSlider | ⏳ pendente |  |
@@ -126,11 +126,11 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | ShareButton | ⏳ pendente |  |
 | Sidebar | ⏳ pendente |  |
 | SignaturePad | ⏳ pendente |  |
-| Skeleton | ⏳ pendente |  |
+| Skeleton | ✅ portado | exportado por `src/sdk` |
 | Slider | ⏳ pendente |  |
 | Spacer | ✅ portado | exportado por `src/sdk` |
 | Sparkline | ⏳ pendente |  |
-| Spinner | ⏳ pendente |  |
+| Spinner | ✅ portado | exportado por `src/sdk` |
 | Stat | ⏳ pendente |  |
 | Stepper | ⏳ pendente |  |
 | StepperInput | ⏳ pendente |  |

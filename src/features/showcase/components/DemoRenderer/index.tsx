@@ -8,6 +8,7 @@ import { CameraDemo } from '../demos/CameraDemo';
 import { CardsListsDemo } from '../demos/CardsListsDemo';
 import { ChoiceControlsDemo } from '../demos/ChoiceControlsDemo';
 import { DisplayDemo } from '../demos/DisplayDemo';
+import { FeedbackDisplayDemo } from '../demos/FeedbackDisplayDemo';
 import { FormControlsDemo } from '../demos/FormControlsDemo';
 import { FoundationsDemo } from '../demos/FoundationsDemo';
 import { LayoutDisplayDemo } from '../demos/LayoutDisplayDemo';
@@ -46,6 +47,8 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <CameraDemo />;
     case 'masks':
       return <MasksDemo />;
+    case 'feedback-display':
+      return <FeedbackDisplayDemo />;
     case 'choice-controls':
       return <ChoiceControlsDemo />;
     case 'layout-display':

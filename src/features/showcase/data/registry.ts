@@ -74,6 +74,20 @@ const custom = createTheme('light', { colors: { accent: '#4F6EF7' } });`,
     tags: ['avatar', 'empty', 'text', 'view', 'link', 'typography'],
   },
   {
+    slug: 'feedback-display',
+    name: 'Feedback & Loading',
+    category: 'UI Primitives',
+    description:
+      'Alert e Banner com tons semânticos, ErrorState com retry, Progress determinado/indeterminado, Spinner e Skeleton que respeitam reduced motion.',
+    importPath: '@/shared/components/ui',
+    snippet: `import { Alert, Banner, ErrorState, Progress, Skeleton, Spinner } from '@/shared/components/ui';
+
+<Alert variant="success" title="Salvo" description="Alterações aplicadas." onClose={hide} />
+<Progress value={uploaded} max={total} label="Enviando arquivo" showLabel />
+<ErrorState onRetry={refetch} />`,
+    tags: ['alert', 'banner', 'error', 'progress', 'spinner', 'skeleton', 'loading', 'feedback'],
+  },
+  {
     slug: 'layout-display',
     name: 'Layout & Display',
     category: 'UI Primitives',

@@ -14,6 +14,7 @@ export type ShowcaseSlug =
   | 'modal-sheet'
   | 'camera'
   | 'masks'
+  | 'feedback-display'
   | 'choice-controls'
   | 'layout-display';
 
