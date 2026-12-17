@@ -91,6 +91,18 @@ describe('TreeView', () => {
     ]);
   });
 
+  test('strings translate the expand/collapse action labels', async () => {
+    const { getByRole } = await render(
+      <TreeView nodes={nodes} strings={{ expand: 'Expand', collapse: 'Collapse' }} />
+    );
+    const row = getByRole('treeitem', { name: 'Vendas' });
+    expect(row.props.accessibilityActions).toEqual([{ name: 'expand', label: 'Expand' }]);
+    await fireEvent(row, 'accessibilityAction', { nativeEvent: { actionName: 'expand' } });
+    expect(getByRole('treeitem', { name: 'Vendas' }).props.accessibilityActions).toEqual([
+      { name: 'collapse', label: 'Collapse' },
+    ]);
+  });
+
   test('keyboard map: arrows expand, collapse and move focus; Enter selects', async () => {
     const onSelect = jest.fn();
     const { getByRole, queryByText } = await render(
