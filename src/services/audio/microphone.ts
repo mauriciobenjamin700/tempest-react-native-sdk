@@ -22,13 +22,27 @@ export function isMediaCaptureSupported(): boolean {
   return scope.navigator?.mediaDevices !== undefined && scope.isSecureContext !== false;
 }
 
+/** Options of {@link requestMicrophoneAccess}. */
+export interface RequestMicrophoneAccessOptions {
+  /**
+   * Switch the audio session into recording mode once granted. Default
+   * `true`; `useMicrophone` passes `false` so it can skip the switch when the
+   * request went stale (stopped or unmounted) during the permission prompt.
+   */
+  enableRecording?: boolean;
+}
+
 /**
  * Ask for microphone permission and switch the audio session into recording mode
  * (`allowsRecording`, iOS needs it before `prepareToRecordAsync`).
  *
+ * @param options - `enableRecording` (default `true`).
  * @returns `null` when granted, otherwise the classified error.
  */
-export async function requestMicrophoneAccess(): Promise<MediaAccessError | null> {
+export async function requestMicrophoneAccess(
+  options: RequestMicrophoneAccessOptions = {}
+): Promise<MediaAccessError | null> {
+  const { enableRecording = true } = options;
   if (!isMediaCaptureSupported()) {
     return { kind: 'unsupported', message: 'Microphone is unavailable in this environment.' };
   }
@@ -38,7 +52,7 @@ export async function requestMicrophoneAccess(): Promise<MediaAccessError | null
     if (!response.granted) {
       return { kind: 'permission-denied', message: 'Microphone permission was denied.' };
     }
-    await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+    if (enableRecording) await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
     return null;
   } catch (error) {
     return { kind: 'unknown', message: error instanceof Error ? error.message : 'Microphone failed to start.' };

@@ -1289,6 +1289,7 @@ export {
   type AudioRecording,
   type MediaAccessError,
   type MediaAccessErrorKind,
+  type RequestMicrophoneAccessOptions,
   type MicrophoneStatus,
   type MicrophoneStream,
   type PlayAudioOptions,

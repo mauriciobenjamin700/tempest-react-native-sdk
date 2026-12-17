@@ -67,6 +67,11 @@ const MICROPHONE_TOKEN: MicrophoneStream = Object.freeze({ kind: 'microphone' as
  * recording is over; the recorder cancels an in-flight take when `stream`
  * goes `null`.
  *
+ * Every request carries a generation number that `stop()` and unmount bump:
+ * a request still waiting on the permission prompt when the user stops (or
+ * the component unmounts) never turns recording mode on nor reports
+ * `'ready'`, and unmounting with the session open switches it back off too.
+ *
  * @param options - `autoStart` and per-kind error messages.
  * @returns Status, token, error and actions.
  */
@@ -75,27 +80,50 @@ export function useMicrophone(options: UseMicrophoneOptions = {}): UseMicrophone
   const [status, setStatus] = useState<MicrophoneStatus>(autoStart ? 'requesting' : 'idle');
   const [error, setError] = useState<MediaAccessError | null>(null);
   const messagesRef = useRef(messages);
-  const aliveRef = useRef(true);
+  const generation = useRef(0);
+  const sessionOpen = useRef(false);
 
   useEffect(() => {
     messagesRef.current = messages;
   }, [messages]);
 
-  useEffect(() => {
-    aliveRef.current = true;
-    return () => {
-      aliveRef.current = false;
-    };
-  }, []);
+  useEffect(
+    () => () => {
+      generation.current += 1;
+      if (sessionOpen.current) {
+        sessionOpen.current = false;
+        void setAudioModeAsync({ allowsRecording: false }).catch(() => undefined);
+      }
+    },
+    []
+  );
 
   const request = useCallback((): void => {
-    void requestMicrophoneAccess().then((failure) => {
-      if (!aliveRef.current) return;
+    generation.current += 1;
+    const current = generation.current;
+    const fail = (failure: MediaAccessError): void => {
+      setError({ kind: failure.kind, message: messagesRef.current?.[failure.kind] ?? failure.message });
+      setStatus('error');
+    };
+    void requestMicrophoneAccess({ enableRecording: false }).then(async (failure) => {
+      if (current !== generation.current) return;
       if (failure) {
-        setError({ kind: failure.kind, message: messagesRef.current?.[failure.kind] ?? failure.message });
-        setStatus('error');
+        fail(failure);
         return;
       }
+      try {
+        await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+      } catch (error) {
+        if (current === generation.current) {
+          fail({ kind: 'unknown', message: error instanceof Error ? error.message : 'Microphone failed to start.' });
+        }
+        return;
+      }
+      if (current !== generation.current) {
+        void setAudioModeAsync({ allowsRecording: false }).catch(() => undefined);
+        return;
+      }
+      sessionOpen.current = true;
       setStatus('ready');
     });
   }, []);
@@ -107,6 +135,8 @@ export function useMicrophone(options: UseMicrophoneOptions = {}): UseMicrophone
   }, [request]);
 
   const stop = useCallback((): void => {
+    generation.current += 1;
+    sessionOpen.current = false;
     setStatus('idle');
     void setAudioModeAsync({ allowsRecording: false }).catch(() => undefined);
   }, []);
