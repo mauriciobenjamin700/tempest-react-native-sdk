@@ -29,7 +29,7 @@ function ToastProbe() {
 describe('AppProviders', () => {
   it('mounts the toast stack at the app root so any screen can call useToast', async () => {
     await render(
-      <AppProviders storage={createMemoryStorage()} initialThemePreference="light">
+      <AppProviders storage={createMemoryStorage()} theme={{ defaultTheme: 'light' }}>
         <ToastProbe />
       </AppProviders>
     );

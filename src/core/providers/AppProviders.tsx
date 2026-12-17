@@ -1,9 +1,13 @@
 import { ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { type PropsWithChildren, useMemo } from 'react';
+import { type PropsWithChildren, type ReactNode, useMemo } from 'react';
 
+import { ErrorBoundary, type ErrorBoundaryProps } from '@/services/error-boundary';
+import { I18nProvider, type I18nProviderProps } from '@/services/i18n';
+import { QueryProvider, type QueryProviderProps } from '@/services/query';
 import { ToastProvider } from '@/shared/components/ui';
 import { useTheme } from '@/shared/hooks';
+import type { ThemePreference } from '@/styles';
 
 import {
   createNavigationTheme,
@@ -12,11 +16,53 @@ import {
 } from './TempestProvider';
 
 /**
- * Props of {@link AppProviders}: the `TempestProvider` props (storage, camera,
- * theme preference and overrides, default profile).
+ * Theme config of {@link AppProviders}, the native counterpart of the web
+ * `ThemeProviderProps`.
+ *
+ * - `defaultTheme` is the initial preference when nothing is stored, as on
+ *   the web (default `"system"`); it feeds `TempestProvider`'s
+ *   `initialThemePreference`.
+ * - `themeOverrides` customizes the light and dark themes built by
+ *   `createTheme`.
+ *
+ * Divergence: the web `storageKey`, `target`, `attribute` and `themeColor`
+ * write to `localStorage` and the DOM. Natively the preference is persisted by
+ * the `storage` adapter passed to {@link AppProviders}, and the status bar and
+ * the Expo Router navigation theme follow the resolved theme automatically.
  */
-export type AppProvidersProps = PropsWithChildren<TempestProviderProps>;
+export interface AppProvidersThemeOptions {
+  defaultTheme?: ThemePreference;
+  themeOverrides?: TempestProviderProps['themeOverrides'];
+}
 
+/**
+ * Props of {@link AppProviders}: the non-theme `TempestProvider` props
+ * (`storage`, `camera`, `defaultProfile`) plus the web SDK composition props.
+ */
+export interface AppProvidersProps
+  extends Pick<TempestProviderProps, 'storage' | 'camera' | 'defaultProfile'> {
+  children: ReactNode;
+  /**
+   * Query client config. Enabled by default with the SDK defaults; pass
+   * `false` to opt out (e.g. the app already mounts its own `QueryProvider`).
+   */
+  query?: Omit<QueryProviderProps, 'children'> | false;
+  /**
+   * Theme config. Enabled by default; pass `false` when the app already mounts
+   * its own `TempestProvider` above (then `storage`, `camera` and
+   * `defaultProfile` are ignored).
+   */
+  theme?: AppProvidersThemeOptions | false;
+  /** i18n config. Opt-in: provide `messages` (and optionally `locale`). */
+  i18n?: Omit<I18nProviderProps, 'children'>;
+  /** Top-level error boundary. Opt-in: provide a `fallback` to wrap the tree. */
+  errorBoundary?: Omit<ErrorBoundaryProps, 'children'>;
+}
+
+/**
+ * Syncs the Expo Router navigation theme and the status bar style with the
+ * nearest Tempest theme.
+ */
 function NavigationThemeBridge({ children }: PropsWithChildren) {
   const theme = useTheme();
 
@@ -31,30 +77,69 @@ function NavigationThemeBridge({ children }: PropsWithChildren) {
 }
 
 /**
- * Every app-wide provider in one element: `TempestProvider` (theme, user
- * preferences, camera, gesture handler and safe area roots), the Expo Router
- * navigation theme derived from the Tempest theme, the status bar style and a
- * screen-wide `ToastProvider` (bottom-center), so every screen can call
- * `useToast` with the stack positioned against the whole screen.
- * Mount it once in the root `_layout.tsx`.
+ * Composes the Tempest app-wide providers in one place, in the web SDK order:
+ * error boundary → query client → theme → i18n. Query and theme are on by
+ * default; i18n and the error boundary mount only when configured. Mount it
+ * once in the root `_layout.tsx`.
  *
- * Divergence from `tempest-react-sdk`: the web `AppProviders` composes
- * TanStack Query, theme, i18n and an error boundary through `query`, `theme`,
- * `i18n` and `errorBoundary` props. Those modules are not ported yet, so the
- * native component takes the `TempestProvider` props directly; the composition
- * props will be added as the modules land.
+ * The native "theme" layer is `TempestProvider` (theme, user preferences,
+ * camera, gesture handler and safe area roots). Inside it the Expo Router
+ * navigation theme and the status bar follow the Tempest theme, and a
+ * screen-wide `ToastProvider` (bottom-center) wraps the children, inside i18n,
+ * so every screen can call `useToast` with the stack positioned against the
+ * whole screen. The navigation bridge and
+ * the toast stack stay mounted when `theme` is `false`, reading the outer
+ * `TempestProvider`.
+ *
+ * The error boundary is outermost, as on the web, so its fallback renders
+ * with the default light theme from the theme context.
  *
  * @example
- * <AppProviders initialThemePreference="system">
+ * <AppProviders
+ *   theme={{ defaultTheme: 'system' }}
+ *   errorBoundary={{ fallback: <Crash /> }}
+ *   i18n={{ messages }}>
  *   <Stack />
  * </AppProviders>
  */
-export function AppProviders({ children, ...tempestProps }: AppProvidersProps) {
-  return (
-    <TempestProvider {...tempestProps}>
-      <NavigationThemeBridge>
-        <ToastProvider position="bottom-center">{children}</ToastProvider>
-      </NavigationThemeBridge>
-    </TempestProvider>
-  );
+export function AppProviders({
+  children,
+  query,
+  theme,
+  i18n,
+  errorBoundary,
+  storage,
+  camera,
+  defaultProfile,
+}: AppProvidersProps) {
+  let tree: ReactNode = <ToastProvider position="bottom-center">{children}</ToastProvider>;
+
+  if (i18n) {
+    tree = <I18nProvider {...i18n}>{tree}</I18nProvider>;
+  }
+
+  tree = <NavigationThemeBridge>{tree}</NavigationThemeBridge>;
+
+  if (theme !== false) {
+    tree = (
+      <TempestProvider
+        storage={storage}
+        camera={camera}
+        defaultProfile={defaultProfile}
+        initialThemePreference={theme?.defaultTheme}
+        themeOverrides={theme?.themeOverrides}>
+        {tree}
+      </TempestProvider>
+    );
+  }
+
+  if (query !== false) {
+    tree = <QueryProvider {...(query || {})}>{tree}</QueryProvider>;
+  }
+
+  if (errorBoundary) {
+    tree = <ErrorBoundary {...errorBoundary}>{tree}</ErrorBoundary>;
+  }
+
+  return <>{tree}</>;
 }

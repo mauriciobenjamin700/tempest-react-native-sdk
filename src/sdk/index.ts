@@ -37,7 +37,11 @@ export {
   type TempestProviderProps,
 } from '@/core/providers/TempestProvider';
 
-export { AppProviders, type AppProvidersProps } from '@/core/providers/AppProviders';
+export {
+  AppProviders,
+  type AppProvidersProps,
+  type AppProvidersThemeOptions,
+} from '@/core/providers/AppProviders';
 
 export {
   DEFAULT_USER_PROFILE,
