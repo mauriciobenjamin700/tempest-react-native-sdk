@@ -194,6 +194,25 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.useNotificationInbox).toBe('function');
   });
 
+  it('exports navigation shells and logic helpers', () => {
+    expect(typeof TempestSDK.ConditionalWrapper).toBe('function');
+    expect(typeof TempestSDK.For).toBe('function');
+    expect(typeof TempestSDK.Show).toBe('function');
+    expect(typeof TempestSDK.Hide).toBe('function');
+    expect(typeof TempestSDK.Container).toBe('function');
+    expect(typeof TempestSDK.Stack).toBe('function');
+    expect(typeof TempestSDK.Grid).toBe('function');
+    expect(typeof TempestSDK.AppBar).toBe('function');
+    expect(typeof TempestSDK.AppShell).toBe('function');
+    expect(typeof TempestSDK.Page).toBe('function');
+    expect(typeof TempestSDK.SafeArea).toBe('function');
+    expect(typeof TempestSDK.NavigationRail).toBe('function');
+    expect(typeof TempestSDK.Sidebar).toBe('function');
+    expect(typeof TempestSDK.activeNavKey).toBe('function');
+    expect(typeof TempestSDK.Tabs).toBe('function');
+    expect(typeof TempestSDK.Reveal).toBe('function');
+  });
+
   it('exports App Flows and Utility / HTTP helpers', () => {
     expect(typeof TempestSDK.OnboardingScreen).toBe('function');
     expect(typeof TempestSDK.StepIndicator).toBe('function');

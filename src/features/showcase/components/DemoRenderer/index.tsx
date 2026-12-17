@@ -16,8 +16,10 @@ import { FormSelectsDemo } from '../demos/FormSelectsDemo';
 import { FoundationsDemo } from '../demos/FoundationsDemo';
 import { IOSNativeDemo } from '../demos/IOSNativeDemo';
 import { LayoutDisplayDemo } from '../demos/LayoutDisplayDemo';
+import { LayoutHelpersDemo } from '../demos/LayoutHelpersDemo';
 import { MasksDemo } from '../demos/MasksDemo';
 import { ModalSheetDemo } from '../demos/ModalSheetDemo';
+import { NavigationShellDemo } from '../demos/NavigationShellDemo';
 import { OverlayDialogsDemo } from '../demos/OverlayDialogsDemo';
 import { OverlayPopoversDemo } from '../demos/OverlayPopoversDemo';
 import { OverlayStatusDemo } from '../demos/OverlayStatusDemo';
@@ -64,6 +66,10 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <ChoiceControlsDemo />;
     case 'layout-display':
       return <LayoutDisplayDemo />;
+    case 'navigation-shell':
+      return <NavigationShellDemo />;
+    case 'layout-helpers':
+      return <LayoutHelpersDemo />;
     case 'overlay-popovers':
       return <OverlayPopoversDemo />;
     case 'overlay-status':

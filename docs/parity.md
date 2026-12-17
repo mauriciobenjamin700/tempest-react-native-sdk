@@ -9,7 +9,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 
 | Categoria | Total | ✅ | 🔁 | 🍎 | 🤖 | ⛔ | ⏳ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Componentes | 140 | 60 | 5 | 0 | 0 | 24 | 51 |
+| Componentes | 140 | 70 | 7 | 0 | 0 | 24 | 39 |
 | Hooks | 56 | 0 | 0 | 0 | 0 | 17 | 39 |
 | Módulos | 42 | 1 | 1 | 0 | 0 | 4 | 36 |
 
@@ -20,8 +20,8 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Accordion | ✅ portado | exportado por `src/sdk` |
 | AIChat | ⏳ pendente |  |
 | Alert | ✅ portado | exportado por `src/sdk` |
-| AppBar | ⏳ pendente |  |
-| AppShell | ⏳ pendente |  |
+| AppBar | ✅ portado | exportado por `src/sdk` |
+| AppShell | ✅ portado | exportado por `src/sdk` |
 | AspectRatio | ✅ portado | exportado por `src/sdk` |
 | AudioPlayer | ⏳ pendente |  |
 | AudioRecorder | ⏳ pendente |  |
@@ -49,7 +49,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Collapsible | ✅ portado | exportado por `src/sdk` |
 | Combobox | ✅ portado | exportado por `src/sdk` |
 | Command | ⛔ não se aplica | Paleta de comandos guiada por teclado. |
-| ConditionalWrapper | ⏳ pendente |  |
+| ConditionalWrapper | ✅ portado | exportado por `src/sdk` |
 | ConfirmDialog | ✅ portado | exportado por `src/sdk` |
 | ContextMenu | ✅ portado | exportado por `src/sdk` |
 | CopyButton | ⏳ pendente |  |
@@ -70,7 +70,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | FilterPanel | ⏳ pendente |  |
 | FloatingActionButton | ✅ portado | exportado por `src/sdk` |
 | Footer | ⛔ não se aplica | Rodapé de site; no app use AppTabs ou ações na tela. |
-| For | ⏳ pendente |  |
+| For | ✅ portado | exportado por `src/sdk` |
 | Form | ⏳ pendente |  |
 | HoverCard | ⛔ não se aplica | Não há hover em telas de toque. |
 | Image | ✅ portado | exportado por `src/sdk` |
@@ -81,7 +81,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Kanban | ⏳ pendente |  |
 | Kbd | ⛔ não se aplica | Atalhos de teclado físico não se aplicam ao mobile. |
 | Label | ✅ portado | exportado por `src/sdk` |
-| Layout | ⏳ pendente |  |
+| Layout | 🔁 equivalente nativo | `Container / Stack / Grid` — Mesmos nomes do web: a pasta Layout exporta Container, Stack e Grid. Grid usa linhas flex com peso por coluna (sem CSS grid no nativo). |
 | Lightbox | ✅ portado | exportado por `src/sdk` |
 | ListTile | 🔁 equivalente nativo | `ListRow` — Linha de lista com ícone, título e ação. |
 | Markdown | ⏳ pendente |  |
@@ -93,11 +93,11 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | MultiSelect | ✅ portado | exportado por `src/sdk` |
 | Navbar | ⛔ não se aplica | Use AppBar. |
 | NavigationMenu | ⛔ não se aplica | Navegação de site; no app use Expo Router (AppTabs/stack). |
-| NavigationRail | ⏳ pendente |  |
+| NavigationRail | ✅ portado | exportado por `src/sdk` |
 | NotificationCenter | ✅ portado | exportado por `src/sdk` |
 | NProgress | ⛔ não se aplica | Barra de progresso de navegação de página web. |
 | OfflineIndicator | ✅ portado | exportado por `src/sdk` |
-| Page | ⏳ pendente |  |
+| Page | ✅ portado | exportado por `src/sdk` |
 | Pagination | ⏳ pendente |  |
 | PasswordInput | ✅ portado | exportado por `src/sdk` |
 | PerfHud | ⛔ não se aplica | Métricas de navegador; use as ferramentas de dev do React Native. |
@@ -113,9 +113,9 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | RefreshIndicator | ✅ portado | exportado por `src/sdk` |
 | RelativeTime | ✅ portado | exportado por `src/sdk` |
 | Resizable | ⛔ não se aplica | Painéis redimensionáveis por ponteiro não se aplicam ao mobile. |
-| Responsive | ⏳ pendente |  |
-| Reveal | ⏳ pendente |  |
-| SafeArea | ⏳ pendente |  |
+| Responsive | 🔁 equivalente nativo | `Show / Hide` — Mesmos nomes do web: a pasta Responsive exporta Show e Hide, lidos de useWindowDimensions. |
+| Reveal | ✅ portado | exportado por `src/sdk` |
+| SafeArea | ✅ portado | exportado por `src/sdk` |
 | Scheduler | ⏳ pendente |  |
 | ScrollArea | ⛔ não se aplica | ScrollView/FlatList já fazem a rolagem nativa. |
 | SearchBar | ✅ portado | exportado por `src/sdk` |
@@ -124,7 +124,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Select | ✅ portado | exportado por `src/sdk` |
 | ShareActions | ⏳ pendente |  |
 | ShareButton | ⏳ pendente |  |
-| Sidebar | ⏳ pendente |  |
+| Sidebar | ✅ portado | exportado por `src/sdk` |
 | SignaturePad | ⏳ pendente |  |
 | Skeleton | ✅ portado | exportado por `src/sdk` |
 | Slider | ✅ portado | exportado por `src/sdk` |
@@ -138,7 +138,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Switch | ✅ portado | exportado por `src/sdk` |
 | SyncStatusBadge | ✅ portado | exportado por `src/sdk` |
 | Table | ⛔ não se aplica | Use DataList. |
-| Tabs | ⏳ pendente |  |
+| Tabs | ✅ portado | exportado por `src/sdk` |
 | Tag | ✅ portado | exportado por `src/sdk` |
 | Textarea | ✅ portado | exportado por `src/sdk` |
 | Timeline | ⏳ pendente |  |

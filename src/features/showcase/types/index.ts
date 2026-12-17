@@ -18,6 +18,8 @@ export type ShowcaseSlug =
   | 'feedback-display'
   | 'choice-controls'
   | 'layout-display'
+  | 'navigation-shell'
+  | 'layout-helpers'
   | 'overlay-popovers'
   | 'overlay-status'
   | 'overlay-dialogs'
