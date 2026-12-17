@@ -1,11 +1,18 @@
 /**
  * Offline module: outbox sync engine, conflict policies, network watcher.
  *
- * Not ported yet from the web SDK's `offline` module:
- * - `createOfflineStore` / `ALL_OWNERS` and `createOfflineDatabase`: typed
- *   IndexedDB (Dexie) tables with per-principal ownership. No IndexedDB on
- *   Android/iOS, and no installed native database module (e.g. expo-sqlite)
- *   to back them; the outbox here persists as JSON in AsyncStorage.
+ * Not applicable on native (web SDK `offline` exports left out on purpose):
+ * - `createOfflineStore` / `ALL_OWNERS` and `createOfflineDatabase` (with
+ *   `OfflineStore`, `OfflineStoreConfig`, `ListOptions`, `OwnerScope`,
+ *   `OfflineDatabase*`, `OfflineSchema`, `OfflineTable*Config`): their surface is Dexie itself — Dexie index
+ *   strings, schema versions, and the raw `Table`/`Dexie` handles — over
+ *   IndexedDB, which Android/iOS do not have. A native store needs a database
+ *   module (e.g. expo-sqlite), which is not a dependency; the outbox here
+ *   persists as JSON in AsyncStorage instead.
+ * - `OutboxAttachment`, `OutboxAttachmentRef`, `OutboxAttachmentUploadOptions`
+ *   and `OutboxAttachments`: outbox attachments store `Blob`s in IndexedDB.
+ *   The native engine has no attachment store, so the `SyncState` byte
+ *   counters (`uploadedBytes`, `totalBytes`, `pendingBytes`) are always `0`.
  *
  * @packageDocumentation
  */

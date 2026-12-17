@@ -226,7 +226,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | access | ✅ portado |  |
 | app | ⏳ pendente | AppProviders exportado, mas parcial: compõe TempestProvider (tema, preferências, câmera, gesture/safe area), o tema de navegação do Expo Router e a status bar. As props query, theme, i18n e errorBoundary do web dependem de módulos ainda não portados e ficam pendentes. |
 | audio | ✅ portado |  |
-| auth | ✅ portado | Portado em src/services/auth; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/auth/index.ts. |
+| auth | ✅ portado | Portado em src/services/auth. Passkeys (createPasskeyClient, usePasskey* e helpers WebAuthn) não se aplicam: são o encanamento de navigator.credentials, e no Android/iOS passkey passa por Credential Manager/ASAuthorization (módulo nativo não instalado). createTempestAuth ainda não portado (port próprio sobre createSecureStorage). Detalhes no JSDoc de src/services/auth/index.ts. |
 | br | ✅ portado |  |
 | capture | ✅ portado |  |
 | charts | 🔁 equivalente nativo | `AreaChart, BarChart, LineChart, PieChart` — Exportados da raiz e desenhados com react-native-svg (sem recharts). RadarChart e as escalas de token CSS (sequentialScale/divergingScale) ainda não portados. |
@@ -244,7 +244,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | neural | ⛔ não se aplica | Supressor de ruído RNNoise roda em AudioWorklet + WebAssembly no navegador; o React Native não tem AudioWorklet nem um grafo de áudio programável (expo-audio não expõe DSP). |
 | node-css-loader | ⛔ não se aplica | Loader de CSS para Node; o app não usa CSS. |
 | oauth | ✅ portado |  |
-| offline | ✅ portado | Portado em src/services/offline; as exportações do web SDK ainda não portadas estão listadas no JSDoc de src/services/offline/index.ts. |
+| offline | ✅ portado | Portado em src/services/offline. createOfflineStore/ALL_OWNERS/createOfflineDatabase e os tipos de anexo do outbox não se aplicam: a superfície é o Dexie/IndexedDB, que não existe no Android/iOS (o outbox nativo persiste em AsyncStorage, sem anexos). Detalhes no JSDoc de src/services/offline/index.ts. |
 | payments | ✅ portado |  |
 | perf | ✅ portado | Mesma API. No Android/iOS os long frames vêm de um amostrador de gaps de requestAnimationFrame (thread JS, gaps que atravessam background são descartados) e deviceMemoryGb vem do expo-device; hardwareConcurrency e jsHeapUsedMb ficam null fora do web. |
 | push | ✅ portado |  |
