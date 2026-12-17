@@ -12,7 +12,11 @@ export interface ParsedSseEvent {
 export interface SseParser {
   /** Feed the next decoded text chunk; complete events are dispatched synchronously. */
   push: (chunk: string) => void;
-  /** The last `id:` value seen, for the `Last-Event-ID` header of a reconnect. */
+  /**
+   * The last committed event id, for the `Last-Event-ID` header of a
+   * reconnect: an `id:` line only counts once the blank line that ends its
+   * event has arrived.
+   */
   readonly lastEventId: string;
 }
 
@@ -25,6 +29,12 @@ export interface SseParser {
  * are ignored, which is how servers send keep-alives. `retry:` is parsed by
  * the spec but ignored here: reconnect timing is owned by the stream's own
  * backoff, as in the web SDK. An event with no `data:` line is not dispatched.
+ *
+ * An `id:` line fills a pending buffer that is committed as `lastEventId` on
+ * the blank line ending the event, dispatched or not (an id-only block still
+ * moves the reconnect point). An event cut off before its blank line —
+ * connection dropped mid-event — never advances `lastEventId`, so the server
+ * resends it after the reconnect instead of skipping it.
  *
  * @param dispatch - Called once per complete event.
  * @param initialLastEventId - Id carried over from a previous connection.
@@ -39,9 +49,11 @@ export function createSseParser(
   let data: string[] = [];
   let eventName = '';
   let lastEventId = initialLastEventId;
+  let idBuffer = initialLastEventId;
 
   function processLine(line: string): void {
     if (line === '') {
+      lastEventId = idBuffer;
       if (data.length > 0) {
         dispatch({ event: eventName || 'message', data: data.join('\n'), lastEventId });
       }
@@ -56,7 +68,7 @@ export function createSseParser(
     if (value.startsWith(' ')) value = value.slice(1);
     if (field === 'data') data.push(value);
     else if (field === 'event') eventName = value;
-    else if (field === 'id' && !value.includes('\0')) lastEventId = value;
+    else if (field === 'id' && !value.includes('\0')) idBuffer = value;
   }
 
   function push(chunk: string): void {

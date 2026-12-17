@@ -147,6 +147,23 @@ describe('createEventStream', () => {
     controller.close();
   });
 
+  it('keeps the previous id when the stream drops before the event is terminated', async () => {
+    const first = openStream();
+    const second = openStream();
+    fetchMock.mockResolvedValueOnce(first.response).mockResolvedValueOnce(second.response);
+    const onMessage = jest.fn();
+    const controller = createEventStream('https://x/stream', { onMessage });
+    await flush();
+    first.push('id: 42\ndata: 1\n\nid: 43\ndata: x\n');
+    first.end();
+    await flush();
+    expect(onMessage).toHaveBeenCalledTimes(1);
+    jest.advanceTimersByTime(1000);
+    await flush();
+    expect(fetchMock.mock.calls[1][1].headers['Last-Event-ID']).toBe('42');
+    controller.close();
+  });
+
   it('gives up with status "error" once maxRetries is spent on HTTP errors', async () => {
     fetchMock.mockResolvedValue(openStream(500).response);
     const onError = jest.fn();
