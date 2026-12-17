@@ -54,6 +54,12 @@ function randomId(prefix: string): string {
  * `phase: "error"` with `lastError`, and the next call retries the read;
  * `enqueue` / `pendingCount` / `listPending` reject (and `flush` reports a
  * failed run) until it succeeds, so a new write never overwrites the queue.
+ * Concurrent callers share a single retry per failed read, and a read that
+ * lands after the outbox is already loaded never replaces it in memory.
+ *
+ * `clearOutbox` joins the same write chain as every save, so a save queued
+ * with an older snapshot cannot resurrect the outbox after it was cleared
+ * (e.g. on logout while a flush is persisting attempts).
  *
  * @param config - Delivery, pull and storage configuration.
  * @returns The engine.
@@ -106,6 +112,7 @@ export function createOfflineSync<TPayload = unknown, TRemote = unknown>(
       emit({ phase: 'error', lastError: messageOf(error) });
       return;
     }
+    if (loaded) return;
     try {
       const stored = raw ? (JSON.parse(raw) as OutboxEntry<TPayload>[]) : [];
       entries = stored.sort((a, b) => a.enqueuedAt - b.enqueuedAt);
@@ -124,9 +131,10 @@ export function createOfflineSync<TPayload = unknown, TRemote = unknown>(
   let ready = load();
 
   async function ensureLoaded(): Promise<void> {
-    await ready;
+    const failed = ready;
+    await failed;
     if (loaded) return;
-    ready = load();
+    if (ready === failed) ready = load();
     await ready;
     if (!loaded) throw new Error(state.lastError ?? 'Outbox storage is unavailable.');
   }
@@ -302,7 +310,8 @@ export function createOfflineSync<TPayload = unknown, TRemote = unknown>(
       await ready;
       epoch += 1;
       entries = [];
-      await storage.removeItem(outboxKey);
+      writing = writing.catch(() => undefined).then(() => storage.removeItem(outboxKey));
+      await writing;
       emit({ phase: 'idle', lastError: null });
     },
     resetWatermark: () => {
