@@ -7,7 +7,9 @@ import { AndroidPlatformDemo } from '../demos/AndroidPlatformDemo';
 import { ButtonBadgeDemo } from '../demos/ButtonBadgeDemo';
 import { CameraDemo } from '../demos/CameraDemo';
 import { CardsListsDemo } from '../demos/CardsListsDemo';
+import { ChartsDemo } from '../demos/ChartsDemo';
 import { ChoiceControlsDemo } from '../demos/ChoiceControlsDemo';
+import { ContentDemo } from '../demos/ContentDemo';
 import { DataDisplayDemo } from '../demos/DataDisplayDemo';
 import { DataListsDemo } from '../demos/DataListsDemo';
 import { DatePickersDemo } from '../demos/DatePickersDemo';
@@ -27,6 +29,7 @@ import { NavigationStepsDemo } from '../demos/NavigationStepsDemo';
 import { OverlayDialogsDemo } from '../demos/OverlayDialogsDemo';
 import { OverlayPopoversDemo } from '../demos/OverlayPopoversDemo';
 import { OverlayStatusDemo } from '../demos/OverlayStatusDemo';
+import { PlanningDemo } from '../demos/PlanningDemo';
 import { SlidersDemo } from '../demos/SlidersDemo';
 import { TextInputsDemo } from '../demos/TextInputsDemo';
 import { ToastNotificationsDemo } from '../demos/ToastNotificationsDemo';
@@ -71,6 +74,12 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <ChoiceControlsDemo />;
     case 'layout-display':
       return <LayoutDisplayDemo />;
+    case 'charts':
+      return <ChartsDemo />;
+    case 'content-display':
+      return <ContentDemo />;
+    case 'planning':
+      return <PlanningDemo />;
     case 'data-lists':
       return <DataListsDemo />;
     case 'tree-transfer':

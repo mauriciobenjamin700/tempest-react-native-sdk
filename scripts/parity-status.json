@@ -639,7 +639,9 @@
       "status": "pending"
     },
     "charts": {
-      "status": "pending"
+      "status": "native-equivalent",
+      "as": "AreaChart, BarChart, LineChart, PieChart",
+      "note": "Exportados da raiz e desenhados com react-native-svg (sem recharts). RadarChart e as escalas de token CSS (sequentialScale/divergingScale) ainda não portados."
     },
     "data": {
       "status": "pending"

@@ -167,6 +167,63 @@ export {
   type ToggleGroupProps,
   type ToggleGroupType,
 } from './ToggleGroup';
+export {
+  BarList,
+  buildBarListRows,
+  type BarListItem,
+  type BarListProps,
+  type BarListRow,
+  type BarListSort,
+  type BuildBarListRowsOptions,
+} from './BarList';
+export {
+  Sparkline,
+  type SparklineLocale,
+  type SparklineProps,
+  type SparklineVariant,
+} from './Sparkline';
+export {
+  encodeQR,
+  matrixToPath,
+  QRCapacityError,
+  QRCode,
+  type QRCodeProps,
+  type QREncodeOptions,
+  type QRErrorCorrection,
+  type QRMatrix,
+  type QRMode,
+} from './QRCode';
+export { CopyButton, type CopyButtonProps } from './CopyButton';
+export {
+  CodeBlock,
+  type CodeBlockProps,
+  type CodeLanguage,
+  type Token,
+  type TokenKind,
+} from './CodeBlock';
+export {
+  Markdown,
+  type MarkdownAlign,
+  type MarkdownBlock,
+  type MarkdownInline,
+  type MarkdownProps,
+} from './Markdown';
+export {
+  applyKanbanMove,
+  Kanban,
+  type KanbanCard,
+  type KanbanColumn,
+  type KanbanLocale,
+  type KanbanMove,
+  type KanbanProps,
+} from './Kanban';
+export {
+  type DayWindow,
+  type PlacedEvent,
+  Scheduler,
+  type SchedulerEvent,
+  type SchedulerProps,
+} from './Scheduler';
 export { DataList, type DataListProps } from './DataList';
 export { VirtualList, type VirtualListProps } from './VirtualList';
 export { Masonry, type MasonryProps } from './Masonry';

@@ -244,6 +244,81 @@ export {
 } from '@/shared/components/ui';
 
 export {
+  AreaChart,
+  BarChart,
+  DEFAULT_CHART_COLORS,
+  LineChart,
+  PieChart,
+  useChartChrome,
+  useChartColors,
+  type CartesianAxisChartProps,
+  type CartesianChartProps,
+  type ChartChrome,
+  type ChartData,
+  type PieChartProps,
+  type ValueAxisProps,
+} from '@/shared/components/charts';
+
+export {
+  BarList,
+  buildBarListRows,
+  Sparkline,
+  type BarListItem,
+  type BarListProps,
+  type BarListRow,
+  type BarListSort,
+  type BuildBarListRowsOptions,
+  type SparklineLocale,
+  type SparklineProps,
+  type SparklineVariant,
+} from '@/shared/components/ui';
+
+export {
+  encodeQR,
+  matrixToPath,
+  QRCapacityError,
+  QRCode,
+  type QRCodeProps,
+  type QREncodeOptions,
+  type QRErrorCorrection,
+  type QRMatrix,
+  type QRMode,
+} from '@/shared/components/ui';
+
+export { CopyButton, type CopyButtonProps } from '@/shared/components/ui';
+
+export {
+  CodeBlock,
+  type CodeBlockProps,
+  type CodeLanguage,
+  type Token,
+  type TokenKind,
+} from '@/shared/components/ui';
+
+export {
+  Markdown,
+  type MarkdownAlign,
+  type MarkdownBlock,
+  type MarkdownInline,
+  type MarkdownProps,
+} from '@/shared/components/ui';
+
+export {
+  applyKanbanMove,
+  Kanban,
+  type KanbanCard,
+  type KanbanColumn,
+  type KanbanLocale,
+  type KanbanMove,
+  type KanbanProps,
+} from '@/shared/components/ui';
+
+export {
+  Scheduler,
+  type DayWindow,
+  type PlacedEvent,
+  type SchedulerEvent,
+  type SchedulerProps,
   applyFilters,
   DataList,
   describeFilter,

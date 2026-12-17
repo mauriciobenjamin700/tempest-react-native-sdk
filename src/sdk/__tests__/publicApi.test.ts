@@ -257,6 +257,29 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.createInMemoryCsrfAdapter).toBe('function');
   });
 
+  it('exports Data Visualization components and charts', () => {
+    expect(typeof TempestSDK.AreaChart).toBe('function');
+    expect(typeof TempestSDK.BarChart).toBe('function');
+    expect(typeof TempestSDK.LineChart).toBe('function');
+    expect(typeof TempestSDK.PieChart).toBe('function');
+    expect(Array.isArray(TempestSDK.DEFAULT_CHART_COLORS)).toBe(true);
+    expect(typeof TempestSDK.useChartColors).toBe('function');
+    expect(typeof TempestSDK.useChartChrome).toBe('function');
+    expect(typeof TempestSDK.BarList).toBe('function');
+    expect(typeof TempestSDK.buildBarListRows).toBe('function');
+    expect(typeof TempestSDK.Sparkline).toBe('function');
+    expect(typeof TempestSDK.QRCode).toBe('function');
+    expect(typeof TempestSDK.encodeQR).toBe('function');
+    expect(typeof TempestSDK.matrixToPath).toBe('function');
+    expect(typeof TempestSDK.QRCapacityError).toBe('function');
+    expect(typeof TempestSDK.CopyButton).toBe('function');
+    expect(typeof TempestSDK.CodeBlock).toBe('function');
+    expect(typeof TempestSDK.Markdown).toBe('function');
+    expect(typeof TempestSDK.Kanban).toBe('function');
+    expect(typeof TempestSDK.applyKanbanMove).toBe('function');
+    expect(typeof TempestSDK.Scheduler).toBe('function');
+  });
+
   it('keeps the iOS-only entry (@/sdk/ios) out of the root', () => {
     expect('GlassSurface' in TempestSDK).toBe(false);
     expect('SFSymbol' in TempestSDK).toBe(false);

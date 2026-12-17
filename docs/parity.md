@@ -9,9 +9,9 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 
 | Categoria | Total | ✅ | 🔁 | 🍎 | 🤖 | ⛔ | ⏳ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Componentes | 140 | 87 | 10 | 0 | 0 | 21 | 22 |
+| Componentes | 140 | 95 | 10 | 0 | 0 | 21 | 14 |
 | Hooks | 56 | 0 | 0 | 0 | 0 | 17 | 39 |
-| Módulos | 42 | 1 | 1 | 0 | 0 | 4 | 36 |
+| Módulos | 42 | 1 | 2 | 0 | 0 | 4 | 35 |
 
 ## Componentes
 
@@ -32,7 +32,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Badge | ✅ portado | exportado por `src/sdk` |
 | Banner | ✅ portado | exportado por `src/sdk` |
 | BarcodeScanner | ⏳ pendente |  |
-| BarList | ⏳ pendente |  |
+| BarList | ✅ portado | exportado por `src/sdk` |
 | BottomNavigation | 🔁 equivalente nativo | `AppTabs` — Abas nativas do Expo Router. |
 | BottomSheet | 🔁 equivalente nativo | `ModalSheet` — Folha modal nativa. |
 | Breadcrumbs | ⛔ não se aplica | Padrão web; no mobile a navegação é por stack com botão voltar. |
@@ -45,14 +45,14 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Checkbox | ✅ portado | exportado por `src/sdk` |
 | ChipInput | ✅ portado | exportado por `src/sdk` |
 | ClickOutside | ⛔ não se aplica | Conceito de DOM; no toque use Pressable/Modal com onRequestClose. |
-| CodeBlock | ⏳ pendente |  |
+| CodeBlock | ✅ portado | exportado por `src/sdk` |
 | Collapsible | ✅ portado | exportado por `src/sdk` |
 | Combobox | ✅ portado | exportado por `src/sdk` |
 | Command | ⛔ não se aplica | Paleta de comandos guiada por teclado. |
 | ConditionalWrapper | ✅ portado | exportado por `src/sdk` |
 | ConfirmDialog | ✅ portado | exportado por `src/sdk` |
 | ContextMenu | ✅ portado | exportado por `src/sdk` |
-| CopyButton | ⏳ pendente |  |
+| CopyButton | ✅ portado | exportado por `src/sdk` |
 | DataList | ✅ portado | exportado por `src/sdk` |
 | DataTable | 🔁 equivalente nativo | `DataList` — Tabela com colunas não cabe no celular; cada linha vira um item da DataList (use applyFilters/FilterBar para filtrar). |
 | DatePicker | ✅ portado | exportado por `src/sdk` |
@@ -78,13 +78,13 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Input | ✅ portado | exportado por `src/sdk` |
 | InstallBanner | ⛔ não se aplica | Instalação de PWA; o app nativo vem da loja. |
 | InstallButton | ⛔ não se aplica | Instalação de PWA; o app nativo vem da loja. |
-| Kanban | ⏳ pendente |  |
+| Kanban | ✅ portado | exportado por `src/sdk` |
 | Kbd | ⛔ não se aplica | Atalhos de teclado físico não se aplicam ao mobile. |
 | Label | ✅ portado | exportado por `src/sdk` |
 | Layout | 🔁 equivalente nativo | `Container / Stack / Grid` — Mesmos nomes do web: a pasta Layout exporta Container, Stack e Grid. Grid usa linhas flex com peso por coluna (sem CSS grid no nativo). |
 | Lightbox | ✅ portado | exportado por `src/sdk` |
 | ListTile | 🔁 equivalente nativo | `ListRow` — Linha de lista com ícone, título e ação. |
-| Markdown | ⏳ pendente |  |
+| Markdown | ✅ portado | exportado por `src/sdk` |
 | Masonry | ✅ portado | exportado por `src/sdk` |
 | Menubar | ⛔ não se aplica | Barra de menus de desktop; sem equivalente mobile. |
 | Modal | ✅ portado | exportado por `src/sdk` |
@@ -106,7 +106,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Portal | ⛔ não se aplica | Sem DOM; overlays usam Modal ou o host do navegador. |
 | PostInstallPrompt | ⛔ não se aplica | Instalação de PWA; o app nativo vem da loja. |
 | Progress | ✅ portado | exportado por `src/sdk` |
-| QRCode | ⏳ pendente |  |
+| QRCode | ✅ portado | exportado por `src/sdk` |
 | Radio | ✅ portado | exportado por `src/sdk` |
 | RangeSlider | ✅ portado | exportado por `src/sdk` |
 | RatingStars | ✅ portado | exportado por `src/sdk` |
@@ -116,7 +116,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Responsive | 🔁 equivalente nativo | `Show / Hide` — Mesmos nomes do web: a pasta Responsive exporta Show e Hide, lidos de useWindowDimensions. |
 | Reveal | ✅ portado | exportado por `src/sdk` |
 | SafeArea | ✅ portado | exportado por `src/sdk` |
-| Scheduler | ⏳ pendente |  |
+| Scheduler | ✅ portado | exportado por `src/sdk` |
 | ScrollArea | ⛔ não se aplica | ScrollView/FlatList já fazem a rolagem nativa. |
 | SearchBar | ✅ portado | exportado por `src/sdk` |
 | SectionHeader | ✅ portado | exportado por `src/sdk` |
@@ -129,7 +129,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Skeleton | ✅ portado | exportado por `src/sdk` |
 | Slider | ✅ portado | exportado por `src/sdk` |
 | Spacer | ✅ portado | exportado por `src/sdk` |
-| Sparkline | ⏳ pendente |  |
+| Sparkline | ✅ portado | exportado por `src/sdk` |
 | Spinner | ✅ portado | exportado por `src/sdk` |
 | Stat | ✅ portado | exportado por `src/sdk` |
 | Stepper | ✅ portado | exportado por `src/sdk` |
@@ -229,7 +229,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | auth | ⏳ pendente |  |
 | br | ⏳ pendente |  |
 | capture | ⏳ pendente |  |
-| charts | ⏳ pendente |  |
+| charts | 🔁 equivalente nativo | `AreaChart, BarChart, LineChart, PieChart` — Exportados da raiz e desenhados com react-native-svg (sem recharts). RadarChart e as escalas de token CSS (sequentialScale/divergingScale) ainda não portados. |
 | data | ⏳ pendente |  |
 | editor | ⛔ não se aplica | Editor rich text baseado em DOM. |
 | error-boundary | ⏳ pendente |  |
