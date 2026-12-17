@@ -10,7 +10,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Categoria | Total | ✅ | 🔁 | 🍎 | 🤖 | ⛔ | ⏳ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Componentes | 140 | 108 | 10 | 0 | 0 | 21 | 1 |
-| Hooks | 56 | 0 | 0 | 0 | 0 | 17 | 39 |
+| Hooks | 56 | 38 | 0 | 0 | 0 | 18 | 0 |
 | Módulos | 42 | 2 | 2 | 0 | 0 | 4 | 34 |
 
 ## Componentes
@@ -162,62 +162,62 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 
 | Item | Status | Observação |
 | --- | --- | --- |
-| useAnnounce | ⏳ pendente |  |
-| useAsync | ⏳ pendente |  |
+| useAnnounce | ✅ portado | exportado por `src/sdk` |
+| useAsync | ✅ portado | exportado por `src/sdk` |
 | useBeforeInstallPrompt | ⛔ não se aplica | Instalação de PWA. |
-| useBreakpoint | ⏳ pendente |  |
+| useBreakpoint | ✅ portado | exportado por `src/sdk` |
 | useClickOutside | ⛔ não se aplica | Conceito de DOM; use Pressable/Modal. |
-| useClientFilter | ⏳ pendente |  |
-| useClipboard | ⏳ pendente |  |
-| useCountdown | ⏳ pendente |  |
-| useCounter | ⏳ pendente |  |
-| useDebounce | ⏳ pendente |  |
-| useDeepMemo | ⏳ pendente |  |
-| useDisclosure | ⏳ pendente |  |
+| useClientFilter | ✅ portado | exportado por `src/sdk` |
+| useClipboard | ✅ portado | exportado por `src/sdk` |
+| useCountdown | ✅ portado | exportado por `src/sdk` |
+| useCounter | ✅ portado | exportado por `src/sdk` |
+| useDebounce | ✅ portado | exportado por `src/sdk` |
+| useDeepMemo | ✅ portado | exportado por `src/sdk` |
+| useDisclosure | ✅ portado | exportado por `src/sdk` |
 | useDocumentTitle | ⛔ não se aplica | Não há título de documento; o título vem do header do Expo Router. |
-| useDocumentVisibility | ⏳ pendente |  |
-| useDraftFilters | ⏳ pendente |  |
+| useDocumentVisibility | ✅ portado | exportado por `src/sdk` |
+| useDraftFilters | ✅ portado | exportado por `src/sdk` |
 | useEventListener | ⛔ não se aplica | Eventos de DOM; no nativo use as APIs de cada módulo. |
 | useFavicon | ⛔ não se aplica | Não há favicon no app nativo. |
 | useFocusTrap | ⛔ não se aplica | Modal nativo já isola o foco de acessibilidade. |
 | useFullscreen | ⛔ não se aplica | Fullscreen API do navegador. |
-| useFullscreenElement | ⏳ pendente |  |
-| useGeolocation | ⏳ pendente |  |
+| useFullscreenElement | ⛔ não se aplica | Depende da Fullscreen API do navegador (document.fullscreenElement); no app nativo a tela já é cheia e o modo imersivo é configurado pelo app/StatusBar. |
+| useGeolocation | ✅ portado | exportado por `src/sdk` |
 | useHover | ⛔ não se aplica | Não há hover em telas de toque. |
-| useIdle | ⏳ pendente |  |
+| useIdle | ✅ portado | exportado por `src/sdk` |
 | useInstallPrompt | ⛔ não se aplica | Instalação de PWA. |
 | useIntersectionObserver | ⛔ não se aplica | Use onViewableItemsChanged do FlatList. |
-| useInterval | ⏳ pendente |  |
-| useIsFirstRender | ⏳ pendente |  |
+| useInterval | ✅ portado | exportado por `src/sdk` |
+| useIsFirstRender | ✅ portado | exportado por `src/sdk` |
 | useKeyboardShortcut | ⛔ não se aplica | Atalhos de teclado físico não se aplicam ao mobile. |
-| useLatestRef | ⏳ pendente |  |
-| useListState | ⏳ pendente |  |
-| useLocalStorage | ⏳ pendente |  |
-| useLongPress | ⏳ pendente |  |
-| useLongPressHandlers | ⏳ pendente |  |
-| useMap | ⏳ pendente |  |
-| useMediaDevices | ⏳ pendente |  |
-| useMediaPermission | ⏳ pendente |  |
-| useMediaQuery | ⏳ pendente |  |
+| useLatestRef | ✅ portado | exportado por `src/sdk` |
+| useListState | ✅ portado | exportado por `src/sdk` |
+| useLocalStorage | ✅ portado | exportado por `src/sdk` |
+| useLongPress | ✅ portado | exportado por `src/sdk` |
+| useLongPressHandlers | ✅ portado | exportado por `src/sdk` |
+| useMap | ✅ portado | exportado por `src/sdk` |
+| useMediaDevices | ✅ portado | exportado por `src/sdk` |
+| useMediaPermission | ✅ portado | exportado por `src/sdk` |
+| useMediaQuery | ✅ portado | exportado por `src/sdk` |
 | useObjectUrl | ⛔ não se aplica | Blob URLs do navegador; no nativo use URIs de arquivo. |
-| useOnline | ⏳ pendente |  |
-| usePagination | ⏳ pendente |  |
-| usePrevious | ⏳ pendente |  |
-| usePushToTalk | ⏳ pendente |  |
-| useQueue | ⏳ pendente |  |
+| useOnline | ✅ portado | exportado por `src/sdk` |
+| usePagination | ✅ portado | exportado por `src/sdk` |
+| usePrevious | ✅ portado | exportado por `src/sdk` |
+| usePushToTalk | ✅ portado | exportado por `src/sdk` |
+| useQueue | ✅ portado | exportado por `src/sdk` |
 | useResizeObserver | ⛔ não se aplica | Use onLayout. |
 | useScrollLock | ⛔ não se aplica | Use scrollEnabled no ScrollView. |
 | useScrollOverflow | ⛔ não se aplica | Use onContentSizeChange/onLayout do ScrollView. |
 | useServiceWorkerUpdate | ⛔ não se aplica | Service worker não existe no nativo; use expo-updates. |
-| useSet | ⏳ pendente |  |
-| useSortable | ⏳ pendente |  |
-| useStableCallback | ⏳ pendente |  |
+| useSet | ✅ portado | exportado por `src/sdk` |
+| useSortable | ✅ portado | exportado por `src/sdk` |
+| useStableCallback | ✅ portado | exportado por `src/sdk` |
 | useStorageEstimate | ⛔ não se aplica | Depende da Storage API do navegador. |
-| useThrottle | ⏳ pendente |  |
-| useTimeout | ⏳ pendente |  |
-| useToggle | ⏳ pendente |  |
-| useTypewriter | ⏳ pendente |  |
-| useWindowSize | ⏳ pendente |  |
+| useThrottle | ✅ portado | exportado por `src/sdk` |
+| useTimeout | ✅ portado | exportado por `src/sdk` |
+| useToggle | ✅ portado | exportado por `src/sdk` |
+| useTypewriter | ✅ portado | exportado por `src/sdk` |
+| useWindowSize | ✅ portado | exportado por `src/sdk` |
 
 ## Módulos
 

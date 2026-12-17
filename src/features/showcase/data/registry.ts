@@ -192,6 +192,19 @@ const phone = formatPhoneBR('11987654321'); // "(11) 98765-4321"`,
     tags: ['masks', 'cpf', 'phone', 'format', 'utils'],
   },
   {
+    slug: 'hooks',
+    name: 'Hooks',
+    category: 'Utils',
+    description:
+      'Hooks portados do tempest-react-sdk com a mesma API: estado, tempo, coleções, dispositivo, mídia e acessibilidade.',
+    importPath: '@/shared/hooks',
+    snippet: `import { useCounter, useSortable, useTypewriter } from '@/shared/hooks';
+
+const { displayedText, skip } = useTypewriter('Olá!', 40);
+const [count, { increment }] = useCounter(0, { max: 5 });`,
+    tags: ['hooks', 'typewriter', 'counter', 'breakpoint', 'sortable', 'state'],
+  },
+  {
     slug: 'chat',
     name: 'Chat',
     category: 'UI Primitives',

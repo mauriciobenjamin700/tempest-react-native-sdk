@@ -356,6 +356,28 @@ describe('Showcase feature', () => {
     });
   });
 
+  describe('HooksDemo', () => {
+    test('drives the counter and reorders the list through accessibility actions', async () => {
+      const { getByTestId, getByText } = await renderWithProviders(<DemoRenderer slug="hooks" />);
+
+      expect(getByTestId('playground-hooks')).toBeTruthy();
+      await fireEvent.press(getByText('+'));
+      await fireEvent.press(getByText('+'));
+      expect(getByText('useCounter: 2/5')).toBeTruthy();
+
+      await fireEvent(getByTestId('hooks-sort-0'), 'accessibilityAction', {
+        nativeEvent: { actionName: 'increment' },
+      });
+      expect(getByTestId('hooks-sort-0')).toHaveTextContent('Bravo');
+      expect(getByTestId('hooks-sort-1')).toHaveTextContent('Alfa');
+
+      await fireEvent.press(getByText('Pular'));
+      expect(getByTestId('hooks-typewriter')).toHaveTextContent(
+        'Hooks do tempest-react-sdk rodando em Android, iOS e web.'
+      );
+      });
+    });
+
   describe('SlidersDemo', () => {
     test('moves the slider by keyboard, steps the quantity and disables everything', async () => {
       const { getAllByRole, getByRole, getByTestId, getByText } = await renderWithProviders(

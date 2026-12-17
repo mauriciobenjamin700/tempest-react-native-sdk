@@ -156,6 +156,8 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.SectionHeader).toBe('function');
     expect(typeof TempestSDK.Stat).toBe('function');
     expect(typeof TempestSDK.TruncateText).toBe('function');
+
+    expect(typeof TempestSDK.ModalSheet).toBe('function');
     expect(typeof TempestSDK.Chat).toBe('function');
     expect(typeof TempestSDK.ChatBubble).toBe('function');
     expect(typeof TempestSDK.ChatComposer).toBe('function');
@@ -191,8 +193,6 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(TempestSDK.RESET_PASSWORD_FIELDS).toHaveLength(2);
     expect(TempestSDK.DEFAULT_AUTH_FORM_LABELS.divider).toBe('ou');
     expect(typeof TempestSDK.AuthPage).toBe('function');
-
-    expect(typeof TempestSDK.ModalSheet).toBe('function');
     expect(typeof TempestSDK.Stepper).toBe('function');
     expect(typeof TempestSDK.Wizard).toBe('function');
     expect(typeof TempestSDK.Pagination).toBe('function');
@@ -271,6 +271,70 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.createInMemoryCsrfAdapter).toBe('function');
     expect(typeof TempestSDK.ErrorBoundary).toBe('function');
     expect(typeof TempestSDK.useErrorHandler).toBe('function');
+  });
+
+  it('exports the ported state hooks', () => {
+    expect(typeof TempestSDK.useAsync).toBe('function');
+    expect(typeof TempestSDK.useCounter).toBe('function');
+    expect(typeof TempestSDK.useDeepMemo).toBe('function');
+    expect(typeof TempestSDK.useDisclosure).toBe('function');
+    expect(typeof TempestSDK.useIsFirstRender).toBe('function');
+    expect(typeof TempestSDK.useLatestRef).toBe('function');
+    expect(typeof TempestSDK.usePrevious).toBe('function');
+    expect(typeof TempestSDK.useStableCallback).toBe('function');
+    expect(typeof TempestSDK.useToggle).toBe('function');
+  });
+
+  it('exports the ported timing hooks', () => {
+    expect(typeof TempestSDK.useCountdown).toBe('function');
+    expect(typeof TempestSDK.useDebounce).toBe('function');
+    expect(typeof TempestSDK.useInterval).toBe('function');
+    expect(typeof TempestSDK.useThrottle).toBe('function');
+    expect(typeof TempestSDK.useTimeout).toBe('function');
+    expect(typeof TempestSDK.useTypewriter).toBe('function');
+  });
+
+  it('exports the ported device hooks', () => {
+    expect(typeof TempestSDK.notifyUserActivity).toBe('function');
+    expect(typeof TempestSDK.useBreakpoint).toBe('function');
+    expect(typeof TempestSDK.useClipboard).toBe('function');
+    expect(typeof TempestSDK.useDocumentVisibility).toBe('function');
+    expect(typeof TempestSDK.useGeolocation).toBe('function');
+    expect(typeof TempestSDK.useIdle).toBe('function');
+    expect(typeof TempestSDK.useLocalStorage).toBe('function');
+    expect(typeof TempestSDK.useMediaQuery).toBe('function');
+    expect(typeof TempestSDK.useOnline).toBe('function');
+    expect(typeof TempestSDK.useWindowSize).toBe('function');
+    expect(TempestSDK.BREAKPOINTS).toBeDefined();
+  });
+
+  it('exports the ported press and media hooks', () => {
+    expect(typeof TempestSDK.pushToTalkKeyLabel).toBe('function');
+    expect(typeof TempestSDK.useLongPress).toBe('function');
+    expect(typeof TempestSDK.useLongPressHandlers).toBe('function');
+    expect(typeof TempestSDK.useMediaDevices).toBe('function');
+    expect(typeof TempestSDK.useMediaPermission).toBe('function');
+    expect(typeof TempestSDK.usePushToTalk).toBe('function');
+    expect(TempestSDK.DEFAULT_PUSH_TO_TALK_KEY).toBeDefined();
+    expect(TempestSDK.PUSH_TO_TALK_KEYS).toBeDefined();
+  });
+
+  it('exports the ported accessibility hooks', () => {
+    expect(typeof TempestSDK.announce).toBe('function');
+    expect(typeof TempestSDK.clearAnnouncer).toBe('function');
+    expect(typeof TempestSDK.useAnnounce).toBe('function');
+  });
+
+  it('exports the ported collection hooks', () => {
+    expect(typeof TempestSDK.moveItem).toBe('function');
+    expect(typeof TempestSDK.useClientFilter).toBe('function');
+    expect(typeof TempestSDK.useDraftFilters).toBe('function');
+    expect(typeof TempestSDK.useListState).toBe('function');
+    expect(typeof TempestSDK.useMap).toBe('function');
+    expect(typeof TempestSDK.usePagination).toBe('function');
+    expect(typeof TempestSDK.useQueue).toBe('function');
+    expect(typeof TempestSDK.useSet).toBe('function');
+    expect(typeof TempestSDK.useSortable).toBe('function');
   });
 
   it('exports navigation shells and logic helpers', () => {

@@ -24,6 +24,7 @@ import { FiltersDemo } from '../demos/FiltersDemo';
 import { FormControlsDemo } from '../demos/FormControlsDemo';
 import { FormSelectsDemo } from '../demos/FormSelectsDemo';
 import { FoundationsDemo } from '../demos/FoundationsDemo';
+import { HooksDemo } from '../demos/HooksDemo';
 import { IOSNativeDemo } from '../demos/IOSNativeDemo';
 import { LayoutDisplayDemo } from '../demos/LayoutDisplayDemo';
 import { LayoutHelpersDemo } from '../demos/LayoutHelpersDemo';
@@ -80,6 +81,8 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <ChoiceControlsDemo />;
     case 'layout-display':
       return <LayoutDisplayDemo />;
+    case 'hooks':
+      return <HooksDemo />;
     case 'chat':
       return <ChatDemo />;
     case 'ai-chat':
