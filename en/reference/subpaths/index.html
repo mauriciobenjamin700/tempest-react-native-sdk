@@ -1,0 +1,3061 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="App shell, design system and native adapters for Expo / React Native — the Android, iOS and web mirror of tempest-react-sdk.">
+      
+      
+        <meta name="author" content="Mauricio Benjamin">
+      
+      
+        <link rel="canonical" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/reference/subpaths/">
+      
+      
+        <link rel="prev" href="../../advanced/ios-virtualization/">
+      
+      
+        <link rel="next" href="../../parity/">
+      
+      
+        
+          <link rel="alternate" href="../../../reference/subpaths/" hreflang="pt">
+        
+          <link rel="alternate" href="./" hreflang="en">
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Subpaths - tempest-react-native-sdk</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#subpath-reference" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../" title="tempest-react-native-sdk" class="md-header__button md-logo" aria-label="tempest-react-native-sdk" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            tempest-react-native-sdk
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Subpaths
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Usar tema claro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Usar tema claro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Usar tema escuro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Usar tema escuro" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Seguir preferência do sistema"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Seguir preferência do sistema" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../reference/subpaths/" hreflang="pt" class="md-select__link">
+              Português (BR)
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="en" class="md-select__link">
+              English (US)
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mauriciobenjamin700/tempest-react-native-sdk" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mauriciobenjamin700/tempest-react-native-sdk
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../installation/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Installation
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../tutorial/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Tutorial - User Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../advanced/subpaths/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Advanced guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="./" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../changelog/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Changelog
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="tempest-react-native-sdk" class="md-nav__button md-logo" aria-label="tempest-react-native-sdk" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    tempest-react-native-sdk
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mauriciobenjamin700/tempest-react-native-sdk" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mauriciobenjamin700/tempest-react-native-sdk
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../tutorial/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial - User Guide
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorial - User Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/theme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theme
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/first-screen/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    First screen with /ui
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/layouts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tabs and layouts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data with /http and /query
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/forms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Forms
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/preferences/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Preferences and storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/platform-apis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Platform APIs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Advanced guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Advanced guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced/subpaths/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Subpaths and peer dependencies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced/platform-contract/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Platform contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced/testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing with Jest
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wsl-android-emulator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Android emulator from WSL2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced/ios-without-mac/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    iOS without a Mac
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced/ios-from-windows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Test iOS from Windows
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../advanced/ios-virtualization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research: virtual iPhone and macOS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Subpaths
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Subpaths
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdk" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkaccess" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/access
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkandroid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/android
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkanimated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/animated
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkaudio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/audio
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkauth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/auth
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkbr" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/br
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkcamera" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/camera
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkcapture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/capture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkcharts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/charts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkdata" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/data
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkerror-boundary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/error-boundary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkfeature-flags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/feature-flags
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkforms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/forms
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkgeo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/geo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkhooks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/hooks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkhttp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/http
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdki18n" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/i18n
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkicons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/icons
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkimaging" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/imaging
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/ios
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdklayouts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/layouts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdklogger" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/logger
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkmedia" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/media
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkoauth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/oauth
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkoffline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/offline
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkpayments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/payments
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkperf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/perf
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkpush" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/push
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkquery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/query
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkrouter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/router
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkscreens" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/screens
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkshare" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/share
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkspeech" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/speech
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdksse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/sse
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkstore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/store
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdktabular" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/tabular
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdktelemetry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/telemetry
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdktesting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/testing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkui" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/ui
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkutils" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/utils
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkvision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/vision
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkwebrtc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/webrtc
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkws" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/ws
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parity with tempest-react-sdk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#overview" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overview
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdk" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkaccess" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/access
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkandroid" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/android
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkanimated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/animated
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkaudio" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/audio
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkauth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/auth
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkbr" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/br
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkcamera" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/camera
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkcapture" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/capture
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkcharts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/charts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkdata" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/data
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkerror-boundary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/error-boundary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkfeature-flags" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/feature-flags
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkforms" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/forms
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkgeo" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/geo
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkhooks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/hooks
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkhttp" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/http
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdki18n" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/i18n
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkicons" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/icons
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkimaging" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/imaging
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkios" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/ios
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdklayouts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/layouts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdklogger" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/logger
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkmedia" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/media
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkoauth" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/oauth
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkoffline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/offline
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkpayments" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/payments
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkperf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/perf
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkpush" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/push
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkquery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/query
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkrouter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/router
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkscreens" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/screens
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkshare" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/share
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkspeech" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/speech
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdksse" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/sse
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkstore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/store
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdktabular" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/tabular
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdktelemetry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/telemetry
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdktesting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/testing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkui" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/ui
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkutils" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/utils
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkvision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/vision
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkwebrtc" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/webrtc
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tempest-react-native-sdkws" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        tempest-react-native-sdk/ws
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../../" class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="./" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Reference
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/mauriciobenjamin700/tempest-react-native-sdk/edit/main/docs/reference/subpaths.en.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20.71 7.04c.39-.39.39-1.04 0-1.41l-2.34-2.34c-.37-.39-1.02-.39-1.41 0l-1.84 1.83 3.75 3.75M3 17.25V21h3.75L17.81 9.93l-3.75-3.75z"/></svg>
+    </a>
+  
+  
+    
+      
+    
+    <a href="https://github.com/mauriciobenjamin700/tempest-react-native-sdk/raw/main/docs/reference/subpaths.en.md" title="View source of this page" class="md-content__button md-icon">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0 8a5 5 0 0 1-5-5 5 5 0 0 1 5-5 5 5 0 0 1 5 5 5 5 0 0 1-5 5m0-12.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5"/></svg>
+    </a>
+  
+
+
+<h1 id="subpath-reference">Subpath reference<a class="headerlink" href="#subpath-reference" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>Page generated by <code>npm run docs:reference</code> (<code>scripts/gen-subpath-reference.mjs</code>) from
+<code>packages/tempest-react-native-sdk/src/sdk/*.ts</code>. Do not edit by hand.</p>
+</blockquote>
+<p>Each section is one entry point of the package. Import only from the subpath you use: Metro bundles only what is imported.</p>
+<h2 id="overview">Overview<a class="headerlink" href="#overview" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Subpath</th>
+<th>What for</th>
+<th style="text-align: right;">Exports</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#tempest-react-native-sdk"><code>tempest-react-native-sdk</code></a></td>
+<td>Core: theme, tokens, <code>TempestProvider</code>, <code>AppProviders</code>, user preferences and storage.</td>
+<td style="text-align: right;">74</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkaccess"><code>tempest-react-native-sdk/access</code></a></td>
+<td>Role and permission based access control (<code>Can</code>, <code>useCan</code>).</td>
+<td style="text-align: right;">14</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkandroid"><code>tempest-react-native-sdk/android</code></a></td>
+<td>Android-only APIs: Jetpack Compose controls, Material You, back handler, native toast.</td>
+<td style="text-align: right;">31</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkanimated"><code>tempest-react-native-sdk/animated</code></a></td>
+<td>Reanimated-powered components (<code>BottomSheet</code>, <code>Reveal</code>).</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkaudio"><code>tempest-react-native-sdk/audio</code></a></td>
+<td>Audio playback and recording on top of <code>expo-audio</code>.</td>
+<td style="text-align: right;">24</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkauth"><code>tempest-react-native-sdk/auth</code></a></td>
+<td>Session, JWT, refresh queue, secure storage and <code>AuthGuard</code>.</td>
+<td style="text-align: right;">22</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkbr"><code>tempest-react-native-sdk/br</code></a></td>
+<td>Brazilian utilities: Pix, boleto, NF-e keys, holidays, states and cities.</td>
+<td style="text-align: right;">105</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkcamera"><code>tempest-react-native-sdk/camera</code></a></td>
+<td>Embedded camera, barcode scanner and capture adapters.</td>
+<td style="text-align: right;">19</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkcapture"><code>tempest-react-native-sdk/capture</code></a></td>
+<td>Barcode format normalization between the web and <code>expo-camera</code>.</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkcharts"><code>tempest-react-native-sdk/charts</code></a></td>
+<td>Theme-aware SVG charts (line, area, bar, pie).</td>
+<td style="text-align: right;">13</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkdata"><code>tempest-react-native-sdk/data</code></a></td>
+<td>CRUD-style data provider on top of the query client (<code>useList</code>, <code>useOne</code>...).</td>
+<td style="text-align: right;">25</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkerror-boundary"><code>tempest-react-native-sdk/error-boundary</code></a></td>
+<td><code>ErrorBoundary</code> and <code>useErrorHandler</code>.</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkfeature-flags"><code>tempest-react-native-sdk/feature-flags</code></a></td>
+<td>Feature flags with in-memory, GrowthBook and LaunchDarkly adapters.</td>
+<td style="text-align: right;">12</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkforms"><code>tempest-react-native-sdk/forms</code></a></td>
+<td>Forms: <code>useForm</code>, <code>FormField</code>, validation, Zod and masked inputs.</td>
+<td style="text-align: right;">79</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkgeo"><code>tempest-react-native-sdk/geo</code></a></td>
+<td>Geolocation, routing math and trajectory map.</td>
+<td style="text-align: right;">69</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkhooks"><code>tempest-react-native-sdk/hooks</code></a></td>
+<td>Utility and native capability hooks (camera, network, clipboard, notifications...).</td>
+<td style="text-align: right;">115</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkhttp"><code>tempest-react-native-sdk/http</code></a></td>
+<td>Typed HTTP client, errors, retry, uploads and resumable uploads.</td>
+<td style="text-align: right;">49</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdki18n"><code>tempest-react-native-sdk/i18n</code></a></td>
+<td>Internationalization: <code>I18nProvider</code>, <code>useTranslate</code>, device locale.</td>
+<td style="text-align: right;">16</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkicons"><code>tempest-react-native-sdk/icons</code></a></td>
+<td>On-demand icon registry and Material Symbols mapping.</td>
+<td style="text-align: right;">29</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkimaging"><code>tempest-react-native-sdk/imaging</code></a></td>
+<td>Resize, crop, rotate and compress images.</td>
+<td style="text-align: right;">40</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkios"><code>tempest-react-native-sdk/ios</code></a></td>
+<td>iOS-only APIs: SwiftUI controls, native sheet with detents, Liquid Glass, SF Symbols, haptics.</td>
+<td style="text-align: right;">29</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdklayouts"><code>tempest-react-native-sdk/layouts</code></a></td>
+<td>App layouts: <code>AppTabs</code>, <code>ScreenLayout</code>, <code>BootScreen</code>.</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdklogger"><code>tempest-react-native-sdk/logger</code></a></td>
+<td>Structured logger with sinks.</td>
+<td style="text-align: right;">7</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkmedia"><code>tempest-react-native-sdk/media</code></a></td>
+<td>—</td>
+<td style="text-align: right;">24</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkoauth"><code>tempest-react-native-sdk/oauth</code></a></td>
+<td>OAuth callback (read params and exchange the code).</td>
+<td style="text-align: right;">19</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkoffline"><code>tempest-react-native-sdk/offline</code></a></td>
+<td>Offline sync and network monitoring.</td>
+<td style="text-align: right;">31</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkpayments"><code>tempest-react-native-sdk/payments</code></a></td>
+<td>Payment helpers (card status, Pix countdown).</td>
+<td style="text-align: right;">14</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkperf"><code>tempest-react-native-sdk/perf</code></a></td>
+<td>Performance monitor and device profile.</td>
+<td style="text-align: right;">26</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkpush"><code>tempest-react-native-sdk/push</code></a></td>
+<td>Push notifications with Expo.</td>
+<td style="text-align: right;">21</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkquery"><code>tempest-react-native-sdk/query</code></a></td>
+<td>Built-in query client: <code>useQuery</code>, <code>useMutation</code>, pagination, keys.</td>
+<td style="text-align: right;">48</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkrouter"><code>tempest-react-native-sdk/router</code></a></td>
+<td>Expo Router helpers: <code>RouteGuard</code>, <code>useReturnTo</code>, <code>useUrlState</code>.</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkscreens"><code>tempest-react-native-sdk/screens</code></a></td>
+<td>Ready-made screens: onboarding, home, settings, profile.</td>
+<td style="text-align: right;">19</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkshare"><code>tempest-react-native-sdk/share</code></a></td>
+<td>Native sharing and clipboard.</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkspeech"><code>tempest-react-native-sdk/speech</code></a></td>
+<td>Speech synthesis (text-to-speech).</td>
+<td style="text-align: right;">12</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdksse"><code>tempest-react-native-sdk/sse</code></a></td>
+<td>Server-Sent Events with reconnection.</td>
+<td style="text-align: right;">15</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkstore"><code>tempest-react-native-sdk/store</code></a></td>
+<td>Minimal reactive store with selectors.</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdktabular"><code>tempest-react-native-sdk/tabular</code></a></td>
+<td>Compact tabular model inference.</td>
+<td style="text-align: right;">32</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdktelemetry"><code>tempest-react-native-sdk/telemetry</code></a></td>
+<td>Telemetry and error reporting (PostHog, Sentry, console).</td>
+<td style="text-align: right;">28</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdktesting"><code>tempest-react-native-sdk/testing</code></a></td>
+<td>Test helpers: render with providers and mock handlers.</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkui"><code>tempest-react-native-sdk/ui</code></a></td>
+<td>The design system: every visual component plus <code>useToast</code>.</td>
+<td style="text-align: right;">471</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkutils"><code>tempest-react-native-sdk/utils</code></a></td>
+<td>General utilities: strings, numbers, dates, masks, <code>HttpClient</code>.</td>
+<td style="text-align: right;">92</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkvision"><code>tempest-react-native-sdk/vision</code></a></td>
+<td>Computer vision post-processing (YOLO, NMS, labels).</td>
+<td style="text-align: right;">118</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkwebrtc"><code>tempest-react-native-sdk/webrtc</code></a></td>
+<td>WebRTC tuning and metrics (bitrate, Opus, link quality).</td>
+<td style="text-align: right;">66</td>
+</tr>
+<tr>
+<td><a href="#tempest-react-native-sdkws"><code>tempest-react-native-sdk/ws</code></a></td>
+<td>WebSocket with heartbeat and reconnection.</td>
+<td style="text-align: right;">12</td>
+</tr>
+</tbody>
+</table>
+<h2 id="tempest-react-native-sdk"><code>tempest-react-native-sdk</code><a class="headerlink" href="#tempest-react-native-sdk" title="Permanent link">&para;</a></h2>
+<p>Core: theme, tokens, <code>TempestProvider</code>, <code>AppProviders</code>, user preferences and storage.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk';</code></p>
+<p><strong>Optional peers needed:</strong> none besides the required ones.</p>
+<p><strong>Components and classes</strong> (16): <code>AppProviders</code>, <code>Breakpoints</code>, <code>FocusRing</code>, <code>Fonts</code>, <code>Motion</code>, <code>Palette</code>, <code>Radius</code>, <code>Shadows</code>, <code>SpaceScale</code>, <code>Spacing</code>, <code>TempestProvider</code>, <code>ThemeModeContext</code>, <code>TypographyScale</code>, <code>UserPreferencesContext</code>, <code>UserPreferencesProvider</code>, <code>ZIndex</code></p>
+<p><strong>Hooks</strong> (5): <code>useColorScheme</code>, <code>useStyles</code>, <code>useTheme</code>, <code>useThemeMode</code>, <code>useUserPreferences</code></p>
+<p><strong>Functions</strong> (20): <code>contrastRatio</code>, <code>createColorScale</code>, <code>createExpoStorage</code>, <code>createMemoryStorage</code>, <code>createNavigationTheme</code>, <code>createStorageKey</code>, <code>createTheme</code>, <code>darkTheme</code>, <code>getThemePreset</code>, <code>hexToOklch</code>, <code>hexToRgb</code>, <code>hexToRgbaString</code>, <code>lightTheme</code>, <code>oklchToHex</code>, <code>readableForeground</code>, <code>relativeLuminance</code>, <code>rgbToHex</code>, <code>themeContrast</code>, <code>themePresets</code>, <code>themes</code></p>
+<p><strong>Constants</strong> (4): <code>DEFAULT_USER_PROFILE</code>, <code>RADIUS_PRESETS</code>, <code>STORAGE_KEYS</code>, <code>THEME_STATUSES</code></p>
+<p><strong>Types</strong> (29): <code>AppProvidersProps</code>, <code>AppProvidersThemeOptions</code>, <code>AppTheme</code>, <code>ColorScaleOptions</code>, <code>CreateThemeOptions</code>, <code>GeneratedTheme</code>, <code>NavigationTheme</code>, <code>Oklch</code>, <code>ResolvedTheme</code>, <code>ScaleStep</code>, <code>StorageAdapter</code>, <code>StorageKey</code>, <code>TempestColorTokens</code>, <code>TempestProviderProps</code>, <code>ThemeColor</code>, <code>ThemeColors</code>, <code>ThemeContextValue</code>, <code>ThemeMode</code>, <code>ThemeOverrides</code>, <code>ThemePreference</code>, <code>ThemePresetName</code>, <code>ThemeRadius</code>, <code>ThemeRadiusPreset</code>, <code>ThemeRadiusStep</code>, <code>ThemeSpacing</code>, <code>ThemeStatus</code>, <code>UserPreferencesContextValue</code>, <code>UserPreferencesProviderProps</code>, <code>UserProfile</code></p>
+<h2 id="tempest-react-native-sdkaccess"><code>tempest-react-native-sdk/access</code><a class="headerlink" href="#tempest-react-native-sdkaccess" title="Permanent link">&para;</a></h2>
+<p>Role and permission based access control (<code>Can</code>, <code>useCan</code>).</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/access';</code></p>
+<p><strong>Optional peers needed:</strong> none besides the required ones.</p>
+<p><strong>Components and classes</strong> (2): <code>AccessControlProvider</code>, <code>Can</code></p>
+<p><strong>Hooks</strong> (2): <code>useAccessControl</code>, <code>useCan</code></p>
+<p><strong>Functions</strong> (2): <code>createRoleAccessControl</code>, <code>permissionsFromToken</code></p>
+<p><strong>Types</strong> (8): <code>AccessControl</code>, <code>AccessControlProviderProps</code>, <code>CanParams</code>, <code>CanProps</code>, <code>CanResult</code>, <code>PermissionsFromTokenOptions</code>, <code>RoleAccessControlConfig</code>, <code>UseCanResult</code></p>
+<h2 id="tempest-react-native-sdkandroid"><code>tempest-react-native-sdk/android</code><a class="headerlink" href="#tempest-react-native-sdkandroid" title="Permanent link">&para;</a></h2>
+<p>Android-only APIs: Jetpack Compose controls, Material You, back handler, native toast.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/android';</code></p>
+<p><strong>Optional peers needed:</strong> <code>@expo/ui</code></p>
+<p><strong>Components and classes</strong> (4): <code>MaterialChipGroup</code>, <code>MaterialDatePicker</code>, <code>MaterialFloatingActionButton</code>, <code>MaterialSnackbarProvider</code></p>
+<p><strong>Hooks</strong> (5): <code>useAndroidBackHandler</code>, <code>useAndroidDoubleBackToExit</code>, <code>useMaterialSnackbar</code>, <code>useMaterialYouColors</code>, <code>useMaterialYouThemeOverrides</code></p>
+<p><strong>Functions</strong> (3): <code>assertAndroidPlatform</code>, <code>materialColorsToThemeOverrides</code>, <code>showAndroidToast</code></p>
+<p><strong>Types</strong> (19): <code>AndroidToastDuration</code>, <code>MaterialChipGroupProps</code>, <code>MaterialChipGroupType</code>, <code>MaterialChipOption</code>, <code>MaterialDatePickerMode</code>, <code>MaterialDatePickerProps</code>, <code>MaterialFloatingActionButtonPosition</code>, <code>MaterialFloatingActionButtonProps</code>, <code>MaterialFloatingActionButtonSize</code>, <code>MaterialFloatingActionButtonVariant</code>, <code>MaterialSnackbarApi</code>, <code>MaterialSnackbarOptions</code>, <code>MaterialSnackbarProviderProps</code>, <code>MaterialSnackbarResult</code>, <code>MaterialYouColorsOptions</code>, <code>MaterialYouColorsResult</code>, <code>MaterialYouThemeOverrides</code>, <code>UseAndroidBackHandlerOptions</code>, <code>UseAndroidDoubleBackToExitOptions</code></p>
+<h2 id="tempest-react-native-sdkanimated"><code>tempest-react-native-sdk/animated</code><a class="headerlink" href="#tempest-react-native-sdkanimated" title="Permanent link">&para;</a></h2>
+<p>Reanimated-powered components (<code>BottomSheet</code>, <code>Reveal</code>).</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/animated';</code></p>
+<p><strong>Optional peers needed:</strong> <code>react-native-reanimated</code>, <code>react-native-worklets</code></p>
+<p><strong>Components and classes</strong> (2): <code>BottomSheet</code>, <code>Reveal</code></p>
+<p><strong>Types</strong> (4): <code>BottomSheetProps</code>, <code>RevealProps</code>, <code>RevealState</code>, <code>RevealVariant</code></p>
+<h2 id="tempest-react-native-sdkaudio"><code>tempest-react-native-sdk/audio</code><a class="headerlink" href="#tempest-react-native-sdkaudio" title="Permanent link">&para;</a></h2>
+<p>Audio playback and recording on top of <code>expo-audio</code>.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/audio';</code></p>
+<p><strong>Optional peers needed:</strong> <code>expo-audio</code></p>
+<p><strong>Hooks</strong> (3): <code>useAudio</code>, <code>useAudioRecorder</code>, <code>useMicrophone</code></p>
+<p><strong>Functions</strong> (7): <code>createAudioPlayer</code>, <code>formatDuration</code>, <code>isMediaCaptureSupported</code>, <code>meteringToLevel</code>, <code>playAudio</code>, <code>requestMicrophoneAccess</code>, <code>stopAudio</code></p>
+<p><strong>Types</strong> (14): <code>AudioPlayerHandle</code>, <code>AudioRecorderStatus</code>, <code>AudioRecording</code>, <code>MediaAccessError</code>, <code>MediaAccessErrorKind</code>, <code>MicrophoneStatus</code>, <code>MicrophoneStream</code>, <code>PlayAudioOptions</code>, <code>RequestMicrophoneAccessOptions</code>, <code>UseAudioRecorderOptions</code>, <code>UseAudioRecorderResult</code>, <code>UseAudioResult</code>, <code>UseMicrophoneOptions</code>, <code>UseMicrophoneResult</code></p>
+<h2 id="tempest-react-native-sdkauth"><code>tempest-react-native-sdk/auth</code><a class="headerlink" href="#tempest-react-native-sdkauth" title="Permanent link">&para;</a></h2>
+<p>Session, JWT, refresh queue, secure storage and <code>AuthGuard</code>.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/auth';</code></p>
+<p><strong>Optional peers needed:</strong> <code>expo-secure-store</code></p>
+<p><strong>Components and classes</strong> (2): <code>AuthGuard</code>, <code>SessionSupersededError</code></p>
+<p><strong>Functions</strong> (8): <code>createAuthStore</code>, <code>createRefreshQueue</code>, <code>createSecureStorage</code>, <code>decodeJWT</code>, <code>isJWTExpired</code>, <code>lazyWithRetry</code>, <code>toSecureStoreKey</code>, <code>withSession</code></p>
+<p><strong>Types</strong> (12): <code>AuthGuardProps</code>, <code>AuthState</code>, <code>AuthStoreHook</code>, <code>AuthStorePersistApi</code>, <code>CreateAuthStoreOptions</code>, <code>CreateRefreshQueueOptions</code>, <code>DecodedJWT</code>, <code>LazyWithRetryOptions</code>, <code>PreloadableLazy</code>, <code>RefreshQueueContext</code>, <code>SecureStorageOptions</code>, <code>SessionScope</code></p>
+<h2 id="tempest-react-native-sdkbr"><code>tempest-react-native-sdk/br</code><a class="headerlink" href="#tempest-react-native-sdkbr" title="Permanent link">&para;</a></h2>
+<p>Brazilian utilities: Pix, boleto, NF-e keys, holidays, states and cities.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/br';</code></p>
+<p><strong>Optional peers needed:</strong> none besides the required ones.</p>
+<p><strong>Components and classes</strong> (3): <code>BoletoError</code>, <code>ChaveNFeError</code>, <code>PixError</code></p>
+<p><strong>Functions</strong> (58): <code>addBusinessDays</code>, <code>administrativeRegionsByUf</code>, <code>boletoDueDate</code>, <code>boletoKind</code>, <code>chaveNFeCheckDigit</code>, <code>citiesByUf</code>, <code>cityChoices</code>, <code>codigoBarrasToLinhaDigitavel</code>, <code>datasetVintage</code>, <code>easterSunday</code>, <code>fatorVencimento</code>, <code>formatChaveNFe</code>, <code>formatLinhaDigitavel</code>, <code>geocodeMunicipality</code>, <code>getState</code>, <code>holidaysFor</code>, <code>isBusinessDay</code>, <code>isHoliday</code>, <code>isValidCity</code>, <code>isValidUf</code>, <code>linhaDigitavelToCodigoBarras</code>, <code>listStates</code>, <code>loadBrUfGeoJson</code>, <code>loadStateMunicipalities</code>, <code>mod10Dac</code>, <code>mod11DacArrecadacao</code>, <code>mod11DacCobranca</code>, <code>municipalitiesByUf</code>, <code>municipalityCentroid</code>, <code>municipalitySeat</code>, <code>nearestMunicipality</code>, <code>nextBusinessDay</code>, <code>normalizePixKey</code>, <code>normalizeUf</code>, <code>openWhatsApp</code>, <code>parseChaveNFe</code>, <code>parseCodigoBarras</code>, <code>parseLinhaDigitavel</code>, <code>parsePixPayload</code>, <code>pendingGeometryIds</code>, <code>pixCrc16</code>, <code>pixKeyType</code>, <code>pixPayload</code>, <code>quantizeScale</code>, <code>regionLegendItems</code>, <code>resolveMunicipality</code>, <code>reverseGeocode</code>, <code>searchMunicipalities</code>, <code>sequentialScale</code>, <code>stateCentroid</code>, <code>statesByRegion</code>, <code>thresholdScale</code>, <code>toWhatsAppNumber</code>, <code>ufChoices</code>, <code>validateBoleto</code>, <code>validateChaveNFe</code>, <code>whatsAppShareUrl</code>, <code>whatsAppUrl</code></p>
+<p><strong>Constants</strong> (5): <code>DIVERGING_RDBU</code>, <code>REGION_COLORS</code>, <code>SEQUENTIAL_BLUES</code>, <code>SEQUENTIAL_GREENS</code>, <code>SEQUENTIAL_VIRIDIS</code></p>
+<p><strong>Types</strong> (39): <code>Boleto</code>, <code>BoletoArrecadacao</code>, <code>BoletoBanco</code>, <code>BoletoEpoch</code>, <code>BoletoKind</code>, <code>BoletoOptions</code>, <code>BrRegion</code>, <code>BrUfFeature</code>, <code>BrUfFeatureCollection</code>, <code>BrUfGeometry</code>, <code>BrazilAdministrativeRegion</code>, <code>BrazilMunicipality</code>, <code>BrazilState</code>, <code>BusinessDayOptions</code>, <code>ChaveNFe</code>, <code>Choice</code>, <code>ColorScale</code>, <code>DateInput</code>, <code>Holiday</code>, <code>HolidayKind</code>, <code>LegendItem</code>, <code>MunicipalityCentroid</code>, <code>MunicipalityFeature</code>, <code>MunicipalityPoint</code>, <code>MunicipalityPointKind</code>, <code>MunicipalityPointOptions</code>, <code>NearestMunicipality</code>, <code>NormalizedPixKey</code>, <code>ParsePixOptions</code>, <code>PixData</code>, <code>PixDynamicInput</code>, <code>PixField</code>, <code>PixInput</code>, <code>PixKeyType</code>, <code>PixStaticInput</code>, <code>ReverseGeocodeResult</code>, <code>Ring</code>, <code>StateMunicipalities</code>, <code>UF</code></p>
+<h2 id="tempest-react-native-sdkcamera"><code>tempest-react-native-sdk/camera</code><a class="headerlink" href="#tempest-react-native-sdkcamera" title="Permanent link">&para;</a></h2>
+<p>Embedded camera, barcode scanner and capture adapters.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/camera';</code></p>
+<p><strong>Optional peers needed:</strong> <code>expo-camera</code></p>
+<p><strong>Components and classes</strong> (2): <code>BarcodeScanner</code>, <code>CameraPreview</code></p>
+<p><strong>Hooks</strong> (1): <code>useMediaPermission</code></p>
+<p><strong>Functions</strong> (3): <code>createExpoImagePickerAdapter</code>, <code>createMockCameraAdapter</code>, <code>mapExpoPermissionStatus</code></p>
+<p><strong>Types</strong> (13): <code>BarcodeScannerProps</code>, <code>CameraAdapter</code>, <code>CameraBarcodeBounds</code>, <code>CameraBarcodePoint</code>, <code>CameraBarcodeResult</code>, <code>CameraCaptureOptions</code>, <code>CameraPermissionStatus</code>, <code>CameraPreviewProps</code>, <code>CapturedMedia</code>, <code>MediaPermissionName</code>, <code>MediaPermissionState</code>, <code>MockCameraAdapterConfig</code>, <code>UseMediaPermissionResult</code></p>
+<h2 id="tempest-react-native-sdkcapture"><code>tempest-react-native-sdk/capture</code><a class="headerlink" href="#tempest-react-native-sdkcapture" title="Permanent link">&para;</a></h2>
+<p>Barcode format normalization between the web and <code>expo-camera</code>.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/capture';</code></p>
+<p><strong>Optional peers needed:</strong> none besides the required ones.</p>
+<p><strong>Functions</strong> (2): <code>normalizeBarcode</code>, <code>toExpoBarcodeTypes</code></p>
+<p><strong>Constants</strong> (2): <code>ALL_BARCODE_FORMATS</code>, <code>DEFAULT_BARCODE_FORMATS</code></p>
+<p><strong>Types</strong> (5): <code>BarcodeBox</code>, <code>BarcodeFormat</code>, <code>BarcodePoint</code>, <code>BarcodeScanResult</code>, <code>DetectedBarcodeLike</code></p>
+<h2 id="tempest-react-native-sdkcharts"><code>tempest-react-native-sdk/charts</code><a class="headerlink" href="#tempest-react-native-sdkcharts" title="Permanent link">&para;</a></h2>
+<p>Theme-aware SVG charts (line, area, bar, pie).</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/charts';</code></p>
+<p><strong>Optional peers needed:</strong> none besides the required ones.</p>
+<p><strong>Components and classes</strong> (4): <code>AreaChart</code>, <code>BarChart</code>, <code>LineChart</code>, <code>PieChart</code></p>
+<p><strong>Hooks</strong> (2): <code>useChartChrome</code>, <code>useChartColors</code></p>
+<p><strong>Constants</strong> (1): <code>DEFAULT_CHART_COLORS</code></p>
+<p><strong>Types</strong> (6): <code>CartesianAxisChartProps</code>, <code>CartesianChartProps</code>, <code>ChartChrome</code>, <code>ChartData</code>, <code>PieChartProps</code>, <code>ValueAxisProps</code></p>
+<h2 id="tempest-react-native-sdkdata"><code>tempest-react-native-sdk/data</code><a class="headerlink" href="#tempest-react-native-sdkdata" title="Permanent link">&para;</a></h2>
+<p>CRUD-style data provider on top of the query client (<code>useList</code>, <code>useOne</code>...).</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/data';</code></p>
+<p><strong>Optional peers needed:</strong> none besides the required ones.</p>
+<p><strong>Components and classes</strong> (1): <code>TempestDataProvider</code></p>
+<p><strong>Hooks</strong> (7): <code>useCreate</code>, <code>useDataProvider</code>, <code>useDelete</code>, <code>useDeleteMany</code>, <code>useList</code>, <code>useOne</code>, <code>useUpdate</code></p>
+<p><strong>Functions</strong> (4): <code>createDataProvider</code>, <code>encodeIdSegment</code>, <code>listQueryKey</code>, <code>oneQueryKey</code></p>
+<p><strong>Types</strong> (13): <code>DataFilters</code>, <code>DataProvider</code>, <code>DataProviderOptions</code>, <code>DeleteManyResult</code>, <code>GetListParams</code>, <code>TempestDataProviderProps</code>, <code>UpdateVariables</code>, <code>UseCreateOptions</code>, <code>UseDeleteManyOptions</code>, <code>UseDeleteOptions</code>, <code>UseListOptions</code>, <code>UseOneOptions</code>, <code>UseUpdateOptions</code></p>
+<h2 id="tempest-react-native-sdkerror-boundary"><code>tempest-react-native-sdk/error-boundary</code><a class="headerlink" href="#tempest-react-native-sdkerror-boundary" title="Permanent link">&para;</a></h2>
+<p><code>ErrorBoundary</code> and <code>useErrorHandler</code>.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/error-boundary';</code></p>
+<p><strong>Optional peers needed:</strong> none besides the required ones.</p>
+<p><strong>Components and classes</strong> (1): <code>ErrorBoundary</code></p>
+<p><strong>Hooks</strong> (1): <code>useErrorHandler</code></p>
+<p><strong>Types</strong> (2): <code>ErrorBoundaryProps</code>, <code>ErrorBoundaryRenderProps</code></p>
+<h2 id="tempest-react-native-sdkfeature-flags"><code>tempest-react-native-sdk/feature-flags</code><a class="headerlink" href="#tempest-react-native-sdkfeature-flags" title="Permanent link">&para;</a></h2>
+<p>Feature flags with in-memory, GrowthBook and LaunchDarkly adapters.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/feature-flags';</code></p>
+<p><strong>Optional peers needed:</strong> none besides the required ones.</p>
+<p><strong>Components and classes</strong> (1): <code>FeatureFlagsProvider</code></p>
+<p><strong>Functions</strong> (3): <code>createGrowthBookFeatureFlagsAdapter</code>, <code>createInMemoryFlags</code>, <code>createLaunchDarklyFeatureFlagsAdapter</code></p>
+<p><strong>Types</strong> (8): <code>CreateGrowthBookFeatureFlagsAdapterOptions</code>, <code>CreateLaunchDarklyFeatureFlagsAdapterOptions</code>, <code>FeatureFlagsAdapter</code>, <code>FeatureFlagsProviderProps</code>, <code>FlagValue</code>, <code>GrowthBookLike</code>, <code>InMemoryFlagsOptions</code>, <code>LDClientLike</code></p>
+<h2 id="tempest-react-native-sdkforms"><code>tempest-react-native-sdk/forms</code><a class="headerlink" href="#tempest-react-native-sdkforms" title="Permanent link">&para;</a></h2>
+<p>Forms: <code>useForm</code>, <code>FormField</code>, validation, Zod and masked inputs.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/forms';</code></p>
+<p><strong>Optional peers needed:</strong> none besides the required ones.</p>
+<p><strong>Components and classes</strong> (8): <code>CEPInput</code>, <code>CNPJInput</code>, <code>CPFInput</code>, <code>Controller</code>, <code>FormField</code>, <code>FormProvider</code>, <code>MoneyInput</code>, <code>PhoneInput</code></p>
+<p><strong>Hooks</strong> (9): <code>useController</code>, <code>useFieldArray</code>, <code>useForm</code>, <code>useFormContext</code>, <code>useFormState</code>, <code>useMoneyMask</code>, <code>useViaCEP</code>, <code>useWatch</code>, <code>useZodForm</code></p>
+<p><strong>Functions</strong> (10): <code>applyApiFieldErrors</code>, <code>centsFromDigits</code>, <code>createFormControl</code>, <code>formatCEP</code>, <code>formatCNPJ</code>, <code>unmask</code>, <code>validateCNPJ</code>, <code>validateCPF</code>, <code>validateForm</code>, <code>zodResolver</code></p>
+<p><strong>Constants</strong> (1): <code>VIACEP_MESSAGES</code></p>
+<p><strong>Types</strong> (51): <code>ApiFieldErrorsTarget</code>, <code>ApplyApiFieldErrorsOptions</code>, <code>ApplyApiFieldErrorsResult</code>, <code>Control</code>, <code>ControllerProps</code>, <code>ControllerRenderProps</code>, <code>FieldArrayWithId</code>, <code>FieldError</code>, <code>FieldErrors</code>, <code>FieldPath</code>, <code>FieldRules</code>, <code>FieldState</code>, <code>FieldValues</code>, <code>FormFieldChildProps</code>, <code>FormFieldProps</code>, <code>FormProviderProps</code>, <code>FormState</code>, <code>MaskedFieldProps</code>, <code>MoneyInputProps</code>, <code>MoneyMaskInputProps</code>, <code>MoneyNameFormat</code>, <code>Path</code>, <code>Resolver</code>, <code>ResolverOptions</code>, <code>ResolverResult</code>, <code>SchemaInput</code>, <code>SchemaOutput</code>, <code>SetValueOptions</code>, <code>SubmitErrorHandler</code>, <code>SubmitHandler</code>, <code>UseControllerProps</code>, <code>UseControllerReturn</code>, <code>UseFieldArrayProps</code>, <code>UseFieldArrayReturn</code>, <code>UseFormProps</code>, <code>UseFormRegister</code>, <code>UseFormRegisterReturn</code>, <code>UseFormReturn</code>, <code>UseFormStateProps</code>, <code>UseMoneyMaskOptions</code>, <code>UseViaCEPOptions</code>, <code>UseViaCEPResult</code>, <code>UseWatchProps</code>, <code>ValidateFormFailure</code>, <code>ValidateFormResult</code>, <code>ValidateFormSuccess</code>, <code>ValidationMode</code>, <code>ViaCEPErrorCode</code>, <code>ViaCEPResult</code>, <code>ZodLikeIssue</code>, <code>ZodLikeSchema</code></p>
+<h2 id="tempest-react-native-sdkgeo"><code>tempest-react-native-sdk/geo</code><a class="headerlink" href="#tempest-react-native-sdkgeo" title="Permanent link">&para;</a></h2>
+<p>Geolocation, routing math and trajectory map.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/geo';</code></p>
+<p><strong>Optional peers needed:</strong> <code>expo-location</code></p>
+<p><strong>Components and classes</strong> (1): <code>TrajectoryMap</code></p>
+<p><strong>Hooks</strong> (2): <code>useGeolocation</code>, <code>usePositionTracker</code></p>
+<p><strong>Functions</strong> (21): <code>bearingDeg</code>, <code>boundingBox</code>, <code>boundsCenter</code>, <code>clampLatitude</code>, <code>createOSRMBackend</code>, <code>createPositionTracker</code>, <code>createRoadGraph</code>, <code>createRoadMatcher</code>, <code>estimateTravel</code>, <code>expandBounds</code>, <code>fitProjection</code>, <code>haversineKm</code>, <code>isCoordinate</code>, <code>isValidLatitude</code>, <code>isValidLongitude</code>, <code>matchToRoads</code>, <code>normalizeLongitude</code>, <code>pathLengthKm</code>, <code>projectMercator</code>, <code>toRadians</code>, <code>unprojectMercator</code></p>
+<p><strong>Constants</strong> (8): <code>DEFAULT_CAR_SPEED_KMH</code>, <code>DEFAULT_CIRCUITY_FACTOR</code>, <code>DEFAULT_MODE_DURATION_FACTORS</code>, <code>EARTH_RADIUS_KM</code>, <code>POSITION_PERMISSION_DENIED</code>, <code>POSITION_UNAVAILABLE</code>, <code>ROAD_MATCHER_DEFAULT_LAG</code>, <code>ROAD_MATCH_DEFAULTS</code></p>
+<p><strong>Types</strong> (37): <code>CommittedMatch</code>, <code>Coordinate</code>, <code>CreatePositionTrackerOptions</code>, <code>CreateRoadGraphInput</code>, <code>CreateRoadMatcherOptions</code>, <code>EstimateTravelOptions</code>, <code>FitProjectionOptions</code>, <code>FittedProjection</code>, <code>GeoBounds</code>, <code>GeoMarker</code>, <code>GeolocationCoords</code>, <code>GeolocationError</code>, <code>GeolocationState</code>, <code>MatchToRoadsOptions</code>, <code>MatchedFix</code>, <code>MatchedRoute</code>, <code>MercatorPoint</code>, <code>OSRMBackendOptions</code>, <code>PixelPoint</code>, <code>PositionTracker</code>, <code>PositionTrackerError</code>, <code>RoadEdge</code>, <code>RoadFix</code>, <code>RoadGraph</code>, <code>RoadMatchResult</code>, <code>RoadMatcher</code>, <code>RoadMatcherUpdate</code>, <code>RoadTraversal</code>, <code>RoutingBackend</code>, <code>TrackPoint</code>, <code>TrackerStatus</code>, <code>TrajectoryMapProps</code>, <code>TravelEstimate</code>, <code>TravelMode</code>, <code>UseGeolocationOptions</code>, <code>UsePositionTrackerOptions</code>, <code>UsePositionTrackerResult</code></p>
+<h2 id="tempest-react-native-sdkhooks"><code>tempest-react-native-sdk/hooks</code><a class="headerlink" href="#tempest-react-native-sdkhooks" title="Permanent link">&para;</a></h2>
+<p>Utility and native capability hooks (camera, network, clipboard, notifications...).</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/hooks';</code></p>
+<p><strong>Optional peers needed:</strong> <code>expo</code></p>
+<p><strong>Components and classes</strong> (1): <code>CameraContext</code></p>
+<p><strong>Hooks</strong> (47): <code>useAIChatStream</code>, <code>useAnnounce</code>, <code>useAsync</code>, <code>useBreakpoint</code>, <code>useCamera</code>, <code>useClientFilter</code>, <code>useCountdown</code>, <code>useCounter</code>, <code>useDebounce</code>, <code>useDeepMemo</code>, <code>useDescribeApiError</code>, <code>useDisclosure</code>, <code>useDocumentVisibility</code>, <code>useDraftFilters</code>, <code>useEventStream</code>, <code>useFeatureFlag</code>, <code>useFlagValue</code>, <code>useIdle</code>, <code>useInterval</code>, <code>useIsFirstRender</code>, <code>useLatestRef</code>, <code>useLinkStats</code>, <code>useListState</code>, <code>useLocalStorage</code>, <code>useLongPress</code>, <code>useLongPressHandlers</code>, <code>useMap</code>, <code>useMediaDevices</code>, <code>useMediaQuery</code>, <code>useNotificationInbox</code>, <code>usePagination</code>, <code>usePixCharge</code>, <code>usePoll</code>, <code>usePrefersReducedMotion</code>, <code>usePrevious</code>, <code>usePushToTalk</code>, <code>useQueue</code>, <code>useSet</code>, <code>useSortable</code>, <code>useStableCallback</code>, <code>useThrottle</code>, <code>useTicketEventStream</code>, <code>useTimeout</code>, <code>useToggle</code>, <code>useTorch</code>, <code>useTypewriter</code>, <code>useWindowSize</code></p>
+<p><strong>Functions</strong> (5): <code>announce</code>, <code>clearAnnouncer</code>, <code>moveItem</code>, <code>notifyUserActivity</code>, <code>pushToTalkKeyLabel</code></p>
+<p><strong>Constants</strong> (3): <code>BREAKPOINTS</code>, <code>DEFAULT_PUSH_TO_TALK_KEY</code>, <code>PUSH_TO_TALK_KEYS</code></p>
+<p><strong>Types</strong> (59): <code>AIChatStreamChunk</code>, <code>AIChatStreamRequest</code>, <code>AIChatStreamSource</code>, <code>AnnouncePoliteness</code>, <code>AsyncStatus</code>, <code>Breakpoint</code>, <code>BreakpointHelpers</code>, <code>CounterHandlers</code>, <code>DisclosureHandlers</code>, <code>DocumentVisibility</code>, <code>DraftFiltersPatch</code>, <code>FilterPredicate</code>, <code>ListStateHandlers</code>, <code>LocalStorageOptions</code>, <code>LocalStorageResult</code>, <code>LongPressHandlers</code>, <code>LongPressTouchProps</code>, <code>MediaDeviceKindName</code>, <code>MediaDeviceOption</code>, <code>NotificationItem</code>, <code>PushToTalkKey</code>, <code>PushToTalkPressHandlers</code>, <code>ReorderPayload</code>, <code>SortableDropTarget</code>, <code>SortableItemProps</code>, <code>ToggleHelpers</code>, <code>UseAIChatStreamOptions</code>, <code>UseAIChatStreamResult</code>, <code>UseAsyncResult</code>, <code>UseCameraResult</code>, <code>UseCountdownOptions</code>, <code>UseCounterOptions</code>, <code>UseDraftFiltersOptions</code>, <code>UseDraftFiltersResult</code>, <code>UseEventStreamOptions</code>, <code>UseEventStreamResult</code>, <code>UseLinkStatsOptions</code>, <code>UseLongPressHandlersOptions</code>, <code>UseLongPressHandlersResult</code>, <code>UseLongPressOptions</code>, <code>UseMapResult</code>, <code>UseMediaDevicesResult</code>, <code>UseNotificationInboxOptions</code>, <code>UseNotificationInboxResult</code>, <code>UsePaginationResult</code>, <code>UsePixChargeOptions</code>, <code>UsePixChargeResult</code>, <code>UsePollOptions</code>, <code>UsePollResult</code>, <code>UsePushToTalkOptions</code>, <code>UseQueueOptions</code>, <code>UseQueueResult</code>, <code>UseSetResult</code>, <code>UseSortableOptions</code>, <code>UseSortableResult</code>, <code>UseTicketEventStreamOptions</code>, <code>UseTorchResult</code>, <code>UseTypewriterResult</code>, <code>WindowSize</code></p>
+<h2 id="tempest-react-native-sdkhttp"><code>tempest-react-native-sdk/http</code><a class="headerlink" href="#tempest-react-native-sdkhttp" title="Permanent link">&para;</a></h2>
+<p>Typed HTTP client, errors, retry, uploads and resumable uploads.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/http';</code></p>
+<p><strong>Optional peers needed:</strong> <code>expo-crypto</code></p>
+<p><strong>Components and classes</strong> (2): <code>ResumableUploadSupersededError</code>, <code>TempestApiError</code></p>
+<p><strong>Functions</strong> (16): <code>buildApiUrl</code>, <code>createApiClient</code>, <code>createLocalUploadStorage</code>, <code>createResumableUpload</code>, <code>csrfHeaders</code>, <code>describeApiError</code>, <code>generateIdempotencyKey</code>, <code>isAbortLikeError</code>, <code>isApiError</code>, <code>isRetriableStatus</code>, <code>isTrustedCredentialTarget</code>, <code>parseResponse</code>, <code>retry</code>, <code>uploadFingerprint</code>, <code>uploadPresignedPost</code>, <code>uploadWithProgress</code></p>
+<p><strong>Constants</strong> (7): <code>API_ERROR_MESSAGES</code>, <code>API_ERROR_OFFLINE_KEY</code>, <code>API_ERROR_VALIDATION_KEY</code>, <code>DEFAULT_API_ERROR_STRINGS</code>, <code>DEFAULT_CHUNK_SIZE</code>, <code>DEFAULT_CSRF_COOKIE_NAME</code>, <code>DEFAULT_CSRF_HEADER_NAME</code></p>
+<p><strong>Types</strong> (24): <code>ApiClient</code>, <code>ApiClientConfig</code>, <code>ApiClientLogger</code>, <code>ApiError</code>, <code>ApiErrorStrings</code>, <code>BuildApiUrlOptions</code>, <code>CsrfHeadersInput</code>, <code>CsrfOptions</code>, <code>DescribeApiErrorOptions</code>, <code>LocalUploadStorage</code>, <code>NativeUploadFile</code>, <code>PresignedPost</code>, <code>RequestAuthContext</code>, <code>ResumableUpload</code>, <code>ResumableUploadOptions</code>, <code>ResumableUploadProgress</code>, <code>ResumableUploadRecord</code>, <code>ResumableUploadResult</code>, <code>ResumableUploadState</code>, <code>ResumableUploadStorage</code>, <code>UploadKeyValueStore</code>, <code>UploadPresignedPostOptions</code>, <code>UploadProgressEvent</code>, <code>UploadWithProgressOptions</code></p>
+<h2 id="tempest-react-native-sdki18n"><code>tempest-react-native-sdk/i18n</code><a class="headerlink" href="#tempest-react-native-sdki18n" title="Permanent link">&para;</a></h2>
+<p>Internationalization: <code>I18nProvider</code>, <code>useTranslate</code>, device locale.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/i18n';</code></p>
+<p><strong>Optional peers needed:</strong> none besides the required ones.</p>
+<p><strong>Components and classes</strong> (1): <code>I18nProvider</code></p>
+<p><strong>Hooks</strong> (3): <code>useI18n</code>, <code>useOptionalI18n</code>, <code>useTranslate</code></p>
+<p><strong>Functions</strong> (2): <code>createI18n</code>, <code>resolveDeviceLocale</code></p>
+<p><strong>Constants</strong> (1): <code>TEMPEST_MESSAGES</code></p>
+<p><strong>Types</strong> (9): <code>Catalog</code>, <code>CreateI18nOptions</code>, <code>I18n</code>, <code>I18nContextValue</code>, <code>I18nProviderProps</code>, <code>InterpolationValues</code>, <code>Messages</code>, <code>TempestMessageKey</code>, <code>TranslateOptions</code></p>
+<h2 id="tempest-react-native-sdkicons"><code>tempest-react-native-sdk/icons</code><a class="headerlink" href="#tempest-react-native-sdkicons" title="Permanent link">&para;</a></h2>
+<p>On-demand icon registry and Material Symbols mapping.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/icons';</code></p>
+<p><strong>Optional peers needed:</strong> none besides the required ones.</p>
+<p><strong>Components and classes</strong> (1): <code>IconProvider</code></p>
+<p><strong>Hooks</strong> (2): <code>useIcon</code>, <code>useIconContext</code></p>
+<p><strong>Functions</strong> (15): <code>createIconRegistry</code>, <code>fromMaterialSymbol</code>, <code>iconAliases</code>, <code>iconNames</code>, <code>iconStatus</code>, <code>isIconName</code>, <code>loadIcon</code>, <code>materialToLucide</code>, <code>normalizeIconName</code>, <code>peekIcon</code>, <code>preloadIcons</code>, <code>registerIcons</code>, <code>resolveIconAlias</code>, <code>subscribeToIconErrors</code>, <code>validateIconName</code></p>
+<p><strong>Constants</strong> (3): <code>BUILT_IN_ICONS</code>, <code>DEFAULT_ICON_PICKER_MESSAGE</code>, <code>MATERIAL_SYMBOL_FALLBACK</code></p>
+<p><strong>Types</strong> (8): <code>BuiltInIconName</code>, <code>IconComponent</code>, <code>IconComponentProps</code>, <code>IconContextValue</code>, <code>IconLoadError</code>, <code>IconName</code>, <code>IconProviderProps</code>, <code>IconRegistry</code></p>
+<h2 id="tempest-react-native-sdkimaging"><code>tempest-react-native-sdk/imaging</code><a class="headerlink" href="#tempest-react-native-sdkimaging" title="Permanent link">&para;</a></h2>
+<p>Resize, crop, rotate and compress images.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/imaging';</code></p>
+<p><strong>Optional peers needed:</strong> <code>expo-image-manipulator</code></p>
+<p><strong>Components and classes</strong> (5): <code>ImageDecodeError</code>, <code>ImageEncodeError</code>, <code>ImagingError</code>, <code>ImagingUnavailableError</code>, <code>UnsupportedImageTypeError</code></p>
+<p><strong>Hooks</strong> (2): <code>useImagePreview</code>, <code>useImageProcessing</code></p>
+<p><strong>Functions</strong> (12): <code>base64ByteLength</code>, <code>bestSupportedType</code>, <code>compressToTarget</code>, <code>createThumbnails</code>, <code>cropImage</code>, <code>encodeImage</code>, <code>flipImage</code>, <code>layoutResize</code>, <code>readImageInfo</code>, <code>resizeImage</code>, <code>rotateImage</code>, <code>supportsImageType</code></p>
+<p><strong>Constants</strong> (6): <code>DEFAULT_BACKGROUND</code>, <code>DEFAULT_COMPRESS_STEPS</code>, <code>DEFAULT_MAX_QUALITY</code>, <code>DEFAULT_MIN_QUALITY</code>, <code>DEFAULT_QUALITY</code>, <code>DEFAULT_TYPE</code></p>
+<p><strong>Types</strong> (15): <code>CompressOptions</code>, <code>CompressedImage</code>, <code>CropRect</code>, <code>EncodeOptions</code>, <code>ImageInfo</code>, <code>ImageProcessingStatus</code>, <code>ImageSource</code>, <code>ImageType</code>, <code>ProcessedImage</code>, <code>ResizeFit</code>, <code>ResizeOptions</code>, <code>Thumbnail</code>, <code>ThumbnailSpec</code>, <code>UseImagePreviewResult</code>, <code>UseImageProcessingResult</code></p>
+<h2 id="tempest-react-native-sdkios"><code>tempest-react-native-sdk/ios</code><a class="headerlink" href="#tempest-react-native-sdkios" title="Permanent link">&para;</a></h2>
+<p>iOS-only APIs: SwiftUI controls, native sheet with detents, Liquid Glass, SF Symbols, haptics.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/ios';</code></p>
+<p><strong>Optional peers needed:</strong> <code>@expo/ui</code>, <code>expo-glass-effect</code>, <code>expo-haptics</code>, <code>expo-symbols</code></p>
+<p><strong>Components and classes</strong> (7): <code>ContextMenu</code>, <code>DatePicker</code>, <code>GlassSurface</code>, <code>NativeSheet</code>, <code>SFSymbol</code>, <code>Select</code>, <code>Switch</code></p>
+<p><strong>Hooks</strong> (1): <code>useLiquidGlass</code></p>
+<p><strong>Functions</strong> (3): <code>canRenderLiquidGlass</code>, <code>normalizeDetents</code>, <code>triggerHaptic</code></p>
+<p><strong>Constants</strong> (2): <code>DEFAULT_NATIVE_SHEET_DETENTS</code>, <code>HAPTIC_PRESETS</code></p>
+<p><strong>Types</strong> (16): <code>ContextMenuItem</code>, <code>ContextMenuProps</code>, <code>ContextMenuTrigger</code>, <code>DatePickerMode</code>, <code>DatePickerPresentation</code>, <code>DatePickerProps</code>, <code>GlassSurfaceProps</code>, <code>HapticPreset</code>, <code>NativeSheetDetent</code>, <code>NativeSheetDragIndicator</code>, <code>NativeSheetProps</code>, <code>SFSymbolProps</code>, <code>SelectOption</code>, <code>SelectPresentation</code>, <code>SelectProps</code>, <code>SwitchProps</code></p>
+<h2 id="tempest-react-native-sdklayouts"><code>tempest-react-native-sdk/layouts</code><a class="headerlink" href="#tempest-react-native-sdklayouts" title="Permanent link">&para;</a></h2>
+<p>App layouts: <code>AppTabs</code>, <code>ScreenLayout</code>, <code>BootScreen</code>.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/layouts';</code></p>
+<p><strong>Optional peers needed:</strong> none besides the required ones.</p>
+<p><strong>Components and classes</strong> (3): <code>AppTabs</code>, <code>BootScreen</code>, <code>ScreenLayout</code></p>
+<p><strong>Types</strong> (4): <code>AppTabItem</code>, <code>AppTabsProps</code>, <code>BootScreenProps</code>, <code>ScreenLayoutProps</code></p>
+<h2 id="tempest-react-native-sdklogger"><code>tempest-react-native-sdk/logger</code><a class="headerlink" href="#tempest-react-native-sdklogger" title="Permanent link">&para;</a></h2>
+<p>Structured logger with sinks.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/logger';</code></p>
+<p><strong>Optional peers needed:</strong> none besides the required ones.</p>
+<p><strong>Functions</strong> (2): <code>consoleSink</code>, <code>createLogger</code></p>
+<p><strong>Types</strong> (5): <code>CreateLoggerOptions</code>, <code>LogEntry</code>, <code>LogLevel</code>, <code>Logger</code>, <code>LoggerSink</code></p>
+<h2 id="tempest-react-native-sdkmedia"><code>tempest-react-native-sdk/media</code><a class="headerlink" href="#tempest-react-native-sdkmedia" title="Permanent link">&para;</a></h2>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/media';</code></p>
+<p><strong>Optional peers needed:</strong> <code>expo-audio</code>, <code>expo-document-picker</code>, <code>expo-image-manipulator</code>, <code>expo-video</code></p>
+<p><strong>Components and classes</strong> (7): <code>AudioPlayer</code>, <code>AudioRecorder</code>, <code>FileUpload</code>, <code>ImageCropper</code>, <code>ShareActions</code>, <code>ShareButton</code>, <code>VideoPlayer</code></p>
+<p><strong>Functions</strong> (1): <code>createUploadFormData</code></p>
+<p><strong>Constants</strong> (1): <code>DEFAULT_PLAYBACK_RATES</code></p>
+<p><strong>Types</strong> (15): <code>AudioPlayerProps</code>, <code>AudioRecorderProps</code>, <code>CropOffset</code>, <code>FileUploadFile</code>, <code>FileUploadProps</code>, <code>FileUploadRejection</code>, <code>ImageCropResult</code>, <code>ImageCropperHandle</code>, <code>ImageCropperProps</code>, <code>ShareAction</code>, <code>ShareActionsLabels</code>, <code>ShareActionsProps</code>, <code>ShareButtonLabels</code>, <code>ShareButtonProps</code>, <code>VideoPlayerProps</code></p>
+<h2 id="tempest-react-native-sdkoauth"><code>tempest-react-native-sdk/oauth</code><a class="headerlink" href="#tempest-react-native-sdkoauth" title="Permanent link">&para;</a></h2>
+<p>OAuth callback (read params and exchange the code).</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/oauth';</code></p>
+<p><strong>Optional peers needed:</strong> <code>expo-auth-session</code>, <code>expo-crypto</code></p>
+<p><strong>Components and classes</strong> (2): <code>GoogleSignIn</code>, <code>OAuthCallbackError</code></p>
+<p><strong>Hooks</strong> (1): <code>useOAuthCallback</code></p>
+<p><strong>Functions</strong> (2): <code>exchangeOAuthCallback</code>, <code>readOAuthCallbackParams</code></p>
+<p><strong>Types</strong> (14): <code>ExchangeOAuthCallbackOptions</code>, <code>GoogleClientId</code>, <code>GoogleSignInProps</code>, <code>GoogleSignInShape</code>, <code>GoogleSignInSize</code>, <code>GoogleSignInText</code>, <code>GoogleSignInTheme</code>, <code>OAuthCallbackErrorReason</code>, <code>OAuthCallbackParams</code>, <code>OAuthCredential</code>, <code>OAuthError</code>, <code>ReadOAuthCallbackOptions</code>, <code>UseOAuthCallbackOptions</code>, <code>UseOAuthCallbackResult</code></p>
+<h2 id="tempest-react-native-sdkoffline"><code>tempest-react-native-sdk/offline</code><a class="headerlink" href="#tempest-react-native-sdkoffline" title="Permanent link">&para;</a></h2>
+<p>Offline sync and network monitoring.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/offline';</code></p>
+<p><strong>Optional peers needed:</strong> <code>expo-network</code></p>
+<p><strong>Components and classes</strong> (2): <code>OfflineIndicator</code>, <code>StorageFullError</code></p>
+<p><strong>Hooks</strong> (3): <code>useOfflineSync</code>, <code>useOnline</code>, <code>useSyncStatus</code></p>
+<p><strong>Functions</strong> (6): <code>createOfflineSync</code>, <code>higherVersionWins</code>, <code>isNetworkStateOnline</code>, <code>isQuotaExceededError</code>, <code>lastWriteWins</code>, <code>watchNetwork</code></p>
+<p><strong>Types</strong> (20): <code>NetworkWatcher</code>, <code>OfflineIndicatorPosition</code>, <code>OfflineIndicatorProps</code>, <code>OfflineSync</code>, <code>OfflineSyncConfig</code>, <code>OutboxCoalesce</code>, <code>OutboxEntry</code>, <code>OutboxOp</code>, <code>PullPage</code>, <code>SyncPhase</code>, <code>SyncRunSummary</code>, <code>SyncState</code>, <code>SyncStatus</code>, <code>SyncStatusSource</code>, <code>SyncTone</code>, <code>SyncTrigger</code>, <code>UseOfflineSyncOptions</code>, <code>UseOfflineSyncResult</code>, <code>UseOnlineOptions</code>, <code>WatermarkStore</code></p>
+<h2 id="tempest-react-native-sdkpayments"><code>tempest-react-native-sdk/payments</code><a class="headerlink" href="#tempest-react-native-sdkpayments" title="Permanent link">&para;</a></h2>
+<p>Payment helpers (card status, Pix countdown).</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/payments';</code></p>
+<p><strong>Optional peers needed:</strong> none besides the required ones.</p>
+<p><strong>Components and classes</strong> (1): <code>PixCheckout</code></p>
+<p><strong>Functions</strong> (3): <code>describeCardCharge</code>, <code>formatPixRemaining</code>, <code>isFinalPaymentStatus</code></p>
+<p><strong>Constants</strong> (1): <code>CARD_STATUS_DETAIL_MESSAGES</code></p>
+<p><strong>Types</strong> (9): <code>CardCharge</code>, <code>CardChargeRequest</code>, <code>PaymentOutcome</code>, <code>PaymentOutcomeTone</code>, <code>PaymentPayer</code>, <code>PaymentStatus</code>, <code>PixCharge</code>, <code>PixCheckoutLabels</code>, <code>PixCheckoutProps</code></p>
+<h2 id="tempest-react-native-sdkperf"><code>tempest-react-native-sdk/perf</code><a class="headerlink" href="#tempest-react-native-sdkperf" title="Permanent link">&para;</a></h2>
+<p>Performance monitor and device profile.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/perf';</code></p>
+<p><strong>Optional peers needed:</strong> <code>expo-device</code></p>
+<p><strong>Hooks</strong> (1): <code>usePerfMonitor</code></p>
+<p><strong>Functions</strong> (6): <code>cachedResponseBytes</code>, <code>createInferenceProfiler</code>, <code>createPerfMonitor</code>, <code>formatDurationMs</code>, <code>perfReportToEvent</code>, <code>readDeviceProfile</code></p>
+<p><strong>Types</strong> (19): <code>BatterySnapshot</code>, <code>BatteryStatus</code>, <code>CpuPressureState</code>, <code>DeviceProfile</code>, <code>InferenceProfiler</code>, <code>InferenceReport</code>, <code>InferenceReportOptions</code>, <code>InputTiming</code>, <code>InteractionReport</code>, <code>InteractionTrace</code>, <code>PerfMonitor</code>, <code>PerfMonitorOptions</code>, <code>PerfSnapshot</code>, <code>PerfSupport</code>, <code>ProfiledModel</code>, <code>ProfiledModelSize</code>, <code>TraceCpuCost</code>, <code>TraceScope</code>, <code>TraceSpan</code></p>
+<h2 id="tempest-react-native-sdkpush"><code>tempest-react-native-sdk/push</code><a class="headerlink" href="#tempest-react-native-sdkpush" title="Permanent link">&para;</a></h2>
+<p>Push notifications with Expo.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/push';</code></p>
+<p><strong>Optional peers needed:</strong> <code>expo-notifications</code></p>
+<p><strong>Components and classes</strong> (4): <code>ExpoPushClient</code>, <code>PushPermissionDeniedError</code>, <code>PushUnsubscribeError</code>, <code>PushUnsupportedError</code></p>
+<p><strong>Hooks</strong> (2): <code>usePushNotificationListeners</code>, <code>usePushSubscription</code></p>
+<p><strong>Functions</strong> (6): <code>addPushNotificationListener</code>, <code>addPushResponseListener</code>, <code>configureForegroundNotifications</code>, <code>isPushSupported</code>, <code>mapPushPermission</code>, <code>urlBase64ToUint8Array</code></p>
+<p><strong>Types</strong> (9): <code>ForegroundNotificationBehavior</code>, <code>PushAndroidChannel</code>, <code>PushClientConfig</code>, <code>PushNotification</code>, <code>PushNotificationResponse</code>, <code>PushPermission</code>, <code>PushToken</code>, <code>UsePushNotificationListenersOptions</code>, <code>UsePushSubscriptionResult</code></p>
+<h2 id="tempest-react-native-sdkquery"><code>tempest-react-native-sdk/query</code><a class="headerlink" href="#tempest-react-native-sdkquery" title="Permanent link">&para;</a></h2>
+<p>Built-in query client: <code>useQuery</code>, <code>useMutation</code>, pagination, keys.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/query';</code></p>
+<p><strong>Optional peers needed:</strong> none besides the required ones.</p>
+<p><strong>Components and classes</strong> (3): <code>QueryClient</code>, <code>QueryClientProvider</code>, <code>QueryProvider</code></p>
+<p><strong>Hooks</strong> (5): <code>useCursorQuery</code>, <code>useMutation</code>, <code>usePaginatedQuery</code>, <code>useQuery</code>, <code>useQueryClient</code></p>
+<p><strong>Functions</strong> (11): <code>createQueryClient</code>, <code>createQueryKeys</code>, <code>emptyOffsetPage</code>, <code>hashKey</code>, <code>isCursorPage</code>, <code>isOffsetPage</code>, <code>keepPreviousData</code>, <code>matchesKey</code>, <code>removeById</code>, <code>shouldRetryQuery</code>, <code>upsertById</code></p>
+<p><strong>Constants</strong> (3): <code>CACHE_TIME</code>, <code>REFETCH_TIME</code>, <code>STALE_TIME</code></p>
+<p><strong>Types</strong> (26): <code>CursorPage</code>, <code>CursorParams</code>, <code>DefaultOptions</code>, <code>FetchQueryOptions</code>, <code>MutateOptions</code>, <code>MutationDefaults</code>, <code>OffsetPage</code>, <code>OffsetParams</code>, <code>QueryClientProviderProps</code>, <code>QueryDefaults</code>, <code>QueryFilters</code>, <code>QueryFunction</code>, <code>QueryFunctionContext</code>, <code>QueryKey</code>, <code>QueryKeys</code>, <code>QueryProviderProps</code>, <code>QueryState</code>, <code>RetryValue</code>, <code>UseCursorQueryOptions</code>, <code>UseCursorQueryResult</code>, <code>UseMutationOptions</code>, <code>UseMutationResult</code>, <code>UsePaginatedQueryOptions</code>, <code>UsePaginatedQueryResult</code>, <code>UseQueryOptions</code>, <code>UseQueryResult</code></p>
+<h2 id="tempest-react-native-sdkrouter"><code>tempest-react-native-sdk/router</code><a class="headerlink" href="#tempest-react-native-sdkrouter" title="Permanent link">&para;</a></h2>
+<p>Expo Router helpers: <code>RouteGuard</code>, <code>useReturnTo</code>, <code>useUrlState</code>.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/router';</code></p>
+<p><strong>Optional peers needed:</strong> none besides the required ones.</p>
+<p><strong>Components and classes</strong> (1): <code>RouteGuard</code></p>
+<p><strong>Hooks</strong> (2): <code>useReturnTo</code>, <code>useUrlState</code></p>
+<p><strong>Types</strong> (7): <code>RouteGuardProps</code>, <code>RouteGuardResult</code>, <code>UrlStateDefaults</code>, <code>UrlStatePatch</code>, <code>UrlStateValue</code>, <code>UrlStateWriteOptions</code>, <code>UseUrlStateResult</code></p>
+<h2 id="tempest-react-native-sdkscreens"><code>tempest-react-native-sdk/screens</code><a class="headerlink" href="#tempest-react-native-sdkscreens" title="Permanent link">&para;</a></h2>
+<p>Ready-made screens: onboarding, home, settings, profile.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/screens';</code></p>
+<p><strong>Optional peers needed:</strong> <code>expo-constants</code>, <code>react-native-reanimated</code>, <code>react-native-worklets</code></p>
+<p><strong>Components and classes</strong> (9): <code>EditProfileModal</code>, <code>HomeShellScreen</code>, <code>OnboardingScreen</code>, <code>OnboardingSlide</code>, <code>QuickActionCard</code>, <code>SettingsScreen</code>, <code>SettingsShellScreen</code>, <code>StepIndicator</code>, <code>UserProfileCard</code></p>
+<p><strong>Types</strong> (10): <code>EditProfileModalProps</code>, <code>HomeQuickAction</code>, <code>HomeShellScreenProps</code>, <code>OnboardingScreenProps</code>, <code>OnboardingSlideProps</code>, <code>OnboardingStep</code>, <code>QuickActionCardProps</code>, <code>SettingsShellScreenProps</code>, <code>StepIndicatorProps</code>, <code>UserProfileCardProps</code></p>
+<h2 id="tempest-react-native-sdkshare"><code>tempest-react-native-sdk/share</code><a class="headerlink" href="#tempest-react-native-sdkshare" title="Permanent link">&para;</a></h2>
+<p>Native sharing and clipboard.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/share';</code></p>
+<p><strong>Optional peers needed:</strong> <code>expo-sharing</code></p>
+<p><strong>Hooks</strong> (2): <code>useClipboard</code>, <code>useShare</code></p>
+<p><strong>Functions</strong> (4): <code>isShareSupported</code>, <code>share</code>, <code>shareText</code>, <code>writeToClipboard</code></p>
+<p><strong>Types</strong> (9): <code>ShareContent</code>, <code>ShareFile</code>, <code>ShareOutcome</code>, <code>SharePayload</code>, <code>ShareResult</code>, <code>UseClipboardOptions</code>, <code>UseClipboardResult</code>, <code>UseShareOptions</code>, <code>UseShareResult</code></p>
+<h2 id="tempest-react-native-sdkspeech"><code>tempest-react-native-sdk/speech</code><a class="headerlink" href="#tempest-react-native-sdkspeech" title="Permanent link">&para;</a></h2>
+<p>Speech synthesis (text-to-speech).</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/speech';</code></p>
+<p><strong>Optional peers needed:</strong> <code>expo-speech</code></p>
+<p><strong>Hooks</strong> (1): <code>useTextToSpeech</code></p>
+<p><strong>Functions</strong> (7): <code>canPauseSpeech</code>, <code>getSpeechVoices</code>, <code>isSpeaking</code>, <code>pauseSpeaking</code>, <code>resumeSpeaking</code>, <code>speak</code>, <code>stopSpeaking</code></p>
+<p><strong>Types</strong> (4): <code>SpeakOptions</code>, <code>SpeechVoice</code>, <code>TextToSpeechStatus</code>, <code>UseTextToSpeechResult</code></p>
+<h2 id="tempest-react-native-sdksse"><code>tempest-react-native-sdk/sse</code><a class="headerlink" href="#tempest-react-native-sdksse" title="Permanent link">&para;</a></h2>
+<p>Server-Sent Events with reconnection.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/sse';</code></p>
+<p><strong>Optional peers needed:</strong> <code>expo</code></p>
+<p><strong>Functions</strong> (3): <code>createEventStream</code>, <code>createTicketEventStream</code>, <code>isRetriableTicketError</code></p>
+<p><strong>Types</strong> (12): <code>CreateEventStreamOptions</code>, <code>CreateTicketEventStreamOptions</code>, <code>EventStreamController</code>, <code>EventStreamError</code>, <code>EventStreamMessage</code>, <code>EventStreamRawEvent</code>, <code>EventStreamStatus</code>, <code>EventStreamUrl</code>, <code>SessionKey</code>, <code>SseTicketResponse</code>, <code>TicketEventStreamClient</code>, <code>TicketEventStreamSource</code></p>
+<h2 id="tempest-react-native-sdkstore"><code>tempest-react-native-sdk/store</code><a class="headerlink" href="#tempest-react-native-sdkstore" title="Permanent link">&para;</a></h2>
+<p>Minimal reactive store with selectors.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/store';</code></p>
+<p><strong>Optional peers needed:</strong> none besides the required ones.</p>
+<p><strong>Functions</strong> (2): <code>createSelectors</code>, <code>createStore</code></p>
+<p><strong>Types</strong> (8): <code>CreateStoreOptions</code>, <code>CreateStorePersistOptions</code>, <code>StateCreator</code>, <code>StoreApi</code>, <code>StoreListener</code>, <code>StorePersistApi</code>, <code>UseBoundStore</code>, <code>WithSelectors</code></p>
+<h2 id="tempest-react-native-sdktabular"><code>tempest-react-native-sdk/tabular</code><a class="headerlink" href="#tempest-react-native-sdktabular" title="Permanent link">&para;</a></h2>
+<p>Compact tabular model inference.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/tabular';</code></p>
+<p><strong>Optional peers needed:</strong> <code>onnxruntime-react-native</code></p>
+<p><strong>Components and classes</strong> (10): <code>CompactFormatError</code>, <code>CompactPredictor</code>, <code>FeatureShapeError</code>, <code>InferenceError</code>, <code>ModelFetchError</code>, <code>ModelLoadError</code>, <code>OrtRuntimeUnavailableError</code>, <code>TabularError</code>, <code>TabularPredictor</code>, <code>UnsupportedGraphError</code></p>
+<p><strong>Hooks</strong> (1): <code>useTabularPredictor</code></p>
+<p><strong>Functions</strong> (5): <code>cacheModelBytes</code>, <code>clearModelCache</code>, <code>fetchModelBytes</code>, <code>isModelCached</code>, <code>isOrtRuntimeAvailable</code></p>
+<p><strong>Constants</strong> (4): <code>DEFAULT_MODEL_CACHE</code>, <code>DEFAULT_TABULAR_PROVIDERS</code>, <code>ORT_PACKAGE</code>, <code>SUPPORTED_COMPACT_SCHEMA</code></p>
+<p><strong>Types</strong> (12): <code>CompactKind</code>, <code>CompactPredictorInfo</code>, <code>FeatureRow</code>, <code>ModelCacheOptions</code>, <code>PredictedLabel</code>, <code>TabularModelSource</code>, <code>TabularPrediction</code>, <code>TabularPredictorInfo</code>, <code>TabularPredictorOptions</code>, <code>TabularPredictorStatus</code>, <code>UseTabularPredictorOptions</code>, <code>UseTabularPredictorResult</code></p>
+<h2 id="tempest-react-native-sdktelemetry"><code>tempest-react-native-sdk/telemetry</code><a class="headerlink" href="#tempest-react-native-sdktelemetry" title="Permanent link">&para;</a></h2>
+<p>Telemetry and error reporting (PostHog, Sentry, console).</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/telemetry';</code></p>
+<p><strong>Optional peers needed:</strong> <code>expo-crypto</code>, <code>expo-device</code>, <code>expo-network</code></p>
+<p><strong>Components and classes</strong> (1): <code>TelemetryProvider</code></p>
+<p><strong>Hooks</strong> (1): <code>useTelemetry</code></p>
+<p><strong>Functions</strong> (7): <code>consoleTelemetryAdapter</code>, <code>createAppErrorReporter</code>, <code>createAppErrorTelemetryAdapter</code>, <code>createDeviceFacts</code>, <code>createPostHogTelemetryAdapter</code>, <code>createSentryTelemetryAdapter</code>, <code>describeAppError</code></p>
+<p><strong>Types</strong> (19): <code>AppErrorDescription</code>, <code>AppErrorDeviceSchema</code>, <code>AppErrorFlushResult</code>, <code>AppErrorPlatform</code>, <code>AppErrorQueueEntry</code>, <code>AppErrorQueueStorage</code>, <code>AppErrorReportSchema</code>, <code>AppErrorReporter</code>, <code>CreateAppErrorReporterOptions</code>, <code>CreateAppErrorTelemetryAdapterOptions</code>, <code>CreateDeviceFactsOptions</code>, <code>CreatePostHogTelemetryAdapterOptions</code>, <code>CreateSentryTelemetryAdapterOptions</code>, <code>PostHogLike</code>, <code>SentryLike</code>, <code>TelemetryAdapter</code>, <code>TelemetryEvent</code>, <code>TelemetryProviderProps</code>, <code>TelemetryUser</code></p>
+<h2 id="tempest-react-native-sdktesting"><code>tempest-react-native-sdk/testing</code><a class="headerlink" href="#tempest-react-native-sdktesting" title="Permanent link">&para;</a></h2>
+<p>Test helpers: render with providers and mock handlers.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/testing';</code></p>
+<p><strong>Optional peers needed:</strong> <code>@testing-library/react-native</code></p>
+<p><strong>Functions</strong> (3): <code>createMockHandlers</code>, <code>createTempestWrapper</code>, <code>renderWithTempestProviders</code></p>
+<p><strong>Constants</strong> (1): <code>TEST_SAFE_AREA_METRICS</code></p>
+<p><strong>Types</strong> (5): <code>MockHandler</code>, <code>MockHandlerInput</code>, <code>MockHandlerMethod</code>, <code>RenderWithTempestProvidersOptions</code>, <code>TempestTestProvidersOptions</code></p>
+<h2 id="tempest-react-native-sdkui"><code>tempest-react-native-sdk/ui</code><a class="headerlink" href="#tempest-react-native-sdkui" title="Permanent link">&para;</a></h2>
+<p>The design system: every visual component plus <code>useToast</code>.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/ui';</code></p>
+<p><strong>Optional peers needed:</strong> none besides the required ones.</p>
+<p><strong>Components and classes</strong> (128): <code>AIChat</code>, <code>AIChatComposer</code>, <code>AIChatTurn</code>, <code>Accordion</code>, <code>Alert</code>, <code>AppBar</code>, <code>AppShell</code>, <code>AspectRatio</code>, <code>AuthForm</code>, <code>AuthPage</code>, <code>Avatar</code>, <code>AvatarGroup</code>, <code>Badge</code>, <code>Banner</code>, <code>BarList</code>, <code>Button</code>, <code>Calendar</code>, <code>Card</code>, <code>Carousel</code>, <code>Center</code>, <code>Chat</code>, <code>ChatBubble</code>, <code>ChatComposer</code>, <code>Checkbox</code>, <code>ChipInput</code>, <code>CodeBlock</code>, <code>Collapsible</code>, <code>Combobox</code>, <code>ConditionalWrapper</code>, <code>ConfirmDialog</code>, <code>Container</code>, <code>ContextMenu</code>, <code>CopyButton</code>, <code>DataList</code>, <code>DatePicker</code>, <code>DateRangePicker</code>, <code>DescriptionList</code>, <code>Divider</code>, <code>Drawer</code>, <code>DropdownMenu</code>, <code>EmptyState</code>, <code>ErrorState</code>, <code>ErrorText</code>, <code>ExternalLink</code>, <code>FilterBar</code>, <code>FilterPanel</code>, <code>FloatingActionButton</code>, <code>For</code>, <code>ForgotPasswordForm</code>, <code>Form</code>, <code>FormActions</code>, <code>FormRow</code>, <code>FormSection</code>, <code>Grid</code>, <code>Hide</code>, <code>Icon</code>, <code>IconPicker</code>, <code>Image</code>, <code>Input</code>, <code>Kanban</code>, <code>Label</code>, <code>Lightbox</code>, <code>ListSection</code>, <code>ListTile</code>, <code>LoginForm</code>, <code>Markdown</code>, <code>Masonry</code>, <code>Modal</code>, <code>ModalsProvider</code>, <code>Money</code>, <code>MultiSelect</code>, <code>NavigationRail</code>, <code>NotificationCenter</code>, <code>Page</code>, <code>Pagination</code>, <code>PasswordInput</code>, <code>PinInput</code>, <code>Popover</code>, <code>Progress</code>, <code>QRCapacityError</code>, <code>QRCode</code>, <code>Radio</code>, <code>RadioGroup</code>, <code>RangeSlider</code>, <code>RatingStars</code>, <code>RefreshIndicator</code>, <code>RelativeTime</code>, <code>ResetPasswordForm</code>, <code>SafeArea</code>, <code>Scheduler</code>, <code>SearchBar</code>, <code>SectionHeader</code>, <code>SegmentedControl</code>, <code>Select</code>, <code>Show</code>, <code>Sidebar</code>, <code>SignUpForm</code>, <code>SignaturePad</code>, <code>Skeleton</code>, <code>Slider</code>, <code>Spacer</code>, <code>Sparkline</code>, <code>Spinner</code>, <code>Stack</code>, <code>Stat</code>, <code>Stepper</code>, <code>StepperInput</code>, <code>Switch</code>, <code>SyncStatusBadge</code>, <code>Tabs</code>, <code>Tag</code>, <code>Textarea</code>, <code>ThemedText</code>, <code>ThemedView</code>, <code>TimePicker</code>, <code>Timeline</code>, <code>ToastProvider</code>, <code>Toggle</code>, <code>ToggleGroup</code>, <code>ToggleGroupItem</code>, <code>Tooltip</code>, <code>Tour</code>, <code>TourTarget</code>, <code>Transfer</code>, <code>TreeView</code>, <code>TruncateText</code>, <code>VirtualList</code>, <code>Wizard</code></p>
+<p><strong>Hooks</strong> (3): <code>useModals</code>, <code>useOptionLabels</code>, <code>useToast</code></p>
+<p><strong>Functions</strong> (31): <code>activeNavKey</code>, <code>aiChatStrings</code>, <code>applyFilters</code>, <code>applyKanbanMove</code>, <code>authEmail</code>, <code>authPassword</code>, <code>buildBarListRows</code>, <code>createAuthSchemas</code>, <code>describeFilter</code>, <code>encodeQR</code>, <code>estimatePasswordStrength</code>, <code>filtersFromSearchParams</code>, <code>filtersToQueryParams</code>, <code>filtersToSearchParams</code>, <code>forgotPasswordSchema</code>, <code>isGenerating</code>, <code>lastAssistantId</code>, <code>loginSchema</code>, <code>matrixToPath</code>, <code>operatorsFor</code>, <code>receiptLabel</code>, <code>resetPasswordSchema</code>, <code>resolveReceiptState</code>, <code>roleLabel</code>, <code>signUpSchema</code>, <code>tailSignature</code>, <code>toOptions</code>, <code>turnTime</code>, <code>visibleTurns</code>, <code>withAllOption</code>, <code>withEmptyOption</code></p>
+<p><strong>Constants</strong> (7): <code>ALL_OPTION_VALUE</code>, <code>DEFAULT_AUTH_FORM_LABELS</code>, <code>DEFAULT_GROUP_WINDOW_MS</code>, <code>FORGOT_PASSWORD_FIELDS</code>, <code>LOGIN_FIELDS</code>, <code>RESET_PASSWORD_FIELDS</code>, <code>SIGN_UP_FIELDS</code></p>
+<p><strong>Types</strong> (302): <code>AIChatAttachment</code>, <code>AIChatComposerHandle</code>, <code>AIChatComposerProps</code>, <code>AIChatMessage</code>, <code>AIChatProps</code>, <code>AIChatRole</code>, <code>AIChatStrings</code>, <code>AIChatTurnProps</code>, <code>AIChatVote</code>, <code>AccordionItem</code>, <code>AccordionProps</code>, <code>AlertAppearance</code>, <code>AlertProps</code>, <code>AlertVariant</code>, <code>AppBarProps</code>, <code>AppBarTone</code>, <code>AppShellProps</code>, <code>AspectRatioProps</code>, <code>AuthField</code>, <code>AuthFieldName</code>, <code>AuthFieldRenderProps</code>, <code>AuthFieldType</code>, <code>AuthFormLabels</code>, <code>AuthFormProps</code>, <code>AuthFormValues</code>, <code>AuthLocale</code>, <code>AuthPageAside</code>, <code>AuthPageBackAction</code>, <code>AuthPageHeadingLevel</code>, <code>AuthPageProps</code>, <code>AuthPageVariant</code>, <code>AuthPresetProps</code>, <code>AuthSchema</code>, <code>AuthSchemaIssue</code>, <code>AuthSchemaMessages</code>, <code>AuthSchemaResult</code>, <code>AuthSchemas</code>, <code>AvatarGroupItem</code>, <code>AvatarGroupProps</code>, <code>AvatarProps</code>, <code>AvatarSize</code>, <code>BadgeProps</code>, <code>BadgeTone</code>, <code>BannerProps</code>, <code>BannerVariant</code>, <code>BarListItem</code>, <code>BarListProps</code>, <code>BarListRow</code>, <code>BarListSort</code>, <code>BuildBarListRowsOptions</code>, <code>ButtonProps</code>, <code>ButtonSize</code>, <code>ButtonVariant</code>, <code>CalendarProps</code>, <code>CardPadding</code>, <code>CardProps</code>, <code>CardVariant</code>, <code>CarouselProps</code>, <code>CenterAxis</code>, <code>CenterProps</code>, <code>ChatAttachment</code>, <code>ChatAttachmentKind</code>, <code>ChatBubbleProps</code>, <code>ChatComposerHandle</code>, <code>ChatComposerProps</code>, <code>ChatDay</code>, <code>ChatLocale</code>, <code>ChatMessage</code>, <code>ChatMessageAction</code>, <code>ChatProps</code>, <code>ChatQuote</code>, <code>ChatReaction</code>, <code>ChatReceipt</code>, <code>ChatReceiptState</code>, <code>ChatRun</code>, <code>ChatSection</code>, <code>CheckboxProps</code>, <code>ChipInputProps</code>, <code>CodeBlockProps</code>, <code>CodeLanguage</code>, <code>CollapsibleProps</code>, <code>ComboboxOption</code>, <code>ComboboxProps</code>, <code>ConditionalWrapperProps</code>, <code>ConfirmDialogProps</code>, <code>ConfirmModalOptions</code>, <code>ContainerProps</code>, <code>ContainerSize</code>, <code>ContextMenuItem</code>, <code>ContextMenuProps</code>, <code>ContextMenuTrigger</code>, <code>CopyButtonProps</code>, <code>DataListProps</code>, <code>DatePickerMode</code>, <code>DatePickerProps</code>, <code>DateRange</code>, <code>DateRangePickerProps</code>, <code>DayWindow</code>, <code>DescriptionListItem</code>, <code>DescriptionListProps</code>, <code>DividerProps</code>, <code>DividerSpacing</code>, <code>DrawerPlacement</code>, <code>DrawerProps</code>, <code>DropdownMenuEntry</code>, <code>DropdownMenuPlacement</code>, <code>DropdownMenuProps</code>, <code>EmptyStateProps</code>, <code>ErrorStateProps</code>, <code>ErrorTextProps</code>, <code>ExternalLinkProps</code>, <code>Filter</code>, <code>FilterBarProps</code>, <code>FilterField</code>, <code>FilterFieldType</code>, <code>FilterOperator</code>, <code>FilterPanelLabels</code>, <code>FilterPanelProps</code>, <code>FilterWords</code>, <code>FiltersToQueryParamsOptions</code>, <code>FloatingActionButtonPosition</code>, <code>FloatingActionButtonProps</code>, <code>FloatingActionButtonSize</code>, <code>FloatingActionButtonVariant</code>, <code>ForProps</code>, <code>ForgotPasswordFormLabels</code>, <code>ForgotPasswordFormLinks</code>, <code>ForgotPasswordFormProps</code>, <code>FormActionsAlign</code>, <code>FormActionsProps</code>, <code>FormLayout</code>, <code>FormProps</code>, <code>FormRowProps</code>, <code>FormSectionProps</code>, <code>GridProps</code>, <code>HideProps</code>, <code>IconPickerProps</code>, <code>IconProps</code>, <code>ImageProps</code>, <code>InputProps</code>, <code>InputSize</code>, <code>KanbanCard</code>, <code>KanbanColumn</code>, <code>KanbanLocale</code>, <code>KanbanMove</code>, <code>KanbanProps</code>, <code>LabelProps</code>, <code>LabelTone</code>, <code>LightboxItem</code>, <code>LightboxProps</code>, <code>ListSectionProps</code>, <code>ListTileProps</code>, <code>LoginFormLabels</code>, <code>LoginFormLinks</code>, <code>LoginFormProps</code>, <code>MarkdownAlign</code>, <code>MarkdownBlock</code>, <code>MarkdownInline</code>, <code>MarkdownProps</code>, <code>MasonryProps</code>, <code>MediaLocale</code>, <code>ModalProps</code>, <code>ModalSize</code>, <code>ModalsApi</code>, <code>ModalsProviderProps</code>, <code>MoneyProps</code>, <code>MultiSelectOption</code>, <code>MultiSelectProps</code>, <code>NavigationRailItem</code>, <code>NavigationRailLabelVisibility</code>, <code>NavigationRailProps</code>, <code>NotificationCenterProps</code>, <code>OpenModalOptions</code>, <code>OptionEntry</code>, <code>OptionLabels</code>, <code>PageProps</code>, <code>PaginationProps</code>, <code>PasswordInputProps</code>, <code>PasswordStrength</code>, <code>PinInputProps</code>, <code>PinInputSize</code>, <code>PinInputType</code>, <code>PlacedEvent</code>, <code>PopoverPlacement</code>, <code>PopoverProps</code>, <code>ProgressProps</code>, <code>ProgressVariant</code>, <code>QRCodeProps</code>, <code>QREncodeOptions</code>, <code>QRErrorCorrection</code>, <code>QRMatrix</code>, <code>QRMode</code>, <code>RadioGroupProps</code>, <code>RadioProps</code>, <code>RangeSliderProps</code>, <code>RangeValue</code>, <code>RatingSize</code>, <code>RatingStarsProps</code>, <code>RefreshIndicatorProps</code>, <code>RelativeTimeLocale</code>, <code>RelativeTimeProps</code>, <code>ResetPasswordFormLabels</code>, <code>ResetPasswordFormLinks</code>, <code>ResetPasswordFormProps</code>, <code>ResponsiveValue</code>, <code>SafeAreaEdge</code>, <code>SafeAreaProps</code>, <code>SchedulerEvent</code>, <code>SchedulerProps</code>, <code>SearchBarProps</code>, <code>SectionHeaderAlign</code>, <code>SectionHeaderLevel</code>, <code>SectionHeaderProps</code>, <code>SegmentedControlOption</code>, <code>SegmentedControlProps</code>, <code>SelectBareProps</code>, <code>SelectBaseProps</code>, <code>SelectChipProps</code>, <code>SelectFieldProps</code>, <code>SelectOption</code>, <code>SelectProps</code>, <code>ShowProps</code>, <code>SidebarEntry</code>, <code>SidebarItem</code>, <code>SidebarProps</code>, <code>SidebarSection</code>, <code>SidebarSeparator</code>, <code>SignUpFormLabels</code>, <code>SignUpFormLinks</code>, <code>SignUpFormProps</code>, <code>SignaturePadHandle</code>, <code>SignaturePadProps</code>, <code>SkeletonProps</code>, <code>SkeletonVariant</code>, <code>SliderProps</code>, <code>SpacerAxis</code>, <code>SpacerProps</code>, <code>SparklineLocale</code>, <code>SparklineProps</code>, <code>SparklineVariant</code>, <code>SpinnerProps</code>, <code>SpinnerSize</code>, <code>StackAlign</code>, <code>StackDirection</code>, <code>StackJustify</code>, <code>StackProps</code>, <code>StatProps</code>, <code>StatTone</code>, <code>StatTrend</code>, <code>StepItem</code>, <code>StepperInputProps</code>, <code>StepperInputSize</code>, <code>StepperProps</code>, <code>SwitchProps</code>, <code>SyncStatusBadgeProps</code>, <code>SyncStatusBadgeSource</code>, <code>SyncStatusBadgeState</code>, <code>SyncStatusBadgeTone</code>, <code>TabItem</code>, <code>TabsProps</code>, <code>TagProps</code>, <code>TagSize</code>, <code>TagVariant</code>, <code>TextareaProps</code>, <code>ThemedTextProps</code>, <code>ThemedTextType</code>, <code>ThemedViewProps</code>, <code>TimePickerProps</code>, <code>TimelineItem</code>, <code>TimelineMarker</code>, <code>TimelineProps</code>, <code>ToastAlign</code>, <code>ToastApi</code>, <code>ToastOptions</code>, <code>ToastPosition</code>, <code>ToastProviderProps</code>, <code>ToastVariant</code>, <code>ToggleGroupItemProps</code>, <code>ToggleGroupProps</code>, <code>ToggleGroupType</code>, <code>ToggleProps</code>, <code>ToggleSize</code>, <code>ToggleVariant</code>, <code>Token</code>, <code>TokenKind</code>, <code>TooltipPlacement</code>, <code>TooltipProps</code>, <code>TourPlacement</code>, <code>TourProps</code>, <code>TourStep</code>, <code>TourTargetProps</code>, <code>TransferItem</code>, <code>TransferProps</code>, <code>TransferSide</code>, <code>TreeNode</code>, <code>TreeViewProps</code>, <code>TruncateTextProps</code>, <code>VirtualListProps</code>, <code>WeekStart</code>, <code>WizardControls</code>, <code>WizardProps</code>, <code>WizardStep</code></p>
+<h2 id="tempest-react-native-sdkutils"><code>tempest-react-native-sdk/utils</code><a class="headerlink" href="#tempest-react-native-sdkutils" title="Permanent link">&para;</a></h2>
+<p>General utilities: strings, numbers, dates, masks, <code>HttpClient</code>.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/utils';</code></p>
+<p><strong>Optional peers needed:</strong> <code>expo-crypto</code></p>
+<p><strong>Components and classes</strong> (1): <code>HttpClient</code></p>
+<p><strong>Functions</strong> (59): <code>assertNever</code>, <code>camelCase</code>, <code>capitalize</code>, <code>chunk</code>, <code>clamp</code>, <code>compareValues</code>, <code>createHttpClient</code>, <code>createInMemoryCsrfAdapter</code>, <code>createJsonStorage</code>, <code>createZip</code>, <code>debounce</code>, <code>deepMerge</code>, <code>foldText</code>, <code>formatBytes</code>, <code>formatCPF</code>, <code>formatCents</code>, <code>formatCompactNumber</code>, <code>formatCpf</code>, <code>formatCurrency</code>, <code>formatDate</code>, <code>formatDateForInput</code>, <code>formatDateTime</code>, <code>formatDateTimeForInput</code>, <code>formatPercent</code>, <code>formatPhone</code>, <code>formatPhoneBR</code>, <code>formatTime</code>, <code>groupBy</code>, <code>isDefined</code>, <code>isEmpty</code>, <code>isNumber</code>, <code>isPlainObject</code>, <code>isString</code>, <code>kebabCase</code>, <code>memoizeOne</code>, <code>omit</code>, <code>once</code>, <code>onlyDigits</code>, <code>percentOf</code>, <code>pick</code>, <code>pluralize</code>, <code>randomId</code>, <code>range</code>, <code>relativeDayLabel</code>, <code>relativeTime</code>, <code>safeAttachmentUrl</code>, <code>safeImageUrl</code>, <code>safeLinkUrl</code>, <code>setDevBuild</code>, <code>sleep</code>, <code>slugify</code>, <code>storage</code>, <code>throttle</code>, <code>toCsv</code>, <code>truncate</code>, <code>uniqueBy</code>, <code>validateWithSchema</code>, <code>withTimeout</code>, <code>writeXlsx</code></p>
+<p><strong>Constants</strong> (1): <code>ABSENT_TEXT</code></p>
+<p><strong>Types</strong> (31): <code>AuthAdapter</code>, <code>CreateZipOptions</code>, <code>CsrfAdapter</code>, <code>CsvColumn</code>, <code>CsvOptions</code>, <code>DeepPartial</code>, <code>FormatCentsOptions</code>, <code>FormatFallbackOptions</code>, <code>FormatPercentOptions</code>, <code>FormatPhoneOptions</code>, <code>HttpClientConfig</code>, <code>HttpError</code>, <code>HttpMethod</code>, <code>HttpRequestOptions</code>, <code>HttpRetryOptions</code>, <code>JsonStorage</code>, <code>RelativeDayLabelOptions</code>, <code>RelativeDayLabels</code>, <code>RelativeTimeFormatLocale</code>, <code>RequestOptions</code>, <code>ResponseType</code>, <code>RetryOptions</code>, <code>SafeParseSchemaLike</code>, <code>SchemaIssue</code>, <code>SchemaLike</code>, <code>SchemaValidation</code>, <code>StandardSchemaLike</code>, <code>StorageCodec</code>, <code>ZipEntry</code>, <code>ZipLevel</code>, <code>ZipProgress</code></p>
+<h2 id="tempest-react-native-sdkvision"><code>tempest-react-native-sdk/vision</code><a class="headerlink" href="#tempest-react-native-sdkvision" title="Permanent link">&para;</a></h2>
+<p>Computer vision post-processing (YOLO, NMS, labels).</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/vision';</code></p>
+<p><strong>Optional peers needed:</strong> <code>onnxruntime-react-native</code></p>
+<p><strong>Components and classes</strong> (24): <code>BoundingBox</code>, <code>Boxes</code>, <code>ClassificationResults</code>, <code>Classifier</code>, <code>DetectionResults</code>, <code>Detector</code>, <code>ImageLoadError</code>, <code>InferenceError</code>, <code>LabelMapError</code>, <code>Mask</code>, <code>Masks</code>, <code>ModelLoadError</code>, <code>NoDetectionsError</code>, <code>OrtRuntimeUnavailableError</code>, <code>OrtSession</code>, <code>OrtVisionError</code>, <code>Probs</code>, <code>ProviderNotAvailableError</code>, <code>RGBImage</code>, <code>SegmentationResults</code>, <code>Segmenter</code>, <code>SpeedTimer</code>, <code>TensorBufferPool</code>, <code>VisionTask</code></p>
+<p><strong>Functions</strong> (39): <code>asFloat32Array</code>, <code>batchedNms</code>, <code>classificationNumClasses</code>, <code>declaredShapesFrom</code>, <code>decodeUtf8</code>, <code>decodeYolo</code>, <code>decodeYoloAnchors</code>, <code>decodeYoloSeg</code>, <code>defaultLabels</code>, <code>detectionNumClasses</code>, <code>fromCv2</code>, <code>isOrtRuntimeAvailable</code>, <code>isUltralyticsClassifier</code>, <code>letterbox</code>, <code>letterboxToTensorData</code>, <code>loadImage</code>, <code>loadOrtRuntime</code>, <code>modelNames</code>, <code>nms</code>, <code>normalize</code>, <code>parseNames</code>, <code>readModelMetadata</code>, <code>requireDetections</code>, <code>resize</code>, <code>resizeToTensorData</code>, <code>resolveInputSize</code>, <code>resolveLabels</code>, <code>resolveNormalization</code>, <code>segmentationNumClasses</code>, <code>softmax</code>, <code>spatialInputSize</code>, <code>toCHW</code>, <code>toCv2</code>, <code>toFloat32</code>, <code>toFloat32Tensor</code>, <code>toTensor</code>, <code>topK</code>, <code>writePlanarFloat32</code>, <code>zeroTensorData</code></p>
+<p><strong>Constants</strong> (12): <code>COCO_CLASSES</code>, <code>CUSTOM_NORMALIZATION</code>, <code>DEFAULT_MODEL_CACHE</code>, <code>DEFAULT_PROVIDERS</code>, <code>DEFAULT_TENSOR_TYPE</code>, <code>GRAPH_OPTIMIZATION_KEY</code>, <code>IDENTITY_MEAN</code>, <code>IDENTITY_STD</code>, <code>IMAGENET_MEAN</code>, <code>IMAGENET_STD</code>, <code>ORT_PACKAGE</code>, <code>QUANTIZATION_KEY</code></p>
+<p><strong>Types</strong> (43): <code>ClassProbability</code>, <code>ClassificationResult</code>, <code>ClassifierOptions</code>, <code>ClassifierPredictOptions</code>, <code>DeclaredDim</code>, <code>DeclaredShape</code>, <code>DecodeYoloAnchorsOptions</code>, <code>DecodeYoloOptions</code>, <code>DecodeYoloSegOptions</code>, <code>DecodedAnchors</code>, <code>DecodedDetection</code>, <code>DecodedSegmentation</code>, <code>DetectionResult</code>, <code>DetectorHead</code>, <code>DetectorOptions</code>, <code>DetectorPredictOptions</code>, <code>FusedLetterboxResult</code>, <code>FusedResizeResult</code>, <code>ImageInput</code>, <code>LabelSpec</code>, <code>LetterboxResult</code>, <code>ModelSource</code>, <code>Normalization</code>, <code>OrtInferenceSession</code>, <code>OrtRuntime</code>, <code>OrtSessionOptions</code>, <code>OrtTensor</code>, <code>OrtTensorConstructor</code>, <code>OrtTensorData</code>, <code>OrtTensorType</code>, <code>OrtValueMetadata</code>, <code>PixelData</code>, <code>PixelFormat</code>, <code>ProviderSpec</code>, <code>ResolveInputSizeOptions</code>, <code>ResolveLabelsOptions</code>, <code>ResolvedNormalization</code>, <code>SegmentationResult</code>, <code>SegmenterHead</code>, <code>SegmenterOptions</code>, <code>SegmenterPredictOptions</code>, <code>Speed</code>, <code>TopKResult</code></p>
+<h2 id="tempest-react-native-sdkwebrtc"><code>tempest-react-native-sdk/webrtc</code><a class="headerlink" href="#tempest-react-native-sdkwebrtc" title="Permanent link">&para;</a></h2>
+<p>WebRTC tuning and metrics (bitrate, Opus, link quality).</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/webrtc';</code></p>
+<p><strong>Optional peers needed:</strong> <code>react-native-webrtc</code></p>
+<p><strong>Components and classes</strong> (2): <code>MediaStreamView</code>, <code>WebRtcUnavailableError</code></p>
+<p><strong>Hooks</strong> (2): <code>useLinkStats</code>, <code>useUserMedia</code></p>
+<p><strong>Functions</strong> (16): <code>classifyMediaError</code>, <code>createLinkStatsSampler</code>, <code>createPeerMesh</code>, <code>enumerateMediaDevices</code>, <code>getUserMedia</code>, <code>isWebRtcAvailable</code>, <code>readAvailableOutgoingKbps</code>, <code>readQualityLimitation</code>, <code>readRelayed</code>, <code>readRoundTripMs</code>, <code>resolveDegradation</code>, <code>scaleForRoom</code>, <code>setSenderBitrate</code>, <code>setTunedLocalDescription</code>, <code>stopMediaStream</code>, <code>tuneOpus</code></p>
+<p><strong>Constants</strong> (2): <code>WEBRTC_CONFIG_PLUGIN</code>, <code>WEBRTC_PACKAGE</code></p>
+<p><strong>Types</strong> (44): <code>LinkStats</code>, <code>LinkStatsKind</code>, <code>LinkStatsSampler</code>, <code>LinkStatsSamplerOptions</code>, <code>MediaAccessError</code>, <code>MediaAccessErrorKind</code>, <code>MediaDeviceKindLabel</code>, <code>MediaStreamViewProps</code>, <code>MeshMessage</code>, <code>MeshPeer</code>, <code>MeshQuality</code>, <code>MeshSlot</code>, <code>MeshSlotKind</code>, <code>MeshState</code>, <code>MeshStatsOptions</code>, <code>OpusProfile</code>, <code>OpusProfileMap</code>, <code>PeerMesh</code>, <code>PeerMeshOptions</code>, <code>TunedDescriptionResult</code>, <code>UseLinkStatsOptions</code>, <code>UseUserMediaApi</code>, <code>UseUserMediaOptions</code>, <code>UserMediaStatus</code>, <code>WebRtcConfiguration</code>, <code>WebRtcDescriptionTarget</code>, <code>WebRtcEncodingLike</code>, <code>WebRtcEventHandler</code>, <code>WebRtcIceCandidateEventLike</code>, <code>WebRtcMediaConstraints</code>, <code>WebRtcMediaDeviceInfo</code>, <code>WebRtcMediaStreamLike</code>, <code>WebRtcMediaStreamTrackLike</code>, <code>WebRtcPeerConnectionLike</code>, <code>WebRtcRtpSenderLike</code>, <code>WebRtcSendParametersLike</code>, <code>WebRtcSenderLike</code>, <code>WebRtcSessionDescriptionInit</code>, <code>WebRtcSessionDescriptionLike</code>, <code>WebRtcStatsReportLike</code>, <code>WebRtcStatsSource</code>, <code>WebRtcTrackConstraints</code>, <code>WebRtcTrackEventLike</code>, <code>WebRtcTransceiverLike</code></p>
+<h2 id="tempest-react-native-sdkws"><code>tempest-react-native-sdk/ws</code><a class="headerlink" href="#tempest-react-native-sdkws" title="Permanent link">&para;</a></h2>
+<p>WebSocket with heartbeat and reconnection.</p>
+<p><strong>Import:</strong> <code>import { ... } from 'tempest-react-native-sdk/ws';</code></p>
+<p><strong>Optional peers needed:</strong> <code>expo-network</code></p>
+<p><strong>Hooks</strong> (1): <code>useWebSocket</code></p>
+<p><strong>Functions</strong> (2): <code>createWebSocket</code>, <code>isRejectionCloseCode</code></p>
+<p><strong>Constants</strong> (1): <code>HEARTBEAT_CLOSE_CODE</code></p>
+<p><strong>Types</strong> (8): <code>CreateWebSocketOptions</code>, <code>UseWebSocketOptions</code>, <code>UseWebSocketResult</code>, <code>WebSocketController</code>, <code>WebSocketLostReason</code>, <code>WebSocketMessage</code>, <code>WebSocketPayload</code>, <code>WebSocketStatus</code></p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../../advanced/ios-virtualization/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Research: virtual iPhone and macOS">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Research: virtual iPhone and macOS
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../parity/" class="md-footer__link md-footer__link--next" aria-label="Next: Parity with tempest-react-sdk">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Parity with tempest-react-sdk
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 Mauricio Benjamin — MIT License
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/mauriciobenjamin700/tempest-react-native-sdk" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.npmjs.com/package/tempest-react-native-sdk" target="_blank" rel="noopener" title="www.npmjs.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M288 288h-32v-64h32zm288-128v192H288v32H160v-32H0V160zm-416 32H32v128h64v-96h32v96h32zm160 0H192v160h64v-32h64zm224 0H352v128h64v-96h32v96h32v-96h32v96h32z"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["announce.dismiss", "content.action.edit", "content.action.view", "content.code.annotate", "content.code.copy", "content.tabs.link", "content.tooltips", "navigation.footer", "navigation.indexes", "navigation.path", "navigation.sections", "navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.tracking", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

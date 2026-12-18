@@ -1,0 +1,2316 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="App shell, design system and native adapters for Expo / React Native — the Android, iOS and web mirror of tempest-react-sdk.">
+      
+      
+        <meta name="author" content="Mauricio Benjamin">
+      
+      
+        <link rel="canonical" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/advanced/ios-virtualization/">
+      
+      
+        <link rel="prev" href="../ios-from-windows/">
+      
+      
+        <link rel="next" href="../../reference/subpaths/">
+      
+      
+        
+          <link rel="alternate" href="../../../advanced/ios-virtualization/" hreflang="pt">
+        
+          <link rel="alternate" href="./" hreflang="en">
+        
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Research: virtual iPhone and macOS - tempest-react-native-sdk</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#research-virtual-iphone-and-macos-on-linuxwsl" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../" title="tempest-react-native-sdk" class="md-header__button md-logo" aria-label="tempest-react-native-sdk" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            tempest-react-native-sdk
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Research: virtual iPhone and macOS
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Usar tema claro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Usar tema claro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Usar tema escuro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Usar tema escuro" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Seguir preferência do sistema"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Seguir preferência do sistema" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../../advanced/ios-virtualization/" hreflang="pt" class="md-select__link">
+              Português (BR)
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="en" class="md-select__link">
+              English (US)
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mauriciobenjamin700/tempest-react-native-sdk" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mauriciobenjamin700/tempest-react-native-sdk
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../installation/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Installation
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../tutorial/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Tutorial - User Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    
+    
+      <li class="md-tabs__item md-tabs__item--active">
+        <a href="../subpaths/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Advanced guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../reference/subpaths/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../changelog/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Changelog
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../" title="tempest-react-native-sdk" class="md-nav__button md-logo" aria-label="tempest-react-native-sdk" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    tempest-react-native-sdk
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mauriciobenjamin700/tempest-react-native-sdk" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mauriciobenjamin700/tempest-react-native-sdk
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../../tutorial/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial - User Guide
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorial - User Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/theme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theme
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/first-screen/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    First screen with /ui
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/layouts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tabs and layouts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data with /http and /query
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/forms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Forms
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/preferences/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Preferences and storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tutorial/platform-apis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Platform APIs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Advanced guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Advanced guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../subpaths/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Subpaths and peer dependencies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../platform-contract/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Platform contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing with Jest
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../wsl-android-emulator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Android emulator from WSL2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ios-without-mac/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    iOS without a Mac
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ios-from-windows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Test iOS from Windows
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research: virtual iPhone and macOS
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research: virtual iPhone and macOS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-two-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The two questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#legal-analysis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Legal analysis
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Legal analysis">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-apples-licenses-say" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What Apple's licenses say
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#united-states-dmca-1201-and-the-corellium-case" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        United States: DMCA §1201 and the Corellium case
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#brazil-law-960998-and-law-961098" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Brazil: Law 9.609/98 and Law 9.610/98
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#personal-research-distributing-a-tool-commercial-use" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Personal research × distributing a tool × commercial use
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#firmware-does-the-user-downloading-their-own-ipsw-solve-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Firmware: does the user downloading their own IPSW solve it?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#state-of-each-approach" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        State of each approach
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="State of each approach">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#virtual-ios-device" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Virtual iOS device
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#virtual-macos-simulator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Virtual macOS + Simulator
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#react-native-on-the-virtual-device" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        React Native on the virtual device
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wsl2-nested-kvm-and-gpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        WSL2: nested KVM and GPU
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#feasibility-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Feasibility matrix
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#proof-of-concept" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Proof of concept
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Decision">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-would-change-the-decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What would change the decision
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#recommended-path-today" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recommended path today
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#recap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recap
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/subpaths/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Subpaths
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../parity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parity with tempest-react-sdk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#the-two-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The two questions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#legal-analysis" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Legal analysis
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Legal analysis">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-apples-licenses-say" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What Apple's licenses say
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#united-states-dmca-1201-and-the-corellium-case" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        United States: DMCA §1201 and the Corellium case
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#brazil-law-960998-and-law-961098" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Brazil: Law 9.609/98 and Law 9.610/98
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#personal-research-distributing-a-tool-commercial-use" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Personal research × distributing a tool × commercial use
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#firmware-does-the-user-downloading-their-own-ipsw-solve-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Firmware: does the user downloading their own IPSW solve it?
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#state-of-each-approach" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        State of each approach
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="State of each approach">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#virtual-ios-device" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Virtual iOS device
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#virtual-macos-simulator" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Virtual macOS + Simulator
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#react-native-on-the-virtual-device" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        React Native on the virtual device
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#wsl2-nested-kvm-and-gpu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        WSL2: nested KVM and GPU
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#feasibility-matrix" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Feasibility matrix
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Scope
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#proof-of-concept" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Proof of concept
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Decision">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#what-would-change-the-decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What would change the decision
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#recommended-path-today" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recommended path today
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#recap" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recap
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+  <nav class="md-path" aria-label="Navigation" >
+    <ol class="md-path__list">
+      
+        
+  
+  
+    <li class="md-path__item">
+      <a href="../../" class="md-path__link">
+        
+  <span class="md-ellipsis">
+    Home
+  </span>
+
+      </a>
+    </li>
+  
+
+      
+      
+        
+  
+  
+    
+    
+      <li class="md-path__item">
+        <a href="../subpaths/" class="md-path__link">
+          
+  <span class="md-ellipsis">
+    Advanced guide
+  </span>
+
+        </a>
+      </li>
+    
+  
+
+      
+    </ol>
+  </nav>
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/mauriciobenjamin700/tempest-react-native-sdk/edit/main/docs/advanced/ios-virtualization.en.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20.71 7.04c.39-.39.39-1.04 0-1.41l-2.34-2.34c-.37-.39-1.02-.39-1.41 0l-1.84 1.83 3.75 3.75M3 17.25V21h3.75L17.81 9.93l-3.75-3.75z"/></svg>
+    </a>
+  
+  
+    
+      
+    
+    <a href="https://github.com/mauriciobenjamin700/tempest-react-native-sdk/raw/main/docs/advanced/ios-virtualization.en.md" title="View source of this page" class="md-content__button md-icon">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0 8a5 5 0 0 1-5-5 5 5 0 0 1 5-5 5 5 0 0 1 5 5 5 5 0 0 1-5 5m0-12.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5"/></svg>
+    </a>
+  
+
+
+<h1 id="research-virtual-iphone-and-macos-on-linuxwsl">Research: virtual iPhone and macOS on Linux/WSL<a class="headerlink" href="#research-virtual-iphone-and-macos-on-linuxwsl" title="Permanent link">&para;</a></h1>
+<p>Can we run, locally on Linux or WSL2, a virtual iPhone that installs your app's build, or a
+virtual macOS that runs the Xcode Simulator? This page is the outcome of the research in
+<a href="https://github.com/mauriciobenjamin700/tempest-react-native-sdk/issues/3">issue #3</a>:
+legal analysis, the state of each project, a feasibility matrix and the decision.</p>
+<div class="admonition abstract">
+<p class="admonition-title">Summary</p>
+<p><strong>Decision: discard.</strong> The SDK will not ship, package or document a recipe for a
+virtual iPhone or a virtual macOS outside Apple hardware. The recommended path is still
+<a href="../ios-without-mac/">iOS without a Mac</a> (EAS simulator build + Appetize.io) or a rented
+cloud Mac. The <a href="#what-would-change-the-decision">What would change the decision</a>
+section lists the triggers for reopening the topic.</p>
+</div>
+<div class="admonition danger">
+<p class="admonition-title">This is not legal advice from a lawyer</p>
+<p>The legal analysis below comes from reading Apple's licenses and the laws and court
+decisions cited. It guides the project's technical decision and is <strong>not</strong> legal
+advice. Before any commercial use, or before distributing a tool in this area, talk to
+an intellectual property lawyer.</p>
+</div>
+<p>Research done in December 2026, without downloading an IPSW or macOS image and without
+running any emulator (desk research). That is why there is no proof of concept; the
+<a href="#proof-of-concept">Proof of concept</a> section explains why.</p>
+<h2 id="the-two-questions">The two questions<a class="headerlink" href="#the-two-questions" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Virtual iOS device</strong>: emulate an iPhone (ARM64 CPU + iOS) on an x86 PC and install the
+   app's <code>.app</code>/<code>.ipa</code> on it.</li>
+<li><strong>Virtual macOS</strong>: run macOS in a VM on Linux and, inside it, Xcode with the Simulator.</li>
+</ol>
+<h2 id="legal-analysis">Legal analysis<a class="headerlink" href="#legal-analysis" title="Permanent link">&para;</a></h2>
+<h3 id="what-apples-licenses-say">What Apple's licenses say<a class="headerlink" href="#what-apples-licenses-say" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>License</th>
+<th>Relevant clause</th>
+<th>Effect for us</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.apple.com/legal/sla/docs/macOSSequoia.pdf">macOS Sequoia SLA</a>, section 2B(iii) (the <a href="https://www.apple.com/legal/sla/docs/macOSTahoe.pdf">macOS Tahoe</a> text follows the same model)</td>
+<td>Up to two additional copies "within virtual operating system environments on each <strong>Apple-branded computer</strong> you own or control", for development, testing, macOS Server or personal use. The same section forbids using macOS to run iOS in a VM on the Mac beyond what it allows.</td>
+<td>Virtualizing macOS is <strong>licensed on Apple hardware only</strong>. OSX-KVM and Docker-OSX on a regular PC are outside the license, for any purpose.</td>
+</tr>
+<tr>
+<td><a href="https://www.apple.com/legal/sla/docs/xcode.pdf">Xcode and Apple SDKs Agreement</a>, section 2.7</td>
+<td>Forbids to "install, use or run the Apple Software ... on any non-Apple-branded computer or device, <strong>or to enable others to do so</strong>", and forbids reverse engineering, except where applicable law does not allow the restriction.</td>
+<td>Running Xcode/Simulator outside a Mac breaches the license. The "enable others" wording directly targets anyone <strong>distributing a tool or recipe</strong> for it.</td>
+</tr>
+<tr>
+<td><a href="https://www.apple.com/legal/sla/docs/iOS26_iPadOS26.pdf">iOS and iPadOS 26 SLA</a>, section 2</td>
+<td>License to use the software "on a single <strong>Apple-branded Device</strong>"; forbids decompiling, reverse engineering, decrypting or modifying, with the same applicable-law caveat.</td>
+<td>Running iOS in an emulator on a PC and patching the firmware (required by every open project) goes against the license.</td>
+</tr>
+<tr>
+<td><a href="https://www.apple.com/legal/sla/docs/macOSSequoia.pdf">macOS SLA</a>, section 3</td>
+<td>Allows leasing macOS <strong>on Apple hardware</strong> for "Permitted Developer Services" (CI, build, testing), with a minimum period of 24 consecutive hours and exclusive use by the lessee.</td>
+<td>This is the legal basis for cloud Macs (AWS EC2 Mac, MacStadium, etc.): the licensed path for people without a Mac.</td>
+</tr>
+</tbody>
+</table>
+<p>Breaching a license is first of all a <strong>breach of contract</strong> (civil liability). It becomes
+a copyright matter when there is reproduction or use beyond the license, and that is where
+the laws below come in.</p>
+<h3 id="united-states-dmca-1201-and-the-corellium-case">United States: DMCA §1201 and the Corellium case<a class="headerlink" href="#united-states-dmca-1201-and-the-corellium-case" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong><a href="https://www.law.cornell.edu/uscode/text/17/1201">17 U.S.C. §1201</a></strong> forbids
+  circumventing technological protection measures (§1201(a)(1)) and, separately,
+  <strong>trafficking</strong> in circumvention tools (§1201(a)(2) and (b)). The statute has its own
+  exceptions for reverse engineering for interoperability (§1201(f)) and for security
+  testing (§1201(j)).</li>
+<li><strong>Copyright Office exemptions (2024)</strong>: the
+  <a href="https://www.copyright.gov/1201/2024/index.html">ninth triennial proceeding</a>
+  (<a href="https://www.govinfo.gov/content/pkg/FR-2024-10-28/pdf/2024-24563.pdf">final rule, 89 FR 85437</a>)
+  renewed the smartphone <em>jailbreaking</em> exemption (to interoperate with lawfully obtained
+  apps) and the <strong>good-faith security research</strong> exemption. They last three years (until
+  October 2027) and cover only the <strong>act</strong> of circumvention, never trafficking in tools:
+  §1201 itself limits administrative exemptions to the §1201(a)(1) prohibition.</li>
+<li><strong><a href="https://media.ca11.uscourts.gov/opinions/unpub/files/202112835.pdf">Apple v. Corellium</a></strong>:
+  Apple sued Corellium in 2019 for selling virtual iPhones. In 2020 the district court found
+  the product to be fair use; in May 2023 the 11th Circuit affirmed fair use on the iOS
+  copyright claim, because it is a <strong>transformative security research</strong> tool, but sent the
+  §1201 claim back for reconsideration
+  (<a href="https://www.copyright.gov/fair-use/summaries/Apple-Inc-v-Corellium-LLC-21-12835-11th-Cir-2023.pdf">Copyright Office summary</a>,
+  <a href="https://www.eff.org/deeplinks/2023/05/federal-appeals-court-gets-it-fair-use-protects-security-research-tools">EFF</a>).
+  In December 2023 the parties reached a
+  <a href="https://www.theregister.com/software/2023/12/18/apple-corellium-settle-ios-virtualization-case/1152994">confidential settlement</a>.
+  Takeaways: (1) the ruling is not binding precedent (it is unpublished); (2) the winning
+  argument was <strong>security research</strong>, not "testing my app"; (3) the §1201 question was
+  never decided on the merits; (4) it took four years of litigation against a company with
+  the money to defend itself.</li>
+</ul>
+<h3 id="brazil-law-960998-and-law-961098">Brazil: Law 9.609/98 and Law 9.610/98<a class="headerlink" href="#brazil-law-960998-and-law-961098" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong><a href="https://www.planalto.gov.br/ccivil_03/leis/l9609.htm">Law 9.609/98</a></strong> (Software Law):<ul>
+<li>Art. 9: "O uso de programa de computador no País será objeto de contrato de licença"
+  (the use of software in Brazil is governed by a license agreement). So Apple's license
+  defines the permitted use here too.</li>
+<li>Art. 6 lists what does <strong>not</strong> infringe the rights holder: backup copy, didactic
+  quotation, functional similarity and, in item IV, the integration of a program into
+  an application or operating system, technically indispensable to the user's needs,
+  "desde que para o uso exclusivo de quem a promoveu" (for the exclusive use of whoever
+  did it). There is no broad reverse engineering or security research exception; item
+  IV is narrow and <strong>personal</strong> (it does not cover distributing the integration).</li>
+<li>Art. 12: infringing the copyright of a program is a <strong>crime</strong>, punishable by six
+  months to two years of detention or a fine; when it is reproduction "para fins de
+  comércio" (for commercial purposes), one to four years of imprisonment plus a fine
+  (§1), and §2 reaches anyone who sells or distributes a copy made in breach.</li>
+</ul>
+</li>
+<li><strong><a href="https://www.planalto.gov.br/ccivil_03/leis/l9610.htm">Law 9.610/98</a></strong> (Copyright Law):
+  art. 7 §1 applies it to software where relevant, and art. 107 makes anyone who alters,
+  removes or disables technical devices that restrict copying of protected works <strong>civilly</strong>
+  liable (damages). It is the civil-only counterpart of the DMCA anti-circumvention rule.</li>
+</ul>
+<h3 id="personal-research-distributing-a-tool-commercial-use">Personal research × distributing a tool × commercial use<a class="headerlink" href="#personal-research-distributing-a-tool-commercial-use" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Risk</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Personal research</strong>, distributing nothing, using firmware downloaded from Apple</td>
+<td>Low to medium</td>
+<td>Breaches the license (contract), but rights holders rarely act against private use. In the US the security research exemption helps if the purpose really is security; "testing my app" is not security research. Brazil has no equivalent exception.</td>
+</tr>
+<tr>
+<td><strong>Distributing a tool or recipe</strong> (the SDK publishing a script, image or step-by-step guide)</td>
+<td>High</td>
+<td>It is the Xcode license's "enable others" and §1201(a)(2) trafficking. In Brazil, publishing the means and the steps makes the project a participant in the infringement. An MIT package on npm cannot restrict use to research.</td>
+</tr>
+<tr>
+<td><strong>Commercial use</strong> (testing a client's app, offering it as a service)</td>
+<td>High</td>
+<td>The macOS license explicitly forbids service bureau use outside section 3 (which requires Apple hardware). In Brazil, art. 12 §1 of Law 9.609 raises the penalty when there is a commercial purpose.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="firmware-does-the-user-downloading-their-own-ipsw-solve-it">Firmware: does the user downloading their own IPSW solve it?<a class="headerlink" href="#firmware-does-the-user-downloading-their-own-ipsw-solve-it" title="Permanent link">&para;</a></h3>
+<p>It solves <strong>redistribution only</strong>. Serious projects (such as vphone-windows, below)
+redistribute nothing: the script downloads the firmware from Apple's servers on the user's
+machine. That removes the project's problem of copying and distributing Apple binaries
+(art. 12 §2 of Law 9.609; reproduction under US law). But it does <strong>not</strong> make the use
+licensed: the IPSW and Xcode are still governed by licenses that require Apple hardware,
+and every emulator patches the firmware so it accepts the virtual hardware, which runs into
+the ban on modification and the anti-circumvention rules.</p>
+<h2 id="state-of-each-approach">State of each approach<a class="headerlink" href="#state-of-each-approach" title="Permanent link">&para;</a></h2>
+<h3 id="virtual-ios-device">Virtual iOS device<a class="headerlink" href="#virtual-ios-device" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong><a href="https://github.com/alephsecurity/xnu-qemu-arm64">alephsecurity/xnu-qemu-arm64</a></strong>: a
+  2019 proof of concept that boots the iOS 12 kernel on QEMU to a shell; no graphical
+  interface. Historical value only.</li>
+<li><strong><a href="https://github.com/TrungNguyen1909/qemu-t8030">TrungNguyen1909/qemu-t8030</a></strong>: emulates
+  an iPhone 11 running <strong>iOS 14.0 beta 5</strong>
+  (<a href="https://wiki.nixos.org/wiki/IOS_Emulation">NixOS wiki guide</a>). The repository was
+  <strong>archived in April 2023</strong>. According to
+  <a href="https://www.eshard.com/blog/emulating-ios-14-with-qemu-part2">eShard's write-up</a>,
+  SpringBoard comes up, but touch needed a workaround (<code>backboardd</code> refused VNC input) and
+  opening Settings crashed SpringBoard; installing an app requires firmware with
+  AMFI/signature checks disabled. iOS 14 also cannot run current React Native, which needs
+  iOS 15.1 or later.</li>
+<li><strong>Corellium</strong> (<a href="https://cellebrite.com/en/products/corellium/trial/">cellebrite.com</a>):
+  commercial virtual iPhones, now part of Cellebrite, aimed at security research and
+  testing. Runs on ARM servers, charges per device-hour/core and does not run locally on
+  WSL. Proof that it is technically possible, and the reference legal case.</li>
+<li><strong>vphone-cli → vphone-linux → vphone-windows</strong> (the 2026 news):<ul>
+<li><a href="https://github.com/Lakr233/vphone-cli">vphone-cli</a> runs a full <strong>iOS 27</strong> as a VM on
+  an <strong>Apple Silicon Mac</strong>, using the iPhone research virtual machine Apple ships in the
+  <a href="https://security.apple.com/blog/pcc-security-research/">Private Cloud Compute Virtual Research Environment</a>.
+  Apple does not officially support this use of the firmware
+  (<a href="https://www.infoq.com/news/2026/09/ios-27-virtualization/">InfoQ, Sep 2026</a>).</li>
+<li>vphone-linux ported the stack to Linux with QEMU + Metal-to-Vulkan translation, and
+  <a href="https://github.com/atomsprout/vphone-windows">atomsprout/vphone-windows</a> (v0.5.50,
+  2026-12-17, "early proof of feasibility") runs the virtual iPhone in a window on
+  Windows x64. It downloads about 13.5 GB of firmware from Apple, needs <strong>WSL2 to
+  create the image</strong> (hours of processing, ~150 GiB free), a Vulkan GPU (tested only on
+  NVIDIA) and 16 GB of RAM or more. It installs <code>.ipa</code> files <strong>without FairPlay
+  encryption</strong>; Apple ID, the App Store and iMessage do not work; the camera opens with
+  no picture; a jailbreak menu installs a package manager. On the author's machine
+  (i9-14900F, RTX 4080 Super) apps launch in 3.5 to 5 s
+  (<a href="https://www.notebookcheck.net/Virtual-iPhone-Duo-runs-iOS-27-1-on-Windows-and-folds.1472618.0.html">Notebookcheck</a>,
+  <a href="https://www.techradar.com/pro/open-source-project-lets-you-run-ios-on-windows-without-any-apple-hardware">TechRadar</a>).</li>
+<li>It is the first open project that comes close to item 1 of the issue. But: this
+  research could not verify a README or status for vphone-linux itself; everything is
+  a 0.x release tested on a single machine; and the legal model is the same (Apple
+  firmware outside Apple hardware, with patches).</li>
+</ul>
+</li>
+</ul>
+<h3 id="virtual-macos-simulator">Virtual macOS + Simulator<a class="headerlink" href="#virtual-macos-simulator" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong><a href="https://github.com/kholia/OSX-KVM">kholia/OSX-KVM</a> /
+  <a href="https://github.com/sickcodes/Docker-OSX">sickcodes/Docker-OSX</a></strong>: x86 macOS on QEMU/KVM.
+  It works on WSL2 with <code>nestedVirtualization</code> (Windows 11), but <strong>without GPU
+  acceleration</strong> (an open item in Docker-OSX's TODO), which makes the Simulator slow. The
+  end is certain:
+  <a href="https://www.macrumors.com/2025/06/09/intel-macs-no-more-updates/">macOS Tahoe 26 is the last release for Intel</a>
+  and macOS 27 is Apple Silicon only; upcoming Xcode versions will require a macOS that
+  does not run in an x86 VM. And it is outside the license (section 2B(iii)) in every
+  scenario.</li>
+<li><strong><a href="https://github.com/darlinghq/darling">Darling</a></strong>: a Wine-style compatibility layer.
+  Many command-line tools work; GUI support is "in active development" and its own README
+  says "Xcode itself doesn't run yet". There is no sign of <code>simctl</code> or the Simulator
+  working: the Simulator depends on macOS frameworks, CoreSimulator and
+  Hypervisor.framework virtualization that Darling does not implement.</li>
+<li><strong><a href="https://mac.getutm.app/">UTM</a></strong>: virtualizes macOS only <strong>on Apple Silicon Macs</strong>,
+  through Virtualization.framework. Legal (section 2B(iii)), but it does not apply to
+  Linux/WSL.</li>
+</ul>
+<h3 id="react-native-on-the-virtual-device">React Native on the virtual device<a class="headerlink" href="#react-native-on-the-virtual-device" title="Permanent link">&para;</a></h3>
+<p>Not tested (no proof of concept). What the architecture lets us say:</p>
+<ul>
+<li><strong>The right build</strong>: a virtual iPhone runs <strong>device</strong> iOS (arm64 <code>iphoneos</code>). The EAS
+  <strong>simulator</strong> build (<code>"simulator": true</code>) does not run on it. It would need a device
+  build, which on EAS requires Apple credentials, or an unsigned <code>.ipa</code> installed on an
+  iOS with signature checks disabled (jailbreak), which the issue puts out of scope.</li>
+<li><strong>Hermes</strong>: on iOS, Hermes already runs without a JIT (iOS does not allow JIT for
+  third-party apps), so there is no functional blocker; the cost is the emulated CPU. On
+  x86 there is no KVM for an ARM64 guest, so QEMU uses <strong>TCG</strong> (binary translation),
+  typically several times slower than native. The vphone-windows numbers (3.5 to 5 s to
+  launch an app on a high-end desktop) give the order of magnitude.</li>
+<li><strong>Fabric and native modules</strong>: the New Architecture uses the same UIKit APIs as any app,
+  so there is no reason for it to fail beyond performance. <strong>The camera does not work</strong> on
+  vphone-windows (it opens with no picture), same as the Xcode Simulator. AsyncStorage and
+  <code>expo-secure-store</code> rely on the file system and Keychain, which virtual iOS has, but this
+  was not verified.</li>
+</ul>
+<h3 id="wsl2-nested-kvm-and-gpu">WSL2: nested KVM and GPU<a class="headerlink" href="#wsl2-nested-kvm-and-gpu" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The <a href="https://learn.microsoft.com/en-us/windows/wsl/wsl-config"><code>.wslconfig</code> documentation</a>
+  lists <code>nestedVirtualization</code> (default <code>true</code>, Windows 11 only) and <code>gpuSupport</code> (default
+  <code>true</code>). The <a href="../../wsl-android-emulator/">Android emulator from WSL2</a> page already shows
+  how to check <code>/dev/kvm</code>.</li>
+<li><strong>KVM does not help the virtual iPhone</strong>: KVM accelerates a guest with the <strong>same</strong>
+  architecture as the host. iOS is ARM64 and the PC is x86-64, so emulation is pure TCG
+  either way. Nested KVM only serves the x86 macOS path (OSX-KVM), which is exactly the
+  path outside the license and with an expiry date.</li>
+<li><strong>GPU</strong>: the GPU in WSL2 is paravirtualized through <code>/dev/dxg</code> (D3D12). There are recent
+  reports of WSLg falling back to software rendering (<code>llvmpipe</code>) on several machines
+  (<a href="https://github.com/microsoft/wslg/issues/1399">microsoft/wslg#1399</a>,
+  <a href="https://forums.developer.nvidia.com/t/wsl2-ubuntu-24-04-lts-nvidia-gpu-detected-but-wslg-not-working-opengl-llvmpipe/347383">NVIDIA forum</a>).
+  That is why vphone-windows uses WSL2 only to <strong>create</strong> the image and runs the virtual
+  iPhone natively on Windows, with Vulkan going straight to the driver.</li>
+</ul>
+<h2 id="feasibility-matrix">Feasibility matrix<a class="headerlink" href="#feasibility-matrix" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Approach</th>
+<th>Legal risk</th>
+<th>Technical maturity</th>
+<th>Effort</th>
+<th>Runs on WSL2?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EAS simulator build + <a href="https://appetize.io">Appetize.io</a> (<a href="../ios-without-mac/">iOS without a Mac</a>)</td>
+<td><strong>None</strong> (macOS licensed on Apple hardware, by the providers)</td>
+<td>Production</td>
+<td>Low</td>
+<td>Yes (all in the cloud, through the browser)</td>
+</tr>
+<tr>
+<td>Rented cloud Mac (AWS EC2 Mac, MacStadium, Scaleway)</td>
+<td><strong>None</strong> (macOS SLA section 3)</td>
+<td>Production</td>
+<td>Low to medium, hourly cost (24 h minimum under section 3)</td>
+<td>Yes (SSH/VNC from WSL)</td>
+</tr>
+<tr>
+<td>Corellium</td>
+<td>Low for the user (a commercial service that answers for its model)</td>
+<td>Production, security focus</td>
+<td>Low, high cost</td>
+<td>Yes (in the cloud); not local</td>
+</tr>
+<tr>
+<td>vphone-windows / vphone-linux</td>
+<td>High (Apple firmware outside Apple hardware, patched; distributing a recipe = "enable others")</td>
+<td>Experimental (v0.x, one test machine)</td>
+<td>High (hours to create the image, NVIDIA GPU, device build)</td>
+<td>Partial: WSL2 only creates the image; runs on Windows</td>
+</tr>
+<tr>
+<td>qemu-t8030 / xnu-qemu-arm64</td>
+<td>High</td>
+<td>Abandoned (iOS 14 beta, archived in 2023)</td>
+<td>Very high</td>
+<td>Technically yes (TCG), in practice no</td>
+</tr>
+<tr>
+<td>OSX-KVM / Docker-OSX + Xcode Simulator</td>
+<td>High (breaches 2B(iii) and the Xcode agreement)</td>
+<td>Works today, no GPU; dies after macOS 26</td>
+<td>Medium</td>
+<td>Yes, with nested KVM; no graphics acceleration</td>
+</tr>
+<tr>
+<td>Darling + <code>simctl</code>/Simulator</td>
+<td>Medium (Xcode license)</td>
+<td>Does not work (Xcode does not run)</td>
+<td>Not feasible</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<h2 id="scope">Scope<a class="headerlink" href="#scope" title="Permanent link">&para;</a></h2>
+<p>Even if an approach matured, it would <strong>not</strong> go into the package: under the project's
+dependency rule, the SDK is an app library (UI, native adapters) and an emulator is not SDK
+surface. At most it would be a recipe in the documentation, and that is exactly the recipe
+the "distributing a tool" legal risk advises against.</p>
+<h2 id="proof-of-concept">Proof of concept<a class="headerlink" href="#proof-of-concept" title="Permanent link">&para;</a></h2>
+<p><strong>There is none.</strong> A proof of concept would require downloading iOS firmware or a macOS
+image and patching them to run outside Apple hardware, which breaches the licenses analyzed
+above. The research was desk-only by deliberate choice.</p>
+<h2 id="decision">Decision<a class="headerlink" href="#decision" title="Permanent link">&para;</a></h2>
+<p><strong>Discard</strong> the virtual iOS device and the virtual macOS as project deliverables, whether
+in the SDK, as a separate tool or as a documentation recipe.</p>
+<p>Rationale:</p>
+<ol>
+<li><strong>Legal</strong>: every local path depends on running Apple software outside Apple hardware,
+   against an express clause in all three licenses, and documenting the steps is precisely
+   the highest-risk scenario ("enable others", §1201 trafficking, a crime under art. 12 of
+   Law 9.609 when there is a commercial purpose). The Corellium precedent protects
+   <strong>security research</strong>, not app testing, and ended in a settlement.</li>
+<li><strong>Technical</strong>: the only live project (vphone-windows) is 0.x, tested on one machine,
+   runs outside WSL2, needs a device build and has no camera. The x86 macOS path has an
+   expiry date (macOS 26 is the last for Intel).</li>
+<li><strong>Cost-benefit</strong>: the cloud path already solves "see the app running on iOS" with no
+   Mac, iPhone or Apple ID, at zero legal risk.</li>
+</ol>
+<h3 id="what-would-change-the-decision">What would change the decision<a class="headerlink" href="#what-would-change-the-decision" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Apple licensing an iOS VM for development outside Apple hardware (today the PCC research
+  VM ships only for Apple Silicon Macs, with no official support for this use).</li>
+<li>A published (binding) court ruling extending Corellium's fair use to app compatibility
+  testing, or a triennial §1201 exemption covering this use.</li>
+<li>An IP lawyer's opinion reaching a different conclusion for the Brazilian scenario.</li>
+<li>On the technical side, vphone-linux/vphone-windows reaching 1.0 with stable Linux and
+  WSL2 support, <strong>combined with</strong> one of the legal changes above. Technical progress alone
+  is not enough.</li>
+</ul>
+<h2 id="recommended-path-today">Recommended path today<a class="headerlink" href="#recommended-path-today" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>See the app on iOS, with nothing from Apple</strong>: a <code>simulator</code> profile in <code>eas.json</code>, a
+   build on EAS and a run on Appetize.io, as in <a href="../ios-without-mac/">iOS without a Mac</a>.</li>
+<li><strong>Debug for real in the Simulator</strong> (inspector, logs, <code>xcrun simctl</code>): rent a cloud Mac
+   for a few hours or days and reach it over SSH/VNC from WSL. Providers operate under
+   section 3 of the macOS SLA.</li>
+<li><strong>Test a native module the Simulator lacks</strong> (camera, push, real biometrics): physical
+   device only, with a signed build (Apple Developer Program) through EAS.</li>
+</ol>
+<h2 id="recap">Recap<a class="headerlink" href="#recap" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Virtualizing macOS is licensed on Apple hardware only; the same goes for Xcode and iOS,
+  and the Xcode license also forbids "enabling others".</li>
+<li>Downloading your own firmware avoids <strong>redistribution</strong>, but does not make the use
+  licensed.</li>
+<li>vphone-windows (Dec 2026) is the first open virtual iPhone with iOS 27 on an x86 PC, but
+  it is experimental and legally fragile; qemu-t8030 is archived; Darling does not run
+  Xcode; OSX-KVM ends after macOS 26.</li>
+<li>WSL2 nested KVM does not accelerate iOS (ARM64 on x86 is always TCG).</li>
+<li>Decision: <strong>discard</strong>. Use EAS + Appetize or a cloud Mac.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../ios-from-windows/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Test iOS from Windows">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Test iOS from Windows
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../../reference/subpaths/" class="md-footer__link md-footer__link--next" aria-label="Next: Subpaths">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Subpaths
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 Mauricio Benjamin — MIT License
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/mauriciobenjamin700/tempest-react-native-sdk" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.npmjs.com/package/tempest-react-native-sdk" target="_blank" rel="noopener" title="www.npmjs.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M288 288h-32v-64h32zm288-128v192H288v32H160v-32H0V160zm-416 32H32v128h64v-96h32v96h32zm160 0H192v160h64v-32h64zm224 0H352v128h64v-96h32v96h32v-96h32v96h32z"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["announce.dismiss", "content.action.edit", "content.action.view", "content.code.annotate", "content.code.copy", "content.tabs.link", "content.tooltips", "navigation.footer", "navigation.indexes", "navigation.path", "navigation.sections", "navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.tracking", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
