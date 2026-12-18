@@ -5,7 +5,7 @@ const globals = require('globals');
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['**/dist/**', '**/lib/**', '**/.expo/**', '**/node_modules/**'],
+    ignores: ['**/dist/**', '**/lib/**', 'site/**', '**/.expo/**', '**/node_modules/**'],
   },
   {
     settings: {
