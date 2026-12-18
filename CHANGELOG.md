@@ -2,12 +2,6 @@
 
 All notable changes to `tempest-react-native-sdk` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
-
-### Added
-
-- `NativeSheet` in `tempest-react-native-sdk/ios`: the SwiftUI sheet (`@expo/ui` `BottomSheet`) with presentation detents (`medium`, `large`, `{ fraction }`, `{ height }`), controlled `selectedDetent`/`onDetentChange`, drag indicator, `fitToContents` and `dismissible`, with the root `BottomSheet` props (`visible`, `onClose`, `title`, `subtitle`, `headerRight`, `footer`).
-
 ## [0.1.0] — 2026-12-17
 
 First public release.
@@ -20,6 +14,7 @@ First public release.
 - Only the root and `/ui` peers are required; every other native module is an optional peer, needed only by the subpath that imports it.
 - On-device ONNX inference: `Classifier`, `Detector` and `Segmenter` in `/vision`, `TabularPredictor` and `useTabularPredictor` in `/tabular`, over the optional peer `onnxruntime-react-native` (loaded lazily: without it the subpaths still bundle and throw `OrtRuntimeUnavailableError` on use).
 - WebRTC calls in `/webrtc`: `createPeerMesh` (same API as the web SDK), `getUserMedia`, `enumerateMediaDevices`, `stopMediaStream`, `useUserMedia` and `MediaStreamView`, over the optional peer `react-native-webrtc` (loaded lazily: without it the subpath still bundles, its pure helpers keep working and capture/connection throw `WebRtcUnavailableError`; needs the `@config-plugins/react-native-webrtc` config plugin and a development build).
+- `NativeSheet` in `tempest-react-native-sdk/ios`: the SwiftUI sheet (`@expo/ui` `BottomSheet`) with presentation detents (`medium`, `large`, `{ fraction }`, `{ height }`), controlled `selectedDetent`/`onDetentChange`, drag indicator, `fitToContents` and `dismissible`, with the root `BottomSheet` props (`visible`, `onClose`, `title`, `subtitle`, `headerRight`, `footer`).
 - Jest preset (`preset: 'tempest-react-native-sdk'`) and testing helpers (`renderWithTempestProviders`, `createTempestWrapper`, `createMockHandlers`).
 - ESM, CommonJS and TypeScript declaration builds.
 

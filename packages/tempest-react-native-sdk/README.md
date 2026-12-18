@@ -73,7 +73,7 @@ The root exports the core (theme, styles, providers, preferences store, storage)
 | `/telemetry` | Telemetry client | `expo-crypto`, `expo-device`, `expo-network` |
 | `/perf` | Performance marks | `expo-device` |
 | `/screens` | Onboarding, home and settings screens | `expo-constants`, `react-native-reanimated`, `react-native-worklets` |
-| `/ios` | iOS-only (SwiftUI, Liquid Glass, SF Symbols, haptics) | `@expo/ui`, `expo-glass-effect`, `expo-symbols`, `expo-haptics` |
+| `/ios` | iOS-only (SwiftUI controls, `NativeSheet` with detents, Liquid Glass, SF Symbols, haptics) | `@expo/ui`, `expo-glass-effect`, `expo-symbols`, `expo-haptics` |
 | `/android` | Android-only (Jetpack Compose) | `@expo/ui` |
 | `/vision` | `Classifier`, `Detector`, `Segmenter`, pre/post-processing (on-device ONNX) | `onnxruntime-react-native` (inference only) |
 | `/tabular` | `TabularPredictor`, `useTabularPredictor`, `CompactPredictor` | `onnxruntime-react-native` (ONNX models only) |
