@@ -13,13 +13,7 @@ export const SHOWCASE_REGISTRY: readonly ShowcaseItem[] = [
     description:
       'Paleta semântica Light/Dark, escala de espaçamento, raios de borda e tipografia consumidos via useTheme e useStyles.',
     importPath: 'tempest-react-native-sdk',
-    snippet: `import { useTheme, useStyles } from 'tempest-react-native-sdk';
-import { createTheme } from 'tempest-react-native-sdk';
-import { CameraPreview, BarcodeScanner } from 'tempest-react-native-sdk/camera';
-import { useAIChatStream, useNotificationInbox } from 'tempest-react-native-sdk/hooks';
-import { fromMaterialSymbol, registerIcons } from 'tempest-react-native-sdk/icons';
-import { Reveal } from 'tempest-react-native-sdk/animated';
-import { BarList, Sparkline } from 'tempest-react-native-sdk/ui';
+    snippet: `import { createTheme, useStyles, useTheme } from 'tempest-react-native-sdk';
 
 const theme = useTheme();
 const custom = createTheme('light', { colors: { accent: '#4F6EF7' } });`,
@@ -190,8 +184,9 @@ import { Card, ListSection, Divider, Collapsible } from 'tempest-react-native-sd
     category: 'Overlays & Media',
     description:
       'Arquitetura híbrida: hook useCamera() com CameraAdapter desacoplado e CameraPreview com lifecycle seguro e leitura de QR.',
-    importPath: 'tempest-react-native-sdk/hooks',
-    snippet: `import { useCamera } from 'tempest-react-native-sdk/hooks';
+    importPath: 'tempest-react-native-sdk/camera',
+    snippet: `import { CameraPreview } from 'tempest-react-native-sdk/camera';
+import { useCamera } from 'tempest-react-native-sdk/hooks';
 
 const camera = useCamera();
 <CameraPreview active={isOpen} enableBarcodeScanner onBarcodeScanned={handleScan} />`,
@@ -230,9 +225,9 @@ const phone = formatPhoneBR('11987654321'); // "(11) 98765-4321"`,
     category: 'Overlays & Media',
     description:
       'Tela de Pix com valor, QR, copia-e-cola via expo-clipboard, contagem regressiva e o estado que o backend informa; usePixCharge acompanha a cobrança.',
-    importPath: 'tempest-react-native-sdk/hooks',
-    snippet: `import { usePixCharge } from 'tempest-react-native-sdk/hooks';
-import { PixCheckout } from 'tempest-react-native-sdk/payments';
+    importPath: 'tempest-react-native-sdk/payments',
+    snippet: `import { PixCheckout } from 'tempest-react-native-sdk/payments';
+import { usePixCharge } from 'tempest-react-native-sdk/hooks';
 
 const { charge } = usePixCharge(created, {
   refresh: (signal) => readCharge(created.provider_charge_id, signal),
@@ -660,18 +655,23 @@ const overrides = useMaterialYouThemeOverrides();
     name: 'iOS Native (SwiftUI)',
     category: 'UI Primitives',
     description:
-      'Entrada só-iOS @/sdk/ios: DatePicker, Select, Switch e ContextMenu em SwiftUI (@expo/ui), GlassSurface com Liquid Glass, SFSymbol e presets de haptics. Fora do iOS lançam erro em dev e renderizam null em produção.',
+      'Entrada só-iOS @/sdk/ios: DatePicker, Select, Switch, ContextMenu e NativeSheet (sheet com detents) em SwiftUI (@expo/ui), GlassSurface com Liquid Glass, SFSymbol e presets de haptics. Fora do iOS lançam erro em dev e renderizam null em produção.',
     importPath: 'tempest-react-native-sdk/ios',
-    snippet: `import { Platform } from 'react-native';
-import { DatePicker, GlassSurface, triggerHaptic } from 'tempest-react-native-sdk/ios';
+    snippet: `import { Platform, Text } from 'react-native';
+import { DatePicker, GlassSurface, NativeSheet, triggerHaptic } from 'tempest-react-native-sdk/ios';
 
 {Platform.OS === 'ios' ? (
-  <GlassSurface tint="accentTint">
-    <DatePicker label="Data" value={date} onChange={setDate} />
-  </GlassSurface>
+  <>
+    <GlassSurface tint="accentTint">
+      <DatePicker label="Data" value={date} onChange={setDate} />
+    </GlassSurface>
+    <NativeSheet visible={open} onClose={() => setOpen(false)} detents={[{ fraction: 0.3 }, 'large']}>
+      <Text>Conteúdo</Text>
+    </NativeSheet>
+  </>
 ) : null}
 triggerHaptic('success');`,
-    tags: ['ios', 'swiftui', 'liquid-glass', 'sf-symbols', 'haptics', 'datepicker', 'select', 'context-menu', 'platform'],
+    tags: ['ios', 'swiftui', 'liquid-glass', 'sf-symbols', 'haptics', 'datepicker', 'select', 'context-menu', 'sheet', 'detents', 'platform'],
   },
 ] as const;
 

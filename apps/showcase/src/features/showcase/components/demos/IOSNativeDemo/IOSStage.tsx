@@ -15,6 +15,7 @@ import {
   triggerHaptic,
 } from 'tempest-react-native-sdk/ios';
 
+import { IOSSheetDemo } from './IOSSheetDemo';
 import { createStyles } from './styles.module';
 
 const PRESETS = Object.keys(HAPTIC_PRESETS) as HapticPreset[];
@@ -66,6 +67,8 @@ export function IOSStage() {
         options={PRESETS.map((name) => ({ value: name, label: name }))}
         helperText={HAPTIC_PRESETS[preset as HapticPreset]}
       />
+
+      <IOSSheetDemo />
 
       <View style={styles.row}>
         <ContextMenu

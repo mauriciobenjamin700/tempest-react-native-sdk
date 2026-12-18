@@ -4,6 +4,16 @@ export { DatePicker, type DatePickerPresentation, type DatePickerProps } from '.
 export { GlassSurface, type GlassSurfaceProps } from '../ios/GlassSurface';
 export { HAPTIC_PRESETS, triggerHaptic, type HapticPreset } from '../ios/haptics';
 export {
+  NativeSheet,
+  type NativeSheetDragIndicator,
+  type NativeSheetProps,
+} from '../ios/NativeSheet';
+export {
+  DEFAULT_NATIVE_SHEET_DETENTS,
+  type NativeSheetDetent,
+  normalizeDetents,
+} from '../ios/NativeSheet/detents';
+export {
   Select,
   type SelectOption,
   type SelectPresentation,

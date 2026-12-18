@@ -5,6 +5,7 @@ import { Platform, Text } from 'react-native';
 import { ContextMenu } from '../ContextMenu';
 import { DatePicker } from '../DatePicker';
 import { GlassSurface } from '../GlassSurface';
+import { NativeSheet } from '../NativeSheet';
 import { Select } from '../Select';
 import { SFSymbol } from '../SFSymbol';
 import { Switch } from '../Switch';
@@ -26,6 +27,12 @@ const CASES: [string, ReactElement][] = [
   ],
   ['GlassSurface', <GlassSurface key="g" />],
   ['SFSymbol', <SFSymbol key="f" name="heart" />],
+  [
+    'NativeSheet',
+    <NativeSheet key="n" visible onClose={jest.fn()}>
+      <Text>x</Text>
+    </NativeSheet>,
+  ],
 ];
 
 describe('iOS-only platform contract', () => {

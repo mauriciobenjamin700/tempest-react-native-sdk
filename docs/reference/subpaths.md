@@ -29,7 +29,7 @@ Cada seção é um ponto de entrada do pacote. Importe só do subpath que você 
 | [`tempest-react-native-sdk/i18n`](#tempest-react-native-sdki18n) | Internacionalização: `I18nProvider`, `useTranslate`, locale do aparelho. | 16 |
 | [`tempest-react-native-sdk/icons`](#tempest-react-native-sdkicons) | Registro de ícones sob demanda e mapeamento de Material Symbols. | 29 |
 | [`tempest-react-native-sdk/imaging`](#tempest-react-native-sdkimaging) | Redimensionar, recortar, girar e comprimir imagens. | 40 |
-| [`tempest-react-native-sdk/ios`](#tempest-react-native-sdkios) | APIs só do iOS: controles SwiftUI, Liquid Glass, SF Symbols, haptics. | 23 |
+| [`tempest-react-native-sdk/ios`](#tempest-react-native-sdkios) | APIs só do iOS: controles SwiftUI, sheet nativo com detents, Liquid Glass, SF Symbols, haptics. | 29 |
 | [`tempest-react-native-sdk/layouts`](#tempest-react-native-sdklayouts) | Layouts de app: `AppTabs`, `ScreenLayout`, `BootScreen`. | 7 |
 | [`tempest-react-native-sdk/logger`](#tempest-react-native-sdklogger) | Logger estruturado com sinks. | 7 |
 | [`tempest-react-native-sdk/media`](#tempest-react-native-sdkmedia) | — | 24 |
@@ -51,7 +51,7 @@ Cada seção é um ponto de entrada do pacote. Importe só do subpath que você 
 | [`tempest-react-native-sdk/ui`](#tempest-react-native-sdkui) | O design system: todos os componentes visuais e o `useToast`. | 471 |
 | [`tempest-react-native-sdk/utils`](#tempest-react-native-sdkutils) | Utilitários gerais: strings, números, datas, máscaras, `HttpClient`. | 92 |
 | [`tempest-react-native-sdk/vision`](#tempest-react-native-sdkvision) | Pós-processamento de visão computacional (YOLO, NMS, labels). | 118 |
-| [`tempest-react-native-sdk/webrtc`](#tempest-react-native-sdkwebrtc) | Ajustes e métricas de WebRTC (bitrate, Opus, qualidade do link). | 22 |
+| [`tempest-react-native-sdk/webrtc`](#tempest-react-native-sdkwebrtc) | Ajustes e métricas de WebRTC (bitrate, Opus, qualidade do link). | 66 |
 | [`tempest-react-native-sdk/ws`](#tempest-react-native-sdkws) | WebSocket com heartbeat e reconexão. | 12 |
 
 ## `tempest-react-native-sdk`
@@ -376,21 +376,21 @@ Redimensionar, recortar, girar e comprimir imagens.
 
 ## `tempest-react-native-sdk/ios`
 
-APIs só do iOS: controles SwiftUI, Liquid Glass, SF Symbols, haptics.
+APIs só do iOS: controles SwiftUI, sheet nativo com detents, Liquid Glass, SF Symbols, haptics.
 
 **Importação:** `import { ... } from 'tempest-react-native-sdk/ios';`
 
 **Peers opcionais necessários:** `@expo/ui`, `expo-glass-effect`, `expo-haptics`, `expo-symbols`
 
-**Componentes e classes** (6): `ContextMenu`, `DatePicker`, `GlassSurface`, `SFSymbol`, `Select`, `Switch`
+**Componentes e classes** (7): `ContextMenu`, `DatePicker`, `GlassSurface`, `NativeSheet`, `SFSymbol`, `Select`, `Switch`
 
 **Hooks** (1): `useLiquidGlass`
 
-**Funções** (2): `canRenderLiquidGlass`, `triggerHaptic`
+**Funções** (3): `canRenderLiquidGlass`, `normalizeDetents`, `triggerHaptic`
 
-**Constantes** (1): `HAPTIC_PRESETS`
+**Constantes** (2): `DEFAULT_NATIVE_SHEET_DETENTS`, `HAPTIC_PRESETS`
 
-**Tipos** (13): `ContextMenuItem`, `ContextMenuProps`, `ContextMenuTrigger`, `DatePickerMode`, `DatePickerPresentation`, `DatePickerProps`, `GlassSurfaceProps`, `HapticPreset`, `SFSymbolProps`, `SelectOption`, `SelectPresentation`, `SelectProps`, `SwitchProps`
+**Tipos** (16): `ContextMenuItem`, `ContextMenuProps`, `ContextMenuTrigger`, `DatePickerMode`, `DatePickerPresentation`, `DatePickerProps`, `GlassSurfaceProps`, `HapticPreset`, `NativeSheetDetent`, `NativeSheetDragIndicator`, `NativeSheetProps`, `SFSymbolProps`, `SelectOption`, `SelectPresentation`, `SelectProps`, `SwitchProps`
 
 ## `tempest-react-native-sdk/layouts`
 
@@ -708,11 +708,17 @@ Ajustes e métricas de WebRTC (bitrate, Opus, qualidade do link).
 
 **Importação:** `import { ... } from 'tempest-react-native-sdk/webrtc';`
 
-**Peers opcionais necessários:** nenhum além dos obrigatórios.
+**Peers opcionais necessários:** `react-native-webrtc`
 
-**Funções** (10): `createLinkStatsSampler`, `readAvailableOutgoingKbps`, `readQualityLimitation`, `readRelayed`, `readRoundTripMs`, `resolveDegradation`, `scaleForRoom`, `setSenderBitrate`, `setTunedLocalDescription`, `tuneOpus`
+**Componentes e classes** (2): `MediaStreamView`, `WebRtcUnavailableError`
 
-**Tipos** (12): `LinkStats`, `LinkStatsKind`, `LinkStatsSampler`, `LinkStatsSamplerOptions`, `MeshQuality`, `OpusProfile`, `OpusProfileMap`, `TunedDescriptionResult`, `WebRtcDescriptionTarget`, `WebRtcSenderLike`, `WebRtcStatsReportLike`, `WebRtcStatsSource`
+**Hooks** (2): `useLinkStats`, `useUserMedia`
+
+**Funções** (16): `classifyMediaError`, `createLinkStatsSampler`, `createPeerMesh`, `enumerateMediaDevices`, `getUserMedia`, `isWebRtcAvailable`, `readAvailableOutgoingKbps`, `readQualityLimitation`, `readRelayed`, `readRoundTripMs`, `resolveDegradation`, `scaleForRoom`, `setSenderBitrate`, `setTunedLocalDescription`, `stopMediaStream`, `tuneOpus`
+
+**Constantes** (2): `WEBRTC_CONFIG_PLUGIN`, `WEBRTC_PACKAGE`
+
+**Tipos** (44): `LinkStats`, `LinkStatsKind`, `LinkStatsSampler`, `LinkStatsSamplerOptions`, `MediaAccessError`, `MediaAccessErrorKind`, `MediaDeviceKindLabel`, `MediaStreamViewProps`, `MeshMessage`, `MeshPeer`, `MeshQuality`, `MeshSlot`, `MeshSlotKind`, `MeshState`, `MeshStatsOptions`, `OpusProfile`, `OpusProfileMap`, `PeerMesh`, `PeerMeshOptions`, `TunedDescriptionResult`, `UseLinkStatsOptions`, `UseUserMediaApi`, `UseUserMediaOptions`, `UserMediaStatus`, `WebRtcConfiguration`, `WebRtcDescriptionTarget`, `WebRtcEncodingLike`, `WebRtcEventHandler`, `WebRtcIceCandidateEventLike`, `WebRtcMediaConstraints`, `WebRtcMediaDeviceInfo`, `WebRtcMediaStreamLike`, `WebRtcMediaStreamTrackLike`, `WebRtcPeerConnectionLike`, `WebRtcRtpSenderLike`, `WebRtcSendParametersLike`, `WebRtcSenderLike`, `WebRtcSessionDescriptionInit`, `WebRtcSessionDescriptionLike`, `WebRtcStatsReportLike`, `WebRtcStatsSource`, `WebRtcTrackConstraints`, `WebRtcTrackEventLike`, `WebRtcTransceiverLike`
 
 ## `tempest-react-native-sdk/ws`
 

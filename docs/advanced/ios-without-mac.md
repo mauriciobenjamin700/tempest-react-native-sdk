@@ -66,6 +66,11 @@ Duas formas de rodar:
     `npx eas-cli@latest submit` também rodam inteiros na nuvem, sem Mac. O plano gratuito
     do EAS limita o número de builds por mês.
 
+!!! info "E um iPhone ou macOS virtual local?"
+    Emular iPhone ou virtualizar macOS no Linux/WSL foi pesquisado e **descartado**, por
+    licença e por maturidade técnica. Veja a análise completa em
+    [Pesquisa: iPhone e macOS virtuais](ios-virtualization.md).
+
 ## Recap
 
 - Perfil `simulator` com `"ios": { "simulator": true }` no `eas.json`.

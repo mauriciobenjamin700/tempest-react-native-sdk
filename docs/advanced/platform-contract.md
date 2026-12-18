@@ -9,7 +9,7 @@ promessa. 🤝
 | Import | Quando |
 | --- | --- |
 | `tempest-react-native-sdk` e os subpaths de domínio (`/ui`, `/hooks`, `/http`, ...) | Funciona em Android, iOS e web com a mesma API. Diferenças visuais ficam internas (arquivos `index.ios.tsx` / `index.android.tsx` dentro do pacote). |
-| `tempest-react-native-sdk/ios` | Só existe, ou só existe com fidelidade, no iOS: controles SwiftUI via `@expo/ui`, Liquid Glass, SF Symbols, haptics do iOS. |
+| `tempest-react-native-sdk/ios` | Só existe, ou só existe com fidelidade, no iOS: controles SwiftUI via `@expo/ui`, sheet nativo com detents, Liquid Glass, SF Symbols, haptics do iOS. |
 | `tempest-react-native-sdk/android` | Só existe, ou só existe com fidelidade, no Android: controles Jetpack Compose, Material You, botão voltar, toast nativo. |
 
 ## Na plataforma errada

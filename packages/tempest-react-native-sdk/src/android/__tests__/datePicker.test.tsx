@@ -22,6 +22,17 @@ function picker(getByTestId: (id: string) => { props: Record<string, any> }) {
 beforeEach(() => setOS('android'));
 afterEach(() => setOS(originalOS));
 
+describe('MaterialDatePicker host sizing', () => {
+  test('matches only the content height, so the Compose date pager gets a bounded width', async () => {
+    const { getByTestId } = await render(
+      <MaterialDatePicker value="2026-03-04" onChange={jest.fn()} />
+    );
+    const host = getByTestId('compose-host').props;
+    expect(host.matchContents).toEqual({ vertical: true });
+    expect(host.style).toEqual(expect.objectContaining({ alignSelf: 'stretch' }));
+  });
+});
+
 describe('MaterialDatePicker value round-trip', () => {
   test('sends the day as UTC midnight and the bounds as local midnight', async () => {
     const onChange = jest.fn();
