@@ -1,56 +1,122 @@
-# Welcome to your Expo app 👋
+# Tempest React Native SDK
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Monorepo of **`tempest-react-native-sdk`** — app shell, design system and native adapters for Expo apps, mirroring [`tempest-react-sdk`](https://github.com/mauriciobenjamin700/tempest-react-sdk) on Android, iOS and web — and of its showcase app.
 
-## Get started
+Built with Expo SDK 58, Expo Router, React 19 (React Compiler), React Native 0.88 and strict TypeScript.
 
-1. Install dependencies
+📖 Documentation: [Português](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/) · [English](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/) · npm: [`tempest-react-native-sdk`](https://www.npmjs.com/package/tempest-react-native-sdk) (install and subpaths in [its README](packages/tempest-react-native-sdk/README.md))
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```text
+packages/tempest-react-native-sdk/   # the published package (src/, jest-preset.js, built to lib/)
+apps/showcase/                       # Expo Router app with the live component catalog
+scripts/                             # build, parity, platform, package and boundary checks
+docs/                                # MkDocs site (PT-BR + EN-US)
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+---
 
-### Other setup steps
+## Quick Start
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+npm install
+npm start            # showcase (Expo dev server); also: npm run web | android | ios
+```
 
-## Learn more
+The showcase imports the SDK from source (`tsconfig` paths in `apps/showcase`), so SDK edits hot-reload without a build.
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+npm test                     # Jest: SDK package, showcase and scripts
+npm run typecheck            # tsc --noEmit in every workspace
+npm run lint                 # ESLint
+npm run build                # SDK → packages/tempest-react-native-sdk/lib (ESM, CJS, d.ts)
+npm run check:package        # exports and peers match each subpath's import graph
+npm run check:sdk-boundary   # the SDK never imports the showcase
+npm run check:component-size # <= 150 lines per component index.tsx
+npm run check:platform       # ios/android code stays behind its own entry
+npm run check:parity         # parity with tempest-react-sdk (docs/parity.md)
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Release steps live in the `Makefile` (`make help`).
 
-## Join the community
+---
 
-Join our community of developers creating universal apps.
+## iOS Without a Mac, an iPhone, or an Apple ID
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+iOS **simulator** builds are unsigned, so they need no Apple Developer account and no local Xcode. EAS Build compiles them on a macOS machine in the cloud, using the `simulator` profile in [`apps/showcase/eas.json`](./apps/showcase/eas.json):
+
+```bash
+npx eas-cli@latest login   # free Expo account (not an Apple ID)
+npx eas-cli@latest init    # first time only: links the project to EAS (commit the app.json change)
+npm run build:ios:simulator
+```
+
+The build page on expo.dev lets you download the result: a simulator `.app` bundle, compressed. You can run it in two ways:
+
+- **In the browser, without a Mac:** upload the `.zip` or `.tar.gz` archive directly (without extracting it) to [Appetize.io](https://appetize.io), which runs iOS simulators in the cloud (the free plan has a limited number of minutes per month).
+- **On a Mac with Xcode:** `npx eas-cli@latest build:run -p ios --latest` installs the latest build on the simulator.
+
+> [!NOTE]
+> A simulator build **cannot** be installed on a physical iPhone, and it cannot be sent to TestFlight or the App Store. Device builds have to be signed, which requires an Apple Developer Program membership. With one, `npx eas-cli@latest build -p ios --profile production` and `npx eas-cli@latest submit` still run entirely in the cloud, with no Mac needed. The free EAS plan limits the number of builds per month.
+
+---
+
+## Android Emulator from WSL2 (No Linux SDK)
+
+Developing inside WSL2? Use the Android Studio emulator already installed on Windows: the Linux `adb` client talks to the Windows adb server, the emulator runs natively on Windows, and Metro stays in WSL. The only Linux dependency is `sudo apt install adb`; WSL must use `networkingMode=mirrored`.
+
+```bash
+npm run wsl:android -- install   # adb/emulator shims + bridge ANDROID_HOME
+export ANDROID_HOME="$HOME/.local/share/android-wsl/sdk"
+android-wsl up Pixel_7_Pro       # boots the Windows AVD and waits for it
+npx expo start --android         # no --localhost: the device reaches Metro via LAN IP
+```
+
+Full guide, limits, and troubleshooting (PT-BR): [`docs/wsl-android-emulator.md`](docs/wsl-android-emulator.md).
+
+## Architecture
+
+```text
+packages/tempest-react-native-sdk/src/
+├── sdk/            # One file per public entry: index.ts (root) + <subpath>.ts
+├── styles/         # Tokens + createTheme
+├── storage/        # StorageAdapter (AsyncStorage, in-memory, typed keys)
+├── store/          # UserPreferencesProvider (theme, onboarding, profile)
+├── core/providers/ # TempestProvider & AppProviders (Expo Router)
+├── layouts/        # ScreenLayout, AppTabs, BootScreen
+├── services/       # Adapters and clients by domain (http, auth, camera, push, vision…)
+├── shared/         # components/ (ui, charts, media…), hooks/, utils/
+├── features/       # Ready screens: onboarding, home, settings
+├── ios/ android/   # Platform-only code, reachable only through sdk/ios.ts and sdk/android.ts
+└── types/
+```
+
+Each subpath entry imports from the module that defines a symbol, never from a barrel, so an entry only reaches the native modules it uses. `npm run check:package` walks those import graphs and keeps `package.json` honest: every entry is in `exports`, every package an entry reaches is a peer, and only what the root and `/ui` reach is required.
+
+---
+
+## Platform Contract
+
+| Import | Source | When |
+| --- | --- | --- |
+| `tempest-react-native-sdk` and its domain subpaths | `src/sdk/*.ts` | Same API on Android, iOS and web. Visual differences stay internal (`index.ios.tsx` / `index.android.tsx`). |
+| `tempest-react-native-sdk/ios` | `src/sdk/ios.ts` → `src/ios/` | Only exists, or only exists faithfully, on iOS: SwiftUI controls via `@expo/ui`, Liquid Glass, SF Symbols, iOS haptics. |
+| `tempest-react-native-sdk/android` | `src/sdk/android.ts` → `src/android/` | Only exists, or only exists faithfully, on Android: Jetpack Compose controls, Material You. |
+
+Rules, enforced by `npm run check:platform`:
+
+- Only files inside `src/ios/` and the `src/sdk/ios.ts` entry may import `src/ios`; the same holds for `src/android/` and `src/sdk/android.ts`.
+- No other subpath entry imports `src/sdk/ios.ts` or `src/sdk/android.ts`; inside the package only tests do.
+- A platform component rendered on the wrong platform throws a clear `Error` in development (`__DEV__`) and renders `null` in production. Guard the call site:
+
+```tsx
+import { Platform } from 'react-native';
+import { DatePicker } from 'tempest-react-native-sdk/ios';
+
+{Platform.OS === 'ios' ? <DatePicker value={date} onChange={setDate} /> : <FallbackField />}
+```
+
+---
+
+## License
+
+[MIT](LICENSE)

@@ -1,0 +1,202 @@
+import { act, renderHook, waitFor } from '@testing-library/react-native';
+
+import { addPushResponseListener, configureForegroundNotifications } from '../listeners';
+import {
+  ExpoPushClient,
+  mapPushPermission,
+  PushPermissionDeniedError,
+  PushUnsubscribeError,
+} from '../push-client';
+import { isPushSupported, urlBase64ToUint8Array } from '../utils';
+import {
+  usePushNotificationListeners,
+  usePushSubscription,
+} from '../../../shared/hooks/usePushSubscription';
+import { createMemoryStorage } from '../../../storage/memoryStorage';
+
+jest.mock('expo-notifications', () => ({
+  AndroidImportance: { DEFAULT: 5 },
+  IosAuthorizationStatus: { PROVISIONAL: 3 },
+  getPermissionsAsync: jest.fn(async () => ({ granted: false, status: 'undetermined' })),
+  requestPermissionsAsync: jest.fn(async () => ({ granted: true, status: 'granted' })),
+  setNotificationChannelAsync: jest.fn(async () => null),
+  getExpoPushTokenAsync: jest.fn(async () => ({ type: 'expo', data: 'ExponentPushToken[abc]' })),
+  getDevicePushTokenAsync: jest.fn(async () => ({ type: 'ios', data: 'apns' })),
+  unregisterForNotificationsAsync: jest.fn(async () => undefined),
+  addNotificationReceivedListener: jest.fn(() => ({ remove: jest.fn() })),
+  addNotificationResponseReceivedListener: jest.fn((listener: (r: unknown) => void) => {
+    listener({ actionIdentifier: 'tap' });
+    return { remove: jest.fn() };
+  }),
+  setNotificationHandler: jest.fn(),
+}));
+
+const Notifications = jest.requireMock('expo-notifications') as Record<string, jest.Mock>;
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  Notifications.getPermissionsAsync.mockResolvedValue({ granted: false, status: 'undetermined' });
+});
+
+describe('push utils', () => {
+  it('decodes a VAPID key and reports support on native', () => {
+    expect(Array.from(urlBase64ToUint8Array('AQID'))).toEqual([1, 2, 3]);
+    expect(isPushSupported()).toBe(true);
+  });
+
+  it('maps permissions onto the browser vocabulary', () => {
+    expect(mapPushPermission({ granted: false, status: 'undetermined' } as never)).toBe('default');
+    expect(mapPushPermission({ granted: false, status: 'denied' } as never)).toBe('denied');
+    expect(mapPushPermission({ granted: false, status: 'denied', ios: { status: 3 } } as never)).toBe(
+      'granted'
+    );
+    expect(mapPushPermission(null)).toBe('unsupported');
+  });
+});
+
+describe('ExpoPushClient', () => {
+  it('subscribes with an Expo token and forwards it to the backend', async () => {
+    const onSubscribe = jest.fn();
+    const client = new ExpoPushClient({ onSubscribe, projectId: 'p1' });
+    const token = await client.subscribe();
+    expect(token).toEqual({ type: 'expo', data: 'ExponentPushToken[abc]' });
+    expect(Notifications.getExpoPushTokenAsync).toHaveBeenCalledWith({ projectId: 'p1' });
+    expect(onSubscribe).toHaveBeenCalledWith(token);
+    expect(await client.getSubscription()).toEqual(token);
+  });
+
+  it('throws when the permission is denied', async () => {
+    Notifications.requestPermissionsAsync.mockResolvedValueOnce({ granted: false, status: 'denied' });
+    const client = new ExpoPushClient({ onSubscribe: jest.fn() });
+    await expect(client.subscribe()).rejects.toBeInstanceOf(PushPermissionDeniedError);
+  });
+
+  it('unregisters the device even when the backend delete fails', async () => {
+    const client = new ExpoPushClient({
+      tokenType: 'device',
+      onSubscribe: jest.fn(),
+      onUnsubscribe: jest.fn(async () => {
+        throw new Error('offline');
+      }),
+    });
+    await client.subscribe();
+    const failure = client.unsubscribe();
+    await expect(failure).rejects.toBeInstanceOf(PushUnsubscribeError);
+    await expect(failure).rejects.toMatchObject({ deviceUnsubscribed: true, token: { data: 'apns' } });
+    expect(Notifications.unregisterForNotificationsAsync).toHaveBeenCalled();
+    expect(await client.unsubscribe()).toBe(false);
+  });
+});
+
+describe('ExpoPushClient after a cold start', () => {
+  it('fetches the token again and releases the device on unsubscribe', async () => {
+    Notifications.getPermissionsAsync.mockResolvedValue({ granted: true, status: 'granted' });
+    const onUnsubscribe = jest.fn();
+    const storage = createMemoryStorage({ '@tempest/push-subscribed': '1' });
+    const client = new ExpoPushClient({ onSubscribe: jest.fn(), onUnsubscribe, storage });
+    expect(await client.isSubscribed()).toBe(true);
+    expect(await client.unsubscribe()).toBe(true);
+    expect(onUnsubscribe).toHaveBeenCalledWith({ type: 'expo', data: 'ExponentPushToken[abc]' });
+    expect(Notifications.unregisterForNotificationsAsync).toHaveBeenCalledTimes(1);
+  });
+
+  it('never re-registers a device after an explicit unsubscribe', async () => {
+    Notifications.getPermissionsAsync.mockResolvedValue({ granted: true, status: 'granted' });
+    const storage = createMemoryStorage();
+    const first = new ExpoPushClient({ onSubscribe: jest.fn(), storage });
+    await first.subscribe();
+    await first.unsubscribe();
+    Notifications.getExpoPushTokenAsync.mockClear();
+    const restarted = new ExpoPushClient({ onSubscribe: jest.fn(), storage });
+    expect(await restarted.isSubscribed()).toBe(false);
+    expect(await restarted.getSubscription()).toBeNull();
+    expect(Notifications.getExpoPushTokenAsync).not.toHaveBeenCalled();
+  });
+
+  it('does not register a device that granted permission but never subscribed', async () => {
+    Notifications.getPermissionsAsync.mockResolvedValue({ granted: true, status: 'granted' });
+    const client = new ExpoPushClient({ onSubscribe: jest.fn(), storage: createMemoryStorage() });
+    expect(await client.isSubscribed()).toBe(false);
+    expect(Notifications.getExpoPushTokenAsync).not.toHaveBeenCalled();
+  });
+
+  it('reports no subscription without permission', async () => {
+    const client = new ExpoPushClient({ onSubscribe: jest.fn() });
+    expect(await client.getSubscription()).toBeNull();
+    expect(await client.unsubscribe()).toBe(false);
+    expect(Notifications.getExpoPushTokenAsync).not.toHaveBeenCalled();
+  });
+});
+
+describe('listeners', () => {
+  it('forwards responses and installs a foreground handler with defaults', async () => {
+    const listener = jest.fn();
+    addPushResponseListener(listener);
+    expect(listener).toHaveBeenCalledWith({ actionIdentifier: 'tap' });
+
+    configureForegroundNotifications({ shouldPlaySound: false });
+    const handler = Notifications.setNotificationHandler.mock.calls[0][0];
+    await expect(handler.handleNotification({})).resolves.toEqual({
+      shouldShowBanner: true,
+      shouldShowList: true,
+      shouldPlaySound: false,
+      shouldSetBadge: false,
+    });
+  });
+});
+
+describe('usePushSubscription', () => {
+  it('tracks permission, token and subscription state', async () => {
+    const onSubscribe = jest.fn();
+    const { result } = await renderHook(() => usePushSubscription({ onSubscribe }));
+    await waitFor(() => expect(result.current.permission).toBe('default'));
+    expect(result.current.subscribed).toBe(false);
+
+    Notifications.getPermissionsAsync.mockResolvedValue({ granted: true, status: 'granted' });
+    await act(async () => {
+      await result.current.subscribe();
+    });
+    expect(result.current.subscribed).toBe(true);
+    expect(result.current.permission).toBe('granted');
+    expect(result.current.token?.data).toBe('ExponentPushToken[abc]');
+
+    await act(async () => {
+      await result.current.unsubscribe();
+    });
+    expect(result.current.subscribed).toBe(false);
+  });
+
+  it('restores the subscription on mount after a cold start', async () => {
+    Notifications.getPermissionsAsync.mockResolvedValue({ granted: true, status: 'granted' });
+    const onUnsubscribe = jest.fn();
+    const storage = createMemoryStorage({ '@tempest/push-subscribed': '1' });
+    const { result } = await renderHook(() =>
+      usePushSubscription({ onSubscribe: jest.fn(), onUnsubscribe, storage })
+    );
+    await waitFor(() => expect(result.current.subscribed).toBe(true));
+    await act(async () => {
+      await result.current.unsubscribe();
+    });
+    expect(onUnsubscribe).toHaveBeenCalled();
+    expect(result.current.subscribed).toBe(false);
+  });
+
+  it('does not report a never-subscribed device as subscribed on mount', async () => {
+    Notifications.getPermissionsAsync.mockResolvedValue({ granted: true, status: 'granted' });
+    const storage = createMemoryStorage();
+    const { result } = await renderHook(() => usePushSubscription({ onSubscribe: jest.fn(), storage }));
+    await waitFor(() => expect(result.current.permission).toBe('granted'));
+    await act(async () => {
+      await result.current.refresh();
+    });
+    expect(result.current.subscribed).toBe(false);
+    expect(Notifications.getExpoPushTokenAsync).not.toHaveBeenCalled();
+  });
+
+  it('wires listeners for the component lifetime', async () => {
+    const onResponse = jest.fn();
+    const { unmount } = await renderHook(() => usePushNotificationListeners({ onResponse }));
+    expect(onResponse).toHaveBeenCalledWith({ actionIdentifier: 'tap' });
+    await unmount();
+  });
+});

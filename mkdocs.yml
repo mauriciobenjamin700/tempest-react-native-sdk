@@ -1,0 +1,160 @@
+site_name: tempest-react-native-sdk
+site_description: App shell, design system e adapters nativos para Expo / React Native — o espelho do tempest-react-sdk para Android, iOS e web.
+site_url: https://mauriciobenjamin700.github.io/tempest-react-native-sdk/
+repo_url: https://github.com/mauriciobenjamin700/tempest-react-native-sdk
+repo_name: mauriciobenjamin700/tempest-react-native-sdk
+edit_uri: edit/main/docs/
+site_author: Mauricio Benjamin
+copyright: Copyright &copy; 2026 Mauricio Benjamin — MIT License
+docs_dir: docs
+
+# `superpowers/` guarda planos e specs internos de quem trabalha no SDK, e
+# `_generated/` guarda tabelas incluídas por snippet em outras páginas: nenhum
+# dos dois é página do site.
+exclude_docs: |
+    superpowers/
+    _generated/
+    requirements.txt
+
+theme:
+    name: material
+    language: pt-BR
+    palette:
+        - media: "(prefers-color-scheme)"
+          toggle:
+              icon: material/brightness-auto
+              name: Usar tema claro
+        - media: "(prefers-color-scheme: light)"
+          scheme: default
+          primary: indigo
+          accent: indigo
+          toggle:
+              icon: material/brightness-7
+              name: Usar tema escuro
+        - media: "(prefers-color-scheme: dark)"
+          scheme: slate
+          primary: indigo
+          accent: indigo
+          toggle:
+              icon: material/brightness-4
+              name: Seguir preferência do sistema
+    features:
+        - announce.dismiss
+        - content.action.edit
+        - content.action.view
+        - content.code.annotate
+        - content.code.copy
+        - content.tabs.link
+        - content.tooltips
+        - navigation.footer
+        - navigation.indexes
+        - navigation.path
+        - navigation.sections
+        - navigation.tabs
+        - navigation.tabs.sticky
+        - navigation.top
+        - navigation.tracking
+        - search.highlight
+        - search.share
+        - search.suggest
+        - toc.follow
+    icon:
+        repo: fontawesome/brands/github
+        edit: material/pencil
+        view: material/eye
+
+plugins:
+    - search
+    - i18n:
+          docs_structure: suffix
+          fallback_to_default: true
+          reconfigure_material: true
+          reconfigure_search: true
+          languages:
+              - { locale: pt, name: "Português (BR)", default: true, build: true }
+              - locale: en
+                name: English (US)
+                build: true
+                site_description: App shell, design system and native adapters for Expo / React Native — the Android, iOS and web mirror of tempest-react-sdk.
+                nav_translations:
+                    Início: Home
+                    Instalação: Installation
+                    Tutorial - Guia do usuário: Tutorial - User Guide
+                    Primeiro app: First app
+                    Tema: Theme
+                    Primeira tela com /ui: First screen with /ui
+                    Abas e layouts: Tabs and layouts
+                    Dados com /http e /query: Data with /http and /query
+                    Formulários: Forms
+                    Preferências e storage: Preferences and storage
+                    APIs de plataforma: Platform APIs
+                    Guia avançado: Advanced guide
+                    Subpaths e peer dependencies: Subpaths and peer dependencies
+                    Contrato de plataforma: Platform contract
+                    Testes com Jest: Testing with Jest
+                    Emulador Android pelo WSL2: Android emulator from WSL2
+                    iOS sem Mac: iOS without a Mac
+                    Referência: Reference
+                    Subpaths: Subpaths
+                    Paridade com o tempest-react-sdk: Parity with tempest-react-sdk
+                    Changelog: Changelog
+
+markdown_extensions:
+    - admonition
+    - attr_list
+    - def_list
+    - md_in_html
+    - tables
+    - toc:
+          permalink: true
+    - pymdownx.details
+    - pymdownx.superfences:
+          custom_fences:
+              - name: mermaid
+                class: mermaid
+                format: !!python/name:pymdownx.superfences.fence_code_format
+    - pymdownx.highlight:
+          anchor_linenums: true
+    - pymdownx.inlinehilite
+    - pymdownx.snippets:
+          base_path: ["."]
+          check_paths: false
+    - pymdownx.tabbed:
+          alternate_style: true
+    - pymdownx.emoji:
+          emoji_index: !!python/name:material.extensions.emoji.twemoji
+          emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+validation:
+    nav: { omitted_files: warn }
+    links: { absolute_links: ignore, anchors: warn }
+
+extra:
+    social:
+        - icon: fontawesome/brands/github
+          link: https://github.com/mauriciobenjamin700/tempest-react-native-sdk
+        - icon: fontawesome/brands/npm
+          link: https://www.npmjs.com/package/tempest-react-native-sdk
+
+nav:
+    - Início: index.md
+    - Instalação: installation.md
+    - Tutorial - Guia do usuário:
+          - Primeiro app: tutorial/index.md
+          - Tema: tutorial/theme.md
+          - Primeira tela com /ui: tutorial/first-screen.md
+          - Abas e layouts: tutorial/layouts.md
+          - Dados com /http e /query: tutorial/data.md
+          - Formulários: tutorial/forms.md
+          - Preferências e storage: tutorial/preferences.md
+          - APIs de plataforma: tutorial/platform-apis.md
+    - Guia avançado:
+          - Subpaths e peer dependencies: advanced/subpaths.md
+          - Contrato de plataforma: advanced/platform-contract.md
+          - Testes com Jest: advanced/testing.md
+          - Emulador Android pelo WSL2: wsl-android-emulator.md
+          - iOS sem Mac: advanced/ios-without-mac.md
+    - Referência:
+          - Subpaths: reference/subpaths.md
+          - Paridade com o tempest-react-sdk: parity.md
+    - Changelog: changelog.md

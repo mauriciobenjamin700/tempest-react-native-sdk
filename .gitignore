@@ -8,7 +8,8 @@ node_modules/
 dist/
 web-build/
 expo-env.d.ts
-
+.claude/
+.superpowers/
 # Native
 .kotlin/
 *.orig.*
@@ -41,3 +42,10 @@ example
 # generated native folders
 /ios
 /android
+
+# package build output
+packages/*/lib/
+
+# MkDocs build output
+site/
+*.tgz
