@@ -1,0 +1,25 @@
+appId: com.mauriciobenjamin700.tempestshowcase
+name: iOS - SwiftUI controls, Liquid Glass and NativeSheet
+tags:
+  - ios
+---
+- launchApp:
+    clearState: true
+- runFlow: subflows/onboarding.yaml
+- openLink: tempestnativesdk://components/ios-native
+- extendedWaitUntil:
+    visible: "Liquid Glass (iOS 26) com fallback opaco"
+    timeout: 15000
+- assertVisible: "Notificações"
+- takeScreenshot: ios-01-glass-and-controls
+- scrollUntilVisible:
+    element: "Abrir NativeSheet"
+    direction: DOWN
+- tapOn: "Abrir NativeSheet"
+- extendedWaitUntil:
+    visible: "Sheet nativo"
+    timeout: 10000
+- takeScreenshot: ios-02-native-sheet
+- tapOn: "Fechar"
+- assertNotVisible: "Sheet nativo"
+- takeScreenshot: ios-03-sheet-closed

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "tempest-native-sdk",
+    "name": "Tempest SDK",
     "slug": "tempest-native-sdk",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -9,7 +9,7 @@
     "userInterfaceStyle": "light",
     "ios": {
       "icon": "./src/assets/expo.icon",
-      "bundleIdentifier": "com.hermeson69.tempestnativesdk"
+      "bundleIdentifier": "com.mauriciobenjamin700.tempestshowcase"
     },
     "android": {
       "adaptiveIcon": {
@@ -19,7 +19,7 @@
         "monochromeImage": "./src/assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.hermeson69.tempestnativesdk"
+      "package": "com.mauriciobenjamin700.tempestshowcase"
     },
     "web": {
       "output": "server",
@@ -53,7 +53,10 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Permita que $(PRODUCT_NAME) acesse sua localização para registrar o trajeto enquanto o app está aberto."
+          "locationWhenInUsePermission": "Permita que $(PRODUCT_NAME) acesse sua localização para registrar o trajeto enquanto o app está aberto.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "motionUsagePermission": false
         }
       ],
       [
@@ -82,6 +85,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "36cc1fc6-751d-4df1-8bde-f67b5dfed6fa"
+      }
+    },
+    "owner": "mauriciobenjamin700"
   }
 }

@@ -1,0 +1,18 @@
+appId: com.mauriciobenjamin700.tempestshowcase
+name: Smoke - app opens and every tab renders
+tags:
+  - smoke
+---
+- launchApp:
+    clearState: true
+- runFlow: subflows/onboarding.yaml
+- takeScreenshot: smoke-01-overview
+- tapOn: "Components"
+- extendedWaitUntil:
+    visible: "iOS Native (SwiftUI)|Tokens & Theme|Foundations"
+    timeout: 10000
+- takeScreenshot: smoke-02-components
+- tapOn: "Flows"
+- takeScreenshot: smoke-03-flows
+- tapOn: "Settings"
+- takeScreenshot: smoke-04-settings

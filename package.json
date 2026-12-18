@@ -12,6 +12,7 @@
     "android": "npm run android -w @tempest-react-native-sdk/showcase",
     "ios": "npm run ios -w @tempest-react-native-sdk/showcase",
     "build:ios:simulator": "npm run build:ios:simulator -w @tempest-react-native-sdk/showcase",
+    "build:android:emulator": "npm run build:android:emulator -w @tempest-react-native-sdk/showcase",
     "build": "npm run build -w tempest-react-native-sdk",
     "test": "npm test --workspaces --if-present && jest -c scripts/jest.config.js",
     "typecheck": "npm run typecheck --workspaces --if-present",
