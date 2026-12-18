@@ -2,6 +2,12 @@
 
 All notable changes to `tempest-react-native-sdk` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `NativeSheet` in `tempest-react-native-sdk/ios`: the SwiftUI sheet (`@expo/ui` `BottomSheet`) with presentation detents (`medium`, `large`, `{ fraction }`, `{ height }`), controlled `selectedDetent`/`onDetentChange`, drag indicator, `fitToContents` and `dismissible`, with the root `BottomSheet` props (`visible`, `onClose`, `title`, `subtitle`, `headerRight`, `footer`).
+
 ## [0.1.0] — 2026-12-17
 
 First public release.

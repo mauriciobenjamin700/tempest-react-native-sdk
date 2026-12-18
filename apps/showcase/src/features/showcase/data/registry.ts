@@ -655,18 +655,23 @@ const overrides = useMaterialYouThemeOverrides();
     name: 'iOS Native (SwiftUI)',
     category: 'UI Primitives',
     description:
-      'Entrada só-iOS @/sdk/ios: DatePicker, Select, Switch e ContextMenu em SwiftUI (@expo/ui), GlassSurface com Liquid Glass, SFSymbol e presets de haptics. Fora do iOS lançam erro em dev e renderizam null em produção.',
+      'Entrada só-iOS @/sdk/ios: DatePicker, Select, Switch, ContextMenu e NativeSheet (sheet com detents) em SwiftUI (@expo/ui), GlassSurface com Liquid Glass, SFSymbol e presets de haptics. Fora do iOS lançam erro em dev e renderizam null em produção.',
     importPath: 'tempest-react-native-sdk/ios',
-    snippet: `import { Platform } from 'react-native';
-import { DatePicker, GlassSurface, triggerHaptic } from 'tempest-react-native-sdk/ios';
+    snippet: `import { Platform, Text } from 'react-native';
+import { DatePicker, GlassSurface, NativeSheet, triggerHaptic } from 'tempest-react-native-sdk/ios';
 
 {Platform.OS === 'ios' ? (
-  <GlassSurface tint="accentTint">
-    <DatePicker label="Data" value={date} onChange={setDate} />
-  </GlassSurface>
+  <>
+    <GlassSurface tint="accentTint">
+      <DatePicker label="Data" value={date} onChange={setDate} />
+    </GlassSurface>
+    <NativeSheet visible={open} onClose={() => setOpen(false)} detents={[{ fraction: 0.3 }, 'large']}>
+      <Text>Conteúdo</Text>
+    </NativeSheet>
+  </>
 ) : null}
 triggerHaptic('success');`,
-    tags: ['ios', 'swiftui', 'liquid-glass', 'sf-symbols', 'haptics', 'datepicker', 'select', 'context-menu', 'platform'],
+    tags: ['ios', 'swiftui', 'liquid-glass', 'sf-symbols', 'haptics', 'datepicker', 'select', 'context-menu', 'sheet', 'detents', 'platform'],
   },
 ] as const;
 

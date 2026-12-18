@@ -235,8 +235,9 @@ const styles = StyleSheet.create({
 
 ??? info "O que mais tem em `/ios`"
     Controles SwiftUI de verdade via `@expo/ui`: `DatePicker`, `Select`, `Switch` e
-    `ContextMenu`; `GlassSurface` e `useLiquidGlass` para o Liquid Glass do iOS 26;
-    `SFSymbol` com nomes tipados (um erro de digitação não compila).
+    `ContextMenu`; `NativeSheet`, o sheet do SwiftUI com detents (`medium`, `large`,
+    fração ou altura fixa), grabber e swipe para fechar; `GlassSurface` e `useLiquidGlass`
+    para o Liquid Glass do iOS 26; `SFSymbol` com nomes tipados (um erro de digitação não compila).
 
 ??? info "O que mais tem em `/android`"
     Controles Jetpack Compose: `MaterialDatePicker` e `MaterialChipGroup`; snackbar

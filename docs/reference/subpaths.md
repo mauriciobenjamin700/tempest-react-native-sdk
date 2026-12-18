@@ -29,7 +29,7 @@ Cada seção é um ponto de entrada do pacote. Importe só do subpath que você 
 | [`tempest-react-native-sdk/i18n`](#tempest-react-native-sdki18n) | Internacionalização: `I18nProvider`, `useTranslate`, locale do aparelho. | 16 |
 | [`tempest-react-native-sdk/icons`](#tempest-react-native-sdkicons) | Registro de ícones sob demanda e mapeamento de Material Symbols. | 29 |
 | [`tempest-react-native-sdk/imaging`](#tempest-react-native-sdkimaging) | Redimensionar, recortar, girar e comprimir imagens. | 40 |
-| [`tempest-react-native-sdk/ios`](#tempest-react-native-sdkios) | APIs só do iOS: controles SwiftUI, Liquid Glass, SF Symbols, haptics. | 23 |
+| [`tempest-react-native-sdk/ios`](#tempest-react-native-sdkios) | APIs só do iOS: controles SwiftUI, sheet nativo com detents, Liquid Glass, SF Symbols, haptics. | 29 |
 | [`tempest-react-native-sdk/layouts`](#tempest-react-native-sdklayouts) | Layouts de app: `AppTabs`, `ScreenLayout`, `BootScreen`. | 7 |
 | [`tempest-react-native-sdk/logger`](#tempest-react-native-sdklogger) | Logger estruturado com sinks. | 7 |
 | [`tempest-react-native-sdk/media`](#tempest-react-native-sdkmedia) | — | 24 |
@@ -376,21 +376,21 @@ Redimensionar, recortar, girar e comprimir imagens.
 
 ## `tempest-react-native-sdk/ios`
 
-APIs só do iOS: controles SwiftUI, Liquid Glass, SF Symbols, haptics.
+APIs só do iOS: controles SwiftUI, sheet nativo com detents, Liquid Glass, SF Symbols, haptics.
 
 **Importação:** `import { ... } from 'tempest-react-native-sdk/ios';`
 
 **Peers opcionais necessários:** `@expo/ui`, `expo-glass-effect`, `expo-haptics`, `expo-symbols`
 
-**Componentes e classes** (6): `ContextMenu`, `DatePicker`, `GlassSurface`, `SFSymbol`, `Select`, `Switch`
+**Componentes e classes** (7): `ContextMenu`, `DatePicker`, `GlassSurface`, `NativeSheet`, `SFSymbol`, `Select`, `Switch`
 
 **Hooks** (1): `useLiquidGlass`
 
-**Funções** (2): `canRenderLiquidGlass`, `triggerHaptic`
+**Funções** (3): `canRenderLiquidGlass`, `normalizeDetents`, `triggerHaptic`
 
-**Constantes** (1): `HAPTIC_PRESETS`
+**Constantes** (2): `DEFAULT_NATIVE_SHEET_DETENTS`, `HAPTIC_PRESETS`
 
-**Tipos** (13): `ContextMenuItem`, `ContextMenuProps`, `ContextMenuTrigger`, `DatePickerMode`, `DatePickerPresentation`, `DatePickerProps`, `GlassSurfaceProps`, `HapticPreset`, `SFSymbolProps`, `SelectOption`, `SelectPresentation`, `SelectProps`, `SwitchProps`
+**Tipos** (16): `ContextMenuItem`, `ContextMenuProps`, `ContextMenuTrigger`, `DatePickerMode`, `DatePickerPresentation`, `DatePickerProps`, `GlassSurfaceProps`, `HapticPreset`, `NativeSheetDetent`, `NativeSheetDragIndicator`, `NativeSheetProps`, `SFSymbolProps`, `SelectOption`, `SelectPresentation`, `SelectProps`, `SwitchProps`
 
 ## `tempest-react-native-sdk/layouts`
 

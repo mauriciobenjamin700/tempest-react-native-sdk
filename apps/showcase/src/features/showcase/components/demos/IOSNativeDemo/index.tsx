@@ -22,7 +22,7 @@ export function IOSNativeDemo() {
         <Alert
           variant="info"
           title="Disponível apenas no iOS"
-          description={`Você está em "${Platform.OS}". DatePicker, Select, Switch e ContextMenu nativos (SwiftUI), GlassSurface (Liquid Glass), SFSymbol e triggerHaptic vêm de @/sdk/ios e só renderizam no iOS: em outra plataforma lançam erro em desenvolvimento e renderizam null em produção. Use os componentes da raiz (@/sdk) aqui.`}
+          description={`Você está em "${Platform.OS}". DatePicker, Select, Switch, ContextMenu e NativeSheet nativos (SwiftUI), GlassSurface (Liquid Glass), SFSymbol e triggerHaptic vêm de @/sdk/ios e só renderizam no iOS: em outra plataforma lançam erro em desenvolvimento e renderizam null em produção. Use os componentes da raiz (@/sdk) aqui.`}
         />
       )}
     </PlaygroundFrame>

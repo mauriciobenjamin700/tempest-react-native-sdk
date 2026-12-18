@@ -14,6 +14,16 @@ export { GlassSurface, type GlassSurfaceProps } from './GlassSurface';
 export { canRenderLiquidGlass, useLiquidGlass } from './GlassSurface/useLiquidGlass';
 export { HAPTIC_PRESETS, type HapticPreset, triggerHaptic } from './haptics';
 export {
+  NativeSheet,
+  type NativeSheetDragIndicator,
+  type NativeSheetProps,
+} from './NativeSheet';
+export {
+  DEFAULT_NATIVE_SHEET_DETENTS,
+  type NativeSheetDetent,
+  normalizeDetents,
+} from './NativeSheet/detents';
+export {
   Select,
   type SelectOption,
   type SelectPresentation,
