@@ -1,0 +1,14 @@
+appId: com.mauriciobenjamin700.tempestshowcase
+name: Skip onboarding when it shows
+---
+- extendedWaitUntil:
+    visible: "Pular|Overview"
+    timeout: 30000
+- runFlow:
+    when:
+      visible: "Pular"
+    commands:
+      - tapOn: "Pular"
+- extendedWaitUntil:
+    visible: "Overview"
+    timeout: 15000
