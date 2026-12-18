@@ -3,8 +3,7 @@ import { View } from 'react-native';
 
 import { useStyles, useThemeMode, useUserPreferences } from 'tempest-react-native-sdk';
 import { HomeShellScreen, type HomeQuickAction } from 'tempest-react-native-sdk/screens';
-import { ListTile } from 'tempest-react-native-sdk/ui';
-import { Badge, Button, Card, Divider, ListSection, ThemedText } from 'tempest-react-native-sdk/ui';
+import { ListTile , Badge, Button, Card, Divider, ListSection, ThemedText } from 'tempest-react-native-sdk/ui';
 
 import { SHOWCASE_REGISTRY } from '../../data/registry';
 import { createStyles } from './styles.module';

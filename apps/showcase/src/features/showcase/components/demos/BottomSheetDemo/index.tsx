@@ -3,8 +3,7 @@ import { View } from 'react-native';
 
 import { useStyles } from 'tempest-react-native-sdk';
 import { BottomSheet } from 'tempest-react-native-sdk/animated';
-import { ListTile } from 'tempest-react-native-sdk/ui';
-import { Badge, Button, Divider, ThemedText } from 'tempest-react-native-sdk/ui';
+import { ListTile , Badge, Button, Divider, ThemedText } from 'tempest-react-native-sdk/ui';
 
 import { findShowcaseItem } from '../../../data/registry';
 import { PlaygroundFrame } from '../../PlaygroundFrame';
