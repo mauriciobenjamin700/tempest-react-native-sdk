@@ -1,7 +1,7 @@
 # Matriz de paridade com o tempest-react-sdk
 
 > Arquivo gerado por `npm run parity:write` (`scripts/check-parity.mjs`). Não edite à mão:
-> altere `scripts/parity-status.json` ou exporte o item em `src/sdk/index.ts`.
+> altere `scripts/parity-status.json` ou exporte o item num entry de `packages/tempest-react-native-sdk/src/sdk/`.
 
 Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Android · ⛔ não se aplica · ⏳ pendente.
 
@@ -9,9 +9,9 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 
 | Categoria | Total | ✅ | 🔁 | 🍎 | 🤖 | ⛔ | ⏳ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Componentes | 140 | 109 | 10 | 0 | 0 | 21 | 0 |
+| Componentes | 140 | 111 | 8 | 0 | 0 | 21 | 0 |
 | Hooks | 56 | 38 | 0 | 0 | 0 | 18 | 0 |
-| Módulos | 42 | 31 | 3 | 0 | 0 | 5 | 3 |
+| Módulos | 42 | 33 | 3 | 0 | 0 | 5 | 1 |
 
 ## Componentes
 
@@ -33,8 +33,8 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Banner | ✅ portado | exportado por `src/sdk` |
 | BarcodeScanner | ✅ portado | exportado por `src/sdk` |
 | BarList | ✅ portado | exportado por `src/sdk` |
-| BottomNavigation | 🔁 equivalente nativo | `AppTabs` — Abas nativas do Expo Router. |
-| BottomSheet | 🔁 equivalente nativo | `ModalSheet` — Folha modal nativa. |
+| BottomNavigation | 🔁 equivalente nativo | `AppTabs` — AppTabs é o navegador de abas do Expo Router (rotas + layout), não um componente de itens/valor; por isso não leva o nome BottomNavigation. |
+| BottomSheet | ✅ portado | exportado por `src/sdk` |
 | Breadcrumbs | ⛔ não se aplica | Padrão web; no mobile a navegação é por stack com botão voltar. |
 | Button | ✅ portado | exportado por `src/sdk` |
 | Calendar | ✅ portado | exportado por `src/sdk` |
@@ -83,7 +83,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Label | ✅ portado | exportado por `src/sdk` |
 | Layout | 🔁 equivalente nativo | `Container / Stack / Grid` — Mesmos nomes do web: a pasta Layout exporta Container, Stack e Grid. Grid usa linhas flex com peso por coluna (sem CSS grid no nativo). |
 | Lightbox | ✅ portado | exportado por `src/sdk` |
-| ListTile | 🔁 equivalente nativo | `ListRow` — Linha de lista com ícone, título e ação. |
+| ListTile | ✅ portado | exportado por `src/sdk` |
 | Markdown | ✅ portado | exportado por `src/sdk` |
 | Masonry | ✅ portado | exportado por `src/sdk` |
 | Menubar | ⛔ não se aplica | Barra de menus de desktop; sem equivalente mobile. |
@@ -256,12 +256,12 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | store | ✅ portado |  |
 | styles | 🔁 equivalente nativo | `createStyles / useStyles + tokens de src/styles` — O módulo web entrega CSS; no nativo os estilos são StyleSheet tipado a partir dos mesmos tokens. |
 | sw | ⛔ não se aplica | Service worker não existe no nativo. |
-| tabular | ⏳ pendente | Só o CompactPredictor (JS puro, sem ONNX) e as exceções foram portados. TabularPredictor, useTabularPredictor, cache de modelo, manifest/loadEdgePackage e os assets WASM do ORT dependem de onnxruntime (não instalado) e ficam pendentes. |
+| tabular | ✅ portado | CompactPredictor (JS puro) mais TabularPredictor e useTabularPredictor sobre onnxruntime-react-native (peer opcional, carregado sob demanda; exige development build). Provider padrão cpu (não wasm). O cache de modelo (fetchModelBytes, isModelCached, cacheModelBytes, clearModelCache) é só em memória: o SDK não depende de expo-file-system. Pendentes: manifest/loadEdgePackage; os assets WASM do ORT (configureOrtAssets) não se aplicam. |
 | telemetry | ✅ portado | Mesma API (adapters, createAppErrorReporter, createDeviceFacts...). A reconexão vem do expo-network; a fila de erros aceita também um StorageAdapter assíncrono (createExpoStorage) para persistir no nativo; o modelo do aparelho vem do expo-device. |
 | testing | ✅ portado | createMockHandlers e renderWithTempestProviders sobre @testing-library/react-native (render é assíncrono). |
 | theme | ✅ portado | createTheme aceita o formato de override do web SDK; tokens do web SDK expostos como aliases em theme.colors. |
 | utils | ✅ portado |  |
-| vision | ⏳ pendente | Inferência ONNX no dispositivo exige onnxruntime-react-native (não instalado). Só os helpers puros de pré/pós-processamento foram portados (softmax, topK, nms, batchedNms, decodeYolo, BoundingBox, labels, normalização); sessão, Classifier/Detector/Segmenter e pipelines de imagem ficam pendentes. |
+| vision | ✅ portado | Inferência ONNX no dispositivo sobre onnxruntime-react-native (peer opcional, carregado sob demanda; exige development build): OrtSession, Classifier, Detector, Segmenter, resultados, pré/pós-processamento e metadados do modelo com a mesma API. Diferenças: predict() recebe pixels (RGBImage ou { data, width, height } RGB/RGBA/BGR/BGRA), não URL/Blob/elemento DOM, porque o Expo não expõe pixels decodificados; reamostragem bilinear em JS no lugar do canvas; providers nativos (cpu/xnnpack/coreml/nnapi) sem fallback de WebGPU; cache do modelo só em memória; sem entrada float16. DetectClassify (pipeline fundido) e o hook de câmera/luminância não foram portados. |
 | vite | ⛔ não se aplica | Plugin de build do Vite; o app usa Metro. |
 | webrtc | ⏳ pendente | Só os helpers puros (ajuste de SDP Opus, bitrate, estatísticas de link, useLinkStats). Captura e conexão de mídia exigem react-native-webrtc, que não está instalado. |
 | ws | ✅ portado |  |

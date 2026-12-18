@@ -42,3 +42,10 @@ example
 # generated native folders
 /ios
 /android
+
+# package build output
+packages/*/lib/
+
+# MkDocs build output
+site/
+*.tgz

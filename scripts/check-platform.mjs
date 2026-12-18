@@ -5,7 +5,7 @@
  * Fails when code outside `src/ios` imports `src/ios` (or `@/ios`), when code
  * outside `src/android` imports `src/android` (or `@/android`) — the only
  * exceptions being the `src/sdk/ios.ts` / `src/sdk/android.ts` entries — or
- * when the root entry `src/sdk/index.ts` imports a platform entry. The rules
+ * when another subpath entry (`src/sdk/index.ts`, `src/sdk/ui.ts`, ...) imports a platform entry. The rules
  * live in `scripts/platform-lib.cjs`.
  *
  * Usage:
@@ -19,7 +19,7 @@ import lib from './platform-lib.cjs';
 
 const { SOURCE_EXTENSIONS, checkFile } = lib;
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'packages', 'tempest-react-native-sdk');
 
 /**
  * Lists every source file under a directory, recursively.

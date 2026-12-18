@@ -30,14 +30,17 @@ function percent(value) {
 }
 
 describe('jest under load', () => {
-  test('maxWorkers leaves cores for concurrent jest runs instead of the cores-1 default', () => {
-    const { maxWorkers } = require(path.join(ROOT, 'jest.config.js'));
-    expect(percent(maxWorkers)).toBeGreaterThan(0);
-    expect(percent(maxWorkers)).toBeLessThanOrEqual(50);
-  });
+  test.each(['packages/tempest-react-native-sdk', 'apps/showcase'])(
+    'maxWorkers in %s leaves cores for concurrent jest runs instead of the cores-1 default',
+    (workspace) => {
+      const { maxWorkers } = require(path.join(ROOT, workspace, 'jest.config.js'));
+      expect(percent(maxWorkers)).toBeGreaterThan(0);
+      expect(percent(maxWorkers)).toBeLessThanOrEqual(50);
+    },
+  );
 
   test('no test sleeps on a real timer; time-based waits use fake timers', () => {
-    const offenders = ['src', 'scripts']
+    const offenders = ['packages/tempest-react-native-sdk/src', 'apps/showcase/src', 'scripts']
       .flatMap((dir) => testFiles(path.join(ROOT, dir)))
       .filter((file) => REAL_SLEEP.test(fs.readFileSync(file, 'utf8')))
       .map((file) => path.relative(ROOT, file));

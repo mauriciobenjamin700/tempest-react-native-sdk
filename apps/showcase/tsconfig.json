@@ -1,0 +1,14 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "types": ["jest"],
+    "resolveJsonModule": true,
+    "paths": {
+      "@/*": ["./src/*"],
+      "tempest-react-native-sdk": ["../../packages/tempest-react-native-sdk/src/sdk/index.ts"],
+      "tempest-react-native-sdk/*": ["../../packages/tempest-react-native-sdk/src/sdk/*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts", "../../packages/tempest-react-native-sdk/src/types/*.d.ts"]
+}

@@ -2,9 +2,11 @@
  * Pure helpers behind `scripts/check-platform.mjs`.
  *
  * The platform contract (ROADMAP.md) keeps platform-only code under
- * `src/ios` and `src/android`, reachable from the outside only through the
- * `src/sdk/ios.ts` / `src/sdk/android.ts` entries, and keeps the root entry
- * (`src/sdk/index.ts`) free of both. Kept free of filesystem access so jest can
+ * `src/ios` and `src/android` of `packages/tempest-react-native-sdk`,
+ * reachable from the outside only through the `src/sdk/ios.ts` /
+ * `src/sdk/android.ts` entries, and keeps every other subpath entry
+ * (`src/sdk/index.ts`, `src/sdk/ui.ts`, ...) free of both. Paths are relative
+ * to the package directory. Kept free of filesystem access so jest can
  * exercise specifier extraction and the rules directly. CommonJS (`.cjs`) so
  * both jest (CJS) and the ESM CLI can load it.
  */
@@ -15,8 +17,7 @@ const PLATFORMS = ['ios', 'android'];
 
 const ROOT_ENTRY = 'src/sdk/index.ts';
 
-// Everything else under src/ is reachable by the root entry.
-const ENTRY_CONSUMERS = /^src\/(?:app|features)\/|(?:^|\/)__tests__\/|\.test\.[cm]?[jt]sx?$/;
+const SUBPATH_ENTRY = /^src\/sdk\/[^/]+\.ts$/;
 
 const SOURCE_EXTENSIONS = /\.(?:[cm]?js|jsx|tsx?)$/;
 
@@ -82,7 +83,8 @@ function isTestFile(file) {
  * Checks one file against the platform contract.
  *
  * Rules: only `src/<platform>/**` and `src/sdk/<platform>.ts` may import
- * `src/<platform>`; the root entry never imports a platform entry. Test files
+ * `src/<platform>`; no other subpath entry imports a platform entry, and no
+ * package code but tests imports one (apps reach it by package name). Test files
  * may also import the test doubles under `src/<platform>/__mocks__`, which are
  * jest fixtures and never part of a bundle.
  *
@@ -107,13 +109,10 @@ function checkFile(file, source) {
           `${file} imports '${specifier}': only ${platformDir}/ and ${entry}.ts may import ${platformDir}`,
         );
       }
-      if (file === ROOT_ENTRY && target === entry) {
-        violations.push(`${file} imports '${specifier}': the root entry must not import ${entry}.ts`);
-      }
-      if (target === entry && file !== ROOT_ENTRY && !ENTRY_CONSUMERS.test(file)) {
-        violations.push(
-          `${file} imports '${specifier}': only src/app, src/features and tests may import ${entry}.ts`,
-        );
+      if (target === entry && SUBPATH_ENTRY.test(file)) {
+        violations.push(`${file} imports '${specifier}': a subpath entry must not import ${entry}.ts`);
+      } else if (target === entry && !isTestFile(file)) {
+        violations.push(`${file} imports '${specifier}': only tests may import ${entry}.ts inside the package`);
       }
     }
   }

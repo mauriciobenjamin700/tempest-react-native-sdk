@@ -38,7 +38,7 @@
 | --- | --- |
 | Valor impossível | Vira vazio: mostra o botão de placeholder e não chama `onChange`. |
 | Horário com segundos | Aceitar `HH:mm:ss` na entrada; continuar emitindo `HH:mm`. |
-| Espaço do snackbar | `Math.max(insets.bottom, theme.spacing.lg)`, como o `ModalSheet`. Sem `SafeAreaProvider`, usar 0. |
+| Espaço do snackbar | `Math.max(insets.bottom, theme.spacing.lg)`, como o `BottomSheet`. Sem `SafeAreaProvider`, usar 0. |
 | Hover e pressionado no Material You | Usar a própria `primary`: o Material 3 não tem papel de cor para esses estados. |
 
 ## Fora de escopo

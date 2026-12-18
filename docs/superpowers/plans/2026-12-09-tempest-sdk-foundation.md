@@ -185,17 +185,17 @@ git commit -m "feat: add storage adapters, persisted user preferences, and decou
 
 ---
 
-### Task 3: Primitivas de UI Reutilizáveis e Máscaras (`ListSection`, `ListRow`, `SegmentedControl`, `Avatar`, `EmptyState`, `ModalSheet`, `masks`)
+### Task 3: Primitivas de UI Reutilizáveis e Máscaras (`ListSection`, `ListTile`, `SegmentedControl`, `Avatar`, `EmptyState`, `BottomSheet`, `masks`)
 
 **Files:**
 - Create: `src/shared/components/ListSection/{index.tsx, styles.module.ts}`
-- Create: `src/shared/components/ListRow/{index.tsx, styles.module.ts}`
+- Create: `src/shared/components/ListTile/{index.tsx, styles.module.ts}`
 - Create: `src/shared/components/SegmentedControl/{index.tsx, styles.module.ts}`
 - Create: `src/shared/components/Avatar/{index.tsx, styles.module.ts}`
 - Create: `src/shared/components/EmptyState/{index.tsx, styles.module.ts}`
-- Create: `src/shared/components/ModalSheet/{index.tsx, styles.module.ts}`
+- Create: `src/shared/components/BottomSheet/{index.tsx, styles.module.ts}`
 - Modify: `src/shared/components/index.ts` (exportar as novas primitivas)
-- Delete: `src/features/settings/components/SettingsRow/*`, `src/features/settings/components/SettingsSection/*` (substituídos por `ListRow` e `ListSection`)
+- Delete: `src/features/settings/components/SettingsRow/*`, `src/features/settings/components/SettingsSection/*` (substituídos por `ListTile` e `ListSection`)
 - Modify: `src/shared/utils/masks/cpf.ts`, `src/shared/utils/masks/phone.ts`, `src/shared/utils/index.ts`
 - Create: `src/shared/utils/masks/index.ts`
 - Test: `src/shared/components/__tests__/primitives.test.tsx`
@@ -205,11 +205,11 @@ git commit -m "feat: add storage adapters, persisted user preferences, and decou
 - Consumes: `useTheme`, `useStyles`, `Card`, `ThemedText`, `Button`
 - Produces:
   - `ListSection({ title, footer, children, style }: ListSectionProps)`
-  - `ListRow({ title, subtitle, value, leftSlot, rightSlot, showChevron, trailingIcon, onPress, disabled }: ListRowProps)` (zero acoplamento com `@solar-icons`)
+  - `ListTile({ title, subtitle, value, leftSlot, rightSlot, showChevron, trailingIcon, onPress, disabled }: ListTileProps)` (zero acoplamento com `@solar-icons`)
   - `SegmentedControl<T extends string>({ options: { value: T; label: string; icon?: ReactNode }[]; value: T; onChange: (value: T) => void; style?: StyleProp<ViewStyle> })`
   - `Avatar({ uri, name, size = 'md', style }: AvatarProps)` (`size`: `'sm' | 'md' | 'lg'`; gera iniciais de até 2 letras quando não há `uri`)
   - `EmptyState({ icon, title, description, actionLabel, onAction, style }: EmptyStateProps)`
-  - `ModalSheet({ visible, title, subtitle, onClose, children, footer }: ModalSheetProps)`
+  - `BottomSheet({ visible, title, subtitle, onClose, children, footer }: BottomSheetProps)`
   - `onlyDigits(value: string): string`, `formatCpf(value: string): string`, `formatPhoneBR(value: string): string`
 
 - [ ] **Step 1: Escrever testes que falham para primitivas e máscaras**
@@ -217,7 +217,7 @@ git commit -m "feat: add storage adapters, persisted user preferences, and decou
 Em `src/shared/components/__tests__/primitives.test.tsx`:
 - `test('SegmentedControl selects option and calls onChange with new value')`: renderiza `Claro | Escuro | Sistema`, pressiona `Escuro` e verifica `onChange('dark')` e `accessibilityState.selected`.
 - `test('Avatar renders initials when uri is absent')`: `name="Hermeson Silva"` renderiza `"HS"`; `name="Tempest"` renderiza `"T"`.
-- `test('ListRow renders leftSlot, title, value and triggers onPress only when enabled')`.
+- `test('ListTile renders leftSlot, title, value and triggers onPress only when enabled')`.
 - `test('EmptyState renders action button only when actionLabel and onAction are provided')`.
 
 Em `src/shared/utils/masks/__tests__/masks.test.ts`:
@@ -232,9 +232,9 @@ Expected: FAIL.
 - [ ] **Step 3: Implementar as primitivas em `src/shared/components/` e as máscaras em `src/shared/utils/masks/`**
 
 - Todos os componentes usam `useStyles(createStyles)` (Task 1) e respeitam tokens de `AppTheme`.
-- `ListRow` aceita `leftSlot?: ReactNode` e `rightSlot?: ReactNode`, com chevron opcional em texto/ícone padrão sem exigir biblioteca de ícones.
+- `ListTile` aceita `leftSlot?: ReactNode` e `rightSlot?: ReactNode`, com chevron opcional em texto/ícone padrão sem exigir biblioteca de ícones.
 - Atualizar `src/shared/components/index.ts` e `src/shared/utils/index.ts`.
-- Migrar temporariamente `src/features/settings/screens/SettingsScreen/index.tsx` para importar `ListSection` e `ListRow` antes de deletar `SettingsRow`/`SettingsSection`.
+- Migrar temporariamente `src/features/settings/screens/SettingsScreen/index.tsx` para importar `ListSection` e `ListTile` antes de deletar `SettingsRow`/`SettingsSection`.
 
 - [ ] **Step 4: Rodar testes e checagens**
 
@@ -245,7 +245,7 @@ Expected: `EXIT:0`.
 
 ```bash
 git add -A
-git commit -m "feat: add reusable UI primitives (ListRow, ListSection, SegmentedControl, Avatar, EmptyState, ModalSheet) and mask utils"
+git commit -m "feat: add reusable UI primitives (ListTile, ListSection, SegmentedControl, Avatar, EmptyState, BottomSheet) and mask utils"
 ```
 
 ---
@@ -325,7 +325,7 @@ git commit -m "feat: add configurable 3-step OnboardingScreen flow and hydrated 
 - Test: `src/features/home/__tests__/HomeShellScreen.test.tsx`
 
 **Interfaces:**
-- Consumes: `ScreenLayout`, `ListSection`, `ListRow`, `SegmentedControl`, `Avatar`, `ModalSheet`, `Input`, `Button`, `Card`, `Badge`, `useUserPreferences`, `useTheme`, `useStyles`
+- Consumes: `ScreenLayout`, `ListSection`, `ListTile`, `SegmentedControl`, `Avatar`, `BottomSheet`, `Input`, `Button`, `Card`, `Badge`, `useUserPreferences`, `useTheme`, `useStyles`
 - Produces:
   - `src/layouts/AppTabs`:
     - `export type AppTabItem = { name: string; href: Href; label: string; renderIcon: (props: { color: string; size: number; focused: boolean }) => ReactNode }`
@@ -343,7 +343,7 @@ git commit -m "feat: add configurable 3-step OnboardingScreen flow and hydrated 
 
 Em `src/features/settings/__tests__/SettingsShellScreen.test.tsx`:
 - `test('updates persisted theme preference via SegmentedControl (Claro/Escuro/Sistema)')`.
-- `test('edits user displayName inside ModalSheet and persists via UserPreferences')`.
+- `test('edits user displayName inside BottomSheet and persists via UserPreferences')`.
 - `test('triggers resetOnboarding and onReplayOnboarding when pressing Rever apresentação')`.
 - `test('renders consumer extraSections without coupling to domain code')`.
 
@@ -363,7 +363,7 @@ Expected: FAIL.
 - [ ] **Step 4: Implementar `HomeShellScreen` e `SettingsShellScreen` (`UserProfileCard` + edição de perfil + seletor de tema 3 opções + replay do onboarding)**
 
 - `HomeShellScreen`: exibe saudação com `Avatar` + `userProfile.displayName`, `Badge` de status, grid/lista de `QuickActionCard` e slot `children` para widgets de domínio.
-- `SettingsShellScreen`: exibe `UserProfileCard` (toque abre `EditProfileModal` sobre `ModalSheet` para editar nome e e-mail salvando em `useUserPreferences`), seção **Aparência** (`SegmentedControl` com `Claro | Escuro | Sistema`), slot `extraSections`, seção **Aplicativo** (com linha *"Rever apresentação"* chamando `resetOnboarding()` + `onReplayOnboarding?.()` e versão do app) — mantendo cada arquivo `index.tsx` com ≤ 150 linhas.
+- `SettingsShellScreen`: exibe `UserProfileCard` (toque abre `EditProfileModal` sobre `BottomSheet` para editar nome e e-mail salvando em `useUserPreferences`), seção **Aparência** (`SegmentedControl` com `Claro | Escuro | Sistema`), slot `extraSections`, seção **Aplicativo** (com linha *"Rever apresentação"* chamando `resetOnboarding()` + `onReplayOnboarding?.()` e versão do app) — mantendo cada arquivo `index.tsx` com ≤ 150 linhas.
 - Atualizar `SettingsScreen` (app de validação) para apenas compor `<SettingsShellScreen extraSections={...} onReplayOnboarding={() => router.replace('/onboarding')} />`.
 
 - [ ] **Step 5: Rodar testes e checagens**
@@ -395,13 +395,13 @@ git commit -m "feat: make AppTabs data-driven and add HomeShellScreen and Settin
     - **Providers & State:** `TempestProvider`, `createNavigationTheme`, `UserPreferencesProvider`, `useUserPreferences`
     - **Storage:** `createMemoryStorage`, `createExpoStorage`, `createStorageKey`, `StorageAdapter`
     - **Layouts:** `ScreenLayout`, `AppTabs`
-    - **UI Primitives:** `Avatar`, `Badge`, `Button`, `Card`, `Collapsible`, `Divider`, `EmptyState`, `ExternalLink`, `Input`, `ListRow`, `ListSection`, `ModalSheet`, `SegmentedControl`, `ThemedText`, `ThemedView`
+    - **UI Primitives:** `Avatar`, `Badge`, `Button`, `Card`, `Collapsible`, `Divider`, `EmptyState`, `ExternalLink`, `Input`, `ListTile`, `ListSection`, `BottomSheet`, `SegmentedControl`, `ThemedText`, `ThemedView`
     - **App Flows (Templates):** `OnboardingScreen`, `StepIndicator`, `HomeShellScreen`, `QuickActionCard`, `SettingsShellScreen`, `UserProfileCard`
     - **Utils:** `onlyDigits`, `formatCpf`, `formatPhoneBR`
 
 - [ ] **Step 1: Escrever teste de contrato da API pública em `src/sdk/__tests__/publicApi.test.ts`**
 
-- `test('exports all core SDK primitives, providers, storage helpers and flows')`: importa `* as TempestSDK from '@/sdk'` e afirma que todos os símbolos essenciais estão definidos (`TempestProvider`, `createTheme`, `useStyles`, `createMemoryStorage`, `useUserPreferences`, `Button`, `Card`, `Input`, `ListRow`, `ListSection`, `SegmentedControl`, `Avatar`, `EmptyState`, `ModalSheet`, `ScreenLayout`, `AppTabs`, `OnboardingScreen`, `HomeShellScreen`, `SettingsShellScreen`, `formatCpf`, `formatPhoneBR`).
+- `test('exports all core SDK primitives, providers, storage helpers and flows')`: importa `* as TempestSDK from '@/sdk'` e afirma que todos os símbolos essenciais estão definidos (`TempestProvider`, `createTheme`, `useStyles`, `createMemoryStorage`, `useUserPreferences`, `Button`, `Card`, `Input`, `ListTile`, `ListSection`, `SegmentedControl`, `Avatar`, `EmptyState`, `BottomSheet`, `ScreenLayout`, `AppTabs`, `OnboardingScreen`, `HomeShellScreen`, `SettingsShellScreen`, `formatCpf`, `formatPhoneBR`).
 
 - [ ] **Step 2: Criar `src/sdk/index.ts` e atualizar `README.md`**
 
@@ -435,7 +435,7 @@ git commit -m "feat: expose unified Tempest SDK public entrypoint and documentat
 1. **Cobertura de escopo:**
    - Desacoplamento da Pokédex + tema extensível + performance de `useStyles`: Task 1.
    - Persistência (`src/storage/`) + preferências de usuário (`src/store/`) + `TempestProvider` desacoplado do roteador: Task 2.
-   - Primitivas faltantes (`ListRow`, `ListSection`, `SegmentedControl`, `Avatar`, `EmptyState`, `ModalSheet`) + máscaras (`cpf`, `phone`): Task 3.
+   - Primitivas faltantes (`ListTile`, `ListSection`, `SegmentedControl`, `Avatar`, `EmptyState`, `BottomSheet`) + máscaras (`cpf`, `phone`): Task 3.
    - Onboarding configurável em 3 passos + gate de primeiro acesso hidratado: Task 4.
    - `AppTabs` data-driven + `HomeShellScreen` + `SettingsShellScreen` (perfil de usuário, tema 3 estados, replay do onboarding, `extraSections`): Task 5.
    - Entrypoint público único `src/sdk/index.ts`, teste de contrato, script de fronteira e verificação Android export: Task 6.
