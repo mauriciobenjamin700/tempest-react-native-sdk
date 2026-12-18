@@ -31,7 +31,7 @@ const custom = createTheme('light', { colors: { accent: '#4F6EF7' } });`,
     category: 'UI Primitives',
     description:
       'Ações interativas com variantes primary, secondary e ghost, três tamanhos e badges semânticos para status.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/ui',
     snippet: `import { Button, Badge } from 'tempest-react-native-sdk/ui';
 
 <Button label="Continuar" variant="primary" size="md" onPress={handleSave} />
@@ -44,7 +44,7 @@ const custom = createTheme('light', { colors: { accent: '#4F6EF7' } });`,
     category: 'UI Primitives',
     description:
       'Campos de texto acessíveis com Label, estado obrigatório/erro/desabilitado e seletor segmentado.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/ui',
     snippet: `import { Input, Label, SegmentedControl } from 'tempest-react-native-sdk/ui';
 
 <Input label="E-mail" required error={error} value={email} onChangeText={setEmail} />
@@ -57,7 +57,7 @@ const custom = createTheme('light', { colors: { accent: '#4F6EF7' } });`,
     category: 'UI Primitives',
     description:
       'Superfícies agrupadas com Card, ListSection, ListTile, Divider e seções expansíveis com Collapsible.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/ui',
     snippet: `import { ListTile } from 'tempest-react-native-sdk/ui';
 import { Card, ListSection, Divider, Collapsible } from 'tempest-react-native-sdk/ui';
 
@@ -72,7 +72,7 @@ import { Card, ListSection, Divider, Collapsible } from 'tempest-react-native-sd
     category: 'UI Primitives',
     description:
       'Avatar com iniciais automáticas, EmptyState acionável, superfícies ThemedView, ThemedText e ExternalLink.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/ui',
     snippet: `import { Avatar, EmptyState, ThemedText, ExternalLink } from 'tempest-react-native-sdk/ui';
 
 <Avatar name="Tempest User" size="md" />
@@ -85,7 +85,7 @@ import { Card, ListSection, Divider, Collapsible } from 'tempest-react-native-sd
     category: 'UI Primitives',
     description:
       'Accordion, SectionHeader, Stat, Money, RelativeTime, TruncateText e RatingStars para exibir dados e métricas.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/ui',
     snippet: `import { Accordion, Money, RatingStars, RelativeTime, Stat } from 'tempest-react-native-sdk/ui';
 
 <Stat label="Receita" value={<Money cents={1234500} />} delta="+12%" />
@@ -99,7 +99,7 @@ import { Card, ListSection, Divider, Collapsible } from 'tempest-react-native-sd
     category: 'UI Primitives',
     description:
       'Alert e Banner com tons semânticos, ErrorState com retry, Progress determinado/indeterminado, Spinner e Skeleton que respeitam reduced motion.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/ui',
     snippet: `import {
   Alert,
   Banner,
@@ -120,7 +120,7 @@ import { Card, ListSection, Divider, Collapsible } from 'tempest-react-native-sd
     category: 'UI Primitives',
     description:
       'Tag removível, AvatarGroup com chip +N, Spacer, Center, AspectRatio e Image com fallback sobre expo-image.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/ui',
     snippet: `import { AspectRatio, AvatarGroup, Image, Tag } from 'tempest-react-native-sdk/ui';
 
 <Tag variant="primary" onRemove={removeFilter}>São Paulo</Tag>
@@ -136,7 +136,7 @@ import { Card, ListSection, Divider, Collapsible } from 'tempest-react-native-sd
     category: 'UI Primitives',
     description:
       'Checkbox com estado indeterminado, Radio/RadioGroup, Switch, Toggle e ToggleGroup (single/multiple), controlados ou não.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/ui',
     snippet: `import {
   Checkbox,
   RadioGroup,
@@ -161,7 +161,7 @@ import { Card, ListSection, Divider, Collapsible } from 'tempest-react-native-sd
     category: 'UI Primitives',
     description:
       'Textarea multilinha, PasswordInput com alternância mostrar/ocultar e medidor de força, PinInput com N caixas, colagem e onComplete, e ErrorText anunciado como alerta.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/ui',
     snippet: `import { ErrorText, PasswordInput, PinInput, Textarea } from 'tempest-react-native-sdk/ui';
 
 <Textarea label="Observações" rows={4} value={notes} onChangeText={setNotes} />
@@ -176,7 +176,7 @@ import { Card, ListSection, Divider, Collapsible } from 'tempest-react-native-sd
     category: 'Overlays & Media',
     description:
       'Bottom sheet animado com gesto de arraste, suporte a conteúdo rolável, cabeçalho e rodapé fixo.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/animated',
     snippet: `import { BottomSheet } from 'tempest-react-native-sdk/animated';
 
 <BottomSheet visible={open} title="Opções" scrollable onClose={close} footer={footer}>
@@ -190,7 +190,7 @@ import { Card, ListSection, Divider, Collapsible } from 'tempest-react-native-sd
     category: 'Overlays & Media',
     description:
       'Arquitetura híbrida: hook useCamera() com CameraAdapter desacoplado e CameraPreview com lifecycle seguro e leitura de QR.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/hooks',
     snippet: `import { useCamera } from 'tempest-react-native-sdk/hooks';
 
 const camera = useCamera();
@@ -203,7 +203,7 @@ const camera = useCamera();
     category: 'Utils',
     description:
       'Formatadores determinísticos para documentos e telefones brasileiros com extração limpa de dígitos.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/utils',
     snippet: `import { formatCpf, formatPhoneBR, onlyDigits } from 'tempest-react-native-sdk/utils';
 
 const cpf = formatCpf('12345678901');       // "123.456.789-01"
@@ -216,7 +216,7 @@ const phone = formatPhoneBR('11987654321'); // "(11) 98765-4321"`,
     category: 'Foundations',
     description:
       'Ícones por slug do lucide (mesma API do tempest-react-sdk) desenhados com Solar, registro de ícones extras e ponte para Material Symbols.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/ui',
     snippet: `import { Icon, IconPicker } from 'tempest-react-native-sdk/ui';
 
 <Icon name="search" size={18} />
@@ -230,7 +230,7 @@ const phone = formatPhoneBR('11987654321'); // "(11) 98765-4321"`,
     category: 'Overlays & Media',
     description:
       'Tela de Pix com valor, QR, copia-e-cola via expo-clipboard, contagem regressiva e o estado que o backend informa; usePixCharge acompanha a cobrança.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/hooks',
     snippet: `import { usePixCharge } from 'tempest-react-native-sdk/hooks';
 import { PixCheckout } from 'tempest-react-native-sdk/payments';
 
@@ -246,7 +246,7 @@ const { charge } = usePixCharge(created, {
     category: 'Overlays & Media',
     description:
       'Permissão de microfone, gravação com relógio e nível (expo-audio) e reprodução com createAudioPlayer/useAudio.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/audio',
     snippet: `import { useAudio, useAudioRecorder, useMicrophone } from 'tempest-react-native-sdk/audio';
 
 const mic = useMicrophone();
@@ -261,8 +261,11 @@ const audio = useAudio();
     category: 'Utils',
     description:
       'useForm, FormField, Form layout e inputs com máscara (documentos, dinheiro) com validação por regras ou zodResolver.',
-    importPath: 'tempest-react-native-sdk',
-    snippet: `const form = useForm({ defaultValues: { name: '' } });
+    importPath: 'tempest-react-native-sdk/forms',
+    snippet: `import { FormField, FormProvider, useForm } from 'tempest-react-native-sdk/forms';
+import { Button, Input } from 'tempest-react-native-sdk/ui';
+
+const form = useForm({ defaultValues: { name: '' } });
 
 <FormProvider {...form}>
   <FormField name="name" label="Nome" rules={{ required: 'Obrigatório' }}>
@@ -278,7 +281,7 @@ const audio = useAudio();
     category: 'Utils',
     description:
       'Hooks portados do tempest-react-sdk com a mesma API: estado, tempo, coleções, dispositivo, mídia e acessibilidade.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/hooks',
     snippet: `import { useCounter, useSortable, useTypewriter } from 'tempest-react-native-sdk/hooks';
 
 const { displayedText, skip } = useTypewriter('Olá!', 40);
@@ -291,7 +294,7 @@ const [count, { increment }] = useCounter(0, { max: 5 });`,
     category: 'UI Primitives',
     description:
       'Conversa agrupada por autor e por dia, com ticks de entrega, reações, menu de ações por long press, indicador de digitação e composer.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/ui',
     snippet: `import { Chat } from 'tempest-react-native-sdk/ui';
 
 <Chat
@@ -309,7 +312,7 @@ const [count, { increment }] = useCounter(0, { max: 5 });`,
     category: 'UI Primitives',
     description:
       'Conversa com um modelo: raciocínio recolhível, stream token a token via async iterator, parar, gerar de novo, editar e avaliar.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/ui',
     snippet: `import { AIChat } from 'tempest-react-native-sdk/ui';
 
 const chat = useAIChatStream({
@@ -327,7 +330,7 @@ const chat = useAIChatStream({
     category: 'UI Primitives',
     description:
       'AuthPage (split ou card) com LoginForm, SignUpForm e ForgotPasswordForm: validação, erros do servidor por campo e links do Expo Router.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/ui',
     snippet: `import { AuthPage, LoginForm } from 'tempest-react-native-sdk/ui';
 
 <AuthPage brand={<Logo />} back="/" title="Bem-vindo!">
@@ -341,7 +344,7 @@ const chat = useAIChatStream({
     category: 'Utils',
     description:
       'ErrorBoundary com fallback render-prop e resetKeys, e useErrorHandler para levar erros assíncronos ao boundary.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/error-boundary',
     snippet: `import { ErrorBoundary, useErrorHandler } from 'tempest-react-native-sdk/error-boundary';
 
 <ErrorBoundary
@@ -357,7 +360,7 @@ const chat = useAIChatStream({
     category: 'Overlays & Media',
     description:
       'AudioPlayer e AudioRecorder sobre expo-audio, VideoPlayer sobre expo-video e BarcodeScanner sobre o CameraPreview, com a mesma API do SDK web.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/media',
     snippet: `import { AudioPlayer, AudioRecorder, VideoPlayer } from 'tempest-react-native-sdk/media';
 
 <AudioRecorder maxDurationMs={60_000} onRecorded={({ uri }) => upload(uri)} />
@@ -372,7 +375,7 @@ const chat = useAIChatStream({
     category: 'Overlays & Media',
     description:
       'FileUpload com expo-document-picker, ImageCropper com expo-image-manipulator, SignaturePad vetorial em SVG e ShareButton/ShareActions com WhatsApp, share sheet e copiar link.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/media',
     snippet: `import { FileUpload, ImageCropper, ShareActions } from 'tempest-react-native-sdk/media';
 import { SignaturePad } from 'tempest-react-native-sdk/ui';
 
@@ -388,7 +391,7 @@ import { SignaturePad } from 'tempest-react-native-sdk/ui';
     category: 'UI Primitives',
     description:
       'BarChart, LineChart, AreaChart e PieChart em react-native-svg, com tooltip por toque e legenda, mais BarList e Sparkline.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/charts',
     snippet: `import { BarChart, PieChart } from 'tempest-react-native-sdk/charts';
 
 <BarChart data={sales} index="month" categories={['receita', 'custo']} stack />
@@ -403,7 +406,7 @@ import { SignaturePad } from 'tempest-react-native-sdk/ui';
     category: 'UI Primitives',
     description:
       'QRCode com encoder próprio, CopyButton via expo-clipboard, CodeBlock com realce de sintaxe e Markdown seguro sem HTML.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/ui',
     snippet: `import { CodeBlock, CopyButton, Markdown, QRCode } from 'tempest-react-native-sdk/ui';
 
 <QRCode value={inviteUrl} level="H" />
@@ -418,7 +421,7 @@ import { SignaturePad } from 'tempest-react-native-sdk/ui';
     category: 'UI Primitives',
     description:
       'Quadro Kanban com arrastar por gesto e ações acessíveis de mover, e agenda em grade de horários com eventos sobrepostos.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/ui',
     snippet: `import { applyKanbanMove, Kanban, Scheduler } from 'tempest-react-native-sdk/ui';
 
 <Kanban columns={columns} onMove={(move) => setColumns((c) => applyKanbanMove(c, move))} />
@@ -431,7 +434,7 @@ import { SignaturePad } from 'tempest-react-native-sdk/ui';
     category: 'UI Primitives',
     description:
       'DataList, VirtualList sobre FlatList, Masonry por altura medida, DescriptionList e Timeline de eventos.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/ui',
     snippet: `import { DataList, Timeline, VirtualList } from 'tempest-react-native-sdk/ui';
 
 <DataList items={orders} keyExtractor={(o) => o.id} renderItem={(o) => o.label} empty="Sem pedidos" />
@@ -445,7 +448,7 @@ import { SignaturePad } from 'tempest-react-native-sdk/ui';
     category: 'UI Primitives',
     description:
       'TreeView acessível com foco por teclado e ações de expandir, e Transfer para escolher um subconjunto de um catálogo.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/ui',
     snippet: `import { Transfer, TreeView } from 'tempest-react-native-sdk/ui';
 
 <TreeView nodes={nodes} defaultExpandedIds={['vendas']} onSelect={(node) => open(node.id)} />
@@ -458,7 +461,7 @@ import { SignaturePad } from 'tempest-react-native-sdk/ui';
     category: 'UI Primitives',
     description:
       'FilterBar com chips e editor de filtro, applyFilters em memória e FilterPanel com grade que segue a largura.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/ui',
     snippet: `import { applyFilters, FilterBar, FilterPanel } from 'tempest-react-native-sdk/ui';
 
 <FilterBar fields={FIELDS} value={filters} onChange={setFilters} />
@@ -472,7 +475,7 @@ const visible = applyFilters(orders, filters);
     category: 'UI Primitives',
     description:
       'Stepper, Wizard com validação assíncrona por passo, Pagination com tamanhos de página e Carousel com swipe.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/ui',
     snippet: `import { Carousel, Pagination, Stepper, Wizard } from 'tempest-react-native-sdk/ui';
 
 <Stepper steps={[{ label: 'Conta' }, { label: 'Revisão' }]} current={0} />
@@ -487,7 +490,7 @@ const visible = applyFilters(orders, filters);
     category: 'UI Primitives',
     description:
       'Calendar, DateRangePicker, DatePicker (date, datetime-local, time, month) e TimePicker em JS puro, com nomes via Intl.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/ui',
     snippet: `import { Calendar, DatePicker, DateRangePicker, TimePicker } from 'tempest-react-native-sdk/ui';
 
 <Calendar value={day} onChange={setDay} weekStartsOn={1} />
@@ -502,7 +505,7 @@ const visible = applyFilters(orders, filters);
     category: 'UI Primitives',
     description:
       'AppShell responsivo com AppBar, Sidebar com seções, Page, Tabs de conteúdo roláveis e NavigationRail, sem acoplar ao Expo Router.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/ui',
     snippet: `import { AppBar, AppShell, Page, Sidebar, Tabs } from 'tempest-react-native-sdk/ui';
 
 <AppShell
@@ -520,7 +523,7 @@ const visible = applyFilters(orders, filters);
     category: 'Utils',
     description:
       'Container, Stack e Grid com valores responsivos, Show/Hide por breakpoint, For, ConditionalWrapper e Reveal com Reanimated.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/ui',
     snippet: `import { For, Grid, Show } from 'tempest-react-native-sdk/ui';
 
 <Grid columns={{ mobile: 2, desktop: 4 }} gap={2}>
@@ -535,7 +538,7 @@ const visible = applyFilters(orders, filters);
     category: 'Overlays & Media',
     description:
       'Popover, Tooltip (long-press no nativo, hover/foco na web), DropdownMenu com itens checkbox, ContextMenu em JS (long-press / clique direito) e FloatingActionButton.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/ui',
     snippet: `import { ContextMenu, DropdownMenu, Popover, Tooltip } from 'tempest-react-native-sdk/ui';
 
 <Popover trigger={<Button label="Filtros" />}>Conteúdo</Popover>
@@ -550,7 +553,7 @@ const visible = applyFilters(orders, filters);
     category: 'Overlays & Media',
     description:
       'Lightbox com swipe e miniaturas, Tour com TourTarget, RefreshIndicator sobre RefreshControl, OfflineIndicator via expo-network e SyncStatusBadge.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/offline',
     snippet: `import { OfflineIndicator } from 'tempest-react-native-sdk/offline';
 import { Lightbox, SyncStatusBadge, Tour, TourTarget } from 'tempest-react-native-sdk/ui';
 
@@ -567,7 +570,7 @@ import { Lightbox, SyncStatusBadge, Tour, TourTarget } from 'tempest-react-nativ
     category: 'Overlays & Media',
     description:
       'Diálogos sobre o Modal nativo: fecham pelo fundo, Escape na web e voltar do Android; ModalsProvider abre e confirma de forma imperativa.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/ui',
     snippet: `import { ConfirmDialog, Drawer, Modal, useModals } from 'tempest-react-native-sdk/ui';
 
 <Modal open={open} onClose={close} title="Editar">{children}</Modal>
@@ -584,7 +587,7 @@ modals.confirm({ message: 'Arquivar?', onConfirm: archive });`,
     category: 'Overlays & Media',
     description:
       'Toasts imperativos com useToast (sucesso, erro, aviso, info) e caixa de notificações com useNotificationInbox.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/ui',
     snippet: `import { NotificationCenter, ToastProvider, useToast } from 'tempest-react-native-sdk/ui';
 
 const toast = useToast();
@@ -600,7 +603,7 @@ const inbox = useNotificationInbox();
     category: 'UI Primitives',
     description:
       'Select, Combobox, MultiSelect, ChipInput e SearchBar em JS puro: bottom sheet no Android/iOS, lista ancorada com teclado no web.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/ui',
     snippet: `import {
   Combobox,
   MultiSelect,
@@ -622,7 +625,7 @@ const inbox = useNotificationInbox();
     category: 'UI Primitives',
     description:
       'Slider e RangeSlider com toque, arraste, teclado (setas, PageUp/PageDown, Home/End) e ações de acessibilidade, mais StepperInput −/+ com limites.',
-    importPath: 'tempest-react-native-sdk',
+    importPath: 'tempest-react-native-sdk/ui',
     snippet: `import { RangeSlider, Slider, StepperInput } from 'tempest-react-native-sdk/ui';
 
 <Slider label="Volume" value={volume} onChange={setVolume} step={5} />
