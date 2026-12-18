@@ -50,10 +50,11 @@ npx eas-cli@latest init    # only on a fork: links the project to your EAS accou
 npm run build:ios:simulator
 ```
 
-The build page on expo.dev lets you download the result: a `.tar.gz` archive (about 40 MB) holding the simulator bundle `tempestnativesdk.app` (about 130 MB extracted). You can run it in two ways:
+The build page on expo.dev lets you download the result: a `.tar.gz` archive (about 40 MB) holding the simulator bundle `TempestSDK.app` (about 130 MB extracted). You can run it in two ways:
 
 - **In the browser, without a Mac:** upload the `.zip` or `.tar.gz` archive directly (without extracting it) to [Appetize.io](https://appetize.io), which runs iOS simulators in the cloud (the free plan has a limited number of minutes per month).
 - **On a Mac with Xcode:** `npx eas-cli@latest build:run -p ios --latest` installs the latest build on the simulator.
+- **Automated, with screenshots:** the [Maestro](https://maestro.dev) flows in [`apps/showcase/.maestro/`](./apps/showcase/.maestro) open every catalog demo and the iOS-only demo. [Test iOS from Windows](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/advanced/ios-from-windows/) compares the free ways to run them (Appetize, Revyl, GitHub Actions on a public repository).
 
 > [!NOTE]
 > A simulator build **cannot** be installed on a physical iPhone, and it cannot be sent to TestFlight or the App Store. Device builds have to be signed, which requires an Apple Developer Program membership. With one, `npx eas-cli@latest build -p ios --profile production` and `npx eas-cli@latest submit` still run entirely in the cloud, with no Mac needed. The free EAS plan limits the number of builds per month.

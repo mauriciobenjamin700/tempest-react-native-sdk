@@ -43,7 +43,7 @@ npx eas-cli@latest build -p ios --profile simulator
 ## 3. Rode o resultado
 
 A página do build no expo.dev deixa você baixar um arquivo `.tar.gz` (cerca de 40 MB) com o
-pacote de simulador `<nome-do-app>.app` dentro. No showcase do SDK: `tempestnativesdk.app`,
+pacote de simulador `<nome-do-app>.app` dentro. No showcase do SDK: `TempestSDK.app`,
 cerca de 130 MB descompactado.
 Duas formas de rodar:
 
@@ -78,3 +78,4 @@ Duas formas de rodar:
 - Perfil `simulator` com `"ios": { "simulator": true }` no `eas.json`.
 - `npx eas-cli@latest build -p ios --profile simulator` compila na nuvem.
 - Rode no Appetize.io pelo navegador, ou no simulador de um Mac com `build:run`.
+- Opções grátis e teste automático com Maestro: [Testar iOS pelo Windows](ios-from-windows.md).
