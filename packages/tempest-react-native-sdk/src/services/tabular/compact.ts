@@ -22,9 +22,9 @@
  * that disagrees. **It is data, not code**: no `eval`, no generated
  * JavaScript, nothing a strict CSP forbids.
  *
- * In `tempest-react-native-sdk` this is the **only** tabular runtime: the
- * ONNX-backed `TabularPredictor`, `loadEdgePackage` and `useTabularPredictor`
- * need `onnxruntime-react-native`, which is not a dependency yet. On Android
+ * In `tempest-react-native-sdk` it is the runtime-free alternative to the
+ * ONNX-backed `TabularPredictor` / `useTabularPredictor`, which need the
+ * optional peer `onnxruntime-react-native` and a development build. On Android
  * and iOS `source` as a URL is downloaded with `fetch` (no Cache Storage);
  * pass bytes read with `expo-file-system` / `expo-asset` to load bundled files.
  */

@@ -728,8 +728,8 @@
       "reason": "Service worker não existe no nativo."
     },
     "tabular": {
-      "status": "pending",
-      "note": "Só o CompactPredictor (JS puro, sem ONNX) e as exceções foram portados. TabularPredictor, useTabularPredictor, cache de modelo, manifest/loadEdgePackage e os assets WASM do ORT dependem de onnxruntime (não instalado) e ficam pendentes."
+      "status": "ported",
+      "note": "CompactPredictor (JS puro) mais TabularPredictor e useTabularPredictor sobre onnxruntime-react-native (peer opcional, carregado sob demanda; exige development build). Provider padrão cpu (não wasm). O cache de modelo (fetchModelBytes, isModelCached, cacheModelBytes, clearModelCache) é só em memória: o SDK não depende de expo-file-system. Pendentes: manifest/loadEdgePackage; os assets WASM do ORT (configureOrtAssets) não se aplicam."
     },
     "telemetry": {
       "status": "ported",
@@ -747,8 +747,8 @@
       "status": "ported"
     },
     "vision": {
-      "status": "pending",
-      "reason": "Inferência ONNX no dispositivo exige onnxruntime-react-native (não instalado). Só os helpers puros de pré/pós-processamento foram portados (softmax, topK, nms, batchedNms, decodeYolo, BoundingBox, labels, normalização); sessão, Classifier/Detector/Segmenter e pipelines de imagem ficam pendentes."
+      "status": "ported",
+      "note": "Inferência ONNX no dispositivo sobre onnxruntime-react-native (peer opcional, carregado sob demanda; exige development build): OrtSession, Classifier, Detector, Segmenter, resultados, pré/pós-processamento e metadados do modelo com a mesma API. Diferenças: predict() recebe pixels (RGBImage ou { data, width, height } RGB/RGBA/BGR/BGRA), não URL/Blob/elemento DOM, porque o Expo não expõe pixels decodificados; reamostragem bilinear em JS no lugar do canvas; providers nativos (cpu/xnnpack/coreml/nnapi) sem fallback de WebGPU; cache do modelo só em memória; sem entrada float16. DetectClassify (pipeline fundido) e o hook de câmera/luminância não foram portados."
     },
     "vite": {
       "status": "not-applicable",

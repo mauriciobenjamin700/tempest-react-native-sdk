@@ -5,8 +5,8 @@
  * the caller passed (preset name, array, dict, or `null`) into an ordered
  * array of class names indexed by class id.
  *
- * In the browser there is no filesystem, so this module does not load labels
- * from a path — fetch the file yourself and pass an array.
+ * This module does not load labels from a path — read the file yourself and
+ * pass an array.
  */
 
 import { LabelMapError } from './exceptions';

@@ -4,9 +4,8 @@
  * The shared {@link decodeYoloAnchors} helper does the per-anchor work that
  * is identical for plain detection and segmentation (transpose, xywh→xyxy,
  * letterbox unmap, per-class NMS, sort & cap). {@link decodeYolo} is a thin
- * wrapper around it; the segmentation module (not ported: it needs the ONNX runtime mask tensors)
- * calls the helper directly so it can also recover the per-anchor mask
- * coefficients.
+ * wrapper around it; the segmentation module calls the helper directly so it
+ * can also recover the per-anchor mask coefficients.
  *
  * Works for any YOLO export with the post-v8 anchor-free head:
  * **YOLOv8 / v9 / v10 / v11 / v12** detect heads, all of which share the
