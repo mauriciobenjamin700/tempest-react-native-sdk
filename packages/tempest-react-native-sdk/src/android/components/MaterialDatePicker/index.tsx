@@ -93,7 +93,7 @@ function MaterialDatePickerImpl({
             onChange={onChange}
           />
         ) : (
-          <Host matchContents colorScheme={theme.mode}>
+          <Host matchContents={{ vertical: true }} style={styles.host} colorScheme={theme.mode}>
             <DateTimePicker
               key={picker.key}
               initialDate={picker.initialDate}
@@ -141,6 +141,9 @@ function MaterialDatePickerImpl({
  * A parent reset to `''` collapses it again. While `disabled`, a selection
  * made anyway (e.g. through a TalkBack action) is not forwarded and the
  * picker is remounted on `value`.
+ *
+ * The Compose host takes only its height from the content: the date pager
+ * crashes when measured with an unbounded width, so width comes from layout.
  *
  * Android-only: throws in development on other platforms and renders `null`
  * in production. Needs `@expo/ui` (in Expo Go on Android, or a dev build).

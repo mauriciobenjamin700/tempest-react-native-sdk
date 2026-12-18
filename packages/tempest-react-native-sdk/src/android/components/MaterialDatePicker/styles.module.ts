@@ -7,6 +7,9 @@ export function createStyles(theme: AppTheme) {
     wrapper: {
       gap: theme.spacing.xs,
     },
+    host: {
+      alignSelf: 'stretch',
+    },
     helper: {
       color: theme.colors.textMuted,
     },
