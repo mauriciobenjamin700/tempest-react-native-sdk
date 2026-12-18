@@ -65,6 +65,11 @@ to run it:
     `npx eas-cli@latest submit` also run entirely in the cloud, with no Mac. The free EAS
     plan limits the number of builds per month.
 
+!!! info "What about a local virtual iPhone or macOS?"
+    Emulating an iPhone or virtualizing macOS on Linux/WSL was researched and
+    **discarded**, for licensing and technical maturity reasons. See the full analysis in
+    [Research: virtual iPhone and macOS](ios-virtualization.md).
+
 ## Recap
 
 - A `simulator` profile with `"ios": { "simulator": true }` in `eas.json`.

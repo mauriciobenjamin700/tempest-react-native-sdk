@@ -94,6 +94,7 @@ plugins:
                     Testes com Jest: Testing with Jest
                     Emulador Android pelo WSL2: Android emulator from WSL2
                     iOS sem Mac: iOS without a Mac
+                    "Pesquisa: iPhone e macOS virtuais": "Research: virtual iPhone and macOS"
                     Referência: Reference
                     Subpaths: Subpaths
                     Paridade com o tempest-react-sdk: Parity with tempest-react-sdk
@@ -154,6 +155,7 @@ nav:
           - Testes com Jest: advanced/testing.md
           - Emulador Android pelo WSL2: wsl-android-emulator.md
           - iOS sem Mac: advanced/ios-without-mac.md
+          - "Pesquisa: iPhone e macOS virtuais": advanced/ios-virtualization.md
     - Referência:
           - Subpaths: reference/subpaths.md
           - Paridade com o tempest-react-sdk: parity.md
