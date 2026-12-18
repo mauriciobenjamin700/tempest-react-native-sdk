@@ -46,11 +46,11 @@ iOS **simulator** builds are unsigned, so they need no Apple Developer account a
 
 ```bash
 npx eas-cli@latest login   # free Expo account (not an Apple ID)
-npx eas-cli@latest init    # first time only: links the project to EAS (commit the app.json change)
+npx eas-cli@latest init    # only on a fork: links the project to your EAS account (commit the app.json change)
 npm run build:ios:simulator
 ```
 
-The build page on expo.dev lets you download the result: a simulator `.app` bundle, compressed. You can run it in two ways:
+The build page on expo.dev lets you download the result: a `.tar.gz` archive (about 40 MB) holding the simulator bundle `tempestnativesdk.app` (about 130 MB extracted). You can run it in two ways:
 
 - **In the browser, without a Mac:** upload the `.zip` or `.tar.gz` archive directly (without extracting it) to [Appetize.io](https://appetize.io), which runs iOS simulators in the cloud (the free plan has a limited number of minutes per month).
 - **On a Mac with Xcode:** `npx eas-cli@latest build:run -p ios --latest` installs the latest build on the simulator.

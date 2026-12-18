@@ -82,6 +82,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "36cc1fc6-751d-4df1-8bde-f67b5dfed6fa"
+      }
+    },
+    "owner": "mauriciobenjamin700"
   }
 }

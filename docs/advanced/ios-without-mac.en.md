@@ -41,7 +41,9 @@ npx eas-cli@latest build -p ios --profile simulator
 
 ## 3. Run the result
 
-The build page on expo.dev lets you download a compressed simulator `.app` bundle. Two ways
+The build page on expo.dev lets you download a `.tar.gz` archive (about 40 MB) holding the
+simulator bundle `<app-name>.app`. For the SDK showcase: `tempestnativesdk.app`, about
+130 MB extracted. Two ways
 to run it:
 
 === "In the browser, without a Mac"

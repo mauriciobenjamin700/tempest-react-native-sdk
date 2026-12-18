@@ -42,7 +42,9 @@ npx eas-cli@latest build -p ios --profile simulator
 
 ## 3. Rode o resultado
 
-A página do build no expo.dev deixa você baixar um pacote `.app` de simulador, comprimido.
+A página do build no expo.dev deixa você baixar um arquivo `.tar.gz` (cerca de 40 MB) com o
+pacote de simulador `<nome-do-app>.app` dentro. No showcase do SDK: `tempestnativesdk.app`,
+cerca de 130 MB descompactado.
 Duas formas de rodar:
 
 === "No navegador, sem Mac"
