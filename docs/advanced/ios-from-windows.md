@@ -133,8 +133,28 @@ jobs:
 
 !!! note "Receita não executada neste repositório"
     O repositório do SDK não roda GitHub Actions, então esta receita é referência e não
-    passou por uma execução aqui. Os roteiros do showcase são validados pelo Jest, não num
-    simulador.
+    passou por uma execução aqui. Os roteiros `smoke.yaml` e `catalog.yaml` rodaram no
+    emulador Android (veja abaixo); `ios-native.yaml` ainda espera um simulador de iOS.
+
+### Ensaiando os roteiros no emulador Android
+
+Os roteiros que não são só de iOS rodam no emulador Android, de graça, no próprio Windows.
+Bom para acertar seletores antes de gastar minutos de um Mac na nuvem:
+
+```bash
+npm run build:android:emulator
+adb install -r showcase.apk
+maestro test apps/showcase/.maestro/smoke.yaml --test-output-dir maestro-out
+maestro test apps/showcase/.maestro/catalog.yaml --test-output-dir maestro-out
+```
+
+- `build:android:emulator` usa o mesmo perfil `simulator` do `eas.json`, que no Android gera
+  um `.apk` (cerca de 130 MB) instalável no emulador.
+- No WSL, com o emulador do Windows (veja [Emulador Android pelo WSL2](../wsl-android-emulator.md)),
+  o Maestro acha o aparelho pelo servidor adb do Windows em `127.0.0.1:5037`, sem
+  configuração extra.
+- Os prints ficam em `maestro-out/`. No showcase, o `catalog.yaml` gera um print por demo,
+  42 no total.
 
 ### Rodando num Mac
 
@@ -152,4 +172,4 @@ maestro test apps/showcase/.maestro
 - **Olhar rápido:** Appetize, 30 min por mês.
 - **Sessões longas:** Revyl, até 1.200 min por mês (envio do `.app` ainda não verificado).
 - **Teste automático:** roteiros Maestro + GitHub Actions em repositório público, sem custo.
-- O showcase já traz os roteiros em `apps/showcase/.maestro/`.
+- O showcase já traz os roteiros em `apps/showcase/.maestro/`; ensaie no emulador Android antes.

@@ -136,7 +136,28 @@ jobs:
 
 !!! note "Recipe not run in this repository"
     The SDK repository does not run GitHub Actions, so this recipe is a reference and has not
-    been run here. The showcase flows are checked by Jest, not on a simulator.
+    been run here. The `smoke.yaml` and `catalog.yaml` flows ran on the Android emulator (see
+    below); `ios-native.yaml` still waits for an iOS simulator.
+
+### Rehearsing the flows on the Android emulator
+
+The flows that are not iOS-only run on the Android emulator, for free, on Windows itself.
+Handy for getting selectors right before you spend minutes of a cloud Mac:
+
+```bash
+npm run build:android:emulator
+adb install -r showcase.apk
+maestro test apps/showcase/.maestro/smoke.yaml --test-output-dir maestro-out
+maestro test apps/showcase/.maestro/catalog.yaml --test-output-dir maestro-out
+```
+
+- `build:android:emulator` uses the same `simulator` profile in `eas.json`, which on Android
+  produces an `.apk` (about 130 MB) you can install on the emulator.
+- On WSL, with the Windows emulator (see [Android emulator from WSL2](../wsl-android-emulator.md)),
+  Maestro finds the device through the Windows adb server on `127.0.0.1:5037`, with no extra
+  setup.
+- Screenshots land in `maestro-out/`. In the showcase, `catalog.yaml` takes one per demo, 42
+  in total.
 
 ### Running on a Mac
 
@@ -154,4 +175,4 @@ maestro test apps/showcase/.maestro
 - **Quick check:** Appetize, 30 min a month.
 - **Long sessions:** Revyl, up to 1,200 min a month (`.app` upload not verified yet).
 - **Automated tests:** Maestro flows + GitHub Actions on a public repository, at no cost.
-- The showcase already ships the flows in `apps/showcase/.maestro/`.
+- The showcase already ships the flows in `apps/showcase/.maestro/`; rehearse them on the Android emulator first.
