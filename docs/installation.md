@@ -77,6 +77,42 @@ npx expo install expo-audio expo-document-picker expo-image-manipulator expo-vid
     estiver no Expo Go da sua versão, o app precisa de um *development build*
     (`npx expo run:android|ios` ou `npx eas-cli@latest build --profile development`).
 
+### Chamadas com `/webrtc`
+
+A captura de câmera e microfone (`getUserMedia`, `useUserMedia`), o `MediaStreamView` e a
+malha de conexões (`createPeerMesh`) rodam sobre o `react-native-webrtc`. Ele é um peer
+opcional **carregado sob demanda**: quem só usa os helpers puros de `/webrtc`
+(`tuneOpus`, `setSenderBitrate`, `createLinkStatsSampler`, `scaleForRoom`) não precisa
+instalá-lo, e o bundle monta sem ele. Para fazer chamadas, são três passos:
+
+1. Instale o binding e o config plugin dele:
+
+    ```bash
+    npx expo install react-native-webrtc @config-plugins/react-native-webrtc
+    ```
+
+2. Registre o plugin no `app.json` (é ele que declara as permissões de câmera e
+   microfone no Android e no iOS):
+
+    ```json
+    {
+      "expo": {
+        "plugins": ["@config-plugins/react-native-webrtc"]
+      }
+    }
+    ```
+
+3. Gere um *development build* (`npx expo run:android|ios` ou
+   `npx eas-cli@latest build --profile development`). O Expo Go não traz esse módulo.
+
+Sem o pacote, capturar ou conectar lança `WebRtcUnavailableError` com esses mesmos passos
+na mensagem, e o `useUserMedia` devolve `error.kind === "unsupported"`. Use
+`isWebRtcAvailable()` para esconder o botão de chamada em vez de mostrar o erro.
+
+```tsx
+import { createPeerMesh, isWebRtcAvailable, MediaStreamView, useUserMedia } from 'tempest-react-native-sdk/webrtc';
+```
+
 ## TypeScript
 
 Os tipos vêm no próprio pacote (`lib/typescript`), um por subpath. Não há `@types/...`

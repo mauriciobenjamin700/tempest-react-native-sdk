@@ -755,8 +755,8 @@
       "reason": "Plugin de build do Vite; o app usa Metro."
     },
     "webrtc": {
-      "status": "pending",
-      "note": "Só os helpers puros (ajuste de SDP Opus, bitrate, estatísticas de link, useLinkStats). Captura e conexão de mídia exigem react-native-webrtc, que não está instalado."
+      "status": "ported",
+      "note": "createPeerMesh (mesma API e mesmos tipos de mensagem do web SDK), ajuste de SDP Opus, bitrate, estatísticas de link, qualidade de mesh e useLinkStats, mais captura (getUserMedia, enumerateMediaDevices, stopMediaStream, useUserMedia) e MediaStreamView (RTCView) sobre react-native-webrtc (peer opcional, carregado sob demanda; exige o config plugin @config-plugins/react-native-webrtc e development build). Diferenças: tipos estruturais (WebRtcPeerConnectionLike, WebRtcMediaStreamLike) no lugar dos tipos DOM; stream renderizado por MediaStreamView em vez de <video srcObject>. Pendentes: captura de tela (getDisplayMedia exige foreground service no Android e broadcast extension no iOS), data channels e PiP do iOS não têm wrapper (use getConnection())."
     },
     "ws": {
       "status": "ported"

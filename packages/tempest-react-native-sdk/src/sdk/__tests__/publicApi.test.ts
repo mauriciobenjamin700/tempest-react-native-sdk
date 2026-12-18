@@ -505,6 +505,17 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.scaleForRoom).toBe('function');
     expect(typeof TempestSDK.resolveDegradation).toBe('function');
     expect(typeof TempestSDK.useLinkStats).toBe('function');
+    expect(typeof TempestSDK.createPeerMesh).toBe('function');
+    expect(typeof TempestSDK.getUserMedia).toBe('function');
+    expect(typeof TempestSDK.enumerateMediaDevices).toBe('function');
+    expect(typeof TempestSDK.stopMediaStream).toBe('function');
+    expect(typeof TempestSDK.classifyMediaError).toBe('function');
+    expect(typeof TempestSDK.isWebRtcAvailable).toBe('function');
+    expect(typeof TempestSDK.WebRtcUnavailableError).toBe('function');
+    expect(TempestSDK.WEBRTC_PACKAGE).toBe('react-native-webrtc');
+    expect(TempestSDK.WEBRTC_CONFIG_PLUGIN).toBe('@config-plugins/react-native-webrtc');
+    expect(typeof TempestSDK.useUserMedia).toBe('function');
+    expect(typeof TempestSDK.MediaStreamView).toBe('function');
   });
 
   it('exports the geo module and usePositionTracker', () => {

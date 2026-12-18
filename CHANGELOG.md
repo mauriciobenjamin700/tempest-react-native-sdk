@@ -19,6 +19,7 @@ First public release.
 - Components and hooks mirroring `tempest-react-sdk` on Android, iOS and web (see the parity table in the docs).
 - Only the root and `/ui` peers are required; every other native module is an optional peer, needed only by the subpath that imports it.
 - On-device ONNX inference: `Classifier`, `Detector` and `Segmenter` in `/vision`, `TabularPredictor` and `useTabularPredictor` in `/tabular`, over the optional peer `onnxruntime-react-native` (loaded lazily: without it the subpaths still bundle and throw `OrtRuntimeUnavailableError` on use).
+- WebRTC calls in `/webrtc`: `createPeerMesh` (same API as the web SDK), `getUserMedia`, `enumerateMediaDevices`, `stopMediaStream`, `useUserMedia` and `MediaStreamView`, over the optional peer `react-native-webrtc` (loaded lazily: without it the subpath still bundles, its pure helpers keep working and capture/connection throw `WebRtcUnavailableError`; needs the `@config-plugins/react-native-webrtc` config plugin and a development build).
 - Jest preset (`preset: 'tempest-react-native-sdk'`) and testing helpers (`renderWithTempestProviders`, `createTempestWrapper`, `createMockHandlers`).
 - ESM, CommonJS and TypeScript declaration builds.
 

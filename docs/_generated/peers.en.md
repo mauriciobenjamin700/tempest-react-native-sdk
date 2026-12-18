@@ -24,4 +24,5 @@
 | `tempest-react-native-sdk/testing` | `@testing-library/react-native` |
 | `tempest-react-native-sdk/utils` | `expo-crypto` |
 | `tempest-react-native-sdk/vision` | `onnxruntime-react-native` |
+| `tempest-react-native-sdk/webrtc` | `react-native-webrtc` |
 | `tempest-react-native-sdk/ws` | `expo-network` |

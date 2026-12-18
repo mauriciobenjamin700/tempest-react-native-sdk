@@ -46,6 +46,13 @@ export {
 } from './useLinkStats';
 
 export {
+  useUserMedia,
+  type UseUserMediaApi,
+  type UseUserMediaOptions,
+  type UserMediaStatus,
+} from './useUserMedia';
+
+export {
   usePositionTracker,
   type UsePositionTrackerOptions,
   type UsePositionTrackerResult,

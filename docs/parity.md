@@ -11,7 +11,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Componentes | 140 | 111 | 8 | 0 | 0 | 21 | 0 |
 | Hooks | 56 | 38 | 0 | 0 | 0 | 18 | 0 |
-| Módulos | 42 | 33 | 3 | 0 | 0 | 5 | 1 |
+| Módulos | 42 | 34 | 3 | 0 | 0 | 5 | 0 |
 
 ## Componentes
 
@@ -263,5 +263,5 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | utils | ✅ portado |  |
 | vision | ✅ portado | Inferência ONNX no dispositivo sobre onnxruntime-react-native (peer opcional, carregado sob demanda; exige development build): OrtSession, Classifier, Detector, Segmenter, resultados, pré/pós-processamento e metadados do modelo com a mesma API. Diferenças: predict() recebe pixels (RGBImage ou { data, width, height } RGB/RGBA/BGR/BGRA), não URL/Blob/elemento DOM, porque o Expo não expõe pixels decodificados; reamostragem bilinear em JS no lugar do canvas; providers nativos (cpu/xnnpack/coreml/nnapi) sem fallback de WebGPU; cache do modelo só em memória; sem entrada float16. DetectClassify (pipeline fundido) e o hook de câmera/luminância não foram portados. |
 | vite | ⛔ não se aplica | Plugin de build do Vite; o app usa Metro. |
-| webrtc | ⏳ pendente | Só os helpers puros (ajuste de SDP Opus, bitrate, estatísticas de link, useLinkStats). Captura e conexão de mídia exigem react-native-webrtc, que não está instalado. |
+| webrtc | ✅ portado | createPeerMesh (mesma API e mesmos tipos de mensagem do web SDK), ajuste de SDP Opus, bitrate, estatísticas de link, qualidade de mesh e useLinkStats, mais captura (getUserMedia, enumerateMediaDevices, stopMediaStream, useUserMedia) e MediaStreamView (RTCView) sobre react-native-webrtc (peer opcional, carregado sob demanda; exige o config plugin @config-plugins/react-native-webrtc e development build). Diferenças: tipos estruturais (WebRtcPeerConnectionLike, WebRtcMediaStreamLike) no lugar dos tipos DOM; stream renderizado por MediaStreamView em vez de <video srcObject>. Pendentes: captura de tela (getDisplayMedia exige foreground service no Android e broadcast extension no iOS), data channels e PiP do iOS não têm wrapper (use getConnection()). |
 | ws | ✅ portado |  |

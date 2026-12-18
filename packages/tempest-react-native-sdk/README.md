@@ -77,8 +77,9 @@ The root exports the core (theme, styles, providers, preferences store, storage)
 | `/android` | Android-only (Jetpack Compose) | `@expo/ui` |
 | `/vision` | `Classifier`, `Detector`, `Segmenter`, pre/post-processing (on-device ONNX) | `onnxruntime-react-native` (inference only) |
 | `/tabular` | `TabularPredictor`, `useTabularPredictor`, `CompactPredictor` | `onnxruntime-react-native` (ONNX models only) |
+| `/webrtc` | `createPeerMesh`, `getUserMedia`, `useUserMedia`, `MediaStreamView`, Opus/bitrate/link-stats helpers | `react-native-webrtc` + config plugin `@config-plugins/react-native-webrtc` (capture and connections only) |
 | `/testing` | `renderWithTempestProviders`, mock handlers | `@testing-library/react-native` |
-| `/access`, `/br`, `/charts`, `/data`, `/error-boundary`, `/feature-flags`, `/forms`, `/i18n`, `/icons`, `/layouts`, `/logger`, `/query`, `/router`, `/sse`, `/store`, `/utils`, `/webrtc` | Pure JS or required peers only | — |
+| `/access`, `/br`, `/charts`, `/data`, `/error-boundary`, `/feature-flags`, `/forms`, `/i18n`, `/icons`, `/layouts`, `/logger`, `/query`, `/router`, `/sse`, `/store`, `/utils` | Pure JS or required peers only | — |
 
 Native modules outside Expo Go (for example `@expo/ui`) need a [development build](https://docs.expo.dev/develop/development-builds/introduction/).
 
