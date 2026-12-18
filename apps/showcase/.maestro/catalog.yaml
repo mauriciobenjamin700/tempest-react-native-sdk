@@ -1,0 +1,134 @@
+appId: com.mauriciobenjamin700.tempestshowcase
+name: Catalog - open every demo and take a screenshot
+tags:
+  - catalog
+---
+- launchApp:
+    clearState: true
+- runFlow: subflows/onboarding.yaml
+- openLink: tempestnativesdk://components/foundations
+- waitForAnimationToEnd
+- takeScreenshot: catalog-foundations
+- openLink: tempestnativesdk://components/button-badge
+- waitForAnimationToEnd
+- takeScreenshot: catalog-button-badge
+- openLink: tempestnativesdk://components/form-controls
+- waitForAnimationToEnd
+- takeScreenshot: catalog-form-controls
+- openLink: tempestnativesdk://components/cards-lists
+- waitForAnimationToEnd
+- takeScreenshot: catalog-cards-lists
+- openLink: tempestnativesdk://components/display
+- waitForAnimationToEnd
+- takeScreenshot: catalog-display
+- openLink: tempestnativesdk://components/data-display
+- waitForAnimationToEnd
+- takeScreenshot: catalog-data-display
+- openLink: tempestnativesdk://components/feedback-display
+- waitForAnimationToEnd
+- takeScreenshot: catalog-feedback-display
+- openLink: tempestnativesdk://components/layout-display
+- waitForAnimationToEnd
+- takeScreenshot: catalog-layout-display
+- openLink: tempestnativesdk://components/choice-controls
+- waitForAnimationToEnd
+- takeScreenshot: catalog-choice-controls
+- openLink: tempestnativesdk://components/text-inputs
+- waitForAnimationToEnd
+- takeScreenshot: catalog-text-inputs
+- openLink: tempestnativesdk://components/bottom-sheet
+- waitForAnimationToEnd
+- takeScreenshot: catalog-bottom-sheet
+- openLink: tempestnativesdk://components/camera
+- waitForAnimationToEnd
+- takeScreenshot: catalog-camera
+- openLink: tempestnativesdk://components/masks
+- waitForAnimationToEnd
+- takeScreenshot: catalog-masks
+- openLink: tempestnativesdk://components/icons
+- waitForAnimationToEnd
+- takeScreenshot: catalog-icons
+- openLink: tempestnativesdk://components/pix-checkout
+- waitForAnimationToEnd
+- takeScreenshot: catalog-pix-checkout
+- openLink: tempestnativesdk://components/audio
+- waitForAnimationToEnd
+- takeScreenshot: catalog-audio
+- openLink: tempestnativesdk://components/forms
+- waitForAnimationToEnd
+- takeScreenshot: catalog-forms
+- openLink: tempestnativesdk://components/hooks
+- waitForAnimationToEnd
+- takeScreenshot: catalog-hooks
+- openLink: tempestnativesdk://components/chat
+- waitForAnimationToEnd
+- takeScreenshot: catalog-chat
+- openLink: tempestnativesdk://components/ai-chat
+- waitForAnimationToEnd
+- takeScreenshot: catalog-ai-chat
+- openLink: tempestnativesdk://components/auth-flow
+- waitForAnimationToEnd
+- takeScreenshot: catalog-auth-flow
+- openLink: tempestnativesdk://components/error-boundary
+- waitForAnimationToEnd
+- takeScreenshot: catalog-error-boundary
+- openLink: tempestnativesdk://components/media-capture
+- waitForAnimationToEnd
+- takeScreenshot: catalog-media-capture
+- openLink: tempestnativesdk://components/files-share
+- waitForAnimationToEnd
+- takeScreenshot: catalog-files-share
+- openLink: tempestnativesdk://components/charts
+- waitForAnimationToEnd
+- takeScreenshot: catalog-charts
+- openLink: tempestnativesdk://components/content-display
+- waitForAnimationToEnd
+- takeScreenshot: catalog-content-display
+- openLink: tempestnativesdk://components/planning
+- waitForAnimationToEnd
+- takeScreenshot: catalog-planning
+- openLink: tempestnativesdk://components/data-lists
+- waitForAnimationToEnd
+- takeScreenshot: catalog-data-lists
+- openLink: tempestnativesdk://components/tree-transfer
+- waitForAnimationToEnd
+- takeScreenshot: catalog-tree-transfer
+- openLink: tempestnativesdk://components/filters
+- waitForAnimationToEnd
+- takeScreenshot: catalog-filters
+- openLink: tempestnativesdk://components/navigation-steps
+- waitForAnimationToEnd
+- takeScreenshot: catalog-navigation-steps
+- openLink: tempestnativesdk://components/date-pickers
+- waitForAnimationToEnd
+- takeScreenshot: catalog-date-pickers
+- openLink: tempestnativesdk://components/navigation-shell
+- waitForAnimationToEnd
+- takeScreenshot: catalog-navigation-shell
+- openLink: tempestnativesdk://components/layout-helpers
+- waitForAnimationToEnd
+- takeScreenshot: catalog-layout-helpers
+- openLink: tempestnativesdk://components/overlay-popovers
+- waitForAnimationToEnd
+- takeScreenshot: catalog-overlay-popovers
+- openLink: tempestnativesdk://components/overlay-status
+- waitForAnimationToEnd
+- takeScreenshot: catalog-overlay-status
+- openLink: tempestnativesdk://components/overlay-dialogs
+- waitForAnimationToEnd
+- takeScreenshot: catalog-overlay-dialogs
+- openLink: tempestnativesdk://components/toast-notifications
+- waitForAnimationToEnd
+- takeScreenshot: catalog-toast-notifications
+- openLink: tempestnativesdk://components/form-selects
+- waitForAnimationToEnd
+- takeScreenshot: catalog-form-selects
+- openLink: tempestnativesdk://components/sliders
+- waitForAnimationToEnd
+- takeScreenshot: catalog-sliders
+- openLink: tempestnativesdk://components/android-platform
+- waitForAnimationToEnd
+- takeScreenshot: catalog-android-platform
+- openLink: tempestnativesdk://components/ios-native
+- waitForAnimationToEnd
+- takeScreenshot: catalog-ios-native

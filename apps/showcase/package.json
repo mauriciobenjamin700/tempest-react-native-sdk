@@ -10,7 +10,8 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "test": "jest --passWithNoTests",
-    "build:ios:simulator": "npx eas-cli@latest build -p ios --profile simulator"
+    "build:ios:simulator": "npx eas-cli@latest build -p ios --profile simulator",
+    "build:android:emulator": "npx eas-cli@latest build -p android --profile simulator"
   },
   "dependencies": {
     "@expo/ui": "~58.2.0",
