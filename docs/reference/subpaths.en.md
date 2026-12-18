@@ -45,12 +45,12 @@ Each section is one entry point of the package. Import only from the subpath you
 | [`tempest-react-native-sdk/speech`](#tempest-react-native-sdkspeech) | Speech synthesis (text-to-speech). | 12 |
 | [`tempest-react-native-sdk/sse`](#tempest-react-native-sdksse) | Server-Sent Events with reconnection. | 15 |
 | [`tempest-react-native-sdk/store`](#tempest-react-native-sdkstore) | Minimal reactive store with selectors. | 10 |
-| [`tempest-react-native-sdk/tabular`](#tempest-react-native-sdktabular) | Compact tabular model inference. | 15 |
+| [`tempest-react-native-sdk/tabular`](#tempest-react-native-sdktabular) | Compact tabular model inference. | 32 |
 | [`tempest-react-native-sdk/telemetry`](#tempest-react-native-sdktelemetry) | Telemetry and error reporting (PostHog, Sentry, console). | 28 |
 | [`tempest-react-native-sdk/testing`](#tempest-react-native-sdktesting) | Test helpers: render with providers and mock handlers. | 9 |
 | [`tempest-react-native-sdk/ui`](#tempest-react-native-sdkui) | The design system: every visual component plus `useToast`. | 471 |
 | [`tempest-react-native-sdk/utils`](#tempest-react-native-sdkutils) | General utilities: strings, numbers, dates, masks, `HttpClient`. | 92 |
-| [`tempest-react-native-sdk/vision`](#tempest-react-native-sdkvision) | Computer vision post-processing (YOLO, NMS, labels). | 28 |
+| [`tempest-react-native-sdk/vision`](#tempest-react-native-sdkvision) | Computer vision post-processing (YOLO, NMS, labels). | 118 |
 | [`tempest-react-native-sdk/webrtc`](#tempest-react-native-sdkwebrtc) | WebRTC tuning and metrics (bitrate, Opus, link quality). | 22 |
 | [`tempest-react-native-sdk/ws`](#tempest-react-native-sdkws) | WebSocket with heartbeat and reconnection. | 12 |
 
@@ -610,13 +610,17 @@ Compact tabular model inference.
 
 **Import:** `import { ... } from 'tempest-react-native-sdk/tabular';`
 
-**Optional peers needed:** none besides the required ones.
+**Optional peers needed:** `onnxruntime-react-native`
 
-**Components and classes** (8): `CompactFormatError`, `CompactPredictor`, `FeatureShapeError`, `InferenceError`, `ModelFetchError`, `ModelLoadError`, `TabularError`, `UnsupportedGraphError`
+**Components and classes** (10): `CompactFormatError`, `CompactPredictor`, `FeatureShapeError`, `InferenceError`, `ModelFetchError`, `ModelLoadError`, `OrtRuntimeUnavailableError`, `TabularError`, `TabularPredictor`, `UnsupportedGraphError`
 
-**Constants** (1): `SUPPORTED_COMPACT_SCHEMA`
+**Hooks** (1): `useTabularPredictor`
 
-**Types** (6): `CompactKind`, `CompactPredictorInfo`, `FeatureRow`, `PredictedLabel`, `TabularModelSource`, `TabularPrediction`
+**Functions** (5): `cacheModelBytes`, `clearModelCache`, `fetchModelBytes`, `isModelCached`, `isOrtRuntimeAvailable`
+
+**Constants** (4): `DEFAULT_MODEL_CACHE`, `DEFAULT_TABULAR_PROVIDERS`, `ORT_PACKAGE`, `SUPPORTED_COMPACT_SCHEMA`
+
+**Types** (12): `CompactKind`, `CompactPredictorInfo`, `FeatureRow`, `ModelCacheOptions`, `PredictedLabel`, `TabularModelSource`, `TabularPrediction`, `TabularPredictorInfo`, `TabularPredictorOptions`, `TabularPredictorStatus`, `UseTabularPredictorOptions`, `UseTabularPredictorResult`
 
 ## `tempest-react-native-sdk/telemetry`
 
@@ -688,15 +692,15 @@ Computer vision post-processing (YOLO, NMS, labels).
 
 **Import:** `import { ... } from 'tempest-react-native-sdk/vision';`
 
-**Optional peers needed:** none besides the required ones.
+**Optional peers needed:** `onnxruntime-react-native`
 
-**Components and classes** (3): `BoundingBox`, `LabelMapError`, `OrtVisionError`
+**Components and classes** (24): `BoundingBox`, `Boxes`, `ClassificationResults`, `Classifier`, `DetectionResults`, `Detector`, `ImageLoadError`, `InferenceError`, `LabelMapError`, `Mask`, `Masks`, `ModelLoadError`, `NoDetectionsError`, `OrtRuntimeUnavailableError`, `OrtSession`, `OrtVisionError`, `Probs`, `ProviderNotAvailableError`, `RGBImage`, `SegmentationResults`, `Segmenter`, `SpeedTimer`, `TensorBufferPool`, `VisionTask`
 
-**Functions** (10): `batchedNms`, `decodeYolo`, `decodeYoloAnchors`, `defaultLabels`, `isUltralyticsClassifier`, `nms`, `resolveLabels`, `resolveNormalization`, `softmax`, `topK`
+**Functions** (39): `asFloat32Array`, `batchedNms`, `classificationNumClasses`, `declaredShapesFrom`, `decodeUtf8`, `decodeYolo`, `decodeYoloAnchors`, `decodeYoloSeg`, `defaultLabels`, `detectionNumClasses`, `fromCv2`, `isOrtRuntimeAvailable`, `isUltralyticsClassifier`, `letterbox`, `letterboxToTensorData`, `loadImage`, `loadOrtRuntime`, `modelNames`, `nms`, `normalize`, `parseNames`, `readModelMetadata`, `requireDetections`, `resize`, `resizeToTensorData`, `resolveInputSize`, `resolveLabels`, `resolveNormalization`, `segmentationNumClasses`, `softmax`, `spatialInputSize`, `toCHW`, `toCv2`, `toFloat32`, `toFloat32Tensor`, `toTensor`, `topK`, `writePlanarFloat32`, `zeroTensorData`
 
-**Constants** (6): `COCO_CLASSES`, `CUSTOM_NORMALIZATION`, `IDENTITY_MEAN`, `IDENTITY_STD`, `IMAGENET_MEAN`, `IMAGENET_STD`
+**Constants** (12): `COCO_CLASSES`, `CUSTOM_NORMALIZATION`, `DEFAULT_MODEL_CACHE`, `DEFAULT_PROVIDERS`, `DEFAULT_TENSOR_TYPE`, `GRAPH_OPTIMIZATION_KEY`, `IDENTITY_MEAN`, `IDENTITY_STD`, `IMAGENET_MEAN`, `IMAGENET_STD`, `ORT_PACKAGE`, `QUANTIZATION_KEY`
 
-**Types** (9): `DecodeYoloAnchorsOptions`, `DecodeYoloOptions`, `DecodedAnchors`, `DecodedDetection`, `LabelSpec`, `Normalization`, `ResolveLabelsOptions`, `ResolvedNormalization`, `TopKResult`
+**Types** (43): `ClassProbability`, `ClassificationResult`, `ClassifierOptions`, `ClassifierPredictOptions`, `DeclaredDim`, `DeclaredShape`, `DecodeYoloAnchorsOptions`, `DecodeYoloOptions`, `DecodeYoloSegOptions`, `DecodedAnchors`, `DecodedDetection`, `DecodedSegmentation`, `DetectionResult`, `DetectorHead`, `DetectorOptions`, `DetectorPredictOptions`, `FusedLetterboxResult`, `FusedResizeResult`, `ImageInput`, `LabelSpec`, `LetterboxResult`, `ModelSource`, `Normalization`, `OrtInferenceSession`, `OrtRuntime`, `OrtSessionOptions`, `OrtTensor`, `OrtTensorConstructor`, `OrtTensorData`, `OrtTensorType`, `OrtValueMetadata`, `PixelData`, `PixelFormat`, `ProviderSpec`, `ResolveInputSizeOptions`, `ResolveLabelsOptions`, `ResolvedNormalization`, `SegmentationResult`, `SegmenterHead`, `SegmenterOptions`, `SegmenterPredictOptions`, `Speed`, `TopKResult`
 
 ## `tempest-react-native-sdk/webrtc`
 

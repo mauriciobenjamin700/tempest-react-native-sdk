@@ -12,6 +12,7 @@ First public release.
 - Domain subpaths (`tempest-react-native-sdk/<name>`) instead of a single namespace: `ui`, `hooks`, `animated`, `media`, `audio`, `camera`, `capture`, `geo`, `push`, `share`, `speech`, `imaging`, `offline`, `ws`, `http`, `auth`, `oauth`, `payments`, `telemetry`, `perf`, `screens`, `layouts`, `router`, `forms`, `charts`, `data`, `query`, `store`, `i18n`, `icons`, `logger`, `error-boundary`, `feature-flags`, `access`, `br`, `sse`, `utils`, `vision`, `tabular`, `webrtc`, `testing`, plus the platform entries `ios` and `android`.
 - Components and hooks mirroring `tempest-react-sdk` on Android, iOS and web (see the parity table in the docs).
 - Only the root and `/ui` peers are required; every other native module is an optional peer, needed only by the subpath that imports it.
+- On-device ONNX inference: `Classifier`, `Detector` and `Segmenter` in `/vision`, `TabularPredictor` and `useTabularPredictor` in `/tabular`, over the optional peer `onnxruntime-react-native` (loaded lazily: without it the subpaths still bundle and throw `OrtRuntimeUnavailableError` on use).
 - Jest preset (`preset: 'tempest-react-native-sdk'`) and testing helpers (`renderWithTempestProviders`, `createTempestWrapper`, `createMockHandlers`).
 - ESM, CommonJS and TypeScript declaration builds.
 

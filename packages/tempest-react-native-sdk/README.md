@@ -75,7 +75,8 @@ The root exports the core (theme, styles, providers, preferences store, storage)
 | `/screens` | Onboarding, home and settings screens | `expo-constants`, `react-native-reanimated`, `react-native-worklets` |
 | `/ios` | iOS-only (SwiftUI, Liquid Glass, SF Symbols, haptics) | `@expo/ui`, `expo-glass-effect`, `expo-symbols`, `expo-haptics` |
 | `/android` | Android-only (Jetpack Compose) | `@expo/ui` |
-| `/vision`, `/tabular` | On-device ML helpers | see the docs |
+| `/vision` | `Classifier`, `Detector`, `Segmenter`, pre/post-processing (on-device ONNX) | `onnxruntime-react-native` (inference only) |
+| `/tabular` | `TabularPredictor`, `useTabularPredictor`, `CompactPredictor` | `onnxruntime-react-native` (ONNX models only) |
 | `/testing` | `renderWithTempestProviders`, mock handlers | `@testing-library/react-native` |
 | `/access`, `/br`, `/charts`, `/data`, `/error-boundary`, `/feature-flags`, `/forms`, `/i18n`, `/icons`, `/layouts`, `/logger`, `/query`, `/router`, `/sse`, `/store`, `/utils`, `/webrtc` | Pure JS or required peers only | — |
 
