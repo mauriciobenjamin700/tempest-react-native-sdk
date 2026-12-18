@@ -1,8 +1,10 @@
 export {
+  BottomSheet as SwiftBottomSheet,
   Button as SwiftButton,
   ContextMenu as SwiftContextMenu,
   DatePicker as SwiftDatePicker,
   Divider as SwiftDivider,
+  Group as SwiftGroup,
   Host,
   Menu as SwiftMenu,
   Picker as SwiftPicker,
@@ -14,7 +16,11 @@ export {
   accessibilityLabel,
   datePickerStyle,
   disabled,
+  interactiveDismissDisabled,
   labelsHidden,
   pickerStyle,
+  preferredColorScheme,
+  presentationDetents,
+  presentationDragIndicator,
   tag,
 } from '@expo/ui/swift-ui/modifiers';

@@ -114,7 +114,7 @@ const DESCRIPTIONS = {
   i18n: ['Internacionalização: `I18nProvider`, `useTranslate`, locale do aparelho.', 'Internationalization: `I18nProvider`, `useTranslate`, device locale.'],
   icons: ['Registro de ícones sob demanda e mapeamento de Material Symbols.', 'On-demand icon registry and Material Symbols mapping.'],
   imaging: ['Redimensionar, recortar, girar e comprimir imagens.', 'Resize, crop, rotate and compress images.'],
-  ios: ['APIs só do iOS: controles SwiftUI, Liquid Glass, SF Symbols, haptics.', 'iOS-only APIs: SwiftUI controls, Liquid Glass, SF Symbols, haptics.'],
+  ios: ['APIs só do iOS: controles SwiftUI, sheet nativo com detents, Liquid Glass, SF Symbols, haptics.', 'iOS-only APIs: SwiftUI controls, native sheet with detents, Liquid Glass, SF Symbols, haptics.'],
   layouts: ['Layouts de app: `AppTabs`, `ScreenLayout`, `BootScreen`.', 'App layouts: `AppTabs`, `ScreenLayout`, `BootScreen`.'],
   logger: ['Logger estruturado com sinks.', 'Structured logger with sinks.'],
   oauth: ['Callback de OAuth (leitura e troca de código).', 'OAuth callback (read params and exchange the code).'],

@@ -237,7 +237,9 @@ const styles = StyleSheet.create({
 
 ??? info "What else is in `/ios`"
     Real SwiftUI controls via `@expo/ui`: `DatePicker`, `Select`, `Switch` and
-    `ContextMenu`; `GlassSurface` and `useLiquidGlass` for iOS 26 Liquid Glass; `SFSymbol`
+    `ContextMenu`; `NativeSheet`, the SwiftUI sheet with detents (`medium`, `large`, a
+    fraction or a fixed height), grabber and swipe to dismiss; `GlassSurface` and
+    `useLiquidGlass` for iOS 26 Liquid Glass; `SFSymbol`
     with typed names (a typo doesn't compile).
 
 ??? info "What else is in `/android`"

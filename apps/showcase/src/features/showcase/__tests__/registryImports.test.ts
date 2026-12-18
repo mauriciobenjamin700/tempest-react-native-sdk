@@ -30,12 +30,21 @@ function exportedNames(subpath: string): Set<string> {
 }
 
 describe('showcase registry imports', () => {
+  /**
+   * The badge names the subpath of the snippet's first import, and when the
+   * snippet imports any component that first import must be one, so the badge
+   * points at the demo's component rather than at a helper hook.
+   */
   it.each(SHOWCASE_REGISTRY.map((item) => [item.slug, item] as const))(
     '%s shows the subpath its snippet imports, and that subpath exports the names',
     (_slug, item) => {
       const imports = [...item.snippet.matchAll(/import\s+\{([^}]*)\}\s+from\s+'(tempest-react-native-sdk[^']*)'/g)];
       expect(imports.length).toBeGreaterThan(0);
       expect(item.importPath).toBe(imports[0][2]);
+      const hasComponent = (names: string): boolean => /(^|[\s,{])[A-Z][A-Za-z0-9]*[a-z]/.test(names);
+      if (imports.some(([, names]) => hasComponent(names))) {
+        expect([item.slug, hasComponent(imports[0][1])]).toEqual([item.slug, true]);
+      }
       for (const [, names, subpath] of imports) {
         const exported = exportedNames(subpath);
         for (const name of names.split(',').map((part) => part.replace(/^\s*type\s+/, '').trim()).filter(Boolean)) {

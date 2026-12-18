@@ -16,6 +16,7 @@ jest.mock('tempest-react-native-sdk/ios', () => {
     ContextMenu: stub('ContextMenu'),
     DatePicker: stub('DatePicker'),
     GlassSurface: stub('GlassSurface'),
+    NativeSheet: stub('NativeSheet'),
     Select: stub('Select'),
     SFSymbol: stub('SFSymbol'),
     Switch: stub('Switch'),
@@ -36,6 +37,7 @@ describe('IOSNativeDemo', () => {
     expect(getByText('ios:DatePicker')).toBeTruthy();
     expect(getAllByText('ios:Select')).toHaveLength(2);
     expect(getByText('ios:ContextMenu')).toBeTruthy();
+    expect(getByText('ios:NativeSheet')).toBeTruthy();
     expect(queryByText('Disponível apenas no iOS')).toBeNull();
   });
 

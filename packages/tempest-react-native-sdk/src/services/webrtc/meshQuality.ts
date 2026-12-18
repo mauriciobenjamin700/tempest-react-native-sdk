@@ -1,4 +1,7 @@
-import type { MeshQuality } from './types';
+import type { MeshSlot } from './meshTypes';
+import type { WebRtcTransceiverLike } from './runtimeTypes';
+import { setSenderBitrate } from './senderBitrate';
+import type { MeshQuality, WebRtcSenderLike, WebRtcSendParametersLike } from './types';
 
 /** Uplink assumed available when the caller names no budget, in kbps. */
 const DEFAULT_UPLINK_BUDGET_KBPS = 6000;
@@ -94,4 +97,74 @@ export function resolveDegradation(
 
   const budget = Math.max(...caps.filter((cap): cap is number => cap !== null));
   return budget >= floor ? 'maintain-framerate' : 'maintain-resolution';
+}
+
+/**
+ * Read a video sender's parameters back with the motion settings written on.
+ *
+ * Read fresh on every call because `setParameters` only accepts the object the
+ * same sender's `getParameters` returned, so a rejected attempt cannot be
+ * retried with the object that was rejected.
+ *
+ * @param sender - The video sender to read from.
+ * @param degradation - What to give up first, or `undefined` to leave it alone.
+ * @param fps - Frame ceiling, or `undefined` to leave it alone.
+ * @returns Parameters ready to be written back to `sender`.
+ */
+function videoParameters(
+  sender: WebRtcSenderLike,
+  degradation: RTCDegradationPreference | undefined,
+  fps: number | undefined
+): WebRtcSendParametersLike {
+  const params = sender.getParameters();
+  if (degradation !== undefined) params.degradationPreference = degradation;
+  if (fps !== undefined) {
+    for (const encoding of params.encodings ?? []) encoding.maxFramerate = fps;
+  }
+  return params;
+}
+
+/**
+ * Write the quality settings onto one link's senders.
+ *
+ * `degradationPreference` goes only on video. When a sender refuses it, the
+ * write is retried with the frame ceiling alone, so the cap is not lost to an
+ * objection about something else; when it refuses both, the bitrate cap
+ * written before still applies.
+ *
+ * @param transceivers - The link's transceivers, in slot order.
+ * @param slots - The slot list those transceivers were allocated from.
+ * @param effective - Caps after the room's division.
+ * @param degradation - Already resolved against the fluid floor.
+ */
+export async function applyQualityToLink(
+  transceivers: readonly WebRtcTransceiverLike[],
+  slots: readonly MeshSlot[],
+  effective: MeshQuality,
+  degradation: RTCDegradationPreference | undefined
+): Promise<void> {
+  for (const [index, slot] of slots.entries()) {
+    const sender = transceivers[index]?.sender;
+    if (!sender) continue;
+
+    if (slot.kind === 'audio') {
+      const bps = effective.audio?.[slot.name];
+      if (bps !== undefined) await setSenderBitrate(sender, bps);
+      continue;
+    }
+
+    const kbps = effective.video?.[slot.name];
+    if (kbps !== undefined) await setSenderBitrate(sender, kbps === null ? null : kbps * 1000);
+
+    if (degradation === undefined && effective.maxFramerate === undefined) continue;
+    try {
+      await sender.setParameters(videoParameters(sender, degradation, effective.maxFramerate));
+    } catch {
+      try {
+        await sender.setParameters(videoParameters(sender, undefined, effective.maxFramerate));
+      } catch {
+        continue;
+      }
+    }
+  }
 }

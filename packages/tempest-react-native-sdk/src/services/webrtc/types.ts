@@ -11,12 +11,36 @@ export interface WebRtcDescriptionTarget {
   setLocalDescription(description: RTCSessionDescriptionInit): Promise<void>;
 }
 
+/**
+ * One encoding of a sender's parameters, as far as the SDK writes it.
+ *
+ * `null` is allowed because `react-native-webrtc`'s encodings report an unset
+ * cap as `null` where the DOM leaves the member out.
+ */
+export interface WebRtcEncodingLike {
+  /** Bitrate ceiling, in bits per second. */
+  maxBitrate?: number | null;
+  /** Frame-rate ceiling. */
+  maxFramerate?: number | null;
+}
+
+/**
+ * Send parameters, structurally: what both a DOM `RTCRtpSendParameters` and a
+ * `react-native-webrtc` one carry and the SDK reads or writes.
+ */
+export interface WebRtcSendParametersLike {
+  /** One entry per encoding; empty before negotiation. */
+  encodings?: WebRtcEncodingLike[];
+  /** What a video encoder gives up first; `null` in `react-native-webrtc` when unset. */
+  degradationPreference?: string | null;
+}
+
 /** The part of an `RTCRtpSender` that `setSenderBitrate` touches. */
 export interface WebRtcSenderLike {
   /** Reads the current send parameters. */
-  getParameters(): RTCRtpSendParameters;
+  getParameters(): WebRtcSendParametersLike;
   /** Writes back the object `getParameters` returned. */
-  setParameters(parameters: RTCRtpSendParameters): Promise<void>;
+  setParameters(parameters: WebRtcSendParametersLike): Promise<void>;
 }
 
 /**
