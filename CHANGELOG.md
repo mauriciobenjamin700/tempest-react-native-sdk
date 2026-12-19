@@ -2,6 +2,12 @@
 
 All notable changes to `tempest-react-native-sdk` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `NotFoundPage` and `NotFoundPageProps` in `tempest-react-native-sdk/screens`, ready for Expo Router's `+not-found.tsx`, with configurable copy/icon, `showPath`, `homeHref` and history-aware back navigation. (#70)
+
 ## [0.1.0] — 2026-12-17
 
 First public release.
