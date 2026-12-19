@@ -1,6 +1,6 @@
 import { ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { type PropsWithChildren, type ReactNode, useMemo } from 'react';
+import { type PropsWithChildren, type ReactNode, useEffect, useMemo } from 'react';
 
 import {
   ErrorBoundary,
@@ -17,6 +17,7 @@ import {
   TempestProvider,
   type TempestProviderProps,
 } from './TempestProvider';
+import { syncSystemBars } from './systemBars';
 
 /**
  * Theme config of {@link AppProviders}, the native counterpart of the web
@@ -70,6 +71,10 @@ function NavigationThemeBridge({ children }: PropsWithChildren) {
   const theme = useTheme();
 
   const navigationTheme = useMemo(() => createNavigationTheme(theme), [theme]);
+
+  useEffect(() => {
+    syncSystemBars(theme.mode, theme.colors.background);
+  }, [theme.mode, theme.colors.background]);
 
   return (
     <ThemeProvider value={navigationTheme}>

@@ -2,6 +2,12 @@
 
 All notable changes to `tempest-react-native-sdk` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- Sync the Android navigation bar style (`expo-navigation-bar`, optional peer) and root window background (`expo-system-ui`, optional peer) with the resolved theme in `AppProviders`, and paint the resolved background on the `TempestProvider` root view to prevent edge-to-edge navigation bar glitches on Redmi/MIUI/HyperOS devices. (#81)
+
 ## [0.1.0] — 2026-12-17
 
 First public release.

@@ -60,7 +60,7 @@ Núcleo: tema, tokens, `TempestProvider`, `AppProviders`, preferências do usuá
 
 **Importação:** `import { ... } from 'tempest-react-native-sdk';`
 
-**Peers opcionais necessários:** nenhum além dos obrigatórios.
+**Peers opcionais necessários:** `expo-navigation-bar`, `expo-system-ui`
 
 **Componentes e classes** (16): `AppProviders`, `Breakpoints`, `FocusRing`, `Fonts`, `Motion`, `Palette`, `Radius`, `Shadows`, `SpaceScale`, `Spacing`, `TempestProvider`, `ThemeModeContext`, `TypographyScale`, `UserPreferencesContext`, `UserPreferencesProvider`, `ZIndex`
 

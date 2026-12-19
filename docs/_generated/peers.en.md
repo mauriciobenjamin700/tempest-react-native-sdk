@@ -1,5 +1,6 @@
 | Subpath | Also install |
 | --- | --- |
+| `tempest-react-native-sdk` | `expo-navigation-bar` `expo-system-ui` |
 | `tempest-react-native-sdk/android` | `@expo/ui` |
 | `tempest-react-native-sdk/animated` | `react-native-reanimated` `react-native-worklets` |
 | `tempest-react-native-sdk/audio` | `expo-audio` |
