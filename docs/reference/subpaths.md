@@ -18,7 +18,7 @@ Cada seção é um ponto de entrada do pacote. Importe só do subpath que você 
 | [`tempest-react-native-sdk/br`](#tempest-react-native-sdkbr) | Utilitários brasileiros: Pix, boleto, chave NF-e, feriados, UFs e municípios. | 105 |
 | [`tempest-react-native-sdk/camera`](#tempest-react-native-sdkcamera) | Câmera embutida, leitor de código de barras e adapters de captura. | 19 |
 | [`tempest-react-native-sdk/capture`](#tempest-react-native-sdkcapture) | Normalização de formatos de código de barras entre web e `expo-camera`. | 9 |
-| [`tempest-react-native-sdk/charts`](#tempest-react-native-sdkcharts) | Gráficos SVG (linha, área, barra, pizza) que seguem o tema. | 13 |
+| [`tempest-react-native-sdk/charts`](#tempest-react-native-sdkcharts) | Gráficos SVG (linha, área, barra, pizza) que seguem o tema. | 25 |
 | [`tempest-react-native-sdk/data`](#tempest-react-native-sdkdata) | Data provider estilo CRUD em cima do query client (`useList`, `useOne`...). | 25 |
 | [`tempest-react-native-sdk/error-boundary`](#tempest-react-native-sdkerror-boundary) | `ErrorBoundary` e `useErrorHandler`. | 4 |
 | [`tempest-react-native-sdk/feature-flags`](#tempest-react-native-sdkfeature-flags) | Feature flags com adapters em memória, GrowthBook e LaunchDarkly. | 12 |
@@ -198,13 +198,15 @@ Gráficos SVG (linha, área, barra, pizza) que seguem o tema.
 
 **Peers opcionais necessários:** nenhum além dos obrigatórios.
 
-**Componentes e classes** (4): `AreaChart`, `BarChart`, `LineChart`, `PieChart`
+**Componentes e classes** (5): `AreaChart`, `BarChart`, `LineChart`, `PieChart`, `RadarChart`
 
 **Hooks** (2): `useChartChrome`, `useChartColors`
 
-**Constantes** (1): `DEFAULT_CHART_COLORS`
+**Funções** (3): `divergingScale`, `scaleSteps`, `sequentialScale`
 
-**Tipos** (6): `CartesianAxisChartProps`, `CartesianChartProps`, `ChartChrome`, `ChartData`, `PieChartProps`, `ValueAxisProps`
+**Constantes** (6): `DEFAULT_CHART_COLORS`, `DIVERGING_SCALE_PALETTES`, `DIVERGING_STEP_COUNT`, `ORDINAL_START_STEP`, `SEQUENTIAL_SCALE_PALETTES`, `SEQUENTIAL_STEP_COUNT`
+
+**Tipos** (9): `CartesianAxisChartProps`, `CartesianChartProps`, `ChartChrome`, `ChartColorToken`, `ChartData`, `DivergingScaleOptions`, `PieChartProps`, `SequentialScaleOptions`, `ValueAxisProps`
 
 ## `tempest-react-native-sdk/data`
 
