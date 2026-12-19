@@ -33,3 +33,6 @@ export {
 } from '../features/settings/components/UserProfileCard';
 
 export { SettingsScreen } from '../features/settings/screens/SettingsScreen';
+
+export { ErrorPage } from '../features/errorPage';
+export { type ErrorPageProps } from '../features/errorPage/types';

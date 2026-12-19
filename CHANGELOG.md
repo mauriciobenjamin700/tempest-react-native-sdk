@@ -2,6 +2,12 @@
 
 All notable changes to `tempest-react-native-sdk` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `ErrorPage` and `ErrorPageProps` in `tempest-react-native-sdk/screens`, compatible with `<ErrorBoundary fallback={ErrorPage} />`, supporting HTTP status variants (`HttpError`), hidden-by-default technical details with clipboard copy, and retry/home actions. (#71)
+
 ## [0.1.0] — 2026-12-17
 
 First public release.
