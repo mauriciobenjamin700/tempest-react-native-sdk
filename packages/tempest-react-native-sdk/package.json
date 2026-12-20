@@ -268,6 +268,7 @@
     "@solar-icons/react-native": ">=2.8.0",
     "@testing-library/react-native": ">=14.1.0",
     "expo": ">=58.1.0",
+    "expo-application": ">=58.0.0",
     "expo-audio": ">=58.0.0",
     "expo-auth-session": ">=58.0.0",
     "expo-camera": ">=58.0.0",
@@ -293,6 +294,7 @@
     "expo-status-bar": ">=58.0.0",
     "expo-symbols": ">=58.0.0",
     "expo-system-ui": ">=58.0.0",
+    "expo-updates": ">=58.0.0",
     "expo-video": ">=58.0.0",
     "expo-web-browser": ">=58.1.0",
     "jest-expo": ">=58.0.0",
@@ -315,6 +317,9 @@
       "optional": true
     },
     "expo": {
+      "optional": true
+    },
+    "expo-application": {
       "optional": true
     },
     "expo-audio": {
@@ -372,6 +377,7 @@
       "optional": true
     },
     "expo-system-ui": {
+    "expo-updates": {
       "optional": true
     },
     "expo-video": {

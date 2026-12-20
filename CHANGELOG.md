@@ -19,6 +19,9 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 ### Added
 
 - `PermissionPage`, `usePermissionStatus` and `PermissionModuleUnavailableError` in `tempest-react-native-sdk/screens` for camera, microphone, location and notifications, with lazy optional Expo module loading, permanent-denial Settings shortcut and `AppState` re-check. (#72)
+### Added
+
+- `ForceUpdatePage`, `MaintenancePage` and `compareVersions` in `tempest-react-native-sdk/screens`, with store links by platform, optional OTA reload (`expo-updates`), version reading (`expo-application`), and Android back-button blocking when non-dismissible. (#73)
 
 ## [0.1.0] — 2026-12-17
 

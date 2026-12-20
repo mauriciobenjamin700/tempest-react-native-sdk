@@ -17,6 +17,7 @@
 | `tempest-react-native-sdk/perf` | `expo-device` |
 | `tempest-react-native-sdk/push` | `expo-notifications` |
 | `tempest-react-native-sdk/screens` | `expo-audio` `expo-camera` `expo-constants` `expo-location` `expo-notifications` `react-native-reanimated` `react-native-worklets` |
+| `tempest-react-native-sdk/screens` | `expo-application` `expo-constants` `expo-updates` `react-native-reanimated` `react-native-worklets` |
 | `tempest-react-native-sdk/share` | `expo-sharing` |
 | `tempest-react-native-sdk/speech` | `expo-speech` |
 | `tempest-react-native-sdk/sse` | `expo` |
