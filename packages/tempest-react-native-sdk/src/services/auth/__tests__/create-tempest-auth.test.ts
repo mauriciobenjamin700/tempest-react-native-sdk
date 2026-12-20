@@ -1,4 +1,5 @@
 import { createMemoryStorage } from '../../../storage/memoryStorage';
+import { SessionSupersededError } from '../with-session';
 import {
   InvalidAuthResponseError,
   createTempestAuth,
@@ -142,5 +143,119 @@ describe('createTempestAuth', () => {
     expect(t2).toBe('tok-2');
     expect(logoutBodies).toEqual([{ refresh_token: 'ref-2' }]);
     expect(auth.getToken()).toBeNull();
+  });
+
+  it('keeps session and refresh token on transient 5xx or network refresh failures', async () => {
+    const storage = createMemoryStorage();
+    let mode: 'ok' | '500' | '401' = 'ok';
+    const onSessionEnd = jest.fn();
+    const fetcher = jest.fn<Promise<Response>, [RequestInfo | URL, RequestInit | undefined]>(
+      async (url) => {
+        if (String(url).endsWith('/api/auth/login')) {
+          return jsonResponse({ access_token: 'tok-1', refresh_token: 'ref-1' });
+        }
+        if (mode === '500') return jsonResponse({ detail: 'down' }, 500);
+        if (mode === '401') return jsonResponse({ detail: 'revoked' }, 401);
+        return jsonResponse({ access_token: 'tok-2', refresh_token: 'ref-2' });
+      },
+    );
+
+    const auth = createTempestAuth<User>({
+      baseURL: 'https://api.example.com',
+      storage,
+      fetcher,
+      onSessionEnd,
+    });
+
+    await auth.login({ email: 'a@b.com', password: 'x' });
+    mode = '500';
+    await expect(auth.refresh()).rejects.toThrow();
+    expect(auth.getToken()).toBe('tok-1');
+    expect(await storage.getItem('tempest-auth:refresh-token')).toBe('ref-1');
+    expect(onSessionEnd).not.toHaveBeenCalled();
+
+    mode = '401';
+    await expect(auth.refresh()).rejects.toThrow();
+    expect(auth.getToken()).toBeNull();
+    expect(await storage.getItem('tempest-auth:refresh-token')).toBeNull();
+    expect(onSessionEnd).toHaveBeenCalledWith('refresh-failed');
+  });
+
+  it('does not leave a half-installed token when restore fails fetching user and skips parseUser without mePath', async () => {
+    const storage = createMemoryStorage();
+    await storage.setItem('tempest-auth:refresh-token', 'ref-1');
+    const failMe = jest.fn<Promise<Response>, [RequestInfo | URL, RequestInit | undefined]>(
+      async (url) => {
+        if (String(url).endsWith('/api/auth/refresh')) {
+          return jsonResponse({ access_token: 'tok-new', refresh_token: 'ref-2' });
+        }
+        return jsonResponse({ detail: 'boom' }, 500);
+      },
+    );
+
+    const authWithMe = createTempestAuth<User>({
+      baseURL: 'https://api.example.com',
+      mePath: '/api/auth/me',
+      storage,
+      fetcher: failMe,
+    });
+
+    expect(await authWithMe.restore()).toBeNull();
+    expect(authWithMe.getToken()).toBeNull();
+    expect(await storage.getItem('tempest-auth:refresh-token')).toBeNull();
+
+    const parseUser = jest.fn();
+    const storageNoMe = createMemoryStorage();
+    await storageNoMe.setItem('tempest-auth:refresh-token', 'ref-1');
+    const authNoMe = createTempestAuth<User>({
+      baseURL: 'https://api.example.com',
+      storage: storageNoMe,
+      parseUser,
+      fetcher: async () => jsonResponse({ access_token: 'tok-only' }),
+    });
+
+    await authNoMe.restore();
+    expect(parseUser).not.toHaveBeenCalled();
+    expect(authNoMe.getToken()).toBe('tok-only');
+  });
+
+  it('aborts login when logout runs concurrently and clears stale refresh token when login omits one', async () => {
+    const storage = createMemoryStorage();
+    let resolveLogin!: (res: Response) => void;
+    let markStarted!: () => void;
+    const started = new Promise<void>((resolve) => {
+      markStarted = resolve;
+    });
+
+    const auth = createTempestAuth<User>({
+      baseURL: 'https://api.example.com',
+      storage,
+      fetcher: async () => {
+        markStarted();
+        return new Promise<Response>((resolve) => {
+          resolveLogin = resolve;
+        });
+      },
+    });
+
+    const loginPromise = auth.login({ email: 'a@b.com', password: 'x' });
+    await started;
+    const logoutPromise = auth.logout();
+    resolveLogin(jsonResponse({ access_token: 'tok-stale', refresh_token: 'ref-stale' }));
+
+    await expect(loginPromise).rejects.toThrow(SessionSupersededError);
+    await logoutPromise;
+    expect(auth.getToken()).toBeNull();
+
+    const storage2 = createMemoryStorage();
+    await storage2.setItem('tempest-auth:refresh-token', 'old-ref');
+    const auth2 = createTempestAuth<User>({
+      baseURL: 'https://api.example.com',
+      storage: storage2,
+      fetcher: async () => jsonResponse({ access_token: 'tok-no-ref' }),
+    });
+
+    await auth2.login({ email: 'b@b.com', password: 'y' });
+    expect(await storage2.getItem('tempest-auth:refresh-token')).toBeNull();
   });
 });

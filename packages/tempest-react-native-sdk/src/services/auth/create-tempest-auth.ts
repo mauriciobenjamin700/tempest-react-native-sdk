@@ -1,5 +1,6 @@
 import type { StorageAdapter } from '../../storage/types';
 import { createApiClient, type ApiClient, type ApiClientConfig } from '../http';
+import { TempestApiError } from '../http/errors';
 import { SessionSupersededError } from './with-session';
 import {
   createAuthStore,
@@ -186,29 +187,51 @@ export function createTempestAuth<TUser, TCredentials = { email: string; passwor
     onSessionEnd?.(reason);
   };
 
+  const shouldClearOnRefreshError = (error: unknown): boolean => {
+    if (error instanceof InvalidAuthResponseError) return true;
+    if (error instanceof TempestApiError) {
+      return error.status === 401 || error.status === 403;
+    }
+    return false;
+  };
+
+  const redeemRefresh = async (commitToken: boolean): Promise<{ token: string; refreshToken?: string }> => {
+    const expectedEpoch = sessionEpoch;
+    const currentRefresh = await readRefreshToken();
+    if (expectedEpoch !== sessionEpoch) {
+      throw new SessionSupersededError();
+    }
+    if (!currentRefresh) {
+      await clearLocalSession('refresh-failed');
+      throw new InvalidAuthResponseError('No refresh token available.');
+    }
+    const raw = await api.post<unknown>(refreshPath, {
+      body: refreshBody(currentRefresh),
+      skipAuth: true,
+    });
+    if (expectedEpoch !== sessionEpoch) {
+      throw new SessionSupersededError();
+    }
+    const parsed = parseTokens(raw);
+    if (!parsed.token || typeof parsed.token !== 'string') {
+      throw new InvalidAuthResponseError('Refresh response is missing a valid access_token.');
+    }
+    if (commitToken) {
+      await writeRefreshToken(parsed.refreshToken);
+      if (expectedEpoch !== sessionEpoch) {
+        throw new SessionSupersededError();
+      }
+      state().setToken(parsed.token);
+    }
+    return parsed;
+  };
+
   const performRefresh = async (): Promise<string> => {
     if (inFlightRefresh) return inFlightRefresh;
     const expectedEpoch = sessionEpoch;
 
     const run = (async (): Promise<string> => {
-      const currentRefresh = await readRefreshToken();
-      if (!currentRefresh) {
-        await clearLocalSession('refresh-failed');
-        throw new InvalidAuthResponseError('No refresh token available.');
-      }
-      const raw = await api.post<unknown>(refreshPath, {
-        body: refreshBody(currentRefresh),
-        skipAuth: true,
-      });
-      if (expectedEpoch !== sessionEpoch) {
-        throw new SessionSupersededError();
-      }
-      const parsed = parseTokens(raw);
-      if (!parsed.token || typeof parsed.token !== 'string') {
-        throw new InvalidAuthResponseError('Refresh response is missing a valid access_token.');
-      }
-      await writeRefreshToken(parsed.refreshToken);
-      state().setToken(parsed.token);
+      const parsed = await redeemRefresh(true);
       return parsed.token;
     })();
 
@@ -216,7 +239,11 @@ export function createTempestAuth<TUser, TCredentials = { email: string; passwor
     try {
       return await run;
     } catch (error) {
-      if (expectedEpoch === sessionEpoch && !(error instanceof SessionSupersededError)) {
+      if (
+        expectedEpoch === sessionEpoch &&
+        !(error instanceof SessionSupersededError) &&
+        shouldClearOnRefreshError(error)
+      ) {
         await clearLocalSession('refresh-failed');
       }
       throw error;
@@ -256,19 +283,34 @@ export function createTempestAuth<TUser, TCredentials = { email: string; passwor
 
   const login = async (credentials: TCredentials): Promise<TUser | null> => {
     pendingSignIn = true;
+    const expectedEpoch = sessionEpoch;
     try {
       const raw = await api.post<unknown>(loginPath, {
         body: credentials,
         skipAuth: true,
       });
+      if (expectedEpoch !== sessionEpoch) {
+        throw new SessionSupersededError();
+      }
       const parsed = parseTokens(raw);
       if (!parsed.token || typeof parsed.token !== 'string') {
         throw new InvalidAuthResponseError('Login response is missing a valid access_token.');
       }
       const user = await fetchUser(parsed.token, raw);
+      if (expectedEpoch !== sessionEpoch) {
+        throw new SessionSupersededError();
+      }
 
       sessionEpoch += 1;
-      await writeRefreshToken(parsed.refreshToken);
+      const commitEpoch = sessionEpoch;
+      if (parsed.refreshToken) {
+        await writeRefreshToken(parsed.refreshToken);
+      } else {
+        await clearRefreshToken();
+      }
+      if (commitEpoch !== sessionEpoch) {
+        throw new SessionSupersededError();
+      }
       if (user !== null) {
         state().setSession({ user, token: parsed.token });
       } else {
@@ -303,14 +345,30 @@ export function createTempestAuth<TUser, TCredentials = { email: string; passwor
   const restore = async (): Promise<TUser | null> => {
     const storedRefresh = await readRefreshToken();
     if (!storedRefresh) return null;
+    const expectedEpoch = sessionEpoch;
     try {
-      const token = await performRefresh();
-      const user = await fetchUser(token, null);
+      const parsed = await redeemRefresh(false);
+      if (expectedEpoch !== sessionEpoch) {
+        throw new SessionSupersededError();
+      }
+      const user = mePath ? await fetchUser(parsed.token, null) : null;
+      if (expectedEpoch !== sessionEpoch) {
+        throw new SessionSupersededError();
+      }
+      await writeRefreshToken(parsed.refreshToken);
+      if (expectedEpoch !== sessionEpoch) {
+        throw new SessionSupersededError();
+      }
       if (user !== null) {
-        state().setUser(user);
+        state().setSession({ user, token: parsed.token });
+      } else {
+        state().setToken(parsed.token);
       }
       return user;
     } catch {
+      if (expectedEpoch === sessionEpoch) {
+        await clearLocalSession('refresh-failed');
+      }
       return null;
     }
   };
