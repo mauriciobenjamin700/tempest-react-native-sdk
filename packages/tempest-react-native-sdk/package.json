@@ -1,6 +1,6 @@
 {
   "name": "tempest-react-native-sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "App shell, design system and native adapters for Expo / React Native, mirroring tempest-react-sdk.",
   "license": "MIT",
   "author": "Mauricio Benjamin <mauriciobenjamin700@gmail.com>",
