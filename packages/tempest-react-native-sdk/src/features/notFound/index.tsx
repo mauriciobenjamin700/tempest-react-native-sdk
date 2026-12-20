@@ -4,8 +4,10 @@ import { View } from 'react-native';
 import { ScreenLayout } from '../../layouts/ScreenLayout';
 import { Button } from '../../shared/components/ui/Button';
 import { EmptyState } from '../../shared/components/ui/EmptyState';
+import { Icon } from '../../shared/components/ui/Icon';
 import { ThemedText } from '../../shared/components/ui/ThemedText';
 import { useStyles } from '../../shared/hooks/useStyles';
+import { useTheme } from '../../shared/hooks/useTheme';
 
 import { createStyles } from './styles.module';
 import type { NotFoundPageProps } from './types';
@@ -18,14 +20,8 @@ const DEFAULT_BACK_LABEL = 'Voltar';
 /**
  * Ready-made screen for unmatched routes (`src/app/+not-found.tsx`).
  *
- * Reuses `ScreenLayout`, `EmptyState` and `Button` with safe-area insets.
- * Shows the secondary "Voltar" button only when `onGoBack` is provided or
- * `router.canGoBack()` reports history.
- *
- * @example
- * export default function NotFound() {
- *   return <NotFoundPage showPath />;
- * }
+ * Groups the primary and secondary actions side by side below the optional
+ * requested pathname badge, matching `ErrorPage`.
  */
 export function NotFoundPage({
   title = DEFAULT_TITLE,
@@ -42,10 +38,13 @@ export function NotFoundPage({
   style,
 }: NotFoundPageProps) {
   const styles = useStyles(createStyles);
+  const theme = useTheme();
   const router = useRouter();
   const pathname = usePathname();
   const resolvedPath = path ?? pathname;
   const canGoBack = Boolean(showBack && (onGoBack || router.canGoBack()));
+  const resolvedIcon =
+    icon === undefined ? <Icon name="search" size={32} color={theme.colors.accent} /> : icon;
 
   const handleGoHome = () => {
     if (onGoHome) {
@@ -65,13 +64,7 @@ export function NotFoundPage({
 
   return (
     <ScreenLayout style={style} contentContainerStyle={styles.container}>
-      <EmptyState
-        icon={icon}
-        title={title}
-        description={description}
-        actionLabel={homeLabel}
-        onAction={handleGoHome}
-      />
+      <EmptyState icon={resolvedIcon} title={title} description={description} />
       {showPath && resolvedPath ? (
         <View style={styles.pathBadge} accessibilityLabel={`Caminho: ${resolvedPath}`}>
           <ThemedText type="caption" themeColor="textMuted" style={styles.pathText}>
@@ -79,15 +72,12 @@ export function NotFoundPage({
           </ThemedText>
         </View>
       ) : null}
-      {canGoBack ? (
-        <Button
-          label={backLabel}
-          onPress={handleGoBack}
-          variant="secondary"
-          size="md"
-          style={styles.backButton}
-        />
-      ) : null}
+      <View style={styles.actions}>
+        <Button label={homeLabel} onPress={handleGoHome} variant="primary" size="md" />
+        {canGoBack ? (
+          <Button label={backLabel} onPress={handleGoBack} variant="secondary" size="md" />
+        ) : null}
+      </View>
     </ScreenLayout>
   );
 }

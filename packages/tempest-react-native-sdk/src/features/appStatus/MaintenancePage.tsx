@@ -3,8 +3,10 @@ import { Linking, View } from 'react-native';
 import { ScreenLayout } from '../../layouts/ScreenLayout';
 import { Button } from '../../shared/components/ui/Button';
 import { EmptyState } from '../../shared/components/ui/EmptyState';
+import { Icon } from '../../shared/components/ui/Icon';
 import { ThemedText } from '../../shared/components/ui/ThemedText';
 import { useStyles } from '../../shared/hooks/useStyles';
+import { useTheme } from '../../shared/hooks/useTheme';
 
 import { createStyles } from './styles.module';
 import type { MaintenancePageProps } from './types';
@@ -41,13 +43,24 @@ export function MaintenancePage({
   retryLabel = DEFAULT_RETRY_LABEL,
   statusUrl,
   statusLabel = DEFAULT_STATUS_LABEL,
+  onError,
   style,
 }: MaintenancePageProps) {
   const styles = useStyles(createStyles);
+  const theme = useTheme();
+  const resolvedIcon =
+    icon === undefined ? <Icon name="wrench" size={32} color={theme.colors.accent} /> : icon;
+
+  const handleOpenStatus = () => {
+    if (!statusUrl) return;
+    Promise.resolve(Linking.openURL(statusUrl)).catch((err) => {
+      onError?.(err);
+    });
+  };
 
   return (
     <ScreenLayout style={style} contentContainerStyle={styles.container}>
-      <EmptyState icon={icon} title={title} description={description} />
+      <EmptyState icon={resolvedIcon} title={title} description={description} />
       {until ? (
         <View style={styles.metaBadge}>
           <ThemedText type="caption" themeColor="textMuted">
@@ -63,7 +76,7 @@ export function MaintenancePage({
           {statusUrl ? (
             <Button
               label={statusLabel}
-              onPress={() => void Linking.openURL(statusUrl)}
+              onPress={handleOpenStatus}
               variant="secondary"
               size="md"
             />

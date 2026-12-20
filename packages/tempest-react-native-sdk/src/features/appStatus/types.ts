@@ -5,6 +5,8 @@ import type { StyleProp, ViewStyle } from 'react-native';
 export interface StoreUrls {
   ios?: string;
   android?: string;
+  /** Optional HTTPS fallback when a `market://` URL cannot be opened. */
+  androidFallback?: string;
 }
 
 /**
@@ -35,6 +37,8 @@ export interface ForceUpdatePageProps {
   onUpdate?: () => void | Promise<void>;
   /** When `true`, attempts `expo-updates` `reloadAsync()` before falling back to the store URL. */
   preferOta?: boolean;
+  /** Called if opening the store URL or running `onUpdate` rejects. */
+  onError?: (error: unknown) => void;
   /** Style applied to the outer `ScreenLayout`. */
   style?: StyleProp<ViewStyle>;
 }
@@ -59,6 +63,8 @@ export interface MaintenancePageProps {
   statusUrl?: string;
   /** Label for the status page button. Defaults to `"Ver status do serviço"`. */
   statusLabel?: string;
+  /** Called if opening `statusUrl` rejects. */
+  onError?: (error: unknown) => void;
   /** Style applied to the outer `ScreenLayout`. */
   style?: StyleProp<ViewStyle>;
 }

@@ -25,8 +25,11 @@ export function createStyles(theme: AppTheme) {
       fontFamily: theme.fonts.mono,
       textAlign: 'center',
     },
-    backButton: {
-      minWidth: 160,
+    actions: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      justifyContent: 'center',
+      gap: theme.spacing.sm,
     },
   });
 }

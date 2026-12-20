@@ -4,8 +4,10 @@ import { ScreenLayout } from '../../layouts/ScreenLayout';
 import { TempestApiError } from '../../services/http/errors';
 import { Button } from '../../shared/components/ui/Button';
 import { EmptyState } from '../../shared/components/ui/EmptyState';
+import { Icon } from '../../shared/components/ui/Icon';
 import { ThemedText } from '../../shared/components/ui/ThemedText';
 import { useStyles } from '../../shared/hooks/useStyles';
+import { useTheme } from '../../shared/hooks/useTheme';
 
 import { ErrorDetails } from './ErrorDetails';
 import { createStyles } from './styles.module';
@@ -68,9 +70,16 @@ export function ErrorPage({
   style,
 }: ErrorPageProps) {
   const styles = useStyles(createStyles);
+  const theme = useTheme();
   const resolvedStatus = resolveStatus(error, status);
   const defaults = defaultCopyForStatus(resolvedStatus);
   const retryHandler = onRetry ?? reset;
+  const resolvedIcon =
+    icon === undefined ? (
+      <Icon name="triangle-exclamation-point" size={32} color={theme.colors.danger} />
+    ) : (
+      icon
+    );
 
   return (
     <ScreenLayout style={style} contentContainerStyle={styles.container}>
@@ -83,7 +92,7 @@ export function ErrorPage({
           </View>
         ) : null}
         <EmptyState
-          icon={icon}
+          icon={resolvedIcon}
           title={title ?? defaults.title}
           description={description ?? defaults.description}
         />

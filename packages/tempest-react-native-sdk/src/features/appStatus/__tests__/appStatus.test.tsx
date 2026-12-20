@@ -5,6 +5,9 @@ import { renderWithTempestProviders } from '../../../services/testing';
 import { ForceUpdatePage, MaintenancePage, compareVersions } from '../index';
 
 const mockReloadAsync = jest.fn(() => Promise.resolve());
+const mockCheckForUpdate = jest.fn(() => Promise.resolve({ isAvailable: true }));
+const mockFetchUpdate = jest.fn(() => Promise.resolve({ isNew: true }));
+let mockUpdatesEnabled = true;
 
 jest.mock('expo-application', () => ({
   nativeApplicationVersion: '1.2.3',
@@ -13,6 +16,11 @@ jest.mock('expo-application', () => ({
 jest.mock(
   'expo-updates',
   () => ({
+    get isEnabled() {
+      return mockUpdatesEnabled;
+    },
+    checkForUpdateAsync: () => mockCheckForUpdate(),
+    fetchUpdateAsync: () => mockFetchUpdate(),
     reloadAsync: () => mockReloadAsync(),
   }),
   { virtual: true },
@@ -34,6 +42,9 @@ describe('ForceUpdatePage', () => {
   const originalOpenUrl = Linking.openURL;
 
   beforeEach(() => {
+    mockUpdatesEnabled = true;
+    mockCheckForUpdate.mockReset().mockResolvedValue({ isAvailable: true });
+    mockFetchUpdate.mockReset().mockResolvedValue({ isNew: true });
     mockReloadAsync.mockClear();
     Linking.openURL = jest.fn(() => Promise.resolve());
   });
@@ -58,12 +69,58 @@ describe('ForceUpdatePage', () => {
     expect(Linking.openURL).toHaveBeenCalledWith('https://play.google.com/store/apps/id1');
   });
 
-  it('reloads OTA update when preferOta is true', async () => {
+  it('reloads OTA update only when check and fetch report a new update', async () => {
     await renderWithTempestProviders(<ForceUpdatePage preferOta />);
 
     await fireEvent.press(screen.getByRole('button', { name: 'Atualizar' }));
+    expect(mockCheckForUpdate).toHaveBeenCalledTimes(1);
+    expect(mockFetchUpdate).toHaveBeenCalledTimes(1);
     expect(mockReloadAsync).toHaveBeenCalledTimes(1);
     expect(Linking.openURL).not.toHaveBeenCalled();
+
+    mockReloadAsync.mockClear();
+    mockCheckForUpdate.mockResolvedValue({ isAvailable: false });
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
+    await renderWithTempestProviders(
+      <ForceUpdatePage
+        preferOta
+        storeUrl={{ android: 'https://play.google.com/store/apps/id1' }}
+      />,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Atualizar' }));
+    expect(mockReloadAsync).not.toHaveBeenCalled();
+    expect(Linking.openURL).toHaveBeenCalledWith('https://play.google.com/store/apps/id1');
+  });
+
+  it('falls back from market:// to HTTPS and reports errors via onError', async () => {
+    Object.defineProperty(Platform, 'OS', { configurable: true, value: 'android' });
+    Linking.openURL = jest
+      .fn()
+      .mockRejectedValueOnce(new Error('no play store'))
+      .mockResolvedValueOnce(undefined);
+
+    await renderWithTempestProviders(
+      <ForceUpdatePage
+        storeUrl={{
+          android: 'market://details?id=com.example',
+          androidFallback: 'https://play.google.com/store/apps/details?id=com.example',
+        }}
+      />,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Atualizar' }));
+    expect(Linking.openURL).toHaveBeenNthCalledWith(1, 'market://details?id=com.example');
+    expect(Linking.openURL).toHaveBeenNthCalledWith(
+      2,
+      'https://play.google.com/store/apps/details?id=com.example',
+    );
+
+    const onError = jest.fn();
+    Linking.openURL = jest.fn().mockRejectedValue(new Error('cannot open'));
+    await renderWithTempestProviders(
+      <ForceUpdatePage storeUrl={{ android: 'https://broken.example' }} onError={onError} />,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Atualizar' }));
+    expect(onError).toHaveBeenCalledTimes(1);
   });
 
   it('blocks Android back button when non-dismissible', async () => {

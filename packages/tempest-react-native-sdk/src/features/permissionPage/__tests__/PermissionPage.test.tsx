@@ -97,4 +97,45 @@ describe('PermissionPage', () => {
 
     expect(screen.getByText('Unlocked')).toBeOnTheScreen();
   });
+
+  it('shows a loading indicator before resolving and fires onGranted only once on re-render', async () => {
+    let resolveCheck!: (val: { status: string; granted: boolean; canAskAgain: boolean }) => void;
+    mockGetCamera.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveCheck = resolve;
+        }),
+    );
+    const onGranted = jest.fn();
+
+    const view = await renderWithTempestProviders(
+      <PermissionPage permission="camera" onGranted={() => onGranted()}>
+        <Text>Ready</Text>
+      </PermissionPage>,
+    );
+
+    expect(screen.getByTestId('permission-loading')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Permitir' })).toBeNull();
+
+    await act(async () => {
+      resolveCheck({ status: 'granted', granted: true, canAskAgain: true });
+    });
+    expect(onGranted).toHaveBeenCalledTimes(1);
+
+    await view.rerender(
+      <PermissionPage permission="camera" onGranted={() => onGranted()}>
+        <Text>Ready</Text>
+      </PermissionPage>,
+    );
+    expect(onGranted).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders an error state when the permission driver rejects', async () => {
+    mockGetCamera.mockRejectedValue(new Error('module missing'));
+    await renderWithTempestProviders(<PermissionPage permission="camera" />);
+    await act(async () => undefined);
+
+    expect(screen.getByText('module missing')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeOnTheScreen();
+  });
 });
