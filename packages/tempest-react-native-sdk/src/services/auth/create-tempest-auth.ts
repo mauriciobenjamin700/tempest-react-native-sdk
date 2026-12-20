@@ -77,9 +77,16 @@ export interface TempestAuth<TUser, TCredentials = { email: string; password: st
   /**
    * Attempts to restore a session from the persisted refresh token.
    *
-   * When `mePath` is omitted, this returns `null` even when a token was
-   * successfully restored — inspect `getToken() !== null` to tell whether a
-   * session is active.
+   * The refresh goes through the same single-flight as `refresh()` and commits
+   * the rotated refresh token and the access token before `mePath` is fetched,
+   * so a request retried after a 401 during the restore already sees the new
+   * token and a rotated refresh token is never lost. A 401/403 or a malformed
+   * response clears the session; a network error or 5xx keeps it (offline
+   * launch must not sign the user out), including a transient `mePath`
+   * failure, which leaves the token installed with no user.
+   *
+   * Returns the user only when `mePath` is set and answered. `null` therefore
+   * does not mean "no session": inspect `getToken() !== null`.
    */
   restore: () => Promise<TUser | null>;
   getToken: () => string | null;
@@ -362,46 +369,23 @@ export function createTempestAuth<TUser, TCredentials = { email: string; passwor
       const storedRefresh = await readRefreshToken();
       if (!storedRefresh || expectedEpoch !== sessionEpoch) return null;
 
+      let token: string;
       try {
-        const refreshPromise = inFlightRefresh
-          ? inFlightRefresh.then((token) => ({ token, refreshToken: undefined }))
-          : redeemRefresh(false);
-        const tokenPromise = refreshPromise.then((res) => res.token);
-        tokenPromise.catch(() => undefined);
-        if (!inFlightRefresh) {
-          inFlightRefresh = tokenPromise;
-        }
-        let parsed: { token: string; refreshToken?: string };
-        try {
-          parsed = await refreshPromise;
-        } finally {
-          if (inFlightRefresh === tokenPromise) {
-            inFlightRefresh = null;
-          }
-        }
-        if (expectedEpoch !== sessionEpoch) {
-          throw new SessionSupersededError();
-        }
-        const user = mePath ? await fetchUser(parsed.token, null) : null;
-        if (expectedEpoch !== sessionEpoch) {
-          throw new SessionSupersededError();
-        }
-        await writeRefreshToken(parsed.refreshToken);
-        if (expectedEpoch !== sessionEpoch) {
-          throw new SessionSupersededError();
-        }
+        token = await performRefresh();
+      } catch {
+        return null;
+      }
+      if (!mePath || expectedEpoch !== sessionEpoch) return null;
+
+      try {
+        const user = await fetchUser(token, null);
+        if (expectedEpoch !== sessionEpoch) return null;
         if (user !== null) {
-          state().setSession({ user, token: parsed.token });
-        } else {
-          state().setToken(parsed.token);
+          state().setSession({ user, token });
         }
         return user;
       } catch (error) {
-        if (
-          expectedEpoch === sessionEpoch &&
-          !(error instanceof SessionSupersededError) &&
-          shouldClearOnRefreshError(error)
-        ) {
+        if (expectedEpoch === sessionEpoch && shouldClearOnRefreshError(error)) {
           await clearLocalSession('refresh-failed');
         }
         return null;

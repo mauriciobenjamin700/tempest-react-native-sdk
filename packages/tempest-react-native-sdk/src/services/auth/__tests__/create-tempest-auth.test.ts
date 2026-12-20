@@ -181,7 +181,7 @@ describe('createTempestAuth', () => {
     expect(onSessionEnd).toHaveBeenCalledWith('refresh-failed');
   });
 
-  it('does not leave a half-installed token when restore fails fetching user and skips parseUser without mePath', async () => {
+  it('keeps the rotated session on a transient mePath failure during restore and skips parseUser without mePath', async () => {
     const storage = createMemoryStorage();
     await storage.setItem('tempest-auth:refresh-token', 'ref-1');
     const failMe = jest.fn<Promise<Response>, [RequestInfo | URL, RequestInit | undefined]>(
@@ -201,8 +201,9 @@ describe('createTempestAuth', () => {
     });
 
     expect(await authWithMe.restore()).toBeNull();
-    expect(authWithMe.getToken()).toBeNull();
-    expect(await storage.getItem('tempest-auth:refresh-token')).toBe('ref-1');
+    expect(authWithMe.getToken()).toBe('tok-new');
+    expect(authWithMe.useAuthStore.getState().user).toBeNull();
+    expect(await storage.getItem('tempest-auth:refresh-token')).toBe('ref-2');
 
     const parseUser = jest.fn();
     const storageNoMe = createMemoryStorage();
@@ -317,5 +318,70 @@ describe('createTempestAuth', () => {
     expect(logoutBodies).toEqual([{ refresh_token: 'ref-r' }]);
     expect(auth.getToken()).toBeNull();
     expect(auth.isSessionKnown()).toBe(true);
+  });
+
+  it('clears the session when mePath answers 401 during restore', async () => {
+    const storage = createMemoryStorage();
+    await storage.setItem('tempest-auth:refresh-token', 'ref-1');
+    const auth = createTempestAuth<User>({
+      baseURL: 'https://api.example.com',
+      mePath: '/api/auth/me',
+      storage,
+      fetcher: async (url) => {
+        if (String(url).endsWith('/api/auth/refresh')) {
+          return jsonResponse({ access_token: 'tok-new', refresh_token: 'ref-2' });
+        }
+        return jsonResponse({ detail: 'nope' }, 401);
+      },
+    });
+
+    expect(await auth.restore()).toBeNull();
+    expect(auth.getToken()).toBeNull();
+    expect(await storage.getItem('tempest-auth:refresh-token')).toBeNull();
+  });
+
+  it('retries a request that hits 401 during restore with the restored token', async () => {
+    const storage = createMemoryStorage();
+    await storage.setItem('tempest-auth:refresh-token', 'ref-1');
+    let releaseRefresh!: () => void;
+    const refreshGate = new Promise<void>((resolve) => {
+      releaseRefresh = resolve;
+    });
+    let refreshCalls = 0;
+    const authHeaders: (string | null)[] = [];
+
+    const auth = createTempestAuth<User>({
+      baseURL: 'https://api.example.com',
+      mePath: '/api/auth/me',
+      storage,
+      fetcher: async (url, init) => {
+        const path = String(url);
+        if (path.endsWith('/api/auth/refresh')) {
+          refreshCalls += 1;
+          await refreshGate;
+          return jsonResponse({ access_token: 'tok-new', refresh_token: 'ref-2' });
+        }
+        if (path.endsWith('/api/auth/me')) {
+          return jsonResponse({ id: 'u1', email: 'a@b.com' });
+        }
+        const header = new Headers(init?.headers).get('Authorization');
+        authHeaders.push(header);
+        return header === 'Bearer tok-new'
+          ? jsonResponse({ items: [] })
+          : jsonResponse({ detail: 'expired' }, 401);
+      },
+    });
+    auth.useAuthStore.getState().setToken('tok-stale');
+
+    const restorePromise = auth.restore();
+    const requestPromise = auth.api.get<{ items: unknown[] }>('/api/items');
+    releaseRefresh();
+
+    await expect(requestPromise).resolves.toEqual({ items: [] });
+    expect(await restorePromise).toEqual({ id: 'u1', email: 'a@b.com' });
+    expect(refreshCalls).toBe(1);
+    expect(authHeaders).toEqual(['Bearer tok-stale', 'Bearer tok-new']);
+    expect(auth.getToken()).toBe('tok-new');
+    expect(await storage.getItem('tempest-auth:refresh-token')).toBe('ref-2');
   });
 });
