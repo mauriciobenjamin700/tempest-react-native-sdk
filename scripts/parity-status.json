@@ -623,7 +623,7 @@
     },
     "auth": {
       "status": "ported",
-      "note": "Portado em src/services/auth. Passkeys (createPasskeyClient, usePasskey* e helpers WebAuthn) não se aplicam: são o encanamento de navigator.credentials, e no Android/iOS passkey passa por Credential Manager/ASAuthorization (módulo nativo não instalado). createTempestAuth ainda não portado (port próprio sobre createSecureStorage). Detalhes no JSDoc de src/services/auth/index.ts."
+      "note": "Portado em src/services/auth, incluindo createTempestAuth sobre createSecureStorage (Keychain/Keystore via expo-secure-store). Passkeys (createPasskeyClient, usePasskey* e helpers WebAuthn) não se aplicam: são o encanamento de navigator.credentials, e no Android/iOS passkey passa por Credential Manager/ASAuthorization (módulo nativo não instalado). Detalhes no JSDoc de src/services/auth/index.ts."
     },
     "br": {
       "status": "ported"
@@ -729,7 +729,7 @@
     },
     "tabular": {
       "status": "ported",
-      "note": "CompactPredictor (JS puro) mais TabularPredictor e useTabularPredictor sobre onnxruntime-react-native (peer opcional, carregado sob demanda; exige development build). Provider padrão cpu (não wasm). O cache de modelo (fetchModelBytes, isModelCached, cacheModelBytes, clearModelCache) é só em memória: o SDK não depende de expo-file-system. Pendentes: manifest/loadEdgePackage; os assets WASM do ORT (configureOrtAssets) não se aplicam."
+      "note": "CompactPredictor (JS puro), manifest/loadEdgePackage, TabularPredictor e useTabularPredictor sobre onnxruntime-react-native (peer opcional, carregado sob demanda; exige development build). Provider padrão cpu (não wasm). O cache de modelo (fetchModelBytes, isModelCached, cacheModelBytes, clearModelCache) é só em memória: o SDK não depende de expo-file-system. Os assets WASM do ORT (configureOrtAssets) não se aplicam."
     },
     "telemetry": {
       "status": "ported",
@@ -756,7 +756,7 @@
     },
     "webrtc": {
       "status": "ported",
-      "note": "createPeerMesh (mesma API e mesmos tipos de mensagem do web SDK), ajuste de SDP Opus, bitrate, estatísticas de link, qualidade de mesh e useLinkStats, mais captura (getUserMedia, enumerateMediaDevices, stopMediaStream, useUserMedia) e MediaStreamView (RTCView) sobre react-native-webrtc (peer opcional, carregado sob demanda; exige o config plugin @config-plugins/react-native-webrtc e development build). Diferenças: tipos estruturais (WebRtcPeerConnectionLike, WebRtcMediaStreamLike) no lugar dos tipos DOM; stream renderizado por MediaStreamView em vez de <video srcObject>. Pendentes: captura de tela (getDisplayMedia exige foreground service no Android e broadcast extension no iOS), data channels e PiP do iOS não têm wrapper (use getConnection())."
+      "note": "createPeerMesh (mesma API e mesmos tipos de mensagem do web SDK, incluindo openDataChannel e callbacks onDataChannel/onDataMessage), ajuste de SDP Opus, bitrate, estatísticas de link, qualidade de mesh e useLinkStats, mais captura (getUserMedia, enumerateMediaDevices, stopMediaStream, useUserMedia) e MediaStreamView (RTCView) sobre react-native-webrtc (peer opcional, carregado sob demanda; exige o config plugin @config-plugins/react-native-webrtc e development build). Diferenças: tipos estruturais (WebRtcPeerConnectionLike, WebRtcMediaStreamLike) no lugar dos tipos DOM; stream renderizado por MediaStreamView em vez de <video srcObject>. Pendentes: captura de tela (getDisplayMedia exige foreground service no Android e broadcast extension no iOS) e PiP do iOS."
     },
     "ws": {
       "status": "ported"
