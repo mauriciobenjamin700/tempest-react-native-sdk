@@ -2,7 +2,7 @@
 
 All notable changes to `tempest-react-native-sdk` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.2.0] — 2026-12-20
 
 ### Added
 
@@ -36,4 +36,5 @@ First public release.
 - Jest preset (`preset: 'tempest-react-native-sdk'`) and testing helpers (`renderWithTempestProviders`, `createTempestWrapper`, `createMockHandlers`).
 - ESM, CommonJS and TypeScript declaration builds.
 
+[0.2.0]: https://github.com/mauriciobenjamin700/tempest-react-native-sdk/releases/tag/v0.2.0
 [0.1.0]: https://github.com/mauriciobenjamin700/tempest-react-native-sdk/releases/tag/v0.1.0
