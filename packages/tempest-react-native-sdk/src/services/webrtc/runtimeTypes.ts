@@ -123,6 +123,41 @@ export interface WebRtcConfiguration {
   iceCandidatePoolSize?: number;
 }
 
+/** Options passed to `RTCPeerConnection.createDataChannel`. */
+export interface WebRtcDataChannelInit {
+  ordered?: boolean;
+  maxPacketLifeTime?: number;
+  maxRetransmits?: number;
+  protocol?: string;
+  negotiated?: boolean;
+  id?: number;
+}
+
+/** Structural view of a WebRTC `RTCDataChannel`. */
+export interface WebRtcDataChannelLike {
+  readonly label: string;
+  readonly readyState: string;
+  send(data: string | ArrayBuffer | ArrayBufferView): void;
+  close(): void;
+  addEventListener?(
+    type: string,
+    listener: (event: { data: string | ArrayBuffer | ArrayBufferView }) => void,
+  ): void;
+  removeEventListener?(
+    type: string,
+    listener: (event: { data: string | ArrayBuffer | ArrayBufferView }) => void,
+  ): void;
+  onopen: WebRtcEventHandler;
+  onclose: WebRtcEventHandler;
+  onmessage: WebRtcEventHandler;
+  onerror: WebRtcEventHandler;
+}
+
+/** What `ondatachannel` receives. */
+export interface WebRtcDataChannelEventLike {
+  readonly channel: WebRtcDataChannelLike;
+}
+
 /**
  * The part of a `react-native-webrtc` `RTCPeerConnection` this SDK drives.
  *
@@ -150,12 +185,16 @@ export interface WebRtcPeerConnectionLike extends WebRtcStatsSource {
   addTransceiver(kind: 'audio' | 'video', init: { direction: 'sendrecv' }): WebRtcTransceiverLike;
   /** Every transceiver, including the ones a remote offer created. */
   getTransceivers(): WebRtcTransceiverLike[];
+  /** Opens a data channel on this peer connection when supported. */
+  createDataChannel?(label: string, init?: WebRtcDataChannelInit): WebRtcDataChannelLike;
   /** Closes the connection for good. */
   close(): void;
   /** Receives {@link WebRtcIceCandidateEventLike}. */
   onicecandidate: WebRtcEventHandler;
   /** Receives {@link WebRtcTrackEventLike}. */
   ontrack: WebRtcEventHandler;
+  /** Receives {@link WebRtcDataChannelEventLike}. */
+  ondatachannel?: WebRtcEventHandler;
   /** Fires when {@link connectionState} changes. */
   onconnectionstatechange: WebRtcEventHandler;
   /** Fires when the transceivers need a new offer. */

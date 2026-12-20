@@ -1,0 +1,117 @@
+# Páginas prontas
+
+O subpath `tempest-react-native-sdk/screens` reúne telas completas que seguem o tema e a
+área segura do app. Você só liga as ações e os dados do seu domínio. 🧩
+
+| Página | Quando usar | Peers opcionais |
+| --- | --- | --- |
+| `NotFoundPage` | Rota inexistente (`src/app/+not-found.tsx`) | — |
+| `ErrorPage` | Fallback de `ErrorBoundary` ou erro HTTP (`500`/`503`) | `expo-clipboard` (já obrigatório na raiz) |
+| `PermissionPage` / `usePermissionStatus` | Câmera, microfone, localização e notificações | `expo-camera`, `expo-audio`, `expo-location`, `expo-notifications` (só o da permissão usada) |
+| `ForceUpdatePage` | Binário antigo ou atualização OTA | `expo-application`, `expo-updates` |
+| `MaintenancePage` | Serviço em manutenção com previsão de volta | — |
+| `ProfilePage` | Perfil do usuário com avatar, seções e sair | — |
+
+## 1. Rota inexistente (`NotFoundPage`)
+
+```tsx title="src/app/+not-found.tsx"
+import { NotFoundPage } from 'tempest-react-native-sdk/screens';
+
+export default function NotFoundRoute() {
+  return <NotFoundPage showPath homeHref="/" />;
+}
+```
+
+- `homeHref` usa `router.replace` para voltar ao início.
+- O botão "Voltar" só aparece quando `router.canGoBack()` é `true` (ou quando você passa
+  `onGoBack`).
+- `showPath` exibe o caminho pedido para facilitar o suporte.
+
+## 2. Tela de erro (`ErrorPage`)
+
+```tsx title="src/app/_layout.tsx"
+import { ErrorBoundary } from 'tempest-react-native-sdk/error-boundary';
+import { ErrorPage } from 'tempest-react-native-sdk/screens';
+
+<ErrorBoundary fallback={(props) => <ErrorPage {...props} showDetails={__DEV__} />}>
+  <Stack />
+</ErrorBoundary>
+```
+
+!!! warning "Detalhes técnicos desligados por padrão"
+    `showDetails` começa como `false` para não vazar mensagem ou stack trace em
+    produção. Em desenvolvimento você pode ligar para inspecionar e copiar o erro.
+
+Erros `TempestApiError` de `/http` (como `503`) já escolhem título e descrição adequados;
+você também pode passar `status={503}` diretamente.
+
+## 3. Permissões do sistema (`PermissionPage`)
+
+```tsx title="src/app/scanner.tsx"
+import { PermissionPage } from 'tempest-react-native-sdk/screens';
+
+export default function ScannerScreen() {
+  return (
+    <PermissionPage permission="camera">
+      <BarcodeScanner />
+    </PermissionPage>
+  );
+}
+```
+
+Quando a permissão é negada de forma permanente (`canAskAgain: false`), o botão muda para
+"Abrir ajustes" (`Linking.openSettings()`). Ao voltar para o app (`AppState` `active`), o
+hook `usePermissionStatus` revalida automaticamente.
+
+## 4. Atualização obrigatória e manutenção
+
+```tsx
+import {
+  ForceUpdatePage,
+  MaintenancePage,
+  compareVersions,
+} from 'tempest-react-native-sdk/screens';
+
+if (compareVersions(currentVersion, minVersion) < 0) {
+  return (
+    <ForceUpdatePage
+      minimumVersion={minVersion}
+      preferOta
+      storeUrl={{
+        ios: 'https://apps.apple.com/app/id000000000',
+        android: 'https://play.google.com/store/apps/details?id=com.exemplo.app',
+      }}
+    />
+  );
+}
+```
+
+- Enquanto `dismissible` for `false` (padrão), o botão voltar do Android é bloqueado.
+- `MaintenancePage` aceita `until` (`Date` ou string ISO), `onRetry` e `statusUrl`.
+
+## 5. Perfil (`ProfilePage`)
+
+```tsx
+import { ProfilePage } from 'tempest-react-native-sdk/screens';
+
+<ProfilePage
+  user={{ name: 'Maria Silva', email: 'maria@exemplo.com', subtitle: 'Plano Pro' }}
+  sections={[
+    {
+      title: 'Conta',
+      items: [{ id: 'plan', label: 'Plano', value: 'Pro', onPress: openBilling }],
+    },
+  ]}
+  onEdit={openEditProfile}
+  onSignOut={logout}
+/>
+```
+
+Sem `avatarUrl`, o `Avatar` renderiza as iniciais do usuário. O botão "Sair" abre um
+`ConfirmDialog` por padrão (`confirmSignOut={false}` desliga a confirmação).
+
+## Recap
+
+- Todas as páginas ficam em `tempest-react-native-sdk/screens`.
+- Os módulos nativos de permissão, versão e OTA são peers opcionais carregados sob demanda.
+- Use `compareVersions(atual, minima)` para decidir quando exibir `ForceUpdatePage`.

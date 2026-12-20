@@ -385,9 +385,9 @@ import { SignaturePad } from 'tempest-react-native-sdk/ui';
     name: 'Charts & Data Viz',
     category: 'UI Primitives',
     description:
-      'BarChart, LineChart, AreaChart e PieChart em react-native-svg, com tooltip por toque e legenda, mais BarList e Sparkline.',
+      'BarChart, LineChart, AreaChart, PieChart e RadarChart em react-native-svg, com tooltip por toque, legenda e escalas sequentialScale/divergingScale, mais BarList e Sparkline.',
     importPath: 'tempest-react-native-sdk/charts',
-    snippet: `import { BarChart, PieChart } from 'tempest-react-native-sdk/charts';
+    snippet: `import { BarChart, PieChart, RadarChart, sequentialScale } from 'tempest-react-native-sdk/charts';
 
 <BarChart data={sales} index="month" categories={['receita', 'custo']} stack />
 <PieChart data={plans} index="label" category="value" donut />
@@ -672,6 +672,23 @@ import { DatePicker, GlassSurface, NativeSheet, triggerHaptic } from 'tempest-re
 ) : null}
 triggerHaptic('success');`,
     tags: ['ios', 'swiftui', 'liquid-glass', 'sf-symbols', 'haptics', 'datepicker', 'select', 'context-menu', 'sheet', 'detents', 'platform'],
+  },
+  {
+    slug: 'screens-pages',
+    name: 'Ready-made pages',
+    category: 'Foundations',
+    description:
+      'Telas prontas de tela inteira em /screens: NotFoundPage (+not-found), ErrorPage (com/sem detalhes e variante HTTP 503), PermissionPage (câmera), ForceUpdatePage, MaintenancePage e ProfilePage.',
+    importPath: 'tempest-react-native-sdk/screens',
+    snippet: `import { ErrorPage, ForceUpdatePage, MaintenancePage, NotFoundPage, PermissionPage, ProfilePage } from 'tempest-react-native-sdk/screens';
+
+<NotFoundPage showPath homeHref="/" />
+<ErrorPage error={err} showDetails reset={retry} />
+<PermissionPage permission="camera"><CameraView /></PermissionPage>
+<ForceUpdatePage minimumVersion="2.0.0" dismissible onDismiss={close} />
+<MaintenancePage until={new Date()} onRetry={retry} />
+<ProfilePage user={{ name: 'Maria Silva', email: 'maria@exemplo.com' }} onSignOut={signOut} />`,
+    tags: ['screens', 'pages', 'not-found', 'error', 'permission', 'force-update', 'maintenance', 'profile'],
   },
 ] as const;
 

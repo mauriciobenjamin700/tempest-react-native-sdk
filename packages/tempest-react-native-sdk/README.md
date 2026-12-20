@@ -72,14 +72,16 @@ The root exports the core (theme, styles, providers, preferences store, storage)
 | `/payments` | `PixCheckout` | — |
 | `/telemetry` | Telemetry client | `expo-crypto`, `expo-device`, `expo-network` |
 | `/perf` | Performance marks | `expo-device` |
-| `/screens` | Onboarding, home and settings screens | `expo-constants`, `react-native-reanimated`, `react-native-worklets` |
+| `/screens` | Onboarding, home, settings, `NotFoundPage`, `ErrorPage`, `PermissionPage`, `ForceUpdatePage`, `MaintenancePage`, `ProfilePage` | `expo-application`, `expo-audio`, `expo-camera`, `expo-constants`, `expo-location`, `expo-notifications`, `expo-updates`, `react-native-reanimated`, `react-native-worklets` |
 | `/ios` | iOS-only (SwiftUI controls, `NativeSheet` with detents, Liquid Glass, SF Symbols, haptics) | `@expo/ui`, `expo-glass-effect`, `expo-symbols`, `expo-haptics` |
 | `/android` | Android-only (Jetpack Compose) | `@expo/ui` |
 | `/vision` | `Classifier`, `Detector`, `Segmenter`, pre/post-processing (on-device ONNX) | `onnxruntime-react-native` (inference only) |
-| `/tabular` | `TabularPredictor`, `useTabularPredictor`, `CompactPredictor` | `onnxruntime-react-native` (ONNX models only) |
-| `/webrtc` | `createPeerMesh`, `getUserMedia`, `useUserMedia`, `MediaStreamView`, Opus/bitrate/link-stats helpers | `react-native-webrtc` + config plugin `@config-plugins/react-native-webrtc` (capture and connections only) |
+| `/tabular` | `TabularPredictor`, `useTabularPredictor`, `CompactPredictor`, `loadEdgePackage` | `onnxruntime-react-native` (ONNX models only) |
+| `/webrtc` | `createPeerMesh` (with data channels), `getUserMedia`, `useUserMedia`, `MediaStreamView`, Opus/bitrate/link-stats helpers | `react-native-webrtc` + config plugin `@config-plugins/react-native-webrtc` (capture and connections only) |
 | `/testing` | `renderWithTempestProviders`, mock handlers | `@testing-library/react-native` |
-| `/access`, `/br`, `/charts`, `/data`, `/error-boundary`, `/feature-flags`, `/forms`, `/i18n`, `/icons`, `/layouts`, `/logger`, `/query`, `/router`, `/sse`, `/store`, `/utils` | Pure JS or required peers only | — |
+| `/access`, `/br`, `/charts`, `/data`, `/error-boundary`, `/feature-flags`, `/forms`, `/i18n`, `/icons`, `/layouts`, `/logger`, `/query`, `/router`, `/sse`, `/store`, `/utils` | Pure JS or required peers only (`/charts` includes `RadarChart` and `sequentialScale`/`divergingScale`) | — |
+
+The root entry also reads optional peers `expo-navigation-bar` and `expo-system-ui` lazily in `AppProviders` to sync Android edge-to-edge navigation bar icons and the root window background with the active theme.
 
 Native modules outside Expo Go (for example `@expo/ui`) need a [development build](https://docs.expo.dev/develop/development-builds/introduction/).
 
