@@ -1,5 +1,6 @@
 import type { LinkStats, LinkStatsKind } from './linkStats';
 import type {
+  WebRtcDataChannelLike,
   WebRtcMediaStreamLike,
   WebRtcPeerConnectionLike,
   WebRtcSessionDescriptionInit,
@@ -98,6 +99,14 @@ export interface PeerMeshOptions {
   onPeers?: (peers: MeshPeer[]) => void;
   /** Called when the aggregate state changes, with an optional detail. */
   onState?: (state: MeshState, detail?: string) => void;
+  /** Called when a remote peer opens a data channel. */
+  onDataChannel?: (peerId: string, channel: WebRtcDataChannelLike) => void;
+  /** Called when a message arrives on any data channel opened or accepted by the mesh. */
+  onDataMessage?: (
+    peerId: string,
+    label: string,
+    data: string | ArrayBuffer | ArrayBufferView,
+  ) => void;
   /** Called for a failure worth surfacing that is not fatal to the mesh. */
   onNotice?: (reason: string) => void;
   /**

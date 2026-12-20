@@ -48,6 +48,9 @@ export {
 } from '../services/webrtc/runtime';
 export {
   type WebRtcConfiguration,
+  type WebRtcDataChannelEventLike,
+  type WebRtcDataChannelInit,
+  type WebRtcDataChannelLike,
   type WebRtcEventHandler,
   type WebRtcIceCandidateEventLike,
   type WebRtcMediaConstraints,
