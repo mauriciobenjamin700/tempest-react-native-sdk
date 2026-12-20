@@ -30,6 +30,7 @@ type ActivePage =
   | 'profile';
 
 const SAMPLE_ERROR = new Error('Falha ao sincronizar dados do servidor.');
+const SAMPLE_MAINTENANCE_UNTIL = new Date('2026-12-20T18:00:00Z');
 
 /**
  * Interactive showcase for the full-screen ready-made pages exported from
@@ -52,7 +53,7 @@ export function ScreensPagesDemo() {
       case 'permission':
         return (
           <PermissionPage permission="camera" onGranted={close}>
-            <ThemedText type="body">Permissão de câmera concedida.</ThemedText>
+            <ThemedText type="default">Permissão de câmera concedida.</ThemedText>
           </PermissionPage>
         );
       case 'force-update':
@@ -68,7 +69,7 @@ export function ScreensPagesDemo() {
       case 'maintenance':
         return (
           <MaintenancePage
-            until={new Date(Date.now() + 3_600_000)}
+            until={SAMPLE_MAINTENANCE_UNTIL}
             onRetry={close}
             statusUrl="https://status.example.com"
           />
