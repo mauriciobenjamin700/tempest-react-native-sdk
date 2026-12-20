@@ -39,7 +39,11 @@ export {
   type MeshStatsOptions,
   type PeerMeshOptions,
 } from '../services/webrtc/meshTypes';
-export { createPeerMesh, type PeerMesh } from '../services/webrtc/peerMesh';
+export {
+  BOOTSTRAP_DATA_CHANNEL_LABEL,
+  createPeerMesh,
+  type PeerMesh,
+} from '../services/webrtc/peerMesh';
 export {
   isWebRtcAvailable,
   WEBRTC_CONFIG_PLUGIN,

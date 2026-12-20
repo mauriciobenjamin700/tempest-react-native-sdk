@@ -45,13 +45,13 @@ Each section is one entry point of the package. Import only from the subpath you
 | [`tempest-react-native-sdk/speech`](#tempest-react-native-sdkspeech) | Speech synthesis (text-to-speech). | 12 |
 | [`tempest-react-native-sdk/sse`](#tempest-react-native-sdksse) | Server-Sent Events with reconnection. | 15 |
 | [`tempest-react-native-sdk/store`](#tempest-react-native-sdkstore) | Minimal reactive store with selectors. | 10 |
-| [`tempest-react-native-sdk/tabular`](#tempest-react-native-sdktabular) | Compact tabular model inference. | 47 |
+| [`tempest-react-native-sdk/tabular`](#tempest-react-native-sdktabular) | Compact tabular model inference. | 48 |
 | [`tempest-react-native-sdk/telemetry`](#tempest-react-native-sdktelemetry) | Telemetry and error reporting (PostHog, Sentry, console). | 28 |
 | [`tempest-react-native-sdk/testing`](#tempest-react-native-sdktesting) | Test helpers: render with providers and mock handlers. | 9 |
 | [`tempest-react-native-sdk/ui`](#tempest-react-native-sdkui) | The design system: every visual component plus `useToast`. | 471 |
 | [`tempest-react-native-sdk/utils`](#tempest-react-native-sdkutils) | General utilities: strings, numbers, dates, masks, `HttpClient`. | 92 |
 | [`tempest-react-native-sdk/vision`](#tempest-react-native-sdkvision) | Computer vision post-processing (YOLO, NMS, labels). | 118 |
-| [`tempest-react-native-sdk/webrtc`](#tempest-react-native-sdkwebrtc) | WebRTC tuning and metrics (bitrate, Opus, link quality). | 69 |
+| [`tempest-react-native-sdk/webrtc`](#tempest-react-native-sdkwebrtc) | WebRTC tuning and metrics (bitrate, Opus, link quality). | 70 |
 | [`tempest-react-native-sdk/ws`](#tempest-react-native-sdkws) | WebSocket with heartbeat and reconnection. | 12 |
 
 ## `tempest-react-native-sdk`
@@ -618,7 +618,7 @@ Compact tabular model inference.
 
 **Optional peers needed:** `expo-crypto`, `onnxruntime-react-native`
 
-**Components and classes** (10): `CompactFormatError`, `CompactPredictor`, `FeatureShapeError`, `InferenceError`, `ModelFetchError`, `ModelLoadError`, `OrtRuntimeUnavailableError`, `TabularError`, `TabularPredictor`, `UnsupportedGraphError`
+**Components and classes** (11): `CompactFormatError`, `CompactPredictor`, `FeatureShapeError`, `InferenceError`, `ModelFetchError`, `ModelIntegrityUnavailableError`, `ModelLoadError`, `OrtRuntimeUnavailableError`, `TabularError`, `TabularPredictor`, `UnsupportedGraphError`
 
 **Hooks** (1): `useTabularPredictor`
 
@@ -722,7 +722,7 @@ WebRTC tuning and metrics (bitrate, Opus, link quality).
 
 **Functions** (16): `classifyMediaError`, `createLinkStatsSampler`, `createPeerMesh`, `enumerateMediaDevices`, `getUserMedia`, `isWebRtcAvailable`, `readAvailableOutgoingKbps`, `readQualityLimitation`, `readRelayed`, `readRoundTripMs`, `resolveDegradation`, `scaleForRoom`, `setSenderBitrate`, `setTunedLocalDescription`, `stopMediaStream`, `tuneOpus`
 
-**Constants** (2): `WEBRTC_CONFIG_PLUGIN`, `WEBRTC_PACKAGE`
+**Constants** (3): `BOOTSTRAP_DATA_CHANNEL_LABEL`, `WEBRTC_CONFIG_PLUGIN`, `WEBRTC_PACKAGE`
 
 **Types** (47): `LinkStats`, `LinkStatsKind`, `LinkStatsSampler`, `LinkStatsSamplerOptions`, `MediaAccessError`, `MediaAccessErrorKind`, `MediaDeviceKindLabel`, `MediaStreamViewProps`, `MeshMessage`, `MeshPeer`, `MeshQuality`, `MeshSlot`, `MeshSlotKind`, `MeshState`, `MeshStatsOptions`, `OpusProfile`, `OpusProfileMap`, `PeerMesh`, `PeerMeshOptions`, `TunedDescriptionResult`, `UseLinkStatsOptions`, `UseUserMediaApi`, `UseUserMediaOptions`, `UserMediaStatus`, `WebRtcConfiguration`, `WebRtcDataChannelEventLike`, `WebRtcDataChannelInit`, `WebRtcDataChannelLike`, `WebRtcDescriptionTarget`, `WebRtcEncodingLike`, `WebRtcEventHandler`, `WebRtcIceCandidateEventLike`, `WebRtcMediaConstraints`, `WebRtcMediaDeviceInfo`, `WebRtcMediaStreamLike`, `WebRtcMediaStreamTrackLike`, `WebRtcPeerConnectionLike`, `WebRtcRtpSenderLike`, `WebRtcSendParametersLike`, `WebRtcSenderLike`, `WebRtcSessionDescriptionInit`, `WebRtcSessionDescriptionLike`, `WebRtcStatsReportLike`, `WebRtcStatsSource`, `WebRtcTrackConstraints`, `WebRtcTrackEventLike`, `WebRtcTransceiverLike`
 

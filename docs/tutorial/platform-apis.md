@@ -272,7 +272,10 @@ Além das APIs de plataforma, quatro subpaths de domínio ganharam recursos novo
   `onnxruntime-react-native` não está instalado).
 - **`/webrtc` (data channels):**
   `createPeerMesh` agora expõe `openDataChannel(peerId, label, init)` e os callbacks
-  `onDataChannel` e `onDataMessage`.
+  `onDataChannel` e `onDataMessage`. O ofertante cria um canal interno de bootstrap
+  (`BOOTSTRAP_DATA_CHANNEL_LABEL = '__tempest_bootstrap__'`) para negociar SCTP já na
+  primeira oferta; um par web que responda a ofertas deste SDK deve filtrar esse mesmo
+  label no seu `ondatachannel`.
 
 ```tsx
 import { createTempestAuth } from 'tempest-react-native-sdk/auth';

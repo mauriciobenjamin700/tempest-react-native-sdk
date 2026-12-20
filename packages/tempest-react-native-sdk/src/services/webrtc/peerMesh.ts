@@ -26,7 +26,13 @@ import type { MeshQuality } from './types';
 
 /** What a negotiation step returns once its link is gone. */
 const GONE = Symbol('gone');
-const BOOTSTRAP_DATA_CHANNEL_LABEL = '__tempest_bootstrap__';
+/**
+ * Label of the hidden SCTP bootstrap channel opened by offerers in `addPeer`
+ * so either peer (including answerers) can open data channels without stalling
+ * on renegotiation. A web peer answering an offer from this SDK should ignore
+ * channels with this label in its `ondatachannel` handler.
+ */
+export const BOOTSTRAP_DATA_CHANNEL_LABEL = '__tempest_bootstrap__';
 
 /** A running mesh. Same API as the web SDK. */
 export interface PeerMesh {
