@@ -1,0 +1,330 @@
+import type { StorageAdapter } from '../../storage/types';
+import { createApiClient, type ApiClient, type ApiClientConfig } from '../http';
+import { SessionSupersededError } from './with-session';
+import {
+  createAuthStore,
+  type AuthState,
+  type AuthStoreHook,
+} from './create-auth-store';
+import { createSecureStorage } from './secure-storage';
+
+/** Standard token payload returned by Tempest login/refresh endpoints. */
+export interface TempestTokenResponse {
+  access_token: string;
+  refresh_token?: string;
+  token_type?: string;
+}
+
+/** Reason passed to `onSessionEnd` when an auth session finishes. */
+export type TempestSessionEnd = 'logout' | 'refresh-failed' | 'unauthorized';
+
+/**
+ * Thrown when a login or refresh response is missing a valid non-empty
+ * `access_token` string (preventing half-installed sessions; see
+ * `tempest-react-sdk#914`).
+ */
+export class InvalidAuthResponseError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'InvalidAuthResponseError';
+  }
+}
+
+/** Configuration for {@link createTempestAuth}. */
+export interface CreateTempestAuthOptions<TUser> {
+  /** Base URL of the API. */
+  baseURL: string;
+  /** Optional path prefix forwarded to `createApiClient`. */
+  prefix?: string;
+  /** Login endpoint path. Defaults to `"/api/auth/login"`. */
+  loginPath?: string;
+  /** Refresh endpoint path. Defaults to `"/api/auth/refresh"`. */
+  refreshPath?: string;
+  /** Optional server-side revocation endpoint path. */
+  logoutPath?: string;
+  /** Optional callback fired when remote logout revocation fails. */
+  onLogoutError?: (error: unknown) => void;
+  /** Optional endpoint fetched after login/restore to load the current user. */
+  mePath?: string;
+  /** Key prefix for persisted store and refresh token. Defaults to `"tempest-auth"`. */
+  storeName?: string;
+  /**
+   * Native storage adapter for persisting session state and refresh token.
+   * Defaults to `createSecureStorage()` (Keychain / Keystore via
+   * `expo-secure-store`). Pass `null` for in-memory only.
+   */
+  storage?: StorageAdapter | null;
+  /** Custom fetch implementation forwarded to `createApiClient`. */
+  fetcher?: ApiClientConfig['fetcher'];
+  /** Custom token response parser. Defaults to strict `access_token` validation. */
+  parseTokens?: (data: unknown) => { token: string; refreshToken?: string };
+  /** Custom user parser applied to the `mePath` (or login) payload. */
+  parseUser?: (data: unknown) => TUser;
+  /** Builds the JSON body sent to `refreshPath` and `logoutPath`. */
+  refreshBody?: (refreshToken: string | null) => unknown;
+  /** Called whenever a session ends. */
+  onSessionEnd?: (reason: TempestSessionEnd) => void;
+}
+
+/** Return value of {@link createTempestAuth}. */
+export interface TempestAuth<TUser, TCredentials = { email: string; password: string }> {
+  useAuthStore: AuthStoreHook<TUser>;
+  api: ApiClient;
+  login: (credentials: TCredentials) => Promise<TUser | null>;
+  logout: () => Promise<void>;
+  refresh: () => Promise<string>;
+  restore: () => Promise<TUser | null>;
+  getToken: () => string | null;
+  isSessionKnown: () => boolean;
+}
+
+const REFRESH_KEY_SUFFIX = ':refresh-token';
+
+/**
+ * Validates and extracts tokens from an unknown backend response.
+ *
+ * Rejects missing or non-string/empty `access_token` with
+ * {@link InvalidAuthResponseError} so callers never install `undefined` as a
+ * session token.
+ */
+export function defaultParseTokens(data: unknown): { token: string; refreshToken?: string } {
+  if (typeof data !== 'object' || data === null) {
+    throw new InvalidAuthResponseError('Auth response must be an object with a non-empty access_token.');
+  }
+  const record = data as Record<string, unknown>;
+  if (typeof record.access_token !== 'string' || record.access_token.trim().length === 0) {
+    throw new InvalidAuthResponseError('Auth response is missing a valid non-empty access_token string.');
+  }
+  const refreshToken =
+    typeof record.refresh_token === 'string' && record.refresh_token.trim().length > 0
+      ? record.refresh_token
+      : undefined;
+  return { token: record.access_token, refreshToken };
+}
+
+/**
+ * Turn-key auth preset wiring `createAuthStore` + `createApiClient` +
+ * `createSecureStorage` to the Tempest FastAPI auth contract.
+ *
+ * Platform divergence: the web SDK supports cookie mode (`withCredentials`) and
+ * `localStorage`/`sessionStorage`; React Native has no browser cookie jar, so
+ * tokens persist in `expo-secure-store` (Keychain/Keystore) by default.
+ *
+ * Includes fixes for `tempest-react-sdk#913` (logout awaits any in-flight
+ * refresh before revoking so a rotated token cannot survive) and `#914`
+ * (`defaultParseTokens` validates `access_token`, and `parseUser` runs before
+ * committing the new session so malformed responses never leave a
+ * half-installed `{ token, user: null }` state).
+ */
+export function createTempestAuth<TUser, TCredentials = { email: string; password: string }>(
+  options: CreateTempestAuthOptions<TUser>,
+): TempestAuth<TUser, TCredentials> {
+  const {
+    baseURL,
+    prefix,
+    loginPath = '/api/auth/login',
+    refreshPath = '/api/auth/refresh',
+    logoutPath,
+    onLogoutError,
+    mePath,
+    storeName = 'tempest-auth',
+    storage = createSecureStorage(),
+    fetcher,
+    parseTokens = defaultParseTokens,
+    parseUser,
+    refreshBody = (rt) => (rt ? { refresh_token: rt } : undefined),
+    onSessionEnd,
+  } = options;
+
+  const refreshKey = `${storeName}${REFRESH_KEY_SUFFIX}`;
+  const useAuthStore = createAuthStore<TUser>({ name: storeName, storage });
+  const state = (): AuthState<TUser> => useAuthStore.getState();
+  const getToken = (): string | null => state().token;
+
+  let sessionEpoch = 0;
+  let memoryRefreshToken: string | null = null;
+  let inFlightRefresh: Promise<string> | null = null;
+  let pendingSignIn = false;
+
+  const readRefreshToken = async (): Promise<string | null> => {
+    if (memoryRefreshToken) return memoryRefreshToken;
+    if (!storage) return null;
+    try {
+      const stored = await storage.getItem(refreshKey);
+      if (stored) memoryRefreshToken = stored;
+      return stored;
+    } catch {
+      return null;
+    }
+  };
+
+  const writeRefreshToken = async (token: string | undefined): Promise<void> => {
+    if (!token) return;
+    memoryRefreshToken = token;
+    if (!storage) return;
+    try {
+      await storage.setItem(refreshKey, token);
+    } catch {
+      return;
+    }
+  };
+
+  const clearRefreshToken = async (): Promise<void> => {
+    memoryRefreshToken = null;
+    if (!storage) return;
+    try {
+      await storage.removeItem(refreshKey);
+    } catch {
+      return;
+    }
+  };
+
+  const clearLocalSession = async (reason: TempestSessionEnd): Promise<void> => {
+    sessionEpoch += 1;
+    state().logout();
+    await clearRefreshToken();
+    onSessionEnd?.(reason);
+  };
+
+  const performRefresh = async (): Promise<string> => {
+    if (inFlightRefresh) return inFlightRefresh;
+    const expectedEpoch = sessionEpoch;
+
+    const run = (async (): Promise<string> => {
+      const currentRefresh = await readRefreshToken();
+      if (!currentRefresh) {
+        await clearLocalSession('refresh-failed');
+        throw new InvalidAuthResponseError('No refresh token available.');
+      }
+      const raw = await api.post<unknown>(refreshPath, {
+        body: refreshBody(currentRefresh),
+        skipAuth: true,
+      });
+      if (expectedEpoch !== sessionEpoch) {
+        throw new SessionSupersededError();
+      }
+      const parsed = parseTokens(raw);
+      if (!parsed.token || typeof parsed.token !== 'string') {
+        throw new InvalidAuthResponseError('Refresh response is missing a valid access_token.');
+      }
+      await writeRefreshToken(parsed.refreshToken);
+      state().setToken(parsed.token);
+      return parsed.token;
+    })();
+
+    inFlightRefresh = run;
+    try {
+      return await run;
+    } catch (error) {
+      if (expectedEpoch === sessionEpoch && !(error instanceof SessionSupersededError)) {
+        await clearLocalSession('refresh-failed');
+      }
+      throw error;
+    } finally {
+      if (inFlightRefresh === run) {
+        inFlightRefresh = null;
+      }
+    }
+  };
+
+  const api = createApiClient({
+    baseURL,
+    prefix,
+    fetcher,
+    getToken,
+    getSessionEpoch: () => sessionEpoch,
+    refresh: async () => {
+      await performRefresh();
+    },
+    onUnauthorized: () => {
+      if (getToken() !== null) {
+        void clearLocalSession('unauthorized');
+      }
+    },
+  });
+
+  const fetchUser = async (token: string, rawLogin: unknown): Promise<TUser | null> => {
+    if (!mePath) {
+      return parseUser ? parseUser(rawLogin) : null;
+    }
+    const rawMe = await api.get<unknown>(mePath, {
+      headers: { Authorization: `Bearer ${token}` },
+      skipAuth: true,
+    });
+    return parseUser ? parseUser(rawMe) : (rawMe as TUser);
+  };
+
+  const login = async (credentials: TCredentials): Promise<TUser | null> => {
+    pendingSignIn = true;
+    try {
+      const raw = await api.post<unknown>(loginPath, {
+        body: credentials,
+        skipAuth: true,
+      });
+      const parsed = parseTokens(raw);
+      if (!parsed.token || typeof parsed.token !== 'string') {
+        throw new InvalidAuthResponseError('Login response is missing a valid access_token.');
+      }
+      const user = await fetchUser(parsed.token, raw);
+
+      sessionEpoch += 1;
+      await writeRefreshToken(parsed.refreshToken);
+      if (user !== null) {
+        state().setSession({ user, token: parsed.token });
+      } else {
+        state().setToken(parsed.token);
+      }
+      return user;
+    } finally {
+      pendingSignIn = false;
+    }
+  };
+
+  const logout = async (): Promise<void> => {
+    const activeRefresh = inFlightRefresh;
+    if (activeRefresh) {
+      await activeRefresh.catch(() => undefined);
+    }
+    const tokenToRevoke = await readRefreshToken();
+    await clearLocalSession('logout');
+
+    if (logoutPath) {
+      try {
+        await api.post(logoutPath, {
+          body: refreshBody(tokenToRevoke),
+          skipAuth: true,
+        });
+      } catch (error) {
+        onLogoutError?.(error);
+      }
+    }
+  };
+
+  const restore = async (): Promise<TUser | null> => {
+    const storedRefresh = await readRefreshToken();
+    if (!storedRefresh) return null;
+    try {
+      const token = await performRefresh();
+      const user = await fetchUser(token, null);
+      if (user !== null) {
+        state().setUser(user);
+      }
+      return user;
+    } catch {
+      return null;
+    }
+  };
+
+  const isSessionKnown = (): boolean => !pendingSignIn && inFlightRefresh === null;
+
+  return {
+    useAuthStore,
+    api,
+    login,
+    logout,
+    refresh: performRefresh,
+    restore,
+    getToken,
+    isSessionKnown,
+  };
+}

@@ -14,7 +14,7 @@ Each section is one entry point of the package. Import only from the subpath you
 | [`tempest-react-native-sdk/android`](#tempest-react-native-sdkandroid) | Android-only APIs: Jetpack Compose controls, Material You, back handler, native toast. | 31 |
 | [`tempest-react-native-sdk/animated`](#tempest-react-native-sdkanimated) | Reanimated-powered components (`BottomSheet`, `Reveal`). | 6 |
 | [`tempest-react-native-sdk/audio`](#tempest-react-native-sdkaudio) | Audio playback and recording on top of `expo-audio`. | 24 |
-| [`tempest-react-native-sdk/auth`](#tempest-react-native-sdkauth) | Session, JWT, refresh queue, secure storage and `AuthGuard`. | 22 |
+| [`tempest-react-native-sdk/auth`](#tempest-react-native-sdkauth) | Session, JWT, refresh queue, secure storage and `AuthGuard`. | 29 |
 | [`tempest-react-native-sdk/br`](#tempest-react-native-sdkbr) | Brazilian utilities: Pix, boleto, NF-e keys, holidays, states and cities. | 105 |
 | [`tempest-react-native-sdk/camera`](#tempest-react-native-sdkcamera) | Embedded camera, barcode scanner and capture adapters. | 19 |
 | [`tempest-react-native-sdk/capture`](#tempest-react-native-sdkcapture) | Barcode format normalization between the web and `expo-camera`. | 9 |
@@ -136,13 +136,13 @@ Session, JWT, refresh queue, secure storage and `AuthGuard`.
 
 **Import:** `import { ... } from 'tempest-react-native-sdk/auth';`
 
-**Optional peers needed:** `expo-secure-store`
+**Optional peers needed:** `expo-crypto`, `expo-secure-store`
 
-**Components and classes** (2): `AuthGuard`, `SessionSupersededError`
+**Components and classes** (3): `AuthGuard`, `InvalidAuthResponseError`, `SessionSupersededError`
 
-**Functions** (8): `createAuthStore`, `createRefreshQueue`, `createSecureStorage`, `decodeJWT`, `isJWTExpired`, `lazyWithRetry`, `toSecureStoreKey`, `withSession`
+**Functions** (10): `createAuthStore`, `createRefreshQueue`, `createSecureStorage`, `createTempestAuth`, `decodeJWT`, `defaultParseTokens`, `isJWTExpired`, `lazyWithRetry`, `toSecureStoreKey`, `withSession`
 
-**Types** (12): `AuthGuardProps`, `AuthState`, `AuthStoreHook`, `AuthStorePersistApi`, `CreateAuthStoreOptions`, `CreateRefreshQueueOptions`, `DecodedJWT`, `LazyWithRetryOptions`, `PreloadableLazy`, `RefreshQueueContext`, `SecureStorageOptions`, `SessionScope`
+**Types** (16): `AuthGuardProps`, `AuthState`, `AuthStoreHook`, `AuthStorePersistApi`, `CreateAuthStoreOptions`, `CreateRefreshQueueOptions`, `CreateTempestAuthOptions`, `DecodedJWT`, `LazyWithRetryOptions`, `PreloadableLazy`, `RefreshQueueContext`, `SecureStorageOptions`, `SessionScope`, `TempestAuth`, `TempestSessionEnd`, `TempestTokenResponse`
 
 ## `tempest-react-native-sdk/br`
 
