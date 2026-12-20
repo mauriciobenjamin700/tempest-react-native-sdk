@@ -83,7 +83,8 @@ export interface TempestAuth<TUser, TCredentials = { email: string; password: st
    * token and a rotated refresh token is never lost. A 401/403 or a malformed
    * response clears the session; a network error or 5xx keeps it (offline
    * launch must not sign the user out), including a transient `mePath`
-   * failure, which leaves the token installed with no user.
+   * failure, which leaves the rotated token installed and keeps whatever user
+   * the store already had (it is not replaced).
    *
    * Returns the user only when `mePath` is set and answered. `null` therefore
    * does not mean "no session": inspect `getToken() !== null`.
@@ -338,13 +339,11 @@ export function createTempestAuth<TUser, TCredentials = { email: string; passwor
   };
 
   const logout = async (): Promise<void> => {
-    const activeRefresh = inFlightRefresh;
-    const activeRestore = inFlightRestore;
-    if (activeRefresh) {
-      await activeRefresh.catch(() => undefined);
-    }
-    if (activeRestore) {
-      await activeRestore.catch(() => undefined);
+    while (inFlightRefresh || inFlightRestore) {
+      await Promise.all([
+        inFlightRefresh?.catch(() => undefined),
+        inFlightRestore?.catch(() => undefined),
+      ]);
     }
     const tokenToRevoke = await readRefreshToken();
     await clearLocalSession('logout');
