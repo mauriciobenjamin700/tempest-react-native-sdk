@@ -22,6 +22,9 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 ### Added
 
 - `ForceUpdatePage`, `MaintenancePage` and `compareVersions` in `tempest-react-native-sdk/screens`, with store links by platform, optional OTA reload (`expo-updates`), version reading (`expo-application`), and Android back-button blocking when non-dismissible. (#73)
+### Added
+
+- `ProfilePage` and supporting types in `tempest-react-native-sdk/screens`, with avatar initials fallback, grouped action sections, edit handler and optional `ConfirmDialog` sign-out confirmation. (#74)
 
 ## [0.1.0] — 2026-12-17
 

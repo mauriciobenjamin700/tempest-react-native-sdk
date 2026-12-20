@@ -55,3 +55,10 @@ export {
   type MaintenancePageProps,
   type StoreUrls,
 } from '../features/appStatus/types';
+export { ProfilePage } from '../features/profilePage';
+export {
+  type ProfilePageProps,
+  type ProfileSection,
+  type ProfileSectionItem,
+  type ProfileUser,
+} from '../features/profilePage/types';
