@@ -139,6 +139,14 @@ export interface WebRtcDataChannelLike {
   readonly readyState: string;
   send(data: string | ArrayBuffer | ArrayBufferView): void;
   close(): void;
+  addEventListener?(
+    type: string,
+    listener: (event: { data: string | ArrayBuffer | ArrayBufferView }) => void,
+  ): void;
+  removeEventListener?(
+    type: string,
+    listener: (event: { data: string | ArrayBuffer | ArrayBufferView }) => void,
+  ): void;
   onopen: WebRtcEventHandler;
   onclose: WebRtcEventHandler;
   onmessage: WebRtcEventHandler;

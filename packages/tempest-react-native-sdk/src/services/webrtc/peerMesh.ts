@@ -26,6 +26,7 @@ import type { MeshQuality } from './types';
 
 /** What a negotiation step returns once its link is gone. */
 const GONE = Symbol('gone');
+const BOOTSTRAP_DATA_CHANNEL_LABEL = '__tempest_bootstrap__';
 
 /** A running mesh. Same API as the web SDK. */
 export interface PeerMesh {
@@ -79,6 +80,10 @@ export interface PeerMesh {
   getConnection: (peerId: string) => WebRtcPeerConnectionLike | null;
   /**
    * Open a data channel on an existing peer connection.
+   *
+   * Offerers negotiate a bootstrap channel during `addPeer` so the SCTP
+   * section is included in the initial offer, letting either side (including
+   * the answerer) open channels without renegotiation stalling.
    *
    * Returns `null` when no link exists for `peerId`, the mesh is stopped, or
    * the underlying `RTCPeerConnection` does not implement `createDataChannel`.
@@ -360,15 +365,24 @@ export function createPeerMesh(options: PeerMeshOptions): PeerMesh {
       });
     };
     pc.ontrack = (event: WebRtcTrackEventLike): void => attachRemoteTrack(link, event);
+    const attachDataMessageListener = (link: PeerLink, channel: WebRtcDataChannelLike): void => {
+      if (!options.onDataMessage) return;
+      const listener = (msgEvent: { data: string | ArrayBuffer | ArrayBufferView }) => {
+        if (!isLive(link)) return;
+        options.onDataMessage?.(link.peerId, channel.label, msgEvent.data);
+      };
+      if (typeof channel.addEventListener === 'function') {
+        channel.addEventListener('message', listener);
+        return;
+      }
+      channel.onmessage = listener;
+    };
+
     pc.ondatachannel = (event: WebRtcDataChannelEventLike): void => {
       if (!isLive(link)) return;
       const channel = event.channel;
-      if (options.onDataMessage) {
-        channel.onmessage = (msgEvent: { data: string | ArrayBuffer | ArrayBufferView }) => {
-          if (!isLive(link)) return;
-          options.onDataMessage?.(link.peerId, channel.label, msgEvent.data);
-        };
-      }
+      if (channel.label === BOOTSTRAP_DATA_CHANNEL_LABEL) return;
+      attachDataMessageListener(link, channel);
       options.onDataChannel?.(link.peerId, channel);
     };
     pc.onconnectionstatechange = (): void => {
@@ -425,7 +439,12 @@ export function createPeerMesh(options: PeerMeshOptions): PeerMesh {
     syncStatsTimer();
     emitPeers();
     refreshState();
-    if (offerer) await makeOffer(link);
+    if (offerer) {
+      if (typeof link.pc.createDataChannel === 'function') {
+        link.pc.createDataChannel(BOOTSTRAP_DATA_CHANNEL_LABEL);
+      }
+      await makeOffer(link);
+    }
   };
 
   const acceptOffer = async (from: string, sdp: string): Promise<void> => {
@@ -541,10 +560,15 @@ export function createPeerMesh(options: PeerMeshOptions): PeerMesh {
       if (!link || typeof link.pc.createDataChannel !== 'function') return null;
       const channel = link.pc.createDataChannel(label, init);
       if (options.onDataMessage) {
-        channel.onmessage = (msgEvent: { data: string | ArrayBuffer | ArrayBufferView }) => {
+        const listener = (msgEvent: { data: string | ArrayBuffer | ArrayBufferView }) => {
           if (!isLive(link)) return;
           options.onDataMessage?.(peerId, channel.label, msgEvent.data);
         };
+        if (typeof channel.addEventListener === 'function') {
+          channel.addEventListener('message', listener);
+        } else {
+          channel.onmessage = listener;
+        }
       }
       return channel;
     },
