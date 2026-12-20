@@ -28,6 +28,9 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 ### Added
 
 - `createTempestAuth`, `defaultParseTokens` and `InvalidAuthResponseError` in `tempest-react-native-sdk/auth`, persisting tokens in `createSecureStorage` (Keychain/Keystore) with fixes for `tempest-react-sdk#913` (logout awaits in-flight refresh before revoking) and `#914` (strict `access_token` validation and `parseUser` before committing session). (#76)
+### Added
+
+- `EdgeManifest`, `SUPPORTED_MANIFEST_SCHEMA`, `validateEdgeManifest`, `fetchEdgeManifest` and `loadEdgePackage` in `tempest-react-native-sdk/tabular`, with in-memory caching and automatic fallback from ONNX to compact when `onnxruntime-react-native` is unavailable. (#78)
 
 ## [0.1.0] — 2026-12-17
 

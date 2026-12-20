@@ -1,0 +1,125 @@
+import { ModelFetchError } from '../exceptions';
+import {
+  SUPPORTED_MANIFEST_SCHEMA,
+  fetchEdgeManifest,
+  loadEdgePackage,
+  validateEdgeManifest,
+  type EdgeManifest,
+} from '../manifest';
+
+const mockCompactCreate = jest.fn();
+const mockTabularCreate = jest.fn();
+const mockFetchBytes = jest.fn();
+const mockIsOrtAvailable = jest.fn(() => false);
+
+jest.mock('../../onnx/runtime', () => ({
+  isOrtRuntimeAvailable: () => mockIsOrtAvailable(),
+}));
+
+jest.mock('../cache', () => ({
+  fetchModelBytes: (...args: unknown[]) => mockFetchBytes(...args),
+}));
+
+jest.mock('../compact', () => ({
+  CompactPredictor: {
+    create: (...args: unknown[]) => mockCompactCreate(...args),
+  },
+}));
+
+jest.mock('../predictor', () => ({
+  TabularPredictor: {
+    create: (...args: unknown[]) => mockTabularCreate(...args),
+  },
+}));
+
+const BASE_MANIFEST: EdgeManifest = {
+  schema_version: SUPPORTED_MANIFEST_SCHEMA,
+  name: 'risk-model',
+  version: '1.0.0',
+  created_at: '2026-12-01T00:00:00Z',
+  sdk_version: '0.194.0',
+  estimator: 'RandomForestClassifier',
+  model: {
+    file: 'model.onnx',
+    sha256: '',
+    bytes: 100,
+    gzip_file: null,
+    gzip_bytes: null,
+    opset: 17,
+    dtype: 'float32',
+  },
+  input: {
+    name: 'float_input',
+    features: 2,
+    feature_names: ['age', 'score'],
+  },
+  output: {
+    is_classifier: true,
+    label_output: 'output_label',
+    probability_output: 'output_probability',
+    classes: ['rejected', 'approved'],
+  },
+  verified: true,
+  runtimes: [
+    { kind: 'onnx', file: 'model.onnx', bytes: 100, gzip_file: null, gzip_bytes: null, sha256: '' },
+    { kind: 'compact', file: 'model.compact.json', bytes: 50, gzip_file: null, gzip_bytes: null, sha256: '' },
+  ],
+  baseline_file: null,
+  baseline_samples: 0,
+};
+
+describe('tabular manifest and loadEdgePackage', () => {
+  const originalFetch = global.fetch;
+
+  beforeEach(() => {
+    mockCompactCreate.mockReset().mockResolvedValue({ predict: jest.fn(), dispose: jest.fn() });
+    mockTabularCreate.mockReset().mockResolvedValue({ predict: jest.fn(), dispose: jest.fn() });
+    mockFetchBytes.mockReset().mockResolvedValue(new Uint8Array([1, 2, 3]));
+    mockIsOrtAvailable.mockReturnValue(false);
+    global.fetch = jest.fn(async () => new Response(JSON.stringify(BASE_MANIFEST), { status: 200 })) as typeof fetch;
+  });
+
+  afterAll(() => {
+    global.fetch = originalFetch;
+  });
+
+  it('validates valid manifests and rejects missing or future schema_version', () => {
+    expect(validateEdgeManifest(BASE_MANIFEST).name).toBe('risk-model');
+    expect(() => validateEdgeManifest({})).toThrow(ModelFetchError);
+    expect(() =>
+      validateEdgeManifest({ ...BASE_MANIFEST, schema_version: SUPPORTED_MANIFEST_SCHEMA + 1 }),
+    ).toThrow(ModelFetchError);
+  });
+
+  it('fetches manifest and chooses compact runtime by default in auto mode', async () => {
+    const manifest = await fetchEdgeManifest('https://cdn.example.com/models/risk');
+    expect(manifest.input.feature_names).toEqual(['age', 'score']);
+
+    const pkg = await loadEdgePackage('https://cdn.example.com/models/risk');
+    expect(pkg.runtime).toBe('compact');
+    expect(mockCompactCreate).toHaveBeenCalledTimes(1);
+    expect(pkg.explain([0.2, 0.8])).toEqual([
+      { name: 'approved', score: 0.8 },
+      { name: 'rejected', score: 0.2 },
+    ]);
+  });
+
+  it('falls back to compact with a warning when onnx is requested without ORT', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const pkg = await loadEdgePackage('https://cdn.example.com/models/risk/', { runtime: 'onnx' });
+
+    expect(pkg.runtime).toBe('compact');
+    expect(pkg.fallbackReason).toContain('onnxruntime-react-native');
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
+  });
+
+  it('throws when compact is requested for an ONNX-only package', async () => {
+    const onnxOnly = { ...BASE_MANIFEST, runtimes: [BASE_MANIFEST.runtimes![0]] };
+    global.fetch = jest.fn(async () => new Response(JSON.stringify(onnxOnly), { status: 200 })) as typeof fetch;
+
+    await expect(
+      loadEdgePackage('https://cdn.example.com/models/risk', { runtime: 'compact' }),
+    ).rejects.toThrow(ModelFetchError);
+  });
+});

@@ -48,7 +48,7 @@ Cada seção é um ponto de entrada do pacote. Importe só do subpath que você 
 | [`tempest-react-native-sdk/speech`](#tempest-react-native-sdkspeech) | Síntese de voz (text-to-speech). | 12 |
 | [`tempest-react-native-sdk/sse`](#tempest-react-native-sdksse) | Server-Sent Events com reconexão. | 15 |
 | [`tempest-react-native-sdk/store`](#tempest-react-native-sdkstore) | Store reativo mínimo com seletores. | 10 |
-| [`tempest-react-native-sdk/tabular`](#tempest-react-native-sdktabular) | Inferência de modelos tabulares compactos. | 32 |
+| [`tempest-react-native-sdk/tabular`](#tempest-react-native-sdktabular) | Inferência de modelos tabulares compactos. | 47 |
 | [`tempest-react-native-sdk/telemetry`](#tempest-react-native-sdktelemetry) | Telemetria e relatório de erros (PostHog, Sentry, console). | 28 |
 | [`tempest-react-native-sdk/testing`](#tempest-react-native-sdktesting) | Helpers de teste: render com providers e handlers de mock. | 9 |
 | [`tempest-react-native-sdk/ui`](#tempest-react-native-sdkui) | O design system: todos os componentes visuais e o `useToast`. | 471 |
@@ -639,11 +639,11 @@ Inferência de modelos tabulares compactos.
 
 **Hooks** (1): `useTabularPredictor`
 
-**Funções** (5): `cacheModelBytes`, `clearModelCache`, `fetchModelBytes`, `isModelCached`, `isOrtRuntimeAvailable`
+**Funções** (8): `cacheModelBytes`, `clearModelCache`, `fetchEdgeManifest`, `fetchModelBytes`, `isModelCached`, `isOrtRuntimeAvailable`, `loadEdgePackage`, `validateEdgeManifest`
 
-**Constantes** (4): `DEFAULT_MODEL_CACHE`, `DEFAULT_TABULAR_PROVIDERS`, `ORT_PACKAGE`, `SUPPORTED_COMPACT_SCHEMA`
+**Constantes** (6): `DEFAULT_MODEL_CACHE`, `DEFAULT_TABULAR_PROVIDERS`, `MANIFEST_FILENAME`, `ORT_PACKAGE`, `SUPPORTED_COMPACT_SCHEMA`, `SUPPORTED_MANIFEST_SCHEMA`
 
-**Tipos** (12): `CompactKind`, `CompactPredictorInfo`, `FeatureRow`, `ModelCacheOptions`, `PredictedLabel`, `TabularModelSource`, `TabularPrediction`, `TabularPredictorInfo`, `TabularPredictorOptions`, `TabularPredictorStatus`, `UseTabularPredictorOptions`, `UseTabularPredictorResult`
+**Tipos** (22): `CompactKind`, `CompactPredictorInfo`, `EdgeManifest`, `FeatureRow`, `LoadEdgePackageOptions`, `LoadedEdgePackage`, `ManifestInput`, `ManifestModelFile`, `ManifestOutput`, `ManifestRuntime`, `ManifestSource`, `ModelCacheOptions`, `PredictedLabel`, `PredictorLike`, `TabularModelSource`, `TabularPrediction`, `TabularPredictorInfo`, `TabularPredictorOptions`, `TabularPredictorStatus`, `TabularRuntime`, `UseTabularPredictorOptions`, `UseTabularPredictorResult`
 
 ## `tempest-react-native-sdk/telemetry`
 
