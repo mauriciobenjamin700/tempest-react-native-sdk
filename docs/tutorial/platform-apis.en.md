@@ -257,6 +257,45 @@ const styles = StyleSheet.create({
     warning before exiting. On iPhone: saving a task gives a success tap. On the web: the
     regular button is still there.
 
+## 4. Charts, auth, tabular and WebRTC (new in 0.2.0)
+
+Beyond platform APIs, four domain subpaths gained new building blocks:
+
+- **`/charts` (`RadarChart` + scales):**
+  `RadarChart` plots series on a polygonal `react-native-svg` grid, and
+  `sequentialScale` / `divergingScale` / `scaleSteps` return resolved hex colors for
+  the active theme (`light` or `dark`) instead of CSS variables.
+- **`/auth` (`createTempestAuth`):**
+  turn-key preset wiring `createAuthStore`, `createApiClient` and `createSecureStorage`
+  (Keychain/Keystore via `expo-secure-store`). Strictly validates `access_token`, runs
+  `parseUser` before committing the session and awaits in-flight refreshes on `logout()`.
+- **`/tabular` (`loadEdgePackage`):**
+  reads and validates `manifest.json` (`SUPPORTED_MANIFEST_SCHEMA`), caches in memory
+  and selects `compact` or `onnx` (falling back to `compact` when
+  `onnxruntime-react-native` is absent).
+- **`/webrtc` (data channels):**
+  `createPeerMesh` now exposes `openDataChannel(peerId, label, init)` plus
+  `onDataChannel` and `onDataMessage` callbacks. Offerers open an internal bootstrap
+  channel (`BOOTSTRAP_DATA_CHANNEL_LABEL = '__tempest_bootstrap__'`) so SCTP is in the
+  initial offer; a web peer answering offers from this SDK should ignore that same label
+  in its `ondatachannel` handler.
+
+```tsx
+import { createTempestAuth } from 'tempest-react-native-sdk/auth';
+import { RadarChart, sequentialScale } from 'tempest-react-native-sdk/charts';
+import { loadEdgePackage } from 'tempest-react-native-sdk/tabular';
+import { createPeerMesh } from 'tempest-react-native-sdk/webrtc';
+
+const color = sequentialScale({ min: 0, max: 100, theme: 'dark' });
+const auth = createTempestAuth({ baseURL: 'https://api.example.com', mePath: '/api/auth/me' });
+const pkg = await loadEdgePackage('https://cdn.example.com/models/risk');
+const mesh = createPeerMesh({
+  slots: [{ name: 'mic', kind: 'audio' }],
+  send,
+  onDataMessage: (peerId, label, data) => console.log(peerId, label, data),
+});
+```
+
 ## Recap
 
 - Single-platform APIs come from `/ios` or `/android`.

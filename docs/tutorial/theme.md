@@ -138,6 +138,13 @@ Por partes:
     `toggleMode` grava a escolha no aparelho. Feche e abra o app: o modo escolhido
     continua lá. Você vai ver como isso funciona em [Preferências e storage](preferences.md).
 
+!!! tip "Barra de navegação no Android (MIUI/HyperOS e edge-to-edge)"
+    No Android 15/16 o modo edge-to-edge é padrão. O `AppProviders` sincroniza
+    automaticamente o estilo dos botões da barra de navegação e a cor de fundo da janela
+    raiz quando `expo-navigation-bar` e `expo-system-ui` (peers opcionais) estão
+    instalados. Para navegação de 3 botões sem o scrim padrão do sistema, configure o
+    plugin `["expo-navigation-bar", { "enforceContrast": false }]` no `app.json`.
+
 ## Os tokens
 
 Os nomes mais usados:

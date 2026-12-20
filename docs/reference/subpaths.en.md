@@ -14,11 +14,11 @@ Each section is one entry point of the package. Import only from the subpath you
 | [`tempest-react-native-sdk/android`](#tempest-react-native-sdkandroid) | Android-only APIs: Jetpack Compose controls, Material You, back handler, native toast. | 31 |
 | [`tempest-react-native-sdk/animated`](#tempest-react-native-sdkanimated) | Reanimated-powered components (`BottomSheet`, `Reveal`). | 6 |
 | [`tempest-react-native-sdk/audio`](#tempest-react-native-sdkaudio) | Audio playback and recording on top of `expo-audio`. | 24 |
-| [`tempest-react-native-sdk/auth`](#tempest-react-native-sdkauth) | Session, JWT, refresh queue, secure storage and `AuthGuard`. | 22 |
+| [`tempest-react-native-sdk/auth`](#tempest-react-native-sdkauth) | Session, JWT, refresh queue, secure storage and `AuthGuard`. | 29 |
 | [`tempest-react-native-sdk/br`](#tempest-react-native-sdkbr) | Brazilian utilities: Pix, boleto, NF-e keys, holidays, states and cities. | 105 |
 | [`tempest-react-native-sdk/camera`](#tempest-react-native-sdkcamera) | Embedded camera, barcode scanner and capture adapters. | 19 |
 | [`tempest-react-native-sdk/capture`](#tempest-react-native-sdkcapture) | Barcode format normalization between the web and `expo-camera`. | 9 |
-| [`tempest-react-native-sdk/charts`](#tempest-react-native-sdkcharts) | Theme-aware SVG charts (line, area, bar, pie). | 13 |
+| [`tempest-react-native-sdk/charts`](#tempest-react-native-sdkcharts) | Theme-aware SVG charts (line, area, bar, pie). | 25 |
 | [`tempest-react-native-sdk/data`](#tempest-react-native-sdkdata) | CRUD-style data provider on top of the query client (`useList`, `useOne`...). | 25 |
 | [`tempest-react-native-sdk/error-boundary`](#tempest-react-native-sdkerror-boundary) | `ErrorBoundary` and `useErrorHandler`. | 4 |
 | [`tempest-react-native-sdk/feature-flags`](#tempest-react-native-sdkfeature-flags) | Feature flags with in-memory, GrowthBook and LaunchDarkly adapters. | 12 |
@@ -40,18 +40,18 @@ Each section is one entry point of the package. Import only from the subpath you
 | [`tempest-react-native-sdk/push`](#tempest-react-native-sdkpush) | Push notifications with Expo. | 21 |
 | [`tempest-react-native-sdk/query`](#tempest-react-native-sdkquery) | Built-in query client: `useQuery`, `useMutation`, pagination, keys. | 48 |
 | [`tempest-react-native-sdk/router`](#tempest-react-native-sdkrouter) | Expo Router helpers: `RouteGuard`, `useReturnTo`, `useUrlState`. | 10 |
-| [`tempest-react-native-sdk/screens`](#tempest-react-native-sdkscreens) | Ready-made screens: onboarding, home, settings, profile. | 19 |
+| [`tempest-react-native-sdk/screens`](#tempest-react-native-sdkscreens) | Ready-made screens: onboarding, home, settings, profile. | 41 |
 | [`tempest-react-native-sdk/share`](#tempest-react-native-sdkshare) | Native sharing and clipboard. | 15 |
 | [`tempest-react-native-sdk/speech`](#tempest-react-native-sdkspeech) | Speech synthesis (text-to-speech). | 12 |
 | [`tempest-react-native-sdk/sse`](#tempest-react-native-sdksse) | Server-Sent Events with reconnection. | 15 |
 | [`tempest-react-native-sdk/store`](#tempest-react-native-sdkstore) | Minimal reactive store with selectors. | 10 |
-| [`tempest-react-native-sdk/tabular`](#tempest-react-native-sdktabular) | Compact tabular model inference. | 32 |
+| [`tempest-react-native-sdk/tabular`](#tempest-react-native-sdktabular) | Compact tabular model inference. | 48 |
 | [`tempest-react-native-sdk/telemetry`](#tempest-react-native-sdktelemetry) | Telemetry and error reporting (PostHog, Sentry, console). | 28 |
 | [`tempest-react-native-sdk/testing`](#tempest-react-native-sdktesting) | Test helpers: render with providers and mock handlers. | 9 |
 | [`tempest-react-native-sdk/ui`](#tempest-react-native-sdkui) | The design system: every visual component plus `useToast`. | 471 |
 | [`tempest-react-native-sdk/utils`](#tempest-react-native-sdkutils) | General utilities: strings, numbers, dates, masks, `HttpClient`. | 92 |
 | [`tempest-react-native-sdk/vision`](#tempest-react-native-sdkvision) | Computer vision post-processing (YOLO, NMS, labels). | 118 |
-| [`tempest-react-native-sdk/webrtc`](#tempest-react-native-sdkwebrtc) | WebRTC tuning and metrics (bitrate, Opus, link quality). | 66 |
+| [`tempest-react-native-sdk/webrtc`](#tempest-react-native-sdkwebrtc) | WebRTC tuning and metrics (bitrate, Opus, link quality). | 70 |
 | [`tempest-react-native-sdk/ws`](#tempest-react-native-sdkws) | WebSocket with heartbeat and reconnection. | 12 |
 
 ## `tempest-react-native-sdk`
@@ -60,7 +60,7 @@ Core: theme, tokens, `TempestProvider`, `AppProviders`, user preferences and sto
 
 **Import:** `import { ... } from 'tempest-react-native-sdk';`
 
-**Optional peers needed:** none besides the required ones.
+**Optional peers needed:** `expo-navigation-bar`, `expo-system-ui`
 
 **Components and classes** (16): `AppProviders`, `Breakpoints`, `FocusRing`, `Fonts`, `Motion`, `Palette`, `Radius`, `Shadows`, `SpaceScale`, `Spacing`, `TempestProvider`, `ThemeModeContext`, `TypographyScale`, `UserPreferencesContext`, `UserPreferencesProvider`, `ZIndex`
 
@@ -136,13 +136,13 @@ Session, JWT, refresh queue, secure storage and `AuthGuard`.
 
 **Import:** `import { ... } from 'tempest-react-native-sdk/auth';`
 
-**Optional peers needed:** `expo-secure-store`
+**Optional peers needed:** `expo-crypto`, `expo-secure-store`
 
-**Components and classes** (2): `AuthGuard`, `SessionSupersededError`
+**Components and classes** (3): `AuthGuard`, `InvalidAuthResponseError`, `SessionSupersededError`
 
-**Functions** (8): `createAuthStore`, `createRefreshQueue`, `createSecureStorage`, `decodeJWT`, `isJWTExpired`, `lazyWithRetry`, `toSecureStoreKey`, `withSession`
+**Functions** (10): `createAuthStore`, `createRefreshQueue`, `createSecureStorage`, `createTempestAuth`, `decodeJWT`, `defaultParseTokens`, `isJWTExpired`, `lazyWithRetry`, `toSecureStoreKey`, `withSession`
 
-**Types** (12): `AuthGuardProps`, `AuthState`, `AuthStoreHook`, `AuthStorePersistApi`, `CreateAuthStoreOptions`, `CreateRefreshQueueOptions`, `DecodedJWT`, `LazyWithRetryOptions`, `PreloadableLazy`, `RefreshQueueContext`, `SecureStorageOptions`, `SessionScope`
+**Types** (16): `AuthGuardProps`, `AuthState`, `AuthStoreHook`, `AuthStorePersistApi`, `CreateAuthStoreOptions`, `CreateRefreshQueueOptions`, `CreateTempestAuthOptions`, `DecodedJWT`, `LazyWithRetryOptions`, `PreloadableLazy`, `RefreshQueueContext`, `SecureStorageOptions`, `SessionScope`, `TempestAuth`, `TempestSessionEnd`, `TempestTokenResponse`
 
 ## `tempest-react-native-sdk/br`
 
@@ -198,13 +198,15 @@ Theme-aware SVG charts (line, area, bar, pie).
 
 **Optional peers needed:** none besides the required ones.
 
-**Components and classes** (4): `AreaChart`, `BarChart`, `LineChart`, `PieChart`
+**Components and classes** (5): `AreaChart`, `BarChart`, `LineChart`, `PieChart`, `RadarChart`
 
 **Hooks** (2): `useChartChrome`, `useChartColors`
 
-**Constants** (1): `DEFAULT_CHART_COLORS`
+**Functions** (3): `divergingScale`, `scaleSteps`, `sequentialScale`
 
-**Types** (6): `CartesianAxisChartProps`, `CartesianChartProps`, `ChartChrome`, `ChartData`, `PieChartProps`, `ValueAxisProps`
+**Constants** (6): `DEFAULT_CHART_COLORS`, `DIVERGING_SCALE_PALETTES`, `DIVERGING_STEP_COUNT`, `ORDINAL_START_STEP`, `SEQUENTIAL_SCALE_PALETTES`, `SEQUENTIAL_STEP_COUNT`
+
+**Types** (9): `CartesianAxisChartProps`, `CartesianChartProps`, `ChartChrome`, `ChartColorToken`, `ChartData`, `DivergingScaleOptions`, `PieChartProps`, `SequentialScaleOptions`, `ValueAxisProps`
 
 ## `tempest-react-native-sdk/data`
 
@@ -546,11 +548,15 @@ Ready-made screens: onboarding, home, settings, profile.
 
 **Import:** `import { ... } from 'tempest-react-native-sdk/screens';`
 
-**Optional peers needed:** `expo-constants`, `react-native-reanimated`, `react-native-worklets`
+**Optional peers needed:** `expo-application`, `expo-audio`, `expo-camera`, `expo-constants`, `expo-location`, `expo-notifications`, `expo-updates`, `react-native-reanimated`, `react-native-worklets`
 
-**Components and classes** (9): `EditProfileModal`, `HomeShellScreen`, `OnboardingScreen`, `OnboardingSlide`, `QuickActionCard`, `SettingsScreen`, `SettingsShellScreen`, `StepIndicator`, `UserProfileCard`
+**Components and classes** (16): `EditProfileModal`, `ErrorPage`, `ForceUpdatePage`, `HomeShellScreen`, `MaintenancePage`, `NotFoundPage`, `OnboardingScreen`, `OnboardingSlide`, `PermissionModuleUnavailableError`, `PermissionPage`, `ProfilePage`, `QuickActionCard`, `SettingsScreen`, `SettingsShellScreen`, `StepIndicator`, `UserProfileCard`
 
-**Types** (10): `EditProfileModalProps`, `HomeQuickAction`, `HomeShellScreenProps`, `OnboardingScreenProps`, `OnboardingSlideProps`, `OnboardingStep`, `QuickActionCardProps`, `SettingsShellScreenProps`, `StepIndicatorProps`, `UserProfileCardProps`
+**Hooks** (1): `usePermissionStatus`
+
+**Functions** (1): `compareVersions`
+
+**Types** (23): `EditProfileModalProps`, `ErrorPageProps`, `ForceUpdatePageProps`, `HomeQuickAction`, `HomeShellScreenProps`, `MaintenancePageProps`, `NotFoundPageProps`, `OnboardingScreenProps`, `OnboardingSlideProps`, `OnboardingStep`, `PermissionKind`, `PermissionPageProps`, `PermissionState`, `PermissionStatus`, `ProfilePageProps`, `ProfileSection`, `ProfileSectionItem`, `ProfileUser`, `QuickActionCardProps`, `SettingsShellScreenProps`, `StepIndicatorProps`, `StoreUrls`, `UserProfileCardProps`
 
 ## `tempest-react-native-sdk/share`
 
@@ -610,17 +616,17 @@ Compact tabular model inference.
 
 **Import:** `import { ... } from 'tempest-react-native-sdk/tabular';`
 
-**Optional peers needed:** `onnxruntime-react-native`
+**Optional peers needed:** `expo-crypto`, `onnxruntime-react-native`
 
-**Components and classes** (10): `CompactFormatError`, `CompactPredictor`, `FeatureShapeError`, `InferenceError`, `ModelFetchError`, `ModelLoadError`, `OrtRuntimeUnavailableError`, `TabularError`, `TabularPredictor`, `UnsupportedGraphError`
+**Components and classes** (11): `CompactFormatError`, `CompactPredictor`, `FeatureShapeError`, `InferenceError`, `ModelFetchError`, `ModelIntegrityUnavailableError`, `ModelLoadError`, `OrtRuntimeUnavailableError`, `TabularError`, `TabularPredictor`, `UnsupportedGraphError`
 
 **Hooks** (1): `useTabularPredictor`
 
-**Functions** (5): `cacheModelBytes`, `clearModelCache`, `fetchModelBytes`, `isModelCached`, `isOrtRuntimeAvailable`
+**Functions** (8): `cacheModelBytes`, `clearModelCache`, `fetchEdgeManifest`, `fetchModelBytes`, `isModelCached`, `isOrtRuntimeAvailable`, `loadEdgePackage`, `validateEdgeManifest`
 
-**Constants** (4): `DEFAULT_MODEL_CACHE`, `DEFAULT_TABULAR_PROVIDERS`, `ORT_PACKAGE`, `SUPPORTED_COMPACT_SCHEMA`
+**Constants** (6): `DEFAULT_MODEL_CACHE`, `DEFAULT_TABULAR_PROVIDERS`, `MANIFEST_FILENAME`, `ORT_PACKAGE`, `SUPPORTED_COMPACT_SCHEMA`, `SUPPORTED_MANIFEST_SCHEMA`
 
-**Types** (12): `CompactKind`, `CompactPredictorInfo`, `FeatureRow`, `ModelCacheOptions`, `PredictedLabel`, `TabularModelSource`, `TabularPrediction`, `TabularPredictorInfo`, `TabularPredictorOptions`, `TabularPredictorStatus`, `UseTabularPredictorOptions`, `UseTabularPredictorResult`
+**Types** (22): `CompactKind`, `CompactPredictorInfo`, `EdgeManifest`, `FeatureRow`, `LoadEdgePackageOptions`, `LoadedEdgePackage`, `ManifestInput`, `ManifestModelFile`, `ManifestOutput`, `ManifestRuntime`, `ManifestSource`, `ModelCacheOptions`, `PredictedLabel`, `PredictorLike`, `TabularModelSource`, `TabularPrediction`, `TabularPredictorInfo`, `TabularPredictorOptions`, `TabularPredictorStatus`, `TabularRuntime`, `UseTabularPredictorOptions`, `UseTabularPredictorResult`
 
 ## `tempest-react-native-sdk/telemetry`
 
@@ -716,9 +722,9 @@ WebRTC tuning and metrics (bitrate, Opus, link quality).
 
 **Functions** (16): `classifyMediaError`, `createLinkStatsSampler`, `createPeerMesh`, `enumerateMediaDevices`, `getUserMedia`, `isWebRtcAvailable`, `readAvailableOutgoingKbps`, `readQualityLimitation`, `readRelayed`, `readRoundTripMs`, `resolveDegradation`, `scaleForRoom`, `setSenderBitrate`, `setTunedLocalDescription`, `stopMediaStream`, `tuneOpus`
 
-**Constants** (2): `WEBRTC_CONFIG_PLUGIN`, `WEBRTC_PACKAGE`
+**Constants** (3): `BOOTSTRAP_DATA_CHANNEL_LABEL`, `WEBRTC_CONFIG_PLUGIN`, `WEBRTC_PACKAGE`
 
-**Types** (44): `LinkStats`, `LinkStatsKind`, `LinkStatsSampler`, `LinkStatsSamplerOptions`, `MediaAccessError`, `MediaAccessErrorKind`, `MediaDeviceKindLabel`, `MediaStreamViewProps`, `MeshMessage`, `MeshPeer`, `MeshQuality`, `MeshSlot`, `MeshSlotKind`, `MeshState`, `MeshStatsOptions`, `OpusProfile`, `OpusProfileMap`, `PeerMesh`, `PeerMeshOptions`, `TunedDescriptionResult`, `UseLinkStatsOptions`, `UseUserMediaApi`, `UseUserMediaOptions`, `UserMediaStatus`, `WebRtcConfiguration`, `WebRtcDescriptionTarget`, `WebRtcEncodingLike`, `WebRtcEventHandler`, `WebRtcIceCandidateEventLike`, `WebRtcMediaConstraints`, `WebRtcMediaDeviceInfo`, `WebRtcMediaStreamLike`, `WebRtcMediaStreamTrackLike`, `WebRtcPeerConnectionLike`, `WebRtcRtpSenderLike`, `WebRtcSendParametersLike`, `WebRtcSenderLike`, `WebRtcSessionDescriptionInit`, `WebRtcSessionDescriptionLike`, `WebRtcStatsReportLike`, `WebRtcStatsSource`, `WebRtcTrackConstraints`, `WebRtcTrackEventLike`, `WebRtcTransceiverLike`
+**Types** (47): `LinkStats`, `LinkStatsKind`, `LinkStatsSampler`, `LinkStatsSamplerOptions`, `MediaAccessError`, `MediaAccessErrorKind`, `MediaDeviceKindLabel`, `MediaStreamViewProps`, `MeshMessage`, `MeshPeer`, `MeshQuality`, `MeshSlot`, `MeshSlotKind`, `MeshState`, `MeshStatsOptions`, `OpusProfile`, `OpusProfileMap`, `PeerMesh`, `PeerMeshOptions`, `TunedDescriptionResult`, `UseLinkStatsOptions`, `UseUserMediaApi`, `UseUserMediaOptions`, `UserMediaStatus`, `WebRtcConfiguration`, `WebRtcDataChannelEventLike`, `WebRtcDataChannelInit`, `WebRtcDataChannelLike`, `WebRtcDescriptionTarget`, `WebRtcEncodingLike`, `WebRtcEventHandler`, `WebRtcIceCandidateEventLike`, `WebRtcMediaConstraints`, `WebRtcMediaDeviceInfo`, `WebRtcMediaStreamLike`, `WebRtcMediaStreamTrackLike`, `WebRtcPeerConnectionLike`, `WebRtcRtpSenderLike`, `WebRtcSendParametersLike`, `WebRtcSenderLike`, `WebRtcSessionDescriptionInit`, `WebRtcSessionDescriptionLike`, `WebRtcStatsReportLike`, `WebRtcStatsSource`, `WebRtcTrackConstraints`, `WebRtcTrackEventLike`, `WebRtcTransceiverLike`
 
 ## `tempest-react-native-sdk/ws`
 

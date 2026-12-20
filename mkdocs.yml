@@ -87,6 +87,7 @@ plugins:
                     Dados com /http e /query: Data with /http and /query
                     Formulários: Forms
                     Preferências e storage: Preferences and storage
+                    Páginas prontas: Ready-made pages
                     APIs de plataforma: Platform APIs
                     Guia avançado: Advanced guide
                     Subpaths e peer dependencies: Subpaths and peer dependencies
@@ -149,6 +150,7 @@ nav:
           - Dados com /http e /query: tutorial/data.md
           - Formulários: tutorial/forms.md
           - Preferências e storage: tutorial/preferences.md
+          - Páginas prontas: tutorial/pages.md
           - APIs de plataforma: tutorial/platform-apis.md
     - Guia avançado:
           - Subpaths e peer dependencies: advanced/subpaths.md

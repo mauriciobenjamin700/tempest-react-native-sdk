@@ -1,8 +1,15 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { useStyles } from 'tempest-react-native-sdk';
-import { AreaChart, BarChart, LineChart, PieChart } from 'tempest-react-native-sdk/charts';
+import { useStyles, useTheme } from 'tempest-react-native-sdk';
+import {
+  AreaChart,
+  BarChart,
+  LineChart,
+  PieChart,
+  RadarChart,
+  scaleSteps,
+} from 'tempest-react-native-sdk/charts';
 import {
   BarList,
   SegmentedControl,
@@ -33,6 +40,14 @@ const PLANS = [
   { label: 'Legacy', value: 4 },
 ];
 
+const SKILLS = [
+  { metric: 'Vel.', atual: 82, meta: 90 },
+  { metric: 'Qual.', atual: 90, meta: 85 },
+  { metric: 'Custo', atual: 68, meta: 80 },
+  { metric: 'Escala', atual: 75, meta: 88 },
+  { metric: 'Prazo', atual: 70, meta: 82 },
+];
+
 type Kind = 'bar' | 'line' | 'area';
 
 const money = (value: number) => `R$ ${value.toLocaleString('pt-BR')}`;
@@ -40,9 +55,12 @@ const money = (value: number) => `R$ ${value.toLocaleString('pt-BR')}`;
 /** Showcase for the charts module plus BarList and Sparkline. */
 export function ChartsDemo() {
   const styles = useStyles(createStyles);
+  const theme = useTheme();
   const [kind, setKind] = useState<Kind>('bar');
   const [stack, setStack] = useState(false);
   const Chart = kind === 'bar' ? BarChart : kind === 'line' ? LineChart : AreaChart;
+  const sequential = scaleSteps('sequential', theme);
+  const diverging = scaleSteps('diverging', theme);
 
   const controls = (
     <View style={styles.controlGroup}>
@@ -76,6 +94,23 @@ export function ChartsDemo() {
           yAxisFormatter={(n) => `${n / 1000}k`}
         />
         <PieChart data={PLANS} index="label" category="value" donut height={220} valueFormatter={(n) => `${n} contas`} />
+        <RadarChart
+          data={SKILLS}
+          index="metric"
+          categories={['atual', 'meta']}
+          labels={{ atual: 'Atual', meta: 'Meta' }}
+          height={240}
+        />
+        <View style={styles.row}>
+          {sequential.map((color) => (
+            <View key={color} style={{ flex: 1, height: 14, backgroundColor: color }} />
+          ))}
+        </View>
+        <View style={styles.row}>
+          {diverging.map((color) => (
+            <View key={color} style={{ flex: 1, height: 14, backgroundColor: color }} />
+          ))}
+        </View>
         <BarList items={PLANS} showPercentage max={3} otherLabel="Outros" valueFormatter={(n) => `${n} contas`} />
         <View style={styles.row}>
           <ThemedText type="small">Últimos 7 dias</ThemedText>

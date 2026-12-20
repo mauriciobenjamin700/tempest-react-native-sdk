@@ -41,6 +41,7 @@ import { OverlayPopoversDemo } from '../demos/OverlayPopoversDemo';
 import { OverlayStatusDemo } from '../demos/OverlayStatusDemo';
 import { PixCheckoutDemo } from '../demos/PixCheckoutDemo';
 import { PlanningDemo } from '../demos/PlanningDemo';
+import { ScreensPagesDemo } from '../demos/ScreensPagesDemo';
 import { SlidersDemo } from '../demos/SlidersDemo';
 import { TextInputsDemo } from '../demos/TextInputsDemo';
 import { ToastNotificationsDemo } from '../demos/ToastNotificationsDemo';
@@ -143,5 +144,7 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <AndroidPlatformDemo />;
     case 'ios-native':
       return <IOSNativeDemo />;
+    case 'screens-pages':
+      return <ScreensPagesDemo />;
   }
 }

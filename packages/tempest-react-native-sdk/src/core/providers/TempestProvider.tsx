@@ -1,5 +1,5 @@
 import { type PropsWithChildren, useCallback, useMemo } from 'react';
-import { Platform, StyleSheet } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { type Metrics, SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -185,7 +185,9 @@ function ThemeModeBridge({
 
   return (
     <ThemeModeContext.Provider value={contextValue}>
-      {children}
+      <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
+        {children}
+      </View>
     </ThemeModeContext.Provider>
   );
 }

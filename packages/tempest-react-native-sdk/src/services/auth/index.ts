@@ -1,16 +1,11 @@
 /**
- * Auth module: store, JWT helpers, refresh queue, secure token storage,
- * `withSession` and `lazyWithRetry`.
+ * Auth module: `createTempestAuth`, store, JWT helpers, refresh queue, secure
+ * token storage, `withSession` and `lazyWithRetry`.
  *
- * Not ported yet from the web SDK's `auth` module:
- * - `createTempestAuth` / `TempestAuth` / `CreateTempestAuthOptions` /
- *   `TempestTokenResponse`: the turn-key login/refresh/logout preset. It does
- *   apply on native, but its web core (session epochs, lineages, revocation,
- *   cross-tab Web Locks and the `storage` event) is ~2.4k lines and half of it
- *   is cross-tab coordination a single app process does not need; a native
- *   port on `createSecureStorage` is its own task. Compose `createAuthStore` +
- *   `createSecureStorage` + `createRefreshQueue` + `createHttpClient`
- *   meanwhile.
+ * Platform divergence: the web SDK's cookie mode (`withCredentials`) and
+ * cross-tab Web Locks do not apply in a single native app process; tokens
+ * persist in `createSecureStorage()` (Keychain / Keystore via
+ * `expo-secure-store`) with explicit refresh.
  *
  * Not applicable on native:
  * - `createPasskeyClient`, `usePasskeyRegistration`, `usePasskeySignIn`,
@@ -47,4 +42,13 @@ export {
   type LazyWithRetryOptions,
   type PreloadableLazy,
 } from './lazy-with-retry';
+export {
+  InvalidAuthResponseError,
+  createTempestAuth,
+  defaultParseTokens,
+  type CreateTempestAuthOptions,
+  type TempestAuth,
+  type TempestSessionEnd,
+  type TempestTokenResponse,
+} from './create-tempest-auth';
 export { SessionSupersededError, withSession, type SessionScope } from './with-session';

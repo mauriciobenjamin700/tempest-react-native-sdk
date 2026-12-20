@@ -132,3 +132,6 @@ tags:
 - openLink: tempestnativesdk://components/ios-native
 - waitForAnimationToEnd
 - takeScreenshot: catalog-ios-native
+- openLink: tempestnativesdk://components/screens-pages
+- waitForAnimationToEnd
+- takeScreenshot: catalog-screens-pages

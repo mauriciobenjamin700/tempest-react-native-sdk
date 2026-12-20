@@ -2,6 +2,24 @@
 
 All notable changes to `tempest-react-native-sdk` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `RadarChart` and theme-aware `sequentialScale` / `divergingScale` / `scaleSteps` helpers in `tempest-react-native-sdk/charts`, matching the web SDK signatures while returning resolved hex colors for light and dark themes. (#75)
+- `NotFoundPage` and `NotFoundPageProps` in `tempest-react-native-sdk/screens`, ready for Expo Router's `+not-found.tsx`, with configurable copy/icon, `showPath`, `homeHref` and history-aware back navigation. (#70)
+- `ErrorPage` and `ErrorPageProps` in `tempest-react-native-sdk/screens`, compatible with `<ErrorBoundary fallback={ErrorPage} />`, supporting HTTP status variants (`HttpError`), hidden-by-default technical details with clipboard copy, and retry/home actions. (#71)
+- `PermissionPage`, `usePermissionStatus` and `PermissionModuleUnavailableError` in `tempest-react-native-sdk/screens` for camera, microphone, location and notifications, with lazy optional Expo module loading, permanent-denial Settings shortcut and `AppState` re-check. (#72)
+- `ForceUpdatePage`, `MaintenancePage` and `compareVersions` in `tempest-react-native-sdk/screens`, with store links by platform, optional OTA reload (`expo-updates`), version reading (`expo-application`), and Android back-button blocking when non-dismissible. (#73)
+- `ProfilePage` and supporting types in `tempest-react-native-sdk/screens`, with avatar initials fallback, grouped action sections, edit handler and optional `ConfirmDialog` sign-out confirmation. (#74)
+- `createTempestAuth`, `defaultParseTokens` and `InvalidAuthResponseError` in `tempest-react-native-sdk/auth`, persisting tokens in `createSecureStorage` (Keychain/Keystore) with fixes for `tempest-react-sdk#913` (logout awaits in-flight refresh before revoking) and `#914` (strict `access_token` validation and `parseUser` before committing session). (#76)
+- `EdgeManifest`, `SUPPORTED_MANIFEST_SCHEMA`, `validateEdgeManifest`, `fetchEdgeManifest` and `loadEdgePackage` in `tempest-react-native-sdk/tabular`, with in-memory caching and automatic fallback from ONNX to compact when `onnxruntime-react-native` is unavailable. (#78)
+- Data channel helpers on `createPeerMesh` in `tempest-react-native-sdk/webrtc`: `openDataChannel(peerId, label, init)` plus `onDataChannel` / `onDataMessage` callbacks and `WebRtcDataChannelLike` / `WebRtcDataChannelInit` / `WebRtcDataChannelEventLike` types. (#79)
+
+### Fixed
+
+- Sync the Android navigation bar style (`expo-navigation-bar`, optional peer) and root window background (`expo-system-ui`, optional peer) with the resolved theme in `AppProviders`, and paint the resolved background on the `TempestProvider` root view to prevent edge-to-edge navigation bar glitches on Redmi/MIUI/HyperOS devices. (#81)
+
 ## [0.1.0] — 2026-12-17
 
 First public release.

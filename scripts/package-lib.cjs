@@ -137,9 +137,10 @@ function checkManifest(graph, manifest, requiredFrom) {
       if (!(name in peers)) problems.push(`${subpath} reaches ${name}, which is not a peer dependency`);
     }
   }
+  const optionalAllowedInRoot = new Set(['react-dom', 'expo-navigation-bar', 'expo-system-ui']);
   for (const name of Object.keys(peers)) {
     const optional = Boolean(meta[name] && meta[name].optional);
-    if (required.has(name) && optional && name !== 'react-dom') {
+    if (required.has(name) && optional && !optionalAllowedInRoot.has(name)) {
       problems.push(`${name} is reached by ${requiredFrom.join(' or ')} but marked optional`);
     }
     if (!required.has(name) && !optional) problems.push(`${name} is required but only optional subpaths reach it`);
