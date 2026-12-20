@@ -54,7 +54,7 @@ Cada seção é um ponto de entrada do pacote. Importe só do subpath que você 
 | [`tempest-react-native-sdk/ui`](#tempest-react-native-sdkui) | O design system: todos os componentes visuais e o `useToast`. | 471 |
 | [`tempest-react-native-sdk/utils`](#tempest-react-native-sdkutils) | Utilitários gerais: strings, números, datas, máscaras, `HttpClient`. | 92 |
 | [`tempest-react-native-sdk/vision`](#tempest-react-native-sdkvision) | Pós-processamento de visão computacional (YOLO, NMS, labels). | 118 |
-| [`tempest-react-native-sdk/webrtc`](#tempest-react-native-sdkwebrtc) | Ajustes e métricas de WebRTC (bitrate, Opus, qualidade do link). | 66 |
+| [`tempest-react-native-sdk/webrtc`](#tempest-react-native-sdkwebrtc) | Ajustes e métricas de WebRTC (bitrate, Opus, qualidade do link). | 69 |
 | [`tempest-react-native-sdk/ws`](#tempest-react-native-sdkws) | WebSocket com heartbeat e reconexão. | 12 |
 
 ## `tempest-react-native-sdk`
@@ -741,7 +741,7 @@ Ajustes e métricas de WebRTC (bitrate, Opus, qualidade do link).
 
 **Constantes** (2): `WEBRTC_CONFIG_PLUGIN`, `WEBRTC_PACKAGE`
 
-**Tipos** (44): `LinkStats`, `LinkStatsKind`, `LinkStatsSampler`, `LinkStatsSamplerOptions`, `MediaAccessError`, `MediaAccessErrorKind`, `MediaDeviceKindLabel`, `MediaStreamViewProps`, `MeshMessage`, `MeshPeer`, `MeshQuality`, `MeshSlot`, `MeshSlotKind`, `MeshState`, `MeshStatsOptions`, `OpusProfile`, `OpusProfileMap`, `PeerMesh`, `PeerMeshOptions`, `TunedDescriptionResult`, `UseLinkStatsOptions`, `UseUserMediaApi`, `UseUserMediaOptions`, `UserMediaStatus`, `WebRtcConfiguration`, `WebRtcDescriptionTarget`, `WebRtcEncodingLike`, `WebRtcEventHandler`, `WebRtcIceCandidateEventLike`, `WebRtcMediaConstraints`, `WebRtcMediaDeviceInfo`, `WebRtcMediaStreamLike`, `WebRtcMediaStreamTrackLike`, `WebRtcPeerConnectionLike`, `WebRtcRtpSenderLike`, `WebRtcSendParametersLike`, `WebRtcSenderLike`, `WebRtcSessionDescriptionInit`, `WebRtcSessionDescriptionLike`, `WebRtcStatsReportLike`, `WebRtcStatsSource`, `WebRtcTrackConstraints`, `WebRtcTrackEventLike`, `WebRtcTransceiverLike`
+**Tipos** (47): `LinkStats`, `LinkStatsKind`, `LinkStatsSampler`, `LinkStatsSamplerOptions`, `MediaAccessError`, `MediaAccessErrorKind`, `MediaDeviceKindLabel`, `MediaStreamViewProps`, `MeshMessage`, `MeshPeer`, `MeshQuality`, `MeshSlot`, `MeshSlotKind`, `MeshState`, `MeshStatsOptions`, `OpusProfile`, `OpusProfileMap`, `PeerMesh`, `PeerMeshOptions`, `TunedDescriptionResult`, `UseLinkStatsOptions`, `UseUserMediaApi`, `UseUserMediaOptions`, `UserMediaStatus`, `WebRtcConfiguration`, `WebRtcDataChannelEventLike`, `WebRtcDataChannelInit`, `WebRtcDataChannelLike`, `WebRtcDescriptionTarget`, `WebRtcEncodingLike`, `WebRtcEventHandler`, `WebRtcIceCandidateEventLike`, `WebRtcMediaConstraints`, `WebRtcMediaDeviceInfo`, `WebRtcMediaStreamLike`, `WebRtcMediaStreamTrackLike`, `WebRtcPeerConnectionLike`, `WebRtcRtpSenderLike`, `WebRtcSendParametersLike`, `WebRtcSenderLike`, `WebRtcSessionDescriptionInit`, `WebRtcSessionDescriptionLike`, `WebRtcStatsReportLike`, `WebRtcStatsSource`, `WebRtcTrackConstraints`, `WebRtcTrackEventLike`, `WebRtcTransceiverLike`
 
 ## `tempest-react-native-sdk/ws`
 

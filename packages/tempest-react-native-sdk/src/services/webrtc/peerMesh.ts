@@ -11,6 +11,9 @@ import {
 } from './peerLink';
 import { webRtcRuntime } from './runtime';
 import type {
+  WebRtcDataChannelEventLike,
+  WebRtcDataChannelInit,
+  WebRtcDataChannelLike,
   WebRtcIceCandidateEventLike,
   WebRtcMediaStreamLike,
   WebRtcMediaStreamTrackLike,
@@ -74,6 +77,17 @@ export interface PeerMesh {
    * @returns The connection, or `null` when there is no link for that id.
    */
   getConnection: (peerId: string) => WebRtcPeerConnectionLike | null;
+  /**
+   * Open a data channel on an existing peer connection.
+   *
+   * Returns `null` when no link exists for `peerId`, the mesh is stopped, or
+   * the underlying `RTCPeerConnection` does not implement `createDataChannel`.
+   */
+  openDataChannel: (
+    peerId: string,
+    label: string,
+    init?: WebRtcDataChannelInit,
+  ) => WebRtcDataChannelLike | null;
 }
 
 /**
@@ -346,6 +360,17 @@ export function createPeerMesh(options: PeerMeshOptions): PeerMesh {
       });
     };
     pc.ontrack = (event: WebRtcTrackEventLike): void => attachRemoteTrack(link, event);
+    pc.ondatachannel = (event: WebRtcDataChannelEventLike): void => {
+      if (!isLive(link)) return;
+      const channel = event.channel;
+      if (options.onDataMessage) {
+        channel.onmessage = (msgEvent: { data: string | ArrayBuffer | ArrayBufferView }) => {
+          if (!isLive(link)) return;
+          options.onDataMessage?.(link.peerId, channel.label, msgEvent.data);
+        };
+      }
+      options.onDataChannel?.(link.peerId, channel);
+    };
     pc.onconnectionstatechange = (): void => {
       if (!isLive(link)) return;
       const peer = peers.get(peerId);
@@ -506,6 +531,23 @@ export function createPeerMesh(options: PeerMeshOptions): PeerMesh {
     stop,
     getConnection: (peerId: string): WebRtcPeerConnectionLike | null =>
       links.get(peerId)?.pc ?? null,
+    openDataChannel: (
+      peerId: string,
+      label: string,
+      init?: WebRtcDataChannelInit,
+    ): WebRtcDataChannelLike | null => {
+      if (stopped) return null;
+      const link = links.get(peerId);
+      if (!link || typeof link.pc.createDataChannel !== 'function') return null;
+      const channel = link.pc.createDataChannel(label, init);
+      if (options.onDataMessage) {
+        channel.onmessage = (msgEvent: { data: string | ArrayBuffer | ArrayBufferView }) => {
+          if (!isLive(link)) return;
+          options.onDataMessage?.(peerId, channel.label, msgEvent.data);
+        };
+      }
+      return channel;
+    },
     get peers(): MeshPeer[] {
       return [...peers.values()].map((peer) => ({ ...peer }));
     },

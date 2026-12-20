@@ -31,6 +31,9 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 ### Added
 
 - `EdgeManifest`, `SUPPORTED_MANIFEST_SCHEMA`, `validateEdgeManifest`, `fetchEdgeManifest` and `loadEdgePackage` in `tempest-react-native-sdk/tabular`, with in-memory caching and automatic fallback from ONNX to compact when `onnxruntime-react-native` is unavailable. (#78)
+### Added
+
+- Data channel helpers on `createPeerMesh` in `tempest-react-native-sdk/webrtc`: `openDataChannel(peerId, label, init)` plus `onDataChannel` / `onDataMessage` callbacks and `WebRtcDataChannelLike` / `WebRtcDataChannelInit` / `WebRtcDataChannelEventLike` types. (#79)
 
 ## [0.1.0] — 2026-12-17
 
