@@ -33,3 +33,11 @@ export {
 } from '../features/settings/components/UserProfileCard';
 
 export { SettingsScreen } from '../features/settings/screens/SettingsScreen';
+
+export { ProfilePage } from '../features/profilePage';
+export {
+  type ProfilePageProps,
+  type ProfileSection,
+  type ProfileSectionItem,
+  type ProfileUser,
+} from '../features/profilePage/types';

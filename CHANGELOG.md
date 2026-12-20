@@ -2,6 +2,12 @@
 
 All notable changes to `tempest-react-native-sdk` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `ProfilePage` and supporting types in `tempest-react-native-sdk/screens`, with avatar initials fallback, grouped action sections, edit handler and optional `ConfirmDialog` sign-out confirmation. (#74)
+
 ## [0.1.0] — 2026-12-17
 
 First public release.
