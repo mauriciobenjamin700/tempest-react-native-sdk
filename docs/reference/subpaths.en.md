@@ -616,7 +616,7 @@ Compact tabular model inference.
 
 **Import:** `import { ... } from 'tempest-react-native-sdk/tabular';`
 
-**Optional peers needed:** `onnxruntime-react-native`
+**Optional peers needed:** `expo-crypto`, `onnxruntime-react-native`
 
 **Components and classes** (10): `CompactFormatError`, `CompactPredictor`, `FeatureShapeError`, `InferenceError`, `ModelFetchError`, `ModelLoadError`, `OrtRuntimeUnavailableError`, `TabularError`, `TabularPredictor`, `UnsupportedGraphError`
 

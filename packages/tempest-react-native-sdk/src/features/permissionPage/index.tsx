@@ -1,9 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { ActivityIndicator, Linking } from 'react-native';
 
+import { type IconName } from '../../services/icons/names';
 import { ScreenLayout } from '../../layouts/ScreenLayout';
 import { EmptyState } from '../../shared/components/ui/EmptyState';
-import { Icon, type IconName } from '../../shared/components/ui/Icon';
+import { Icon } from '../../shared/components/ui/Icon';
 import { useStyles } from '../../shared/hooks/useStyles';
 import { useTheme } from '../../shared/hooks/useTheme';
 
