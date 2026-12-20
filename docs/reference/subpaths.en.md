@@ -45,7 +45,7 @@ Each section is one entry point of the package. Import only from the subpath you
 | [`tempest-react-native-sdk/speech`](#tempest-react-native-sdkspeech) | Speech synthesis (text-to-speech). | 12 |
 | [`tempest-react-native-sdk/sse`](#tempest-react-native-sdksse) | Server-Sent Events with reconnection. | 15 |
 | [`tempest-react-native-sdk/store`](#tempest-react-native-sdkstore) | Minimal reactive store with selectors. | 10 |
-| [`tempest-react-native-sdk/tabular`](#tempest-react-native-sdktabular) | Compact tabular model inference. | 32 |
+| [`tempest-react-native-sdk/tabular`](#tempest-react-native-sdktabular) | Compact tabular model inference. | 47 |
 | [`tempest-react-native-sdk/telemetry`](#tempest-react-native-sdktelemetry) | Telemetry and error reporting (PostHog, Sentry, console). | 28 |
 | [`tempest-react-native-sdk/testing`](#tempest-react-native-sdktesting) | Test helpers: render with providers and mock handlers. | 9 |
 | [`tempest-react-native-sdk/ui`](#tempest-react-native-sdkui) | The design system: every visual component plus `useToast`. | 471 |
@@ -616,11 +616,11 @@ Compact tabular model inference.
 
 **Hooks** (1): `useTabularPredictor`
 
-**Functions** (5): `cacheModelBytes`, `clearModelCache`, `fetchModelBytes`, `isModelCached`, `isOrtRuntimeAvailable`
+**Functions** (8): `cacheModelBytes`, `clearModelCache`, `fetchEdgeManifest`, `fetchModelBytes`, `isModelCached`, `isOrtRuntimeAvailable`, `loadEdgePackage`, `validateEdgeManifest`
 
-**Constants** (4): `DEFAULT_MODEL_CACHE`, `DEFAULT_TABULAR_PROVIDERS`, `ORT_PACKAGE`, `SUPPORTED_COMPACT_SCHEMA`
+**Constants** (6): `DEFAULT_MODEL_CACHE`, `DEFAULT_TABULAR_PROVIDERS`, `MANIFEST_FILENAME`, `ORT_PACKAGE`, `SUPPORTED_COMPACT_SCHEMA`, `SUPPORTED_MANIFEST_SCHEMA`
 
-**Types** (12): `CompactKind`, `CompactPredictorInfo`, `FeatureRow`, `ModelCacheOptions`, `PredictedLabel`, `TabularModelSource`, `TabularPrediction`, `TabularPredictorInfo`, `TabularPredictorOptions`, `TabularPredictorStatus`, `UseTabularPredictorOptions`, `UseTabularPredictorResult`
+**Types** (22): `CompactKind`, `CompactPredictorInfo`, `EdgeManifest`, `FeatureRow`, `LoadEdgePackageOptions`, `LoadedEdgePackage`, `ManifestInput`, `ManifestModelFile`, `ManifestOutput`, `ManifestRuntime`, `ManifestSource`, `ModelCacheOptions`, `PredictedLabel`, `PredictorLike`, `TabularModelSource`, `TabularPrediction`, `TabularPredictorInfo`, `TabularPredictorOptions`, `TabularPredictorStatus`, `TabularRuntime`, `UseTabularPredictorOptions`, `UseTabularPredictorResult`
 
 ## `tempest-react-native-sdk/telemetry`
 

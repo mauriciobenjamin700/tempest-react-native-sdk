@@ -44,6 +44,23 @@ export {
   type UseTabularPredictorResult,
 } from '../services/tabular/useTabularPredictor';
 export {
+  MANIFEST_FILENAME,
+  SUPPORTED_MANIFEST_SCHEMA,
+  fetchEdgeManifest,
+  loadEdgePackage,
+  validateEdgeManifest,
+  type EdgeManifest,
+  type LoadEdgePackageOptions,
+  type LoadedEdgePackage,
+  type ManifestInput,
+  type ManifestModelFile,
+  type ManifestOutput,
+  type ManifestRuntime,
+  type ManifestSource,
+  type PredictorLike,
+  type TabularRuntime,
+} from '../services/tabular/manifest';
+export {
   isOrtRuntimeAvailable,
   ORT_PACKAGE,
   OrtRuntimeUnavailableError,
