@@ -229,7 +229,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | auth | ✅ portado | Portado em src/services/auth. Passkeys (createPasskeyClient, usePasskey* e helpers WebAuthn) não se aplicam: são o encanamento de navigator.credentials, e no Android/iOS passkey passa por Credential Manager/ASAuthorization (módulo nativo não instalado). createTempestAuth ainda não portado (port próprio sobre createSecureStorage). Detalhes no JSDoc de src/services/auth/index.ts. |
 | br | ✅ portado |  |
 | capture | ✅ portado |  |
-| charts | 🔁 equivalente nativo | `AreaChart, BarChart, LineChart, PieChart` — Exportados da raiz e desenhados com react-native-svg (sem recharts). RadarChart e as escalas de token CSS (sequentialScale/divergingScale) ainda não portados. |
+| charts | 🔁 equivalente nativo | `AreaChart, BarChart, LineChart, PieChart, RadarChart, sequentialScale, divergingScale` — Exportados por /charts e desenhados com react-native-svg (sem recharts). Escalas sequentialScale/divergingScale retornam hex do tema (light/dark) em vez de CSS vars. |
 | data | ✅ portado |  |
 | editor | ⛔ não se aplica | Editor rich text baseado em DOM. |
 | error-boundary | ✅ portado |  |

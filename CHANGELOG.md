@@ -7,6 +7,9 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 ### Fixed
 
 - Sync the Android navigation bar style (`expo-navigation-bar`, optional peer) and root window background (`expo-system-ui`, optional peer) with the resolved theme in `AppProviders`, and paint the resolved background on the `TempestProvider` root view to prevent edge-to-edge navigation bar glitches on Redmi/MIUI/HyperOS devices. (#81)
+### Added
+
+- `RadarChart` and theme-aware `sequentialScale` / `divergingScale` / `scaleSteps` helpers in `tempest-react-native-sdk/charts`, matching the web SDK signatures while returning resolved hex colors for light and dark themes. (#75)
 
 ## [0.1.0] — 2026-12-17
 

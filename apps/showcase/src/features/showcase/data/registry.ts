@@ -385,9 +385,9 @@ import { SignaturePad } from 'tempest-react-native-sdk/ui';
     name: 'Charts & Data Viz',
     category: 'UI Primitives',
     description:
-      'BarChart, LineChart, AreaChart e PieChart em react-native-svg, com tooltip por toque e legenda, mais BarList e Sparkline.',
+      'BarChart, LineChart, AreaChart, PieChart e RadarChart em react-native-svg, com tooltip por toque, legenda e escalas sequentialScale/divergingScale, mais BarList e Sparkline.',
     importPath: 'tempest-react-native-sdk/charts',
-    snippet: `import { BarChart, PieChart } from 'tempest-react-native-sdk/charts';
+    snippet: `import { BarChart, PieChart, RadarChart, sequentialScale } from 'tempest-react-native-sdk/charts';
 
 <BarChart data={sales} index="month" categories={['receita', 'custo']} stack />
 <PieChart data={plans} index="label" category="value" donut />

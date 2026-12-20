@@ -18,7 +18,7 @@ Each section is one entry point of the package. Import only from the subpath you
 | [`tempest-react-native-sdk/br`](#tempest-react-native-sdkbr) | Brazilian utilities: Pix, boleto, NF-e keys, holidays, states and cities. | 105 |
 | [`tempest-react-native-sdk/camera`](#tempest-react-native-sdkcamera) | Embedded camera, barcode scanner and capture adapters. | 19 |
 | [`tempest-react-native-sdk/capture`](#tempest-react-native-sdkcapture) | Barcode format normalization between the web and `expo-camera`. | 9 |
-| [`tempest-react-native-sdk/charts`](#tempest-react-native-sdkcharts) | Theme-aware SVG charts (line, area, bar, pie). | 13 |
+| [`tempest-react-native-sdk/charts`](#tempest-react-native-sdkcharts) | Theme-aware SVG charts (line, area, bar, pie). | 25 |
 | [`tempest-react-native-sdk/data`](#tempest-react-native-sdkdata) | CRUD-style data provider on top of the query client (`useList`, `useOne`...). | 25 |
 | [`tempest-react-native-sdk/error-boundary`](#tempest-react-native-sdkerror-boundary) | `ErrorBoundary` and `useErrorHandler`. | 4 |
 | [`tempest-react-native-sdk/feature-flags`](#tempest-react-native-sdkfeature-flags) | Feature flags with in-memory, GrowthBook and LaunchDarkly adapters. | 12 |
@@ -198,13 +198,15 @@ Theme-aware SVG charts (line, area, bar, pie).
 
 **Optional peers needed:** none besides the required ones.
 
-**Components and classes** (4): `AreaChart`, `BarChart`, `LineChart`, `PieChart`
+**Components and classes** (5): `AreaChart`, `BarChart`, `LineChart`, `PieChart`, `RadarChart`
 
 **Hooks** (2): `useChartChrome`, `useChartColors`
 
-**Constants** (1): `DEFAULT_CHART_COLORS`
+**Functions** (3): `divergingScale`, `scaleSteps`, `sequentialScale`
 
-**Types** (6): `CartesianAxisChartProps`, `CartesianChartProps`, `ChartChrome`, `ChartData`, `PieChartProps`, `ValueAxisProps`
+**Constants** (6): `DEFAULT_CHART_COLORS`, `DIVERGING_SCALE_PALETTES`, `DIVERGING_STEP_COUNT`, `ORDINAL_START_STEP`, `SEQUENTIAL_SCALE_PALETTES`, `SEQUENTIAL_STEP_COUNT`
+
+**Types** (9): `CartesianAxisChartProps`, `CartesianChartProps`, `ChartChrome`, `ChartColorToken`, `ChartData`, `DivergingScaleOptions`, `PieChartProps`, `SequentialScaleOptions`, `ValueAxisProps`
 
 ## `tempest-react-native-sdk/data`
 
