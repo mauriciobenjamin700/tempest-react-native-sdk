@@ -26,6 +26,15 @@ export {
   type PreloadableLazy,
 } from '../services/auth/lazy-with-retry';
 export {
+  InvalidAuthResponseError,
+  createTempestAuth,
+  defaultParseTokens,
+  type CreateTempestAuthOptions,
+  type TempestAuth,
+  type TempestSessionEnd,
+  type TempestTokenResponse,
+} from '../services/auth/create-tempest-auth';
+export {
   SessionSupersededError,
   withSession,
   type SessionScope,
