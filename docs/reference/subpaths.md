@@ -553,6 +553,9 @@ Telas prontas: onboarding, home, configurações, perfil.
 **Componentes e classes** (10): `EditProfileModal`, `HomeShellScreen`, `NotFoundPage`, `OnboardingScreen`, `OnboardingSlide`, `QuickActionCard`, `SettingsScreen`, `SettingsShellScreen`, `StepIndicator`, `UserProfileCard`
 
 **Tipos** (11): `EditProfileModalProps`, `HomeQuickAction`, `HomeShellScreenProps`, `NotFoundPageProps`, `OnboardingScreenProps`, `OnboardingSlideProps`, `OnboardingStep`, `QuickActionCardProps`, `SettingsShellScreenProps`, `StepIndicatorProps`, `UserProfileCardProps`
+**Componentes e classes** (10): `EditProfileModal`, `ErrorPage`, `HomeShellScreen`, `OnboardingScreen`, `OnboardingSlide`, `QuickActionCard`, `SettingsScreen`, `SettingsShellScreen`, `StepIndicator`, `UserProfileCard`
+
+**Tipos** (11): `EditProfileModalProps`, `ErrorPageProps`, `HomeQuickAction`, `HomeShellScreenProps`, `OnboardingScreenProps`, `OnboardingSlideProps`, `OnboardingStep`, `QuickActionCardProps`, `SettingsShellScreenProps`, `StepIndicatorProps`, `UserProfileCardProps`
 
 ## `tempest-react-native-sdk/share`
 

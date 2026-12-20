@@ -36,3 +36,5 @@ export { SettingsScreen } from '../features/settings/screens/SettingsScreen';
 
 export { NotFoundPage } from '../features/notFound';
 export { type NotFoundPageProps } from '../features/notFound/types';
+export { ErrorPage } from '../features/errorPage';
+export { type ErrorPageProps } from '../features/errorPage/types';

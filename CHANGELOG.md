@@ -13,6 +13,9 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 ### Added
 
 - `NotFoundPage` and `NotFoundPageProps` in `tempest-react-native-sdk/screens`, ready for Expo Router's `+not-found.tsx`, with configurable copy/icon, `showPath`, `homeHref` and history-aware back navigation. (#70)
+### Added
+
+- `ErrorPage` and `ErrorPageProps` in `tempest-react-native-sdk/screens`, compatible with `<ErrorBoundary fallback={ErrorPage} />`, supporting HTTP status variants (`HttpError`), hidden-by-default technical details with clipboard copy, and retry/home actions. (#71)
 
 ## [0.1.0] — 2026-12-17
 
