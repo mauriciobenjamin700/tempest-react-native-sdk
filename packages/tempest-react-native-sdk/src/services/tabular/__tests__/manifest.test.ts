@@ -61,8 +61,8 @@ const BASE_MANIFEST: EdgeManifest = {
   },
   verified: true,
   runtimes: [
-    { kind: 'onnx', file: 'model.onnx', bytes: 100, gzip_file: null, gzip_bytes: null, sha256: '' },
-    { kind: 'compact', file: 'model.compact.json', bytes: 50, gzip_file: null, gzip_bytes: null, sha256: '' },
+    { kind: 'onnx', file: 'model.onnx', bytes: 3, gzip_file: null, gzip_bytes: null, sha256: '' },
+    { kind: 'compact', file: 'model.compact.json', bytes: 3, gzip_file: null, gzip_bytes: null, sha256: '' },
   ],
   baseline_file: null,
   baseline_samples: 0,
@@ -121,5 +121,48 @@ describe('tabular manifest and loadEdgePackage', () => {
     await expect(
       loadEdgePackage('https://cdn.example.com/models/risk', { runtime: 'compact' }),
     ).rejects.toThrow(ModelFetchError);
+  });
+
+  it('derives the base directory when given a manifest.json URL and rejects unsafe paths', async () => {
+    await loadEdgePackage('https://cdn.example.com/models/risk/manifest.json');
+    expect(mockFetchBytes).toHaveBeenCalledWith(
+      'https://cdn.example.com/models/risk/model.compact.json',
+      {},
+    );
+
+    expect(() =>
+      validateEdgeManifest({ ...BASE_MANIFEST, schema_version: 0 }),
+    ).toThrow(ModelFetchError);
+    expect(() =>
+      validateEdgeManifest({
+        ...BASE_MANIFEST,
+        model: { ...BASE_MANIFEST.model, file: '../evil.onnx' },
+      }),
+    ).toThrow(ModelFetchError);
+    expect(() =>
+      validateEdgeManifest({
+        ...BASE_MANIFEST,
+        model: { ...BASE_MANIFEST.model, file: 'https://evil.example/model.onnx' },
+      }),
+    ).toThrow(ModelFetchError);
+  });
+
+  it('revalidates and throws on persistent byte size mismatch', async () => {
+    mockFetchBytes.mockResolvedValue(new Uint8Array([1, 2]));
+    await expect(loadEdgePackage('https://cdn.example.com/models/risk')).rejects.toThrow(
+      ModelFetchError,
+    );
+    expect(mockFetchBytes).toHaveBeenNthCalledWith(
+      2,
+      'https://cdn.example.com/models/risk/model.compact.json',
+      { revalidate: true },
+    );
+  });
+
+  it('wraps invalid manifest JSON in ModelFetchError', async () => {
+    global.fetch = jest.fn(async () => new Response('{not json', { status: 200 })) as typeof fetch;
+    await expect(fetchEdgeManifest('https://cdn.example.com/models/risk')).rejects.toThrow(
+      ModelFetchError,
+    );
   });
 });

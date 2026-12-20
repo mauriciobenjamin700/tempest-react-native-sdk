@@ -113,16 +113,39 @@ function manifestUrl(directoryUrl: string): string {
     : `${directoryUrl}/${MANIFEST_FILENAME}`;
 }
 
+function baseDirectoryUrl(directoryUrl: string): string {
+  if (directoryUrl.endsWith('.json')) {
+    const lastSlash = directoryUrl.lastIndexOf('/');
+    return lastSlash >= 0 ? directoryUrl.slice(0, lastSlash + 1) : '';
+  }
+  return directoryUrl.endsWith('/') ? directoryUrl : `${directoryUrl}/`;
+}
+
+function assertSafeRelativeFile(file: unknown, label: string): string {
+  if (typeof file !== 'string' || file.trim().length === 0) {
+    throw new ModelFetchError(`${label} is missing a valid model file path.`);
+  }
+  if (file.includes('..') || file.includes('://') || file.startsWith('/')) {
+    throw new ModelFetchError(`${label} contains an unsafe file path: ${file}.`);
+  }
+  return file;
+}
+
 /**
  * Validates a parsed edge manifest object.
  *
- * Throws {@link ModelFetchError} when `schema_version` is missing or newer than
- * {@link SUPPORTED_MANIFEST_SCHEMA}.
+ * Throws {@link ModelFetchError} when `schema_version` is missing, non-integer,
+ * below 1, newer than {@link SUPPORTED_MANIFEST_SCHEMA}, or when required
+ * metadata fields or relative file paths are invalid.
  */
 export function validateEdgeManifest(raw: unknown, sourceLabel = 'manifest'): EdgeManifest {
   const manifest = raw as EdgeManifest | null | undefined;
-  if (typeof manifest?.schema_version !== 'number') {
-    throw new ModelFetchError(`${sourceLabel} is not an edge package manifest (no schema_version).`);
+  if (
+    typeof manifest?.schema_version !== 'number' ||
+    !Number.isInteger(manifest.schema_version) ||
+    manifest.schema_version < 1
+  ) {
+    throw new ModelFetchError(`${sourceLabel} is not an edge package manifest (invalid schema_version).`);
   }
   if (manifest.schema_version > SUPPORTED_MANIFEST_SCHEMA) {
     throw new ModelFetchError(
@@ -131,7 +154,72 @@ export function validateEdgeManifest(raw: unknown, sourceLabel = 'manifest'): Ed
         'tempest-react-native-sdk before serving this package.',
     );
   }
+  assertSafeRelativeFile(manifest.model?.file, sourceLabel);
+  if (!manifest.input || !Array.isArray(manifest.input.feature_names)) {
+    throw new ModelFetchError(`${sourceLabel} is missing input.feature_names.`);
+  }
+  if (!manifest.output || !Array.isArray(manifest.output.classes)) {
+    throw new ModelFetchError(`${sourceLabel} is missing output.classes.`);
+  }
+  for (const runtime of manifest.runtimes ?? []) {
+    assertSafeRelativeFile(runtime.file, sourceLabel);
+  }
   return manifest;
+}
+
+async function computeSha256Hex(bytes: Uint8Array): Promise<string | null> {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const crypto = require('expo-crypto') as {
+      CryptoDigestAlgorithm?: { SHA256?: string };
+      digest?: (algorithm: string, data: BufferSource) => Promise<ArrayBuffer>;
+    };
+    const algorithm = crypto?.CryptoDigestAlgorithm?.SHA256;
+    if (typeof crypto?.digest === 'function' && typeof algorithm === 'string') {
+      const digest = new Uint8Array(await crypto.digest(algorithm, bytes as Uint8Array<ArrayBuffer>));
+      return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
+    }
+  } catch {
+    return null;
+  }
+  const subtle = globalThis.crypto?.subtle;
+  if (!subtle) return null;
+  const digest = new Uint8Array(await subtle.digest('SHA-256', bytes as Uint8Array<ArrayBuffer>));
+  return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+async function verifyModelIntegrity(
+  bytes: Uint8Array,
+  expectedBytes: number,
+  expectedSha256: string,
+): Promise<boolean> {
+  if (expectedBytes > 0 && bytes.byteLength !== expectedBytes) {
+    return false;
+  }
+  if (expectedSha256) {
+    const actual = await computeSha256Hex(bytes);
+    if (actual !== null && actual !== expectedSha256.toLowerCase()) {
+      return false;
+    }
+  }
+  return true;
+}
+
+async function verifiedModelBytes(
+  url: string,
+  expectedBytes: number,
+  expectedSha256: string,
+  options: ModelCacheOptions,
+): Promise<Uint8Array> {
+  const bytes = await fetchModelBytes(url, options);
+  if (await verifyModelIntegrity(bytes, expectedBytes, expectedSha256)) return bytes;
+  if (options.revalidate !== true) {
+    const fresh = await fetchModelBytes(url, { ...options, revalidate: true });
+    if (await verifyModelIntegrity(fresh, expectedBytes, expectedSha256)) return fresh;
+  }
+  throw new ModelFetchError(
+    `The model at ${url} does not match the size or sha256 declared in its manifest.`,
+  );
 }
 
 /**
@@ -155,7 +243,14 @@ export async function fetchEdgeManifest(
       `Could not read the manifest at ${url}: ${response.status} ${response.statusText}`,
     );
   }
-  const raw = await response.json();
+  let raw: unknown;
+  try {
+    raw = await response.json();
+  } catch (error) {
+    throw new ModelFetchError(`Could not parse the manifest JSON at ${url}`, {
+      cause: error,
+    });
+  }
   return validateEdgeManifest(raw, url);
 }
 
@@ -188,7 +283,7 @@ function chooseRuntime(
 function fileFor(
   manifest: EdgeManifest,
   runtime: TabularRuntime,
-): { file: string; sha256: string } {
+): { file: string; sha256: string; bytes: number } {
   const entry = (manifest.runtimes ?? []).find((item) => item.kind === runtime);
   return entry ?? manifest.model;
 }
@@ -206,16 +301,21 @@ export async function loadEdgePackage(
   options: LoadEdgePackageOptions = {},
 ): Promise<LoadedEdgePackage> {
   const manifest = await fetchEdgeManifest(directoryUrl);
-  const base = directoryUrl.endsWith('/') ? directoryUrl : `${directoryUrl}/`;
+  const base = baseDirectoryUrl(directoryUrl);
   const { runtime, fallbackReason } = chooseRuntime(manifest, options.runtime ?? 'auto');
-  const { file } = fileFor(manifest, runtime);
+  const { file, sha256, bytes } = fileFor(manifest, runtime);
   const modelUrl = `${base}${file}`;
 
   const cache = options.cache ?? true;
   const source =
     cache === false
       ? modelUrl
-      : await fetchModelBytes(modelUrl, typeof cache === 'object' ? cache : {});
+      : await verifiedModelBytes(
+          modelUrl,
+          bytes,
+          sha256,
+          typeof cache === 'object' ? cache : {},
+        );
 
   const predictor: PredictorLike =
     runtime === 'compact'
