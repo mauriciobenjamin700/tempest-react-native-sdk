@@ -202,7 +202,7 @@ describe('createTempestAuth', () => {
 
     expect(await authWithMe.restore()).toBeNull();
     expect(authWithMe.getToken()).toBeNull();
-    expect(await storage.getItem('tempest-auth:refresh-token')).toBeNull();
+    expect(await storage.getItem('tempest-auth:refresh-token')).toBe('ref-1');
 
     const parseUser = jest.fn();
     const storageNoMe = createMemoryStorage();
@@ -257,5 +257,65 @@ describe('createTempestAuth', () => {
 
     await auth2.login({ email: 'b@b.com', password: 'y' });
     expect(await storage2.getItem('tempest-auth:refresh-token')).toBeNull();
+  });
+
+  it('keeps refresh token on offline TypeError during restore', async () => {
+    const storage = createMemoryStorage();
+    await storage.setItem('tempest-auth:refresh-token', 'ref-offline');
+    const auth = createTempestAuth<User>({
+      baseURL: 'https://api.example.com',
+      storage,
+      fetcher: async () => {
+        throw new TypeError('Network request failed');
+      },
+    });
+
+    expect(await auth.restore()).toBeNull();
+    expect(auth.getToken()).toBeNull();
+    expect(await storage.getItem('tempest-auth:refresh-token')).toBe('ref-offline');
+  });
+
+  it('deduplicates refresh during restore, reports isSessionKnown false, and awaits restore on logout', async () => {
+    const storage = createMemoryStorage();
+    await storage.setItem('tempest-auth:refresh-token', 'ref-1');
+    let resolveRefresh!: (res: Response) => void;
+    let markStarted!: () => void;
+    const started = new Promise<void>((resolve) => {
+      markStarted = resolve;
+    });
+    let refreshCalls = 0;
+    const logoutBodies: unknown[] = [];
+
+    const auth = createTempestAuth<User>({
+      baseURL: 'https://api.example.com',
+      logoutPath: '/api/auth/logout',
+      storage,
+      fetcher: async (url, init) => {
+        if (String(url).endsWith('/api/auth/refresh')) {
+          refreshCalls += 1;
+          markStarted();
+          return new Promise<Response>((resolve) => {
+            resolveRefresh = resolve;
+          });
+        }
+        logoutBodies.push(init?.body ? JSON.parse(String(init.body)) : null);
+        return jsonResponse({ ok: true });
+      },
+    });
+
+    const restorePromise = auth.restore();
+    expect(auth.isSessionKnown()).toBe(false);
+    await started;
+
+    const refreshPromise = auth.refresh();
+    const logoutPromise = auth.logout();
+
+    resolveRefresh(jsonResponse({ access_token: 'tok-r', refresh_token: 'ref-r' }));
+    await Promise.all([restorePromise, refreshPromise, logoutPromise]);
+
+    expect(refreshCalls).toBe(1);
+    expect(logoutBodies).toEqual([{ refresh_token: 'ref-r' }]);
+    expect(auth.getToken()).toBeNull();
+    expect(auth.isSessionKnown()).toBe(true);
   });
 });

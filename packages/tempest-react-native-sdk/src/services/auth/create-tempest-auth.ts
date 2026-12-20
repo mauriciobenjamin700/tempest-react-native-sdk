@@ -74,6 +74,13 @@ export interface TempestAuth<TUser, TCredentials = { email: string; password: st
   login: (credentials: TCredentials) => Promise<TUser | null>;
   logout: () => Promise<void>;
   refresh: () => Promise<string>;
+  /**
+   * Attempts to restore a session from the persisted refresh token.
+   *
+   * When `mePath` is omitted, this returns `null` even when a token was
+   * successfully restored — inspect `getToken() !== null` to tell whether a
+   * session is active.
+   */
   restore: () => Promise<TUser | null>;
   getToken: () => string | null;
   isSessionKnown: () => boolean;
@@ -145,6 +152,7 @@ export function createTempestAuth<TUser, TCredentials = { email: string; passwor
   let sessionEpoch = 0;
   let memoryRefreshToken: string | null = null;
   let inFlightRefresh: Promise<string> | null = null;
+  let inFlightRestore: Promise<TUser | null> | null = null;
   let pendingSignIn = false;
 
   const readRefreshToken = async (): Promise<string | null> => {
@@ -324,8 +332,12 @@ export function createTempestAuth<TUser, TCredentials = { email: string; passwor
 
   const logout = async (): Promise<void> => {
     const activeRefresh = inFlightRefresh;
+    const activeRestore = inFlightRestore;
     if (activeRefresh) {
       await activeRefresh.catch(() => undefined);
+    }
+    if (activeRestore) {
+      await activeRestore.catch(() => undefined);
     }
     const tokenToRevoke = await readRefreshToken();
     await clearLocalSession('logout');
@@ -343,37 +355,71 @@ export function createTempestAuth<TUser, TCredentials = { email: string; passwor
   };
 
   const restore = async (): Promise<TUser | null> => {
-    const storedRefresh = await readRefreshToken();
-    if (!storedRefresh) return null;
+    if (inFlightRestore) return inFlightRestore;
     const expectedEpoch = sessionEpoch;
+
+    const run = (async (): Promise<TUser | null> => {
+      const storedRefresh = await readRefreshToken();
+      if (!storedRefresh || expectedEpoch !== sessionEpoch) return null;
+
+      try {
+        const refreshPromise = inFlightRefresh
+          ? inFlightRefresh.then((token) => ({ token, refreshToken: undefined }))
+          : redeemRefresh(false);
+        const tokenPromise = refreshPromise.then((res) => res.token);
+        tokenPromise.catch(() => undefined);
+        if (!inFlightRefresh) {
+          inFlightRefresh = tokenPromise;
+        }
+        let parsed: { token: string; refreshToken?: string };
+        try {
+          parsed = await refreshPromise;
+        } finally {
+          if (inFlightRefresh === tokenPromise) {
+            inFlightRefresh = null;
+          }
+        }
+        if (expectedEpoch !== sessionEpoch) {
+          throw new SessionSupersededError();
+        }
+        const user = mePath ? await fetchUser(parsed.token, null) : null;
+        if (expectedEpoch !== sessionEpoch) {
+          throw new SessionSupersededError();
+        }
+        await writeRefreshToken(parsed.refreshToken);
+        if (expectedEpoch !== sessionEpoch) {
+          throw new SessionSupersededError();
+        }
+        if (user !== null) {
+          state().setSession({ user, token: parsed.token });
+        } else {
+          state().setToken(parsed.token);
+        }
+        return user;
+      } catch (error) {
+        if (
+          expectedEpoch === sessionEpoch &&
+          !(error instanceof SessionSupersededError) &&
+          shouldClearOnRefreshError(error)
+        ) {
+          await clearLocalSession('refresh-failed');
+        }
+        return null;
+      }
+    })();
+
+    inFlightRestore = run;
     try {
-      const parsed = await redeemRefresh(false);
-      if (expectedEpoch !== sessionEpoch) {
-        throw new SessionSupersededError();
+      return await run;
+    } finally {
+      if (inFlightRestore === run) {
+        inFlightRestore = null;
       }
-      const user = mePath ? await fetchUser(parsed.token, null) : null;
-      if (expectedEpoch !== sessionEpoch) {
-        throw new SessionSupersededError();
-      }
-      await writeRefreshToken(parsed.refreshToken);
-      if (expectedEpoch !== sessionEpoch) {
-        throw new SessionSupersededError();
-      }
-      if (user !== null) {
-        state().setSession({ user, token: parsed.token });
-      } else {
-        state().setToken(parsed.token);
-      }
-      return user;
-    } catch {
-      if (expectedEpoch === sessionEpoch) {
-        await clearLocalSession('refresh-failed');
-      }
-      return null;
     }
   };
 
-  const isSessionKnown = (): boolean => !pendingSignIn && inFlightRefresh === null;
+  const isSessionKnown = (): boolean =>
+    !pendingSignIn && inFlightRefresh === null && inFlightRestore === null;
 
   return {
     useAuthStore,
