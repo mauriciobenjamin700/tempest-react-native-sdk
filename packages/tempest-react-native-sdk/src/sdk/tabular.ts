@@ -45,6 +45,7 @@ export {
 } from '../services/tabular/useTabularPredictor';
 export {
   MANIFEST_FILENAME,
+  ModelIntegrityUnavailableError,
   SUPPORTED_MANIFEST_SCHEMA,
   fetchEdgeManifest,
   loadEdgePackage,

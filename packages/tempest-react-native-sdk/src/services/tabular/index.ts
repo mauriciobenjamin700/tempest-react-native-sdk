@@ -15,6 +15,7 @@ export {
 } from './exceptions';
 export {
   MANIFEST_FILENAME,
+  ModelIntegrityUnavailableError,
   SUPPORTED_MANIFEST_SCHEMA,
   fetchEdgeManifest,
   loadEdgePackage,

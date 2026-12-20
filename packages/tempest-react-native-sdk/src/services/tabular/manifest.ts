@@ -102,9 +102,24 @@ export interface LoadedEdgePackage {
 export interface LoadEdgePackageOptions extends TabularPredictorOptions {
   /** Cache model bytes in memory. `true` by default. */
   readonly cache?: boolean | ModelCacheOptions;
+  /** Verify `bytes` and `sha256` declared in the manifest. Defaults to `true`. */
+  readonly verifyIntegrity?: boolean;
   /** Which reader to use. Defaults to `"auto"`. */
   readonly runtime?: TabularRuntime | 'auto';
 }
+
+/**
+ * Thrown when a manifest declares a `sha256` digest but no crypto runtime
+ * (`expo-crypto` or Web Crypto `subtle.digest`) is available to verify it.
+ */
+export class ModelIntegrityUnavailableError extends ModelFetchError {
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = 'ModelIntegrityUnavailableError';
+  }
+}
+
+const SHA256_HEX = /^[0-9a-f]{64}$/i;
 
 function manifestUrl(directoryUrl: string): string {
   if (directoryUrl.endsWith('.json')) return directoryUrl;
@@ -131,6 +146,25 @@ function assertSafeRelativeFile(file: unknown, label: string): string {
   return file;
 }
 
+function assertMetadataIntegrityFields(
+  entry: { readonly bytes?: unknown; readonly sha256?: unknown },
+  label: string,
+): void {
+  if (
+    typeof entry.bytes !== 'number' ||
+    !Number.isInteger(entry.bytes) ||
+    entry.bytes < 0
+  ) {
+    throw new ModelFetchError(`${label} has an invalid bytes field (expected integer >= 0).`);
+  }
+  if (typeof entry.sha256 !== 'string') {
+    throw new ModelFetchError(`${label} has an invalid sha256 field (expected string).`);
+  }
+  if (entry.sha256.length > 0 && !SHA256_HEX.test(entry.sha256)) {
+    throw new ModelFetchError(`${label} has an invalid sha256 digest (expected 64 hex chars).`);
+  }
+}
+
 /**
  * Validates a parsed edge manifest object.
  *
@@ -155,6 +189,7 @@ export function validateEdgeManifest(raw: unknown, sourceLabel = 'manifest'): Ed
     );
   }
   assertSafeRelativeFile(manifest.model?.file, sourceLabel);
+  assertMetadataIntegrityFields(manifest.model, sourceLabel);
   if (!manifest.input || !Array.isArray(manifest.input.feature_names)) {
     throw new ModelFetchError(`${sourceLabel} is missing input.feature_names.`);
   }
@@ -163,46 +198,82 @@ export function validateEdgeManifest(raw: unknown, sourceLabel = 'manifest'): Ed
   }
   for (const runtime of manifest.runtimes ?? []) {
     assertSafeRelativeFile(runtime.file, sourceLabel);
+    assertMetadataIntegrityFields(runtime, sourceLabel);
   }
   return manifest;
 }
 
-async function computeSha256Hex(bytes: Uint8Array): Promise<string | null> {
+type ExpoCryptoModule = {
+  CryptoDigestAlgorithm?: { SHA256?: string };
+  digest?: (algorithm: string, data: BufferSource) => Promise<ArrayBuffer>;
+};
+
+function loadExpoCrypto(): ExpoCryptoModule | null {
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const crypto = require('expo-crypto') as {
-      CryptoDigestAlgorithm?: { SHA256?: string };
-      digest?: (algorithm: string, data: BufferSource) => Promise<ArrayBuffer>;
-    };
-    const algorithm = crypto?.CryptoDigestAlgorithm?.SHA256;
-    if (typeof crypto?.digest === 'function' && typeof algorithm === 'string') {
-      const digest = new Uint8Array(await crypto.digest(algorithm, bytes as Uint8Array<ArrayBuffer>));
-      return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
-    }
+    return require('expo-crypto') as ExpoCryptoModule | null;
   } catch {
     return null;
   }
+}
+
+async function computeSha256Hex(bytes: Uint8Array, sourceLabel: string): Promise<string> {
+  const cryptoMod = loadExpoCrypto();
+  const algorithm = cryptoMod?.CryptoDigestAlgorithm?.SHA256;
+  if (typeof cryptoMod?.digest === 'function' && typeof algorithm === 'string') {
+    try {
+      const digest = new Uint8Array(
+        await cryptoMod.digest(algorithm, bytes as Uint8Array<ArrayBuffer>),
+      );
+      return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
+    } catch (error) {
+      throw new ModelIntegrityUnavailableError(
+        `Could not compute sha256 for ${sourceLabel} using expo-crypto.`,
+        { cause: error },
+      );
+    }
+  }
   const subtle = globalThis.crypto?.subtle;
-  if (!subtle) return null;
-  const digest = new Uint8Array(await subtle.digest('SHA-256', bytes as Uint8Array<ArrayBuffer>));
-  return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  if (!subtle) {
+    throw new ModelIntegrityUnavailableError(
+      `Cannot verify sha256 for ${sourceLabel}: install optional peer expo-crypto or pass verifyIntegrity: false.`,
+    );
+  }
+  try {
+    const digest = new Uint8Array(await subtle.digest('SHA-256', bytes as Uint8Array<ArrayBuffer>));
+    return Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  } catch (error) {
+    throw new ModelIntegrityUnavailableError(
+      `Could not compute sha256 for ${sourceLabel} using Web Crypto.`,
+      { cause: error },
+    );
+  }
 }
 
 async function verifyModelIntegrity(
   bytes: Uint8Array,
   expectedBytes: number,
   expectedSha256: string,
+  sourceLabel: string,
 ): Promise<boolean> {
   if (expectedBytes > 0 && bytes.byteLength !== expectedBytes) {
     return false;
   }
   if (expectedSha256) {
-    const actual = await computeSha256Hex(bytes);
-    if (actual !== null && actual !== expectedSha256.toLowerCase()) {
+    const actual = await computeSha256Hex(bytes, sourceLabel);
+    if (actual !== expectedSha256.toLowerCase()) {
       return false;
     }
   }
   return true;
+}
+
+async function fetchUncachedBytes(url: string): Promise<Uint8Array> {
+  const response = await fetch(url);
+  if (!response.ok) {
+    throw new ModelFetchError(`Could not download model at ${url}: ${response.status} ${response.statusText}`);
+  }
+  return new Uint8Array(await response.arrayBuffer());
 }
 
 async function verifiedModelBytes(
@@ -210,12 +281,14 @@ async function verifiedModelBytes(
   expectedBytes: number,
   expectedSha256: string,
   options: ModelCacheOptions,
+  verifyIntegrity: boolean,
 ): Promise<Uint8Array> {
   const bytes = await fetchModelBytes(url, options);
-  if (await verifyModelIntegrity(bytes, expectedBytes, expectedSha256)) return bytes;
+  if (!verifyIntegrity) return bytes;
+  if (await verifyModelIntegrity(bytes, expectedBytes, expectedSha256, url)) return bytes;
   if (options.revalidate !== true) {
     const fresh = await fetchModelBytes(url, { ...options, revalidate: true });
-    if (await verifyModelIntegrity(fresh, expectedBytes, expectedSha256)) return fresh;
+    if (await verifyModelIntegrity(fresh, expectedBytes, expectedSha256, url)) return fresh;
   }
   throw new ModelFetchError(
     `The model at ${url} does not match the size or sha256 declared in its manifest.`,
@@ -307,15 +380,30 @@ export async function loadEdgePackage(
   const modelUrl = `${base}${file}`;
 
   const cache = options.cache ?? true;
-  const source =
-    cache === false
-      ? modelUrl
-      : await verifiedModelBytes(
-          modelUrl,
-          bytes,
-          sha256,
-          typeof cache === 'object' ? cache : {},
+  const verifyIntegrity = options.verifyIntegrity ?? true;
+  let source: string | Uint8Array;
+  if (cache === false) {
+    if (verifyIntegrity) {
+      const bytesData = await fetchUncachedBytes(modelUrl);
+      const valid = await verifyModelIntegrity(bytesData, bytes, sha256, modelUrl);
+      if (!valid) {
+        throw new ModelFetchError(
+          `The model at ${modelUrl} does not match the size or sha256 declared in its manifest.`,
         );
+      }
+      source = bytesData;
+    } else {
+      source = modelUrl;
+    }
+  } else {
+    source = await verifiedModelBytes(
+      modelUrl,
+      bytes,
+      sha256,
+      typeof cache === 'object' ? cache : {},
+      verifyIntegrity,
+    );
+  }
 
   const predictor: PredictorLike =
     runtime === 'compact'

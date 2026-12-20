@@ -1,5 +1,6 @@
 import { ModelFetchError } from '../exceptions';
 import {
+  ModelIntegrityUnavailableError,
   SUPPORTED_MANIFEST_SCHEMA,
   fetchEdgeManifest,
   loadEdgePackage,
@@ -11,6 +12,12 @@ const mockCompactCreate = jest.fn();
 const mockTabularCreate = jest.fn();
 const mockFetchBytes = jest.fn();
 const mockIsOrtAvailable = jest.fn(() => false);
+const mockCryptoDigest = jest.fn();
+
+jest.mock('expo-crypto', () => ({
+  CryptoDigestAlgorithm: { SHA256: 'SHA-256' },
+  digest: (...args: unknown[]) => mockCryptoDigest(...args),
+}));
 
 jest.mock('../../onnx/runtime', () => ({
   isOrtRuntimeAvailable: () => mockIsOrtAvailable(),
@@ -76,6 +83,7 @@ describe('tabular manifest and loadEdgePackage', () => {
     mockTabularCreate.mockReset().mockResolvedValue({ predict: jest.fn(), dispose: jest.fn() });
     mockFetchBytes.mockReset().mockResolvedValue(new Uint8Array([1, 2, 3]));
     mockIsOrtAvailable.mockReturnValue(false);
+    mockCryptoDigest.mockReset().mockResolvedValue(new Uint8Array(32).buffer);
     global.fetch = jest.fn(async () => new Response(JSON.stringify(BASE_MANIFEST), { status: 200 })) as typeof fetch;
   });
 
@@ -164,5 +172,63 @@ describe('tabular manifest and loadEdgePackage', () => {
     await expect(fetchEdgeManifest('https://cdn.example.com/models/risk')).rejects.toThrow(
       ModelFetchError,
     );
+  });
+
+  it('rejects invalid sha256 or negative/non-integer bytes in runtimes', () => {
+    expect(() =>
+      validateEdgeManifest({
+        ...BASE_MANIFEST,
+        runtimes: [{ ...BASE_MANIFEST.runtimes![1], sha256: 'not-a-sha' }],
+      }),
+    ).toThrow(ModelFetchError);
+    expect(() =>
+      validateEdgeManifest({
+        ...BASE_MANIFEST,
+        runtimes: [{ ...BASE_MANIFEST.runtimes![1], bytes: -1 }],
+      }),
+    ).toThrow(ModelFetchError);
+  });
+
+  it('throws on sha256 mismatch and wraps digest failures in ModelIntegrityUnavailableError', async () => {
+    const expectedSha = 'a'.repeat(64);
+    const manifestWithSha: EdgeManifest = {
+      ...BASE_MANIFEST,
+      runtimes: [{ ...BASE_MANIFEST.runtimes![1], sha256: expectedSha }],
+    };
+    global.fetch = jest.fn(
+      async () => new Response(JSON.stringify(manifestWithSha), { status: 200 }),
+    ) as typeof fetch;
+
+    mockCryptoDigest.mockResolvedValue(new Uint8Array(32).fill(0xbb).buffer);
+    await expect(loadEdgePackage('https://cdn.example.com/models/risk')).rejects.toThrow(
+      ModelFetchError,
+    );
+
+    mockCryptoDigest.mockRejectedValue(new Error('crypto failure'));
+    await expect(loadEdgePackage('https://cdn.example.com/models/risk')).rejects.toThrow(
+      ModelIntegrityUnavailableError,
+    );
+
+    const skipped = await loadEdgePackage('https://cdn.example.com/models/risk', {
+      verifyIntegrity: false,
+    });
+    expect(skipped.runtime).toBe('compact');
+  });
+
+  it('verifies integrity even when cache is false', async () => {
+    const manifestWithBytes: EdgeManifest = {
+      ...BASE_MANIFEST,
+      runtimes: [{ ...BASE_MANIFEST.runtimes![1], bytes: 3 }],
+    };
+    global.fetch = jest.fn(async (url) => {
+      if (String(url).endsWith('manifest.json')) {
+        return new Response(JSON.stringify(manifestWithBytes), { status: 200 });
+      }
+      return new Response(new Uint8Array([1, 2]), { status: 200 });
+    }) as typeof fetch;
+
+    await expect(
+      loadEdgePackage('https://cdn.example.com/models/risk', { cache: false }),
+    ).rejects.toThrow(ModelFetchError);
   });
 });
