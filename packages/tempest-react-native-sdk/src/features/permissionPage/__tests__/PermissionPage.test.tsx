@@ -130,12 +130,43 @@ describe('PermissionPage', () => {
     expect(onGranted).toHaveBeenCalledTimes(1);
   });
 
-  it('renders an error state when the permission driver rejects', async () => {
-    mockGetCamera.mockRejectedValue(new Error('module missing'));
+  it('renders a friendly error state without leaking raw error messages and supports custom retryLabel', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    mockGetCamera.mockRejectedValue(new Error('Install it with npx expo install expo-camera'));
+    await renderWithTempestProviders(
+      <PermissionPage permission="camera" retryLabel="Recarregar" />,
+    );
+    await act(async () => undefined);
+
+    expect(screen.getByText('Não foi possível verificar a permissão')).toBeOnTheScreen();
+    expect(screen.queryByText(/npx expo install/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Recarregar' })).toBeOnTheScreen();
+    warn.mockRestore();
+  });
+
+  it('does not flicker back to loading during AppState foreground revalidation', async () => {
+    mockGetCamera.mockResolvedValue({ status: 'undetermined', canAskAgain: true });
     await renderWithTempestProviders(<PermissionPage permission="camera" />);
     await act(async () => undefined);
 
-    expect(screen.getByText('module missing')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Permitir' })).toBeOnTheScreen();
+
+    let resolveNext!: (val: { status: string; canAskAgain: boolean }) => void;
+    mockGetCamera.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveNext = resolve;
+        }),
+    );
+
+    await act(async () => {
+      appStateListener?.('active');
+    });
+    expect(screen.queryByTestId('permission-loading')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Permitir' })).toBeOnTheScreen();
+
+    await act(async () => {
+      resolveNext({ status: 'undetermined', canAskAgain: true });
+    });
   });
 });

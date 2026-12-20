@@ -1,4 +1,4 @@
-import { type Href, usePathname, useRouter } from 'expo-router';
+import { type Href, useCanGoBack, usePathname, useRouter } from 'expo-router';
 import { View } from 'react-native';
 
 import { ScreenLayout } from '../../layouts/ScreenLayout';
@@ -41,8 +41,9 @@ export function NotFoundPage({
   const theme = useTheme();
   const router = useRouter();
   const pathname = usePathname();
+  const routerCanGoBack = useCanGoBack();
   const resolvedPath = path ?? pathname;
-  const canGoBack = Boolean(showBack && (onGoBack || router.canGoBack()));
+  const canGoBack = Boolean(showBack && (onGoBack || routerCanGoBack));
   const resolvedIcon =
     icon === undefined ? <Icon name="search" size={32} color={theme.colors.accent} /> : icon;
 

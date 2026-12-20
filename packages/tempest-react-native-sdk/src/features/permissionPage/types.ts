@@ -38,6 +38,12 @@ export interface PermissionPageProps {
   allowLabel?: string;
   /** Label for the settings shortcut when permanently denied. Defaults to `"Abrir ajustes"`. */
   settingsLabel?: string;
+  /** Heading shown when checking or requesting the permission fails. */
+  errorTitle?: string;
+  /** User-friendly description shown when checking or requesting the permission fails. */
+  errorDescription?: string;
+  /** Label for the retry action in the error state. Defaults to `"Tentar de novo"`. */
+  retryLabel?: string;
   /** Style applied to the outer `ScreenLayout`. */
   style?: StyleProp<ViewStyle>;
 }

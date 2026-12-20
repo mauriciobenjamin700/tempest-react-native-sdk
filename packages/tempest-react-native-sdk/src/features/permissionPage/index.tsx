@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { ActivityIndicator, Linking } from 'react-native';
 
-import { type IconName } from '../../services/icons/names';
 import { ScreenLayout } from '../../layouts/ScreenLayout';
+import { type IconName } from '../../services/icons/names';
 import { EmptyState } from '../../shared/components/ui/EmptyState';
 import { Icon } from '../../shared/components/ui/Icon';
 import { useStyles } from '../../shared/hooks/useStyles';
@@ -15,6 +15,10 @@ import { usePermissionStatus } from './usePermissionStatus';
 
 const DEFAULT_ALLOW_LABEL = 'Permitir';
 const DEFAULT_SETTINGS_LABEL = 'Abrir ajustes';
+const DEFAULT_RETRY_LABEL = 'Tentar de novo';
+const DEFAULT_ERROR_TITLE = 'Não foi possível verificar a permissão';
+const DEFAULT_ERROR_DESCRIPTION =
+  'Ocorreu um erro ao consultar o acesso deste recurso. Tente novamente.';
 
 const DEFAULT_PERMISSION_ICONS: Record<PermissionKind, IconName> = {
   camera: 'camera',
@@ -27,9 +31,9 @@ const DEFAULT_PERMISSION_ICONS: Record<PermissionKind, IconName> = {
  * Full-screen permission gate that explains why access is needed, requests the
  * system permission and links to app settings when permanently denied.
  *
- * Waits for the initial status check before rendering the prompt, surfaces
- * module errors cleanly, and fires `onGranted` only on the transition to
- * granted.
+ * Shows a loading spinner only during the initial check so foreground
+ * revalidations never flicker. Technical errors are logged only in `__DEV__`,
+ * while users see friendly configurable copy.
  */
 export function PermissionPage({
   permission,
@@ -40,6 +44,9 @@ export function PermissionPage({
   icon,
   allowLabel = DEFAULT_ALLOW_LABEL,
   settingsLabel = DEFAULT_SETTINGS_LABEL,
+  errorTitle = DEFAULT_ERROR_TITLE,
+  errorDescription = DEFAULT_ERROR_DESCRIPTION,
+  retryLabel = DEFAULT_RETRY_LABEL,
   style,
 }: PermissionPageProps) {
   const styles = useStyles(createStyles);
@@ -49,6 +56,12 @@ export function PermissionPage({
   const defaults = DEFAULT_PERMISSION_COPY[permission];
   const needsSettings = status === 'denied' && !canAskAgain;
   const wasGrantedRef = useRef(false);
+
+  useEffect(() => {
+    if (error && __DEV__) {
+      console.warn('[PermissionPage] Failed to check permission.', error);
+    }
+  }, [error]);
 
   useEffect(() => {
     if (granted && !wasGrantedRef.current) {
@@ -85,9 +98,9 @@ export function PermissionPage({
       <ScreenLayout style={style} contentContainerStyle={styles.container}>
         <EmptyState
           icon={resolvedIcon}
-          title={title ?? defaults.title}
-          description={error.message}
-          actionLabel="Tentar de novo"
+          title={errorTitle}
+          description={errorDescription}
+          actionLabel={retryLabel}
           onAction={() => void refresh()}
         />
       </ScreenLayout>

@@ -27,8 +27,8 @@ export function usePermissionStatus(permission: PermissionKind): PermissionState
     return next.status;
   }, []);
 
-  const refresh = useCallback(async (): Promise<PermissionStatus> => {
-    setIsLoading(true);
+  const refresh = useCallback(async (showSpinner = false): Promise<PermissionStatus> => {
+    if (showSpinner) setIsLoading(true);
     try {
       const driver = loadPermissionDriver(permission);
       const raw = await driver.get();
@@ -77,7 +77,7 @@ export function usePermissionStatus(permission: PermissionKind): PermissionState
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (nextState) => {
       if (nextState === 'active') {
-        void refresh();
+        void refresh(false);
       }
     });
     return () => subscription.remove();
