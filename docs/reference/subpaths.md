@@ -40,7 +40,7 @@ Cada seção é um ponto de entrada do pacote. Importe só do subpath que você 
 | [`tempest-react-native-sdk/push`](#tempest-react-native-sdkpush) | Notificações push com Expo. | 21 |
 | [`tempest-react-native-sdk/query`](#tempest-react-native-sdkquery) | Query client próprio: `useQuery`, `useMutation`, paginação, chaves. | 48 |
 | [`tempest-react-native-sdk/router`](#tempest-react-native-sdkrouter) | Helpers do Expo Router: `RouteGuard`, `useReturnTo`, `useUrlState`. | 10 |
-| [`tempest-react-native-sdk/screens`](#tempest-react-native-sdkscreens) | Telas prontas: onboarding, home, configurações, perfil. | 19 |
+| [`tempest-react-native-sdk/screens`](#tempest-react-native-sdkscreens) | Telas prontas: onboarding, home, configurações, perfil. | 26 |
 | [`tempest-react-native-sdk/share`](#tempest-react-native-sdkshare) | Compartilhamento nativo e área de transferência. | 15 |
 | [`tempest-react-native-sdk/speech`](#tempest-react-native-sdkspeech) | Síntese de voz (text-to-speech). | 12 |
 | [`tempest-react-native-sdk/sse`](#tempest-react-native-sdksse) | Server-Sent Events com reconexão. | 15 |
@@ -546,11 +546,13 @@ Telas prontas: onboarding, home, configurações, perfil.
 
 **Importação:** `import { ... } from 'tempest-react-native-sdk/screens';`
 
-**Peers opcionais necessários:** `expo-constants`, `react-native-reanimated`, `react-native-worklets`
+**Peers opcionais necessários:** `expo-audio`, `expo-camera`, `expo-constants`, `expo-location`, `expo-notifications`, `react-native-reanimated`, `react-native-worklets`
 
-**Componentes e classes** (9): `EditProfileModal`, `HomeShellScreen`, `OnboardingScreen`, `OnboardingSlide`, `QuickActionCard`, `SettingsScreen`, `SettingsShellScreen`, `StepIndicator`, `UserProfileCard`
+**Componentes e classes** (11): `EditProfileModal`, `HomeShellScreen`, `OnboardingScreen`, `OnboardingSlide`, `PermissionModuleUnavailableError`, `PermissionPage`, `QuickActionCard`, `SettingsScreen`, `SettingsShellScreen`, `StepIndicator`, `UserProfileCard`
 
-**Tipos** (10): `EditProfileModalProps`, `HomeQuickAction`, `HomeShellScreenProps`, `OnboardingScreenProps`, `OnboardingSlideProps`, `OnboardingStep`, `QuickActionCardProps`, `SettingsShellScreenProps`, `StepIndicatorProps`, `UserProfileCardProps`
+**Hooks** (1): `usePermissionStatus`
+
+**Tipos** (14): `EditProfileModalProps`, `HomeQuickAction`, `HomeShellScreenProps`, `OnboardingScreenProps`, `OnboardingSlideProps`, `OnboardingStep`, `PermissionKind`, `PermissionPageProps`, `PermissionState`, `PermissionStatus`, `QuickActionCardProps`, `SettingsShellScreenProps`, `StepIndicatorProps`, `UserProfileCardProps`
 
 ## `tempest-react-native-sdk/share`
 

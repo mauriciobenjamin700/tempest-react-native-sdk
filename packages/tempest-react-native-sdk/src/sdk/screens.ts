@@ -33,3 +33,13 @@ export {
 } from '../features/settings/components/UserProfileCard';
 
 export { SettingsScreen } from '../features/settings/screens/SettingsScreen';
+
+export { PermissionPage } from '../features/permissionPage';
+export { PermissionModuleUnavailableError } from '../features/permissionPage/runtime';
+export { usePermissionStatus } from '../features/permissionPage/usePermissionStatus';
+export {
+  type PermissionKind,
+  type PermissionPageProps,
+  type PermissionState,
+  type PermissionStatus,
+} from '../features/permissionPage/types';
