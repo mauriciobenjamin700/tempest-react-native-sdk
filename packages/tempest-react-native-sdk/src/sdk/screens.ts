@@ -38,3 +38,12 @@ export { NotFoundPage } from '../features/notFound';
 export { type NotFoundPageProps } from '../features/notFound/types';
 export { ErrorPage } from '../features/errorPage';
 export { type ErrorPageProps } from '../features/errorPage/types';
+export { PermissionPage } from '../features/permissionPage';
+export { PermissionModuleUnavailableError } from '../features/permissionPage/runtime';
+export { usePermissionStatus } from '../features/permissionPage/usePermissionStatus';
+export {
+  type PermissionKind,
+  type PermissionPageProps,
+  type PermissionState,
+  type PermissionStatus,
+} from '../features/permissionPage/types';
