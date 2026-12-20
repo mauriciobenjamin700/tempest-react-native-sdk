@@ -2,6 +2,12 @@
 
 All notable changes to `tempest-react-native-sdk` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `ForceUpdatePage`, `MaintenancePage` and `compareVersions` in `tempest-react-native-sdk/screens`, with store links by platform, optional OTA reload (`expo-updates`), version reading (`expo-application`), and Android back-button blocking when non-dismissible. (#73)
+
 ## [0.1.0] — 2026-12-17
 
 First public release.
