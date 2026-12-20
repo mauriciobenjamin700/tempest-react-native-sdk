@@ -254,6 +254,42 @@ const styles = StyleSheet.create({
     sair. No iPhone: salvar uma tarefa dá um toque de sucesso. Na web: o botão comum
     continua lá.
 
+## 4. Gráficos, auth, tabular e WebRTC (novidades da 0.2.0)
+
+Além das APIs de plataforma, quatro subpaths de domínio ganharam recursos novos:
+
+- **`/charts` (`RadarChart` + escalas):**
+  `RadarChart` desenha séries sobre grade poligonal em `react-native-svg`, e
+  `sequentialScale` / `divergingScale` / `scaleSteps` devolvem cores hex resolvidas do
+  tema (`light` ou `dark`) em vez de variáveis CSS.
+- **`/auth` (`createTempestAuth`):**
+  fábrica completa com `createAuthStore`, `createApiClient` e `createSecureStorage`
+  (Keychain/Keystore via `expo-secure-store`). Valida `access_token` estritamente,
+  executa `parseUser` antes de commitar a sessão e aguarda refresh em voo no `logout()`.
+- **`/tabular` (`loadEdgePackage`):**
+  lê e valida `manifest.json` (`SUPPORTED_MANIFEST_SCHEMA`), faz cache em memória e
+  escolhe o runtime `compact` ou `onnx` (com fallback para `compact` quando
+  `onnxruntime-react-native` não está instalado).
+- **`/webrtc` (data channels):**
+  `createPeerMesh` agora expõe `openDataChannel(peerId, label, init)` e os callbacks
+  `onDataChannel` e `onDataMessage`.
+
+```tsx
+import { createTempestAuth } from 'tempest-react-native-sdk/auth';
+import { RadarChart, sequentialScale } from 'tempest-react-native-sdk/charts';
+import { loadEdgePackage } from 'tempest-react-native-sdk/tabular';
+import { createPeerMesh } from 'tempest-react-native-sdk/webrtc';
+
+const color = sequentialScale({ min: 0, max: 100, theme: 'dark' });
+const auth = createTempestAuth({ baseURL: 'https://api.exemplo.com', mePath: '/api/auth/me' });
+const pkg = await loadEdgePackage('https://cdn.exemplo.com/models/risk');
+const mesh = createPeerMesh({
+  slots: [{ name: 'mic', kind: 'audio' }],
+  send,
+  onDataMessage: (peerId, label, data) => console.log(peerId, label, data),
+});
+```
+
 ## Recap
 
 - APIs de uma plataforma só vêm de `/ios` ou `/android`.

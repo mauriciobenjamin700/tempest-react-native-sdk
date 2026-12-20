@@ -138,6 +138,13 @@ Piece by piece:
     mode is still there. You will see how that works in
     [Preferences and storage](preferences.md).
 
+!!! tip "Android navigation bar (MIUI/HyperOS and edge-to-edge)"
+    Edge-to-edge is enabled by default on Android 15/16. `AppProviders` automatically
+    syncs the navigation bar button style and root window background when the optional
+    peers `expo-navigation-bar` and `expo-system-ui` are installed. For 3-button
+    navigation without the default system scrim, add the config plugin
+    `["expo-navigation-bar", { "enforceContrast": false }]` to `app.json`.
+
 ## The tokens
 
 The most used names:
