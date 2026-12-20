@@ -16,3 +16,6 @@ tags:
 - takeScreenshot: smoke-03-flows
 - tapOn: "Settings"
 - takeScreenshot: smoke-04-settings
+- openLink: tempestnativesdk://rota-inexistente
+- assertVisible: "Página não encontrada"
+- takeScreenshot: smoke-05-not-found

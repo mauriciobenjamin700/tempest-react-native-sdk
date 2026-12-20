@@ -10,6 +10,9 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 ### Added
 
 - `RadarChart` and theme-aware `sequentialScale` / `divergingScale` / `scaleSteps` helpers in `tempest-react-native-sdk/charts`, matching the web SDK signatures while returning resolved hex colors for light and dark themes. (#75)
+### Added
+
+- `NotFoundPage` and `NotFoundPageProps` in `tempest-react-native-sdk/screens`, ready for Expo Router's `+not-found.tsx`, with configurable copy/icon, `showPath`, `homeHref` and history-aware back navigation. (#70)
 
 ## [0.1.0] — 2026-12-17
 

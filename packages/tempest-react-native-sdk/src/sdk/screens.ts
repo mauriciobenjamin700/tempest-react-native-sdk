@@ -33,3 +33,6 @@ export {
 } from '../features/settings/components/UserProfileCard';
 
 export { SettingsScreen } from '../features/settings/screens/SettingsScreen';
+
+export { NotFoundPage } from '../features/notFound';
+export { type NotFoundPageProps } from '../features/notFound/types';
