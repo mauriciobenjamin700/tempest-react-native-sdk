@@ -46,7 +46,8 @@ export type ShowcaseSlug =
   | 'form-selects'
   | 'sliders'
   | 'android-platform'
-  | 'ios-native';
+  | 'ios-native'
+  | 'screens-pages';
 
 export type ShowcaseItem = {
   slug: ShowcaseSlug;

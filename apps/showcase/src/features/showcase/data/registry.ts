@@ -673,6 +673,23 @@ import { DatePicker, GlassSurface, NativeSheet, triggerHaptic } from 'tempest-re
 triggerHaptic('success');`,
     tags: ['ios', 'swiftui', 'liquid-glass', 'sf-symbols', 'haptics', 'datepicker', 'select', 'context-menu', 'sheet', 'detents', 'platform'],
   },
+  {
+    slug: 'screens-pages',
+    name: 'Ready-made pages',
+    category: 'Foundations',
+    description:
+      'Telas prontas de tela inteira em /screens: NotFoundPage (+not-found), ErrorPage (com/sem detalhes e variante HTTP 503), PermissionPage (câmera), ForceUpdatePage, MaintenancePage e ProfilePage.',
+    importPath: 'tempest-react-native-sdk/screens',
+    snippet: `import { ErrorPage, ForceUpdatePage, MaintenancePage, NotFoundPage, PermissionPage, ProfilePage } from 'tempest-react-native-sdk/screens';
+
+<NotFoundPage showPath homeHref="/" />
+<ErrorPage error={err} showDetails reset={retry} />
+<PermissionPage permission="camera"><CameraView /></PermissionPage>
+<ForceUpdatePage minimumVersion="2.0.0" dismissible onDismiss={close} />
+<MaintenancePage until={new Date()} onRetry={retry} />
+<ProfilePage user={{ name: 'Maria Silva', email: 'maria@exemplo.com' }} onSignOut={signOut} />`,
+    tags: ['screens', 'pages', 'not-found', 'error', 'permission', 'force-update', 'maintenance', 'profile'],
+  },
 ] as const;
 
 export function findShowcaseItem(slug?: string): ShowcaseItem | undefined {
