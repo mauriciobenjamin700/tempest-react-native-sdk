@@ -4,7 +4,7 @@
 | `tempest-react-native-sdk/android` | `@expo/ui` |
 | `tempest-react-native-sdk/animated` | `react-native-reanimated` `react-native-worklets` |
 | `tempest-react-native-sdk/audio` | `expo-audio` |
-| `tempest-react-native-sdk/auth` | `expo-secure-store` |
+| `tempest-react-native-sdk/auth` | `expo-crypto` `expo-secure-store` |
 | `tempest-react-native-sdk/camera` | `expo-camera` |
 | `tempest-react-native-sdk/geo` | `expo-location` |
 | `tempest-react-native-sdk/hooks` | `expo` |
@@ -16,8 +16,7 @@
 | `tempest-react-native-sdk/offline` | `expo-network` |
 | `tempest-react-native-sdk/perf` | `expo-device` |
 | `tempest-react-native-sdk/push` | `expo-notifications` |
-| `tempest-react-native-sdk/screens` | `expo-audio` `expo-camera` `expo-constants` `expo-location` `expo-notifications` `react-native-reanimated` `react-native-worklets` |
-| `tempest-react-native-sdk/screens` | `expo-application` `expo-constants` `expo-updates` `react-native-reanimated` `react-native-worklets` |
+| `tempest-react-native-sdk/screens` | `expo-application` `expo-audio` `expo-camera` `expo-constants` `expo-location` `expo-notifications` `expo-updates` `react-native-reanimated` `react-native-worklets` |
 | `tempest-react-native-sdk/share` | `expo-sharing` |
 | `tempest-react-native-sdk/speech` | `expo-speech` |
 | `tempest-react-native-sdk/sse` | `expo` |

@@ -40,10 +40,7 @@ Cada seção é um ponto de entrada do pacote. Importe só do subpath que você 
 | [`tempest-react-native-sdk/push`](#tempest-react-native-sdkpush) | Notificações push com Expo. | 21 |
 | [`tempest-react-native-sdk/query`](#tempest-react-native-sdkquery) | Query client próprio: `useQuery`, `useMutation`, paginação, chaves. | 48 |
 | [`tempest-react-native-sdk/router`](#tempest-react-native-sdkrouter) | Helpers do Expo Router: `RouteGuard`, `useReturnTo`, `useUrlState`. | 10 |
-| [`tempest-react-native-sdk/screens`](#tempest-react-native-sdkscreens) | Telas prontas: onboarding, home, configurações, perfil. | 21 |
-| [`tempest-react-native-sdk/screens`](#tempest-react-native-sdkscreens) | Telas prontas: onboarding, home, configurações, perfil. | 26 |
-| [`tempest-react-native-sdk/screens`](#tempest-react-native-sdkscreens) | Telas prontas: onboarding, home, configurações, perfil. | 25 |
-| [`tempest-react-native-sdk/screens`](#tempest-react-native-sdkscreens) | Telas prontas: onboarding, home, configurações, perfil. | 24 |
+| [`tempest-react-native-sdk/screens`](#tempest-react-native-sdkscreens) | Telas prontas: onboarding, home, configurações, perfil. | 41 |
 | [`tempest-react-native-sdk/share`](#tempest-react-native-sdkshare) | Compartilhamento nativo e área de transferência. | 15 |
 | [`tempest-react-native-sdk/speech`](#tempest-react-native-sdkspeech) | Síntese de voz (text-to-speech). | 12 |
 | [`tempest-react-native-sdk/sse`](#tempest-react-native-sdksse) | Server-Sent Events com reconexão. | 15 |
@@ -551,29 +548,15 @@ Telas prontas: onboarding, home, configurações, perfil.
 
 **Importação:** `import { ... } from 'tempest-react-native-sdk/screens';`
 
-**Peers opcionais necessários:** `expo-audio`, `expo-camera`, `expo-constants`, `expo-location`, `expo-notifications`, `react-native-reanimated`, `react-native-worklets`
+**Peers opcionais necessários:** `expo-application`, `expo-audio`, `expo-camera`, `expo-constants`, `expo-location`, `expo-notifications`, `expo-updates`, `react-native-reanimated`, `react-native-worklets`
 
-**Componentes e classes** (10): `EditProfileModal`, `HomeShellScreen`, `NotFoundPage`, `OnboardingScreen`, `OnboardingSlide`, `QuickActionCard`, `SettingsScreen`, `SettingsShellScreen`, `StepIndicator`, `UserProfileCard`
-
-**Tipos** (11): `EditProfileModalProps`, `HomeQuickAction`, `HomeShellScreenProps`, `NotFoundPageProps`, `OnboardingScreenProps`, `OnboardingSlideProps`, `OnboardingStep`, `QuickActionCardProps`, `SettingsShellScreenProps`, `StepIndicatorProps`, `UserProfileCardProps`
-**Componentes e classes** (10): `EditProfileModal`, `ErrorPage`, `HomeShellScreen`, `OnboardingScreen`, `OnboardingSlide`, `QuickActionCard`, `SettingsScreen`, `SettingsShellScreen`, `StepIndicator`, `UserProfileCard`
-
-**Tipos** (11): `EditProfileModalProps`, `ErrorPageProps`, `HomeQuickAction`, `HomeShellScreenProps`, `OnboardingScreenProps`, `OnboardingSlideProps`, `OnboardingStep`, `QuickActionCardProps`, `SettingsShellScreenProps`, `StepIndicatorProps`, `UserProfileCardProps`
-**Componentes e classes** (11): `EditProfileModal`, `HomeShellScreen`, `OnboardingScreen`, `OnboardingSlide`, `PermissionModuleUnavailableError`, `PermissionPage`, `QuickActionCard`, `SettingsScreen`, `SettingsShellScreen`, `StepIndicator`, `UserProfileCard`
+**Componentes e classes** (16): `EditProfileModal`, `ErrorPage`, `ForceUpdatePage`, `HomeShellScreen`, `MaintenancePage`, `NotFoundPage`, `OnboardingScreen`, `OnboardingSlide`, `PermissionModuleUnavailableError`, `PermissionPage`, `ProfilePage`, `QuickActionCard`, `SettingsScreen`, `SettingsShellScreen`, `StepIndicator`, `UserProfileCard`
 
 **Hooks** (1): `usePermissionStatus`
 
-**Tipos** (14): `EditProfileModalProps`, `HomeQuickAction`, `HomeShellScreenProps`, `OnboardingScreenProps`, `OnboardingSlideProps`, `OnboardingStep`, `PermissionKind`, `PermissionPageProps`, `PermissionState`, `PermissionStatus`, `QuickActionCardProps`, `SettingsShellScreenProps`, `StepIndicatorProps`, `UserProfileCardProps`
-**Peers opcionais necessários:** `expo-application`, `expo-constants`, `expo-updates`, `react-native-reanimated`, `react-native-worklets`
-
-**Componentes e classes** (11): `EditProfileModal`, `ForceUpdatePage`, `HomeShellScreen`, `MaintenancePage`, `OnboardingScreen`, `OnboardingSlide`, `QuickActionCard`, `SettingsScreen`, `SettingsShellScreen`, `StepIndicator`, `UserProfileCard`
-
 **Funções** (1): `compareVersions`
 
-**Tipos** (13): `EditProfileModalProps`, `ForceUpdatePageProps`, `HomeQuickAction`, `HomeShellScreenProps`, `MaintenancePageProps`, `OnboardingScreenProps`, `OnboardingSlideProps`, `OnboardingStep`, `QuickActionCardProps`, `SettingsShellScreenProps`, `StepIndicatorProps`, `StoreUrls`, `UserProfileCardProps`
-**Componentes e classes** (10): `EditProfileModal`, `HomeShellScreen`, `OnboardingScreen`, `OnboardingSlide`, `ProfilePage`, `QuickActionCard`, `SettingsScreen`, `SettingsShellScreen`, `StepIndicator`, `UserProfileCard`
-
-**Tipos** (14): `EditProfileModalProps`, `HomeQuickAction`, `HomeShellScreenProps`, `OnboardingScreenProps`, `OnboardingSlideProps`, `OnboardingStep`, `ProfilePageProps`, `ProfileSection`, `ProfileSectionItem`, `ProfileUser`, `QuickActionCardProps`, `SettingsShellScreenProps`, `StepIndicatorProps`, `UserProfileCardProps`
+**Tipos** (23): `EditProfileModalProps`, `ErrorPageProps`, `ForceUpdatePageProps`, `HomeQuickAction`, `HomeShellScreenProps`, `MaintenancePageProps`, `NotFoundPageProps`, `OnboardingScreenProps`, `OnboardingSlideProps`, `OnboardingStep`, `PermissionKind`, `PermissionPageProps`, `PermissionState`, `PermissionStatus`, `ProfilePageProps`, `ProfileSection`, `ProfileSectionItem`, `ProfileUser`, `QuickActionCardProps`, `SettingsShellScreenProps`, `StepIndicatorProps`, `StoreUrls`, `UserProfileCardProps`
 
 ## `tempest-react-native-sdk/share`
 

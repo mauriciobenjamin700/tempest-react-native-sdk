@@ -377,6 +377,8 @@
       "optional": true
     },
     "expo-system-ui": {
+      "optional": true
+    },
     "expo-updates": {
       "optional": true
     },
