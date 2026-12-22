@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { usePanGesture } from 'react-native-gesture-handler';
 
-import { useJsPanGesture } from '../../../shared/components/ui/internal/useJsPanGesture';
 import { boundingBox, expandBounds } from '../bounds';
 import {
   detachLiveView,
@@ -73,13 +73,16 @@ export function useLiveRouteController<E extends RoadEdge>({
     viewRef.current = view;
   });
 
-  const pan = useJsPanGesture({
+  const pan = usePanGesture({
+    runOnJS: true,
     enabled: Boolean(view),
-    testId: 'live-route-pan',
+    minDistance: 8,
+    shouldCancelWhenOutside: false,
+    testID: 'live-route-pan',
     onBegin: useCallback(() => {
       dragOrigin.current = viewRef.current;
     }, []),
-    onUpdate: useCallback((event) => {
+    onUpdate: useCallback((event: { translationX: number; translationY: number }) => {
       if (!dragOrigin.current) return;
       const from = dragOrigin.current;
       setViewState((prev) => detachLiveView(prev, panLiveView(from, event.translationX, event.translationY)));

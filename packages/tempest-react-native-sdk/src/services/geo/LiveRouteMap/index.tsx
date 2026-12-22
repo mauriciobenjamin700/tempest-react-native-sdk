@@ -4,6 +4,7 @@ import { GestureDetector } from 'react-native-gesture-handler';
 
 import { useStyles } from '../../../shared/hooks/useStyles';
 import { useTheme } from '../../../shared/hooks/useTheme';
+import { useAnnounceOnIos } from '../../../shared/components/ui/internal/useAnnounceOnIos';
 import { kmPerPixel, recenterLiveView } from '../live-route-view';
 import type { RoadEdge } from '../road-graph';
 import { pickScaleKm } from '../scale';
@@ -84,6 +85,7 @@ export function LiveRouteMap<E extends RoadEdge = RoadEdge>({
     if (measured > 0 && measured !== width) setWidth(measured);
   };
   const scale = showScale && ctrl.view ? pickScaleKm(kmPerPixel(ctrl.view), Math.min(120, width * 0.35)) : null;
+  useAnnounceOnIos(etaLabel);
 
   return (
     <View role="region" accessibilityLabel={label} onLayout={onLayout} style={[styles.map, { height }, style]} {...rest}>
