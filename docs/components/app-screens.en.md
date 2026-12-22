@@ -791,15 +791,16 @@ export default function HomeScreen() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `appName` | `string` | `'Tempest SDK'` | Badge text above the greeting. |
+| `appName` | `string` | — | Badge text above the greeting; without it there is no badge. |
 | `subtitle` | `string` | "Explore recursos, componentes e preferências do aplicativo." | Line under the greeting. An empty string hides it. |
 | `quickActions` | `HomeQuickAction[]` | — | Cards of the quick actions section. |
 | `headerRight` | `ReactNode` | — | Content to the right of the greeting (e.g. a notifications button). |
 | `children` | `ReactNode` | — | Content below the actions. |
 
-!!! warning "Pass `appName` and `subtitle`"
-    The defaults talk about the SDK itself ("Tempest SDK", "Explore recursos,
-    componentes..."). The greeting ("Olá, {name}") and the "Ações rápidas" heading are
+!!! warning "Pass `subtitle`"
+    The `subtitle` default talks about the SDK itself ("Explore recursos,
+    componentes..."). Without `appName` the screen draws no badge (up to the previous
+    release it showed "Tempest SDK"). The greeting ("Olá, {name}") and the "Ações rápidas" heading are
     fixed in pt-BR.
 
 !!! info "Needs the preferences provider"
@@ -879,10 +880,12 @@ The section and row titles ("Aparência", "Tema do aplicativo", "Rever apresenta
 
 ### `SettingsScreen`
 
-`SettingsScreen` (no props) is `SettingsShellScreen` preconfigured as in the SDK demo app:
-version from `expo-constants`, an "SDK" section with the package name and the active
-theme, and "replay the intro" going to `/onboarding`. In your own app, prefer
-`SettingsShellScreen` with your sections.
+!!! warning "Deprecated"
+    `SettingsScreen` (no props) is `SettingsShellScreen` preconfigured as in the SDK demo
+    app: version from `expo-constants`, an "SDK" section with the demo package name and the
+    active theme, and "replay the intro" going to `/onboarding`. The brand and the routes
+    belong to the showcase, so it leaves `/screens` in the next major. Use
+    `SettingsShellScreen` with your own sections.
 
 ### `UserProfileCard` and `EditProfileModal`
 

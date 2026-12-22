@@ -53,6 +53,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `Tour` and `Kanban` without `locale` follow the `I18nProvider` locale (English under an `en`/`en-*` provider) instead of always pt-BR, and their `locale` accepts any `TempestLocale` (`KanbanLocale` stays as a deprecated alias); `Pagination`, `Carousel` and `Wizard` now let an app catalog `tempest.*` key override their text; `TEMPEST_MESSAGES` carries the native `tempest.kanban.card` hint (the one the board has always shown). With no provider every default stays the same pt-BR text. (#96)
 - **Breaking:** `CodeBlock` passes its `locale` (default `"pt-BR"`) to the copy button, so the region name and the button no longer mix Portuguese and English. (#95)
 - `useReturnTo()` returns `Href & string` (plain `string` without typed routes, the app route strings with them), so it goes into `router.replace` without a cast. (#97)
+- **Breaking:** `HomeShellScreen` has no default `appName` and draws no badge without it, and the web `AppTabs` has no default `brandName` and shows no brand without it; both used to show the demo brand `'Tempest SDK'`. Pass the prop to keep a badge/brand. (#97)
 
 ### Deprecated
 
@@ -60,6 +61,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `formatCpf` in `tempest-react-native-sdk/utils` is now an alias of `formatCPF` (identical output); use `formatCPF`. (#94)
 - `LineChartProps.stack` is deprecated (kept optional for backwards compatibility within 0.x, matching the web SDK where `LineChart` ignores `stack`). (#89)
 - `DatePicker` `wrapperStyle`: use `containerStyle`. `StepperInput` `format`: use `formatValue` (it wins when both are set). (#97)
+- `SettingsScreen` in `tempest-react-native-sdk/screens`: a demo screen with the showcase brand and routes, leaving in the next major; compose `SettingsShellScreen` instead. (#97)
 
 ### Fixed
 

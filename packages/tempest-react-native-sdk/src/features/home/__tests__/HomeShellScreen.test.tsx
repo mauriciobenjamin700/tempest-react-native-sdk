@@ -84,6 +84,18 @@ describe('HomeShellScreen', () => {
   });
 });
 
+describe('HomeShellScreen brand', () => {
+  test('shows no demo brand badge without appName', async () => {
+    const { getByText, queryByText } = await render(
+      <TempestProvider storage={createMemoryStorage()} defaultProfile={{ displayName: 'Ana' }}>
+        <HomeShellScreen />
+      </TempestProvider>
+    );
+    await waitFor(() => expect(getByText('Olá, Ana')).toBeTruthy());
+    expect(queryByText('Tempest SDK')).toBeNull();
+  });
+});
+
 describe('HomeShellScreen i18n', () => {
   const home = (ui: React.ReactElement, locale?: string, messages = {}) => {
     const tree = (
