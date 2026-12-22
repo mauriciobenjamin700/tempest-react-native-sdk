@@ -10,6 +10,7 @@ import { Select } from '../Select';
 import { SFSymbol } from '../SFSymbol';
 import { Switch } from '../Switch';
 import { triggerHaptic } from '../haptics';
+import { assertIOSPlatform } from '../index';
 
 jest.mock('expo-haptics', () => ({
   selectionAsync: jest.fn(() => Promise.resolve()),
@@ -63,13 +64,21 @@ describe('iOS-only platform contract', () => {
       expect(toJSON()).toBeNull();
     });
 
-    test('triggerHaptic throws in development and is a no-op in production', async () => {
+    test('triggerHaptic is a no-op in development and in production', async () => {
       const haptics = jest.requireMock('expo-haptics');
 
-      await expect(triggerHaptic('selection')).rejects.toThrow('triggerHaptic is iOS-only');
+      await expect(triggerHaptic('selection')).resolves.toBeUndefined();
       Object.defineProperty(globalThis, '__DEV__', { value: false, writable: true });
       await expect(triggerHaptic('selection')).resolves.toBeUndefined();
       expect(haptics.selectionAsync).not.toHaveBeenCalled();
+    });
+
+    test('assertIOSPlatform throws in development and returns false in production', () => {
+      expect(() => assertIOSPlatform('useThing')).toThrow(
+        `useThing is iOS-only (imported from "tempest-react-native-sdk/ios") but rendered on "${os}"`
+      );
+      Object.defineProperty(globalThis, '__DEV__', { value: false, writable: true });
+      expect(assertIOSPlatform('useThing')).toBe(false);
     });
   });
 });

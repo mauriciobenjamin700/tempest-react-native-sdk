@@ -36,6 +36,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `required` and `error` on `Slider`, `RangeSlider` and `TimePicker`: label asterisk, the error replacing the helper text as an alert, and the error (else the helper) as the accessibility hint of the thumbs/columns. (#97)
 - `ContextMenu` (`/ui`) also takes `DropdownMenu` entries (`{ type, id }`, new `ContextMenuEntry` type), so one list feeds both menus. (#97)
 - `Sidebar` and `NavigationRail` are generic in the item key (`SidebarEntry<K>`, `SidebarItem<K>`, `NavigationRailItem<K>`, default `string`): literal keys reach `onChange` with their type, so with Expo Router typed routes `onChange={(key) => router.push(key)}` compiles without `as Href`. (#97)
+- `assertIOSPlatform(symbol)` in `tempest-react-native-sdk/ios`, the counterpart of `assertAndroidPlatform` for app iOS-only hooks and helpers. (#97)
 
 ### Changed
 
@@ -54,6 +55,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - **Breaking:** `CodeBlock` passes its `locale` (default `"pt-BR"`) to the copy button, so the region name and the button no longer mix Portuguese and English. (#95)
 - `useReturnTo()` returns `Href & string` (plain `string` without typed routes, the app route strings with them), so it goes into `router.replace` without a cast. (#97)
 - **Breaking:** `HomeShellScreen` has no default `appName` and draws no badge without it, and the web `AppTabs` has no default `brandName` and shows no brand without it; both used to show the demo brand `'Tempest SDK'`. Pass the prop to keep a badge/brand. (#97)
+- `useMaterialYouThemeOverrides` (`/android`) returns `undefined` off Android in development too (it used to throw), so a root `_layout.tsx` shared by every platform can call it; `triggerHaptic` (`/ios`) resolves without doing anything off iOS in development too (it used to reject), so shared handlers can call it. (#97)
 
 ### Deprecated
 

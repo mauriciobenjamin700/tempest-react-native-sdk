@@ -1,6 +1,6 @@
 import { getMaterialColors, isDynamicColorAvailable, type MaterialColors } from '@expo/ui/jetpack-compose';
 import { useMemo } from 'react';
-import { type ColorValue, useColorScheme } from 'react-native';
+import { type ColorValue, Platform, useColorScheme } from 'react-native';
 
 import type { ThemeMode, ThemeOverrides } from '../../styles/theme';
 
@@ -75,9 +75,11 @@ export type MaterialYouThemeOverrides = {
  * Builds Tempest theme overrides from the Material You palette for both
  * schemes, so the whole SDK follows the user's wallpaper colors.
  *
- * Android-only: throws in development on other platforms and returns
- * `undefined` in production, which `TempestProvider` treats as "no
- * overrides". Call it above `TempestProvider` (it needs no theme context).
+ * Unlike the rest of `tempest-react-native-sdk/android`, it does not throw off
+ * Android, in development either: it returns `undefined`, which
+ * `TempestProvider` treats as "no overrides", so one shared root `_layout`
+ * can call it on every platform. Call it above `TempestProvider` (it needs no
+ * theme context).
  *
  * @param options - `seedColor` and `contrastLevel` (the scheme is fixed per key).
  * @returns `{ light, dark }` overrides, or `undefined` off Android.
@@ -89,7 +91,7 @@ export type MaterialYouThemeOverrides = {
 export function useMaterialYouThemeOverrides(
   options: Omit<MaterialYouColorsOptions, 'colorScheme'> = {}
 ): MaterialYouThemeOverrides | undefined {
-  const supported = assertAndroidPlatform('useMaterialYouThemeOverrides');
+  const supported = Platform.OS === 'android';
   const { seedColor, contrastLevel } = options;
 
   return useMemo(() => {

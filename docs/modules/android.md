@@ -42,6 +42,10 @@ Toda API deste subpath segue a regra do
 - em **outra plataforma, em produção**, componentes renderizam `null`, hooks devolvem
   valores inertes e funções não fazem nada.
 
+A exceção é o `useMaterialYouThemeOverrides`: fora do Android ele devolve `undefined` ("sem
+overrides") **também em desenvolvimento**, para caber num `_layout.tsx` comum a todas as
+plataformas.
+
 Como **hooks não podem ser chamados condicionalmente**, a forma certa de usar os hooks
 daqui é um arquivo por plataforma: `_layout.android.tsx` ao lado de `_layout.tsx`,
 `HomeScreen.android.tsx` ao lado de `HomeScreen.tsx`. Componentes podem ficar atrás de
@@ -96,7 +100,8 @@ export default function RootLayoutAndroid() {
 }
 ```
 
-Mantenha o `_layout.tsx` comum para iOS e web. O hook não precisa de contexto de tema,
+Também dá para chamá-lo direto no `_layout.tsx` comum: fora do Android ele devolve
+`undefined`, mesmo em desenvolvimento, e o provider segue o tema padrão. O hook não precisa de contexto de tema,
 então pode ser chamado **acima** do provider, como no exemplo.
 
 | Opção | Tipo | Padrão | Descrição |
@@ -105,7 +110,8 @@ então pode ser chamado **acima** do provider, como no exemplo.
 | `contrastLevel` | `number` | `0` | Contraste da paleta semeada, de `-1` a `1`. |
 
 Retorna `MaterialYouThemeOverrides` (`{ light: ThemeOverrides; dark: ThemeOverrides }`) no
-Android, ou `undefined` fora dele em produção (o provider trata como "sem overrides").
+Android, ou `undefined` fora dele, em desenvolvimento e em produção (o provider trata como
+"sem overrides").
 
 Com uma semente da marca em vez do papel de parede:
 
