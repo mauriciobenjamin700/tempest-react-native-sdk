@@ -5,6 +5,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePrefersReducedMotion } from '../../../hooks/usePrefersReducedMotion';
 import { useStyles } from '../../../hooks/useStyles';
 import { renderTextChildren, textOf } from '../../../utils/renderTextChildren';
+import { COMMON_MESSAGES } from '../../../../services/i18n/messages/common';
+import type { TempestLocale } from '../../../../services/i18n/tempestLocale';
+import { useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { OverlayBackdrop } from '../internal/OverlayBackdrop';
 import { OverlayHeader } from '../internal/OverlayHeader';
@@ -20,8 +23,8 @@ export type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
  * Platform divergences: `className` becomes `style` (applied to the dialog
  * card); `closeOnEsc` also governs the Android back button and the iOS
  * dismiss gesture routed through `onRequestClose`, since they are the same
- * "leave the dialog" request on those platforms; `closeLabel` is added
- * because the native SDK has no i18n catalog (default PT-BR "Fechar").
+ * "leave the dialog" request on those platforms; `closeLabel` and `locale`
+ * are native additions (the web SDK names the button only from the catalog).
  */
 export type ModalProps = {
   open: boolean;
@@ -46,8 +49,10 @@ export type ModalProps = {
   fullscreenOnMobile?: boolean;
   /** Accessible name when there is no text `title`. */
   'aria-label'?: string;
-  /** Accessible name of the close button. Default `"Fechar"`. */
+  /** Accessible name of the close button; wins over the catalog. Default: `tempest.common.close`. */
   closeLabel?: string;
+  /** Language of the built-in labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   testID?: string;
 };
 
@@ -87,16 +92,17 @@ export function Modal({
   fullscreen = false,
   fullscreenOnMobile = false,
   'aria-label': ariaLabel,
-  closeLabel = 'Fechar',
+  closeLabel,
+  locale,
   testID,
 }: ModalProps) {
+  const text = useTempestText(COMMON_MESSAGES, locale);
   const styles = useStyles(createStyles);
   const reduced = usePrefersReducedMotion();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const isFullscreen = fullscreen || (fullscreenOnMobile && width < MODAL_MOBILE_BREAKPOINT);
   const label = textOf(title) ?? ariaLabel;
-
   const isWeb = Platform.OS === 'web';
 
   return (
@@ -124,7 +130,7 @@ export function Modal({
           <OverlayHeader
             title={title}
             hideCloseButton={hideCloseButton}
-            closeLabel={closeLabel}
+            closeLabel={closeLabel ?? text.t('tempest.common.close')}
             onClose={onClose}
           />
           <ScrollView

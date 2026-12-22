@@ -5,6 +5,9 @@ import Svg, { Path } from 'react-native-svg';
 import { useStyles } from '../../../hooks/useStyles';
 import { useTheme } from '../../../hooks/useTheme';
 import { renderTextChildren } from '../../../utils/renderTextChildren';
+import { ERROR_STATE_MESSAGES } from '../../../../services/i18n/messages/errorState';
+import type { TempestLocale } from '../../../../services/i18n/tempestLocale';
+import { useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { Button } from '../Button';
 import { ThemedText } from '../ThemedText';
@@ -33,18 +36,20 @@ function isAbortLikeError(error: unknown): boolean {
  * Props of {@link ErrorState}. Mirrors the web SDK `ErrorStateProps`.
  *
  * Platform divergences: `className` becomes `style`; `title` and
- * `description` are strings (rendered inside `ThemedText`), and their
- * defaults are fixed PT-BR copy because the native SDK has no i18n catalog.
+ * `description` are strings (rendered inside `ThemedText`); the extra
+ * `locale` prop picks the built-in table. Text props win over the catalog.
  */
 export type ErrorStateProps = {
-  /** Heading. Default `"Algo deu errado"`. */
+  /** Heading. Default: `tempest.errorState.title` ("Algo deu errado" / "Something went wrong"). */
   title?: string;
-  /** Body text. Default `"Não foi possível carregar essas informações."`; pass `""` to hide. */
+  /** Body text. Default: `tempest.errorState.description`; pass `""` to hide. */
   description?: string;
   /** Shows a secondary retry button that calls this when pressed. */
   onRetry?: () => void;
-  /** Retry button label. Default `"Tentar novamente"`. */
+  /** Retry button label. Default: `tempest.errorState.retry` ("Tentar novamente" / "Try again"). */
   retryLabel?: string;
+  /** Language of the built-in texts. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   /** Replaces the default warning-triangle icon. Text content is wrapped in a `Text`. */
   icon?: ReactNode;
   /**
@@ -71,20 +76,20 @@ export function ErrorState({
   retryLabel,
   icon,
   error,
+  locale,
   style,
   testID,
 }: ErrorStateProps) {
   const theme = useTheme();
   const styles = useStyles(createStyles);
+  const text = useTempestText(ERROR_STATE_MESSAGES, locale);
 
   if (isAbortLikeError(error)) {
     return null;
   }
 
   const resolvedDescription =
-    description === undefined
-      ? 'Não foi possível carregar essas informações.'
-      : description;
+    description === undefined ? text.t('tempest.errorState.description') : description;
 
   return (
     <View testID={testID} style={[styles.container, style]}>
@@ -106,7 +111,7 @@ export function ErrorState({
 
       <View style={styles.textGroup}>
         <ThemedText type="heading" role="heading" style={styles.title}>
-          {title ?? 'Algo deu errado'}
+          {title ?? text.t('tempest.errorState.title')}
         </ThemedText>
         {resolvedDescription ? (
           <ThemedText
@@ -120,7 +125,7 @@ export function ErrorState({
 
       {onRetry ? (
         <Button
-          label={retryLabel ?? 'Tentar novamente'}
+          label={retryLabel ?? text.t('tempest.errorState.retry')}
           onPress={onRetry}
           variant="secondary"
           size="md"
