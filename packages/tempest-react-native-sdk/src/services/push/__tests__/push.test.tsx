@@ -237,6 +237,37 @@ describe('usePushSubscription', () => {
     expect(Notifications.getExpoPushTokenAsync).not.toHaveBeenCalled();
   });
 
+  it('reports a subscribe failure through error without rejecting', async () => {
+    Notifications.requestPermissionsAsync.mockResolvedValueOnce({ granted: false, status: 'denied' });
+    const { result } = await renderHook(() =>
+      usePushSubscription({ onSubscribe: jest.fn(), storage: createMemoryStorage() })
+    );
+    await waitFor(() => expect(result.current.permission).toBe('default'));
+    await act(async () => {
+      await expect(result.current.subscribe()).resolves.toBeUndefined();
+    });
+    expect(result.current.error).toBeInstanceOf(PushPermissionDeniedError);
+    expect(result.current.subscribed).toBe(false);
+    expect(result.current.loading).toBe(false);
+  });
+
+  it('reports an unsubscribe failure through error without rejecting', async () => {
+    Notifications.getPermissionsAsync.mockResolvedValue({ granted: true, status: 'granted' });
+    const storage = createMemoryStorage({ '@tempest/push-subscribed': '1' });
+    const onUnsubscribe = jest.fn(async () => {
+      throw new Error('offline');
+    });
+    const { result } = await renderHook(() =>
+      usePushSubscription({ onSubscribe: jest.fn(), onUnsubscribe, storage })
+    );
+    await waitFor(() => expect(result.current.subscribed).toBe(true));
+    await act(async () => {
+      await expect(result.current.unsubscribe()).resolves.toBeUndefined();
+    });
+    expect(result.current.error).toBeInstanceOf(PushUnsubscribeError);
+    expect(result.current.subscribed).toBe(false);
+  });
+
   it('wires listeners for the component lifetime', async () => {
     const onResponse = jest.fn();
     const { unmount } = await renderHook(() => usePushNotificationListeners({ onResponse }));

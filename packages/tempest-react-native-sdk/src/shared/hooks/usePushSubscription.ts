@@ -29,7 +29,17 @@ export interface UsePushSubscriptionResult {
   error: Error | null;
   /** Native addition: the registered token, or `null`. */
   token: PushToken | null;
+  /**
+   * Ask permission, register the device and call `onSubscribe`. Never
+   * rejects: a failure lands on `error` (and `subscribed` stays `false`), so
+   * `onPress={() => void push.subscribe()}` is safe.
+   */
   subscribe: () => Promise<void>;
+  /**
+   * Call `onUnsubscribe` and release the device. Never rejects: a failure
+   * lands on `error`; `subscribed` turns `false` whenever the device was
+   * released, even when the backend delete failed (`PushUnsubscribeError`).
+   */
   unsubscribe: () => Promise<void>;
   /** Re-read the permission and subscription state. */
   refresh: () => Promise<void>;
@@ -48,6 +58,11 @@ function toError(error: unknown): Error {
  * client's durable flag says this device subscribed and the permission is
  * still granted; it never registers a device that did not subscribe (or
  * unsubscribed). `unsubscribe` releases the device even without the flag.
+ *
+ * Error contract: `subscribe` and `unsubscribe` resolve once settled and never
+ * reject — the failure is exposed on `error`, the state the UI renders, like
+ * `useMutation().mutate`. Use {@link ExpoPushClient} directly when the caller
+ * needs the rejection.
  *
  * @param config - Backend callbacks and token options.
  * @returns Push state and actions.
@@ -123,7 +138,6 @@ export function usePushSubscription(config: PushClientConfig): UsePushSubscripti
       setToken(await client.subscribe());
     } catch (err) {
       setError(toError(err));
-      throw err;
     } finally {
       setPermission(await client.getPermission().catch(() => 'denied' as const));
       setLoading(false);
@@ -141,7 +155,6 @@ export function usePushSubscription(config: PushClientConfig): UsePushSubscripti
     } catch (err) {
       if (err instanceof PushUnsubscribeError && err.deviceUnsubscribed) setToken(null);
       setError(toError(err));
-      throw err;
     } finally {
       setLoading(false);
     }
