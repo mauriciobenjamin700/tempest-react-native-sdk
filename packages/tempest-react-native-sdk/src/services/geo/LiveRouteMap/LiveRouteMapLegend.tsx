@@ -1,0 +1,137 @@
+import { Text, View } from 'react-native';
+import Svg, { G, Line } from 'react-native-svg';
+
+import { useStyles } from '../../../shared/hooks/useStyles';
+import { useTheme } from '../../../shared/hooks/useTheme';
+
+import { BadgeShape, MarkerShape, resolveLiveRouteColors, VehicleShape } from './glyphs';
+import { createStyles } from './styles.module';
+import { badgeHalfWidth, hasInnerMark, markerGeometry, resolveMarkerScale } from './symbols';
+import type { LiveRouteLegendItem, LiveRouteMapLegendProps } from './types';
+
+const DEFAULT_ITEMS: readonly LiveRouteLegendItem[] = [
+  { symbol: 'origin', label: 'Origem' },
+  { symbol: 'stop', label: 'Parada' },
+  { symbol: 'destination', label: 'Destino' },
+  { symbol: 'vehicle', label: 'Veículo' },
+  { symbol: 'route', label: 'Rota planejada' },
+  { symbol: 'trail', label: 'Trajeto percorrido' },
+];
+
+const LINE_HALF_LENGTH = 14;
+const VEHICLE_HALF_SIZE = 18;
+const DEFAULT_BADGE_COUNT = 1;
+
+function symbolHalfSize(item: LiveRouteLegendItem): number {
+  if (item.symbol === 'vehicle') return VEHICLE_HALF_SIZE;
+  if (item.symbol === 'route' || item.symbol === 'trail') return LINE_HALF_LENGTH;
+  if (item.symbol === 'badge') return badgeHalfWidth(item.badge ?? DEFAULT_BADGE_COUNT) + 2;
+  const inner = hasInnerMark(item.glyphText, item.icon);
+  return markerGeometry(item.symbol, item.emphasis === true, inner).outer + 2;
+}
+
+/**
+ * Legend for {@link LiveRouteMap}, rendered with the exact same SVG glyphs and
+ * semantic theme colors as the map.
+ */
+export function LiveRouteMapLegend({
+  items = DEFAULT_ITEMS,
+  markerScale,
+  label = 'Legenda do mapa',
+  style,
+  ...rest
+}: LiveRouteMapLegendProps) {
+  const styles = useStyles(createStyles);
+  const theme = useTheme();
+  const colors = resolveLiveRouteColors(theme);
+  const scale = resolveMarkerScale(markerScale);
+
+  return (
+    <View
+      role="list"
+      accessibilityLabel={label}
+      style={[styles.legend, style]}
+      {...rest}>
+      {items.map((item, idx) => {
+        const half = symbolHalfSize(item);
+        const factor =
+          item.symbol === 'route' || item.symbol === 'trail' || item.symbol === 'vehicle'
+            ? 1
+            : scale;
+        const size = Math.ceil(half * 2 * factor);
+        const markerColor =
+          item.symbol === 'origin' || item.symbol === 'stop' || item.symbol === 'destination'
+            ? item.visited
+              ? colors.visited
+              : colors[item.symbol]
+            : colors.stop;
+
+        return (
+          <View
+            key={`${item.symbol}-${idx}`}
+            role="listitem"
+            testID={`live-route-legend-${item.symbol}`}
+            style={styles.legendItem}>
+            <Svg
+              width={size}
+              height={size}
+              viewBox={`${-half} ${-half} ${half * 2} ${half * 2}`}
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants">
+              <G>
+                {item.symbol === 'vehicle' ? (
+                  <VehicleShape
+                    heading={0}
+                    color={item.stale ? colors.stale : colors.vehicle}
+                    surface={colors.surface}
+                    stale={item.stale}
+                  />
+                ) : item.symbol === 'badge' ? (
+                  <BadgeShape
+                    count={item.badge ?? DEFAULT_BADGE_COUNT}
+                    fill={colors.badge}
+                    stroke={colors.surface}
+                    textColor={colors.onSolid}
+                  />
+                ) : item.symbol === 'route' || item.symbol === 'trail' ? (
+                  <>
+                    <Line
+                      x1={-LINE_HALF_LENGTH + 4}
+                      x2={LINE_HALF_LENGTH - 4}
+                      y1={0}
+                      y2={0}
+                      stroke={colors.surface}
+                      strokeWidth={5}
+                      strokeLinecap="round"
+                    />
+                    <Line
+                      x1={-LINE_HALF_LENGTH + 4}
+                      x2={LINE_HALF_LENGTH - 4}
+                      y1={0}
+                      y2={0}
+                      stroke={item.symbol === 'route' ? colors.route : colors.trail}
+                      strokeWidth={3}
+                      strokeDasharray={item.symbol === 'route' ? '5 4' : undefined}
+                      strokeLinecap="round"
+                    />
+                  </>
+                ) : (
+                  <MarkerShape
+                    kind={item.symbol}
+                    color={markerColor}
+                    surface={colors.surface}
+                    onSolid={colors.onSolid}
+                    emphasis={item.emphasis}
+                    glyphText={item.glyphText}
+                    icon={item.icon}
+                  />
+                )}
+              </G>
+            </Svg>
+            <Text style={styles.legendText}>{item.label}</Text>
+          </View>
+        );
+      })}
+    </View>
+  );
+}

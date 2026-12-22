@@ -75,6 +75,17 @@ export {
   type PixelPoint,
 } from '../services/geo/projection';
 export { TrajectoryMap, type TrajectoryMapProps } from '../services/geo/TrajectoryMap';
+export {
+  LiveRouteMap,
+  LiveRouteMapLegend,
+  type LiveRouteLegendItem,
+  type LiveRouteLegendSymbol,
+  type LiveRouteMapLegendProps,
+  type LiveRouteMapProps,
+  type LiveRouteMarker,
+  type LiveRouteMarkerKind,
+  type LiveVehicle,
+} from '../services/geo/LiveRouteMap';
 
 export {
   usePositionTracker,
