@@ -471,7 +471,7 @@ export function MessageBubble({ text }: { text: string }) {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `items` | `ContextMenuItem[]` | — | `{ label, onSelect?, disabled?, danger? }` or `{ separator: true }`. |
+| `items` | `ContextMenuEntry[]` | — | `{ label, onSelect?, disabled?, danger? }` or `{ separator: true }` (the web shape), or `DropdownMenu` entries (`{ type, id, … }`). |
 | `children` | `ReactNode` | — | The area that opens the menu. |
 | `trigger` | `'contextmenu' \| 'click' \| 'both'` | `'contextmenu'` | Pointer gesture. Touch always gets the long press. |
 | `longPressDelay` | `number` | `500` | Long-press hold (ms); `0` turns it off. |
@@ -490,9 +490,23 @@ export function MessageBubble({ text }: { text: string }) {
     `children` is a single element and `longPressDelay`/`viewportMargin` do not exist (iOS
     owns timing and placement). It is iOS-only: pick it with `Platform.OS`.
 
-!!! note "Two item shapes"
-    `DropdownMenu` uses entries with `type` and `id`; `ContextMenu` uses `{ label }` and
-    `{ separator: true }`, as on the web. The same list cannot be reused for both.
+!!! note "One list for both menus"
+    `ContextMenu` takes `DropdownMenu` entries (`{ type: 'item' | 'checkbox' | 'separator' |
+    'label', id, … }`) besides the web shape (`{ label }` / `{ separator: true }`), so the
+    same list feeds the `⋮` button and the long press:
+
+    ```tsx
+    const actions: DropdownMenuEntry[] = [
+      { type: 'item', id: 'copy', label: 'Copy', onSelect: copy },
+      { type: 'separator', id: 's' },
+      { type: 'item', id: 'del', label: 'Delete', danger: true, onSelect: remove },
+    ];
+
+    <DropdownMenu trigger={<Button label="⋮" />} items={actions} />
+    <ContextMenu items={actions}>{row}</ContextMenu>
+    ```
+
+    A native addition: the web `ContextMenu` takes `ContextMenuItem` only.
 
 ## `ToastProvider` and `useToast`
 

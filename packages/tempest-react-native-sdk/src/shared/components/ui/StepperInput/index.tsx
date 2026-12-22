@@ -18,7 +18,9 @@ export type StepperInputSize = 'sm' | 'md' | 'lg';
  *
  * Platform divergences: `className` becomes `style` (plus `testID`); the
  * React 19 `ref` prop targets the outer `View` instead of a `<div>`; `locale`
- * is a native addition and `labels` may give only one of the two names.
+ * is a native addition and `labels` may give only one of the two names. The
+ * value formatter is `formatValue`, as on `Slider`/`RangeSlider`; the web
+ * name `format` stays as a deprecated alias.
  */
 export type StepperInputProps = {
   /** Current value (controlled, like the web SDK). */
@@ -37,7 +39,9 @@ export type StepperInputProps = {
   disabled?: boolean;
   /** Optional label rendered above; text-like values get the themed style. */
   label?: ReactNode;
-  /** Optional formatter for the displayed value. */
+  /** Formatter for the displayed value, the name `Slider` and `RangeSlider` use. */
+  formatValue?: (value: number) => string;
+  /** @deprecated Use `formatValue`; this is the web `StepperInput` name. `formatValue` wins when both are set. */
   format?: (value: number) => string;
   /** Accessible names of the buttons; win over `tempest.stepper.decrement` / `.increment` (`Diminuir` / `Aumentar`). */
   labels?: { decrement?: string; increment?: string };
@@ -72,6 +76,7 @@ export function StepperInput({
   size = 'md',
   disabled = false,
   label,
+  formatValue,
   format,
   labels,
   locale,
@@ -104,7 +109,7 @@ export function StepperInput({
           aria-live="polite"
           accessibilityLiveRegion="polite"
           style={[styles.value, styles[`text_${size}`]]}>
-          {format ? format(value) : String(value)}
+          {(formatValue ?? format)?.(value) ?? String(value)}
         </Text>
         <StepperButton
           styles={styles}

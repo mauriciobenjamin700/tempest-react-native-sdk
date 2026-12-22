@@ -31,6 +31,10 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 
 - `showAccentBorder` on `ToastProvider` and `ToastOptions` in `tempest-react-native-sdk/ui` to hide the 4px colored left accent of toasts (default `true`), and a `toast` prop on `AppProviders` that forwards `ToastProvider` props (e.g. `toast={{ showAccentBorder: false }}`). (#103)
 - `isIconName(value, registry?)` and `validateIconName(value, message?, registry?)` in `tempest-react-native-sdk/icons` take an optional `IconProvider` registry, and `isIconName` also accepts deprecated aliases of a known slug, as on the web. (#97)
+- `containerStyle` on `DatePicker` and `formatValue` on `StepperInput`, the names the other fields use, in `tempest-react-native-sdk/ui`. (#97)
+- `Combobox` and `MultiSelect` take numeric option values like `Select` (`ComboboxOption<V>` / `MultiSelectOption<V>`, `V` = `string | number`, default `string`; `onChange` hands back the option value with its type), and `required` (label asterisk, `aria-required` on web) like `Select`. (#97)
+- `required` and `error` on `Slider`, `RangeSlider` and `TimePicker`: label asterisk, the error replacing the helper text as an alert, and the error (else the helper) as the accessibility hint of the thumbs/columns. (#97)
+- `ContextMenu` (`/ui`) also takes `DropdownMenu` entries (`{ type, id }`, new `ContextMenuEntry` type), so one list feeds both menus. (#97)
 
 ### Changed
 
@@ -53,6 +57,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `AuthLocale`, `MediaLocale` and `ChatLocale` (`'pt-BR' | 'en'`) in `tempest-react-native-sdk/ui`: the `locale` props take `TempestLocale`. (#96)
 - `formatCpf` in `tempest-react-native-sdk/utils` is now an alias of `formatCPF` (identical output); use `formatCPF`. (#94)
 - `LineChartProps.stack` is deprecated (kept optional for backwards compatibility within 0.x, matching the web SDK where `LineChart` ignores `stack`). (#89)
+- `DatePicker` `wrapperStyle`: use `containerStyle`. `StepperInput` `format`: use `formatValue` (it wins when both are set). (#97)
 
 ### Fixed
 

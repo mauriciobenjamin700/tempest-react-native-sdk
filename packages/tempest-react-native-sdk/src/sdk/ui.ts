@@ -458,6 +458,7 @@ export {
 export { type MediaLocale } from '../shared/components/ui/internal/mediaLocale';
 export {
   ContextMenu,
+  type ContextMenuEntry,
   type ContextMenuItem,
   type ContextMenuProps,
   type ContextMenuTrigger,

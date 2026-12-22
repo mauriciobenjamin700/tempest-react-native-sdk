@@ -1,19 +1,19 @@
 import type { MultiSelectOption } from './types';
 
 /** What {@link useMultiSelectValue} derives from the `MultiSelect` props. */
-export type MultiSelectValueState = {
+export type MultiSelectValueState<V extends string | number = string> = {
   /** Selected values, for O(1) lookups. */
-  selected: Set<string>;
+  selected: Set<V>;
   /** Whether `maxItems` has been reached. */
   atMax: boolean;
   /** Selected options in selection order (unknown values are skipped). */
-  selectedOptions: MultiSelectOption[];
+  selectedOptions: MultiSelectOption<V>[];
   /** Removes one value. */
-  remove: (item: string) => void;
+  remove: (item: V) => void;
   /** Adds or removes a value; adding is ignored at the cap. */
-  toggle: (item: string) => void;
+  toggle: (item: V) => void;
   /** Option disabled by itself, or unselected while at the cap. */
-  isDisabled: (option: MultiSelectOption) => boolean;
+  isDisabled: (option: MultiSelectOption<V>) => boolean;
 };
 
 /**
@@ -27,23 +27,23 @@ export type MultiSelectValueState = {
  * @param maxItems - Optional cap.
  * @returns {@link MultiSelectValueState}.
  */
-export function useMultiSelectValue(
-  options: MultiSelectOption[],
-  value: string[],
-  onChange: (value: string[]) => void,
+export function useMultiSelectValue<V extends string | number>(
+  options: MultiSelectOption<V>[],
+  value: V[],
+  onChange: (value: V[]) => void,
   maxItems?: number
-): MultiSelectValueState {
+): MultiSelectValueState<V> {
   const selected = new Set(value);
   const atMax = maxItems !== undefined && value.length >= maxItems;
   const selectedOptions = value
     .map((item) => options.find((option) => option.value === item))
-    .filter((option): option is MultiSelectOption => Boolean(option));
+    .filter((option): option is MultiSelectOption<V> => Boolean(option));
 
-  function remove(item: string): void {
+  function remove(item: V): void {
     onChange(value.filter((current) => current !== item));
   }
 
-  function toggle(item: string): void {
+  function toggle(item: V): void {
     if (selected.has(item)) {
       remove(item);
     } else if (!atMax) {
@@ -51,7 +51,7 @@ export function useMultiSelectValue(
     }
   }
 
-  function isDisabled(option: MultiSelectOption): boolean {
+  function isDisabled(option: MultiSelectOption<V>): boolean {
     return Boolean(option.disabled) || (!selected.has(option.value) && atMax);
   }
 

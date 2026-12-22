@@ -10,10 +10,6 @@ export function createStyles(theme: AppTheme) {
     disabled: {
       opacity: 0.5,
     },
-    label: {
-      ...theme.typography.smallBold,
-      color: theme.colors.text,
-    },
     columns: {
       flexDirection: 'row',
       gap: theme.spacing.sm,

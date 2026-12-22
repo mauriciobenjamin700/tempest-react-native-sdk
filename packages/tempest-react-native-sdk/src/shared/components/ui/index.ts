@@ -685,6 +685,7 @@ export {
 
 export {
   ContextMenu,
+  type ContextMenuEntry,
   type ContextMenuItem,
   type ContextMenuProps,
   type ContextMenuTrigger,
