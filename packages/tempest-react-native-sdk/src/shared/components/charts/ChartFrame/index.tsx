@@ -14,6 +14,7 @@ import { useStyles } from '../../../hooks/useStyles';
 import { EmptyState } from '../../ui/EmptyState';
 import { Skeleton } from '../../ui/Skeleton';
 
+import { isEnglishLocale } from '../../ui/internal/messages';
 import { createStyles } from './styles.module';
 
 /** One legend entry. */
@@ -61,12 +62,13 @@ export function ChartFrame({
   const [measured, setMeasured] = useState(0);
   const resolved = width ?? measured;
 
+  const fallbackCatalog = TEMPEST_MESSAGES[isEnglishLocale(i18n?.locale) ? 'en' : 'pt-BR'];
   const loadingLabel = i18n
-    ? i18n.t('tempest.charts.loading')
-    : TEMPEST_MESSAGES['pt-BR']['tempest.charts.loading'];
+    ? i18n.t('tempest.charts.loading', undefined, { default: fallbackCatalog['tempest.charts.loading'] })
+    : fallbackCatalog['tempest.charts.loading'];
   const emptyLabel = i18n
-    ? i18n.t('tempest.charts.empty')
-    : TEMPEST_MESSAGES['pt-BR']['tempest.charts.empty'];
+    ? i18n.t('tempest.charts.empty', undefined, { default: fallbackCatalog['tempest.charts.empty'] })
+    : fallbackCatalog['tempest.charts.empty'];
 
   function onLayout(event: LayoutChangeEvent): void {
     const next = Math.floor(event.nativeEvent.layout.width);
