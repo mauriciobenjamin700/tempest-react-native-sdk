@@ -85,7 +85,9 @@ export interface OrtSessionOptions {
    * Whether to read the model's custom metadata map (`names`, `task`,
    * `imgsz`) out of its bytes. Defaults to `true`. Only possible when the
    * bytes pass through the SDK (a URL or bytes); a file path yields an empty
-   * map unless {@link metadata} is given.
+   * map unless {@link metadata} is given. A `Classifier` loaded that way with
+   * `normalization: "auto"` falls back to `"imagenet"` and says so once with
+   * `console.warn` in development builds.
    */
   readonly readMetadata?: boolean;
   /**

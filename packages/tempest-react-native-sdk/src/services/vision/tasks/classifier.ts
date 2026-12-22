@@ -6,6 +6,8 @@ import type { OrtTensor } from '../../onnx/types';
 
 import { type ModelSource, type OrtSessionOptions, OrtSession } from '../session';
 import { SpeedTimer } from '../timing';
+import { isRemoteModel } from '../../onnx/modelStore';
+import { isDevBuild } from '../../utils/devMode';
 import { InferenceError } from '../exceptions';
 import { type ImageInput, loadImageSource } from '../image';
 import { classificationNumClasses, resolveInputSize } from '../graph';
@@ -22,6 +24,29 @@ import { resizeToTensorData, zeroTensorData } from '../preprocess';
 import { ClassificationResults, Probs } from '../results';
 import { TensorBufferPool, VisionTask } from './base';
 import { type ClassProbability, type ClassificationResult, type RGBImage } from '../types';
+
+/** Paths already warned about by {@link warnUnreadMetadata}. */
+const warnedPaths = new Set<string>();
+
+/**
+ * Say, once per path and only in development, that `"auto"` guessed.
+ *
+ * The runtime loads a file path natively, so its metadata map never passes
+ * through the SDK and `"auto"` cannot tell an Ultralytics export from a
+ * torchvision one: it settles on `"imagenet"`. That is silent and wrong for an
+ * Ultralytics classifier, which then predicts worse without failing.
+ *
+ * @param path The model path.
+ */
+function warnUnreadMetadata(path: string): void {
+  if (!isDevBuild() || warnedPaths.has(path)) return;
+  warnedPaths.add(path);
+  console.warn(
+    `[vision] Classifier loaded from a path (${path}) whose metadata cannot be read on React ` +
+      'Native, so normalization "auto" fell back to "imagenet". Pass `normalization`, ' +
+      '`metadata` (for example `author` and `task` from the export), or load the model as bytes.',
+  );
+}
 
 export interface ClassifierOptions extends OrtSessionOptions {
   /**
@@ -184,6 +209,16 @@ export class Classifier extends VisionTask {
       mean: options.mean,
       std: options.std,
     });
+    if (
+      (options.normalization ?? 'auto') === 'auto' &&
+      options.mean === undefined &&
+      options.std === undefined &&
+      Object.keys(session.metadata).length === 0 &&
+      typeof model === 'string' &&
+      !isRemoteModel(model)
+    ) {
+      warnUnreadMetadata(model);
+    }
     const numClasses =
       options.numClasses ?? classificationNumClasses(session.outputShape) ?? undefined;
     const labels = resolveLabels(options.labels ?? modelNames(session.metadata), {
