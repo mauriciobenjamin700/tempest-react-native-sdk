@@ -19,6 +19,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 
 ### Fixed
 
+- `createTempestAuth` no longer ends the session when a request gets `401` and the refresh fails by network error, timeout or 5xx; only a refresh rejected with 401/403 or `InvalidAuthResponseError` signs out, and the request surfaces its original `401`. (#93)
 - `TempestApiError` now keeps `retryAfter` from the `Retry-After` header, so `respectRetryAfter` applies to 429/503 retries in `createApiClient`. (#93)
 
 ## [0.2.0] — 2026-12-20

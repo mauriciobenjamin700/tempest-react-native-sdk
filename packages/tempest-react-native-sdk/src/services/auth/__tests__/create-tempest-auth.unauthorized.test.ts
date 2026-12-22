@@ -1,0 +1,69 @@
+import { createMemoryStorage } from '../../../storage/memoryStorage';
+import { createTempestAuth } from '../create-tempest-auth';
+
+type User = { id: string; email: string };
+type RefreshMode = 'network' | '500' | '401' | 'invalid';
+
+function jsonResponse(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+async function signedInAuth(mode: RefreshMode) {
+  const storage = createMemoryStorage();
+  const onSessionEnd = jest.fn();
+  const fetcher = jest.fn<Promise<Response>, [RequestInfo | URL, RequestInit | undefined]>(
+    async (url) => {
+      const path = String(url);
+      if (path.endsWith('/api/auth/login')) {
+        return jsonResponse({ access_token: 'tok-1', refresh_token: 'ref-1' });
+      }
+      if (path.endsWith('/api/auth/refresh')) {
+        if (mode === 'network') throw new TypeError('Network request failed');
+        if (mode === '500') return jsonResponse({ detail: 'down' }, 500);
+        if (mode === '401') return jsonResponse({ detail: 'revoked' }, 401);
+        return jsonResponse({ unexpected: true });
+      }
+      return jsonResponse({ detail: 'expired' }, 401);
+    },
+  );
+  const auth = createTempestAuth<User>({
+    baseURL: 'https://api.example.com',
+    storage,
+    fetcher,
+    onSessionEnd,
+  });
+  await auth.login({ email: 'a@b.com', password: 'x' });
+  return { auth, storage, onSessionEnd };
+}
+
+describe('createTempestAuth — 401 with a failing refresh (#93)', () => {
+  it.each<RefreshMode>(['network', '500'])(
+    'keeps the session and surfaces the original 401 when the refresh fails transiently (%s)',
+    async (mode) => {
+      const { auth, storage, onSessionEnd } = await signedInAuth(mode);
+
+      await expect(auth.api.get('/api/items')).rejects.toMatchObject({ status: 401 });
+      await Promise.resolve();
+
+      expect(auth.getToken()).toBe('tok-1');
+      expect(await storage.getItem('tempest-auth:refresh-token')).toBe('ref-1');
+      expect(onSessionEnd).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each<RefreshMode>(['401', 'invalid'])(
+    'ends the session when the refresh itself is rejected (%s)',
+    async (mode) => {
+      const { auth, storage, onSessionEnd } = await signedInAuth(mode);
+
+      await expect(auth.api.get('/api/items')).rejects.toMatchObject({ status: 401 });
+
+      expect(auth.getToken()).toBeNull();
+      expect(await storage.getItem('tempest-auth:refresh-token')).toBeNull();
+      expect(onSessionEnd).toHaveBeenCalledWith('refresh-failed');
+    },
+  );
+});
