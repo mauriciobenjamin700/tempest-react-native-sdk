@@ -3,13 +3,16 @@ import { CONFIRM_DIALOG_MESSAGES } from './messages/confirmDialog';
 import { COPY_BUTTON_MESSAGES } from './messages/copyButton';
 import { TEMPEST_MESSAGES_EN } from './messages/en';
 import { ERROR_STATE_MESSAGES } from './messages/errorState';
+import { IMAGE_CROPPER_MESSAGES } from './messages/imageCropper';
 import { PASSWORD_INPUT_MESSAGES } from './messages/passwordInput';
 import { PICKER_MESSAGES } from './messages/picker';
 import { TEMPEST_MESSAGES_PT_BR } from './messages/ptBR';
 import { RANGE_SLIDER_MESSAGES } from './messages/rangeSlider';
 import { SEARCH_BAR_MESSAGES } from './messages/searchBar';
 import { SELECT_MESSAGES } from './messages/select';
+import { SIGNATURE_PAD_MESSAGES } from './messages/signaturePad';
 import { STEPPER_INPUT_MESSAGES } from './messages/stepperInput';
+import { UPLOAD_MESSAGES } from './messages/upload';
 import type { TempestTableLocale } from './tempestLocale';
 
 /**
@@ -23,12 +26,15 @@ export const COMPONENT_TABLES = [
   CONFIRM_DIALOG_MESSAGES,
   COPY_BUTTON_MESSAGES,
   ERROR_STATE_MESSAGES,
+  IMAGE_CROPPER_MESSAGES,
   PASSWORD_INPUT_MESSAGES,
   PICKER_MESSAGES,
   RANGE_SLIDER_MESSAGES,
   SEARCH_BAR_MESSAGES,
   SELECT_MESSAGES,
+  SIGNATURE_PAD_MESSAGES,
   STEPPER_INPUT_MESSAGES,
+  UPLOAD_MESSAGES,
 ] as const;
 
 type TableKey<T> = T extends { 'pt-BR': infer R } ? keyof R & string : never;

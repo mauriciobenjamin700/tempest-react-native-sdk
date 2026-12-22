@@ -3,6 +3,8 @@ import { Pressable, type StyleProp, Text, View, type ViewStyle } from 'react-nat
 
 import { useStyles } from '../../../hooks/useStyles';
 import { useTheme } from '../../../hooks/useTheme';
+import { UPLOAD_MESSAGES } from '../../../../services/i18n/messages/upload';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { MediaIcon } from '../internal/MediaIcon';
 import { type FileUploadFile, type FileUploadRejection, formatFileSize, partitionFiles } from './files';
@@ -22,7 +24,7 @@ export type { FileUploadFile, FileUploadRejection };
  * that. Extension tokens in `accept` (`.pdf`) widen the picker to every type
  * and are enforced after picking. `className` becomes `style`.
  *
- * Native addition: `onError` receives a picker that rejects (a second picker
+ * Native additions: `locale`; `onError` receives a picker that rejects (a second picker
  * already open on iOS, a denied permission). Presses are ignored while the
  * picker is open.
  */
@@ -43,11 +45,13 @@ export type FileUploadProps = {
   /** Called when the system picker rejects. Not in the web SDK. */
   onError?: (error: unknown) => void;
   disabled?: boolean;
-  /** Title of the empty zone. Default `"Toque para selecionar arquivos"`. */
+  /** Title of the empty zone. Default `tempest.upload.title` (`"Toque para selecionar arquivos"`). */
   title?: string;
   /** Helper line below the title. */
   subtitle?: string;
   style?: StyleProp<ViewStyle>;
+  /** Language of the title and the remove buttons (`tempest.upload.remove`). Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
 };
 
 /**
@@ -67,12 +71,15 @@ export function FileUpload({
   onReject,
   onError,
   disabled = false,
-  title = 'Toque para selecionar arquivos',
+  title: titleProp,
   subtitle,
   style,
+  locale,
 }: FileUploadProps) {
   const styles = useStyles(createStyles);
   const theme = useTheme();
+  const text = useTempestText(UPLOAD_MESSAGES, locale);
+  const title = titleProp ?? text.t('tempest.upload.title');
 
   const picking = useRef(false);
 
@@ -125,7 +132,7 @@ export function FileUpload({
           </View>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`Remover ${file.name}`}
+            accessibilityLabel={text.t('tempest.upload.remove', { name: file.name })}
             hitSlop={8}
             onPress={() => onChange(value.filter((_, position) => position !== index))}
             style={styles.remove}>
