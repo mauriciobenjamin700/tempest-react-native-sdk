@@ -1,0 +1,570 @@
+# Layout
+
+The blocks that give a screen its **structure**: the app frame, the page with its header,
+stacks and grids, spacers, safe area and switching layouts by window width. The primitives
+come from `tempest-react-native-sdk/ui`; the pieces tied to Expo Router (the tab bar and the
+screen with safe area and scrolling) come from `tempest-react-native-sdk/layouts`:
+
+```tsx
+import { AppShell, Page, Stack } from 'tempest-react-native-sdk/ui';
+import { AppTabs, ScreenLayout } from 'tempest-react-native-sdk/layouts';
+```
+
+Neither needs a peer beyond the required ones. The step-by-step with `AppTabs` and
+`ScreenLayout` is in the [Tabs and layouts](../tutorial/layouts.md) tutorial; this page is
+the reference.
+
+!!! info "Same breakpoints as the web"
+    `xs` 480, `sm` 640, `md` 768, `lg` 1024, `xl` 1280 and `2xl` 1536, measured in dp on
+    the **window** width (`useWindowDimensions`), so they follow rotation, split screen and
+    web resizes. "Mobile" is below `md`, "tablet" from `md` to `lg` and "desktop" from `lg`
+    up.
+
+## `AppShell`
+
+The app frame: top bar, side navigation **or** bottom bar, content and footer. On a phone
+the side navigation is hidden and the bottom bar shows; from `sidebarBreakpoint` up it is
+the other way round.
+
+```tsx
+import { useState } from 'react';
+
+import { AppBar, AppShell, Page, SegmentedControl, Sidebar, ThemedText } from 'tempest-react-native-sdk/ui';
+
+const SECTIONS = [
+  { value: 'home', label: 'Home' },
+  { value: 'orders', label: 'Orders' },
+];
+
+export default function DashboardScreen() {
+  const [section, setSection] = useState('home');
+
+  return (
+    <AppShell
+      navbar={<AppBar title="Dashboard" />}
+      sidebar={
+        <Sidebar
+          items={SECTIONS.map((item) => ({ key: item.value, label: item.label }))}
+          value={section}
+          onChange={setSection}
+        />
+      }
+      bottomNav={<SegmentedControl options={SECTIONS} value={section} onChange={setSection} />}>
+      <Page title={section === 'home' ? 'Home' : 'Orders'}>
+        <ThemedText>Section content.</ThemedText>
+      </Page>
+    </AppShell>
+  );
+}
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `navbar` | `ReactNode` | — | Top bar (`AppBar`). Always shown. |
+| `sidebar` | `ReactNode` | — | Side navigation (`Sidebar`, `NavigationRail`). Only from `sidebarBreakpoint` up. |
+| `bottomNav` | `ReactNode` | — | Bottom bar. Only below `sidebarBreakpoint`. |
+| `footer` | `ReactNode` | — | Footer after the content, with the `contentinfo` role. |
+| `sidebarBreakpoint` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Width at which the sidebar replaces the bottom bar. |
+| `children` | `ReactNode` | — | The content, with the `main` role. |
+
+It also accepts `ViewProps`.
+
+!!! info "Difference from web"
+    The web publishes the bottom bar height as a CSS variable; native has no document, so
+    the shell applies the safe-area insets to the sidebar, footer and bottom bar itself.
+    The shell **neither reads nor drives Expo Router**: pass the active item and the
+    handlers to the navigation you put in the slots.
+
+!!! warning "`bottomNav` is horizontal"
+    The web `BottomNavigation` has no items/value counterpart yet. In the `bottomNav` slot,
+    use a `SegmentedControl` or your own row; never the vertical `NavigationRail`. For the
+    main route tab bar, use [`AppTabs`](#apptabs) in the group's `_layout.tsx`.
+
+## `Page`
+
+The wrapper of a screen: a level-1 header (`eyebrow`, `title`, `description`, `actions`),
+an optional toolbar row, the content and an optional footer.
+
+```tsx
+import { useState } from 'react';
+import { ScrollView } from 'react-native';
+
+import { Button, Page, SearchBar, ThemedText } from 'tempest-react-native-sdk/ui';
+
+export default function OrdersScreen() {
+  const [query, setQuery] = useState('');
+
+  return (
+    <ScrollView>
+      <Page
+        eyebrow="Sales"
+        title="Orders"
+        description="Track and filter your orders"
+        actions={<Button label="New" size="sm" />}
+        toolbar={<SearchBar value={query} onChange={setQuery} placeholder="Search orders" />}
+        footer="Updated a moment ago">
+        <ThemedText>Order list</ThemedText>
+      </Page>
+    </ScrollView>
+  );
+}
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `ReactNode` | — | Title, announced as a level-1 header. |
+| `eyebrow` | `ReactNode` | — | Short label above the title. |
+| `description` | `ReactNode` | — | Supporting text. |
+| `actions` | `ReactNode` | — | Actions at the end of the header. |
+| `toolbar` | `ReactNode` | — | Row under the header (search, filters). |
+| `footer` | `ReactNode` | — | Page footer. |
+| `padded` | `boolean` | `true` | Inner padding. |
+| `as` | `'main' \| 'div'` | `'main'` (`'div'` inside `AppShell`) | Accessibility role of the root. |
+
+!!! warning "`Page` does not scroll by itself"
+    Put it in a `ScrollView` (as in the example) or a [`ScreenLayout`](#screenlayout) when
+    the content can overflow the screen.
+
+## `SectionHeader`
+
+The header of a screen or of a section: `eyebrow`, title, description and actions. It is
+what `Page` uses inside. Renders nothing when every slot is empty.
+
+```tsx
+import { Badge, Button, SectionHeader } from 'tempest-react-native-sdk/ui';
+
+export function TeamHeader() {
+  return (
+    <SectionHeader
+      level={2}
+      eyebrow={<Badge label="Beta" tone="accent" />}
+      title="Team"
+      description="Who has access to this project"
+      actions={<Button label="Invite" size="sm" variant="secondary" />}
+    />
+  );
+}
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `title` | `ReactNode` | — | Title, with `accessibilityRole="header"`. |
+| `eyebrow` | `ReactNode` | — | Label above the title. An element (a `Badge`) renders as is. |
+| `description` | `ReactNode` | — | Text under the title. |
+| `actions` | `ReactNode` | — | Trailing slot. |
+| `level` | `1` to `6` | `2` | Semantic level (`aria-level`); does not change the look. |
+| `align` | `'start' \| 'center'` | `'start'` | Alignment of the text block. |
+| `id` | `string` | — | `nativeID` of the title. |
+| `style` / `testID` | — | — | Style and test ID. |
+
+!!! info "Difference from web"
+    The web `Section` wrapper (which wires `aria-labelledby` to the title) is not ported:
+    React Native has no such id wiring. Use `SectionHeader` directly.
+
+## `Container`
+
+A page-level horizontal container: centered, capped by `size`, with side padding that grows
+with the window (16dp on phones, 24dp from 768, 32dp from 1024).
+
+```tsx
+import { Container, ThemedText } from 'tempest-react-native-sdk/ui';
+
+export function NarrowContent() {
+  return (
+    <Container size="md">
+      <ThemedText>Text with a comfortable reading width on tablets.</ThemedText>
+    </Container>
+  );
+}
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `size` | `'sm' \| 'md' \| 'lg' \| 'xl' \| 'full'` | `'lg'` | Max width: 640, 768, 1024, 1280 or unbounded. |
+
+It accepts every `ViewProps`. Loose text in `children` becomes a themed `Text`.
+
+## `Stack`
+
+A vertical or horizontal flex stack, with `gap` on the 4dp scale. `direction` and `gap`
+accept one value per device shape.
+
+```tsx
+import { Button, Stack } from 'tempest-react-native-sdk/ui';
+
+export function FormButtons() {
+  return (
+    <Stack
+      direction={{ mobile: 'vertical', tablet: 'horizontal' }}
+      gap={3}
+      justify="end"
+      align="stretch">
+      <Button label="Cancel" variant="secondary" />
+      <Button label="Save" />
+    </Stack>
+  );
+}
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `direction` | `ResponsiveValue<'vertical' \| 'horizontal'>` | `'vertical'` | Direction. |
+| `gap` | `ResponsiveValue<number \| string>` | `2` (8dp) | Number = 4dp steps; string = `'24px'` or `'1.5rem'`. |
+| `align` | `'start' \| 'center' \| 'end' \| 'stretch'` | — | `alignItems`. |
+| `justify` | `'start' \| 'center' \| 'end' \| 'between'` | — | `justifyContent`. |
+| `wrap` | `boolean` | `false` | Wrapping. |
+
+It accepts every `ViewProps`. `<Stack>Total: {n}</Stack>` works: loose text becomes a
+`Text`.
+
+!!! warning "A numeric `gap` is a scale step, not a pixel"
+    `gap={6}` is **24dp**. In development, a number above 12 (48dp) warns once, because it
+    is almost always a pixel value written by reflex. For pixels on purpose, pass
+    `gap="24px"`. Units like `%`, `vh` and `calc()` do not exist on native and result in
+    no gap.
+
+### `ResponsiveValue`
+
+`ResponsiveValue<T>` is `T` or `{ mobile?: T; tablet?: T; desktop?: T }`. `mobile` is the
+base and larger shapes inherit upwards: `{ mobile: 1, desktop: 3 }` gives 1 on phones and
+tablets and 3 on desktop. The type is exported so you can type your own props.
+
+## `Grid`
+
+A column grid. React Native has no CSS grid, so children are laid out in rows of `columns`
+cells sized by flex weight; the last row is padded with empty cells to keep the width.
+
+```tsx
+import { Card, For, Grid, ThemedText } from 'tempest-react-native-sdk/ui';
+
+const STATS = ['Orders', 'Customers', 'Revenue', 'Average ticket'];
+
+export function StatsGrid() {
+  return (
+    <Grid columns={{ mobile: 2, desktop: 4 }} gap={3}>
+      <For each={STATS}>
+        {(label) => (
+          <Card>
+            <ThemedText>{label}</ThemedText>
+          </Card>
+        )}
+      </For>
+    </Grid>
+  );
+}
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `columns` | `ResponsiveValue<number \| string>` | `2` | Number of columns or a template (`'1fr 2fr'`, `'repeat(auto-fill, minmax(160px, 1fr))'`). |
+| `gap` | `ResponsiveValue<number \| string>` | `4` (16dp) | Same rule as `Stack`. |
+
+!!! info "Difference from web"
+    Each item takes one cell (no `span`). A template string is approximated with flex
+    weights; `repeat(auto-fill | auto-fit, minmax(Npx, 1fr))` is resolved against the
+    measured grid width. Arrays, `Fragment`s and `For` become one cell per item; any other
+    component returning several elements fills one cell.
+
+!!! warning "Changing the column count remounts the cells"
+    Rotating the device and going from 2 to 4 columns remounts the cells: field state
+    inside them is lost. Keep it outside the grid.
+
+## `Divider`
+
+A horizontal separator line, with vertical spacing set by `spacing`.
+
+```tsx
+import { Divider, ThemedText } from 'tempest-react-native-sdk/ui';
+
+export function Sections() {
+  return (
+    <>
+      <ThemedText>Personal details</ThemedText>
+      <Divider spacing="lg" />
+      <ThemedText>Address</ThemedText>
+    </>
+  );
+}
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `spacing` | `'none' \| 'sm' \| 'md' \| 'lg'` | `'md'` | Vertical margin. |
+| `style` | `StyleProp<ViewStyle>` | — | Line style. |
+
+!!! info "Difference from web"
+    The native `Divider` is horizontal and solid only: the web `orientation`, `variant`
+    (`dashed`/`dotted`), `label` and `align` do not exist. For a vertical separator, use a
+    `View` with `width: StyleSheet.hairlineWidth`.
+
+## `Spacer`
+
+A flex spacer that pushes its siblings to the ends of a flex container. It is a typed
+`<View style={{ flex: 1 }} />`, hidden from screen readers.
+
+```tsx
+import { View } from 'react-native';
+
+import { Button, Spacer } from 'tempest-react-native-sdk/ui';
+
+export function Toolbar() {
+  return (
+    <View style={{ flexDirection: 'row' }}>
+      <Button label="Cancel" variant="ghost" />
+      <Spacer />
+      <Button label="Save" />
+    </View>
+  );
+}
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `axis` | `'both' \| 'x' \| 'y'` | `'both'` | Axis it grows along. |
+| `style` | `StyleProp<ViewStyle>` | — | Extra style. |
+
+## `Center`
+
+Centers its children horizontally, vertically or both. To center vertically, give it a
+`minHeight` (or a parent with a height).
+
+```tsx
+import { Center, Spinner } from 'tempest-react-native-sdk/ui';
+
+export function LoadingBlock() {
+  return (
+    <Center minHeight={240}>
+      <Spinner label="Loading" />
+    </Center>
+  );
+}
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `axis` | `'both' \| 'horizontal' \| 'vertical'` | `'both'` | Axis. |
+| `minHeight` | `DimensionValue` | — | A number in dp, `'%'` or `'auto'`. |
+| `fullWidth` | `boolean` | `true` | Takes the parent's full width. |
+
+!!! info "Difference from web"
+    `minHeight` does not understand CSS units like `'100vh'`; use `flex: 1` on the parent
+    or `useWindowDimensions().height`.
+
+## `AspectRatio`
+
+Keeps a fixed ratio for media. The box takes the parent's full width and stretches each
+direct child to 100% width and height.
+
+```tsx
+import { AspectRatio, Image } from 'tempest-react-native-sdk/ui';
+
+export function Cover({ url }: { url: string }) {
+  return (
+    <AspectRatio ratio={16 / 9}>
+      <Image src={url} alt="Course cover" contentFit="cover" />
+    </AspectRatio>
+  );
+}
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ratio` | `number` | `16 / 9` | Width ÷ height. Non-positive values fall back to the default. |
+
+!!! tip "Native images have no size until loaded"
+    On Android and iOS, a remote image starts at size zero. `AspectRatio` solves it: it
+    reserves the space before loading, with no layout jump.
+
+## `SafeArea`
+
+Applies the safe-area insets (notch, status bar, home indicator, Android navigation bar)
+as padding on the chosen edges.
+
+```tsx
+import { AppBar, SafeArea } from 'tempest-react-native-sdk/ui';
+
+export function TopBar() {
+  return (
+    <SafeArea edges={['left', 'right']}>
+      <AppBar title="Profile" safeArea={false} />
+    </SafeArea>
+  );
+}
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `edges` | `SafeAreaEdge[]` | all four | `'top' \| 'right' \| 'bottom' \| 'left'`. |
+| `inline` | `boolean` | — | Accepted for parity (`display: contents` on web); no effect. |
+
+It accepts `ViewProps`. It needs a `SafeAreaProvider` above, which `TempestProvider` and
+Expo Router already mount. On web under Expo Router the insets are zero.
+
+## `Show` and `Hide`
+
+Render their children only when the window width matches the condition. `Hide` is the
+inverse of `Show`.
+
+```tsx
+import { Hide, Show, Sidebar, ThemedText } from 'tempest-react-native-sdk/ui';
+
+export function ResponsiveNav() {
+  return (
+    <>
+      <Show above="md">
+        <Sidebar items={[{ key: 'home', label: 'Home' }]} value="home" />
+      </Show>
+      <Hide above="md">
+        <ThemedText>Use the tabs below to navigate.</ThemedText>
+      </Hide>
+      <Show only={['lg', 'xl', '2xl']}>
+        <ThemedText>Visible on large windows only.</ThemedText>
+      </Show>
+    </>
+  );
+}
+```
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `above` | `Breakpoint` | Width `>=` the breakpoint. |
+| `below` | `Breakpoint` | Width `<` the breakpoint. |
+| `only` | `Breakpoint \| Breakpoint[]` | Only on these breakpoints; wins over `above`/`below`. |
+
+`Breakpoint` is `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'`. To read the width in code,
+use `useBreakpoint` from `tempest-react-native-sdk/hooks`.
+
+!!! tip "Hiding means unmounting"
+    `Show`/`Hide` **unmount** their children; they do not hide them with a style. Inner
+    state is lost when crossing the breakpoint (rotation, split screen).
+
+## `AppTabs`
+
+The Expo Router tab navigator, from `tempest-react-native-sdk/layouts`. On Android and iOS
+it draws a floating pill-shaped bar at the bottom; on web, a top header with the brand and
+the tabs. Use it in a group's `_layout.tsx`.
+
+```tsx title="src/app/(tabs)/_layout.tsx"
+import { AppTabs, type AppTabItem } from 'tempest-react-native-sdk/layouts';
+import { Icon } from 'tempest-react-native-sdk/ui';
+
+const TABS: AppTabItem[] = [
+  {
+    name: 'index',
+    href: '/',
+    label: 'Home',
+    renderIcon: ({ color, size }) => <Icon name="house" color={color} size={size} />,
+  },
+  {
+    name: 'settings',
+    href: '/settings',
+    label: 'Settings',
+    renderIcon: ({ color, size }) => <Icon name="settings" color={color} size={size} />,
+  },
+];
+
+export default function TabsLayout() {
+  return <AppTabs tabs={TABS} brandName="My app" />;
+}
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `tabs` | `AppTabItem[]` | — | `name` (route in the group), `href`, `label`, `renderIcon({ color, size, focused })`. |
+| `brandName` | `string` | `'Tempest SDK'` | **Web only**: brand in the header on wide windows. |
+| `webHeaderRight` | `ReactNode` | — | **Web only**: actions at the end of the header. |
+
+!!! warning "Always pass `brandName`"
+    On web, without `brandName`, the header shows `'Tempest SDK'`. On Android and iOS both
+    web props are ignored, so the same `_layout.tsx` serves every platform.
+
+!!! info "The `BottomNavigation` equivalent"
+    `AppTabs` is the native equivalent of the web `BottomNavigation`, but it is a
+    **navigator** (routes + layout), not an items/value component. The icon is drawn only
+    in the native bar; the web shows the labels only.
+
+## `ScreenLayout`
+
+The standard screen from `/layouts`: a `SafeAreaView` with the chosen edges, optional
+scrolling (with `keyboardShouldPersistTaps="handled"`) and inner padding.
+
+```tsx title="src/app/(tabs)/settings.tsx"
+import { ScreenLayout } from 'tempest-react-native-sdk/layouts';
+import { SectionHeader, Switch } from 'tempest-react-native-sdk/ui';
+
+export default function SettingsScreen() {
+  return (
+    <ScreenLayout edges={['top', 'left', 'right']}>
+      <SectionHeader level={1} title="Settings" />
+      <Switch label="Notifications" defaultChecked />
+    </ScreenLayout>
+  );
+}
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `scrollable` | `boolean` | `true` | Wraps the content in a `ScrollView`. |
+| `padded` | `boolean` | `true` | Inner padding. |
+| `edges` | `Edge[]` | `['top', 'left', 'right', 'bottom']` | Edges with safe area. |
+| `style` | `StyleProp<ViewStyle>` | — | Style of the `SafeAreaView`. |
+| `contentContainerStyle` | `StyleProp<ViewStyle>` | — | Style of the inner content view. |
+
+!!! tip "Inside `AppTabs`, drop `bottom`"
+    The native tab bar already applies the bottom inset. In a tab, pass
+    `edges={['top', 'left', 'right']}` so the space is not added twice.
+
+## `BootScreen`
+
+A full screen with the theme background and a centered `Spinner`, shown while the app
+starts (for example, while preferences are read from storage).
+
+```tsx title="src/app/_layout.tsx"
+import { Stack } from 'expo-router';
+import { useEffect, useState } from 'react';
+
+import { BootScreen } from 'tempest-react-native-sdk/layouts';
+
+export default function RootLayout() {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setReady(true), 300);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (!ready) return <BootScreen label="Getting the app ready" />;
+  return <Stack />;
+}
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | `'Carregando'` | Accessible name of the indicator. |
+| `style` / `testID` | — | — | Container style and test ID. |
+
+!!! info "Native splash"
+    On Android and iOS, the `expo-splash-screen` splash normally covers this screen: call
+    `SplashScreen.preventAutoHideAsync()` at module scope in the root `_layout.tsx` and
+    `SplashScreen.hide()` once the app is ready. The web has no native splash, so there
+    `BootScreen` is what the user sees.
+
+## Not available on native
+
+| Web | On native |
+| --- | --- |
+| `Footer` | Not applicable: a website footer. Use the `footer` slot of `AppShell`/`Page`. |
+| `ScrollArea` | Not applicable: `ScrollView`/`FlatList` already scroll natively. |
+| `Resizable` | Not applicable: pointer-resizable panels. |
+| `Section` | Use `SectionHeader`. |
+
+## Recap
+
+- `AppShell` swaps the sidebar for a bottom bar at `md`; it does not navigate, it frames.
+- `Page` and `SectionHeader` give the header; `Page` does not scroll, put it in a
+  `ScrollView` or `ScreenLayout`.
+- `Container`, `Stack`, `Grid`, `Spacer`, `Center` and `AspectRatio` are the primitives; a
+  numeric `gap` counts 4dp steps and `ResponsiveValue` changes a value per device.
+- `SafeArea`, `Show` and `Hide` handle insets and breakpoints.
+- `/layouts` brings `AppTabs` (route tabs, pass `brandName`), `ScreenLayout` and
+  `BootScreen`.
