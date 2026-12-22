@@ -12,6 +12,7 @@ import { TEMPEST_MESSAGES_PT_BR } from './messages/ptBR';
 import { SIDEBAR_MESSAGES } from './messages/sidebar';
 import { SPINNER_MESSAGES } from './messages/spinner';
 import { TAG_MESSAGES } from './messages/tag';
+import { TREE_VIEW_MESSAGES } from './messages/treeView';
 import { TRUNCATE_TEXT_MESSAGES } from './messages/truncateText';
 import type { TempestTableLocale } from './tempestLocale';
 
@@ -34,6 +35,7 @@ export const COMPONENT_TABLES = [
   SIDEBAR_MESSAGES,
   SPINNER_MESSAGES,
   TAG_MESSAGES,
+  TREE_VIEW_MESSAGES,
   TRUNCATE_TEXT_MESSAGES,
 ] as const;
 

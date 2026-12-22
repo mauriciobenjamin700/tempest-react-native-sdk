@@ -342,7 +342,7 @@ export {
   type TimelineProps,
 } from '../shared/components/ui/Timeline';
 export { Transfer, type TransferProps } from '../shared/components/ui/Transfer';
-export { TreeView, type TreeViewProps } from '../shared/components/ui/TreeView';
+export { type TreeActionLabels, TreeView, type TreeViewProps } from '../shared/components/ui/TreeView';
 export { VirtualList, type VirtualListProps } from '../shared/components/ui/VirtualList';
 export {
   type TransferItem,

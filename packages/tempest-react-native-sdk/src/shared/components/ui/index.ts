@@ -512,6 +512,7 @@ export {
 
 export {
   TreeView,
+  type TreeActionLabels,
   type TreeNode,
   type TreeViewProps,
 } from './TreeView';
