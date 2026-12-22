@@ -119,8 +119,14 @@ export type CartesianAxisChartProps = CartesianChartProps & ValueAxisProps & Cat
 /** Props for {@link AreaChart}. */
 export type AreaChartProps = CartesianAxisChartProps & SeriesStyleProps;
 
-/** Props for {@link LineChart}: {@link AreaChartProps} without `stack`. */
-export type LineChartProps = Omit<AreaChartProps, 'stack'>;
+/** Props for {@link LineChart}. */
+export type LineChartProps = Omit<AreaChartProps, 'stack'> & {
+  /**
+   * @deprecated `LineChart` does not stack series in the web SDK (recharts `Line`
+   * has no `stackId`). Kept optional here for backwards compatibility within 0.x.
+   */
+  stack?: boolean;
+};
 
 /**
  * Props for {@link PieChart}. Same as the web SDK; `className` becomes `style`
