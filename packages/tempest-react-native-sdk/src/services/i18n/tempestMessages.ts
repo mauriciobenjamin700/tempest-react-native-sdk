@@ -6,7 +6,10 @@ import { ERROR_STATE_MESSAGES } from './messages/errorState';
 import { PASSWORD_INPUT_MESSAGES } from './messages/passwordInput';
 import { PICKER_MESSAGES } from './messages/picker';
 import { TEMPEST_MESSAGES_PT_BR } from './messages/ptBR';
+import { RANGE_SLIDER_MESSAGES } from './messages/rangeSlider';
 import { SEARCH_BAR_MESSAGES } from './messages/searchBar';
+import { SELECT_MESSAGES } from './messages/select';
+import { STEPPER_INPUT_MESSAGES } from './messages/stepperInput';
 import type { TempestTableLocale } from './tempestLocale';
 
 /**
@@ -22,7 +25,10 @@ export const COMPONENT_TABLES = [
   ERROR_STATE_MESSAGES,
   PASSWORD_INPUT_MESSAGES,
   PICKER_MESSAGES,
+  RANGE_SLIDER_MESSAGES,
   SEARCH_BAR_MESSAGES,
+  SELECT_MESSAGES,
+  STEPPER_INPUT_MESSAGES,
 ] as const;
 
 type TableKey<T> = T extends { 'pt-BR': infer R } ? keyof R & string : never;
