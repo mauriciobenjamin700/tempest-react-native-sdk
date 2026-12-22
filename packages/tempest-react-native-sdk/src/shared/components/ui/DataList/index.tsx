@@ -94,10 +94,6 @@ export function DataList<T>({
     const fallback = formatMessage(fallbackCatalog['tempest.dataTable.expandRow'], { row });
     return i18n ? i18n.t('tempest.dataTable.expandRow', { row }, { default: fallback }) : fallback;
   };
-  const detailsLabel = i18n
-    ? i18n.t('tempest.dataTable.details', undefined, { default: fallbackCatalog['tempest.dataTable.details'] })
-    : fallbackCatalog['tempest.dataTable.details'];
-
   const toggleKey = (key: DataListKey): void => {
     const exists = activeKeys.includes(key);
     const next = exists ? activeKeys.filter((item) => item !== key) : [...activeKeys, key];
@@ -131,7 +127,7 @@ export function DataList<T>({
               renderTextChildren(renderItem(item, index), styles.text)
             )}
             {renderExpanded && expanded ? (
-              <View testID={`datalist-expanded-${key}`} accessibilityLabel={detailsLabel} style={styles.expandedPanel}>
+              <View testID={`datalist-expanded-${key}`} style={styles.expandedPanel}>
                 {renderTextChildren(renderExpanded(item, index), styles.text)}
               </View>
             ) : null}
