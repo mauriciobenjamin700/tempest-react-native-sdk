@@ -27,8 +27,9 @@ export function useDateRangeText(localeProp: string | undefined): DateRangeText 
     const own = TEMPEST_MESSAGES[isEnglishLocale(localeProp) ? 'en' : 'pt-BR'];
     return { locale, t: (key) => own[key] };
   }
+  const fallbackCatalog = TEMPEST_MESSAGES[isEnglishLocale(locale) ? 'en' : 'pt-BR'];
   return {
     locale,
-    t: (key) => (i18n ? i18n.t(key) : TEMPEST_MESSAGES['pt-BR'][key]),
+    t: (key) => (i18n ? i18n.t(key, undefined, { default: fallbackCatalog[key] }) : fallbackCatalog[key]),
   };
 }
