@@ -469,7 +469,7 @@ export function MessageBubble({ text }: { text: string }) {
 
 | Prop | Tipo | Default | Descrição |
 | --- | --- | --- | --- |
-| `items` | `ContextMenuItem[]` | — | `{ label, onSelect?, disabled?, danger? }` ou `{ separator: true }`. |
+| `items` | `ContextMenuEntry[]` | — | `{ label, onSelect?, disabled?, danger? }` ou `{ separator: true }` (forma do web), ou entradas do `DropdownMenu` (`{ type, id, … }`). |
 | `children` | `ReactNode` | — | Área que abre o menu. |
 | `trigger` | `'contextmenu' \| 'click' \| 'both'` | `'contextmenu'` | Gesto de ponteiro. Toque sempre tem o toque longo. |
 | `longPressDelay` | `number` | `500` | Tempo (ms) do toque longo; `0` desliga. |
@@ -488,9 +488,23 @@ export function MessageBubble({ text }: { text: string }) {
     `string`, `children` é um único elemento e `longPressDelay`/`viewportMargin` não
     existem (o iOS controla tempo e posição). É só iOS: escolha com `Platform.OS`.
 
-!!! note "Duas formas de item"
-    O `DropdownMenu` usa entradas com `type` e `id`; o `ContextMenu` usa `{ label }` e
-    `{ separator: true }`, como no web. Não dá para reaproveitar a mesma lista nos dois.
+!!! note "Uma lista para os dois menus"
+    O `ContextMenu` aceita as entradas do `DropdownMenu` (`{ type: 'item' | 'checkbox' |
+    'separator' | 'label', id, … }`) além da forma do web (`{ label }` / `{ separator: true }`),
+    então a mesma lista serve ao botão `⋮` e ao toque longo:
+
+    ```tsx
+    const actions: DropdownMenuEntry[] = [
+      { type: 'item', id: 'copy', label: 'Copiar', onSelect: copy },
+      { type: 'separator', id: 's' },
+      { type: 'item', id: 'del', label: 'Apagar', danger: true, onSelect: remove },
+    ];
+
+    <DropdownMenu trigger={<Button label="⋮" />} items={actions} />
+    <ContextMenu items={actions}>{row}</ContextMenu>
+    ```
+
+    É uma adição do nativo: o `ContextMenu` do web aceita só `ContextMenuItem`.
 
 ## `ToastProvider` e `useToast`
 

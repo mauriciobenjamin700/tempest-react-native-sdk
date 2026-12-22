@@ -30,6 +30,14 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `StorageAdapter.persistent` (optional): `false` on `createMemoryStorage()` and on the in-memory fallback of `createExpoStorage()`, `true` on AsyncStorage, omitted means persistent. (#93)
 
 - `showAccentBorder` on `ToastProvider` and `ToastOptions` in `tempest-react-native-sdk/ui` to hide the 4px colored left accent of toasts (default `true`), and a `toast` prop on `AppProviders` that forwards `ToastProvider` props (e.g. `toast={{ showAccentBorder: false }}`). (#103)
+- `isIconName(value, registry?)` and `validateIconName(value, message?, registry?)` in `tempest-react-native-sdk/icons` take an optional `IconProvider` registry, and `isIconName` also accepts deprecated aliases of a known slug, as on the web. (#97)
+- `containerStyle` on `DatePicker` and `formatValue` on `StepperInput`, the names the other fields use, in `tempest-react-native-sdk/ui`. (#97)
+- `Combobox` and `MultiSelect` take numeric option values like `Select` (`ComboboxOption<V>` / `MultiSelectOption<V>`, `V` = `string | number`, default `string`; `onChange` hands back the option value with its type), and `required` (label asterisk, `aria-required` on web) like `Select`. (#97)
+- `required` and `error` on `Slider`, `RangeSlider` and `TimePicker`: label asterisk, the error replacing the helper text as an alert, and the error (else the helper) as the accessibility hint of the thumbs/columns. (#97)
+- `ContextMenu` (`/ui`) also takes `DropdownMenu` entries (`{ type, id }`, new `ContextMenuEntry` type), so one list feeds both menus. (#97)
+- `Sidebar` and `NavigationRail` are generic in the item key (`SidebarEntry<K>`, `SidebarItem<K>`, `NavigationRailItem<K>`, default `string`): literal keys reach `onChange` with their type, so with Expo Router typed routes `onChange={(key) => router.push(key)}` compiles without `as Href`. (#97)
+- `assertIOSPlatform(symbol)` in `tempest-react-native-sdk/ios`, the counterpart of `assertAndroidPlatform` for app iOS-only hooks and helpers. (#97)
+- `Breakpoint` exported from `tempest-react-native-sdk/ui` (the type `Show`/`Hide` take). (#97)
 
 - `Button` takes `loading` (spinner over the content, blocks presses, `accessibilityState.busy`, keeps width and name), `variant="danger"`, `rightIcon` and `fullWidth`; `ShareButton` accepts the `danger` variant too. (#97)
 - `Badge` reaches web parity: `children`, `variant` (`neutral`, `primary`, `success`, `warning`, `danger`, `info`), `appearance` (`soft`/`solid`/`outline`), `size`, `shape`, `dot` and `testID`, with the new `BadgeVariant`, `BadgeAppearance`, `BadgeSize` and `BadgeShape` types. (#97)
@@ -56,6 +64,10 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `RelativeTime`, `Money`, `Pagination`, `Wizard`, `Carousel`, `Scheduler`, `DatePicker` and `TimePicker` take `locale?: TempestLocale` and, without the prop, follow the `I18nProvider` locale before falling back to pt-BR; old values keep working (`'pt'` in `RelativeTime`, any BCP 47 tag elsewhere). (#96)
 - `Tour` and `Kanban` without `locale` follow the `I18nProvider` locale (English under an `en`/`en-*` provider) instead of always pt-BR, and their `locale` accepts any `TempestLocale` (`KanbanLocale` stays as a deprecated alias); `Pagination`, `Carousel` and `Wizard` now let an app catalog `tempest.*` key override their text; `TEMPEST_MESSAGES` carries the native `tempest.kanban.card` hint (the one the board has always shown). With no provider every default stays the same pt-BR text. (#96)
 - **Breaking:** `CodeBlock` passes its `locale` (default `"pt-BR"`) to the copy button, so the region name and the button no longer mix Portuguese and English. (#95)
+- `useReturnTo()` returns `Href & string` (plain `string` without typed routes, the app route strings with them), so it goes into `router.replace` without a cast. (#97)
+- **Breaking:** `HomeShellScreen` has no default `appName` and draws no badge without it, and the web `AppTabs` has no default `brandName` and shows no brand without it; both used to show the demo brand `'Tempest SDK'`. Pass the prop to keep a badge/brand. (#97)
+- `useMaterialYouThemeOverrides` (`/android`) returns `undefined` off Android in development too (it used to throw), so a root `_layout.tsx` shared by every platform can call it; `triggerHaptic` (`/ios`) resolves without doing anything off iOS in development too (it used to reject), so shared handlers can call it. (#97)
+- `useBreakpoint` (`/hooks`) and the layout components (`Show`, `Hide`, `Stack`, `Grid`, `AppShell`, `Pagination`, `Stepper`) share one implementation; the public hook now reports width `0` (`xs`) during web SSR and the first hydration pass, as the components already did, so server and client markup match. (#97)
 
 - `ConfirmDialog` builds its confirm button from `Button` `variant` and `loading`: while loading the spinner now sits over the label (painted out, still the accessible name) instead of next to it, and the button is no longer dimmed. (#97)
 
@@ -64,6 +76,8 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `AuthLocale`, `MediaLocale` and `ChatLocale` (`'pt-BR' | 'en'`) in `tempest-react-native-sdk/ui`: the `locale` props take `TempestLocale`. (#96)
 - `formatCpf` in `tempest-react-native-sdk/utils` is now an alias of `formatCPF` (identical output); use `formatCPF`. (#94)
 - `LineChartProps.stack` is deprecated (kept optional for backwards compatibility within 0.x, matching the web SDK where `LineChart` ignores `stack`). (#89)
+- `DatePicker` `wrapperStyle`: use `containerStyle`. `StepperInput` `format`: use `formatValue` (it wins when both are set). (#97)
+- `SettingsScreen` in `tempest-react-native-sdk/screens`: a demo screen with the showcase brand and routes, leaving in the next major; compose `SettingsShellScreen` instead. (#97)
 
 - `Badge` `tone` and the `BadgeTone` type (and its `'accent'` value): use `variant` / `BadgeVariant` (`'primary'`). (#97)
 - `Avatar` `uri`: use `src`, the web and `AvatarGroupItem` name. (#97)
@@ -101,6 +115,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - A `Chat` quote without `senderName` shows (and announces) the neutral "Em resposta a uma mensagem" / "Replying to a message" instead of the internal message id. (#95)
 - `createOSRMBackend` checks `response.ok` and rejects with the new `RoutingError` (exported from `tempest-react-native-sdk/geo`, with `status`, OSRM `code` and `cause`) for HTTP errors, missing routes and network failures, instead of a generic `Error` or a JSON parse error on an HTML error page. (#95)
 - `LiveRouteMap` honors `animationMs` (default `600`): the vehicle glides between fixes with a cubic ease-out in geographic space and jumps with `animationMs={0}` or the OS reduce-motion setting, like the web SDK; the prop is no longer forwarded to the root `View`. (#95)
+- `registerIcons` and the `IconProvider` `registry` store keys in canonical form (`normalizeIconName`), the form `<Icon>` looks up, so an icon registered under an alias (`alert-circle`) or a non-canonical spelling now renders. (#97)
 
 ## [0.2.0] — 2026-12-20
 

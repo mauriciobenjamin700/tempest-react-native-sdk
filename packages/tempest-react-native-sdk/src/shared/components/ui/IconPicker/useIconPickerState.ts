@@ -38,6 +38,6 @@ export function useIconPickerState(
     return matches.slice(0, limit);
   }, [known, query, limit]);
 
-  const error = scoped?.[query] ? undefined : validateIconName(value, invalidMessage);
+  const error = validateIconName(value, invalidMessage, scoped);
   return { error, suggestions };
 }

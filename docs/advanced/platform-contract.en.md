@@ -16,7 +16,9 @@ that keep that promise. 🤝
 
 A platform component or function used on the wrong platform **throws a clear `Error` in
 development** (`__DEV__`) and **renders `null` (or does nothing) in production**. In dev
-you find out right away; in production the app doesn't crash.
+you find out right away; in production the app doesn't crash. Two exceptions, made for
+shared code, do nothing off their platform in dev too: `triggerHaptic` (`/ios`) and
+`useMaterialYouThemeOverrides` (`/android`, which returns `undefined`).
 
 Guard the call with `Platform.OS`:
 

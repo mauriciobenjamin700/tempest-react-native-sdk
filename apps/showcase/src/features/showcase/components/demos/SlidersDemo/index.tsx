@@ -27,13 +27,15 @@ const BRL = new Intl.NumberFormat('pt-BR', {
 /**
  * Showcase of the numeric inputs ported from the web SDK: a stepped
  * `Slider` with a formatted badge, a price `RangeSlider` and `StepperInput`
- * in its three sizes. A global control disables them all at once.
+ * in its three sizes. Global controls disable them all at once or show the
+ * `error` state (with `required` on the range).
  *
  * @returns The playground for the `sliders` registry entry.
  */
 export function SlidersDemo() {
   const styles = useStyles(createStyles);
   const [disabled, setDisabled] = useState(false);
+  const [hasError, setHasError] = useState(false);
   const [volume, setVolume] = useState(40);
   const [price, setPrice] = useState<RangeValue>([200, 800]);
   const [qty, setQty] = useState(1);
@@ -45,6 +47,12 @@ export function SlidersDemo() {
         variant={disabled ? 'primary' : 'secondary'}
         label={`Desabilitado: ${disabled ? 'On' : 'Off'}`}
         onPress={() => setDisabled((prev) => !prev)}
+      />
+      <Button
+        size="sm"
+        variant={hasError ? 'primary' : 'secondary'}
+        label={`Erro: ${hasError ? 'On' : 'Off'}`}
+        onPress={() => setHasError((prev) => !prev)}
       />
     </View>
   );
@@ -62,6 +70,7 @@ export function SlidersDemo() {
             disabled={disabled}
             formatValue={(v) => `${v}%`}
             helperText="Arraste, toque na trilha ou use as setas."
+            error={hasError ? 'Volume acima do permitido.' : undefined}
           />
         </View>
         <Divider spacing="none" />
@@ -74,6 +83,8 @@ export function SlidersDemo() {
             min={0}
             max={1000}
             step={50}
+            required
+            error={hasError ? 'Escolha uma faixa menor.' : undefined}
             disabled={disabled}
             formatValue={([low, high]) => `${BRL.format(low)} – ${BRL.format(high)}`}
           />
@@ -97,7 +108,7 @@ export function SlidersDemo() {
               onChange={setQty}
               min={1}
               max={10}
-              format={(v) => `${v} un.`}
+              formatValue={(v) => `${v} un.`}
             />
           </View>
         </View>

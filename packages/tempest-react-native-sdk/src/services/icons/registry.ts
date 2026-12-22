@@ -1,4 +1,5 @@
 import { BUILT_IN_ICONS } from './builtInIcons';
+import { normalizeIconName } from './normalize';
 import type { IconComponent } from './types';
 
 const registered = new Map<string, IconComponent>();
@@ -46,10 +47,18 @@ export interface IconLoadError {
  * e.g. `registerIcons({ 'rocket': RocketIcon })` with a Solar or
  * `lucide-react-native` component. Later registrations win.
  *
+ * Keys are stored in canonical form (`normalizeIconName`: trimmed,
+ * lowercased, `_` → `-`, deprecated aliases resolved), the same form `<Icon>`
+ * looks up, so `registerIcons({ 'alert-circle': X })` renders for
+ * `<Icon name="alert-circle" />` and `<Icon name="circle-exclamation-point" />`.
+ * The web SDK resolves aliases the same way.
+ *
  * @param icons Slug → component.
  */
 export function registerIcons(icons: Readonly<Record<string, IconComponent>>): void {
-  for (const [slug, component] of Object.entries(icons)) registered.set(slug, component);
+  for (const [slug, component] of Object.entries(icons)) {
+    registered.set(normalizeIconName(slug), component);
+  }
   notifyIconListeners();
 }
 

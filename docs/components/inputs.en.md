@@ -31,8 +31,8 @@ part of the [required peers](../installation.md). The Brazilian masked fields (`
 
     - `onChange(event)` becomes `onChangeText(text)` on text fields and `onChange(value)`
       on the others (the value arrives ready, no `event.target`).
-    - `className` becomes `style`; `wrapperClassName` becomes `containerStyle` (or
-      `wrapperStyle` on `DatePicker`).
+    - `className` becomes `style`; `wrapperClassName` becomes `containerStyle` on every
+      field (`DatePicker` still takes the old `wrapperStyle`, deprecated).
     - `id` becomes `nativeID`; there is no `<form>` and no `name` sent in `FormData`.
     - Lists (`Select`, `Combobox`, `MultiSelect`) open a *bottom sheet* on Android and iOS
       and an anchored popup on the web.
@@ -434,15 +434,15 @@ export function CityField() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `options` | `ComboboxOption[]` | — | `{ value: string; label: string; disabled?: boolean }`. |
-| `value` | `string` | — | Chosen value (always controlled). |
-| `onChange` | `(value: string) => void` | — | When an option is chosen. |
+| `options` | `ComboboxOption<V>[]` | — | `{ value: V; label: string; disabled?: boolean }`, with `V` = `string` (default) or `number`, as in `Select`. |
+| `value` | `V \| ''` | — | Chosen value (always controlled); `''` shows the placeholder. |
+| `onChange` | `(value: V) => void` | — | When an option is chosen; receives the option's `value`, with its type. |
 | `filter` | `(option, query) => boolean` | accent-insensitive substring | Custom filter. |
 | `emptyMessage` | `string` | `tempest.picker.empty` (`'Nenhuma opção encontrada'`) | No-match text; `''` hides it. |
 | `portal` | `boolean` | `true` | Web only: list in a portal with `position: fixed`. |
 | `placeholder` | `string` | `tempest.picker.placeholder` (`'Selecione'`) | Empty-field text. |
 | `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the built-in texts (`tempest.picker.*`, including the native sheet's search and close). See [i18n](../modules/i18n.md#how-sdk-components-pick-their-language). |
-| `label`, `helperText`, `error`, `disabled` | — | — | As in the other fields. |
+| `label`, `helperText`, `error`, `required`, `disabled` | — | — | As in the other fields. |
 
 ### `MultiSelect`
 
@@ -474,14 +474,16 @@ export function SkillsField() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` | `string[]` | — | Chosen values (always controlled). |
-| `onChange` | `(value: string[]) => void` | — | New list. |
+| `value` | `V[]` | — | Chosen values (always controlled); `V` = `string` (default) or `number`. |
+| `onChange` | `(value: V[]) => void` | — | New list. |
 | `maxItems` | `number` | — | Item cap. |
 | `options`, `filter`, `emptyMessage`, `portal`, `placeholder`, `locale` | — | — | Same as `Combobox`. The chips are named `tempest.picker.remove` (`Remover {label}`). |
+| `label`, `helperText`, `error`, `required`, `disabled` | — | — | As in the other fields. |
 
-!!! warning "No `required`"
-    `Combobox` and `MultiSelect` have no `required` prop (`Select` does). To mark the field
-    as required, put the asterisk in `label` and validate on submit.
+!!! info "Numeric values"
+    `Combobox` and `MultiSelect` take options with a numeric `value`, like `Select`: the type
+    is inferred from `options` and `onChange` hands the number back. The web takes `string`
+    only.
 
 ## Choices and toggles
 
@@ -643,6 +645,8 @@ export function VolumeSlider() {
 | `step` | `number` | `1` | Step, counted from `min`. |
 | `formatValue` | `(value: number) => string` | raw number | Text of the badge and of the announced value. |
 | `label` / `helperText` | `string` | — | Label and help. |
+| `error` | `string` | — | Error under the track: replaces `helperText`, tints the label and becomes the thumb's accessibility hint. |
+| `required` | `boolean` | `false` | Asterisk on the label. |
 | `aria-label` | `string` | — | Accessible name; wins over `label`. |
 | `disabled` | `boolean` | `false` | Blocks touch, keys and accessibility actions. |
 
@@ -685,7 +689,7 @@ export function PriceRange() {
 | `value` | `RangeValue` (`[number, number]`) | — | Current pair (controlled). |
 | `onChange` | `(value: RangeValue) => void` | — | New pair. |
 | `formatValue` | `(value: RangeValue) => string` | `low – high` | Badge text. |
-| `min`, `max`, `step`, `label`, `helperText`, `aria-label`, `disabled` | — | — | Same as `Slider`. |
+| `min`, `max`, `step`, `label`, `helperText`, `error`, `required`, `aria-label`, `disabled` | — | — | Same as `Slider` (`error` becomes the hint of both thumbs). |
 | `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the thumb names. See [i18n](../modules/i18n.md#how-sdk-components-pick-their-language). |
 
 Each thumb is its own adjustable element, announced as `"<label> (mínimo)"` and
@@ -723,7 +727,8 @@ export function QuantityField() {
 | `min` / `max` | `number` | `0` / `Infinity` | Bounds. |
 | `step` | `number` | `1` | Increment per press. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Size. |
-| `format` | `(value: number) => string` | — | Formats the displayed number. |
+| `formatValue` | `(value: number) => string` | — | Formats the displayed number (same name as `Slider`). |
+| `format` | `(value: number) => string` | — | Deprecated: use `formatValue`. The web name; `formatValue` wins when both are set. |
 | `labels` | `{ decrement?: string; increment?: string }` | `tempest.stepper.decrement` / `.increment` (`Diminuir` / `Aumentar`) | Accessible names of the buttons. |
 | `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the button names. See [i18n](../modules/i18n.md#how-sdk-components-pick-their-language). |
 | `label` | `ReactNode` | — | Label above. |
@@ -855,7 +860,8 @@ export function MeetingField() {
 | `placeholder` | `string` | `tempest.datePicker.placeholder` (`'Selecionar'`) | Empty-field text. |
 | `disabled` | `boolean` | `false` | Disables. |
 | `label`, `helperText`, `error` | `string` | — | Label, help and error. |
-| `wrapperStyle` | `StyleProp<ViewStyle>` | — | Wrapper style (web `wrapperClassName`). |
+| `containerStyle` | `StyleProp<ViewStyle>` | — | Wrapper style (web `wrapperClassName`), the name `Input` and `Select` use. |
+| `wrapperStyle` | `StyleProp<ViewStyle>` | — | Deprecated: use `containerStyle`. |
 
 !!! warning "`min`/`max` only bound date and month"
     In the `time` and `datetime-local` modes, `min` and `max` do not restrict the time.
@@ -944,6 +950,8 @@ export function OpeningTime() {
 | `use12Hours` | `boolean` | `false` | 1–12 column and AM/PM (still emits 24h). |
 | `locale` | `TempestLocale` | provider, else `'pt-BR'` | Column labels (`tempest.timePicker.*`). See [i18n](../modules/i18n.md#how-sdk-components-pick-their-language). |
 | `label`, `helperText`, `disabled` | — | — | Label, help and disabled. |
+| `error` | `string` | — | Error under the columns: replaces `helperText`, tints the label and becomes the columns' accessibility hint. |
+| `required` | `boolean` | `false` | Asterisk on the label. |
 
 ## Other fields
 

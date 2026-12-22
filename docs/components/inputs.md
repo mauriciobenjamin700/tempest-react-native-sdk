@@ -31,8 +31,8 @@ fazem parte das [peers obrigatórias](../installation.md). Os campos com máscar
 
     - `onChange(event)` vira `onChangeText(texto)` nos campos de texto e `onChange(valor)`
       nos demais (o valor chega pronto, sem `event.target`).
-    - `className` vira `style`; `wrapperClassName` vira `containerStyle` (ou
-      `wrapperStyle` no `DatePicker`).
+    - `className` vira `style`; `wrapperClassName` vira `containerStyle` em todos os
+      campos (o `DatePicker` ainda aceita o antigo `wrapperStyle`, obsoleto).
     - `id` vira `nativeID`; não existe `<form>` nem `name` enviado em `FormData`.
     - Listas (`Select`, `Combobox`, `MultiSelect`) abrem uma *bottom sheet* no Android e
       no iOS e um popup ancorado no web.
@@ -429,15 +429,15 @@ export function CityField() {
 
 | Prop | Tipo | Default | Descrição |
 | --- | --- | --- | --- |
-| `options` | `ComboboxOption[]` | — | `{ value: string; label: string; disabled?: boolean }`. |
-| `value` | `string` | — | Valor escolhido (sempre controlado). |
-| `onChange` | `(value: string) => void` | — | Ao escolher uma opção. |
+| `options` | `ComboboxOption<V>[]` | — | `{ value: V; label: string; disabled?: boolean }`, com `V` = `string` (padrão) ou `number`, como no `Select`. |
+| `value` | `V \| ''` | — | Valor escolhido (sempre controlado); `''` mostra o placeholder. |
+| `onChange` | `(value: V) => void` | — | Ao escolher uma opção; recebe o `value` da opção, com o tipo dela. |
 | `filter` | `(option, query) => boolean` | substring sem acento | Filtro próprio. |
 | `emptyMessage` | `string` | `tempest.picker.empty` (`'Nenhuma opção encontrada'`) | Texto sem resultado; `''` esconde. |
 | `portal` | `boolean` | `true` | Só no web: lista num portal com `position: fixed`. |
 | `placeholder` | `string` | `tempest.picker.placeholder` (`'Selecione'`) | Texto do campo vazio. |
 | `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos textos embutidos (`tempest.picker.*`, incluindo busca e fechar da folha nativa). Veja [i18n](../modules/i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma). |
-| `label`, `helperText`, `error`, `disabled` | — | — | Como nos outros campos. |
+| `label`, `helperText`, `error`, `required`, `disabled` | — | — | Como nos outros campos. |
 
 ### `MultiSelect`
 
@@ -469,14 +469,15 @@ export function SkillsField() {
 
 | Prop | Tipo | Default | Descrição |
 | --- | --- | --- | --- |
-| `value` | `string[]` | — | Valores escolhidos (sempre controlado). |
-| `onChange` | `(value: string[]) => void` | — | Nova lista. |
+| `value` | `V[]` | — | Valores escolhidos (sempre controlado); `V` = `string` (padrão) ou `number`. |
+| `onChange` | `(value: V[]) => void` | — | Nova lista. |
 | `maxItems` | `number` | — | Limite de itens. |
 | `options`, `filter`, `emptyMessage`, `portal`, `placeholder`, `locale` | — | — | Iguais ao `Combobox`. Os chips se chamam `tempest.picker.remove` (`Remover {label}`). |
+| `label`, `helperText`, `error`, `required`, `disabled` | — | — | Como nos outros campos. |
 
-!!! warning "Sem `required`"
-    `Combobox` e `MultiSelect` não têm a prop `required` (o `Select` tem). Para marcar o
-    campo como obrigatório, inclua o asterisco no `label` e valide no envio.
+!!! info "Valores numéricos"
+    `Combobox` e `MultiSelect` aceitam opções com `value` numérico, como o `Select`: o tipo
+    é inferido das `options`, e o `onChange` devolve o número. O web aceita só `string`.
 
 ## Escolhas e alternâncias
 
@@ -638,6 +639,8 @@ export function VolumeSlider() {
 | `step` | `number` | `1` | Passo, contado a partir de `min`. |
 | `formatValue` | `(value: number) => string` | número cru | Texto do badge e do valor anunciado. |
 | `label` / `helperText` | `string` | — | Rótulo e ajuda. |
+| `error` | `string` | — | Erro abaixo da trilha: substitui o `helperText`, pinta o rótulo e vira a dica de acessibilidade do polegar. |
+| `required` | `boolean` | `false` | Asterisco no rótulo. |
 | `aria-label` | `string` | — | Nome acessível; vence `label`. |
 | `disabled` | `boolean` | `false` | Bloqueia toque, teclas e ações de acessibilidade. |
 
@@ -679,7 +682,7 @@ export function PriceRange() {
 | `value` | `RangeValue` (`[number, number]`) | — | Par atual (controlado). |
 | `onChange` | `(value: RangeValue) => void` | — | Novo par. |
 | `formatValue` | `(value: RangeValue) => string` | `low – high` | Texto do badge. |
-| `min`, `max`, `step`, `label`, `helperText`, `aria-label`, `disabled` | — | — | Iguais ao `Slider`. |
+| `min`, `max`, `step`, `label`, `helperText`, `error`, `required`, `aria-label`, `disabled` | — | — | Iguais ao `Slider` (o `error` vira a dica dos dois polegares). |
 | `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos nomes dos polegares. Veja [i18n](../modules/i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma). |
 
 Cada polegar é um elemento ajustável próprio, anunciado como `"<rótulo> (mínimo)"` e
@@ -708,7 +711,8 @@ export function QuantityField() {
 | `min` / `max` | `number` | `0` / `Infinity` | Limites. |
 | `step` | `number` | `1` | Incremento por toque. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Tamanho. |
-| `format` | `(value: number) => string` | — | Formata o número exibido. |
+| `formatValue` | `(value: number) => string` | — | Formata o número exibido (mesmo nome do `Slider`). |
+| `format` | `(value: number) => string` | — | Obsoleto: use `formatValue`. É o nome do web; `formatValue` vence se os dois vierem. |
 | `labels` | `{ decrement?: string; increment?: string }` | `tempest.stepper.decrement` / `.increment` (`Diminuir` / `Aumentar`) | Nomes acessíveis dos botões. |
 | `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos nomes dos botões. Veja [i18n](../modules/i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma). |
 | `label` | `ReactNode` | — | Rótulo acima. |
@@ -833,7 +837,8 @@ export function MeetingField() {
 | `placeholder` | `string` | `tempest.datePicker.placeholder` (`'Selecionar'`) | Texto do campo vazio. |
 | `disabled` | `boolean` | `false` | Desabilita. |
 | `label`, `helperText`, `error` | `string` | — | Rótulo, ajuda e erro. |
-| `wrapperStyle` | `StyleProp<ViewStyle>` | — | Estilo do wrapper (web `wrapperClassName`). |
+| `containerStyle` | `StyleProp<ViewStyle>` | — | Estilo do wrapper (web `wrapperClassName`), mesmo nome do `Input` e do `Select`. |
+| `wrapperStyle` | `StyleProp<ViewStyle>` | — | Obsoleto: use `containerStyle`. |
 
 !!! warning "`min`/`max` só limitam data e mês"
     Nos modos `time` e `datetime-local`, `min` e `max` não restringem a hora.
@@ -921,6 +926,8 @@ export function OpeningTime() {
 | `use12Hours` | `boolean` | `false` | Coluna 1–12 e AM/PM (ainda emite 24 h). |
 | `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Rótulos das colunas (`tempest.timePicker.*`). Veja [i18n](../modules/i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma). |
 | `label`, `helperText`, `disabled` | — | — | Rótulo, ajuda e desabilitado. |
+| `error` | `string` | — | Erro abaixo das colunas: substitui o `helperText`, pinta o rótulo e vira a dica de acessibilidade das colunas. |
+| `required` | `boolean` | `false` | Asterisco no rótulo. |
 
 ## Outros campos
 

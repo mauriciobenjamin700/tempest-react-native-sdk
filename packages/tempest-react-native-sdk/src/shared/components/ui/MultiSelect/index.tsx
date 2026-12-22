@@ -34,7 +34,7 @@ import { useMultiSelectValue } from './useMultiSelectValue';
  * @example
  * <MultiSelect label="Tags" options={tags} value={selected} onChange={setSelected} maxItems={3} />
  */
-export function MultiSelect({
+export function MultiSelect<V extends string | number = string>({
   options,
   value,
   onChange,
@@ -42,6 +42,7 @@ export function MultiSelect({
   placeholder,
   helperText,
   error,
+  required = false,
   disabled = false,
   maxItems,
   filter = defaultPickerFilter,
@@ -50,7 +51,7 @@ export function MultiSelect({
   style,
   testID,
   locale,
-}: MultiSelectProps) {
+}: MultiSelectProps<V>) {
   const text = useTempestText(PICKER_MESSAGES, locale);
   const shown = value.length === 0 ? (placeholder ?? text.t('tempest.picker.placeholder')) : '';
   const styles = useStyles(createPickerStyles);
@@ -86,7 +87,7 @@ export function MultiSelect({
     }
     picker.openList();
   }, disabled);
-  const frame = { label, disabled, helperText, error, messageID: messageId, style };
+  const frame = { label, required, disabled, helperText, error, messageID: messageId, style };
   const fieldStyle = [
     styles.field,
     picker.open && web && styles.fieldFocused,
@@ -96,10 +97,7 @@ export function MultiSelect({
   return (
     <FieldFrame {...frame} raised={picker.open}>
       <View ref={anchorRef} style={styles.anchor}>
-        <View
-          testID={testID}
-          {...fieldPress}
-          style={fieldStyle}>
+        <View testID={testID} {...fieldPress} style={fieldStyle}>
           <SelectedChips options={selection.selectedOptions} disabled={disabled} onRemove={selection.remove} locale={locale} />
           {web ? (
             <PickerInput
@@ -111,7 +109,7 @@ export function MultiSelect({
               placeholder={shown}
               disabled={disabled}
               onKey={onKey}
-              webAria={comboboxAria(listId, picker, Boolean(error), describedBy)}
+              webAria={comboboxAria(listId, picker, Boolean(error), describedBy, required)}
             />
           ) : (
             <PickerTrigger

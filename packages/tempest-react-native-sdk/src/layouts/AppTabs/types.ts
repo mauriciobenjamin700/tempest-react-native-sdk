@@ -23,7 +23,7 @@ export type AppTabItem = {
  */
 export type AppTabsProps = {
   tabs: AppTabItem[];
-  /** Web-only. Brand text shown at the start of the web header on wide viewports. */
+  /** Web-only. Brand text shown at the start of the web header on wide viewports; none when omitted. */
   brandName?: string;
   /** Web-only. Extra actions (e.g. a theme toggle) rendered at the end of the web header. */
   webHeaderRight?: ReactNode;

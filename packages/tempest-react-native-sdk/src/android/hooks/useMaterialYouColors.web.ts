@@ -28,8 +28,9 @@ export function useMaterialYouColors(_options: MaterialYouColorsOptions = {}): M
 }
 
 /**
- * Web build of `useMaterialYouThemeOverrides`: throws the Android-only error
- * in development and returns `undefined` ("no overrides") in production.
+ * Web build of `useMaterialYouThemeOverrides`: returns `undefined` ("no
+ * overrides") in development and production alike, so a root `_layout`
+ * shared with Android can call it.
  *
  * @param _options - Accepted for API parity; ignored on the web.
  * @returns `undefined`.
@@ -37,6 +38,5 @@ export function useMaterialYouColors(_options: MaterialYouColorsOptions = {}): M
 export function useMaterialYouThemeOverrides(
   _options: Omit<MaterialYouColorsOptions, 'colorScheme'> = {}
 ): MaterialYouThemeOverrides | undefined {
-  assertAndroidPlatform('useMaterialYouThemeOverrides');
   return undefined;
 }

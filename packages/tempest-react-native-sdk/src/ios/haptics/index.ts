@@ -39,21 +39,18 @@ export const HAPTIC_PRESETS: Readonly<Record<HapticPreset, string>> = {
  * Taptic Engine off, while the camera or dictation is active, and a failure
  * here must not break the action that triggered it.
  *
- * iOS-only (`tempest-react-native-sdk/ios`): throws in `__DEV__` and does
- * nothing in production on other platforms, where Android uses
- * `performAndroidHapticsAsync` constants instead of these presets.
+ * iOS presets (`tempest-react-native-sdk/ios`), but safe to call from shared
+ * code: on Android and the web it resolves without doing anything, in
+ * development too (Android uses `performAndroidHapticsAsync` constants
+ * instead of these presets), so a cross-platform `onPress` needs no
+ * `Platform.OS` branch. The components of `/ios` still throw in development
+ * off iOS.
  *
  * @param preset - The kind of feedback. Default `selection`.
- * @returns Resolves once the feedback was requested.
- * @throws {Error} In `__DEV__` when `Platform.OS` is not `'ios'`.
+ * @returns Resolves once the feedback was requested (immediately off iOS).
  */
 export async function triggerHaptic(preset: HapticPreset = 'selection'): Promise<void> {
   if (Platform.OS !== 'ios') {
-    if (__DEV__) {
-      throw new Error(
-        `[tempest-react-native-sdk/ios] triggerHaptic is iOS-only and was called on "${Platform.OS}".`
-      );
-    }
     return;
   }
   try {

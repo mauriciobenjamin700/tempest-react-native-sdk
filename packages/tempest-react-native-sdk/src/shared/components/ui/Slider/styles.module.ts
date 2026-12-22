@@ -27,10 +27,6 @@ export function createStyles(theme: AppTheme) {
       justifyContent: 'space-between',
       gap: theme.spacing.sm,
     },
-    label: {
-      ...theme.typography.smallBold,
-      color: theme.colors.text,
-    },
     value: {
       ...theme.typography.small,
       fontWeight: '500',

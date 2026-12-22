@@ -1,52 +1,21 @@
 import { useRef } from 'react';
-import { type StyleProp, View, type ViewStyle } from 'react-native';
+import { View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 
 import { useStyles } from '../../../hooks/useStyles';
 import { RANGE_SLIDER_MESSAGES } from '../../../../services/i18n/messages/rangeSlider';
-import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
+import { useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { adjustableProps } from '../internal/adjustableProps';
 import { SliderFrame } from '../internal/SliderFrame';
 import { percentOf, valueFromRatio } from '../internal/sliderMath';
 import { useTrackGesture } from '../internal/useTrackGesture';
 import { createStyles, SLIDER_THUMB_SIZE } from '../Slider/styles.module';
-import { grabThumb, moveThumb, type RangeThumb, type RangeValue } from './rangeMath';
+import { grabThumb, moveThumb, type RangeThumb } from './rangeMath';
+import type { RangeSliderProps } from './types';
 
 export type { RangeValue } from './rangeMath';
-
-/**
- * Props of {@link RangeSlider}. Mirrors the web SDK `RangeSliderProps`.
- *
- * Platform divergences: `className` becomes `style` (plus `testID`); `locale`
- * is a native addition. Thumb names: `tempest.rangeSlider.*` in the catalog.
- */
-export type RangeSliderProps = {
-  /** Current `[low, high]` pair (controlled, like the web SDK). */
-  value: RangeValue;
-  /** Called with the new pair; the thumbs never cross. */
-  onChange: (value: RangeValue) => void;
-  /** Lower bound. Default `0`. */
-  min?: number;
-  /** Upper bound. Default `100`. */
-  max?: number;
-  /** Snapping step counted from `min`. Default `1`. */
-  step?: number;
-  /** Label above the track; also the base of the thumb names. */
-  label?: string;
-  /** Muted hint under the track. */
-  helperText?: string;
-  /** Disables touch, keys and accessibility actions, and dims the field. */
-  disabled?: boolean;
-  /** Formatter for the value badge. Defaults to `low – high`. */
-  formatValue?: (value: RangeValue) => string;
-  /** Accessible name of the pair; each thumb gets it with a min/max suffix. Wins over `label`. */
-  'aria-label'?: string;
-  style?: StyleProp<ViewStyle>;
-  testID?: string;
-  /** Language of the thumb names. Default: the `I18nProvider` locale, else `'pt-BR'`. */
-  locale?: TempestLocale;
-};
+export type { RangeSliderProps } from './types';
 
 /**
  * Dual-thumb range slider. A tap or drag moves the thumb nearest to the touch
@@ -66,6 +35,8 @@ export function RangeSlider({
   step = 1,
   label,
   helperText,
+  error,
+  required,
   disabled = false,
   formatValue,
   'aria-label': ariaLabel,
@@ -104,6 +75,7 @@ export function RangeSlider({
   });
 
   const thumbStyle = [styles.thumb, disabled && styles.thumbDisabled];
+  const hint = error ?? helperText;
 
   return (
     <SliderFrame
@@ -111,6 +83,8 @@ export function RangeSlider({
       label={label}
       valueText={formatValue?.(value) ?? `${low} – ${high}`}
       helperText={helperText}
+      error={error}
+      required={required}
       style={style}
       testID={testID}>
       <GestureDetector gesture={track.gesture} touchAction="pan-y">
@@ -126,6 +100,7 @@ export function RangeSlider({
                 scale,
                 upper: high,
                 valueText: String(low),
+                hint,
                 disabled,
                 onAdjust: (next) => commit('low', next),
               })}
@@ -138,6 +113,7 @@ export function RangeSlider({
                 scale,
                 lower: low,
                 valueText: String(high),
+                hint,
                 disabled,
                 onAdjust: (next) => commit('high', next),
               })}

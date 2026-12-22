@@ -875,6 +875,9 @@ export default function ResponsiveGrid({ children }: { children: React.ReactNode
 | `isTablet` | de `md` até antes de `lg` |
 | `isDesktop` | `lg` ou mais |
 
+No web com SSR, a renderização do servidor e a primeira passada de hidratação veem largura
+`0` (`xs`), para o HTML bater; a largura real chega logo depois. Android e iOS não mudam.
+
 ### Media query — `useMediaQuery`
 
 No web (react-native-web) a query vai para `window.matchMedia`, como no web SDK. No

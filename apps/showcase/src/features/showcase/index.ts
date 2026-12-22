@@ -23,6 +23,7 @@ export {
 export { ComponentsCatalogScreen } from './screens/ComponentsCatalogScreen';
 export { FlowsHubScreen } from './screens/FlowsHubScreen';
 export { OverviewScreen } from './screens/OverviewScreen';
+export { SettingsScreen } from './screens/SettingsScreen';
 export {
   SHOWCASE_CATEGORIES,
   type ShowcaseCategory,

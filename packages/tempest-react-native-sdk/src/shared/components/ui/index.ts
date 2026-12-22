@@ -638,6 +638,7 @@ export {
   type HideProps,
   type ShowProps,
 } from './Responsive';
+export { type Breakpoint } from '../../hooks/useBreakpoint';
 
 export {
   Container,
@@ -700,6 +701,7 @@ export {
 
 export {
   ContextMenu,
+  type ContextMenuEntry,
   type ContextMenuItem,
   type ContextMenuProps,
   type ContextMenuTrigger,

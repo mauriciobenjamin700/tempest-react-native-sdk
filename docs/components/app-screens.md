@@ -774,14 +774,15 @@ export default function HomeScreen() {
 
 | Prop | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
-| `appName` | `string` | `'Tempest SDK'` | Texto do selo acima da saudação. |
+| `appName` | `string` | — | Texto do selo acima da saudação; sem ele, não há selo. |
 | `subtitle` | `string` | "Explore recursos, componentes e preferências do aplicativo." | Linha abaixo da saudação. String vazia esconde. |
 | `quickActions` | `HomeQuickAction[]` | — | Cartões da seção "Ações rápidas". |
 | `headerRight` | `ReactNode` | — | Conteúdo à direita da saudação (ex.: um botão de notificações). |
 | `children` | `ReactNode` | — | Conteúdo abaixo das ações. |
 
-!!! warning "Passe `appName` e `subtitle`"
-    Os padrões falam do próprio SDK ("Tempest SDK", "Explore recursos, componentes...").
+!!! warning "Passe `subtitle`"
+    O padrão do `subtitle` fala do próprio SDK ("Explore recursos, componentes..."). Sem
+    `appName` a tela não desenha selo (até a versão anterior ela mostrava "Tempest SDK").
     A saudação ("Olá, {nome}") e o título "Ações rápidas" são fixos em pt-BR.
 
 !!! info "Precisa do provider de preferências"
@@ -859,10 +860,12 @@ apresentação", "Versão") são fixos em pt-BR.
 
 ### `SettingsScreen`
 
-`SettingsScreen` (sem props) é o `SettingsShellScreen` já configurado como no app de
-demonstração do SDK: versão de `expo-constants`, seção "SDK" com o nome do pacote e o tema
-ativo, e "Rever apresentação" levando para `/onboarding`. Em um app seu, prefira o
-`SettingsShellScreen` com as suas seções.
+!!! warning "Obsoleto"
+    `SettingsScreen` (sem props) é o `SettingsShellScreen` já configurado como no app de
+    demonstração do SDK: versão de `expo-constants`, seção "SDK" com o nome do pacote de
+    demonstração e o tema ativo, e "Rever apresentação" levando para `/onboarding`. A marca
+    e as rotas são do showcase, então ele sai do `/screens` na próxima versão maior. Use o
+    `SettingsShellScreen` com as suas seções.
 
 ### `UserProfileCard` e `EditProfileModal`
 

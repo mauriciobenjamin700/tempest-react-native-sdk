@@ -9,7 +9,6 @@ import {
 import { type ComponentProps, type ReactNode, useSyncExternalStore } from 'react';
 import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 
-import { APP_NAME } from '../../core/constants/app';
 import { ThemedText } from '../../shared/components/ui/ThemedText';
 import { ThemedView } from '../../shared/components/ui/ThemedView';
 import { useStyles } from '../../shared/hooks/useStyles';
@@ -22,13 +21,14 @@ export type { AppTabItem, AppTabsProps } from './types';
 const COMPACT_HEADER_MAX_WIDTH = 640;
 
 /**
- * Web tab navigator rendered as a top header with brand, tab triggers and optional actions.
+ * Web tab navigator rendered as a top header with an optional brand (`brandName`), tab
+ * triggers and optional actions.
  *
  * Below `COMPACT_HEADER_MAX_WIDTH` the brand is hidden and the tabs sit in a horizontal
  * `ScrollView` that shrinks to the space left by `webHeaderRight`, so the header never
  * pushes the document wider than the viewport on phones.
  */
-export function AppTabs({ tabs, brandName = APP_NAME, webHeaderRight }: AppTabsProps) {
+export function AppTabs({ tabs, brandName, webHeaderRight }: AppTabsProps) {
   const styles = useStyles(createStyles);
 
   return (
@@ -71,7 +71,7 @@ function TabButton({ children, isFocused, ...props }: TabButtonProps) {
 }
 
 type CustomTabListProps = TabListProps & {
-  brandName: string;
+  brandName?: string;
   webHeaderRight?: ReactNode;
 };
 
@@ -104,7 +104,7 @@ function CustomTabList({ brandName, webHeaderRight, children, ...props }: Custom
       <ThemedView
         type="surfaceSubtle"
         style={[styles.webInnerContainer, compact && styles.webInnerContainerCompact]}>
-        {compact ? null : (
+        {compact || !brandName ? null : (
           <ThemedText type="smallBold" style={styles.brandText}>
             {brandName}
           </ThemedText>

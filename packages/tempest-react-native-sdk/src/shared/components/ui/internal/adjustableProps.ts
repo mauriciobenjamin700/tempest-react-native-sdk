@@ -16,6 +16,8 @@ export type AdjustableOptions = {
   upper?: number;
   /** Human-readable value announced instead of the raw number. */
   valueText?: string;
+  /** Hint read after the name and value (the field error, else its helper text). */
+  hint?: string;
   /** Ignore actions and keys and drop out of the focus order. */
   disabled: boolean;
   /** Receives the next, already snapped and bounded value. */
@@ -45,12 +47,14 @@ export function adjustableProps({
   lower = scale.min,
   upper = scale.max,
   valueText,
+  hint,
   disabled,
   onAdjust,
 }: AdjustableOptions): ViewProps {
   return {
     accessible: true,
     accessibilityRole: 'adjustable',
+    accessibilityHint: hint,
     accessibilityActions: [...ADJUSTABLE_ACTIONS],
     accessibilityState: { disabled },
     'aria-label': label,

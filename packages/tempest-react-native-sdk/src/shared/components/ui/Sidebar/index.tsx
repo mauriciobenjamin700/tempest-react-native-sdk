@@ -26,12 +26,13 @@ export type { SidebarEntry, SidebarItem, SidebarSection, SidebarSeparator } from
  * `overflow-y: auto`) while `header` and `footer` stay pinned; plain-string
  * `header`/`footer` are wrapped in the theme's body text.
  */
-export type SidebarProps = Omit<ViewProps, 'children'> & {
+export type SidebarProps<K extends string = string> = Omit<ViewProps, 'children'> & {
   header?: ReactNode;
-  items: SidebarEntry[];
+  items: SidebarEntry<K>[];
   value?: string;
   match?: 'key' | 'route';
-  onChange?: (key: string) => void;
+  /** Receives the pressed item's `key`, typed `K` (inferred from `items`, e.g. Expo Router routes). */
+  onChange?: (key: K) => void;
   footer?: ReactNode;
   collapsed?: boolean;
   width?: number | string;
@@ -45,7 +46,9 @@ export type SidebarProps = Omit<ViewProps, 'children'> & {
  * or put it in `AppShell`'s `sidebar` slot). `items` takes section headings
  * (announced as labelled groups) and separators; `match="route"` lights the
  * item whose `href`/`key` is the longest path covering `value`, so the app
- * can pass `usePathname()` straight in.
+ * can pass `usePathname()` straight in. Item keys are generic (`K`), so with
+ * Expo Router typed routes `onChange={(key) => router.push(key)}` type-checks
+ * when the keys are route literals; plain `string` keys keep working.
  *
  * @example
  * <Sidebar
@@ -58,7 +61,7 @@ export type SidebarProps = Omit<ViewProps, 'children'> & {
  *   ]}
  * />
  */
-export function Sidebar({
+export function Sidebar<K extends string = string>({
   header,
   items,
   value,
@@ -72,19 +75,20 @@ export function Sidebar({
   locale,
   style,
   ...props
-}: SidebarProps) {
+}: SidebarProps<K>) {
   const styles = useStyles(createStyles);
   const text = useTempestText(SIDEBAR_MESSAGES, locale);
   const activeKey = resolveActiveKey(items, value, match);
   const headerNode = renderTextChildren(header, themedTextWrap);
   const footerNode = renderTextChildren(footer, themedTextWrap);
+  const select = onChange as ((key: string) => void) | undefined;
   const row = (item: SidebarItem) => (
     <SidebarRow
       key={item.key}
       item={item}
       active={item.key === activeKey}
       collapsed={collapsed}
-      onSelect={onChange}
+      onSelect={select}
     />
   );
 

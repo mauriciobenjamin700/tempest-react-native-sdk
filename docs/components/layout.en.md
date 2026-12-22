@@ -259,6 +259,10 @@ export function StatsGrid() {
 | `columns` | `ResponsiveValue<number \| string>` | `2` | Number of columns or a template (`'1fr 2fr'`, `'repeat(auto-fill, minmax(160px, 1fr))'`). |
 | `gap` | `ResponsiveValue<number \| string>` | `4` (16dp) | Same rule as `Stack`. |
 
+!!! note "Why `Stack` uses `2` and `Grid` uses `4`"
+    Those are the web defaults (`Stack` `gap = 2`, `Grid` `gap = 4`): a stack groups items
+    that belong together, a grid spaces cards apart. Pass `gap` to match them.
+
 !!! info "Difference from web"
     Each item takes one cell (no `span`). A template string is approximated with flex
     weights; `repeat(auto-fill | auto-fit, minmax(Npx, 1fr))` is resolved against the
@@ -447,8 +451,10 @@ export function ResponsiveNav() {
 | `below` | `Breakpoint` | Width `<` the breakpoint. |
 | `only` | `Breakpoint \| Breakpoint[]` | Only on these breakpoints; wins over `above`/`below`. |
 
-`Breakpoint` is `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'`. To read the width in code,
-use `useBreakpoint` from `tempest-react-native-sdk/hooks`.
+`Breakpoint` is `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'`, exported from `/ui` (and
+`/hooks`). To read the width in code, use `useBreakpoint` from
+`tempest-react-native-sdk/hooks`: it is the same implementation `Show`, `Hide`, `Stack` and
+`Grid` read, so everything switches at the same width.
 
 !!! tip "Hiding means unmounting"
     `Show`/`Hide` **unmount** their children; they do not hide them with a style. Inner
@@ -487,12 +493,13 @@ export default function TabsLayout() {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `tabs` | `AppTabItem[]` | — | `name` (route in the group), `href`, `label`, `renderIcon({ color, size, focused })`. |
-| `brandName` | `string` | `'Tempest SDK'` | **Web only**: brand in the header on wide windows. |
+| `brandName` | `string` | — | **Web only**: brand in the header on wide windows; without it the header shows no brand. |
 | `webHeaderRight` | `ReactNode` | — | **Web only**: actions at the end of the header. |
 
-!!! warning "Always pass `brandName`"
-    On web, without `brandName`, the header shows `'Tempest SDK'`. On Android and iOS both
-    web props are ignored, so the same `_layout.tsx` serves every platform.
+!!! info "Web-only props"
+    On web, without `brandName`, the header starts straight with the tabs (up to the
+    previous release it showed `'Tempest SDK'`). On Android and iOS both web props are
+    ignored, so the same `_layout.tsx` serves every platform.
 
 !!! info "The `BottomNavigation` equivalent"
     `AppTabs` is the native equivalent of the web `BottomNavigation`, but it is a
@@ -583,5 +590,5 @@ export default function RootLayout() {
 - `Container`, `Stack`, `Grid`, `Spacer`, `Center` and `AspectRatio` are the primitives; a
   numeric `gap` counts 4dp steps and `ResponsiveValue` changes a value per device.
 - `SafeArea`, `Show` and `Hide` handle insets and breakpoints.
-- `/layouts` brings `AppTabs` (route tabs, pass `brandName`), `ScreenLayout` and
+- `/layouts` brings `AppTabs` (route tabs, with an optional web `brandName`), `ScreenLayout` and
   `BootScreen`.

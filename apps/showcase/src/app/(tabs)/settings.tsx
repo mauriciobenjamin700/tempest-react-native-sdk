@@ -1,1 +1,1 @@
-export { SettingsScreen as default } from 'tempest-react-native-sdk/screens';
+export { SettingsScreen as default } from '@/features/showcase';

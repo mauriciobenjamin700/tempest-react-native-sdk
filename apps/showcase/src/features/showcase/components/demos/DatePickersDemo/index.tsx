@@ -105,6 +105,7 @@ export function DatePickersDemo() {
           value={time}
           onChange={setTime}
           minuteStep={15}
+          required
           use12Hours={english}
           locale={locale}
         />

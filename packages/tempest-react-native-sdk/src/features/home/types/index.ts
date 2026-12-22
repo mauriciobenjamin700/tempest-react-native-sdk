@@ -13,7 +13,7 @@ export type HomeQuickAction = {
 
 /** Props of `HomeShellScreen`. */
 export type HomeShellScreenProps = {
-  /** Badge over the greeting. Default `APP_NAME` (`'Tempest SDK'`, the demo brand). */
+  /** Badge over the greeting. Without it (or with `''`) no badge is drawn. */
   appName?: string;
   /** Text under the greeting. Default: `tempest.homeShell.subtitle`; `''` hides it. */
   subtitle?: string;

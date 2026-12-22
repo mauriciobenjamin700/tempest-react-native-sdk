@@ -91,6 +91,15 @@ describe('web build of tempest-react-native-sdk/android', () => {
     expect(Object.keys(sdk).length).toBe(Object.keys(entry).length);
   });
 
+  test('useMaterialYouThemeOverrides returns no overrides on web in development', async () => {
+    const android = loadAsWeb(() => jest.requireActual<typeof import('../index')>('../index'));
+    function Probe() {
+      return <Text>{String(android.useMaterialYouThemeOverrides())}</Text>;
+    }
+    const { getByText } = await render(<Probe />);
+    expect(getByText('undefined')).toBeTruthy();
+  });
+
   test('components throw the Android-only error in development', async () => {
     const { MaterialDatePicker } = loadAsWeb(() => jest.requireActual<typeof import('../index')>('../index'));
     jest.spyOn(console, 'error').mockImplementation(() => undefined);

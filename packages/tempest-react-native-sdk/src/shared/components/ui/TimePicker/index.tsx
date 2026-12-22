@@ -4,6 +4,8 @@ import { useStyles } from '../../../hooks/useStyles';
 import { TIME_PICKER_MESSAGES } from '../../../../services/i18n/messages/timePicker';
 import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
+import { ErrorText } from '../ErrorText';
+import { Label } from '../Label';
 import { createStyles } from './styles.module';
 import { minuteCells, pad2, parseTime, type Period, to12Hour, to24Hour } from './time';
 import { TimeColumn } from './TimeColumn';
@@ -13,7 +15,8 @@ import { TimeColumn } from './TimeColumn';
  *
  * Platform divergences: `className` becomes `style`; columns are `radiogroup`s
  * (no `listbox` role in React Native). The extra `locale` prop picks the
- * column labels (`tempest.timePicker.*`). This is the pure-JS
+ * column labels (`tempest.timePicker.*`); `required` and `error` are native
+ * additions shared with `Select` and the other fields. This is the pure-JS
  * picker; the OS wheel/clock pickers live under the `ios`/`android` entries.
  */
 export type TimePickerProps = {
@@ -27,6 +30,10 @@ export type TimePickerProps = {
   use12Hours?: boolean;
   label?: string;
   helperText?: string;
+  /** Error under the columns: replaces `helperText` and tints the label. */
+  error?: string;
+  /** Appends the required asterisk to the label. */
+  required?: boolean;
   disabled?: boolean;
   /** Language of the column labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
   locale?: TempestLocale;
@@ -50,6 +57,8 @@ export function TimePicker({
   use12Hours = false,
   label,
   helperText,
+  error,
+  required = false,
   disabled = false,
   locale,
   style,
@@ -60,16 +69,22 @@ export function TimePicker({
   const period: Period = hour24 !== null && hour24 >= 12 ? 'PM' : 'AM';
   const hourDisplay = hour24 === null ? null : use12Hours ? to12Hour(hour24) : hour24;
 
+  const hint = error ?? helperText;
   const emit = (nextHour24: number, nextMinute: number): void => {
     if (!disabled) onChange(`${pad2(nextHour24)}:${pad2(nextMinute)}`);
   };
 
   return (
     <View style={[styles.wrapper, disabled && styles.disabled, style]}>
-      {label ? <Text style={styles.label}>{label}</Text> : null}
+      {label ? (
+        <Label required={required} tone={error ? 'error' : 'default'}>
+          {label}
+        </Label>
+      ) : null}
       <View style={styles.columns}>
         <TimeColumn
           label={text.t('tempest.timePicker.hours')}
+          hint={hint}
           cells={(use12Hours ? HOURS_12 : HOURS_24).map((cell) => ({
             value: cell,
             text: use12Hours ? String(cell) : pad2(cell),
@@ -82,6 +97,7 @@ export function TimePicker({
         />
         <TimeColumn
           label={text.t('tempest.timePicker.minutes')}
+          hint={hint}
           cells={minuteCells(minuteStep).map((cell) => ({
             value: cell,
             text: pad2(cell),
@@ -93,6 +109,7 @@ export function TimePicker({
         {use12Hours ? (
           <TimeColumn<Period>
             label={text.t('tempest.timePicker.period')}
+            hint={hint}
             cells={[
               { value: 'AM', text: 'AM' },
               { value: 'PM', text: 'PM' },
@@ -103,7 +120,11 @@ export function TimePicker({
           />
         ) : null}
       </View>
-      {helperText ? <Text style={styles.helper}>{helperText}</Text> : null}
+      {error ? (
+        <ErrorText>{error}</ErrorText>
+      ) : helperText ? (
+        <Text style={styles.helper}>{helperText}</Text>
+      ) : null}
     </View>
   );
 }
