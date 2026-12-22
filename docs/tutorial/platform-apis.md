@@ -293,6 +293,50 @@ const mesh = createPeerMesh({
 });
 ```
 
+## Gráficos e mapas em tempo real (`/charts` e `/geo`)
+
+Os gráficos cartesianos (`AreaChart`, `BarChart`, `LineChart`) suportam
+`xAxisFormatter`, `tooltipLabelFormatter`, `referenceLines` (que estendem o domínio Y) e
+`seriesStyle` (`dashed`, `strokeWidth`). Todos os cinco gráficos (`Area`, `Bar`, `Line`,
+`Pie`, `Radar`) aceitam `loading` e `emptyState` sem montar `<Svg>` enquanto carregam ou
+estão vazios:
+
+```tsx
+import { LineChart } from 'tempest-react-native-sdk/charts';
+
+<LineChart
+  data={metrics}
+  index="ts"
+  categories={['p50', 'p95']}
+  xAxisFormatter={(raw) => new Date(Number(raw)).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}
+  referenceLines={[{ y: 250, label: 'SLA 250 ms' }]}
+  seriesStyle={{ p95: { dashed: true, strokeWidth: 2 } }}
+  loading={isLoading}
+/>
+```
+
+Para viagens em tempo real, use `LiveRouteMap` e `LiveRouteMapLegend` de `/geo`:
+
+```tsx
+import { LiveRouteMap, LiveRouteMapLegend } from 'tempest-react-native-sdk/geo';
+
+<LiveRouteMap
+  route={route}
+  trail={trail}
+  markers={markers}
+  vehicle={{ position, heading, label: 'Ônibus 42' }}
+  follow
+  etaLabel="Chegada estimada em 6 minutos"
+/>
+<LiveRouteMapLegend />
+```
+
+!!! tip "Arrastar e modo seguir"
+    Arrastar o mapa com `follow` ligado pausa o acompanhamento automático e exibe o botão
+    **Recentralizar**. Dentro de um `ScrollView` vertical, passe `panEnabled={false}` para
+    evitar disputa de gesto com a rolagem. Quando `roads` é informado, o veículo e a trilha
+    sofrem snap HMM no grafo viário sem rede externa.
+
 ## Recap
 
 - APIs de uma plataforma só vêm de `/ios` ou `/android`.

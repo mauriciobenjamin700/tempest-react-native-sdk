@@ -18,9 +18,17 @@ export {
   type SequentialScaleOptions,
 } from './scales';
 export type {
+  AreaChartProps,
   CartesianAxisChartProps,
   CartesianChartProps,
+  CategoryAxisProps,
+  ChartCategoryValue,
   ChartData,
+  ChartReferenceLine,
+  ChartSeriesStyle,
+  ChartStateProps,
+  LineChartProps,
   PieChartProps,
+  SeriesStyleProps,
   ValueAxisProps,
 } from './types';

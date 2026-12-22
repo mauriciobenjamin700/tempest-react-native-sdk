@@ -1,11 +1,13 @@
 import { CartesianChart } from '../CartesianChart';
-import type { CartesianAxisChartProps } from '../types';
+import type { LineChartProps } from '../types';
 
 /**
  * LineChart drawn with `react-native-svg`, same props as the web SDK's
  * recharts wrapper (`data`, `index`, `categories`, `colors`, `height`,
- * `width`, `stack`, `showLegend`, `showGrid`, `showTooltip`,
- * `valueFormatter`, `labels`, `yAxisWidth`, `yAxisFormatter`).
+ * `width`, `showLegend`, `showGrid`, `showTooltip`, `valueFormatter`,
+ * `labels`, `yAxisWidth`, `yAxisFormatter`, `xAxisFormatter`,
+ * `tooltipLabelFormatter`, `referenceLines`, `seriesStyle`, `loading`,
+ * `emptyState`).
  *
  * Plots one monotone line per entry in `categories`; a missing value breaks the line, as recharts does without `connectNulls`.
  *
@@ -17,6 +19,6 @@ import type { CartesianAxisChartProps } from '../types';
  * @example
  * <LineChart data={sales} index="month" categories={['revenue', 'cost']} valueFormatter={(n) => `R$ ${n}`} />
  */
-export function LineChart(props: CartesianAxisChartProps) {
+export function LineChart(props: LineChartProps) {
   return <CartesianChart {...props} kind="line" />;
 }

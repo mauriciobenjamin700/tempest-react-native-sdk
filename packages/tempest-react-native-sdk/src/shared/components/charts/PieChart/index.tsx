@@ -39,6 +39,8 @@ export function PieChart({
   showLegend = true,
   showTooltip = true,
   valueFormatter,
+  loading = false,
+  emptyState,
   style,
 }: PieChartProps) {
   const palette = useChartColors(colors);
@@ -56,6 +58,9 @@ export function PieChart({
       width={width}
       height={height}
       style={style}
+      loading={loading}
+      empty={data.length === 0}
+      emptyState={emptyState}
       legend={
         showLegend
           ? names.map((name, row) => ({

@@ -34,7 +34,8 @@ export function cellValue(row: Record<string, string | number>, key: string): nu
 export function valueDomain(
   data: ChartData,
   categories: readonly string[],
-  stack: boolean
+  stack: boolean,
+  referenceLines?: readonly { y: number }[],
 ): [number, number] {
   let min = 0;
   let max = 0;
@@ -55,6 +56,14 @@ export function valueDomain(
     if (stack) {
       min = Math.min(min, negative);
       max = Math.max(max, positive);
+    }
+  }
+  if (referenceLines) {
+    for (const line of referenceLines) {
+      if (Number.isFinite(line.y)) {
+        min = Math.min(min, line.y);
+        max = Math.max(max, line.y);
+      }
     }
   }
   if (min === max) {

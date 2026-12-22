@@ -1,58 +1,41 @@
 import { useState } from 'react';
-import { type StyleProp, Text, View, type ViewStyle } from 'react-native';
+import { Text, View } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
 
 import { capitalizeFirst, getCalendarNames } from '../internal/calendarNames';
-import {
-  addMonths,
-  clampDate,
-  isOutOfRange,
-  makeDate,
-  type WeekStart,
-} from '../internal/dates';
+import { addMonths, isOutOfRange } from '../internal/dates';
 import { MonthGrid } from '../internal/MonthGrid';
 import { MonthHeader } from '../internal/MonthHeader';
 import { useAnnounceOnIos } from '../internal/useAnnounceOnIos';
-import { type DateRange, nextRange, rangeDayState } from './rangeSelection';
+import {
+  type DateRangeChangeDetail,
+  type DateRangePreset,
+  PRESET_LABEL_KEYS,
+  RELATIVE_RANGE_PRESETS,
+  type RelativeRangePresetId,
+  type ResolvedDateRange,
+  resolveDateRangePreset,
+} from './dateRangePresets';
+import { DateRangePresets } from './DateRangePresets';
+import { useDateRangeText } from './dateRangeText';
+import { DateRangeTime } from './DateRangeTime';
+import { type DateRange, rangeDayState } from './rangeSelection';
 import { createStyles } from './styles.module';
+import type { DateRangePickerProps } from './types';
+import { useDateRangeState } from './useDateRangeState';
 
-export type { DateRange };
-
-/**
- * Props of {@link DateRangePicker}. Mirrors the web SDK `DateRangePickerProps`.
- *
- * Platform divergences: HTML attributes become `style`; `locale` defaults to
- * `'pt-BR'`. The hover preview of the range end only exists where there is a
- * pointer (web, iPad/Android with mouse); on touch the range shows once the
- * end is picked. Month grids wrap below each other when the screen is too
- * narrow for `numberOfMonths` side by side.
- */
-export type DateRangePickerProps = {
-  /** Controlled selected range. */
-  value: DateRange;
-  /** Called with the new range as the user picks start then end. */
-  onChange: (range: DateRange) => void;
-  /** How many month grids to show. Default `2`. */
-  numberOfMonths?: number;
-  /** Initial visible month. Defaults to the range start or today. */
-  defaultMonth?: Date;
-  minDate?: Date;
-  maxDate?: Date;
-  /** First column of the week — `0` Sunday (default) or `1` Monday. */
-  weekStartsOn?: WeekStart;
-  /** BCP 47 locale of the day/month names and the navigation labels. Default `'pt-BR'`. */
-  locale?: string;
-  style?: StyleProp<ViewStyle>;
+export { PRESET_LABEL_KEYS, RELATIVE_RANGE_PRESETS, resolveDateRangePreset };
+export type {
+  DateRange,
+  DateRangeChangeDetail,
+  DateRangePickerProps,
+  DateRangePreset,
+  RelativeRangePresetId,
+  ResolvedDateRange,
 };
 
-/**
- * Date-range picker: pick a start day, then an end day, across one or more
- * month grids. Pure `Date` math. For a single date, use `Calendar`.
- *
- * @example
- * <DateRangePicker value={range} onChange={setRange} numberOfMonths={1} />
- */
+/** Date-range picker with optional relative presets and time-of-day controls. */
 export function DateRangePicker({
   value,
   onChange,
@@ -62,34 +45,49 @@ export function DateRangePicker({
   maxDate,
   weekStartsOn = 0,
   locale,
+  presets,
+  preset: presetProp,
+  withTime = false,
   style,
 }: DateRangePickerProps) {
   const styles = useStyles(createStyles);
   const names = getCalendarNames(locale);
-  const [visibleMonth, setVisibleMonth] = useState<Date>(() => {
-    const base = defaultMonth ?? value.start ?? clampDate(new Date(), minDate, maxDate);
-    return makeDate(base.getFullYear(), base.getMonth(), 1);
-  });
+  const text = useDateRangeText(locale);
   const [hovered, setHovered] = useState<Date | null>(null);
-  const previewEnd = value.start && !value.end ? hovered : value.end;
-  const visibleMonths = Array.from({ length: Math.max(1, numberOfMonths) }, (_, offset) =>
-    addMonths(visibleMonth, offset)
-  );
-  const visibleTitles = visibleMonths.map((m) => capitalizeFirst(names.monthTitle(m)));
-  useAnnounceOnIos(visibleTitles.join(', '));
+  const months = Math.max(1, numberOfMonths);
+  const state = useDateRangeState({
+    value,
+    onChange,
+    months,
+    defaultMonth,
+    minDate,
+    maxDate,
+    presetProp,
+    withTime,
+  });
 
-  const selectDate = (date: Date): void => {
-    if (isOutOfRange(date, minDate, maxDate)) return;
-    onChange(nextRange(value, date));
-  };
+  const previewEnd = value.start && !value.end ? hovered : value.end;
+  const visibleMonths = Array.from({ length: months }, (_, offset) =>
+    addMonths(state.visibleMonth, offset),
+  );
+  const visibleTitles = visibleMonths.map((month) => capitalizeFirst(names.monthTitle(month)));
+  useAnnounceOnIos(visibleTitles.join(', '));
 
   return (
     <View style={[styles.root, style]}>
+      {presets && presets.length > 0 ? (
+        <DateRangePresets
+          presets={presets}
+          activeId={state.activePreset}
+          text={text}
+          onSelect={state.selectPreset}
+        />
+      ) : null}
       <MonthHeader
         previousLabel={names.previous}
         nextLabel={names.next}
-        onPrevious={() => setVisibleMonth((current) => addMonths(current, -1))}
-        onNext={() => setVisibleMonth((current) => addMonths(current, 1))}
+        onPrevious={() => state.setVisibleMonth((current) => addMonths(current, -1))}
+        onNext={() => state.setVisibleMonth((current) => addMonths(current, 1))}
       />
       <View style={styles.months} onPointerLeave={() => setHovered(null)}>
         {visibleMonths.map((month, offset) => (
@@ -103,12 +101,28 @@ export function DateRangePicker({
               names={names}
               dayState={(date) => rangeDayState(date, value.start, previewEnd)}
               isDisabled={(date) => isOutOfRange(date, minDate, maxDate)}
-              onSelect={selectDate}
+              onSelect={state.selectDate}
               onHover={setHovered}
             />
           </View>
         ))}
       </View>
+      {withTime ? (
+        <View style={styles.times}>
+          <DateRangeTime
+            label={text.t('tempest.dateRange.start')}
+            date={value.start}
+            text={text}
+            onChange={(date) => state.changeTime('start', date)}
+          />
+          <DateRangeTime
+            label={text.t('tempest.dateRange.end')}
+            date={value.end}
+            text={text}
+            onChange={(date) => state.changeTime('end', date)}
+          />
+        </View>
+      ) : null}
     </View>
   );
 }

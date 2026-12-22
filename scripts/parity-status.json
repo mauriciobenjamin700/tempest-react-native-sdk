@@ -101,7 +101,7 @@
     "DataTable": {
       "status": "native-equivalent",
       "as": "DataList",
-      "note": "Tabela com colunas não cabe no celular; cada linha vira um item da DataList (use applyFilters/FilterBar para filtrar)."
+      "note": "Tabela com colunas não cabe no celular; cada linha vira um item da DataList (use applyFilters/FilterBar para filtrar). Suporta renderExpanded (controlado/não controlado) e helper formatCell(value, format, locale) (assinatura mais simples que o web formatCell(format, value, row, locale), pois não há conceito de coluna/linha tabular)."
     },
     "DatePicker": {
       "status": "pending"
@@ -654,7 +654,7 @@
     },
     "geo": {
       "status": "ported",
-      "note": "Portado em src/services/geo, incluindo o TrajectoryMap (react-native-svg). LiveRouteMap e LiveRouteMapLegend ainda não portados (reescrita própria: arraste/follow por gesture responder, painéis dos marcadores, animação do veículo); detalhes no JSDoc de src/services/geo/index.ts."
+      "note": "Portado em src/services/geo, incluindo TrajectoryMap, LiveRouteMap e LiveRouteMapLegend (react-native-svg + react-native-gesture-handler)."
     },
     "http": {
       "status": "ported"

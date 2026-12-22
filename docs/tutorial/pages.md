@@ -5,6 +5,7 @@ O subpath `tempest-react-native-sdk/screens` reúne telas completas que seguem o
 
 | Página | Quando usar | Peers opcionais |
 | --- | --- | --- |
+| `StatusPage` | Casca compartilhada para telas de estado próprias (ex.: offline, conta suspensa) | — |
 | `NotFoundPage` | Rota inexistente (`src/app/+not-found.tsx`) | — |
 | `ErrorPage` | Fallback de `ErrorBoundary` ou erro HTTP (`500`/`503`) | `expo-clipboard` (já obrigatório na raiz) |
 | `PermissionPage` / `usePermissionStatus` | Câmera, microfone, localização e notificações | `expo-camera`, `expo-audio`, `expo-location`, `expo-notifications` (só o da permissão usada) |
@@ -109,6 +110,32 @@ import { ProfilePage } from 'tempest-react-native-sdk/screens';
 
 Sem `avatarUrl`, o `Avatar` renderiza as iniciais do usuário. O botão "Sair" abre um
 `ConfirmDialog` por padrão (`confirmSignOut={false}` desliga a confirmação).
+
+## 6. Telas de estado próprias (`StatusPage`)
+
+`NotFoundPage`, `ErrorPage`, `ForceUpdatePage` e `MaintenancePage` compartilham a mesma
+casca `StatusPage`. Use-a diretamente para telas do seu domínio (ex.: "Sem conexão",
+"Conta suspensa") mantendo o mesmo ritmo visual:
+
+```tsx
+import { StatusPage } from 'tempest-react-native-sdk/screens';
+import { Button, Icon, ThemedText } from 'tempest-react-native-sdk/ui';
+
+<StatusPage
+  tone="warning"
+  alert
+  icon={<Icon name="triangle-exclamation-point" size={32} />}
+  title="Sem conexão"
+  description="Verifique sua internet e tente novamente."
+  meta={<ThemedText type="caption">offline</ThemedText>}
+  actions={<Button label="Tentar de novo" onPress={retry} />}
+/>
+```
+
+!!! note "Acessibilidade"
+    O título usa `accessibilityRole="header"`. Com `alert={true}`, a coluna de conteúdo
+    recebe `accessibilityRole="alert"` e `accessibilityLiveRegion="assertive"` para ser
+    anunciada imediatamente por leitores de tela.
 
 ## Recap
 

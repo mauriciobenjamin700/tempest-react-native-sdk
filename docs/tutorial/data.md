@@ -217,6 +217,39 @@ O que mudou:
     A lista mostra as dez primeiras tarefas da API. Adicione uma: ela aparece no topo e um
     toast confirma. Desligue a internet e reabra o app para ver o `ErrorState`.
 
+## Listas expansíveis e formatadores
+
+No mobile, `DataList` substitui tabelas com colunas. Use `renderExpanded` para exibir um
+painel de detalhe abaixo de cada item (não controlado por padrão; passe `expandedKeys` +
+`onExpandedChange` juntos para controlar) e `formatCell` para formatar valores numéricos:
+
+```tsx
+import { useState } from 'react';
+import { formatDurationMs } from 'tempest-react-native-sdk/perf';
+import { DataList, type DataListKey, formatCell, ThemedText } from 'tempest-react-native-sdk/ui';
+import { formatPercent } from 'tempest-react-native-sdk/utils';
+
+const [expandedKeys, setExpandedKeys] = useState<DataListKey[]>(['p1']);
+
+<DataList
+  items={orders}
+  keyExtractor={(o) => o.id}
+  expandedKeys={expandedKeys}
+  onExpandedChange={setExpandedKeys}
+  renderItem={(o) => `${o.name} · ${String(formatCell(o.latencyMs, 'duration-ms', 'pt-BR'))}`}
+  renderExpanded={(o) => (
+    <ThemedText type="small">
+      {`${formatDurationMs(o.latencyMs, { locale: 'pt-BR', maxUnit: 'min' })} · ${formatPercent(o.ratio, { locale: 'pt-BR' })}`}
+    </ThemedText>
+  )}
+/>
+```
+
+!!! tip "`formatDurationMs` e `formatPercent` com locale"
+    `formatDurationMs(4321, { locale: 'pt-BR' })` retorna `"4,32 s"`; com
+    `maxUnit: 'min'`, `180000` vira `"3 min"`. Sem opções, mantém exatamente a saída
+    antiga. `formatPercent(value, { locale })` usa `"pt-BR"` como padrão.
+
 ## Recap
 
 - `createApiClient({ baseURL })` cria um cliente tipado; corpo em `{ body }`.

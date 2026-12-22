@@ -25,12 +25,15 @@ import { createStyles } from './styles.module';
 const ITEM = findShowcaseItem('charts')!;
 
 const SALES = [
-  { month: 'Jan', receita: 4200, custo: 2400 },
-  { month: 'Fev', receita: 5100, custo: 2800 },
-  { month: 'Mar', receita: 4700, custo: 3100 },
-  { month: 'Abr', receita: 6300, custo: 3300 },
-  { month: 'Mai', receita: 5900, custo: 3500 },
+  { ts: Date.UTC(2026, 11, 21, 9, 0), receita: 4200, custo: 2400 },
+  { ts: Date.UTC(2026, 11, 21, 10, 0), receita: 5100, custo: 2800 },
+  { ts: Date.UTC(2026, 11, 21, 11, 0), receita: 4700, custo: 3100 },
+  { ts: Date.UTC(2026, 11, 21, 12, 0), receita: 6300, custo: 3300 },
+  { ts: Date.UTC(2026, 11, 21, 13, 0), receita: 5900, custo: 3500 },
 ];
+
+const formatHour = (raw: string | number) =>
+  new Date(Number(raw)).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
 const PLANS = [
   { label: 'Free', value: 128 },
@@ -56,9 +59,12 @@ const money = (value: number) => `R$ ${value.toLocaleString('pt-BR')}`;
 export function ChartsDemo() {
   const styles = useStyles(createStyles);
   const theme = useTheme();
-  const [kind, setKind] = useState<Kind>('bar');
+  const [kind, setKind] = useState<Kind>('line');
   const [stack, setStack] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [empty, setEmpty] = useState(false);
   const Chart = kind === 'bar' ? BarChart : kind === 'line' ? LineChart : AreaChart;
+  const shownSales = empty ? [] : SALES;
   const sequential = scaleSteps('sequential', theme);
   const diverging = scaleSteps('diverging', theme);
 
@@ -77,6 +83,8 @@ export function ChartsDemo() {
         ]}
       />
       <Switch label="Empilhar séries" checked={stack} onChange={setStack} />
+      <Switch label="Carregando (skeleton)" checked={loading} onChange={setLoading} />
+      <Switch label="Sem dados (emptyState)" checked={empty} onChange={setEmpty} />
     </View>
   );
 
@@ -84,14 +92,18 @@ export function ChartsDemo() {
     <PlaygroundFrame item={ITEM} controls={controls}>
       <View style={styles.stack}>
         <Chart
-          data={SALES}
-          index="month"
+          data={shownSales}
+          index="ts"
           categories={['receita', 'custo']}
           labels={{ receita: 'Receita', custo: 'Custo' }}
-          stack={stack}
+          stack={kind === 'line' ? undefined : stack}
           height={240}
+          loading={loading}
           valueFormatter={money}
           yAxisFormatter={(n) => `${n / 1000}k`}
+          xAxisFormatter={formatHour}
+          referenceLines={[{ y: 8000, label: 'Meta R$ 8k' }]}
+          seriesStyle={kind === 'bar' ? undefined : { custo: { dashed: true, strokeWidth: 2 } }}
         />
         <PieChart data={PLANS} index="label" category="value" donut height={220} valueFormatter={(n) => `${n} contas`} />
         <RadarChart

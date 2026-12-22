@@ -1,13 +1,11 @@
 import { type Href, useCanGoBack, usePathname, useRouter } from 'expo-router';
-import { View } from 'react-native';
 
-import { ScreenLayout } from '../../layouts/ScreenLayout';
 import { Button } from '../../shared/components/ui/Button';
-import { EmptyState } from '../../shared/components/ui/EmptyState';
 import { Icon } from '../../shared/components/ui/Icon';
 import { ThemedText } from '../../shared/components/ui/ThemedText';
 import { useStyles } from '../../shared/hooks/useStyles';
 import { useTheme } from '../../shared/hooks/useTheme';
+import { StatusPage } from '../statusPage';
 
 import { createStyles } from './styles.module';
 import type { NotFoundPageProps } from './types';
@@ -64,21 +62,31 @@ export function NotFoundPage({
   };
 
   return (
-    <ScreenLayout style={style} contentContainerStyle={styles.container}>
-      <EmptyState icon={resolvedIcon} title={title} description={description} />
-      {showPath && resolvedPath ? (
-        <View style={styles.pathBadge} accessibilityLabel={`Caminho: ${resolvedPath}`}>
-          <ThemedText type="caption" themeColor="textMuted" style={styles.pathText}>
+    <StatusPage
+      style={style}
+      icon={resolvedIcon}
+      title={title}
+      description={description}
+      meta={
+        showPath && resolvedPath ? (
+          <ThemedText
+            type="caption"
+            themeColor="textMuted"
+            style={styles.pathText}
+            accessibilityLabel={`Caminho: ${resolvedPath}`}
+          >
             {resolvedPath}
           </ThemedText>
-        </View>
-      ) : null}
-      <View style={styles.actions}>
-        <Button label={homeLabel} onPress={handleGoHome} variant="primary" size="md" />
-        {canGoBack ? (
-          <Button label={backLabel} onPress={handleGoBack} variant="secondary" size="md" />
-        ) : null}
-      </View>
-    </ScreenLayout>
+        ) : undefined
+      }
+      actions={
+        <>
+          <Button label={homeLabel} onPress={handleGoHome} variant="primary" size="md" />
+          {canGoBack ? (
+            <Button label={backLabel} onPress={handleGoBack} variant="secondary" size="md" />
+          ) : null}
+        </>
+      }
+    />
   );
 }

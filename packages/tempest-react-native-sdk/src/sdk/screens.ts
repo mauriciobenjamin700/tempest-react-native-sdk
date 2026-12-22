@@ -34,6 +34,11 @@ export {
 
 export { SettingsScreen } from '../features/settings/screens/SettingsScreen';
 
+export { StatusPage } from '../features/statusPage';
+export {
+  type StatusPageProps,
+  type StatusPageTone,
+} from '../features/statusPage/types';
 export { NotFoundPage } from '../features/notFound';
 export { type NotFoundPageProps } from '../features/notFound/types';
 export { ErrorPage } from '../features/errorPage';

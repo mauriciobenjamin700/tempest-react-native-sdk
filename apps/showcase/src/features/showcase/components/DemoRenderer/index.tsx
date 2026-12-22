@@ -1,3 +1,4 @@
+import type { ComponentType } from 'react';
 import { View } from 'react-native';
 
 import { useStyles } from 'tempest-react-native-sdk';
@@ -7,6 +8,7 @@ import { AIChatDemo } from '../demos/AIChatDemo';
 import { AndroidPlatformDemo } from '../demos/AndroidPlatformDemo';
 import { AudioDemo } from '../demos/AudioDemo';
 import { AuthFlowDemo } from '../demos/AuthFlowDemo';
+import { BottomSheetDemo } from '../demos/BottomSheetDemo';
 import { ButtonBadgeDemo } from '../demos/ButtonBadgeDemo';
 import { CameraDemo } from '../demos/CameraDemo';
 import { CardsListsDemo } from '../demos/CardsListsDemo';
@@ -31,9 +33,9 @@ import { IconsDemo } from '../demos/IconsDemo';
 import { IOSNativeDemo } from '../demos/IOSNativeDemo';
 import { LayoutDisplayDemo } from '../demos/LayoutDisplayDemo';
 import { LayoutHelpersDemo } from '../demos/LayoutHelpersDemo';
+import { LiveRouteMapDemo } from '../demos/LiveRouteMapDemo';
 import { MasksDemo } from '../demos/MasksDemo';
 import { MediaCaptureDemo } from '../demos/MediaCaptureDemo';
-import { BottomSheetDemo } from '../demos/BottomSheetDemo';
 import { NavigationShellDemo } from '../demos/NavigationShellDemo';
 import { NavigationStepsDemo } from '../demos/NavigationStepsDemo';
 import { OverlayDialogsDemo } from '../demos/OverlayDialogsDemo';
@@ -52,99 +54,60 @@ export type DemoRendererProps = {
   slug: ShowcaseSlug;
 };
 
+const DEMO_COMPONENTS: Record<ShowcaseSlug, ComponentType> = {
+  foundations: FoundationsDemo,
+  'button-badge': ButtonBadgeDemo,
+  'form-controls': FormControlsDemo,
+  'cards-lists': CardsListsDemo,
+  display: DisplayDemo,
+  'data-display': DataDisplayDemo,
+  'text-inputs': TextInputsDemo,
+  'bottom-sheet': BottomSheetDemo,
+  camera: CameraDemo,
+  masks: MasksDemo,
+  'feedback-display': FeedbackDisplayDemo,
+  'choice-controls': ChoiceControlsDemo,
+  'layout-display': LayoutDisplayDemo,
+  icons: IconsDemo,
+  'pix-checkout': PixCheckoutDemo,
+  audio: AudioDemo,
+  forms: FormsDemo,
+  hooks: HooksDemo,
+  chat: ChatDemo,
+  'ai-chat': AIChatDemo,
+  'auth-flow': AuthFlowDemo,
+  'error-boundary': ErrorBoundaryDemo,
+  'media-capture': MediaCaptureDemo,
+  'files-share': FilesShareDemo,
+  charts: ChartsDemo,
+  'content-display': ContentDemo,
+  planning: PlanningDemo,
+  'data-lists': DataListsDemo,
+  'tree-transfer': TreeTransferDemo,
+  filters: FiltersDemo,
+  'navigation-steps': NavigationStepsDemo,
+  'date-pickers': DatePickersDemo,
+  'navigation-shell': NavigationShellDemo,
+  'layout-helpers': LayoutHelpersDemo,
+  'overlay-popovers': OverlayPopoversDemo,
+  'overlay-status': OverlayStatusDemo,
+  'overlay-dialogs': OverlayDialogsDemo,
+  'toast-notifications': ToastNotificationsDemo,
+  'form-selects': FormSelectsDemo,
+  sliders: SlidersDemo,
+  'android-platform': AndroidPlatformDemo,
+  'ios-native': IOSNativeDemo,
+  'screens-pages': ScreensPagesDemo,
+  'live-route-map': LiveRouteMapDemo,
+};
+
+/** Renders the interactive playground component registered for a showcase slug. */
 export function DemoRenderer({ slug }: DemoRendererProps) {
   const styles = useStyles(createStyles);
-
-  return <View style={styles.wrapper}>{renderDemoBySlug(slug)}</View>;
-}
-
-function renderDemoBySlug(slug: ShowcaseSlug) {
-  switch (slug) {
-    case 'foundations':
-      return <FoundationsDemo />;
-    case 'button-badge':
-      return <ButtonBadgeDemo />;
-    case 'form-controls':
-      return <FormControlsDemo />;
-    case 'cards-lists':
-      return <CardsListsDemo />;
-    case 'display':
-      return <DisplayDemo />;
-    case 'data-display':
-      return <DataDisplayDemo />;
-    case 'text-inputs':
-      return <TextInputsDemo />;
-    case 'bottom-sheet':
-      return <BottomSheetDemo />;
-    case 'camera':
-      return <CameraDemo />;
-    case 'masks':
-      return <MasksDemo />;
-    case 'feedback-display':
-      return <FeedbackDisplayDemo />;
-    case 'choice-controls':
-      return <ChoiceControlsDemo />;
-    case 'layout-display':
-      return <LayoutDisplayDemo />;
-    case 'icons':
-      return <IconsDemo />;
-    case 'pix-checkout':
-      return <PixCheckoutDemo />;
-    case 'audio':
-      return <AudioDemo />;
-    case 'forms':
-      return <FormsDemo />;
-    case 'hooks':
-      return <HooksDemo />;
-    case 'chat':
-      return <ChatDemo />;
-    case 'ai-chat':
-      return <AIChatDemo />;
-    case 'auth-flow':
-      return <AuthFlowDemo />;
-    case 'error-boundary':
-      return <ErrorBoundaryDemo />;
-    case 'media-capture':
-      return <MediaCaptureDemo />;
-    case 'files-share':
-      return <FilesShareDemo />;
-    case 'charts':
-      return <ChartsDemo />;
-    case 'content-display':
-      return <ContentDemo />;
-    case 'planning':
-      return <PlanningDemo />;
-    case 'data-lists':
-      return <DataListsDemo />;
-    case 'tree-transfer':
-      return <TreeTransferDemo />;
-    case 'filters':
-      return <FiltersDemo />;
-    case 'navigation-steps':
-      return <NavigationStepsDemo />;
-    case 'date-pickers':
-      return <DatePickersDemo />;
-    case 'navigation-shell':
-      return <NavigationShellDemo />;
-    case 'layout-helpers':
-      return <LayoutHelpersDemo />;
-    case 'overlay-popovers':
-      return <OverlayPopoversDemo />;
-    case 'overlay-status':
-      return <OverlayStatusDemo />;
-    case 'overlay-dialogs':
-      return <OverlayDialogsDemo />;
-    case 'toast-notifications':
-      return <ToastNotificationsDemo />;
-    case 'form-selects':
-      return <FormSelectsDemo />;
-    case 'sliders':
-      return <SlidersDemo />;
-    case 'android-platform':
-      return <AndroidPlatformDemo />;
-    case 'ios-native':
-      return <IOSNativeDemo />;
-    case 'screens-pages':
-      return <ScreensPagesDemo />;
-  }
+  const Demo = DEMO_COMPONENTS[slug];
+  return (
+    <View style={styles.wrapper}>
+      <Demo />
+    </View>
+  );
 }

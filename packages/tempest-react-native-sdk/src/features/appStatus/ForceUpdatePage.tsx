@@ -1,16 +1,13 @@
 import { useEffect } from 'react';
-import { BackHandler, Linking, Platform, View } from 'react-native';
+import { BackHandler, Linking, Platform } from 'react-native';
 
-import { ScreenLayout } from '../../layouts/ScreenLayout';
 import { Button } from '../../shared/components/ui/Button';
-import { EmptyState } from '../../shared/components/ui/EmptyState';
 import { Icon } from '../../shared/components/ui/Icon';
 import { ThemedText } from '../../shared/components/ui/ThemedText';
-import { useStyles } from '../../shared/hooks/useStyles';
 import { useTheme } from '../../shared/hooks/useTheme';
+import { StatusPage } from '../statusPage';
 
 import { getNativeAppVersion, reloadOtaUpdate } from './runtime';
-import { createStyles } from './styles.module';
 import type { ForceUpdatePageProps } from './types';
 
 const DEFAULT_TITLE = 'Atualização necessária';
@@ -41,7 +38,6 @@ export function ForceUpdatePage({
   onError,
   style,
 }: ForceUpdatePageProps) {
-  const styles = useStyles(createStyles);
   const theme = useTheme();
   const installedVersion = currentVersion ?? getNativeAppVersion();
   const resolvedIcon =
@@ -84,10 +80,13 @@ export function ForceUpdatePage({
   };
 
   return (
-    <ScreenLayout style={style} contentContainerStyle={styles.container}>
-      <EmptyState icon={resolvedIcon} title={title} description={description} />
-      {installedVersion || minimumVersion ? (
-        <View style={styles.metaBadge}>
+    <StatusPage
+      style={style}
+      icon={resolvedIcon}
+      title={title}
+      description={description}
+      meta={
+        installedVersion || minimumVersion ? (
           <ThemedText type="caption" themeColor="textMuted">
             {[
               installedVersion ? `Atual: ${installedVersion}` : null,
@@ -96,14 +95,16 @@ export function ForceUpdatePage({
               .filter(Boolean)
               .join(' · ')}
           </ThemedText>
-        </View>
-      ) : null}
-      <View style={styles.actions}>
-        <Button label={updateLabel} onPress={() => void handleUpdate()} variant="primary" size="md" />
-        {dismissible && onDismiss ? (
-          <Button label={dismissLabel} onPress={onDismiss} variant="secondary" size="md" />
-        ) : null}
-      </View>
-    </ScreenLayout>
+        ) : undefined
+      }
+      actions={
+        <>
+          <Button label={updateLabel} onPress={() => void handleUpdate()} variant="primary" size="md" />
+          {dismissible && onDismiss ? (
+            <Button label={dismissLabel} onPress={onDismiss} variant="secondary" size="md" />
+          ) : null}
+        </>
+      }
+    />
   );
 }
