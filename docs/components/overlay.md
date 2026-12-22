@@ -605,7 +605,9 @@ devolvido mesmo assim).
     Se o app usa `AppProviders` de `tempest-react-native-sdk`, ele já monta um
     `ToastProvider` em `bottom-center` e `useToast` funciona em qualquer tela. Com só o
     `TempestProvider`, monte o seu. Fora de um provider, `useToast()` lança
-    `Error('useToast must be used inside a <ToastProvider>')`.
+    `MissingProviderError` (de `tempest-react-native-sdk/ui`), com `hook: 'useToast'`,
+    `provider: 'ToastProvider'` e a mensagem `useToast must be used inside a <ToastProvider>`.
+    No web é um `Error` comum com a mesma mensagem.
 
     As props do `ToastProvider` montado chegam pela prop `toast` do `AppProviders`
     (`position` continua `bottom-center` se você não passar outra). Para tirar a faixa

@@ -76,7 +76,9 @@ Todas as funções aceitam as opções de codificação `EncodeOptions`:
 !!! warning "`pad` vira `contain` no Android e no iOS"
     O `extent` do `expo-image-manipulator` só existe no web, então no celular `pad` se
     comporta como `contain` e a saída **não** tem o tamanho exato da caixa. Se você precisa
-    de um quadrado exato, use `cover` (corta) ou `fill` (estica).
+    de um quadrado exato, use `cover` (corta) ou `fill` (estica). O `expo-image-manipulator`
+    nativo não tem outra operação que aumente a tela, então o SDK não tem como desenhar as
+    faixas; em build de desenvolvimento ele avisa uma vez com `console.warn`.
 
 `layoutResize(source, box, fit, withoutEnlargement)` é a conta por trás do `resizeImage`,
 exportada para quem quer saber o tamanho final sem processar a imagem.
@@ -119,8 +121,10 @@ O `CompressedImage` devolvido é um `ProcessedImage` mais `quality` (a qualidade
     `withinBudget: false` em vez de lançar. Diminua `width`/`height` e tente de novo.
 
 !!! warning "PNG ignora a qualidade"
-    Com `type: 'image/png'` a busca binária não muda nada. Para caber num orçamento, use JPEG
-    ou WebP.
+    O PNG é sem perda e o codificador ignora `quality`, então com `type: 'image/png'` a
+    função codifica **uma vez** (`attempts: 1`, `quality` = `maxQuality`) em vez de repetir a
+    mesma codificação numa busca binária, e `withinBudget` diz se coube. Para caber num
+    orçamento, diminua `width`/`height` ou use JPEG ou WebP.
 
 ## Cortar, girar, espelhar, reencodar
 
@@ -265,6 +269,7 @@ export async function toAvif(photoUri: string) {
 - A entrada é um URI e a saída traz `uri` e `base64`.
 - `resizeImage` para caber numa caixa, `compressToTarget` para caber num orçamento de bytes,
   `createThumbnails` para várias saídas de uma decodificação.
-- `pad` vira `contain` no celular; `image/avif` lança `UnsupportedImageTypeError`.
+- `pad` vira `contain` no celular (com aviso em desenvolvimento); PNG é codificado uma vez
+  só no `compressToTarget`; `image/avif` lança `UnsupportedImageTypeError`.
 - Toda operação apaga o EXIF, GPS incluído.
 - Para alimentar o [`/vision`](vision.md), reduza a foto aqui antes de decodificar os pixels.

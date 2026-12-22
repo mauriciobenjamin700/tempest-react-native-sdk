@@ -1,6 +1,7 @@
 import type { ImageManipulatorContext } from 'expo-image-manipulator';
 import { Platform } from 'react-native';
 
+import { isDevBuild } from '../utils/devMode';
 import { renderImage, withImage } from './engine';
 import type { CropRect, EncodeOptions, ImageInfo, ImageSource, ProcessedImage, ResizeFit, ResizeOptions } from './types';
 
@@ -64,12 +65,31 @@ export function layoutResize(
   };
 }
 
+let warnedPad = false;
+
+/**
+ * Say once, in development, that `pad` cannot letterbox on this platform.
+ *
+ * `expo-image-manipulator` implements `extent` on web only and has no other
+ * way to grow the canvas, so on Android/iOS the result is the `contain`
+ * image, without the filled bands, and smaller than the box.
+ */
+function warnPadUnsupported(): void {
+  if (warnedPad || !isDevBuild()) return;
+  warnedPad = true;
+  console.warn(
+    '[imaging] resizeImage fit "pad" cannot letterbox on Android/iOS (expo-image-manipulator ' +
+      'has no native extent), so it returns the "contain" image without the background bands. ' +
+      'Draw the bands in the layout, or pad on the server.',
+  );
+}
+
 /**
  * Resize (and re-encode) an image into a box with `contain`, `cover`, `fill`
  * or `pad`, never upscaling unless `withoutEnlargement: false`. Same options
  * as the web SDK; `pad` letterboxes only on web (`extent` is web-only in
- * `expo-image-manipulator`) and behaves like `contain` on Android/iOS.
- * Re-encoding drops EXIF, GPS included.
+ * `expo-image-manipulator`) and behaves like `contain` on Android/iOS, where
+ * a development build warns once. Re-encoding drops EXIF, GPS included.
  *
  * @param source - The image URI.
  * @param options - Box, fit and encoding.
@@ -89,7 +109,11 @@ export function resizeImage(source: ImageSource, options: ResizeOptions = {}): P
       if (fit === 'cover') {
         return resized.crop({ originX: -draw.x, originY: -draw.y, width: surface.width, height: surface.height });
       }
-      if (fit === 'pad' && Platform.OS === 'web') {
+      if (fit === 'pad') {
+        if (Platform.OS !== 'web') {
+          warnPadUnsupported();
+          return resized;
+        }
         return resized.extent({
           originX: -draw.x,
           originY: -draw.y,

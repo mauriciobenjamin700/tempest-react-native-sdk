@@ -49,7 +49,9 @@ export interface CreateWebSocketOptions<T> {
   silenceTimeout?: number;
   /**
    * Suspend the retry schedule while the device is offline and resume when it
-   * comes back. Default: true.
+   * comes back. Default: true. On Android/iOS it reads the optional peer
+   * `expo-network`, loaded only when this is on; without it the device counts
+   * as always online and a development build warns once.
    */
   waitForOnline?: boolean;
   /** Ping interval (ms). Default: 0 (disabled). Leave off against `tempest-fastapi-sdk`. */

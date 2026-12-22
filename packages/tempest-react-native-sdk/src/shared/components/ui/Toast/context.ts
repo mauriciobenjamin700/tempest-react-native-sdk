@@ -1,5 +1,7 @@
 import { createContext, type ReactNode, useContext } from 'react';
 
+import { MissingProviderError } from '../../../utils/missingProviderError';
+
 /**
  * Tone of a toast. `'error'` is the canonical name (the web SDK
  * `ToastVariant`); `'danger'` is accepted as an alias so the tone name used
@@ -88,12 +90,12 @@ export const ToastContext = createContext<ToastApi | null>(null);
  * Access the toast API. Must be used inside a `ToastProvider`.
  *
  * @returns Methods to show and dismiss toasts.
- * @throws Error when called outside a `ToastProvider`.
+ * @throws {MissingProviderError} When called outside a `ToastProvider`.
  */
 export function useToast(): ToastApi {
   const ctx = useContext(ToastContext);
   if (!ctx) {
-    throw new Error('useToast must be used inside a <ToastProvider>');
+    throw new MissingProviderError('useToast', 'ToastProvider');
   }
   return ctx;
 }

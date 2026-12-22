@@ -23,7 +23,7 @@ Each section is one entry point of the package. Import only from the subpath you
 | [`tempest-react-native-sdk/error-boundary`](#tempest-react-native-sdkerror-boundary) | `ErrorBoundary` and `useErrorHandler`. | 4 |
 | [`tempest-react-native-sdk/feature-flags`](#tempest-react-native-sdkfeature-flags) | Feature flags with in-memory, GrowthBook and LaunchDarkly adapters. | 12 |
 | [`tempest-react-native-sdk/forms`](#tempest-react-native-sdkforms) | Forms: `useForm`, `FormField`, validation, Zod and masked inputs. | 83 |
-| [`tempest-react-native-sdk/geo`](#tempest-react-native-sdkgeo) | Geolocation, routing math and trajectory map. | 79 |
+| [`tempest-react-native-sdk/geo`](#tempest-react-native-sdkgeo) | Geolocation, routing math and trajectory map. | 81 |
 | [`tempest-react-native-sdk/hooks`](#tempest-react-native-sdkhooks) | Utility and native capability hooks (camera, network, clipboard, notifications...). | 116 |
 | [`tempest-react-native-sdk/http`](#tempest-react-native-sdkhttp) | Typed HTTP client, errors, retry, uploads and resumable uploads. | 49 |
 | [`tempest-react-native-sdk/i18n`](#tempest-react-native-sdki18n) | Internationalization: `I18nProvider`, `useTranslate`, device locale. | 19 |
@@ -45,10 +45,10 @@ Each section is one entry point of the package. Import only from the subpath you
 | [`tempest-react-native-sdk/speech`](#tempest-react-native-sdkspeech) | Speech synthesis (text-to-speech). | 12 |
 | [`tempest-react-native-sdk/sse`](#tempest-react-native-sdksse) | Server-Sent Events with reconnection. | 15 |
 | [`tempest-react-native-sdk/store`](#tempest-react-native-sdkstore) | Minimal reactive store with selectors. | 10 |
-| [`tempest-react-native-sdk/tabular`](#tempest-react-native-sdktabular) | Compact tabular model inference. | 48 |
+| [`tempest-react-native-sdk/tabular`](#tempest-react-native-sdktabular) | Compact tabular model inference. | 49 |
 | [`tempest-react-native-sdk/telemetry`](#tempest-react-native-sdktelemetry) | Telemetry and error reporting (PostHog, Sentry, console). | 28 |
 | [`tempest-react-native-sdk/testing`](#tempest-react-native-sdktesting) | Test helpers: render with providers and mock handlers. | 9 |
-| [`tempest-react-native-sdk/ui`](#tempest-react-native-sdkui) | The design system: every visual component plus `useToast`. | 500 |
+| [`tempest-react-native-sdk/ui`](#tempest-react-native-sdkui) | The design system: every visual component plus `useToast`. | 501 |
 | [`tempest-react-native-sdk/utils`](#tempest-react-native-sdkutils) | General utilities: strings, numbers, dates, masks, `HttpClient`. | 92 |
 | [`tempest-react-native-sdk/vision`](#tempest-react-native-sdkvision) | Computer vision post-processing (YOLO, NMS, labels). | 118 |
 | [`tempest-react-native-sdk/webrtc`](#tempest-react-native-sdkwebrtc) | WebRTC tuning and metrics (bitrate, Opus, link quality). | 70 |
@@ -286,9 +286,9 @@ Geolocation, routing math and trajectory map.
 
 **Functions** (21): `bearingDeg`, `boundingBox`, `boundsCenter`, `clampLatitude`, `createOSRMBackend`, `createPositionTracker`, `createRoadGraph`, `createRoadMatcher`, `estimateTravel`, `expandBounds`, `fitProjection`, `haversineKm`, `isCoordinate`, `isValidLatitude`, `isValidLongitude`, `matchToRoads`, `normalizeLongitude`, `pathLengthKm`, `projectMercator`, `toRadians`, `unprojectMercator`
 
-**Constants** (8): `DEFAULT_CAR_SPEED_KMH`, `DEFAULT_CIRCUITY_FACTOR`, `DEFAULT_MODE_DURATION_FACTORS`, `EARTH_RADIUS_KM`, `POSITION_PERMISSION_DENIED`, `POSITION_UNAVAILABLE`, `ROAD_MATCHER_DEFAULT_LAG`, `ROAD_MATCH_DEFAULTS`
+**Constants** (9): `DEFAULT_CAR_SPEED_KMH`, `DEFAULT_CIRCUITY_FACTOR`, `DEFAULT_MODE_DURATION_FACTORS`, `EARTH_RADIUS_KM`, `POSITION_PERMISSION_DENIED`, `POSITION_TIMEOUT`, `POSITION_UNAVAILABLE`, `ROAD_MATCHER_DEFAULT_LAG`, `ROAD_MATCH_DEFAULTS`
 
-**Types** (44): `CommittedMatch`, `Coordinate`, `CreatePositionTrackerOptions`, `CreateRoadGraphInput`, `CreateRoadMatcherOptions`, `EstimateTravelOptions`, `FitProjectionOptions`, `FittedProjection`, `GeoBounds`, `GeoMarker`, `GeolocationCoords`, `GeolocationError`, `GeolocationState`, `LiveRouteLegendItem`, `LiveRouteLegendSymbol`, `LiveRouteMapLegendProps`, `LiveRouteMapProps`, `LiveRouteMarker`, `LiveRouteMarkerKind`, `LiveVehicle`, `MatchToRoadsOptions`, `MatchedFix`, `MatchedRoute`, `MercatorPoint`, `OSRMBackendOptions`, `PixelPoint`, `PositionTracker`, `PositionTrackerError`, `RoadEdge`, `RoadFix`, `RoadGraph`, `RoadMatchResult`, `RoadMatcher`, `RoadMatcherUpdate`, `RoadTraversal`, `RoutingBackend`, `TrackPoint`, `TrackerStatus`, `TrajectoryMapProps`, `TravelEstimate`, `TravelMode`, `UseGeolocationOptions`, `UsePositionTrackerOptions`, `UsePositionTrackerResult`
+**Types** (45): `CommittedMatch`, `Coordinate`, `CreatePositionTrackerOptions`, `CreateRoadGraphInput`, `CreateRoadMatcherOptions`, `EstimateTravelOptions`, `FitProjectionOptions`, `FittedProjection`, `GeoBounds`, `GeoMarker`, `GeolocationCoords`, `GeolocationError`, `GeolocationErrorCode`, `GeolocationState`, `LiveRouteLegendItem`, `LiveRouteLegendSymbol`, `LiveRouteMapLegendProps`, `LiveRouteMapProps`, `LiveRouteMarker`, `LiveRouteMarkerKind`, `LiveVehicle`, `MatchToRoadsOptions`, `MatchedFix`, `MatchedRoute`, `MercatorPoint`, `OSRMBackendOptions`, `PixelPoint`, `PositionTracker`, `PositionTrackerError`, `RoadEdge`, `RoadFix`, `RoadGraph`, `RoadMatchResult`, `RoadMatcher`, `RoadMatcherUpdate`, `RoadTraversal`, `RoutingBackend`, `TrackPoint`, `TrackerStatus`, `TrajectoryMapProps`, `TravelEstimate`, `TravelMode`, `UseGeolocationOptions`, `UsePositionTrackerOptions`, `UsePositionTrackerResult`
 
 ## `tempest-react-native-sdk/hooks`
 
@@ -620,7 +620,7 @@ Compact tabular model inference.
 
 **Optional peers needed:** `expo-crypto`, `onnxruntime-react-native`
 
-**Components and classes** (11): `CompactFormatError`, `CompactPredictor`, `FeatureShapeError`, `InferenceError`, `ModelFetchError`, `ModelIntegrityUnavailableError`, `ModelLoadError`, `OrtRuntimeUnavailableError`, `TabularError`, `TabularPredictor`, `UnsupportedGraphError`
+**Components and classes** (12): `CompactFormatError`, `CompactPredictor`, `FeatureShapeError`, `InferenceError`, `ModelFetchError`, `ModelIntegrityUnavailableError`, `ModelLoadError`, `OrtRuntimeUnavailableError`, `PredictorNotReadyError`, `TabularError`, `TabularPredictor`, `UnsupportedGraphError`
 
 **Hooks** (1): `useTabularPredictor`
 
@@ -668,7 +668,7 @@ The design system: every visual component plus `useToast`.
 
 **Optional peers needed:** none besides the required ones.
 
-**Components and classes** (128): `AIChat`, `AIChatComposer`, `AIChatTurn`, `Accordion`, `Alert`, `AppBar`, `AppShell`, `AspectRatio`, `AuthForm`, `AuthPage`, `Avatar`, `AvatarGroup`, `Badge`, `Banner`, `BarList`, `Button`, `Calendar`, `Card`, `Carousel`, `Center`, `Chat`, `ChatBubble`, `ChatComposer`, `Checkbox`, `ChipInput`, `CodeBlock`, `Collapsible`, `Combobox`, `ConditionalWrapper`, `ConfirmDialog`, `Container`, `ContextMenu`, `CopyButton`, `DataList`, `DatePicker`, `DateRangePicker`, `DescriptionList`, `Divider`, `Drawer`, `DropdownMenu`, `EmptyState`, `ErrorState`, `ErrorText`, `ExternalLink`, `FilterBar`, `FilterPanel`, `FloatingActionButton`, `For`, `ForgotPasswordForm`, `Form`, `FormActions`, `FormRow`, `FormSection`, `Grid`, `Hide`, `Icon`, `IconPicker`, `Image`, `Input`, `Kanban`, `Label`, `Lightbox`, `ListSection`, `ListTile`, `LoginForm`, `Markdown`, `Masonry`, `Modal`, `ModalsProvider`, `Money`, `MultiSelect`, `NavigationRail`, `NotificationCenter`, `Page`, `Pagination`, `PasswordInput`, `PinInput`, `Popover`, `Progress`, `QRCapacityError`, `QRCode`, `Radio`, `RadioGroup`, `RangeSlider`, `RatingStars`, `RefreshIndicator`, `RelativeTime`, `ResetPasswordForm`, `SafeArea`, `Scheduler`, `SearchBar`, `SectionHeader`, `SegmentedControl`, `Select`, `Show`, `Sidebar`, `SignUpForm`, `SignaturePad`, `Skeleton`, `Slider`, `Spacer`, `Sparkline`, `Spinner`, `Stack`, `Stat`, `Stepper`, `StepperInput`, `Switch`, `SyncStatusBadge`, `Tabs`, `Tag`, `Textarea`, `ThemedText`, `ThemedView`, `TimePicker`, `Timeline`, `ToastProvider`, `Toggle`, `ToggleGroup`, `ToggleGroupItem`, `Tooltip`, `Tour`, `TourTarget`, `Transfer`, `TreeView`, `TruncateText`, `VirtualList`, `Wizard`
+**Components and classes** (129): `AIChat`, `AIChatComposer`, `AIChatTurn`, `Accordion`, `Alert`, `AppBar`, `AppShell`, `AspectRatio`, `AuthForm`, `AuthPage`, `Avatar`, `AvatarGroup`, `Badge`, `Banner`, `BarList`, `Button`, `Calendar`, `Card`, `Carousel`, `Center`, `Chat`, `ChatBubble`, `ChatComposer`, `Checkbox`, `ChipInput`, `CodeBlock`, `Collapsible`, `Combobox`, `ConditionalWrapper`, `ConfirmDialog`, `Container`, `ContextMenu`, `CopyButton`, `DataList`, `DatePicker`, `DateRangePicker`, `DescriptionList`, `Divider`, `Drawer`, `DropdownMenu`, `EmptyState`, `ErrorState`, `ErrorText`, `ExternalLink`, `FilterBar`, `FilterPanel`, `FloatingActionButton`, `For`, `ForgotPasswordForm`, `Form`, `FormActions`, `FormRow`, `FormSection`, `Grid`, `Hide`, `Icon`, `IconPicker`, `Image`, `Input`, `Kanban`, `Label`, `Lightbox`, `ListSection`, `ListTile`, `LoginForm`, `Markdown`, `Masonry`, `MissingProviderError`, `Modal`, `ModalsProvider`, `Money`, `MultiSelect`, `NavigationRail`, `NotificationCenter`, `Page`, `Pagination`, `PasswordInput`, `PinInput`, `Popover`, `Progress`, `QRCapacityError`, `QRCode`, `Radio`, `RadioGroup`, `RangeSlider`, `RatingStars`, `RefreshIndicator`, `RelativeTime`, `ResetPasswordForm`, `SafeArea`, `Scheduler`, `SearchBar`, `SectionHeader`, `SegmentedControl`, `Select`, `Show`, `Sidebar`, `SignUpForm`, `SignaturePad`, `Skeleton`, `Slider`, `Spacer`, `Sparkline`, `Spinner`, `Stack`, `Stat`, `Stepper`, `StepperInput`, `Switch`, `SyncStatusBadge`, `Tabs`, `Tag`, `Textarea`, `ThemedText`, `ThemedView`, `TimePicker`, `Timeline`, `ToastProvider`, `Toggle`, `ToggleGroup`, `ToggleGroupItem`, `Tooltip`, `Tour`, `TourTarget`, `Transfer`, `TreeView`, `TruncateText`, `VirtualList`, `Wizard`
 
 **Hooks** (3): `useModals`, `useOptionLabels`, `useToast`
 

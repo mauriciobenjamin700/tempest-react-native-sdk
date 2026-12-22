@@ -1,5 +1,5 @@
 import { isOrtRuntimeAvailable } from '../onnx/runtime';
-import { fetchModelBytes, type ModelCacheOptions } from './cache';
+import { cacheOptionsFor, fetchModelBytes, type ModelCacheOptions } from './cache';
 import { CompactPredictor } from './compact';
 import { ModelFetchError } from './exceptions';
 import { TabularPredictor } from './predictor';
@@ -106,6 +106,14 @@ export interface LoadEdgePackageOptions extends TabularPredictorOptions {
   readonly verifyIntegrity?: boolean;
   /** Which reader to use. Defaults to `"auto"`. */
   readonly runtime?: TabularRuntime | 'auto';
+  /**
+   * `fetch` options (headers, credentials) sent with every request of the
+   * load: the manifest, the model bytes, and the download `TabularPredictor`
+   * or `CompactPredictor` does when `cache: false` and `verifyIntegrity: false`
+   * hand them the URL. A `requestInit` inside a `cache` object wins for the
+   * model bytes.
+   */
+  readonly requestInit?: RequestInit;
 }
 
 /**
@@ -268,12 +276,30 @@ async function verifyModelIntegrity(
   return true;
 }
 
-async function fetchUncachedBytes(url: string): Promise<Uint8Array> {
-  const response = await fetch(url);
+/**
+ * Download model bytes without touching the cache.
+ *
+ * @param url The model URL.
+ * @param requestInit `fetch` options.
+ * @returns The bytes.
+ * @throws {ModelFetchError} When the request fails, including a network
+ *   failure (`TypeError: Network request failed`), kept as `cause`.
+ */
+async function fetchUncachedBytes(url: string, requestInit?: RequestInit): Promise<Uint8Array> {
+  let response: Response;
+  try {
+    response = await fetch(url, requestInit);
+  } catch (error) {
+    throw new ModelFetchError(`Could not download model at ${url}`, { cause: error });
+  }
   if (!response.ok) {
     throw new ModelFetchError(`Could not download model at ${url}: ${response.status} ${response.statusText}`);
   }
-  return new Uint8Array(await response.arrayBuffer());
+  try {
+    return new Uint8Array(await response.arrayBuffer());
+  } catch (error) {
+    throw new ModelFetchError(`Could not read the model body at ${url}`, { cause: error });
+  }
 }
 
 async function verifiedModelBytes(
@@ -373,7 +399,7 @@ export async function loadEdgePackage(
   directoryUrl: string,
   options: LoadEdgePackageOptions = {},
 ): Promise<LoadedEdgePackage> {
-  const manifest = await fetchEdgeManifest(directoryUrl);
+  const manifest = await fetchEdgeManifest(directoryUrl, options.requestInit);
   const base = baseDirectoryUrl(directoryUrl);
   const { runtime, fallbackReason } = chooseRuntime(manifest, options.runtime ?? 'auto');
   const { file, sha256, bytes } = fileFor(manifest, runtime);
@@ -384,7 +410,7 @@ export async function loadEdgePackage(
   let source: string | Uint8Array;
   if (cache === false) {
     if (verifyIntegrity) {
-      const bytesData = await fetchUncachedBytes(modelUrl);
+      const bytesData = await fetchUncachedBytes(modelUrl, options.requestInit);
       const valid = await verifyModelIntegrity(bytesData, bytes, sha256, modelUrl);
       if (!valid) {
         throw new ModelFetchError(
@@ -400,18 +426,19 @@ export async function loadEdgePackage(
       modelUrl,
       bytes,
       sha256,
-      typeof cache === 'object' ? cache : {},
+      cacheOptionsFor(cache, options.requestInit),
       verifyIntegrity,
     );
   }
 
   const predictor: PredictorLike =
     runtime === 'compact'
-      ? await CompactPredictor.create(source)
+      ? await CompactPredictor.create(source, options.requestInit)
       : await TabularPredictor.create(source, {
           providers: options.providers,
           warmup: options.warmup,
           sessionOptions: options.sessionOptions,
+          requestInit: options.requestInit,
         });
 
   const classes = manifest.output.classes;

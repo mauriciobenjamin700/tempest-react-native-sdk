@@ -177,14 +177,18 @@ function asRunError(error: unknown): Error {
  * Turn a source into what the runtime loads.
  *
  * @param source URL, path or bytes.
+ * @param requestInit `fetch` options for a URL.
  * @returns A path, or bytes.
  * @throws {@link ModelFetchError} When a URL cannot be downloaded.
  */
-async function resolveSource(source: TabularModelSource): Promise<string | Uint8Array> {
+async function resolveSource(
+  source: TabularModelSource,
+  requestInit: RequestInit | undefined,
+): Promise<string | Uint8Array> {
   if (typeof source !== 'string') return asBytes(source);
   if (!isRemoteModel(source)) return source;
   try {
-    return await downloadModel(source);
+    return await downloadModel(source, requestInit);
   } catch (error) {
     throw new ModelFetchError(`Failed to download the model: ${source}`, { cause: error });
   }
@@ -212,7 +216,8 @@ export class TabularPredictor {
    * @param source An `http(s)` URL (downloaded, not cached — use
    *   `useTabularPredictor` or `fetchModelBytes` for caching), a local file
    *   path, or the model bytes.
-   * @param options Providers, warm-up and pass-through session options.
+   * @param options Providers, warm-up, `fetch` options for a URL and
+   *   pass-through session options.
    * @returns The predictor.
    * @throws {@link ModelLoadError} When the runtime is missing or the model
    *   cannot be loaded.
@@ -225,7 +230,7 @@ export class TabularPredictor {
   ): Promise<TabularPredictor> {
     const providers = options.providers ?? DEFAULT_TABULAR_PROVIDERS;
     const runtime = loadRuntime();
-    const model = await resolveSource(source);
+    const model = await resolveSource(source, options.requestInit);
     const sessionOptions = {
       ...(options.sessionOptions ?? {}),
       executionProviders: [...providers],
@@ -258,7 +263,7 @@ export class TabularPredictor {
       providers,
     });
 
-    if (options.warmup !== false) await predictor.warmUp();
+    if (options.warmup !== false) await predictor.warmup();
     return predictor;
   }
 
@@ -270,8 +275,10 @@ export class TabularPredictor {
    * expects another dtype or a categorical encoding, which says nothing about
    * the real rows; the only cost is that the first real call pays the lazy
    * initialization it would have paid anyway.
+   *
+   * Spelled like `warmup()` of the `/vision` tasks and the `warmup` option.
    */
-  async warmUp(): Promise<void> {
+  async warmup(): Promise<void> {
     const features = this.info.numFeatures;
     if (features === null) return;
     try {
@@ -279,6 +286,16 @@ export class TabularPredictor {
     } catch {
       return;
     }
+  }
+
+  /**
+   * Alias of {@link warmup}, the spelling of the web SDK.
+   *
+   * @deprecated Use {@link warmup}, the spelling the `/vision` tasks and the
+   *   `warmup` option use. Kept for source compatibility.
+   */
+  async warmUp(): Promise<void> {
+    await this.warmup();
   }
 
   /**

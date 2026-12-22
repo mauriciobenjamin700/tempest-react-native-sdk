@@ -75,7 +75,9 @@ Every function accepts the `EncodeOptions`:
 !!! warning "`pad` becomes `contain` on Android and iOS"
     `expo-image-manipulator`'s `extent` only exists on web, so on a phone `pad` behaves like
     `contain` and the output does **not** have the box's exact size. If you need an exact
-    square, use `cover` (crops) or `fill` (stretches).
+    square, use `cover` (crops) or `fill` (stretches). Native `expo-image-manipulator` has
+    no other operation that grows the canvas, so the SDK cannot draw the bands; a development
+    build warns once with `console.warn`.
 
 `layoutResize(source, box, fit, withoutEnlargement)` is the math behind `resizeImage`,
 exported for anyone who wants the final size without processing the image.
@@ -118,8 +120,10 @@ on), `attempts` (how many encodes) and `withinBudget`.
     `withinBudget: false` instead of throwing. Lower `width`/`height` and try again.
 
 !!! warning "PNG ignores quality"
-    With `type: 'image/png'` the binary search changes nothing. To fit a budget, use JPEG or
-    WebP.
+    PNG is lossless and its encoder ignores `quality`, so with `type: 'image/png'` the
+    function encodes **once** (`attempts: 1`, `quality` = `maxQuality`) instead of repeating
+    the same encode in a binary search, and `withinBudget` says whether it fits. To fit a
+    budget, lower `width`/`height` or use JPEG or WebP.
 
 ## Crop, rotate, mirror, re-encode
 
@@ -264,6 +268,7 @@ export async function toAvif(photoUri: string) {
 - Input is a URI and the output carries `uri` and `base64`.
 - `resizeImage` to fit a box, `compressToTarget` to fit a byte budget, `createThumbnails` for
   several outputs from one decode.
-- `pad` becomes `contain` on a phone; `image/avif` throws `UnsupportedImageTypeError`.
+- `pad` becomes `contain` on a phone (with a development warning); `compressToTarget`
+  encodes a PNG once; `image/avif` throws `UnsupportedImageTypeError`.
 - Every operation drops EXIF, GPS included.
 - To feed [`/vision`](vision.md), shrink the photo here before decoding its pixels.

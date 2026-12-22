@@ -1,6 +1,12 @@
-import * as Location from 'expo-location';
+import type * as Location from 'expo-location';
 
 import { haversineKm } from './distance';
+import { locationModule } from './location-runtime';
+import {
+  type GeolocationErrorCode,
+  POSITION_PERMISSION_DENIED,
+  POSITION_UNAVAILABLE,
+} from './position-error';
 import type { TrackPoint } from './types';
 
 /**
@@ -12,20 +18,18 @@ import type { TrackPoint } from './types';
  */
 export type TrackerStatus = 'idle' | 'tracking' | 'error';
 
-/** `PositionTrackerError.code` of a refused location permission. */
-export const POSITION_PERMISSION_DENIED = 1;
-
-/** `PositionTrackerError.code` of a reading the device could not produce. */
-export const POSITION_UNAVAILABLE = 2;
-
 /**
  * Error reported by the tracker. Mirrors the shape of the browser's
  * `GeolocationPositionError` (`code` 1 = permission denied, 2 = unavailable) so
  * code written against the web SDK keeps branching on `code === 1`.
  */
 export interface PositionTrackerError {
-  /** `1` for a refused permission (terminal), `2` for a lost signal. */
-  code: number;
+  /**
+   * {@link POSITION_PERMISSION_DENIED} for a refused permission (terminal),
+   * {@link POSITION_UNAVAILABLE} for a lost signal or a missing
+   * `expo-location`. Same type as `GeolocationError.code` of `useGeolocation`.
+   */
+  code: GeolocationErrorCode;
   /** Human-readable reason from the platform. */
   message: string;
 }
@@ -55,6 +59,10 @@ export interface CreatePositionTrackerOptions {
    * web SDK takes the browser `PositionOptions` here; on Android/iOS/web this is
    * `LocationOptions` (`accuracy`, `timeInterval`, `distanceInterval`).
    * Default: `{ accuracy: Accuracy.High }`.
+   *
+   * `expo-location` is loaded on `start()`, not at import: without it the
+   * tracker reports {@link POSITION_UNAVAILABLE} instead of breaking the
+   * import of `/geo`.
    */
   positionOptions?: Location.LocationOptions;
   /** Called with the full trajectory each time a point is added. */
@@ -103,7 +111,7 @@ export function createPositionTracker(options: CreatePositionTrackerOptions = {}
   const {
     minDistanceKm = 0.005,
     maxPoints = Infinity,
-    positionOptions = { accuracy: Location.Accuracy.High },
+    positionOptions,
     onUpdate,
     onPoint,
     onError,
@@ -161,15 +169,16 @@ export function createPositionTracker(options: CreatePositionTrackerOptions = {}
 
   async function begin(current: number): Promise<void> {
     try {
-      const permission = await Location.requestForegroundPermissionsAsync();
+      const expoLocation = locationModule();
+      const permission = await expoLocation.requestForegroundPermissionsAsync();
       if (current !== session) return;
       if (!permission.granted) {
         release();
         fail({ code: POSITION_PERMISSION_DENIED, message: 'Location permission denied.' });
         return;
       }
-      const watch = await Location.watchPositionAsync(
-        positionOptions,
+      const watch = await expoLocation.watchPositionAsync(
+        positionOptions ?? { accuracy: expoLocation.Accuracy.High },
         (location) => {
           if (current === session) handlePosition(location);
         },

@@ -48,6 +48,12 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `Input` names its `TextInput` by `label`, hints it with `error` (else `helperText`) and accepts `disabled` as an alias of `editable={false}`, like `Textarea` and `PasswordInput`. (#97)
 - `Drawer` takes `aria-label` for a panel without a text title; `SegmentedControl` takes `aria-label` for the group and `disabled` per option; `MaterialFloatingActionButton` reads `aria-label` and warns in development when an icon-only FAB has no accessible name. (#97)
 - `EmptyState` takes an `action` node (web name; it wins over `actionLabel`/`onAction`) and node `title`/`description`; `Card` takes `title`, `actions` and `footer`, moving the padding into header, body and footer sections. (#97)
+- `requestInit` on `loadEdgePackage`, `TabularPredictor.create` and `useTabularPredictor` in `tempest-react-native-sdk/tabular`: `fetch` options (headers, credentials) sent with the manifest, the model bytes and the predictor download, so a model behind an authenticated endpoint loads; a `requestInit` inside `cache` wins for the model bytes. (#98)
+- `PredictorNotReadyError` (a `TabularError`) in `tempest-react-native-sdk/tabular` and `TabularPredictor.warmup()`. (#98)
+- `MissingProviderError` (with `hook` and `provider`) in `tempest-react-native-sdk/ui`, thrown by `useToast` outside a `ToastProvider`. (#98)
+- `POSITION_TIMEOUT` and the `GeolocationErrorCode` type (`1 | 2 | 3`) in `tempest-react-native-sdk/geo`, shared by `GeolocationError.code` and `PositionTrackerError.code`. (#98)
+- `permission-blocked` in `CameraCaptureErrorCode` (`tempest-react-native-sdk/camera`), for a permission only the system settings can grant. (#98)
+- `check:sdk-boundary` fails on a top-level value import of `onnxruntime-react-native`, `react-native-webrtc`, `expo-location` or `expo-network`. (#98)
 
 ### Changed
 
@@ -70,6 +76,16 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `useBreakpoint` (`/hooks`) and the layout components (`Show`, `Hide`, `Stack`, `Grid`, `AppShell`, `Pagination`, `Stepper`) share one implementation; the public hook now reports width `0` (`xs`) during web SSR and the first hydration pass, as the components already did, so server and client markup match. (#97)
 
 - `ConfirmDialog` builds its confirm button from `Button` `variant` and `loading`: while loading the spinner now sits over the label (painted out, still the accessible name) instead of next to it, and the button is no longer dimmed. (#97)
+- **Breaking:** loading a model without `onnxruntime-react-native` in `tempest-react-native-sdk/vision` (`Classifier`/`Detector`/`Segmenter.create`, `OrtSession.create`) rejects with the vision `ModelLoadError` (cause: `OrtRuntimeUnavailableError`), the contract of `/tabular` and of the web SDK; `name` changes to `'ModelLoadError'`, while `instanceof OrtRuntimeUnavailableError` keeps matching because it now follows the `cause` chain (also for `/tabular`'s `ModelLoadError`). (#98)
+- **Breaking:** the `/vision` tasks throw `ModelLoadError` for an unsupported `head` and `InferenceError` for a graph without outputs, a missing output in the run result or a classifier with no probabilities, instead of a plain `Error`. (#98)
+- **Breaking:** `useTabularPredictor().predict` before the model is ready rejects with `PredictorNotReadyError` instead of a plain `Error` (same message). (#98)
+- **Breaking:** `useToast` outside a `ToastProvider` throws `MissingProviderError` instead of a plain `Error` (same message). (#98)
+- **Breaking:** `capturePhoto`/`pickFromLibrary` of `createExpoImagePickerAdapter` and `createMockCameraAdapter` reject with `CameraCaptureError` (`code` `unavailable`, `permission` or `permission-blocked`) instead of a plain `Error` (same messages). (#98)
+- **Breaking:** `PositionTrackerError.code` narrows from `number` to `GeolocationErrorCode`. (#98)
+- `/geo` loads `expo-location` and `/ws` loads `expo-network` on first use instead of at import: the pure helpers (`haversineKm`, `estimateTravel`, road matching) and `useWebSocket`/`createWebSocket` work without the peer; a missing `expo-location` surfaces as `POSITION_UNAVAILABLE` naming the install command, and a missing `expo-network` makes `waitForOnline` treat the device as online with a one-time development warning. (#98)
+- A `Classifier` loaded from a file path with `normalization: 'auto'` and no `metadata` warns once in development that it fell back to `'imagenet'`. (#98)
+- `resizeImage` with `fit: 'pad'` on Android/iOS (still `contain`: `expo-image-manipulator` has no native `extent`) warns once in development. (#98)
+- `compressToTarget` encodes a PNG once (`attempts: 1`) instead of running the quality search, which PNG ignores. (#98)
 
 ### Deprecated
 
@@ -82,6 +98,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `Badge` `tone` and the `BadgeTone` type (and its `'accent'` value): use `variant` / `BadgeVariant` (`'primary'`). (#97)
 - `Avatar` `uri`: use `src`, the web and `AvatarGroupItem` name. (#97)
 - `BottomSheet` `visible`: use `open`, like `Modal` and `Drawer`. (#97)
+- `TabularPredictor.warmUp()` in `tempest-react-native-sdk/tabular`: use `warmup()`, the spelling of the `/vision` tasks and of the `warmup` option. (#98)
 
 ### Fixed
 
@@ -116,6 +133,8 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `createOSRMBackend` checks `response.ok` and rejects with the new `RoutingError` (exported from `tempest-react-native-sdk/geo`, with `status`, OSRM `code` and `cause`) for HTTP errors, missing routes and network failures, instead of a generic `Error` or a JSON parse error on an HTML error page. (#95)
 - `LiveRouteMap` honors `animationMs` (default `600`): the vehicle glides between fixes with a cubic ease-out in geographic space and jumps with `animationMs={0}` or the OS reduce-motion setting, like the web SDK; the prop is no longer forwarded to the root `View`. (#95)
 - `registerIcons` and the `IconProvider` `registry` store keys in canonical form (`normalizeIconName`), the form `<Icon>` looks up, so an icon registered under an alias (`alert-circle`) or a non-canonical spelling now renders. (#97)
+- Every `/vision` error class (`OrtVisionError` and subclasses) sets a literal `name` instead of `new.target.name`, which a release build's minifier renamed; a test now scans every error class in the SDK. (#98)
+- A network failure of `loadEdgePackage` with `cache: false` is a `ModelFetchError` instead of a raw `TypeError`. (#98)
 
 ## [0.2.0] — 2026-12-20
 

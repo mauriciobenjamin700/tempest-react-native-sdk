@@ -19,6 +19,13 @@ The socket itself is React Native's global `WebSocket`, available on every platf
 `expo-network` tells whether the device is offline so reconnects pause until the
 network is back (`waitForOnline`). Works in **Expo Go**.
 
+!!! info "`expo-network` is optional"
+    `/ws` does not import `expo-network` at module top level: it is only loaded when
+    `waitForOnline` is on (the default), on Android/iOS. With `waitForOnline: false`, or on
+    web only, the package is not needed. Without it and with `waitForOnline` on, the device
+    counts as always online (reconnects follow the backoff alone) and a development build
+    warns once with `console.warn`.
+
 !!! info "Difference from web"
     - On web, offline comes from `navigator.onLine`, which does not exist on
       Android/iOS. There the SDK reads `expo-network`; on web (react-native-web) it
@@ -87,7 +94,7 @@ The controller (`WebSocketController`):
 | `jitter` | `number` | `0.3` | Random fraction (0 to 1) added to every wait. |
 | `handshakeTimeout` | `number` | `8000` | How long a handshake may stay `CONNECTING` before it is abandoned (ms). `0` disables. |
 | `silenceTimeout` | `number` | `0` | Silence tolerated on an open connection before it is treated as dead (ms). Use ~2.5× the server ping interval. |
-| `waitForOnline` | `boolean` | `true` | Suspends retries while the device is offline. |
+| `waitForOnline` | `boolean` | `true` | Suspends retries while the device is offline. On Android/iOS it reads `expo-network`, loaded only when this is on. |
 | `pingInterval` | `number` | `0` | Client ping interval (ms). Leave it off against `tempest-fastapi-sdk`, which pings by itself. |
 | `pingPayload` | `WebSocketPayload` | `'{"type":"ping"}'` | Payload of each ping. |
 | `respondToPing` | `boolean` | `true` | Answers a server `{"type":"ping"}` with `pongPayload`. |

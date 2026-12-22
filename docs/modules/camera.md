@@ -212,6 +212,7 @@ Toda falha rejeita com `CameraCaptureError`; decida pelo `code`:
 | `not-ready` | Preview ainda não está ao vivo (`onCameraReady` não disparou, permissão sendo lida), `active={false}` ou app em segundo plano. |
 | `unavailable` | Sem `expo-camera`, sem câmera, ou o preview não abriu (`onMountError`, mensagem incluída). |
 | `permission` | Permissão de câmera não concedida: o preview está mostrando o estado de permissão. |
+| `permission-blocked` | Só nos adapters de foto (abaixo): permissão recusada de vez; só os Ajustes liberam. O `CameraPreview` reporta toda recusa como `permission`. |
 | `capture-failed` | A captura nativa falhou; o erro original fica em `cause`. |
 | `flash-active` | Só `measureLight`: flash diferente de `'off'` ou lanterna ligada. |
 | `no-exposure-data` | Só `measureLight`: a captura não traz EXIF de exposição (web). |
@@ -506,12 +507,36 @@ O adapter real, sobre o `expo-image-picker` (carregado só no primeiro uso). Os 
 `mapExpoPermissionStatus(response)` converte uma resposta de permissão do Expo nesses
 quatro estados (`canAskAgain: false` vira `'blocked'`).
 
-!!! warning "Erros são `Error` com mensagem"
-    Permissão negada ou bloqueada e módulo ausente lançam `Error` comum (mensagens em
-    inglês, ex.: `"Camera permission is blocked. Open settings to enable access."`), sem
-    classe própria. O `useCamera` captura e coloca a mensagem em `camera.error`; decida o
-    que mostrar pelo `camera.status` (`'blocked'` → ofereça `openSettings`), não pelo
-    texto.
+`capturePhoto` e `pickFromLibrary` rejeitam com o mesmo `CameraCaptureError` do preview;
+decida pelo `code`, não pela mensagem (em inglês, para log):
+
+| `code` | Quando |
+| --- | --- |
+| `unavailable` | `expo-image-picker` não carrega (ou, no mock, `available: false`). |
+| `permission` | Permissão de câmera (ou da galeria, no `pickFromLibrary`) negada, mas ainda pode ser pedida. |
+| `permission-blocked` | Permissão recusada de vez: ofereça `openSettings()`. |
+
+```tsx
+import { CameraCaptureError, createExpoImagePickerAdapter } from 'tempest-react-native-sdk/camera';
+
+const adapter = createExpoImagePickerAdapter();
+
+export async function takeAvatar(): Promise<string | null> {
+  try {
+    const media = await adapter.capturePhoto({ allowsEditing: true, aspect: [1, 1] });
+    return media?.uri ?? null;
+  } catch (error) {
+    if (error instanceof CameraCaptureError && error.code === 'permission-blocked') {
+      await adapter.openSettings();
+      return null;
+    }
+    throw error;
+  }
+}
+```
+
+O `useCamera` captura o erro e coloca a mensagem em `camera.error`; ali, decida o que
+mostrar pelo `camera.status` (`'blocked'` → ofereça `openSettings`).
 
 ### `createMockCameraAdapter`: testes e simulador
 
@@ -618,5 +643,7 @@ transforma um `bounds` vazio em `boundingBox: null` e um formato desconhecido (o
   `lowLightLux` contra a regra do produto.
 - `BarcodeScanner` devolve o resultado no formato do web e suprime repetições.
 - `useMediaPermission` lê sem pedir; `'denied'` pede o caminho dos Ajustes.
-- Fotos via `useCamera` + adapter; `createMockCameraAdapter` em teste e simulador.
+- Fotos via `useCamera` + adapter; os adapters rejeitam com `CameraCaptureError`
+  (`unavailable`, `permission`, `permission-blocked`); `createMockCameraAdapter` em teste e
+  simulador.
 - `/capture` normaliza leituras sem módulo nativo.
