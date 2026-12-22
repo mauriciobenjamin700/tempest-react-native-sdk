@@ -199,9 +199,9 @@ const camera = useCamera();
     description:
       'Formatadores determinísticos para documentos e telefones brasileiros com extração limpa de dígitos.',
     importPath: 'tempest-react-native-sdk/utils',
-    snippet: `import { formatCpf, formatPhoneBR, onlyDigits } from 'tempest-react-native-sdk/utils';
+    snippet: `import { formatCPF, formatPhoneBR, onlyDigits } from 'tempest-react-native-sdk/utils';
 
-const cpf = formatCpf('12345678901');       // "123.456.789-01"
+const cpf = formatCPF('12345678901');       // "123.456.789-01"
 const phone = formatPhoneBR('11987654321'); // "(11) 98765-4321"`,
     tags: ['masks', 'cpf', 'phone', 'format', 'utils'],
   },
