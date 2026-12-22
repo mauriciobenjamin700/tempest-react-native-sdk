@@ -80,4 +80,30 @@ describe('useMutation (#93)', () => {
 
     expect(seen).toEqual(['a:a', 'b:b']);
   });
+
+  test('an error thrown in onError still runs onSettled and is what rejects and is stored', async () => {
+    const failure = new Error('write failed');
+    const boom = new Error('onError failed');
+    const onSettled = jest.fn();
+    const options: UseMutationOptions<string, string> = {
+      mutationFn: async () => {
+        throw failure;
+      },
+      onError: () => {
+        throw boom;
+      },
+      onSettled,
+    };
+    const { result } = await renderHook(() => useMutation(options), { wrapper });
+
+    await act(async () => {
+      await expect(result.current.mutateAsync('x')).rejects.toBe(boom);
+    });
+
+    expect(onSettled).toHaveBeenCalledTimes(1);
+    expect(onSettled).toHaveBeenCalledWith(undefined, failure, 'x', undefined);
+    expect(result.current.error).toBe(boom);
+    expect(result.current.status).toBe('error');
+  });
 });
+

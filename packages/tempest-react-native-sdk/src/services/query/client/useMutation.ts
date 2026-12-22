@@ -60,7 +60,11 @@ const toError = (error: unknown): Error => (error instanceof Error ? error : new
  * resolved, the write happened: an error thrown by `onSuccess` or `onSettled`
  * does not call `onError`, `onSettled` still runs exactly once, and the error
  * rejects `mutateAsync` and becomes the mutation's `error` (#93).
-
+ *
+ * When `onMutate` or `mutationFn` fails, `onError` and then `onSettled` run,
+ * each guarded: an error thrown by `onError` does not skip `onSettled`, and
+ * the first callback error (otherwise the mutation error) is both what
+ * rejects `mutateAsync` and the mutation's `error`.
  *
  * The options are read through a ref written during render, so a child
  * effect calling `mutate` in the same commit already runs the new options.
@@ -97,13 +101,21 @@ export function useMutation<TData = unknown, TVariables = void, TContext = unkno
         );
       } catch (raw) {
         const error = toError(raw);
+        let failure: Error = error;
+        let callbackFailed = false;
         try {
           await current.onError?.(error, variables, context);
-          await current.onSettled?.(undefined, error, variables, context);
-        } finally {
-          setState({ data: undefined, error, variables, status: 'error' });
+        } catch (callbackRaw) {
+          failure = toError(callbackRaw);
+          callbackFailed = true;
         }
-        throw error;
+        try {
+          await current.onSettled?.(undefined, error, variables, context);
+        } catch (callbackRaw) {
+          if (!callbackFailed) failure = toError(callbackRaw);
+        }
+        setState({ data: undefined, error: failure, variables, status: 'error' });
+        throw failure;
       }
       let callbackError: Error | null = null;
       try {
