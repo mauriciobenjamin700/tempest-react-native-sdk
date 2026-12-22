@@ -21,15 +21,15 @@ jest.mock('react-native-safe-area-context', () => ({
 
 jest.mock('../../../shared/components/BottomSheet', () => ({
   BottomSheet: ({
-    visible,
+    open,
     children,
     footer,
   }: {
-    visible: boolean;
+    open: boolean;
     children: ReactNode;
     footer?: ReactNode;
   }) =>
-    visible ? (
+    open ? (
       <>
         {children}
         {footer}

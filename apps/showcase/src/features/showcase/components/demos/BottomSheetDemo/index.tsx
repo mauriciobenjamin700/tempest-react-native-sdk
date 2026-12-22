@@ -50,7 +50,7 @@ export function BottomSheetDemo() {
       </View>
 
       <BottomSheet
-        visible={visible}
+        open={visible}
         title="Selecionar densidade"
         subtitle="Exemplo real com conteúdo rolável e rodapé fixo"
         scrollable
