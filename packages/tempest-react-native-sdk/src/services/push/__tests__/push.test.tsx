@@ -107,7 +107,7 @@ describe('ExpoPushClient subscribe failures', () => {
     expect(await client.isSubscribed()).toBe(false);
   });
 
-  it('clears an earlier subscription flag when a re-subscribe fails', async () => {
+  it('keeps an earlier subscription when a re-subscribe fails', async () => {
     Notifications.getPermissionsAsync.mockResolvedValue({ granted: true, status: 'granted' });
     const storage = createMemoryStorage({ '@tempest/push-subscribed': '1' });
     const client = new ExpoPushClient({
@@ -117,7 +117,21 @@ describe('ExpoPushClient subscribe failures', () => {
       storage,
     });
     await expect(client.subscribe()).rejects.toThrow('backend down');
-    expect(await client.isSubscribed()).toBe(false);
+    expect(Notifications.unregisterForNotificationsAsync).not.toHaveBeenCalled();
+    expect(await storage.getItem('@tempest/push-subscribed')).toBe('1');
+    expect(await client.isSubscribed()).toBe(true);
+  });
+
+  it('keeps a subscription made in this run when a later re-subscribe fails', async () => {
+    Notifications.getPermissionsAsync.mockResolvedValue({ granted: true, status: 'granted' });
+    const storage = createMemoryStorage();
+    const onSubscribe = jest.fn(async () => undefined);
+    const client = new ExpoPushClient({ onSubscribe, storage });
+    await client.subscribe();
+    onSubscribe.mockRejectedValueOnce(new Error('backend down'));
+    await expect(client.subscribe()).rejects.toThrow('backend down');
+    expect(Notifications.unregisterForNotificationsAsync).not.toHaveBeenCalled();
+    expect(await client.getSubscription()).toEqual({ type: 'expo', data: 'ExponentPushToken[abc]' });
   });
 
   it('wraps a token failure in PushTokenUnavailableError', async () => {

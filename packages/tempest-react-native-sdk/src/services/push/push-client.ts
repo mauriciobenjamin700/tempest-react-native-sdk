@@ -264,16 +264,20 @@ export class ExpoPushClient {
    * Request permission, obtain the token and hand it to `onSubscribe`.
    *
    * Asking for the token registers the device for remote push, so when
-   * `onSubscribe` fails the registration is rolled back
-   * (`unregisterForNotificationsAsync`, best effort) and the durable flag is
-   * cleared: the device does not keep receiving push the backend does not
-   * know about, and the client reports not subscribed.
+   * `onSubscribe` fails on a device that was not subscribed before this call,
+   * the registration is rolled back (`unregisterForNotificationsAsync`, best
+   * effort) and the durable flag is cleared: the device does not keep
+   * receiving push the backend does not know about, and the client reports not
+   * subscribed. A device that was already subscribed (token in memory or the
+   * durable flag set — the re-subscribe on launch that refreshes the token)
+   * keeps its registration and flag when `onSubscribe` fails, so a transient
+   * backend error does not silently unsubscribe it.
    *
    * @returns The token.
    * @throws {PushUnsupportedError} Off Android/iOS.
    * @throws {PushPermissionDeniedError} When the user refuses.
    * @throws {PushTokenUnavailableError} When no token can be obtained.
-   * @throws The error of `onSubscribe`, unchanged, after the rollback.
+   * @throws The error of `onSubscribe`, unchanged, after the rollback (if any).
    */
   async subscribe(): Promise<PushToken> {
     const permission = await this.requestPermission();
@@ -284,10 +288,11 @@ export class ExpoPushClient {
     } catch (cause) {
       throw new PushTokenUnavailableError(this.config.tokenType ?? 'expo', cause);
     }
+    const wasSubscribed = this.token !== null || (await this.wasSubscribed());
     try {
       await this.config.onSubscribe(token);
     } catch (error) {
-      await this.rollbackRegistration();
+      if (!wasSubscribed) await this.rollbackRegistration();
       throw error;
     }
     this.token = token;
