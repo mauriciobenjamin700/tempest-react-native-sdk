@@ -5,6 +5,7 @@ O subpath `tempest-react-native-sdk/screens` reúne telas completas que seguem o
 
 | Página | Quando usar | Peers opcionais |
 | --- | --- | --- |
+| `StatusPage` | Casca compartilhada para telas de estado próprias (ex.: offline, conta suspensa) | — |
 | `NotFoundPage` | Rota inexistente (`src/app/+not-found.tsx`) | — |
 | `ErrorPage` | Fallback de `ErrorBoundary` ou erro HTTP (`500`/`503`) | `expo-clipboard` (já obrigatório na raiz) |
 | `PermissionPage` / `usePermissionStatus` | Câmera, microfone, localização e notificações | `expo-camera`, `expo-audio`, `expo-location`, `expo-notifications` (só o da permissão usada) |

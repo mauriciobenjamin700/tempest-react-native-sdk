@@ -5,6 +5,7 @@ theme and safe area. You only wire your domain actions and data. 🧩
 
 | Page | When to use | Optional peers |
 | --- | --- | --- |
+| `StatusPage` | Shared shell for custom status screens (offline, suspended account) | — |
 | `NotFoundPage` | Unmatched route (`src/app/+not-found.tsx`) | — |
 | `ErrorPage` | `ErrorBoundary` fallback or HTTP error (`500`/`503`) | `expo-clipboard` (required at root) |
 | `PermissionPage` / `usePermissionStatus` | Camera, microphone, location and notifications | `expo-camera`, `expo-audio`, `expo-location`, `expo-notifications` (only the one you use) |

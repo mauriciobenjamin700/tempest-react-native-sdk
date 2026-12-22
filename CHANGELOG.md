@@ -2,6 +2,17 @@
 
 All notable changes to `tempest-react-native-sdk` are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `formatDurationMs(value, { locale, maxUnit, decimals, fallback })` with `DurationMaxUnit` and `FormatDurationMsOptions` in `tempest-react-native-sdk/perf`, using cached `Intl.NumberFormat` and unit promotion on the printed value, plus `formatPercent(value, { locale })` in `tempest-react-native-sdk/utils`. (#88)
+- `StatusPage`, `StatusPageProps` and `StatusPageTone` in `tempest-react-native-sdk/screens` as the shared shell for `NotFoundPage`, `ErrorPage`, `ForceUpdatePage` and `MaintenancePage`. (#85)
+- `xAxisFormatter`, `tooltipLabelFormatter`, `referenceLines` (extending the Y domain) and `seriesStyle` on cartesian charts (`AreaChart`, `BarChart`, `LineChart`), plus `loading` and `emptyState` states across all five charts (`Area`, `Bar`, `Line`, `Pie`, `Radar`) in `tempest-react-native-sdk/charts`, with `tempest.charts.*` i18n keys. (#89)
+- `DateRangePicker` presets (`presets`, `preset`, `RELATIVE_RANGE_PRESETS`, `PRESET_LABEL_KEYS`, `resolveDateRangePreset`), `onChange(range, { preset })` detail argument, `withTime` hour/minute controls localized via `Intl`, and `tempest.dateRange.*` i18n keys in `tempest-react-native-sdk/ui`. (#86)
+- Expandable rows (`renderExpanded`, controlled `expandedKeys` + `onExpandedChange` union `DataListExpandProps`) and declarative `formatCell(value, format, locale)` helper in `tempest-react-native-sdk/ui` (`DataList`), with `tempest.dataTable.details` / `tempest.dataTable.expandRow` i18n keys. (#87)
+- `LiveRouteMap` and `LiveRouteMapLegend` (with road snapping, pan gesture via `react-native-gesture-handler`, marker panels, stale/visited/badge/emphasis states, scale bar and ETA announcements) in `tempest-react-native-sdk/geo`. (#77)
+
 ## [0.2.0] — 2026-12-20
 
 ### Added
