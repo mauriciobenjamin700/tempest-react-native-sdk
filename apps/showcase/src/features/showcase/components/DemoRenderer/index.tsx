@@ -31,6 +31,7 @@ import { IconsDemo } from '../demos/IconsDemo';
 import { IOSNativeDemo } from '../demos/IOSNativeDemo';
 import { LayoutDisplayDemo } from '../demos/LayoutDisplayDemo';
 import { LayoutHelpersDemo } from '../demos/LayoutHelpersDemo';
+import { LiveRouteMapDemo } from '../demos/LiveRouteMapDemo';
 import { MasksDemo } from '../demos/MasksDemo';
 import { MediaCaptureDemo } from '../demos/MediaCaptureDemo';
 import { BottomSheetDemo } from '../demos/BottomSheetDemo';
@@ -54,20 +55,15 @@ export type DemoRendererProps = {
 
 export function DemoRenderer({ slug }: DemoRendererProps) {
   const styles = useStyles(createStyles);
-
   return <View style={styles.wrapper}>{renderDemoBySlug(slug)}</View>;
 }
 
 function renderDemoBySlug(slug: ShowcaseSlug) {
   switch (slug) {
-    case 'foundations':
-      return <FoundationsDemo />;
-    case 'button-badge':
-      return <ButtonBadgeDemo />;
-    case 'form-controls':
-      return <FormControlsDemo />;
-    case 'cards-lists':
-      return <CardsListsDemo />;
+    case 'foundations': return <FoundationsDemo />;
+    case 'button-badge': return <ButtonBadgeDemo />;
+    case 'form-controls': return <FormControlsDemo />;
+    case 'cards-lists': return <CardsListsDemo />;
     case 'display':
       return <DisplayDemo />;
     case 'data-display':
@@ -146,5 +142,7 @@ function renderDemoBySlug(slug: ShowcaseSlug) {
       return <IOSNativeDemo />;
     case 'screens-pages':
       return <ScreensPagesDemo />;
+    case 'live-route-map':
+      return <LiveRouteMapDemo />;
   }
 }

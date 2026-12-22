@@ -10,8 +10,9 @@ import {
   MaintenancePage,
   PermissionPage,
   ProfilePage,
+  StatusPage,
 } from 'tempest-react-native-sdk/screens';
-import { Button, ThemedText } from 'tempest-react-native-sdk/ui';
+import { Button, Icon, ThemedText } from 'tempest-react-native-sdk/ui';
 
 import { findShowcaseItem } from '../../../data/registry';
 import { PlaygroundFrame } from '../../PlaygroundFrame';
@@ -21,6 +22,7 @@ const ITEM = findShowcaseItem('screens-pages')!;
 
 type ActivePage =
   | null
+  | 'status'
   | 'error'
   | 'error-details'
   | 'error-503'
@@ -44,12 +46,20 @@ export function ScreensPagesDemo() {
 
   const renderModalContent = () => {
     switch (active) {
-      case 'error':
-        return <ErrorPage error={SAMPLE_ERROR} reset={close} onGoHome={close} />;
-      case 'error-details':
-        return <ErrorPage error={SAMPLE_ERROR} showDetails reset={close} onGoHome={close} />;
-      case 'error-503':
-        return <ErrorPage status={503} reset={close} onGoHome={close} />;
+      case 'status':
+        return (
+          <StatusPage
+            tone="warning"
+            icon={<Icon name="triangle-exclamation-point" size={32} />}
+            title="Sem conexão"
+            description="Verifique sua internet e tente novamente."
+            meta={<ThemedText type="caption" themeColor="textMuted">offline</ThemedText>}
+            actions={<Button label="Tentar de novo" onPress={close} />}
+          />
+        );
+      case 'error': return <ErrorPage error={SAMPLE_ERROR} reset={close} onGoHome={close} />;
+      case 'error-details': return <ErrorPage error={SAMPLE_ERROR} showDetails reset={close} onGoHome={close} />;
+      case 'error-503': return <ErrorPage status={503} reset={close} onGoHome={close} />;
       case 'permission':
         return (
           <PermissionPage permission="camera" onGranted={close}>
@@ -57,23 +67,9 @@ export function ScreensPagesDemo() {
           </PermissionPage>
         );
       case 'force-update':
-        return (
-          <ForceUpdatePage
-            currentVersion="1.2.0"
-            minimumVersion="2.0.0"
-            dismissible
-            onDismiss={close}
-            onUpdate={close}
-          />
-        );
+        return <ForceUpdatePage currentVersion="1.2.0" minimumVersion="2.0.0" dismissible onDismiss={close} onUpdate={close} />;
       case 'maintenance':
-        return (
-          <MaintenancePage
-            until={SAMPLE_MAINTENANCE_UNTIL}
-            onRetry={close}
-            statusUrl="https://status.example.com"
-          />
-        );
+        return <MaintenancePage until={SAMPLE_MAINTENANCE_UNTIL} onRetry={close} statusUrl="https://status.example.com" />;
       case 'profile':
         return (
           <ProfilePage
@@ -99,6 +95,7 @@ export function ScreensPagesDemo() {
   return (
     <PlaygroundFrame item={ITEM}>
       <View style={styles.stack}>
+        <Button label="Abrir StatusPage (Sem conexão)" onPress={() => setActive('status')} />
         <Button
           label="Abrir NotFoundPage (+not-found)"
           variant="secondary"

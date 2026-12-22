@@ -31,10 +31,10 @@ jest.mock('react-native-gesture-handler', () => ({
 
 describe('data visualization demos', () => {
   test('ChartsDemo switches the chart kind and opens a tooltip', async () => {
-    const { getByTestId, getByRole, getAllByTestId } = await render(<DemoRenderer slug="charts" />);
+    const { getByTestId, getByRole, getAllByRole, getAllByTestId } = await render(<DemoRenderer slug="charts" />);
     expect(getByTestId('playground-charts')).toBeTruthy();
     await fireEvent(getAllByTestId('chart-frame')[0], 'layout', { nativeEvent: { layout: { width: 320, height: 300 } } });
-    await fireEvent.press(getByRole('button', { name: /^Mar: Receita R\$/ }));
+    await fireEvent.press(getAllByRole('button', { name: /^\d{2}:\d{2}: Receita R\$/ })[0]);
     expect(getByTestId('chart-tooltip')).toBeTruthy();
     await fireEvent.press(getByRole('tab', { name: 'Linhas' }));
     expect(getByRole('tab', { name: 'Linhas' })).toBeSelected();

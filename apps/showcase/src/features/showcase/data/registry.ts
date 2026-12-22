@@ -690,6 +690,19 @@ triggerHaptic('success');`,
 <ProfilePage user={{ name: 'Maria Silva', email: 'maria@exemplo.com' }} onSignOut={signOut} />`,
     tags: ['screens', 'pages', 'not-found', 'error', 'permission', 'force-update', 'maintenance', 'profile'],
   },
+  {
+    slug: 'live-route-map',
+    name: 'Live Route Map',
+    category: 'Utils',
+    description:
+      'LiveRouteMap e LiveRouteMapLegend em react-native-svg com arraste, modo seguir, marcadores com painel e snap em grafo viário.',
+    importPath: 'tempest-react-native-sdk/geo',
+    snippet: `import { LiveRouteMap, LiveRouteMapLegend } from 'tempest-react-native-sdk/geo';
+
+<LiveRouteMap route={route} trail={trail} vehicle={{ position, heading }} markers={markers} follow />
+<LiveRouteMapLegend />`,
+    tags: ['geo', 'map', 'live', 'route', 'vehicle', 'gps', 'legend'],
+  },
 ] as const;
 
 export function findShowcaseItem(slug?: string): ShowcaseItem | undefined {
