@@ -1,9 +1,6 @@
 import type { ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, View } from 'react-native';
-import {
-  GestureDetector,
-  GestureHandlerRootView,
-} from 'react-native-gesture-handler';
+import { GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -57,13 +54,10 @@ export function BottomSheet({
   const insets = useSafeAreaInsets();
   const common = useTempestText(COMMON_MESSAGES, locale);
   const text = useTempestText(BOTTOM_SHEET_MESSAGES, locale);
-  const {
-    mounted,
-    panGesture,
-    backdropStyle,
-    sheetAnimatedStyle,
-    onSheetLayout,
-  } = useBottomSheetAnimation({ visible, onClose });
+  const { mounted, panGesture, backdropStyle, sheetAnimatedStyle, onSheetLayout } = useBottomSheetAnimation({
+    visible,
+    onClose,
+  });
 
   if (!mounted) {
     return null;
@@ -72,12 +66,7 @@ export function BottomSheet({
   const hasTitleBlock = Boolean(title || subtitle);
 
   return (
-    <Modal
-      transparent
-      visible={mounted}
-      animationType="none"
-      statusBarTranslucent
-      onRequestClose={onClose}>
+    <Modal transparent visible={mounted} animationType="none" statusBarTranslucent onRequestClose={onClose}>
       <GestureHandlerRootView style={styles.modalRoot}>
         <Animated.View style={[styles.backdrop, backdropStyle]}>
           <Pressable
@@ -120,15 +109,9 @@ export function BottomSheet({
                       accessibilityLabel={closeLabel ?? common.t('tempest.common.close')}
                       hitSlop={8}
                       onPress={onClose}
-                      style={({ pressed }) => [
-                        styles.closeButton,
-                        pressed && styles.closeButtonPressed,
-                      ]}>
+                      style={({ pressed }) => [styles.closeButton, pressed && styles.closeButtonPressed]}>
                       {closeIcon ?? (
-                        <ThemedText
-                          type="heading"
-                          themeColor="textMuted"
-                          style={styles.closeGlyph}>
+                        <ThemedText type="heading" themeColor="textMuted" style={styles.closeGlyph}>
                           ×
                         </ThemedText>
                       )}
