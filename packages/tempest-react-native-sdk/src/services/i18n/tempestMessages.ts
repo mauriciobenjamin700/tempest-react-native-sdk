@@ -5,6 +5,7 @@ import { COPY_BUTTON_MESSAGES } from './messages/copyButton';
 import { TEMPEST_MESSAGES_EN } from './messages/en';
 import { ERROR_STATE_MESSAGES } from './messages/errorState';
 import { TEMPEST_MESSAGES_PT_BR } from './messages/ptBR';
+import { SHARE_MESSAGES } from './messages/share';
 import type { TempestTableLocale } from './tempestLocale';
 
 /**
@@ -19,6 +20,7 @@ export const COMPONENT_TABLES = [
   CONFIRM_DIALOG_MESSAGES,
   COPY_BUTTON_MESSAGES,
   ERROR_STATE_MESSAGES,
+  SHARE_MESSAGES,
 ] as const;
 
 type TableKey<T> = T extends { 'pt-BR': infer R } ? keyof R & string : never;
