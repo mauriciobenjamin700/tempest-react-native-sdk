@@ -518,3 +518,4 @@ export {
   type ToastVariant,
 } from '../shared/components/ui/Toast/context';
 
+export type { TempestLocale } from '../services/i18n/tempestLocale';

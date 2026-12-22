@@ -3,12 +3,6 @@
  * key from the web SDK tables so a catalog written for one SDK works in the other.
  */
 export const TEMPEST_MESSAGES_PT_BR = {
-  'tempest.common.close': 'Fechar',
-  'tempest.errorState.title': 'Algo deu errado',
-  'tempest.errorState.description': 'Não foi possível carregar essas informações.',
-  'tempest.errorState.retry': 'Tentar novamente',
-  'tempest.confirmDialog.confirm': 'Confirmar',
-  'tempest.confirmDialog.cancel': 'Cancelar',
   'tempest.spinner.label': 'Carregando',
   'tempest.pagination.results_one': '{count} resultado',
   'tempest.pagination.results_other': '{count} resultados',

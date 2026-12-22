@@ -5,12 +5,6 @@ import type { TEMPEST_MESSAGES_PT_BR } from './ptBR';
  * {@link TEMPEST_MESSAGES_PT_BR}.
  */
 export const TEMPEST_MESSAGES_EN: Record<keyof typeof TEMPEST_MESSAGES_PT_BR, string> = {
-  'tempest.common.close': 'Close',
-  'tempest.errorState.title': 'Something went wrong',
-  'tempest.errorState.description': "We couldn't load this information.",
-  'tempest.errorState.retry': 'Try again',
-  'tempest.confirmDialog.confirm': 'Confirm',
-  'tempest.confirmDialog.cancel': 'Cancel',
   'tempest.spinner.label': 'Loading',
   'tempest.pagination.results_one': '{count} result',
   'tempest.pagination.results_other': '{count} results',
