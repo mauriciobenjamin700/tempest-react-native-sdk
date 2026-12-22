@@ -1,5 +1,6 @@
 export { applyApiFieldErrors, type ApiFieldErrorsTarget, type ApplyApiFieldErrorsOptions, type ApplyApiFieldErrorsResult } from './applyApiFieldErrors';
 export { formatCEP, formatCNPJ, unmask, validateCNPJ, validateCPF } from './brValidators';
+export { formatCPF, formatPhone, type FormatPhoneOptions } from '../utils/format';
 export { Controller, useController, type ControllerProps, type ControllerRenderProps, type UseControllerProps, type UseControllerReturn } from './form/Controller';
 export { FormProvider, useFormContext, type FormProviderProps } from './form/context';
 export { createFormControl, type Control } from './form/createFormControl';
