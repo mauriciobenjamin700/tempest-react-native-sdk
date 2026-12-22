@@ -81,7 +81,7 @@ export default function TasksScreen() {
               title={task.title}
               onPress={() => toggleTask(task.id)}
               rightSlot={
-                <Badge label={task.done ? 'Done' : 'Pending'} tone={task.done ? 'success' : 'neutral'} />
+                <Badge label={task.done ? 'Done' : 'Pending'} variant={task.done ? 'success' : 'neutral'} />
               }
             />
           ))}

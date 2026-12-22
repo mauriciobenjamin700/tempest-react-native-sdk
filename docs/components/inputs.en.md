@@ -76,19 +76,16 @@ export function EmailField() {
 | `required` | `boolean` | `false` | Asterisk on the label. |
 | `leftIcon` / `rightIcon` | `ReactNode` | — | Adornment inside the border, before/after the text. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Height, padding and font. |
+| `disabled` | `boolean` | `false` | Disables and dims the field (alias of `editable={false}`, the web name). |
 | `editable` | `boolean` | `true` | `false` disables and dims the field. |
 | `containerStyle` | `StyleProp<ViewStyle>` | — | Style of the outer wrapper. |
 | `ref` | `Ref<TextInput>` | — | Points to the inner `TextInput` (`ref.current.focus()`). |
 | ... | `TextInputProps` | — | Every `TextInput` prop. |
 
-!!! warning "To disable, use `editable={false}`"
-    `Input` has no `disabled` prop (`Textarea` and `PasswordInput` do). Use
-    `editable={false}`, the `TextInput` contract.
-
-!!! warning "Accessibility: repeat the label"
-    Unlike `Textarea` and `PasswordInput`, `Input` does not wire `label` or `error` to the
-    `TextInput` for screen readers. Pass `accessibilityLabel` (and, when there is an error,
-    `accessibilityHint={error}`) so TalkBack and VoiceOver announce the field.
+Accessibility: like `Textarea` and `PasswordInput`, `Input` gives the `TextInput` its
+`label` as `accessibilityLabel` and `error` (else `helperText`) as `accessibilityHint`, and
+marks `disabled` in `accessibilityState`. Explicit `accessibilityLabel` and
+`accessibilityHint` win.
 
 !!! note "Old names"
     `hint`, `leftSlot` and `rightSlot` still work as deprecated aliases of `helperText`,

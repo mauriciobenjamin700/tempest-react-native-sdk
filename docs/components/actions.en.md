@@ -34,7 +34,8 @@ export function ButtonVariants() {
       <Button label="Save" onPress={() => console.log('save')} />
       <Button label="Cancel" variant="secondary" />
       <Button label="See more" variant="ghost" size="sm" />
-      <Button label="New task" leftIcon={<Icon name="plus" size={16} />} size="lg" />
+      <Button label="Delete" variant="danger" leftIcon={<Icon name="trash" size={16} />} />
+      <Button label="Next" rightIcon={<Icon name="chevron-right" size={16} />} fullWidth />
       <Button label="Unavailable" disabled />
     </View>
   );
@@ -44,23 +45,25 @@ export function ButtonVariants() {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `label` | `string` | — | Button text and accessible name (required). |
-| `variant` | `'primary' \| 'secondary' \| 'ghost'` | `'primary'` | Visual weight. |
+| `variant` | `'primary' \| 'secondary' \| 'ghost' \| 'danger'` | `'primary'` | Visual weight; `danger` for destructive actions. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Height and padding. |
-| `leftIcon` | `ReactNode` | — | Icon before the text. |
+| `loading` | `boolean` | `false` | Spinner over the content, blocks presses and announces `busy`; the width and accessible name stay. |
 | `disabled` | `boolean` | `false` | Blocks and dims; announced as unavailable. |
+| `fullWidth` | `boolean` | `false` | Stretches across the parent's cross axis (`alignSelf: 'stretch'`). |
+| `leftIcon` | `ReactNode` | — | Node before the text. |
+| `rightIcon` | `ReactNode` | — | Node after the text. |
 | `style` | `StyleProp<ViewStyle>` | — | Button style. |
 | ... | `PressableProps` | — | `onPress`, `onLongPress`, `testID`, `aria-*`... |
 
 !!! info "Difference from the web"
-    The native `Button` is smaller than the web one: three variants and three sizes only,
-    and no `loading`, `rightIcon`, `fullWidth`, `iconOnly`, `pill`, `href` nor the
-    `danger`/`success`/`outline`/`link` variants. To navigate, call `router.push` in
-    `onPress`; for full width, `style={{ alignSelf: 'stretch' }}`.
+    The text goes in `label`, not in `children`. There is no `iconOnly`, `pill`, `href`,
+    `xs`/`xl` size nor the `success`/`soft`/`outline`/`link` variants yet. To navigate, call
+    `router.push` in `onPress`.
 
 ### Async submit without double taps
 
-Without `loading`, disable the button yourself while the request runs — that is what stops
-two requests from repeated taps:
+`loading` blocks the button while the request runs — that is what stops two requests from
+repeated taps — and shows the spinner without swapping the text:
 
 ```tsx
 import { useState } from 'react';
@@ -76,14 +79,7 @@ export function SaveButton() {
       setSaving(false);
     }
   }
-  return (
-    <Button
-      label={saving ? 'Saving...' : 'Save'}
-      disabled={saving}
-      aria-busy={saving || undefined}
-      onPress={save}
-    />
-  );
+  return <Button label="Save" loading={saving} onPress={save} />;
 }
 ```
 
@@ -297,12 +293,13 @@ export function ViewSwitcher() {
   const [view, setView] = useState<View3>('list');
   return (
     <SegmentedControl<View3>
+      aria-label="View"
       value={view}
       onChange={setView}
       options={[
         { value: 'list', label: 'List' },
         { value: 'board', label: 'Board' },
-        { value: 'calendar', label: 'Calendar' },
+        { value: 'calendar', label: 'Calendar', disabled: true },
       ]}
     />
   );
@@ -311,19 +308,21 @@ export function ViewSwitcher() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `options` | `SegmentedControlOption<T>[]` | — | Segments: `{ value: T; label: string; icon?: ReactNode }`. |
+| `options` | `SegmentedControlOption<T>[]` | — | Segments: `{ value: T; label: string; icon?: ReactNode; disabled?: boolean }`. |
 | `value` | `T` | — | Active segment (controlled). |
 | `onChange` | `(value: T) => void` | — | When a segment is pressed. |
+| `aria-label` | `string` | — | Accessible name of the group. |
 | `disabled` | `boolean` | `false` | Disables the whole control. |
 | `style` | `StyleProp<ViewStyle>` | — | Container style. |
 
-Exposed as a `tablist`, each segment a `tab` with `selected` on the active one. There is no
-per-segment `disabled`.
+Exposed as a `tablist` named by `aria-label`, each segment a `tab` with `selected` and
+`disabled` states. A segment with `disabled: true` is dimmed and ignores presses; the
+others stay active.
 
 !!! info "Difference from the web"
-    `SegmentedControl` is a native-only component (the web uses `ToggleGroup` or `Tabs`).
-    On iOS, the `/ios` `Select` with `presentation="segmented"` gives the system segmented
-    control.
+    Same API as the web `SegmentedControl`, with `label` a `string` only (it names the tab),
+    an extra whole-control `disabled`, and no `size`/`fullWidth`. On iOS, the `/ios`
+    `Select` with `presentation="segmented"` gives the system segmented control.
 
 ## Menus, `Popover`, `Tooltip` and `ConfirmDialog`
 

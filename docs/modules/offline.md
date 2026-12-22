@@ -243,13 +243,13 @@ prioridade: `syncing` → `offline` → `error` → `pending` → `idle`.
 
 ```tsx
 import { useSyncStatus } from 'tempest-react-native-sdk/offline';
-import { Badge, type BadgeTone } from 'tempest-react-native-sdk/ui';
+import { Badge, type BadgeVariant } from 'tempest-react-native-sdk/ui';
 
 import { todoSync } from '../sync/todos';
 
-const TONE: Record<string, BadgeTone> = {
+const TONE: Record<string, BadgeVariant> = {
   idle: 'success',
-  syncing: 'accent',
+  syncing: 'primary',
   pending: 'warning',
   offline: 'neutral',
   error: 'danger',
@@ -259,7 +259,7 @@ export function SyncBadge() {
   const status = useSyncStatus(todoSync);
   const label =
     status.tone === 'pending' ? `${status.pending} pendente(s)` : status.tone;
-  return <Badge label={label} tone={TONE[status.tone]} />;
+  return <Badge label={label} variant={TONE[status.tone]} />;
 }
 ```
 

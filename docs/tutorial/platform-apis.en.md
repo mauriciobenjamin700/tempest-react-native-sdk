@@ -217,7 +217,7 @@ export default function TasksScreen() {
                 rightSlot={
                   <Badge
                     label={todo.completed ? 'Done' : 'Pending'}
-                    tone={todo.completed ? 'success' : 'neutral'}
+                    variant={todo.completed ? 'success' : 'neutral'}
                   />
                 }
               />

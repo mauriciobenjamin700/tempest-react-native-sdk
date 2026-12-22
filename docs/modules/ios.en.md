@@ -644,7 +644,7 @@ export function DetailsSheet() {
           {body}
         </NativeSheet>
       ) : (
-        <BottomSheet visible={visible} onClose={close} title="Order #42">
+        <BottomSheet open={visible} onClose={close} title="Order #42">
           {body}
         </BottomSheet>
       )}

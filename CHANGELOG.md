@@ -31,6 +31,16 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 
 - `showAccentBorder` on `ToastProvider` and `ToastOptions` in `tempest-react-native-sdk/ui` to hide the 4px colored left accent of toasts (default `true`), and a `toast` prop on `AppProviders` that forwards `ToastProvider` props (e.g. `toast={{ showAccentBorder: false }}`). (#103)
 
+- `Button` takes `loading` (spinner over the content, blocks presses, `accessibilityState.busy`, keeps width and name), `variant="danger"`, `rightIcon` and `fullWidth`; `ShareButton` accepts the `danger` variant too. (#97)
+- `Badge` reaches web parity: `children`, `variant` (`neutral`, `primary`, `success`, `warning`, `danger`, `info`), `appearance` (`soft`/`solid`/`outline`), `size`, `shape`, `dot` and `testID`, with the new `BadgeVariant`, `BadgeAppearance`, `BadgeSize` and `BadgeShape` types. (#97)
+- `ToastVariant` accepts `'danger'` as an alias of the canonical `'error'`, so the tone name of `Alert`, `Banner`, `Tag`, `Badge` and `Progress` works for toasts too. (#97)
+- `Avatar` takes `src`, `alt`, `status` (`online`/`offline`/`busy`, new `AvatarStatus` type), `onPress` and the `xs`/`xl` sizes, also available on `AvatarGroup`. (#97)
+- `Divider` takes `orientation`, `variant` (`solid`/`dashed`), `label`, `align` and `testID` (new `DividerOrientation`, `DividerVariant` and `DividerAlign` types) and carries `role="separator"` with `aria-orientation`. (#97)
+- `BottomSheet` takes `open` (the `Modal`/`Drawer` name), `aria-label` and `testID`, and is a `role="dialog"` with `aria-modal` on iOS/Android (the `Modal` host gets the name on web). (#97)
+- `Input` names its `TextInput` by `label`, hints it with `error` (else `helperText`) and accepts `disabled` as an alias of `editable={false}`, like `Textarea` and `PasswordInput`. (#97)
+- `Drawer` takes `aria-label` for a panel without a text title; `SegmentedControl` takes `aria-label` for the group and `disabled` per option; `MaterialFloatingActionButton` reads `aria-label` and warns in development when an icon-only FAB has no accessible name. (#97)
+- `EmptyState` takes an `action` node (web name; it wins over `actionLabel`/`onAction`) and node `title`/`description`; `Card` takes `title`, `actions` and `footer`, moving the padding into header, body and footer sections. (#97)
+
 ### Changed
 
 - `Calendar`, `FilterBar`, `FilterPanel`, `Transfer`, `NotificationCenter`, `Sparkline`, `CodeBlock` and `Markdown` follow the `I18nProvider` locale when no `locale` prop is given (they used to default to pt-BR regardless), and their `locale` props widen to `TempestLocale` (`NotificationCenter` still takes `'pt'`); output with no provider is unchanged. `CodeBlock`, `Markdown`, `DatePicker` and `DateRangePicker` pass their raw `locale` to the nested `CopyButton`, `CodeBlock`, `Calendar` and `TimePicker`, so the app catalog reaches them. (#96)
@@ -47,11 +57,17 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `Tour` and `Kanban` without `locale` follow the `I18nProvider` locale (English under an `en`/`en-*` provider) instead of always pt-BR, and their `locale` accepts any `TempestLocale` (`KanbanLocale` stays as a deprecated alias); `Pagination`, `Carousel` and `Wizard` now let an app catalog `tempest.*` key override their text; `TEMPEST_MESSAGES` carries the native `tempest.kanban.card` hint (the one the board has always shown). With no provider every default stays the same pt-BR text. (#96)
 - **Breaking:** `CodeBlock` passes its `locale` (default `"pt-BR"`) to the copy button, so the region name and the button no longer mix Portuguese and English. (#95)
 
+- `ConfirmDialog` builds its confirm button from `Button` `variant` and `loading`: while loading the spinner now sits over the label (painted out, still the accessible name) instead of next to it, and the button is no longer dimmed. (#97)
+
 ### Deprecated
 
 - `AuthLocale`, `MediaLocale` and `ChatLocale` (`'pt-BR' | 'en'`) in `tempest-react-native-sdk/ui`: the `locale` props take `TempestLocale`. (#96)
 - `formatCpf` in `tempest-react-native-sdk/utils` is now an alias of `formatCPF` (identical output); use `formatCPF`. (#94)
 - `LineChartProps.stack` is deprecated (kept optional for backwards compatibility within 0.x, matching the web SDK where `LineChart` ignores `stack`). (#89)
+
+- `Badge` `tone` and the `BadgeTone` type (and its `'accent'` value): use `variant` / `BadgeVariant` (`'primary'`). (#97)
+- `Avatar` `uri`: use `src`, the web and `AvatarGroupItem` name. (#97)
+- `BottomSheet` `visible`: use `open`, like `Modal` and `Drawer`. (#97)
 
 ### Fixed
 

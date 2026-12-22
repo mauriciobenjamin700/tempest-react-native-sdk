@@ -97,7 +97,7 @@ const ITEMS: SidebarEntry[] = [
     key: '/alerts',
     label: 'Alertas',
     icon: <Icon name="bell" size={20} />,
-    badge: <Badge label="3" tone="danger" />,
+    badge: <Badge label="3" variant="danger" />,
   },
   { type: 'separator', key: 'sep' },
   { key: '/settings', label: 'Ajustes', icon: <Icon name="settings" size={20} /> },

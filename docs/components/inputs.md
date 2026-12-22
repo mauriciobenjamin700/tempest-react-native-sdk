@@ -76,19 +76,16 @@ export function EmailField() {
 | `required` | `boolean` | `false` | Asterisco no rótulo. |
 | `leftIcon` / `rightIcon` | `ReactNode` | — | Adorno dentro da borda, antes/depois do texto. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Altura, padding e fonte. |
+| `disabled` | `boolean` | `false` | Desabilita e esmaece o campo (sinônimo de `editable={false}`, o nome do web). |
 | `editable` | `boolean` | `true` | `false` desabilita e esmaece o campo. |
 | `containerStyle` | `StyleProp<ViewStyle>` | — | Estilo do wrapper externo. |
 | `ref` | `Ref<TextInput>` | — | Aponta para o `TextInput` interno (`ref.current.focus()`). |
 | ... | `TextInputProps` | — | Todas as props do `TextInput`. |
 
-!!! warning "Para desabilitar, use `editable={false}`"
-    O `Input` não tem prop `disabled` (o `Textarea` e o `PasswordInput` têm). Use
-    `editable={false}`, que é o contrato do `TextInput`.
-
-!!! warning "Acessibilidade: repita o rótulo"
-    Diferente do `Textarea` e do `PasswordInput`, o `Input` não liga o `label` nem o
-    `error` ao `TextInput` para o leitor de tela. Passe `accessibilityLabel` (e, se houver
-    erro, `accessibilityHint={error}`) para o TalkBack e o VoiceOver anunciarem o campo.
+Acessibilidade: como o `Textarea` e o `PasswordInput`, o `Input` dá ao `TextInput` o
+`label` como `accessibilityLabel` e o `error` (senão o `helperText`) como
+`accessibilityHint`, e marca `disabled` no `accessibilityState`. `accessibilityLabel` e
+`accessibilityHint` explícitos vencem.
 
 !!! note "Nomes antigos"
     `hint`, `leftSlot` e `rightSlot` ainda funcionam como aliases obsoletos de
