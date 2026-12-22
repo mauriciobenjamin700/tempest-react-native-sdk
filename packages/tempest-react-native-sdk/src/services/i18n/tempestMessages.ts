@@ -1,4 +1,5 @@
 import { CALENDAR_MESSAGES } from './messages/calendar';
+import { CODE_BLOCK_MESSAGES } from './messages/codeBlock';
 import { COMMON_MESSAGES } from './messages/common';
 import { CONFIRM_DIALOG_MESSAGES } from './messages/confirmDialog';
 import { COPY_BUTTON_MESSAGES } from './messages/copyButton';
@@ -9,6 +10,8 @@ import { ERROR_STATE_MESSAGES } from './messages/errorState';
 import { FILTER_BAR_MESSAGES } from './messages/filterBar';
 import { FILTER_PANEL_MESSAGES } from './messages/filterPanel';
 import { IMAGE_CROPPER_MESSAGES } from './messages/imageCropper';
+import { MARKDOWN_MESSAGES } from './messages/markdown';
+import { MATERIAL_DATE_PICKER_MESSAGES } from './messages/materialDatePicker';
 import { NOTIFICATION_CENTER_MESSAGES } from './messages/notificationCenter';
 import { PASSWORD_INPUT_MESSAGES } from './messages/passwordInput';
 import { PICKER_MESSAGES } from './messages/picker';
@@ -33,6 +36,7 @@ import type { TempestTableLocale } from './tempestLocale';
  */
 export const COMPONENT_TABLES = [
   CALENDAR_MESSAGES,
+  CODE_BLOCK_MESSAGES,
   COMMON_MESSAGES,
   CONFIRM_DIALOG_MESSAGES,
   COPY_BUTTON_MESSAGES,
@@ -42,6 +46,8 @@ export const COMPONENT_TABLES = [
   FILTER_BAR_MESSAGES,
   FILTER_PANEL_MESSAGES,
   IMAGE_CROPPER_MESSAGES,
+  MARKDOWN_MESSAGES,
+  MATERIAL_DATE_PICKER_MESSAGES,
   NOTIFICATION_CENTER_MESSAGES,
   PASSWORD_INPUT_MESSAGES,
   PICKER_MESSAGES,

@@ -6,6 +6,7 @@ import { Label } from '../../../shared/components/ui/Label';
 import { ThemedText } from '../../../shared/components/ui/ThemedText';
 import { useStyles } from '../../../shared/hooks/useStyles';
 import { useTheme } from '../../../shared/hooks/useTheme';
+import type { TempestLocale } from '../../../services/i18n/tempestLocale';
 
 import { androidOnly } from '../../platform';
 import { formatPickedDate, type MaterialDatePickerMode, toSelectableDates } from './dateValue';
@@ -21,7 +22,8 @@ export type { MaterialDatePickerMode };
  * `mode`). Divergences: `mode` only supports `'date'` (`YYYY-MM-DD`) and
  * `'time'` (`HH:mm`) — Material 3 has no `datetime-local` or `month`
  * picker — and `wrapperClassName` becomes `style`. `is24Hour` and
- * `placeholder` (label of the empty-state button) are Android additions.
+ * `placeholder` (label of the empty-state button) and `locale` are Android
+ * additions.
  */
 export type MaterialDatePickerProps = {
   /** `YYYY-MM-DD` in `date` mode, `HH:mm` or `HH:mm:ss` in `time` mode (always emits `HH:mm`), or `''`. */
@@ -42,9 +44,12 @@ export type MaterialDatePickerProps = {
   is24Hour?: boolean;
   /**
    * Label of the button shown while `value` is empty. Default
-   * `'Selecionar data'` / `'Selecionar horário'`.
+   * `tempest.materialDatePicker.selectDate` / `.selectTime`
+   * (`'Selecionar data'` / `'Selecionar horário'`).
    */
   placeholder?: string;
+  /** Language of the empty-state button. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   required?: boolean;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -63,6 +68,7 @@ function MaterialDatePickerImpl({
   placeholder,
   required = false,
   disabled = false,
+  locale,
   style,
 }: MaterialDatePickerProps) {
   const styles = useStyles(createStyles);
@@ -89,6 +95,7 @@ function MaterialDatePickerImpl({
             min={min}
             max={max}
             label={placeholder}
+            locale={locale}
             disabled={disabled}
             onChange={onChange}
           />

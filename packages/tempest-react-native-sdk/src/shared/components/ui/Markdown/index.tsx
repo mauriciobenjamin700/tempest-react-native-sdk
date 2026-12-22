@@ -1,6 +1,7 @@
 import { Linking, type StyleProp, type TextProps, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
+import type { TempestLocale } from '../../../../services/i18n/tempestLocale';
 
 import { Block } from './Block';
 import { type MarkdownAlign, type MarkdownBlock, type MarkdownInline, parseInline, parseMarkdown } from './parse';
@@ -30,8 +31,12 @@ export type MarkdownProps = {
   linkProps?: Omit<TextProps, 'children' | 'onPress'>;
   /** Called with the vetted URL when a link is pressed. Default: `Linking.openURL`. */
   onLinkPress?: (href: string) => void;
-  /** Language of the words the renderer adds (copy button, table name). */
-  locale?: 'pt-BR' | 'en';
+  /**
+   * Language of the words the renderer adds (`tempest.markdown.table`, the
+   * `CodeBlock` and `CopyButton` keys). Default: the `I18nProvider` locale,
+   * else `'pt-BR'`.
+   */
+  locale?: TempestLocale;
   style?: StyleProp<ViewStyle>;
 };
 
