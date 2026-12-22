@@ -3,8 +3,7 @@ import { type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '../../hooks/useStyles';
 
-import { EmptyState } from '../ui/EmptyState';
-import { ThemedText } from '../ui/ThemedText';
+import { CameraPreviewGate } from './CameraPreviewGate';
 import { createStyles } from './styles.module';
 import {
   type CameraBarcodeBounds,
@@ -65,66 +64,18 @@ export function CameraPreview({
     onBarcodeScanned,
   });
 
-  if (!isAvailable || !CameraView) {
+  if (!isAvailable || !CameraView || !isCameraActive) {
     return (
       <View style={[styles.container, style]}>
-        {fallback ?? <EmptyState title={unavailableTitle} description={unavailableDescription} />}
-      </View>
-    );
-  }
-
-  if (permissionStatus === 'checking') {
-    return (
-      <View style={[styles.container, style]}>
-        <View style={styles.statusContainer}>
-          <ThemedText
-            type="small"
-            themeColor="textSecondary"
-            style={styles.statusText}>
-            Verificando câmera...
-          </ThemedText>
-        </View>
-      </View>
-    );
-  }
-
-  if (permissionStatus === 'blocked') {
-    return (
-      <View style={[styles.container, style]}>
-        <EmptyState
-          title="Acesso à câmera bloqueado"
-          description="Habilite a permissão da câmera nas configurações do dispositivo para continuar."
-          actionLabel="Abrir Configurações"
-          onAction={openSettings}
+        <CameraPreviewGate
+          unavailable={!isAvailable || !CameraView}
+          permissionStatus={permissionStatus}
+          fallback={fallback}
+          unavailableTitle={unavailableTitle}
+          unavailableDescription={unavailableDescription}
+          requestPermission={requestPermission}
+          openSettings={openSettings}
         />
-      </View>
-    );
-  }
-
-  if (permissionStatus === 'undetermined' || permissionStatus === 'denied') {
-    return (
-      <View style={[styles.container, style]}>
-        <EmptyState
-          title="Permissão de câmera necessária"
-          description="Permita o acesso à câmera para exibir a pré-visualização ao vivo."
-          actionLabel="Permitir câmera"
-          onAction={requestPermission}
-        />
-      </View>
-    );
-  }
-
-  if (!isCameraActive) {
-    return (
-      <View style={[styles.container, style]}>
-        <View style={styles.statusContainer}>
-          <ThemedText
-            type="small"
-            themeColor="textSecondary"
-            style={styles.statusText}>
-            Câmera pausada
-          </ThemedText>
-        </View>
       </View>
     );
   }
