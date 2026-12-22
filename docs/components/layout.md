@@ -542,7 +542,8 @@ export default function RootLayout() {
 
 | Prop | Tipo | Default | Descrição |
 | --- | --- | --- | --- |
-| `label` | `string` | `'Carregando'` | Nome acessível do indicador. |
+| `label` | `string` | "Carregando" (`tempest.bootScreen.label`) | Nome acessível do indicador. |
+| `locale` | `TempestLocale` | idioma do `I18nProvider`, senão `'pt-BR'` | Idioma do `label` padrão. Inglês para `en`/`en-*`, pt-BR para o resto; ignora as chaves do catálogo. |
 | `style` / `testID` | — | — | Estilo e ID de teste do contêiner. |
 
 !!! info "Splash nativo"

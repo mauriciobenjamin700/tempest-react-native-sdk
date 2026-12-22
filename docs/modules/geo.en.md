@@ -510,6 +510,8 @@ all.
 | `tileAttribution` | `string` | — | Attribution shown over the tiles |
 | `tileMaxZoom` | `number` | `19` | Server's highest zoom |
 | `label` | `string` | `'Trajetória'` | Accessible name of the map |
+| `emptyLabel` | `string` | `'Sem pontos de trajetória ainda.'` | Text with no points |
+| `locale` | `TempestLocale` | the `I18nProvider` language, else `'pt-BR'` | Language of the default texts (`tempest.trajectoryMap.*`). English for `en`/`en-*`, pt-BR otherwise; skips the catalog keys. |
 | `markers` | `readonly GeoMarker[]` | — | Extra pins, included in the auto-fit |
 | `onMarkerClick` | `(marker, index) => void` | — | Pin press; each pin becomes a 44 px button |
 | `style` | `StyleProp<ViewStyle>` | — | Container style |
@@ -630,6 +632,8 @@ Drawn with `react-native-svg` and `react-native-gesture-handler`.
 | `closeLabel` | `string` | `'Fechar'` | Close button of a marker panel. On Android, system back also closes it |
 | `kindLabels` | `Partial<Record<LiveRouteMarkerKind, string>>` | `origem`, `parada`, `destino` | Spoken name per kind |
 | `visitedLabel` | `string` | `'visita concluída'` | Accessible suffix of a `visited` marker |
+| `emptyLabel` | `string` | `'Sem rota para mostrar ainda.'` | Text with no points |
+| `locale` | `TempestLocale` | the `I18nProvider` language, else `'pt-BR'` | Language of the default texts (`tempest.liveRouteMap.*`); `kindLabels` merges key by key. English for `en`/`en-*`, pt-BR otherwise; skips the catalog keys. |
 | `markerScale` | `number` | `1` | Glyph size multiplier (hit target stays ≥ 44 px) |
 | `animationMs` | `number` | `600` | Duration of the vehicle glide between two positions. `0` jumps |
 | `showScale` | `boolean` | `true` | Scale bar |
@@ -762,13 +766,15 @@ export function TripScreen({ position, heading, updatedAt }: { position: Coordin
 ### Legend — `LiveRouteMapLegend`
 
 Draws the same glyphs and colors as the map. Without `items`, it shows the six default
-PT-BR entries (Origem, Parada, Destino, Veículo, Rota planejada, Trajeto percorrido).
+entries in the resolved language (pt-BR: Origem, Parada, Destino, Veículo, Rota planejada,
+Trajeto percorrido).
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `items` | `readonly LiveRouteLegendItem[]` | 6 PT-BR entries | Entries in order |
+| `items` | `readonly LiveRouteLegendItem[]` | 6 entries in the resolved language | Entries in order |
 | `markerScale` | `number` | `1` | Use the map's value |
 | `label` | `string` | `'Legenda do mapa'` | Accessible name (it is a list) |
+| `locale` | `TempestLocale` | the `I18nProvider` language, else `'pt-BR'` | Language of the default entries and `label` (`tempest.liveRouteMap.legend.*`). English for `en`/`en-*`, pt-BR otherwise; skips the catalog keys. |
 | `style` | `StyleProp<ViewStyle>` | — | Container style |
 
 Each `LiveRouteLegendItem` has a `symbol` (`'origin' | 'stop' | 'destination' |

@@ -54,10 +54,12 @@ For `AudioRecorder` to record, declare the microphone permission in `app.json`:
     and `app.json` config plugins only land in a *development build* or a store build
     (`npx expo run:android|ios` or `npx eas-cli@latest build --profile development`).
 
-!!! info "PT-BR or English labels"
-    `AudioPlayer`, `AudioRecorder` and `VideoPlayer` take `locale: 'pt-BR' | 'en'`
-    (default `'pt-BR'`). `FileUpload`, `ImageCropper`, `ShareButton` and `ShareActions`
-    have PT-BR default texts and text props (`title`, `label`, `labels`) to change them.
+!!! info "Label language"
+    `AudioPlayer`, `AudioRecorder`, `VideoPlayer`, `ShareButton` and `ShareActions` follow
+    the `I18nProvider` (see [i18n](i18n.md)) and take `locale` (any tag; English for
+    `en`/`en-*`, pt-BR otherwise) and `labels`, which win over the catalog. `FileUpload`
+    and `ImageCropper` have PT-BR default texts and text props (`title`, `label`) to
+    change them.
 
 ## `AudioPlayer`
 
@@ -82,7 +84,8 @@ export function EpisodePlayer() {
 | `durationMs` | `number` | — | Known length; wins over the player's own. |
 | `autoPlay` | `boolean` | `false` | Plays as soon as it loads. |
 | `loop` | `boolean` | `false` | Loops. |
-| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Label language. |
+| `locale` | `TempestLocale` | the `I18nProvider` language, else `'pt-BR'` | Label language. English for `en`/`en-*`, pt-BR otherwise; skips the catalog keys. |
+| `labels` | `Partial<AudioPlayerLabels>` | — | Labels that win over the catalog (`tempest.audioPlayer.*`): `play`, `pause`, `seek`. |
 | `actions` | `ReactNode` | — | After the times (download, delete). Text is wrapped in `Text`. |
 | `onEnded` | `() => void` | — | End (not while looping). |
 | `onError` | `(error: unknown) => void` | — | `play` or `seek` threw. |
@@ -137,7 +140,8 @@ export function VoiceMessageComposer({ onSend }: { onSend: (recording: AudioReco
 | `maxDurationMs` | `number` | — | Stops on its own after this long. |
 | `audioBitsPerSecond` | `number` | — | Target bitrate. |
 | `review` | `boolean` | `true` | Shows an `AudioPlayer` to listen before sending. |
-| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Label language. |
+| `locale` | `TempestLocale` | the `I18nProvider` language, else `'pt-BR'` | Label language. English for `en`/`en-*`, pt-BR otherwise; skips the catalog keys. |
+| `labels` | `Partial<AudioRecorderLabels>` | — | Labels that win over the catalog (`tempest.audioRecorder.*`): `record`, `stop`, `pause`, `resume`, `retake`, `level`, `asking`, `denied`, `idleHint`, `recording`, `paused`. |
 | `footer` | `ReactNode` | — | Under the controls. |
 | `onError` | `(error: unknown) => void` | — | Prepare, record or stop failed. |
 | `disabled` | `boolean` | `false` | Blocks the record button. |
@@ -186,7 +190,8 @@ export function LessonVideo() {
 | `fullscreen` | `boolean` | `true` | Offers the full-screen button (the native player of `VideoView`). |
 | `autoPlay` / `loop` | `boolean` | `false` | Play on load / loop. |
 | `muted` | `boolean` | `false` | Starts muted. **Initial value only**. |
-| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Label language. |
+| `locale` | `TempestLocale` | the `I18nProvider` language, else `'pt-BR'` | Label language. English for `en`/`en-*`, pt-BR otherwise; skips the catalog keys. |
+| `labels` | `Partial<VideoPlayerLabels>` | — | Labels that win over the catalog (`tempest.videoPlayer.*`): `play`, `pause`, `seek`, `mute`, `unmute`, `rate`, `enterFullscreen`. |
 | `actions` | `ReactNode` | — | At the end of the control row. |
 | `onEnded` / `onError` | — | — | End and errors reported by the player. |
 | `disabled` | `boolean` | `false` | Blocks the transport. |
@@ -379,7 +384,8 @@ export function RideShare() {
 | `url` | `string` | — | The shared link. |
 | `title` | `string` | — | Sheet title (Android) / subject (iOS). |
 | `text` | `string` | — | Message; `url` is appended unless the text contains it. |
-| `labels` | `Partial<{ native, whatsapp }>` | `"Compartilhar"` / `"Compartilhar no WhatsApp"` | Texts. |
+| `labels` | `Partial<{ native, whatsapp }>` | "Compartilhar" / "Compartilhar no WhatsApp" (`tempest.share.*`) | Texts. |
+| `locale` | `TempestLocale` | the `I18nProvider` language, else `'pt-BR'` | Language of the default texts. English for `en`/`en-*`, pt-BR otherwise; skips the catalog keys. |
 | `variant` | `'primary' \| 'secondary' \| 'ghost'` | `'secondary'` | Button variant. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Size. |
 | `iconOnly` | `boolean` | `false` | Icon only; the label becomes the accessible name. |
@@ -394,7 +400,8 @@ export function RideShare() {
 | `url` | `string` | — | What "copy" copies and the end of the WhatsApp text. |
 | `title` / `text` | `string` | — | As in `ShareButton`. |
 | `actions` | `readonly ('whatsapp' \| 'native' \| 'copy')[]` | `['whatsapp', 'native', 'copy']` | Which buttons, in order. `native` disappears where there is no sheet. |
-| `labels` | `Partial<ShareActionsLabels>` | PT-BR texts | `whatsapp`, `native`, `copy`, `copied`, `manual`, `field`. |
+| `labels` | `Partial<ShareActionsLabels>` | `tempest.share.*` | `whatsapp`, `native`, `copy`, `copied`, `manual`, `field`. |
+| `locale` | `TempestLocale` | the `I18nProvider` language, else `'pt-BR'` | Language of the default texts. English for `en`/`en-*`, pt-BR otherwise; skips the catalog keys. |
 | `variant` / `size` | — | `'secondary'` / `'md'` | As in `ShareButton`. |
 | `aria-label` | `string` | the `native` label | Accessible name of the group. |
 | `onShare` | `(outcome: ShareOutcome) => void` | — | System sheet outcome. |

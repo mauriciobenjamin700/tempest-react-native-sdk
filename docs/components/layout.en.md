@@ -540,7 +540,8 @@ export default function RootLayout() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `string` | `'Carregando'` | Accessible name of the indicator. |
+| `label` | `string` | "Carregando" (`tempest.bootScreen.label`) | Accessible name of the indicator. |
+| `locale` | `TempestLocale` | the `I18nProvider` language, else `'pt-BR'` | Language of the default `label`. English for `en`/`en-*`, pt-BR otherwise; skips the catalog keys. |
 | `style` / `testID` | — | — | Container style and test ID. |
 
 !!! info "Native splash"

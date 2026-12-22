@@ -148,7 +148,7 @@ export default function SignUpScreen() {
 | `footer` | `ReactNode` | — | Footer under the form. |
 | `headingLevel` | `1` to `6` | `1` | Title level (becomes `aria-level`). |
 | `as` | `'main' \| 'div'` | `'main'` | `main` sets `role="main"`; `div` sets no landmark (use it when the screen already has one). |
-| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Language of the back button's default label ("Voltar" / "Back"). |
+| `locale` | `TempestLocale` | the `I18nProvider` language, else `'pt-BR'` | Language of the back button's default label (`tempest.auth.back`). English for `en`/`en-*`, pt-BR otherwise; skips the catalog keys. |
 | `children` | `ReactNode` | — | The form. Bare text is wrapped in a `Text`. |
 
 `AuthPage` also accepts `View` props (`style`, `testID`...).
@@ -265,7 +265,7 @@ validates a bare value, with `path: []`) is moved to `['email']`.
 | `social` | `ReactNode` | — | Social sign-in buttons, under a divider reading `labels.divider`. |
 | `labels` | `Partial<AuthFormLabels>` | — | `divider` ("ou" / "or") and `error` (generic alert sentence). |
 | `onError` | `(error: unknown) => void` | — | Receives every error `onSubmit` threw, after it is shown. |
-| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Language of the default texts. |
+| `locale` | `TempestLocale` | the `I18nProvider` language, else `'pt-BR'` | Language of the default texts (`tempest.auth.*`). English for `en`/`en-*`, pt-BR otherwise; skips the catalog keys. |
 | `style` | `StyleProp<ViewStyle>` | — | Container style. |
 
 ### The fields: `AuthField`
@@ -560,7 +560,8 @@ export default function ResetPasswordScreen() {
 | `resetPasswordSchema` | `{ password, confirmPassword }`: confirmation required and equal to the password. |
 | `authEmail(messages?)` | Validator of a bare e-mail (`AuthSchema<string>`). |
 | `authPassword(message?)` | Validator of a password of 8+ characters (`AuthSchema<string>`). |
-| `createAuthSchemas(messages?)` | The four schemas above with the sentences you pass. |
+| `createAuthSchemas(source?)` | The four schemas above with the sentences you pass, or in the language of a `TempestLocale`. |
+| `createAuthFields(locale)` | The presets' four field lists in the requested language (`AuthFieldLists`). |
 | `LOGIN_FIELDS`, `SIGN_UP_FIELDS`, `FORGOT_PASSWORD_FIELDS`, `RESET_PASSWORD_FIELDS` | The presets' field lists, to spread (`...`) and extend. |
 | `DEFAULT_AUTH_FORM_LABELS` | Default `{ divider, error }` of `AuthForm`. |
 
@@ -576,9 +577,11 @@ preset's `*FormProps`, `*FormLabels` and `*FormLinks`.
 
 ## In another language
 
-Every component takes `locale` (`'pt-BR'`, the default, or `'en'`). Pass the same value
-to `AuthPage` (back label) and to the form (labels, buttons, links and validation
-messages):
+Inside an `I18nProvider`, the texts follow its language and the catalog's
+`tempest.auth.*` keys (see [i18n](../modules/i18n.md)). With no provider, or to pin a
+language, every component takes `locale` (any tag; English for `en`/`en-*`, pt-BR
+otherwise). Pass the same value to `AuthPage` (back label) and to the form (labels,
+buttons, links and validation messages):
 
 ```tsx
 import { createApiClient } from 'tempest-react-native-sdk/http';
@@ -617,10 +620,10 @@ export const { login: englishLogin } = createAuthSchemas({
 });
 ```
 
-!!! info "Difference from web"
-    The web reads the texts from `I18nProvider` (`tempest.auth.*` keys). On native these
-    components do not read the `I18nProvider` yet: the language comes from the `locale`
-    prop, and one-off texts go in `labels`, `submitLabel` and the fields' `label`.
+!!! info "Resolution order"
+    `labels`, `submitLabel` and the fields' `label` win; then the `locale` prop (SDK
+    table, no catalog); then the `I18nProvider` catalog's `tempest.auth.*` keys; with no
+    provider, pt-BR.
 
 ## Link destinations
 
@@ -692,6 +695,7 @@ export default function OnboardingRoute() {
 | `backLabel` | `string` | `'Voltar'` | Back button (hidden on the first step). |
 | `skipLabel` | `string` | `'Pular'` | Skip button. |
 | `finishLabel` | `string` | `'Começar'` | Last step's button. |
+| `locale` | `TempestLocale` | the `I18nProvider` language, else `'pt-BR'` | Language of the buttons and the `StepIndicator` (`tempest.onboarding.*`). English for `en`/`en-*`, pt-BR otherwise; skips the catalog keys. |
 
 !!! warning "Defaults are pt-BR"
     Pass all four labels in an English app, as in the example.
@@ -752,11 +756,12 @@ export function CustomOnboarding() {
 | `total` | `number` | — | Number of steps. `0` or less renders nothing. |
 | `currentIndex` | `number` | — | Current step (clamped to the valid range). |
 | `onSelectStep` | `(index: number) => void` | — | Makes the dots pressable. |
+| `locale` | `TempestLocale` | the `I18nProvider` language, else `'pt-BR'` | Language of the accessibility labels. English for `en`/`en-*`, pt-BR otherwise; skips the catalog keys. |
 | `style` | `StyleProp<ViewStyle>` | — | Container style. |
 
 !!! info "Accessibility"
-    `StepIndicator` is a `progressbar` with a `now`/`max` value. Its labels ("Passo 1 de
-    3", "Ir para o passo 2") are fixed in pt-BR.
+    `StepIndicator` is a `progressbar` with a `now`/`max` value. Its labels ("Step 1 of
+    3", "Go to step 2") come from `tempest.onboarding.progress` and `.goTo`.
 
 ## `HomeShellScreen`: the home screen
 
@@ -791,14 +796,18 @@ export default function HomeScreen() {
 | --- | --- | --- | --- |
 | `appName` | `string` | `'Tempest SDK'` | Badge text above the greeting. |
 | `subtitle` | `string` | "Explore recursos, componentes e preferências do aplicativo." | Line under the greeting. An empty string hides it. |
+| `greetingLabel` | `string` | "Olá, {name}" | Greeting; `{name}` becomes the profile name. |
+| `quickActionsLabel` | `string` | "Ações rápidas" | Title of the actions section. |
+| `locale` | `TempestLocale` | the `I18nProvider` language, else `'pt-BR'` | Language of the subtitle, greeting and title (`tempest.homeShell.*`). English for `en`/`en-*`, pt-BR otherwise; skips the catalog keys. |
 | `quickActions` | `HomeQuickAction[]` | — | Cards of the quick actions section. |
 | `headerRight` | `ReactNode` | — | Content to the right of the greeting (e.g. a notifications button). |
 | `children` | `ReactNode` | — | Content below the actions. |
 
 !!! warning "Pass `appName` and `subtitle`"
     The defaults talk about the SDK itself ("Tempest SDK", "Explore recursos,
-    componentes..."). The greeting ("Olá, {name}") and the "Ações rápidas" heading are
-    fixed in pt-BR.
+    componentes..."). `appName` does not change with the language: it is the demo brand.
+    The greeting and the "Quick actions" heading follow the language
+    (`tempest.homeShell.*`).
 
 !!! info "Needs the preferences provider"
     `HomeShellScreen`, `SettingsShellScreen` and `EditProfileModal` read the profile from
@@ -862,6 +871,8 @@ export default function SettingsRoute() {
 | `extraSections` | `ReactNode` | — | Your sections, between "Aparência" and "Aplicativo". |
 | `onReplayOnboarding` | `() => void` | — | Called after the intro flag was reset successfully. Navigate to the tour here. |
 | `footerNote` | `string` | — | Caption at the bottom of the screen. |
+| `labels` | `Partial<SettingsShellLabels>` | — | Section and row titles, theme options and error messages (`appearance`, `theme`, `themeLight`, `themeDark`, `themeSystem`, `app`, `replay`, `replayHint`, `version`, `themeError`, `replayError`). |
+| `locale` | `TempestLocale` | the `I18nProvider` language, else `'pt-BR'` | Language of the default texts (`tempest.settingsShell.*`); passed on to `UserProfileCard` and `EditProfileModal`. English for `en`/`en-*`, pt-BR otherwise; skips the catalog keys. |
 
 !!! tip "Storage failures"
     Changing the theme and resetting the intro write to the device. If the write fails,
@@ -872,8 +883,8 @@ export default function SettingsRoute() {
     `appVersion` reads nothing on its own. Use `Constants.expoConfig?.version` from
     `expo-constants` (or `nativeApplicationVersion` from `expo-application`).
 
-The section and row titles ("Aparência", "Tema do aplicativo", "Rever apresentação",
-"Versão") are fixed in pt-BR.
+The section and row titles ("Appearance", "App theme", "Replay the intro",
+"Version") follow the language (`tempest.settingsShell.*`); override them in `labels`.
 
 ### `SettingsScreen`
 
@@ -911,6 +922,8 @@ export function ProfileSection() {
 | `profile` | `UserProfile` | — | `{ displayName, email?, avatarUri? }`. Without an e-mail it shows "Toque para configurar seu perfil". |
 | `onPress` | `() => void` | — | Makes the card a button and shows the action badge. |
 | `actionLabel` | `string` | `'Editar'` | Badge text. |
+| `hintLabel` | `string` | "Toque para configurar seu perfil" | Line shown without an e-mail. |
+| `locale` | `TempestLocale` | the `I18nProvider` language, else `'pt-BR'` | Language of the default texts (`tempest.userProfileCard.*`). English for `en`/`en-*`, pt-BR otherwise; skips the catalog keys. |
 | `style` | `StyleProp<ViewStyle>` | — | Card style. |
 | `testID` | `string` | — | Test ID. |
 
@@ -918,6 +931,8 @@ export function ProfileSection() {
 | --- | --- | --- |
 | `visible` | `boolean` | Opens the sheet. |
 | `onClose` | `() => void` | Called on cancel, on tapping outside and after a successful save. |
+| `labels` | `Partial<EditProfileLabels>` | Title, subtitle, buttons, field labels and placeholders and the `nameRequired`/`saveError` messages (`tempest.editProfile.*`). |
+| `locale` | `TempestLocale` | Language of the default texts; without it, the `I18nProvider`'s, else pt-BR. |
 
 `EditProfileModal` is a bottom sheet with Name (required) and E-mail, labeled in pt-BR.
 When it opens, the form reloads the stored profile. "Salvar" trims the texts, writes
@@ -937,7 +952,7 @@ them with `updateProfile` (an empty e-mail becomes `undefined`) and closes.
   `SignUpForm`, `ForgotPasswordForm` and `ResetPasswordForm` presets bring everything.
 - Throw a `TempestApiError` with `fields` in `onSubmit` to mark fields; the rest goes to
   the alert. The form does not rethrow: use `onError`.
-- `locale="en"` on each component switches the texts; `createAuthSchemas` builds schemas
+- The texts follow the `I18nProvider` (`tempest.auth.*` keys); `locale="en"` pins English; `createAuthSchemas` builds schemas
   in any language.
 - Links and `back` accept only `/...` routes and `http(s)`.
 - `OnboardingScreen`, `HomeShellScreen` and `SettingsShellScreen` (from `/screens`) are

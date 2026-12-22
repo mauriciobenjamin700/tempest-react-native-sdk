@@ -135,16 +135,18 @@ export function TicketScanner() {
 | `ref` | `Ref<CameraPreviewHandle>` | — | `takePicture`, `measureLight` and `isReady` ([below](#take-a-picture-from-the-preview)). |
 | `onLightLevel` | `(reading: CameraLightReading) => void` | — | Turns the periodic light meter on ([below](#measure-ambient-light)). |
 | `lightMeter` | `CameraLightMeterOptions` | — | Light meter tuning. |
+| `labels` | `Partial<CameraPreviewLabels>` | — | State texts: `blockedTitle`, `blockedDescription`, `openSettings`, `permissionTitle`, `permissionDescription`, `allow`, `checking`, `paused`. |
+| `locale` | `TempestLocale` | the `I18nProvider` language, else `'pt-BR'` | Language of the states (`tempest.cameraPreview.*`). English for `en`/`en-*`, pt-BR otherwise; skips the catalog keys. |
+| `labels` | `Partial<BarcodeScannerLabels>` | — | `paused`, `hint`, `found` (`{value}`), `torchOn`, `torchOff` (`tempest.barcodeScanner.*`). The `locale` also goes to `CameraPreview`. |
 
 `CameraBarcodeResult` is `expo-camera`'s raw shape: `{ type, data, bounds?,
 cornerPoints? }`. For the web shape, pass it through `normalizeBarcode` or use
 `BarcodeScanner`.
 
-!!! warning "Texts fixed in PT-BR"
-    The permission states ("Permitir câmera", "Abrir Configurações", "Câmera pausada")
-    have no prop nor `locale`; only the unavailable state can be changed. For another
-    language, handle the permission first with `useMediaPermission` and show
-    `CameraPreview` only once it is granted.
+!!! info "Language of the states"
+    The states ("Allow camera", "Open Settings", "Camera paused"...) follow the
+    `I18nProvider` (`tempest.cameraPreview.*` keys). `locale` pins the language;
+    `labels`, `unavailableTitle` and `unavailableDescription` win over both.
 
 ### Take a picture from the preview
 
@@ -365,7 +367,7 @@ export function ProductLookup() {
 | `repeatDelayMs` | `number` | `2500` | Ignores the same value again for this long. |
 | `torch` | `boolean` | `true` | Shows the torch button. |
 | `aspectRatio` | `number` | `4 / 3` | Frame shape. |
-| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Language of the status and torch. |
+| `locale` | `TempestLocale` | the `I18nProvider` language, else `'pt-BR'` | Language of the status and torch. English for `en`/`en-*`, pt-BR otherwise; skips the catalog keys. |
 | `footer` | `ReactNode` | — | Under the frame. |
 | `unsupported` | `ReactNode` | — | Replaces the camera when there is none. |
 | `style` | `StyleProp<ViewStyle>` | — | Container style. |

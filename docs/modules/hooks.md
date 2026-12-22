@@ -1183,7 +1183,10 @@ export default function TalkButton({ muted }: { muted: boolean }) {
 | `enabled` | `boolean` | `true` | desligar solta antes |
 
 `PUSH_TO_TALK_KEYS` lista as teclas que vale oferecer numa tela de ajustes (`{ code,
-label }`), e `pushToTalkKeyLabel(code)` devolve o rótulo de um código.
+label }`, rótulos em pt-BR), e `pushToTalkKeyLabel(code)` devolve o rótulo de um código.
+Para outro idioma, `pushToTalkKeys(locale)` e `pushToTalkKeyLabel(code, locale)` usam a
+tabela `tempest.pushToTalk.*` (inglês para `en`/`en-*`, pt-BR para o resto). Adição do
+nativo.
 
 !!! info "Diferença do web"
     O retorno (`{ onPressIn, onPressOut }`) é um acréscimo: no web SDK o hook devolve
@@ -1230,7 +1233,8 @@ export default function PriorityList() {
 | `itemCount` | `number` | — | total de itens (somando grupos); mudar cancela um arraste |
 | `onReorder` | `(target: SortableDropTarget) => void` | — | `{ from, to, fromGroup?, toGroup? }` |
 | `disabled` | `boolean` | `false` | bloqueia toda interação |
-| `roleDescription` | `string` | `'Sortable item'` | dica lida pelo leitor de tela em cada item |
+| `roleDescription` | `string` | `tempest.sortable.roleDescription`; sem provider nem `locale`, `'Sortable item'` | dica lida pelo leitor de tela em cada item |
+| `locale` | `TempestLocale` | idioma do `I18nProvider` | idioma da dica padrão ("Item reordenável" / "Sortable item") |
 
 Retorna `activeIndex`, `overIndex`, `activeGroup`, `overGroup`, `getItemProps(index,
 group?)`, `getEmptyGroupProps(group)`, `getListProps()`, `cancel()` e `setContainer`
@@ -1247,7 +1251,8 @@ group?)`, `getEmptyGroupProps(group)`, `getListProps()`, `cancel()` e `setContai
       do item quando ele desmonta.
 
 !!! warning
-    O padrão de `roleDescription` está em inglês. Num app em português, passe o texto.
+    Sem `I18nProvider` e sem `locale`, a dica padrão fica em inglês, como no web. Dentro de
+    um provider ela segue o idioma dele; com `locale="pt-BR"` vira "Item reordenável".
 
 ## Integração com outros módulos
 

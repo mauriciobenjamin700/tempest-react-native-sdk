@@ -218,6 +218,11 @@ export default function TodoSyncScreen() {
 }
 ```
 
+A mensagem de `StorageFullError` é em PT-BR ("O armazenamento do dispositivo está
+cheio."). Ele tem `code: 'storageFull'`, e a frase em pt-BR e inglês está na chave
+`tempest.storageFull.message` do catálogo: `t('tempest.storageFull.message')` mostra no
+idioma do app.
+
 | Opção | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
 | `flushOnMount` | `boolean` | `false` | `flush("boot")` ao montar. |
