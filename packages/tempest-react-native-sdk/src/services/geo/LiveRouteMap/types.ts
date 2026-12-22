@@ -69,7 +69,7 @@ export interface LiveRouteMapProps<E extends RoadEdge = RoadEdge>
   label?: string;
   /** Label of the button that resumes following after a drag. Default `"Recentralizar"`. */
   recenterLabel?: string;
-  /** Label of the close button in a marker panel. Default `"Fechar"`. */
+  /** Label of the close button in a marker panel. Default `"Fechar"`. On Android, hardware/gesture back also closes the panel. */
   closeLabel?: string;
   /** Spoken name per marker kind. Default PT-BR (`origem`, `parada`, `destino`). */
   kindLabels?: Partial<Record<LiveRouteMarkerKind, string>>;
@@ -87,7 +87,7 @@ export interface LiveRouteMapProps<E extends RoadEdge = RoadEdge>
   tileAttribution?: string;
   /** Highest zoom served by the tile server. Default `19`. */
   tileMaxZoom?: number;
-  /** Fired when a marker panel opens (`id`) or closes (`null`). */
+  /** Fired when a marker panel opens (`id`) or closes (`null`, including via Android back). */
   onMarkerOpenChange?: (id: string | null) => void;
   /** Road graph from `createRoadGraph` for vector streets and HMM snapping. */
   roads?: RoadGraph<E>;

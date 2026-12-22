@@ -21,6 +21,7 @@ import type {
   LiveRouteMarkerKind,
   LiveVehicle,
 } from './types';
+import { useCloseOnAndroidBack } from './useCloseOnAndroidBack';
 import { useLiveRouteController } from './useLiveRouteController';
 import { createStyles } from './styles.module';
 
@@ -43,6 +44,7 @@ const DEFAULT_KIND_LABELS: Record<LiveRouteMarkerKind, string> = {
 
 /**
  * Live trip map drawn with `react-native-svg` and `react-native-gesture-handler`.
+ * On Android, hardware/gesture back closes an open marker panel before navigating away.
  */
 export function LiveRouteMap<E extends RoadEdge = RoadEdge>({
   route,
@@ -81,6 +83,8 @@ export function LiveRouteMap<E extends RoadEdge = RoadEdge>({
     setOpenId(id);
     onMarkerOpenChange?.(id);
   };
+  const hasOpenPanel = markers.some((marker) => marker.id === openId && marker.content != null);
+  useCloseOnAndroidBack(hasOpenPanel, () => setOpen(null));
   const onLayout = (event: LayoutChangeEvent) => {
     const measured = event.nativeEvent.layout.width;
     if (measured > 0 && measured !== width) setWidth(measured);
