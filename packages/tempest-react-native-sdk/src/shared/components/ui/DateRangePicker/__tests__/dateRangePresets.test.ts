@@ -59,7 +59,7 @@ describe('RELATIVE_RANGE_PRESETS (#86)', () => {
     expect(new Set(starts)).toEqual(new Set([instant - 24 * HOUR]));
   });
 
-  it('verifies 24h duration and 7d wall-clock arithmetic across America/New_York DST', () => {
+  it('keeps 24h a real duration and 7d at wall-clock time across America/New_York DST', () => {
     if (IS_NY_CHILD) {
       const dayNow = new Date(2026, 2, 8, 12, 0);
       const dayRange = at('24h', dayNow);
@@ -84,15 +84,11 @@ describe('RELATIVE_RANGE_PRESETS (#86)', () => {
         jestBin,
         __filename,
         '-t',
-        'verifies 24h duration and 7d wall-clock arithmetic across America/New_York DST',
+        'keeps 24h a real duration and 7d at wall-clock time across America/New_York DST',
         '--runInBand',
       ],
       {
-        env: {
-          ...process.env,
-          TZ: 'America/New_York',
-          TEMPEST_DST_CHILD: '1',
-        },
+        env: { ...process.env, TZ: 'America/New_York', TEMPEST_DST_CHILD: '1' },
         stdio: 'pipe',
       },
     );
