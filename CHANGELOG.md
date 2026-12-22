@@ -25,6 +25,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `reverseGeocode(coord, { uf })` in `tempest-react-native-sdk/br` falls back to the nearest municipality of that `uf` when the point is inside none of its polygons, instead of a nationwide search that could answer with another state. (#94)
 - `PixCheckout` in `tempest-react-native-sdk/payments` draws the QR on the device from `br_code` with `QRCode` when the charge has no well-formed `qr_code_base64` (OpenPix), like the web SDK, instead of showing only the copia-e-cola line. (#94)
 - `filtersFromSearchParams` in `tempest-react-native-sdk/ui` also reads the Expo Router params object (`useLocalSearchParams()`, a repeated param as an array), and `filtersToSearchParams(filters, { format: 'object' })` returns one for `router.setParams`; new types `FilterRouteParams` and `FiltersToSearchParamsOptions`. (#94)
+- `useUrlState` in `tempest-react-native-sdk/router` types a boolean default as `boolean` instead of its literal (new `UrlState<T>` type), so `useUrlState({ archived: false })` accepts `set({ archived: true })` without a cast. (#94)
 
 ### Deprecated
 
