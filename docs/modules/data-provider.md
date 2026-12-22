@@ -242,13 +242,12 @@ invalidar as listas), e `useDeleteMany` faz o mesmo para cada id em `deleted`. O
 `failed` continuam no cache como estavam. Nenhuma tela lê de volta um registro excluído
 como se ainda existisse.
 
-!!! warning "Um `useOne` montado do registro excluído fica em `pending`"
-    Se a tela de detalhe daquele id ainda está montada, o `useOne` dela volta para o estado
-    vazio — `data` `undefined`, `status: 'pending'`, `isPending: true` — e **não** busca de
-    novo (é o `removeQueries`, igual ao TanStack Query). Sem nada a fazer, a tela fica em
-    "Carregando..." para sempre. Com `refetchInterval`, o próximo tique busca o id
-    excluído e cai no erro do servidor (um `404`, tipicamente). Saia da tela no
-    `onSuccess`:
+!!! info "Um `useOne` montado do registro excluído busca de novo e mostra o erro"
+    Se a tela de detalhe daquele id ainda está montada (e o `useOne` dela habilitado), o
+    `useOne` busca o registro de novo e assume a resposta do servidor: tipicamente um `404`,
+    que chega como `status: 'error'`, `error` preenchido e `data` `undefined`. A tela não
+    fica presa em "Carregando...". Um `useOne` com `enabled: false` só fica vazio, sem
+    request. Trate o erro na própria tela ou saia dela no `onSuccess`, o que preferir:
 
 ```tsx
 import { router } from 'expo-router';
@@ -262,6 +261,7 @@ export function PostDetail({ id }: { id: number }) {
   const post = useOne<Post>('posts', id);
   const remove = useDelete<Post>('posts', { onSuccess: () => router.back() });
 
+  if (post.isError) return <Text>Este post não existe mais.</Text>;
   if (post.isPending) return <Text>Carregando...</Text>;
 
   return (
@@ -327,5 +327,5 @@ export function useRefreshPosts() {
 - `useList`/`useOne` leem; `useCreate`/`useUpdate`/`useDelete`/`useDeleteMany` escrevem e
   invalidam as listas (e o registro, no `useUpdate`).
 - `useDelete`/`useDeleteMany` removem do cache o `oneQueryKey` de cada registro excluído;
-  saia da tela de detalhe no `onSuccess`, porque o `useOne` dela fica em `pending`.
+  um `useOne` ainda montado dele busca de novo e mostra o erro do servidor (`404`).
 - `listQueryKey`/`oneQueryKey` para mexer no cache à mão.

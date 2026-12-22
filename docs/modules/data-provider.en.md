@@ -242,12 +242,13 @@ invalidating the lists), and `useDeleteMany` does the same for every id in `dele
 ids in `failed` stay cached as they were. No screen reads a deleted record back as if it
 still existed.
 
-!!! warning "A mounted `useOne` of the deleted record stays `pending`"
-    If the detail screen for that id is still mounted, its `useOne` goes back to the empty
-    state — `data` `undefined`, `status: 'pending'`, `isPending: true` — and does **not**
-    refetch (it is `removeQueries`, as in TanStack Query). Left alone, the screen shows
-    "Loading..." forever. With `refetchInterval`, the next tick fetches the deleted id and
-    lands on the server's error (typically a `404`). Leave the screen in `onSuccess`:
+!!! info "A mounted `useOne` of the deleted record refetches and shows the error"
+    If the detail screen for that id is still mounted (and its `useOne` enabled), the
+    `useOne` fetches the record again and takes the server's answer: typically a `404`,
+    which arrives as `status: 'error'`, a filled `error` and `data` `undefined`. The screen
+    does not get stuck on "Loading...". A `useOne` with `enabled: false` is just emptied,
+    with no request. Handle the error on the screen itself or leave it in `onSuccess`,
+    whichever you prefer:
 
 ```tsx
 import { router } from 'expo-router';
@@ -261,6 +262,7 @@ export function PostDetail({ id }: { id: number }) {
   const post = useOne<Post>('posts', id);
   const remove = useDelete<Post>('posts', { onSuccess: () => router.back() });
 
+  if (post.isError) return <Text>This post no longer exists.</Text>;
   if (post.isPending) return <Text>Loading...</Text>;
 
   return (
@@ -327,5 +329,5 @@ export function useRefreshPosts() {
 - `useList`/`useOne` read; `useCreate`/`useUpdate`/`useDelete`/`useDeleteMany` write and
   invalidate the lists (and the record, for `useUpdate`).
 - `useDelete`/`useDeleteMany` drop the `oneQueryKey` of each deleted record from the cache;
-  leave the detail screen in `onSuccess`, since its `useOne` stays `pending`.
+  a `useOne` still mounted on it refetches and shows the server's error (`404`).
 - `listQueryKey`/`oneQueryKey` to work with the cache by hand.
