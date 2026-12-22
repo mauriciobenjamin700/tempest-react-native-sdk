@@ -196,11 +196,13 @@ export {
   type AuthSchemas,
 } from '../shared/components/ui/AuthForm/authSchemas';
 export {
+  createAuthFields,
   DEFAULT_AUTH_FORM_LABELS,
   FORGOT_PASSWORD_FIELDS,
   LOGIN_FIELDS,
   RESET_PASSWORD_FIELDS,
   SIGN_UP_FIELDS,
+  type AuthFieldLists,
 } from '../shared/components/ui/AuthForm/authDefaults';
 export {
   ForgotPasswordForm,

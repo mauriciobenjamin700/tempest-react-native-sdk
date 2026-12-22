@@ -39,7 +39,7 @@ export function AuthPage({
   footer,
   headingLevel = 1,
   as = 'main',
-  locale = 'pt-BR',
+  locale,
   children,
   style,
   ...props

@@ -1,3 +1,4 @@
+import { AUTH_MESSAGES } from './messages/auth';
 import { COMMON_MESSAGES } from './messages/common';
 import { CONFIRM_DIALOG_MESSAGES } from './messages/confirmDialog';
 import { COPY_BUTTON_MESSAGES } from './messages/copyButton';
@@ -13,6 +14,7 @@ import type { TempestTableLocale } from './tempestLocale';
  * Internal: exported for the catalog tests, not from a public subpath.
  */
 export const COMPONENT_TABLES = [
+  AUTH_MESSAGES,
   COMMON_MESSAGES,
   CONFIRM_DIALOG_MESSAGES,
   COPY_BUTTON_MESSAGES,

@@ -6,7 +6,7 @@ import { renderTextChildren } from '../../../utils/renderTextChildren';
 
 import { AuthForm } from './AuthForm';
 import { AuthLink, AuthPrompt } from './AuthLinks';
-import { authDefaults } from './authDefaults';
+import { useAuthDefaults } from './authDefaults';
 import type { AuthSchema, AuthSchemas } from './authSchemas';
 import { createStyles } from './styles.module';
 import type { AuthField, AuthFieldName, AuthFormLabels, AuthPresetProps } from './types';
@@ -47,7 +47,7 @@ export function LoginForm<TSchema extends AuthSchema<unknown> = AuthSchemas['log
   ...props
 }: LoginFormProps<TSchema>): ReactNode {
   const styles = useStyles(createStyles);
-  const { t, schemas, fields: defaults } = authDefaults(props.locale);
+  const { t, schemas, fields: defaults } = useAuthDefaults(props.locale);
   const text = { forgotPassword: t.forgotPassword, signUpPrompt: t.signUpPrompt, signUp: t.signUp, ...labels };
   return (
     <AuthForm<TSchema>
@@ -97,7 +97,7 @@ export function SignUpForm<TSchema extends AuthSchema<unknown> = AuthSchemas['si
   submitLabel,
   ...props
 }: SignUpFormProps<TSchema>): ReactNode {
-  const { t, schemas, fields: defaults } = authDefaults(props.locale);
+  const { t, schemas, fields: defaults } = useAuthDefaults(props.locale);
   const text = { signInPrompt: t.signInPrompt, signIn: t.signIn, ...labels };
   return (
     <AuthForm<TSchema>
@@ -136,7 +136,7 @@ export function ForgotPasswordForm<TSchema extends AuthSchema<unknown> = AuthSch
   submitLabel,
   ...props
 }: ForgotPasswordFormProps<TSchema>): ReactNode {
-  const { t, schemas, fields: defaults } = authDefaults(props.locale);
+  const { t, schemas, fields: defaults } = useAuthDefaults(props.locale);
   const text = { signInPrompt: t.rememberedPrompt, signIn: t.signIn, ...labels };
   return (
     <AuthForm<TSchema>
@@ -184,7 +184,7 @@ export function ResetPasswordForm<TSchema extends AuthSchema<unknown> = AuthSche
   ...props
 }: ResetPasswordFormProps<TSchema>): ReactNode {
   const styles = useStyles(createStyles);
-  const { t, schemas, fields: defaults } = authDefaults(props.locale);
+  const { t, schemas, fields: defaults } = useAuthDefaults(props.locale);
   const text = { signInPrompt: t.rememberedPrompt, signIn: t.signIn, hints: t.hints, ...labels };
   return (
     <AuthForm<TSchema>
