@@ -24,6 +24,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `ExpoPushClient.subscribe` rolls the device registration back (`unregisterForNotificationsAsync`) and clears the subscribed flag when `onSubscribe` fails, so the device no longer receives push the backend never stored while the client reports not subscribed. (#93)
 - `usePushSubscription().subscribe` / `unsubscribe` no longer reject after setting `error`: they resolve once settled and expose the failure on `error` only, so `void push.subscribe()` no longer raises an unhandled rejection. (#95)
 - `createOfflineSync` no longer reports `persisted: true` when the outbox only lives in memory: `StorageAdapter` gains an optional `persistent` flag (`false` on `createMemoryStorage()` and on the `createExpoStorage()` in-memory fallback, `true` on AsyncStorage; omitted means persistent) that drives `SyncState.persisted`. (#93)
+- `useNotificationInbox` reads `onChange` through a ref, so an inline callback keeps `add` / `markRead` / `remove` / ... stable and an effect depending on `add` no longer loops ("Maximum update depth exceeded"). (#93)
 
 ## [0.2.0] — 2026-12-20
 
