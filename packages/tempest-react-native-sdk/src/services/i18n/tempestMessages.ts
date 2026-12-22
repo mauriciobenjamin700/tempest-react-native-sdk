@@ -7,6 +7,7 @@ import { TEMPEST_MESSAGES_EN } from './messages/en';
 import { ERROR_PAGE_MESSAGES } from './messages/errorPage';
 import { ERROR_STATE_MESSAGES } from './messages/errorState';
 import { GOOGLE_SIGN_IN_MESSAGES } from './messages/googleSignIn';
+import { LIVE_ROUTE_MAP_MESSAGES, TRAJECTORY_MAP_MESSAGES } from './messages/geo';
 import { HOME_SHELL_MESSAGES } from './messages/homeShell';
 import { MAINTENANCE_PAGE_MESSAGES } from './messages/maintenancePage';
 import { NOT_FOUND_PAGE_MESSAGES } from './messages/notFoundPage';
@@ -35,6 +36,7 @@ export const COMPONENT_TABLES = [
   ERROR_STATE_MESSAGES,
   GOOGLE_SIGN_IN_MESSAGES,
   HOME_SHELL_MESSAGES,
+  LIVE_ROUTE_MAP_MESSAGES,
   MAINTENANCE_PAGE_MESSAGES,
   NOT_FOUND_PAGE_MESSAGES,
   ONBOARDING_MESSAGES,
@@ -42,6 +44,7 @@ export const COMPONENT_TABLES = [
   PROFILE_PAGE_MESSAGES,
   SETTINGS_SHELL_MESSAGES,
   SHARE_MESSAGES,
+  TRAJECTORY_MAP_MESSAGES,
   USER_PROFILE_CARD_MESSAGES,
 ] as const;
 
