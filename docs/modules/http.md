@@ -282,7 +282,7 @@ export async function retryExamples(controller: AbortController) {
 | `retries` | `number` | `3` | Total de tentativas, **contando a primeira**. `0`, negativo ou fração abaixo de 1 viram uma tentativa só. |
 | `initialDelay` | `number` | `300` | Espera inicial em ms; dobra a cada tentativa. |
 | `maxDelay` | `number` | `10000` | Teto da espera. |
-| `respectRetryAfter` | `boolean` | `true` | Usa `error.retryAfter` (segundos) no lugar do backoff, limitado a `maxDelay`. |
+| `respectRetryAfter` | `boolean` | `true` | Usa `error.retryAfter` (segundos, lido do header `Retry-After` pelo `createApiClient`) no lugar do backoff, limitado a `maxDelay`. |
 | `shouldRetry` | `(error, attempt) => boolean` | veja abaixo | Decide se repete. |
 | `onRetry` | `({ attempt, delay, error }) => void` | — | Chamado antes de cada espera. |
 | `signal` | `AbortSignal` | — | Interrompe as esperas com um `AbortError`. |
@@ -355,6 +355,7 @@ no formato do envelope do `tempest-fastapi-sdk`:
 | `detail` | `string` | Mensagem do servidor (`detail`/`message`). Um `422` do FastAPI vira `"campo: msg; campo: msg"`. Sem corpo útil, `"Erro <status>"`. |
 | `code` | `string \| undefined` | Código programático do backend (`EMAIL_TAKEN`). |
 | `requestId` | `string \| undefined` | `details.request_id`, ou o header `X-Request-ID`, ou o id que o cliente enviou. |
+| `retryAfter` | `number \| undefined` | O header `Retry-After` em segundos (inteiro ou data HTTP); `undefined` sem header ou com valor ilegível. |
 | `fields` | `Record<string, string> \| undefined` | Mensagem por campo, extraída do `422` ou de `field`/`details.field`. |
 | `body` | `unknown` | O corpo original. |
 
@@ -397,11 +398,10 @@ export function SaveButton() {
 }
 ```
 
-!!! warning "O `TempestApiError` não carrega `retryAfter`"
-    O tipo `ApiError` declara `retryAfter`, e o cliente lê o header `Retry-After`, mas o
-    construtor do `TempestApiError` não copia o campo. Na prática, o `respectRetryAfter`
-    do `retry` embutido não tem efeito sobre erros do `createApiClient` hoje: vale o
-    backoff exponencial.
+!!! tip "`retryAfter` comanda a espera da retentativa"
+    Quando um `429` ou `503` chega com `Retry-After: 30`, o erro sai com `retryAfter: 30`
+    e o `retry` do cliente (com `respectRetryAfter`, o padrão) espera esses 30 s, limitados
+    a `maxDelay`, no lugar do backoff exponencial. Sem o header, vale o backoff.
 
 ### `isApiError` e os `fields` de validação
 
@@ -780,8 +780,9 @@ export const csrf = csrfHeaders({
 - `createApiClient` cria o cliente: `baseURL` absoluta, `getToken`, `refresh` com uma
   repetição, `onUnauthorized` para deslogar, `getSessionEpoch` contra respostas de sessões
   que acabaram.
-- `retry` vem desligado e só repete métodos idempotentes com status `0`/`408`/`425`/`429`/`5xx`.
-- Falhas são `TempestApiError` (`status`, `detail`, `code`, `requestId`, `fields`);
+- `retry` vem desligado e só repete métodos idempotentes com status `0`/`408`/`425`/`429`/`5xx`;
+  um `Retry-After` na resposta (`error.retryAfter`) substitui o backoff daquela espera.
+- Falhas são `TempestApiError` (`status`, `detail`, `code`, `requestId`, `retryAfter`, `fields`);
   `describeApiError` vira frase, `isAbortLikeError` filtra o que não é erro.
 - Uploads: `api.upload` para o simples, `uploadWithProgress` para barra de progresso,
   `uploadPresignedPost` para o storage, `createResumableUpload` para arquivos grandes.

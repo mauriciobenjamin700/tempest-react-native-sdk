@@ -278,15 +278,24 @@ export function startAlertStream(userId: () => string | null) {
 melhora com backoff. Nesse caso o stream para em `"error"` e `onUrlError` é chamado.
 Passe seu próprio `shouldRetryUrl` para outra política.
 
+"Falha de rede" inclui o `TypeError` cru do `fetch` (`Network request failed`) que o
+`createApiClient` repassa quando o celular está sem sinal: o stream vai para `"closed"`
+e pede um ticket novo no próximo backoff, em vez de parar. O timeout do
+`createApiClient` (um `TempestApiError` de `status: 0`) também reconecta. Em todo caso o
+`onUrlError` é chamado a cada falha, mesmo as que reconectam.
+
 !!! info "Diferença do web"
     No web o stream segue sozinho a sessão de um cliente do `createTempestAuth`. No
     native essa ligação automática não existe: passe `sessionKey` (o id do usuário
     logado) em todo stream que carrega dados de um usuário, para que uma troca de
     conta descarte os frames da sessão anterior.
 
-!!! warning "TypeError do `ticket`"
-    Se `POST <prefix>/ticket` responder sem um campo `ticket` string, a função de URL
-    lança `TypeError` e o fluxo segue por `onUrlError`/`shouldRetryUrl`.
+!!! warning "Resposta sem `ticket` para o stream"
+    Se `POST <prefix>/ticket` responder sem um campo `ticket` string (ou com string
+    vazia), a função de URL lança um `TypeError` de nome `TicketResponseError`. Ele passa
+    por `onUrlError`, mas o `isRetriableTicketError` o separa do `TypeError` de rede e
+    devolve `false`: é um problema de contrato do backend, que backoff não resolve, e o
+    stream para em `status: "error"`.
 
 ## Frame que não é JSON e validação com `schema`
 
@@ -327,7 +336,8 @@ mesmos valores do SDK web. `"closed"` aparece entre tentativas de reconexão e d
 - Mande `Authorization` direto em `headers`: no native não há a limitação do
   `EventSource`.
 - Contra o `tempest-fastapi-sdk`, use `createTicketEventStream`/`useTicketEventStream`,
-  que pedem um ticket novo por conexão.
+  que pedem um ticket novo por conexão e reconectam quando o pedido do ticket falha na
+  rede; `401`/`403` ou resposta sem `ticket` param em `"error"`.
 - Passe `sessionKey` em streams com dados de usuário.
 - Para enviar mensagens também, vá de [WebSocket](websocket.md); com o app fechado, de
   [push](push.md).

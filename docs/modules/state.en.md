@@ -133,10 +133,7 @@ export function useSettingsHydrated(): boolean {
   const persist = useSettings.persist;
   const [hydrated, setHydrated] = useState(persist?.hasHydrated() ?? true);
   useEffect(() => {
-    if (!persist || persist.hasHydrated()) {
-      setHydrated(true);
-      return;
-    }
+    if (!persist) return;
     return persist.onFinishHydration(() => setHydrated(true));
   }, [persist]);
   return hydrated;
@@ -169,8 +166,8 @@ With `persist`, the hook gains `useStore.persist` (`StorePersistApi`):
 | Member | Description |
 | --- | --- |
 | `hasHydrated()` | `true` after the stored value was read. |
-| `onFinishHydration(listener)` | Called when a hydration finishes. Returns an unsubscribe function. |
-| `rehydrate()` | Reads storage again. |
+| `onFinishHydration(listener)` | Called when a hydration finishes — right away, if it already finished. Returns an unsubscribe function. |
+| `rehydrate()` | Reads storage again. Calls made while a hydration is running share the same read (same promise). |
 | `clearStorage()` | Deletes the stored key (in-memory state stays). |
 
 !!! warning "Stored state arrives after the first render"
@@ -178,11 +175,18 @@ With `persist`, the hook gains `useStore.persist` (`StorePersistApi`):
     values. Wait for `hasHydrated()` before rendering what depends on them, as
     `useSettingsHydrated` does above.
 
-!!! warning "Two caveats about `onFinishHydration`"
-    - It does **not** fire for listeners added after hydration finished — check
-      `hasHydrated()` first, as in the example.
-    - A `set` made **before** hydration finishes is overwritten by the stored fields
-      (shallow merge). Don't write state at boot before `hasHydrated()`.
+What happens when the app changes the store while hydration is still reading:
+
+- A `setState` made **before** hydration finishes is kept. The fields it changed stay out
+  of the merge, and the other stored fields come in as usual.
+- Nothing is written until the merge ran — writing earlier would clobber the stored value
+  with the initial state before it is read. When hydration finishes and the app changed
+  something meanwhile, the merged state is written once.
+- `onFinishHydration` registered **after** hydration finished calls the listener right
+  away (and stays subscribed for a later `rehydrate()`). That is why `useSettingsHydrated`
+  above does not need to check `hasHydrated()` before subscribing.
+- Two concurrent `rehydrate()` calls share a single hydration: the second neither restarts
+  the read nor lets the merge overwrite what the app changed meanwhile.
 
 !!! tip
     `persist` is optional in the type (`useSettings.persist?`), because it only exists
@@ -271,7 +275,8 @@ export function emptyCart(): void {
 - `createStore` has Zustand's shape without depending on it.
 - Selectors return a stable value; for several fields, `createSelectors`.
 - `persist` writes to AsyncStorage (or the adapter you pass) and hydrates after the first
-  render — wait for `hasHydrated()`.
+  render — wait for `hasHydrated()` or `onFinishHydration` (which fires right away if it
+  already finished). A `setState` made before that is not lost.
 - `partialize`, `version` and `migrate` control the stored shape.
 - `getState`/`setState`/`subscribe` work outside React.
 
