@@ -23,6 +23,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `TempestApiError` now keeps `retryAfter` from the `Retry-After` header, so `respectRetryAfter` applies to 429/503 retries in `createApiClient`. (#93)
 - `QueryClient.invalidateQueries` aborts and restarts a fetch already in flight for an observed key instead of joining it, so a response sent before the change is no longer cached as fresh; callers of the aborted fetch get the refetch result. (#93)
 - `useCursorQuery` drops a `fetchNextPage` batch that lands after the cached pages were refetched or replaced instead of appending it (duplicates/holes), and aborts it on unmount; `useCursorQuery` and `usePaginatedQuery` now pass `{ signal }` (new `PageFetchContext` type) as the second argument of `queryFn`. (#93)
+- `useMutation` returns stable `mutate`/`mutateAsync` that run the latest options, and an error thrown by `onSuccess`/`onSettled` no longer calls `onError` after a successful write nor runs `onSettled` twice; it rejects `mutateAsync` and becomes the mutation `error`. (#93)
 
 ## [0.2.0] — 2026-12-20
 
