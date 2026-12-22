@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect } from 'react';
 import { Pressable, type PressableProps, type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '../../../shared/hooks/useStyles';
@@ -16,7 +16,8 @@ export type MaterialFloatingActionButtonVariant = 'primary' | 'surface';
  * Props of {@link MaterialFloatingActionButton}. Same fields as the web SDK
  * `FloatingActionButtonProps` (`icon`, `label`, `position`, `size`,
  * `variant`); `<button>` attributes become `PressableProps` (`onClick` →
- * `onPress`, `aria-label` → `accessibilityLabel`) and `className` → `style`.
+ * `onPress`; `aria-label` works as on the web, `accessibilityLabel` too) and
+ * `className` → `style`.
  */
 export type MaterialFloatingActionButtonProps = Omit<PressableProps, 'style' | 'children'> & {
   /** Icon rendered inside the FAB. Required. */
@@ -48,6 +49,7 @@ function FabImpl({
   disabled = false,
   onPress,
   accessibilityLabel,
+  'aria-label': ariaLabel,
   style,
   ...rest
 }: MaterialFloatingActionButtonProps) {
@@ -55,11 +57,20 @@ function FabImpl({
   const theme = useTheme();
   const extended = label !== undefined;
   const primary = variant === 'primary';
+  const name = ariaLabel ?? accessibilityLabel ?? textOf(label);
+  useEffect(() => {
+    if (__DEV__ && !name) {
+      console.warn(
+        '[tempest-react-native-sdk] <MaterialFloatingActionButton> has no accessible name: ' +
+          'pass `aria-label` (or `accessibilityLabel`) to an icon-only FAB, or a text `label`.'
+      );
+    }
+  }, [name]);
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? textOf(label)}
+      accessibilityLabel={name}
       accessibilityState={{ disabled: Boolean(disabled) }}
       android_ripple={{ color: primary ? theme.colors.accentText : theme.colors.accent, foreground: true }}
       disabled={disabled}
@@ -99,7 +110,11 @@ function FabImpl({
  *
  * Divergences: `position` places the FAB `absolute` inside its parent (React
  * Native has no `position: fixed`), so render it as a direct child of the
- * screen container. Give an icon-only FAB an `accessibilityLabel`.
+ * screen container.
+ *
+ * Accessible name: `aria-label`, else `accessibilityLabel`, else the text of
+ * `label`. An icon-only FAB with none of them warns in development, since a
+ * screen reader would announce only "button".
  *
  * Android-only: throws in development on other platforms and renders `null`
  * in production.

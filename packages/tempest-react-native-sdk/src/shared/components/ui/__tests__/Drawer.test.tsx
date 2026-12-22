@@ -111,6 +111,18 @@ describe('Drawer', () => {
       expect(panel.props.role).toBeUndefined();
       expect(panel.props['aria-modal']).toBeUndefined();
     });
+
+    it('forwards aria-label to the Modal host when there is no title', async () => {
+      await renderDrawer({ title: undefined, 'aria-label': 'Menu principal' });
+      const host = findHostAncestor(screen.getByTestId('drawer'), 'Modal');
+      expect(host.props['aria-label']).toBe('Menu principal');
+    });
+
+    it('prefers the text title over aria-label', async () => {
+      await renderDrawer({ 'aria-label': 'Menu principal' });
+      const host = findHostAncestor(screen.getByTestId('drawer'), 'Modal');
+      expect(host.props['aria-label']).toBe('Filtros');
+    });
   });
 });
 
