@@ -1,10 +1,9 @@
 import { type StyleProp, Text, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
-import { type TempestLocale, useTempestLocale } from '../../../../services/i18n/useTempestText';
+import { TIME_PICKER_MESSAGES } from '../../../../services/i18n/messages/timePicker';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
-import { pickMessages } from '../internal/messages';
-import { TIME_PICKER_MESSAGES } from './messages';
 import { createStyles } from './styles.module';
 import { minuteCells, pad2, parseTime, type Period, to12Hour, to24Hour } from './time';
 import { TimeColumn } from './TimeColumn';
@@ -14,7 +13,7 @@ import { TimeColumn } from './TimeColumn';
  *
  * Platform divergences: `className` becomes `style`; columns are `radiogroup`s
  * (no `listbox` role in React Native). The extra `locale` prop picks the
- * column labels (PT-BR default, English for `en`/`en-*`). This is the pure-JS
+ * column labels (`tempest.timePicker.*`). This is the pure-JS
  * picker; the OS wheel/clock pickers live under the `ios`/`android` entries.
  */
 export type TimePickerProps = {
@@ -52,12 +51,11 @@ export function TimePicker({
   label,
   helperText,
   disabled = false,
-  locale: localeProp,
+  locale,
   style,
 }: TimePickerProps) {
   const styles = useStyles(createStyles);
-  const locale = useTempestLocale(localeProp);
-  const text = pickMessages(TIME_PICKER_MESSAGES, locale);
+  const text = useTempestText(TIME_PICKER_MESSAGES, locale);
   const { hour24, minute } = parseTime(value);
   const period: Period = hour24 !== null && hour24 >= 12 ? 'PM' : 'AM';
   const hourDisplay = hour24 === null ? null : use12Hours ? to12Hour(hour24) : hour24;
@@ -71,7 +69,7 @@ export function TimePicker({
       {label ? <Text style={styles.label}>{label}</Text> : null}
       <View style={styles.columns}>
         <TimeColumn
-          label={text.hours}
+          label={text.t('tempest.timePicker.hours')}
           cells={(use12Hours ? HOURS_12 : HOURS_24).map((cell) => ({
             value: cell,
             text: use12Hours ? String(cell) : pad2(cell),
@@ -83,7 +81,7 @@ export function TimePicker({
           }
         />
         <TimeColumn
-          label={text.minutes}
+          label={text.t('tempest.timePicker.minutes')}
           cells={minuteCells(minuteStep).map((cell) => ({
             value: cell,
             text: pad2(cell),
@@ -94,7 +92,7 @@ export function TimePicker({
         />
         {use12Hours ? (
           <TimeColumn<Period>
-            label={text.period}
+            label={text.t('tempest.timePicker.period')}
             cells={[
               { value: 'AM', text: 'AM' },
               { value: 'PM', text: 'PM' },

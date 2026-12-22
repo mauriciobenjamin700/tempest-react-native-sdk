@@ -1,5 +1,8 @@
 import { View } from 'react-native';
 
+import { DATE_PICKER_MESSAGES } from '../../../../services/i18n/messages/datePicker';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
+
 import { Calendar } from '../Calendar';
 import { clampDate } from '../internal/dates';
 import { TimePicker } from '../TimePicker';
@@ -12,8 +15,8 @@ export type DatePickerPanelProps = {
   mode: DatePickerMode;
   min?: string;
   max?: string;
-  locale: string;
-  labels: { previousYear: string; nextYear: string };
+  /** The `DatePicker`'s raw `locale` prop, handed to `Calendar` and `TimePicker` as is. */
+  locale?: TempestLocale;
   onChange: (value: string) => void;
   onCommit: () => void;
 };
@@ -33,10 +36,10 @@ export function DatePickerPanel({
   min,
   max,
   locale,
-  labels,
   onChange,
   onCommit,
 }: DatePickerPanelProps) {
+  const text = useTempestText(DATE_PICKER_MESSAGES, locale);
   const selected = parseIsoDate(value);
   const bounds = {
     minDate: parseIsoDate(min) ?? undefined,
@@ -49,9 +52,9 @@ export function DatePickerPanel({
         value={value}
         min={min}
         max={max}
-        locale={locale}
-        previousYearLabel={labels.previousYear}
-        nextYearLabel={labels.nextYear}
+        locale={text.locale}
+        previousYearLabel={text.t('tempest.datePicker.previousYear')}
+        nextYearLabel={text.t('tempest.datePicker.nextYear')}
         onChange={(next) => {
           onChange(next);
           onCommit();

@@ -1,6 +1,8 @@
 import { type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
+import { CALENDAR_MESSAGES } from '../../../../services/i18n/messages/calendar';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { getCalendarNames } from '../internal/calendarNames';
 import {
@@ -21,10 +23,10 @@ export type { WeekStart };
 /**
  * Props of {@link Calendar}. Mirrors the web SDK `CalendarProps`.
  *
- * Platform divergences: HTML attributes become `style`. `locale` defaults to
- * `'pt-BR'` (the web default with no `I18nProvider`; the native SDK has none).
- * Day and month names use `Intl.DateTimeFormat`, available on Hermes, with a
- * PT-BR/English table as fallback.
+ * Platform divergences: HTML attributes become `style`. `locale` is a native
+ * addition. Day and month names use `Intl.DateTimeFormat` in that language,
+ * available on Hermes, with a PT-BR/English table as fallback; the month
+ * buttons read `tempest.calendar.previous` / `.next`.
  */
 export type CalendarProps = {
   /**
@@ -47,8 +49,8 @@ export type CalendarProps = {
   maxDate?: Date;
   /** First column of the week — `0` Sunday (default) or `1` Monday. */
   weekStartsOn?: WeekStart;
-  /** BCP 47 locale of the day/month names and the navigation labels. Default `'pt-BR'`. */
-  locale?: string;
+  /** Language of the day/month names and the navigation labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -75,7 +77,8 @@ export function Calendar({
   style,
 }: CalendarProps) {
   const styles = useStyles(createStyles);
-  const names = getCalendarNames(locale);
+  const text = useTempestText(CALENDAR_MESSAGES, locale);
+  const names = getCalendarNames(text.locale);
   const [selected, setSelected] = useControllableState<Date | null | undefined>(
     value,
     defaultValue,
@@ -101,8 +104,8 @@ export function Calendar({
     <View style={[styles.root, style]}>
       <MonthHeader
         title={names.monthTitle(visibleMonth)}
-        previousLabel={names.previous}
-        nextLabel={names.next}
+        previousLabel={text.t('tempest.calendar.previous')}
+        nextLabel={text.t('tempest.calendar.next')}
         onPrevious={() => setVisible(addMonths(visibleMonth, -1))}
         onNext={() => setVisible(addMonths(visibleMonth, 1))}
       />
