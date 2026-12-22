@@ -61,7 +61,8 @@ function changedKeys(state: unknown, previous: unknown): string[] {
  * the stored state with the initial one before it is read). The merged state
  * is written once hydration finishes when the app changed anything meanwhile.
  * `onFinishHydration` called after hydration already finished runs the
- * listener right away (#93).
+ * listener right away, and `rehydrate` called while a hydration is running
+ * joins it (#93).
  *
  * @param api - The vanilla store to persist.
  * @param options - Persistence options.
@@ -89,7 +90,9 @@ export function attachPersistence<T>(
       Object.entries(restored).filter(([key]) => !touchedDuringHydration.has(key))
     ) as Partial<T>;
 
-  const rehydrate = async (): Promise<void> => {
+  let inFlight: Promise<void> | null = null;
+
+  const hydrate = async (): Promise<void> => {
     hydrated = false;
     touchedDuringHydration.clear();
     let changedMeanwhile = false;
@@ -118,6 +121,20 @@ export function attachPersistence<T>(
       finishListeners.forEach((listener) => listener());
     }
     if (changedMeanwhile) write(api.getState());
+  };
+
+  /**
+   * Single-flight hydration: a call while one is running shares its promise
+   * instead of starting a second read, which would reset the keys touched
+   * during the first and let its merge overwrite them.
+   *
+   * @returns Resolves once the shared hydration finished.
+   */
+  const rehydrate = (): Promise<void> => {
+    inFlight ??= hydrate().finally(() => {
+      inFlight = null;
+    });
+    return inFlight;
   };
 
   api.subscribe((state, previous) => {

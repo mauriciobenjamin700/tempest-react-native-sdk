@@ -60,4 +60,28 @@ describe('store persistence hydration (#93)', () => {
 
     expect(listener).toHaveBeenCalledTimes(1);
   });
+
+  it('shares one hydration between concurrent rehydrate calls', async () => {
+    const { storage, inner, release } = gatedStorage({
+      prefs: JSON.stringify({ state: { theme: 'dark', locale: 'pt-BR' }, version: 0 }),
+    });
+    const getItem = jest.spyOn(storage, 'getItem');
+    const useStore = createStore<Prefs>(() => ({ theme: 'light', locale: 'en-US' }), {
+      persist: { name: 'prefs', storage },
+    });
+
+    useStore.setState({ theme: 'sepia' });
+    const again = useStore.persist?.rehydrate();
+    release();
+    await again;
+    await flush();
+
+    expect(getItem).toHaveBeenCalledTimes(1);
+    expect(useStore.getState()).toEqual({ theme: 'sepia', locale: 'pt-BR' });
+    expect(JSON.parse((await inner.getItem('prefs')) ?? 'null')).toEqual({
+      state: { theme: 'sepia', locale: 'pt-BR' },
+      version: 0,
+    });
+  });
 });
+
