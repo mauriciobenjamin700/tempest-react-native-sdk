@@ -1,0 +1,370 @@
+# Ações
+
+Componentes de **ação** são onde a pessoa dispara algo: tocar num botão, escolher num menu,
+confirmar antes de apagar. A página reúne o gatilho direto (`Button`, `FloatingActionButton`,
+`CopyButton`) e os botões de estado (`Toggle`, `ToggleGroup`, `SegmentedControl`). Os
+menus de ações (`DropdownMenu`, `ContextMenu`) e o que cerca uma ação — painel ancorado
+(`Popover`), dica (`Tooltip`) e a confirmação antes de algo destrutivo (`ConfirmDialog`) —
+estão documentados em [Overlays](overlay.md).
+
+```tsx
+import { Button, CopyButton, SegmentedControl } from 'tempest-react-native-sdk/ui';
+```
+
+O `/ui` não pede peer opcional; o `CopyButton` usa `expo-clipboard`, que está entre as
+[peers obrigatórias](../installation.md). Para coletar dados, veja
+[Entrada de dados](inputs.md).
+
+!!! info "Diferença do web"
+    Ações recebem `onPress` (não `onClick`) e `className` vira `style`. Menus e popovers
+    sempre flutuam num `Modal` transparente, então `portal` é aceito só por paridade. No
+    Android, o botão voltar fecha menus, popovers e diálogos.
+
+## `Button`
+
+O gatilho padrão de qualquer tela: enviar um formulário, abrir um modal, navegar. O texto
+vai em `label` (obrigatório), não em `children`.
+
+```tsx
+import { View } from 'react-native';
+import { Button, Icon } from 'tempest-react-native-sdk/ui';
+
+export function ButtonVariants() {
+  return (
+    <View style={{ gap: 8 }}>
+      <Button label="Salvar" onPress={() => console.log('salvar')} />
+      <Button label="Cancelar" variant="secondary" />
+      <Button label="Ver mais" variant="ghost" size="sm" />
+      <Button label="Nova tarefa" leftIcon={<Icon name="plus" size={16} />} size="lg" />
+      <Button label="Indisponível" disabled />
+    </View>
+  );
+}
+```
+
+| Prop | Tipo | Default | Descrição |
+| --- | --- | --- | --- |
+| `label` | `string` | — | Texto do botão e nome acessível (obrigatório). |
+| `variant` | `'primary' \| 'secondary' \| 'ghost'` | `'primary'` | Peso visual. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Altura e padding. |
+| `leftIcon` | `ReactNode` | — | Ícone antes do texto. |
+| `disabled` | `boolean` | `false` | Bloqueia e esmaece; anuncia como indisponível. |
+| `style` | `StyleProp<ViewStyle>` | — | Estilo do botão. |
+| ... | `PressableProps` | — | `onPress`, `onLongPress`, `testID`, `aria-*`... |
+
+!!! info "Diferença do web"
+    O `Button` nativo é menor que o do web: tem só três variantes e três tamanhos, e não tem
+    `loading`, `rightIcon`, `fullWidth`, `iconOnly`, `pill`, `href` nem as variantes
+    `danger`/`success`/`outline`/`link`. Para navegar, chame `router.push` no `onPress`;
+    para largura total, `style={{ alignSelf: 'stretch' }}`.
+
+### Envio assíncrono sem duplo toque
+
+Sem `loading`, desabilite o botão você mesmo enquanto a requisição roda — é o que evita
+dois pedidos por toques repetidos:
+
+```tsx
+import { useState } from 'react';
+import { Button } from 'tempest-react-native-sdk/ui';
+
+export function SaveButton() {
+  const [saving, setSaving] = useState(false);
+  async function save() {
+    setSaving(true);
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    } finally {
+      setSaving(false);
+    }
+  }
+  return (
+    <Button
+      label={saving ? 'Salvando...' : 'Salvar'}
+      disabled={saving}
+      aria-busy={saving || undefined}
+      onPress={save}
+    />
+  );
+}
+```
+
+Com o [`/forms`](../modules/forms.md), use `form.formState.isSubmitting` no lugar do
+estado local.
+
+## `FloatingActionButton`
+
+A ação principal da tela, flutuando num canto. Só com `icon` é redondo; com `label` vira a
+pílula estendida. Por padrão fica no canto inferior direito, com `position: 'absolute'` em
+relação ao pai — renderize-o como filho direto do contêiner da tela.
+
+```tsx
+import { View } from 'react-native';
+import { FloatingActionButton, Icon, ThemedText } from 'tempest-react-native-sdk/ui';
+
+export function TasksScreen() {
+  return (
+    <View style={{ flex: 1 }}>
+      <ThemedText>Lista de tarefas</ThemedText>
+      <FloatingActionButton
+        icon={<Icon name="plus" size={24} />}
+        aria-label="Nova tarefa"
+        onPress={() => console.log('nova')}
+      />
+    </View>
+  );
+}
+```
+
+```tsx
+import { FloatingActionButton } from 'tempest-react-native-sdk/ui';
+
+export function ExtendedFab() {
+  return (
+    <FloatingActionButton
+      icon="+"
+      label="Novo pedido"
+      position="none"
+      variant="surface"
+      size="lg"
+    />
+  );
+}
+```
+
+| Prop | Tipo | Default | Descrição |
+| --- | --- | --- | --- |
+| `icon` | `ReactNode` | — | Ícone (obrigatório). String ou emoji viram `Text`. |
+| `label` | `ReactNode` | — | Presente → FAB estendido com texto. |
+| `position` | `'bottom-right' \| 'bottom-left' \| 'none'` | `'bottom-right'` | Canto, ou `'none'` para inline. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Tamanho. |
+| `variant` | `'primary' \| 'surface'` | `'primary'` | Cor de destaque ou de superfície. |
+| ... | `PressableProps` | — | `onPress`, `disabled`, `aria-label`... |
+
+!!! warning "FAB só com ícone precisa de nome"
+    Sem `label`, o botão não tem texto para o leitor de tela. Passe sempre `aria-label`
+    (ou `accessibilityLabel`) descrevendo a ação.
+
+!!! tip "Variante Material no Android"
+    `tempest-react-native-sdk/android` tem o `MaterialFloatingActionButton` (Material 3 via
+    Jetpack Compose). O tutorial [APIs de plataforma](../tutorial/platform-apis.md) mostra
+    como usar o FAB no Android e um botão comum no resto.
+
+## `CopyButton`
+
+Copia um texto para a área de transferência (`expo-clipboard`) e mostra "copiado" por
+`timeout` milissegundos.
+
+```tsx
+import { View } from 'react-native';
+import { CopyButton } from 'tempest-react-native-sdk/ui';
+
+export function PixKey() {
+  return (
+    <View style={{ gap: 8 }}>
+      <CopyButton value="00020126580014br.gov.bcb.pix" locale="pt-BR" />
+      <CopyButton value="ABC-123" timeout={3000} onCopied={() => console.log('copiado')}>
+        Copiar cupom
+      </CopyButton>
+    </View>
+  );
+}
+```
+
+| Prop | Tipo | Default | Descrição |
+| --- | --- | --- | --- |
+| `value` | `string` | — | Texto escrito na área de transferência. |
+| `timeout` | `number` | `2000` | Tempo (ms) do estado "copiado". |
+| `children` | `ReactNode` | `'Copy'`/`'Copied'` | Rótulo fixo nos dois estados; sem ele, o texto alterna. |
+| `locale` | `'pt-BR' \| 'en'` | `'en'` | Idioma do rótulo padrão (`'pt-BR'` mostra "Copiar"/"Copiado"). |
+| `onCopied` | `() => void` | — | Chamado depois de uma escrita bem-sucedida. |
+| `style` | `StyleProp<ViewStyle>` | — | Estilo do botão. |
+
+Aceita também as `PressableProps` (menos `children` e `style`).
+
+!!! warning "O default é inglês"
+    Por paridade com o web, `locale` começa em `'en'`: sem `children`, o rótulo padrão é
+    `Copy`, mesmo com um `I18nProvider` em português. Passe `locale="pt-BR"` (ou um
+    `children`) num app em português.
+
+!!! info "Falha silenciosa"
+    Se a escrita falhar (no web, fora de contexto seguro ou sem permissão), o botão
+    simplesmente não entra no estado "copiado" e `onCopied` não é chamado. O timer é limpo
+    no desmonte.
+
+## `Toggle`
+
+Um botão de dois estados, como uma checkbox com cara de botão. Controlado (`pressed` +
+`onPressedChange`) ou não controlado (`defaultPressed`).
+
+```tsx
+import { useState } from 'react';
+import { Toggle } from 'tempest-react-native-sdk/ui';
+
+export function BoldToggle() {
+  const [bold, setBold] = useState(false);
+  return (
+    <Toggle pressed={bold} onPressedChange={setBold} aria-label="Negrito" variant="outline">
+      B
+    </Toggle>
+  );
+}
+```
+
+| Prop | Tipo | Default | Descrição |
+| --- | --- | --- | --- |
+| `pressed` / `defaultPressed` | `boolean` | — / `false` | Controlado / não controlado. |
+| `onPressedChange` | `(pressed: boolean) => void` | — | Próximo estado. |
+| `variant` | `'default' \| 'outline'` | `'default'` | Estilo. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Tamanho. |
+| `disabled` | `boolean` | `false` | Bloqueia e esmaece. |
+| `children` | `ReactNode` | — | Conteúdo; texto vira `Text` com o tema. |
+
+Anunciado como botão de alternância no nativo e com `aria-pressed` no web. Chamar
+`event.preventDefault()` dentro de `onPress` cancela a troca.
+
+## `ToggleGroup` / `ToggleGroupItem`
+
+Um conjunto de toggles que dividem a seleção. Em `type="single"` o valor é uma `string`
+(`''` quando nada está escolhido); em `type="multiple"`, um `string[]`.
+
+```tsx
+import { useState } from 'react';
+import { ToggleGroup, ToggleGroupItem } from 'tempest-react-native-sdk/ui';
+
+export function AlignGroup() {
+  const [align, setAlign] = useState<string | string[]>('left');
+  return (
+    <ToggleGroup type="single" value={align} onValueChange={setAlign} aria-label="Alinhamento">
+      <ToggleGroupItem value="left">Esquerda</ToggleGroupItem>
+      <ToggleGroupItem value="center">Centro</ToggleGroupItem>
+      <ToggleGroupItem value="right">Direita</ToggleGroupItem>
+    </ToggleGroup>
+  );
+}
+```
+
+```tsx
+import { ToggleGroup, ToggleGroupItem } from 'tempest-react-native-sdk/ui';
+
+export function WeekdaysGroup() {
+  return (
+    <ToggleGroup type="multiple" defaultValue={['mon', 'wed']}>
+      <ToggleGroupItem value="mon">Seg</ToggleGroupItem>
+      <ToggleGroupItem value="wed">Qua</ToggleGroupItem>
+      <ToggleGroupItem value="fri">Sex</ToggleGroupItem>
+    </ToggleGroup>
+  );
+}
+```
+
+| Prop (`ToggleGroup`) | Tipo | Default | Descrição |
+| --- | --- | --- | --- |
+| `type` | `'single' \| 'multiple'` | `'single'` | Modo de seleção. |
+| `value` / `defaultValue` | `string \| string[]` | — | Controlado / não controlado. |
+| `onValueChange` | `(value: string \| string[]) => void` | — | Próximo valor. |
+| `disabled` | `boolean` | `false` | Desabilita todos os itens (adição do nativo). |
+
+| Prop (`ToggleGroupItem`) | Tipo | Default | Descrição |
+| --- | --- | --- | --- |
+| `value` | `string` | — | Identifica o item (obrigatório). |
+| `disabled` | `boolean` | `false` | Desabilita este item. |
+| `children` | `ReactNode` | — | Conteúdo. |
+
+!!! tip "Tipando o `onValueChange`"
+    O callback recebe `string | string[]` nos dois modos. No modo `single`, guarde o estado
+    como `string | string[]` (como acima) ou converta com `String(value)`.
+
+!!! tip "Chips Material no Android"
+    O `MaterialChipGroup` de `tempest-react-native-sdk/android` é a versão Material 3 do
+    `ToggleGroup`, com a mesma ideia de `type`, `value` e `onValueChange`, mas recebendo
+    `options` em vez de filhos.
+
+## `SegmentedControl`
+
+Troca entre visões da mesma tela (lista, quadro, agenda) — o "segmented control" do iOS,
+numa faixa horizontal de opções mutuamente exclusivas. Também serve como barra inferior do
+`AppShell`. É genérico no tipo do valor (`T extends string`), então o TypeScript estreita
+`value` e `onChange` para as suas opções.
+
+```tsx
+import { useState } from 'react';
+import { SegmentedControl } from 'tempest-react-native-sdk/ui';
+
+type View3 = 'list' | 'board' | 'calendar';
+
+export function ViewSwitcher() {
+  const [view, setView] = useState<View3>('list');
+  return (
+    <SegmentedControl<View3>
+      value={view}
+      onChange={setView}
+      options={[
+        { value: 'list', label: 'Lista' },
+        { value: 'board', label: 'Quadro' },
+        { value: 'calendar', label: 'Agenda' },
+      ]}
+    />
+  );
+}
+```
+
+| Prop | Tipo | Default | Descrição |
+| --- | --- | --- | --- |
+| `options` | `SegmentedControlOption<T>[]` | — | Segmentos: `{ value: T; label: string; icon?: ReactNode }`. |
+| `value` | `T` | — | Segmento ativo (controlado). |
+| `onChange` | `(value: T) => void` | — | Ao tocar num segmento. |
+| `disabled` | `boolean` | `false` | Desabilita o controle inteiro. |
+| `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. |
+
+Exposto como `tablist`, com cada segmento como `tab` e `selected` no ativo. Não há
+`disabled` por segmento.
+
+!!! info "Diferença do web"
+    O `SegmentedControl` é um componente do nativo (o web usa `ToggleGroup` ou `Tabs`).
+    No iOS, o `Select` de `/ios` com `presentation="segmented"` dá o controle segmentado
+    do sistema.
+
+## Menus, `Popover`, `Tooltip` e `ConfirmDialog`
+
+O que flutua por cima da tela ao redor de uma ação mora em [Overlays](overlay.md), com a
+referência completa de cada um:
+
+- [`DropdownMenu`](overlay.md#dropdownmenu) — ações secundárias ancoradas a um gatilho (o "⋯").
+- [`ContextMenu`](overlay.md#contextmenu) — menu no ponto do toque longo (ou clique direito no web).
+- [`Popover`](overlay.md#popover) — painel com conteúdo livre ancorado a um gatilho.
+- [`Tooltip`](overlay.md#tooltip) — dica curta, nunca crítica.
+- [`ConfirmDialog`](overlay.md#confirmdialog) — confirmação antes de uma ação destrutiva.
+
+## Fora do `/ui`
+
+| Do web | No nativo |
+| --- | --- |
+| `ShareButton`, `ShareActions` | `tempest-react-native-sdk/media` (folha de compartilhamento do sistema). |
+| `InstallButton`, `InstallBanner`, `PostInstallPrompt` | Não se aplicam: o app nativo vem da loja. |
+| `ButtonSlot` | Não existe: use `Pressable` com os estilos do tema. |
+
+## Recapitulando
+
+| Componente | Use para | Gatilho |
+| --- | --- | --- |
+| `Button` | Ação primária ou secundária | toque |
+| `FloatingActionButton` | Ação principal flutuante | toque |
+| `CopyButton` | Copiar um texto | toque |
+| `Toggle` | Liga/desliga com cara de botão | toque |
+| `ToggleGroup` | Uma ou várias opções em botões | toque |
+| `SegmentedControl` | Trocar a visão da tela | toque |
+| `DropdownMenu` | Ações secundárias de um item | toque no gatilho |
+| `ContextMenu` | Ações sobre um item sem botão visível | toque longo |
+| `Popover` | Painel com conteúdo livre | toque no gatilho |
+| `Tooltip` | Dica não crítica | toque longo / hover |
+| `ConfirmDialog` | Confirmar antes de executar | — |
+
+Pontos-chave:
+
+- `Button` não tem `loading`: desabilite durante o envio para evitar pedido duplicado.
+- FAB e `Toggle` só com ícone precisam de `aria-label`.
+- Ação destrutiva passa por `ConfirmDialog` com `variant="danger"`.
+- Tooltip não carrega informação crítica.
+
+Relacionados: [Entrada de dados](inputs.md) · [Formulários (`/forms`)](../modules/forms.md) ·
+[APIs de plataforma](../tutorial/platform-apis.md).

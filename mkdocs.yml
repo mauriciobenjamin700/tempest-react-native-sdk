@@ -97,6 +97,46 @@ plugins:
                     iOS sem Mac: iOS without a Mac
                     Testar iOS pelo Windows: Test iOS from Windows
                     "Pesquisa: iPhone e macOS virtuais": "Research: virtual iPhone and macOS"
+                    Componentes: Components
+                    Entrada de dados: Data entry
+                    Ações: Actions
+                    Navegação: Navigation
+                    Overlays: Overlays
+                    Layout: Layout
+                    Exibição de dados: Data display
+                    Status e feedback: Status and feedback
+                    Identidade: Identity
+                    Chat e IA: Chat and AI
+                    Telas de app: App screens
+                    Utilitários de UI: UI utilities
+                    Módulos: Modules
+                    Fundação do app: App foundation
+                    Rotas (/router): Routes (/router)
+                    Estado (/store): State (/store)
+                    Tema e tokens: Theme and tokens
+                    Ícones (/icons): Icons (/icons)
+                    Dados e rede: Data and network
+                    Autenticação e acesso: Authentication and access
+                    Controle de acesso (/access): Access control (/access)
+                    Formulários e Brasil: Forms and Brazil
+                    Formulários (/forms): Forms (/forms)
+                    Brasil (/br): Brazil (/br)
+                    Pagamentos (/payments): Payments (/payments)
+                    Dispositivo e mídia: Device and media
+                    Câmera (/camera, /capture): Camera (/camera, /capture)
+                    Mídia (/media): Media (/media)
+                    Áudio e fala: Audio and speech
+                    Compartilhar (/share): Share (/share)
+                    Geolocalização (/geo): Geolocation (/geo)
+                    ML no aparelho: On-device ML
+                    Visão (/vision): Vision (/vision)
+                    Imagens (/imaging): Images (/imaging)
+                    Desempenho (/perf): Performance (/perf)
+                    Gráficos (/charts): Charts (/charts)
+                    Utilitários (/utils): Utilities (/utils)
+                    Observabilidade: Observability
+                    Telemetria (/telemetry): Telemetry (/telemetry)
+                    Plataforma: Platform
                     Referência: Reference
                     Subpaths: Subpaths
                     Paridade com o tempest-react-sdk: Parity with tempest-react-sdk
@@ -160,6 +200,64 @@ nav:
           - iOS sem Mac: advanced/ios-without-mac.md
           - Testar iOS pelo Windows: advanced/ios-from-windows.md
           - "Pesquisa: iPhone e macOS virtuais": advanced/ios-virtualization.md
+    - Componentes:
+          - Entrada de dados: components/inputs.md
+          - Ações: components/actions.md
+          - Navegação: components/navigation.md
+          - Overlays: components/overlay.md
+          - Layout: components/layout.md
+          - Exibição de dados: components/data.md
+          - Status e feedback: components/feedback.md
+          - Identidade: components/identity.md
+          - Chat e IA: components/chat.md
+          - Telas de app: components/app-screens.md
+          - Utilitários de UI: components/utility.md
+    - Módulos:
+          - Fundação do app:
+                - Rotas (/router): modules/router.md
+                - Estado (/store): modules/state.md
+                - Tema e tokens: modules/theme-tokens.md
+                - Ícones (/icons): modules/icons.md
+                - i18n (/i18n): modules/i18n.md
+                - Error boundary: modules/error-boundary.md
+                - Hooks (/hooks): modules/hooks.md
+          - Dados e rede:
+                - HTTP (/http): modules/http.md
+                - Query (/query): modules/query.md
+                - Data provider (/data): modules/data-provider.md
+                - SSE (/sse): modules/sse.md
+                - WebSocket (/ws): modules/websocket.md
+                - Offline (/offline): modules/offline.md
+          - Autenticação e acesso:
+                - Auth (/auth): modules/auth.md
+                - OAuth (/oauth): modules/oauth.md
+                - Controle de acesso (/access): modules/access-control.md
+                - Feature flags: modules/feature-flags.md
+          - Formulários e Brasil:
+                - Formulários (/forms): modules/forms.md
+                - Brasil (/br): modules/br.md
+                - Pagamentos (/payments): modules/payments.md
+          - Dispositivo e mídia:
+                - Câmera (/camera, /capture): modules/camera.md
+                - Mídia (/media): modules/media.md
+                - Áudio e fala: modules/audio.md
+                - Compartilhar (/share): modules/share.md
+                - Push (/push): modules/push.md
+                - Geolocalização (/geo): modules/geo.md
+                - WebRTC (/webrtc): modules/webrtc.md
+          - ML no aparelho:
+                - Visão (/vision): modules/vision.md
+                - Tabular (/tabular): modules/tabular.md
+                - Imagens (/imaging): modules/imaging.md
+                - Desempenho (/perf): modules/perf.md
+          - Gráficos (/charts): modules/charts.md
+          - Utilitários (/utils): modules/utils.md
+          - Observabilidade:
+                - Telemetria (/telemetry): modules/telemetry.md
+                - Logger (/logger): modules/logger.md
+          - Plataforma:
+                - iOS (/ios): modules/ios.md
+                - Android (/android): modules/android.md
     - Referência:
           - Subpaths: reference/subpaths.md
           - Paridade com o tempest-react-sdk: parity.md
