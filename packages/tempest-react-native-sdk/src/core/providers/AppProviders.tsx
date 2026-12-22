@@ -8,7 +8,7 @@ import {
 } from '../../services/error-boundary/ErrorBoundary';
 import { I18nProvider, type I18nProviderProps } from '../../services/i18n/I18nProvider';
 import { QueryProvider, type QueryProviderProps } from '../../services/query/QueryProvider';
-import { ToastProvider } from '../../shared/components/ui/Toast';
+import { ToastProvider, type ToastProviderProps } from '../../shared/components/ui/Toast';
 import { useTheme } from '../../shared/hooks/useTheme';
 import type { ThemePreference } from '../../styles/theme';
 
@@ -61,6 +61,13 @@ export interface AppProvidersProps
   i18n?: Omit<I18nProviderProps, 'children'>;
   /** Top-level error boundary. Opt-in: provide a `fallback` to wrap the tree. */
   errorBoundary?: Omit<ErrorBoundaryProps, 'children'>;
+  /**
+   * Config of the screen-wide `ToastProvider`, e.g.
+   * `{ showAccentBorder: false }` to drop the colored left accent of every
+   * toast. `position` defaults to `"bottom-center"` here. Native-only: the
+   * web `AppProviders` has no toast layer.
+   */
+  toast?: Omit<ToastProviderProps, 'children'>;
 }
 
 /**
@@ -93,7 +100,7 @@ function NavigationThemeBridge({ children }: PropsWithChildren) {
  * The native "theme" layer is `TempestProvider` (theme, user preferences,
  * camera, gesture handler and safe area roots). Inside it the Expo Router
  * navigation theme and the status bar follow the Tempest theme, and a
- * screen-wide `ToastProvider` (bottom-center) wraps the children, inside i18n,
+ * screen-wide `ToastProvider` (bottom-center, configurable through `toast`) wraps the children, inside i18n,
  * so every screen can call `useToast` with the stack positioned against the
  * whole screen. The navigation bridge and
  * the toast stack stay mounted when `theme` is `false`, reading the outer
@@ -116,11 +123,16 @@ export function AppProviders({
   theme,
   i18n,
   errorBoundary,
+  toast,
   storage,
   camera,
   defaultProfile,
 }: AppProvidersProps) {
-  let tree: ReactNode = <ToastProvider position="bottom-center">{children}</ToastProvider>;
+  let tree: ReactNode = (
+    <ToastProvider position="bottom-center" {...toast}>
+      {children}
+    </ToastProvider>
+  );
 
   if (i18n) {
     tree = <I18nProvider {...i18n}>{tree}</I18nProvider>;

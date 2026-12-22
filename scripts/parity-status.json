@@ -376,7 +376,7 @@
     "Toast": {
       "status": "native-equivalent",
       "as": "ToastProvider / useToast",
-      "note": "A pasta web exporta ToastProvider e useToast; mesmos nomes e mesma API aqui, pilha sem portal."
+      "note": "A pasta web exporta ToastProvider e useToast; mesmos nomes e mesma API aqui, pilha sem portal. A mais: showAccentBorder (provider e por toast) esconde a faixa colorida da esquerda."
     },
     "Toggle": {
       "status": "pending"
@@ -616,7 +616,7 @@
     },
     "app": {
       "status": "ported",
-      "note": "AppProviders compõe errorBoundary → query → theme → i18n como no web, com as mesmas props. A camada theme é o TempestProvider (theme aceita defaultTheme e themeOverrides; storage, camera e defaultProfile ficam na raiz); storageKey, target, attribute e themeColor do web são de DOM e não existem: a preferência persiste pelo adapter storage. O tema de navegação do Expo Router, a status bar e o ToastProvider ficam sempre montados."
+      "note": "AppProviders compõe errorBoundary → query → theme → i18n como no web, com as mesmas props. A camada theme é o TempestProvider (theme aceita defaultTheme e themeOverrides; storage, camera e defaultProfile ficam na raiz); storageKey, target, attribute e themeColor do web são de DOM e não existem: a preferência persiste pelo adapter storage. O tema de navegação do Expo Router, a status bar e o ToastProvider ficam sempre montados; a prop toast (só no nativo) repassa as props do ToastProvider, como showAccentBorder."
     },
     "audio": {
       "status": "ported"

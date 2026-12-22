@@ -21,6 +21,8 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `FilterRouteParams`, `FiltersToSearchParamsOptions` and the `{ format: 'object' }` option of `filtersToSearchParams` in `tempest-react-native-sdk/ui`, for the Expo Router params object. (#94)
 - `StorageAdapter.persistent` (optional): `false` on `createMemoryStorage()` and on the in-memory fallback of `createExpoStorage()`, `true` on AsyncStorage, omitted means persistent. (#93)
 
+- `showAccentBorder` on `ToastProvider` and `ToastOptions` in `tempest-react-native-sdk/ui` to hide the 4px colored left accent of toasts (default `true`), and a `toast` prop on `AppProviders` that forwards `ToastProvider` props (e.g. `toast={{ showAccentBorder: false }}`). (#103)
+
 ### Changed
 
 - **Breaking:** `usePushSubscription().subscribe` / `unsubscribe` no longer reject after setting `error`: they resolve once settled and expose the failure on `error` only, so `void push.subscribe()` no longer raises an unhandled rejection. (#95)

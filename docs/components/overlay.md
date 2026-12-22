@@ -537,6 +537,7 @@ reinicia o timer) em vez de empilhar outro — é assim que o "Salvando…" acim
 | `children` | `ReactNode` | — | O app. |
 | `defaultDuration` | `number` | `4000` | Tempo padrão até sumir, em ms. |
 | `position` | `'top-right' \| 'top-left' \| 'top-center' \| 'bottom-right' \| 'bottom-left' \| 'bottom-center'` | `'top-right'` | Onde a pilha aparece, respeitando a área segura. |
+| `showAccentBorder` | `boolean` | `true` | Faixa colorida de 4 px à esquerda, na cor da variante. Com `false`, a borda esquerda fica igual às outras (1 px, `colors.border`). Só no nativo. |
 
 `useToast()` devolve um `ToastApi`:
 
@@ -558,6 +559,7 @@ reinicia o timer) em vez de empilhar outro — é assim que o "Salvando…" acim
 | `icon` | `ReactNode` | — | Ícone decorativo, recortado em 32 × 32. |
 | `iconLabel` | `string` | — | Torna o ícone `role="img"` com esse nome. |
 | `align` | `'start' \| 'center'` | `'start'` | Alinhamento do texto; `center` para o toast curto de comemoração. |
+| `showAccentBorder` | `boolean` | o do provider | Liga ou desliga a faixa colorida só neste toast, por cima do `showAccentBorder` do `ToastProvider`. |
 
 ```tsx
 import { Text } from 'react-native';
@@ -585,6 +587,16 @@ devolvido mesmo assim).
     `ToastProvider` em `bottom-center` e `useToast` funciona em qualquer tela. Com só o
     `TempestProvider`, monte o seu. Fora de um provider, `useToast()` lança
     `Error('useToast must be used inside a <ToastProvider>')`.
+
+    As props do `ToastProvider` montado chegam pela prop `toast` do `AppProviders`
+    (`position` continua `bottom-center` se você não passar outra). Para tirar a faixa
+    colorida de todos os toasts do app:
+
+    ```tsx
+    <AppProviders toast={{ showAccentBorder: false }}>
+      <Stack />
+    </AppProviders>
+    ```
 
 !!! warning "Toast atrás de um `Modal` (Android e iOS)"
     O `Modal` do React Native é uma janela nativa separada; toasts mostrados com um

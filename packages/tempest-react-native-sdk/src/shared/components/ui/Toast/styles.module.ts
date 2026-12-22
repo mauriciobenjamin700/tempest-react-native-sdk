@@ -46,6 +46,10 @@ export function createStyles(theme: AppTheme) {
       borderColor: theme.colors.border,
       ...theme.shadows.md,
     },
+    withoutAccent: {
+      borderLeftWidth: 1,
+      borderLeftColor: theme.colors.border,
+    },
     withIcon: {
       alignItems: 'center',
     },
