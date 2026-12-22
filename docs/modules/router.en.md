@@ -78,7 +78,7 @@ written by `<RouteGuard preserveFrom>` and returns it only when it is an **in-ap
 anything else (missing, an absolute URL, `//host`, `javascript:`) becomes the `fallback`.
 
 ```tsx title="src/app/login.tsx"
-import { router, type Href } from 'expo-router';
+import { router } from 'expo-router';
 
 import { useReturnTo } from 'tempest-react-native-sdk/router';
 import { Button, Page } from 'tempest-react-native-sdk/ui';
@@ -96,7 +96,7 @@ export default function LoginScreen() {
         label="Sign in"
         onPress={async () => {
           await signIn();
-          router.replace(returnTo as Href);
+          router.replace(returnTo);
         }}
       />
     </Page>
@@ -109,7 +109,10 @@ export default function LoginScreen() {
 | `fallback` | `string` | `'/'` | Destination when there is no valid `from`. |
 
 It returns a `string` that starts with a single `/` and holds no control character or
-backslash, safe to hand to `router.replace`.
+backslash, safe to hand to `router.replace`. The type is `Href & string`: `string` without
+typed routes and the app's routes with them on, so it goes straight into `router.replace`
+with no `as Href`. It is a cast, like `RouteGuard`'s `redirectTo`: the hook guarantees the
+path is in-app, not that it is one of your routes.
 
 !!! tip "Why validate"
     Without the check, `/login?from=https://evil.example` would make the app open an

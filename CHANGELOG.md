@@ -35,6 +35,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `Combobox` and `MultiSelect` take numeric option values like `Select` (`ComboboxOption<V>` / `MultiSelectOption<V>`, `V` = `string | number`, default `string`; `onChange` hands back the option value with its type), and `required` (label asterisk, `aria-required` on web) like `Select`. (#97)
 - `required` and `error` on `Slider`, `RangeSlider` and `TimePicker`: label asterisk, the error replacing the helper text as an alert, and the error (else the helper) as the accessibility hint of the thumbs/columns. (#97)
 - `ContextMenu` (`/ui`) also takes `DropdownMenu` entries (`{ type, id }`, new `ContextMenuEntry` type), so one list feeds both menus. (#97)
+- `Sidebar` and `NavigationRail` are generic in the item key (`SidebarEntry<K>`, `SidebarItem<K>`, `NavigationRailItem<K>`, default `string`): literal keys reach `onChange` with their type, so with Expo Router typed routes `onChange={(key) => router.push(key)}` compiles without `as Href`. (#97)
 
 ### Changed
 
@@ -51,6 +52,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `RelativeTime`, `Money`, `Pagination`, `Wizard`, `Carousel`, `Scheduler`, `DatePicker` and `TimePicker` take `locale?: TempestLocale` and, without the prop, follow the `I18nProvider` locale before falling back to pt-BR; old values keep working (`'pt'` in `RelativeTime`, any BCP 47 tag elsewhere). (#96)
 - `Tour` and `Kanban` without `locale` follow the `I18nProvider` locale (English under an `en`/`en-*` provider) instead of always pt-BR, and their `locale` accepts any `TempestLocale` (`KanbanLocale` stays as a deprecated alias); `Pagination`, `Carousel` and `Wizard` now let an app catalog `tempest.*` key override their text; `TEMPEST_MESSAGES` carries the native `tempest.kanban.card` hint (the one the board has always shown). With no provider every default stays the same pt-BR text. (#96)
 - **Breaking:** `CodeBlock` passes its `locale` (default `"pt-BR"`) to the copy button, so the region name and the button no longer mix Portuguese and English. (#95)
+- `useReturnTo()` returns `Href & string` (plain `string` without typed routes, the app route strings with them), so it goes into `router.replace` without a cast. (#97)
 
 ### Deprecated
 

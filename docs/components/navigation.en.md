@@ -92,7 +92,7 @@ import { router, usePathname, type Href } from 'expo-router';
 
 import { Badge, Icon, Sidebar, type SidebarEntry } from 'tempest-react-native-sdk/ui';
 
-const ITEMS: SidebarEntry[] = [
+const ITEMS: SidebarEntry<Href & string>[] = [
   { type: 'section', key: 'monitor', label: 'Monitoring' },
   { key: '/overview', label: 'Overview', icon: <Icon name="house" size={20} /> },
   {
@@ -114,7 +114,7 @@ export function AppSidebar() {
       items={ITEMS}
       match="route"
       value={pathname}
-      onChange={(key) => router.push(key as Href)}
+      onChange={(key) => router.push(key)}
       accessibilityLabel="Side navigation"
     />
   );
@@ -123,10 +123,10 @@ export function AppSidebar() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `items` | `SidebarEntry[]` | — | Items, sections (`type: 'section'`) and separators (`type: 'separator'`). |
+| `items` | `SidebarEntry<K>[]` | — | Items, sections (`type: 'section'`) and separators (`type: 'separator'`). |
 | `value` | `string` | — | Active key (`match="key"`) or the current route (`match="route"`). |
 | `match` | `'key' \| 'route'` | `'key'` | With `'route'`, lights the item whose `href` (or `key`) is the longest path covering `value`. |
-| `onChange` | `(key: string) => void` | — | Called with the `key` of the pressed item. |
+| `onChange` | `(key: K) => void` | — | Called with the `key` of the pressed item. |
 | `header` | `ReactNode` | — | Pinned top. Text becomes a themed `Text`. |
 | `footer` | `ReactNode` | — | Pinned bottom. |
 | `collapsed` | `boolean` | `false` | Icons only; section labels are hidden. |
@@ -144,9 +144,11 @@ Each `SidebarItem` has `key`, `label`, and optionally `icon`, `badge`, `disabled
     String widths only understand `px` and percentages.
 
 !!! tip "Typed routes"
-    With `typedRoutes` on in `app.json`, `router.push` only accepts known routes, while
-    `onChange` hands you a `string`. Convert with `key as Href`, as in the example, or keep
-    a `Record<string, Href>` map.
+    `Sidebar` and `NavigationRail` are generic in the key (`K`). With `typedRoutes` on in
+    `app.json`, literal keys in `items` reach `onChange` with the same type, and
+    `router.push(key)` compiles without `as Href`. For a list kept in a constant (or one with
+    sections), annotate it: `SidebarEntry<Href & string>[]`, as in the example. Without an
+    annotation `K` is `string`, as before.
 
 ### Active item from the route: `activeNavKey`
 
@@ -170,7 +172,7 @@ Compact navigation column, with the icon above the label, for tablets. The activ
 gets the accent color.
 
 ```tsx
-import { router, usePathname, type Href } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 
 import { Icon, NavigationRail, activeNavKey } from 'tempest-react-native-sdk/ui';
 
@@ -182,7 +184,7 @@ export function AppRail() {
   return (
     <NavigationRail
       value={activeNavKey(pathname, KEYS)}
-      onChange={(key) => router.push(key as Href)}
+      onChange={(key) => router.push(key)}
       labelVisibility="selected"
       items={[
         { key: '/inbox', label: 'Inbox', icon: <Icon name="inbox" />, badge: '4' },
@@ -196,9 +198,9 @@ export function AppRail() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `items` | `NavigationRailItem[]` | — | `key`, `label`, `icon?`, `badge?`, `disabled?`. |
+| `items` | `NavigationRailItem<K>[]` | — | `key`, `label`, `icon?`, `badge?`, `disabled?`. |
 | `value` | `string` | — | Key of the active item (required). |
-| `onChange` | `(key: string) => void` | — | Called when an item is pressed (required). |
+| `onChange` | `(key: K) => void` | — | Called when an item is pressed (required). |
 | `labelVisibility` | `'all' \| 'selected' \| 'none'` | `'all'` | Which labels show. With `'none'` the label is still the accessible name. |
 | `header` | `ReactNode` | — | Top of the column (a FAB, the brand). |
 | `footer` | `ReactNode` | — | Bottom of the column. |
