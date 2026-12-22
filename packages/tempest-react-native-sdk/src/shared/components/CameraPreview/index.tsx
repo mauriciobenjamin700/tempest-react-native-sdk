@@ -1,10 +1,11 @@
-import type { ReactNode } from 'react';
-import { type StyleProp, View, type ViewStyle } from 'react-native';
+import { View } from 'react-native';
 
 import { useStyles } from '../../hooks/useStyles';
 
 import { CameraPreviewGate } from './CameraPreviewGate';
 import { createStyles } from './styles.module';
+import type { CameraPreviewProps } from './types';
+import { useCameraCapture } from './useCameraCapture';
 import {
   type CameraBarcodeBounds,
   type CameraBarcodePoint,
@@ -12,28 +13,25 @@ import {
   useCameraLifecycle,
 } from './useCameraLifecycle';
 
-export type { CameraBarcodeBounds, CameraBarcodePoint, CameraBarcodeResult };
-
-export type CameraPreviewProps = {
-  active?: boolean;
-  facing?: 'back' | 'front';
-  enableBarcodeScanner?: boolean;
-  barcodeTypes?: string[];
-  onBarcodeScanned?: (result: CameraBarcodeResult) => void;
-  overlay?: ReactNode;
-  /** Turns the torch on while the preview is live. */
-  enableTorch?: boolean;
-  /** Rendered instead of the "camera unavailable" state, e.g. a manual-entry field. */
-  fallback?: ReactNode;
-  unavailableTitle?: string;
-  unavailableDescription?: string;
-  style?: StyleProp<ViewStyle>;
-};
+export type { CameraBarcodeBounds, CameraBarcodePoint, CameraBarcodeResult, CameraPreviewProps };
+export {
+  CameraCaptureError,
+  type CameraCaptureErrorCode,
+  type CameraFlashMode,
+  type CameraPicture,
+  type CameraPreviewHandle,
+  type CameraTakePictureOptions,
+} from './cameraCapture';
 
 const DEFAULT_UNAVAILABLE_TITLE = 'Câmera indisponível';
 const DEFAULT_UNAVAILABLE_DESCRIPTION =
   'A pré-visualização da câmera não está disponível neste dispositivo ou ambiente.';
 
+/**
+ * Live camera preview with the permission flow built in, optional barcode
+ * scanning, and an imperative `ref` ({@link CameraPreviewHandle}) to take a
+ * picture with the configured `flash`.
+ */
 export function CameraPreview({
   active = true,
   facing = 'back',
@@ -42,10 +40,12 @@ export function CameraPreview({
   onBarcodeScanned,
   overlay,
   enableTorch = false,
+  flash = 'off',
   fallback,
   unavailableTitle = DEFAULT_UNAVAILABLE_TITLE,
   unavailableDescription = DEFAULT_UNAVAILABLE_DESCRIPTION,
   style,
+  ref,
 }: CameraPreviewProps) {
   const styles = useStyles(createStyles);
   const {
@@ -62,6 +62,12 @@ export function CameraPreview({
     enableBarcodeScanner,
     barcodeTypes,
     onBarcodeScanned,
+  });
+  const { setCameraRef, handleCameraReady, handleMountError } = useCameraCapture({
+    ref,
+    canRender: isAvailable && CameraView !== null,
+    permissionStatus,
+    isCameraActive,
   });
 
   if (!isAvailable || !CameraView || !isCameraActive) {
@@ -83,10 +89,14 @@ export function CameraPreview({
   return (
     <View style={[styles.container, style]}>
       <CameraView
+        ref={setCameraRef}
         testID="camera-preview-view"
         style={styles.camera}
         facing={facing}
         enableTorch={enableTorch}
+        flash={flash}
+        onCameraReady={handleCameraReady}
+        onMountError={handleMountError}
         barcodeScannerSettings={barcodeScannerSettings}
         onBarcodeScanned={handleBarcodeScanned}
       />

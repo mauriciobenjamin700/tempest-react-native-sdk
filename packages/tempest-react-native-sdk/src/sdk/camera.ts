@@ -15,9 +15,15 @@ export {
 } from '../services/camera/types';
 
 export {
+  CameraCaptureError,
   CameraPreview,
   type CameraBarcodeResult,
+  type CameraCaptureErrorCode,
+  type CameraFlashMode,
+  type CameraPicture,
+  type CameraPreviewHandle,
   type CameraPreviewProps,
+  type CameraTakePictureOptions,
 } from '../shared/components/CameraPreview';
 
 export {

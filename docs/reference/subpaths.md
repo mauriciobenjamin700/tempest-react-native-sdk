@@ -16,7 +16,7 @@ Cada seção é um ponto de entrada do pacote. Importe só do subpath que você 
 | [`tempest-react-native-sdk/audio`](#tempest-react-native-sdkaudio) | Reprodução e gravação de áudio sobre o `expo-audio`. | 24 |
 | [`tempest-react-native-sdk/auth`](#tempest-react-native-sdkauth) | Sessão, JWT, fila de refresh, storage seguro e `AuthGuard`. | 29 |
 | [`tempest-react-native-sdk/br`](#tempest-react-native-sdkbr) | Utilitários brasileiros: Pix, boleto, chave NF-e, feriados, UFs e municípios. | 105 |
-| [`tempest-react-native-sdk/camera`](#tempest-react-native-sdkcamera) | Câmera embutida, leitor de código de barras e adapters de captura. | 19 |
+| [`tempest-react-native-sdk/camera`](#tempest-react-native-sdkcamera) | Câmera embutida, leitor de código de barras e adapters de captura. | 25 |
 | [`tempest-react-native-sdk/capture`](#tempest-react-native-sdkcapture) | Normalização de formatos de código de barras entre web e `expo-camera`. | 9 |
 | [`tempest-react-native-sdk/charts`](#tempest-react-native-sdkcharts) | Gráficos SVG (linha, área, barra, pizza) que seguem o tema. | 25 |
 | [`tempest-react-native-sdk/data`](#tempest-react-native-sdkdata) | Data provider estilo CRUD em cima do query client (`useList`, `useOne`...). | 25 |
@@ -168,13 +168,13 @@ Câmera embutida, leitor de código de barras e adapters de captura.
 
 **Peers opcionais necessários:** `expo-camera`
 
-**Componentes e classes** (2): `BarcodeScanner`, `CameraPreview`
+**Componentes e classes** (3): `BarcodeScanner`, `CameraCaptureError`, `CameraPreview`
 
 **Hooks** (1): `useMediaPermission`
 
 **Funções** (3): `createExpoImagePickerAdapter`, `createMockCameraAdapter`, `mapExpoPermissionStatus`
 
-**Tipos** (13): `BarcodeScannerProps`, `CameraAdapter`, `CameraBarcodeBounds`, `CameraBarcodePoint`, `CameraBarcodeResult`, `CameraCaptureOptions`, `CameraPermissionStatus`, `CameraPreviewProps`, `CapturedMedia`, `MediaPermissionName`, `MediaPermissionState`, `MockCameraAdapterConfig`, `UseMediaPermissionResult`
+**Tipos** (18): `BarcodeScannerProps`, `CameraAdapter`, `CameraBarcodeBounds`, `CameraBarcodePoint`, `CameraBarcodeResult`, `CameraCaptureErrorCode`, `CameraCaptureOptions`, `CameraFlashMode`, `CameraPermissionStatus`, `CameraPicture`, `CameraPreviewHandle`, `CameraPreviewProps`, `CameraTakePictureOptions`, `CapturedMedia`, `MediaPermissionName`, `MediaPermissionState`, `MockCameraAdapterConfig`, `UseMediaPermissionResult`
 
 ## `tempest-react-native-sdk/capture`
 
