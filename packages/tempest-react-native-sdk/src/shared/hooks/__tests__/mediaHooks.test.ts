@@ -6,6 +6,7 @@ import {
   DEFAULT_PUSH_TO_TALK_KEY,
   PUSH_TO_TALK_KEYS,
   pushToTalkKeyLabel,
+  pushToTalkKeys,
   usePushToTalk,
 } from '../usePushToTalk';
 import { useMediaDevices } from '../useMediaDevices';
@@ -203,5 +204,12 @@ describe('usePushToTalk', () => {
     expect(pushToTalkKeyLabel('Space')).toBe('Espaço');
     expect(pushToTalkKeyLabel('F13')).toBe('F13');
     PUSH_TO_TALK_KEYS.forEach((key) => expect(key.label).not.toBe(''));
+  });
+
+  it('labels the keys in English on request, keeping pt-BR by default', () => {
+    expect(pushToTalkKeyLabel('ControlLeft', 'en')).toBe('Left Ctrl');
+    expect(pushToTalkKeyLabel('ControlLeft')).toBe('Ctrl esquerdo');
+    expect(pushToTalkKeys('en-US').map((key) => key.code)).toEqual(PUSH_TO_TALK_KEYS.map((key) => key.code));
+    expect(pushToTalkKeys('es')[0].label).toBe('Espaço');
   });
 });

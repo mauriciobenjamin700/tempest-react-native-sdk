@@ -6,6 +6,10 @@ import type {
   LayoutChangeEvent,
 } from 'react-native';
 
+import { useOptionalI18n } from '../../services/i18n/i18nContext';
+import { SORTABLE_MESSAGES } from '../../services/i18n/messages/sortable';
+import { type TempestLocale, useTempestText } from '../../services/i18n/useTempestText';
+
 import { hitTestFrames, type SortableFrame } from './sortableGeometry';
 import { useLatestRef } from './useLatestRef';
 
@@ -50,8 +54,15 @@ export interface UseSortableOptions {
   onReorder: (target: SortableDropTarget) => void;
   /** Blocks all interaction. */
   disabled?: boolean;
-  /** Hint read by the screen reader on each item. English by default. */
+  /**
+   * Hint read by the screen reader on each item; wins over the catalog.
+   * Default: `tempest.sortable.roleDescription` in the `locale` option or the
+   * `I18nProvider` language; with neither, English (`"Sortable item"`), as
+   * in the web SDK.
+   */
   roleDescription?: string;
+  /** Language of the default hint. Native addition. */
+  locale?: TempestLocale;
 }
 
 /** Value returned by {@link useSortable}. */
@@ -136,7 +147,10 @@ const frameKey = (index: number, group?: string) => `i:${group ?? ''}:${index}`;
  * @returns Drag state and prop getters.
  */
 export function useSortable(options: UseSortableOptions): UseSortableResult {
-  const { itemCount, onReorder, disabled = false, roleDescription = 'Sortable item' } = options;
+  const { itemCount, onReorder, disabled = false, locale } = options;
+  const hasProvider = useOptionalI18n() !== null;
+  const text = useTempestText(SORTABLE_MESSAGES, locale ?? (hasProvider ? undefined : 'en'));
+  const roleDescription = options.roleDescription ?? text.t('tempest.sortable.roleDescription');
 
   const [drag, setDragState] = useState<DragState | null>(null);
   const dragRef = useRef<DragState | null>(null);

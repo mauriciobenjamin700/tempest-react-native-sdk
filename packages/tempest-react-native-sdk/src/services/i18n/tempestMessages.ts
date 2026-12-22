@@ -1,4 +1,5 @@
 import { AI_CHAT_MESSAGES } from './messages/aiChat';
+import { ANDROID_BACK_MESSAGES } from './messages/androidBack';
 import { AUDIO_PLAYER_MESSAGES } from './messages/audioPlayer';
 import { AUDIO_RECORDER_MESSAGES } from './messages/audioRecorder';
 import { AUTH_MESSAGES } from './messages/auth';
@@ -22,8 +23,10 @@ import { PERMISSION_PAGE_MESSAGES } from './messages/permissionPage';
 import { PIX_CHECKOUT_MESSAGES } from './messages/pixCheckout';
 import { PROFILE_PAGE_MESSAGES } from './messages/profilePage';
 import { TEMPEST_MESSAGES_PT_BR } from './messages/ptBR';
+import { PUSH_TO_TALK_MESSAGES } from './messages/pushToTalk';
 import { EDIT_PROFILE_MESSAGES, SETTINGS_SHELL_MESSAGES, USER_PROFILE_CARD_MESSAGES } from './messages/settings';
 import { SHARE_MESSAGES } from './messages/share';
+import { SORTABLE_MESSAGES } from './messages/sortable';
 import { VIDEO_PLAYER_MESSAGES } from './messages/videoPlayer';
 import type { TempestTableLocale } from './tempestLocale';
 
@@ -35,6 +38,7 @@ import type { TempestTableLocale } from './tempestLocale';
  */
 export const COMPONENT_TABLES = [
   AI_CHAT_MESSAGES,
+  ANDROID_BACK_MESSAGES,
   AUDIO_PLAYER_MESSAGES,
   AUDIO_RECORDER_MESSAGES,
   AUTH_MESSAGES,
@@ -57,8 +61,10 @@ export const COMPONENT_TABLES = [
   PERMISSION_PAGE_MESSAGES,
   PIX_CHECKOUT_MESSAGES,
   PROFILE_PAGE_MESSAGES,
+  PUSH_TO_TALK_MESSAGES,
   SETTINGS_SHELL_MESSAGES,
   SHARE_MESSAGES,
+  SORTABLE_MESSAGES,
   TRAJECTORY_MAP_MESSAGES,
   USER_PROFILE_CARD_MESSAGES,
   VIDEO_PLAYER_MESSAGES,
