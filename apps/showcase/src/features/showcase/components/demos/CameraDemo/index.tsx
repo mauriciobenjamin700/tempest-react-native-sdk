@@ -3,14 +3,14 @@ import { Image, View } from 'react-native';
 
 import { useStyles } from 'tempest-react-native-sdk';
 import { useCamera } from 'tempest-react-native-sdk/hooks';
-import { Badge, type BadgeTone, Button, Divider, ThemedText } from 'tempest-react-native-sdk/ui';
+import { Badge, type BadgeVariant, Button, Divider, ThemedText } from 'tempest-react-native-sdk/ui';
 
 import { findShowcaseItem } from '../../../data/registry';
 import { PlaygroundFrame } from '../../PlaygroundFrame';
 import { LivePreviewPanel } from './LivePreviewPanel';
 import { createStyles } from './styles.module';
 
-const STATUS_TONE: Record<string, BadgeTone> = {
+const STATUS_TONE: Record<string, BadgeVariant> = {
   granted: 'success',
   denied: 'warning',
   blocked: 'danger',
@@ -53,11 +53,11 @@ export function CameraDemo() {
         <View style={styles.statusRow}>
           <Badge
             label={`Permissão: ${camera.status}`}
-            tone={STATUS_TONE[camera.status] ?? 'neutral'}
+            variant={STATUS_TONE[camera.status] ?? 'neutral'}
           />
           <Badge
             label={camera.isAvailable ? 'Adapter disponível' : 'Adapter indisponível'}
-            tone={camera.isAvailable ? 'accent' : 'neutral'}
+            variant={camera.isAvailable ? 'primary' : 'neutral'}
           />
         </View>
 

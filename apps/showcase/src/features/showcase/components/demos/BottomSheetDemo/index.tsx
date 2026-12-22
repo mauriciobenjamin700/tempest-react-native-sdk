@@ -41,7 +41,7 @@ export function BottomSheetDemo() {
           <ThemedText type="small" themeColor="textSecondary">
             Densidade selecionada:
           </ThemedText>
-          <Badge label={selected} tone="accent" />
+          <Badge label={selected} variant="primary" />
         </View>
 
         <View style={styles.row}>

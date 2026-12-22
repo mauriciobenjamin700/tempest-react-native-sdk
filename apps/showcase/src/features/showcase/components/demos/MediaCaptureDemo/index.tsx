@@ -45,7 +45,7 @@ export function MediaCaptureDemo() {
           <ThemedText type="smallBold">AudioRecorder</ThemedText>
           <AudioRecorder maxDurationMs={60_000} onRecorded={setRecording} footer="Máximo de 1 minuto." />
           {recording ? (
-            <Badge label={`${recording.mimeType} · ${Math.round(recording.durationMs / 1000)}s`} tone="success" />
+            <Badge label={`${recording.mimeType} · ${Math.round(recording.durationMs / 1000)}s`} variant="success" />
           ) : null}
         </View>
 
@@ -63,7 +63,7 @@ export function MediaCaptureDemo() {
               footer="Aponte para um QR Code ou código de barras."
               unsupported={<ThemedText type="small">Câmera indisponível: digite o código.</ThemedText>}
             />
-            {scan ? <Badge label={`${scan.format}: ${scan.rawValue}`} tone="success" /> : null}
+            {scan ? <Badge label={`${scan.format}: ${scan.rawValue}`} variant="success" /> : null}
           </>
         ) : null}
       </View>

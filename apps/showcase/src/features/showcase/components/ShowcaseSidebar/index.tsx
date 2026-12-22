@@ -34,7 +34,7 @@ export function ShowcaseSidebar({
       <View style={styles.header}>
         <View style={styles.headerTop}>
           <ThemedText type="heading">Components</ThemedText>
-          <Badge label={`${SHOWCASE_REGISTRY.length}`} tone="accent" />
+          <Badge label={`${SHOWCASE_REGISTRY.length}`} variant="primary" />
         </View>
         <Input
           placeholder="Buscar componente..."

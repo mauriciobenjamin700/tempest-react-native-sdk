@@ -77,7 +77,7 @@ export function FlowsHubScreen() {
           <View style={styles.cardBody}>
             <View style={styles.cardHeader}>
               <ThemedText type="heading">HomeShell</ThemedText>
-              <Badge label={userProfile.displayName} tone="accent" />
+              <Badge label={userProfile.displayName} variant="primary" />
             </View>
             <ThemedText type="small" themeColor="textSecondary">
               Saudação personalizada com Avatar, grid de QuickActionCard e slot children configurável.
@@ -97,7 +97,7 @@ export function FlowsHubScreen() {
           <View style={styles.cardBody}>
             <View style={styles.cardHeader}>
               <ThemedText type="heading">SettingsShell</ThemedText>
-              <Badge label={`Tema: ${themePreference}`} tone="neutral" />
+              <Badge label={`Tema: ${themePreference}`} variant="neutral" />
             </View>
             <ThemedText type="small" themeColor="textSecondary">
               Edição de perfil via BottomSheet, tema Claro/Escuro/Sistema persistido e replay de onboarding.
