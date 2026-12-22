@@ -138,7 +138,8 @@ export function FiltersDrawer() {
 | `closeOnBackdrop` | `boolean` | `true` | Fecha ao tocar no fundo. |
 | `closeOnEsc` | `boolean` | `true` | Fecha com `Escape` (web) e voltar do Android. |
 | `hideCloseButton` | `boolean` | `false` | Esconde o X. |
-| `closeLabel` | `string` | `'Fechar'` | Nome acessível do fechar. |
+| `closeLabel` | `string` | `tempest.common.close` | Nome acessível do fechar; vence o catálogo. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos rótulos embutidos. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do painel. |
 | `testID` | `string` | — | ID de teste. |
 
@@ -655,7 +656,8 @@ export function Gallery() {
 | `showThumbnails` | `boolean` | `true` com mais de 1 item | Faixa de miniaturas. |
 | `showCounter` | `boolean` | `true` | Contador `3 / 12`. |
 | `loop` | `boolean` | `true` | Volta ao início nas pontas. |
-| `closeLabel` / `previousLabel` / `nextLabel` | `string` | `'Fechar'` / `'Imagem anterior'` / `'Próxima imagem'` | Nomes acessíveis. |
+| `closeLabel` / `previousLabel` / `nextLabel` | `string` | `tempest.common.close` / `tempest.lightbox.previous` / `tempest.lightbox.next` | Nomes acessíveis; vencem o catálogo. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos rótulos embutidos. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo da raiz. |
 
 !!! tip "`alt` é obrigatório"
@@ -706,6 +708,9 @@ export function ShareSheet() {
 | `closeIcon` | `ReactNode` | `×` | Troca o ícone do fechar. |
 | `scrollable` | `boolean` | `false` | Corpo num `ScrollView`. |
 | `maxHeight` | `number \| \`${number}%\`` | — | Altura máxima da folha. |
+| `closeLabel` | `string` | `tempest.common.close` | Nome acessível do X; vence o catálogo. |
+| `backdropLabel` | `string` | `tempest.bottomSheet.backdrop` ("Fechar modal") | Nome acessível do fundo que fecha a folha. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos rótulos embutidos. |
 
 !!! warning "Peers do `/animated`"
     Importar de `/animated` exige `react-native-reanimated` e `react-native-worklets`
@@ -713,8 +718,9 @@ export function ShareSheet() {
     elas, o import quebra no bundle. O `/ui` não depende delas.
 
 !!! info "Repare no nome da prop"
-    O `BottomSheet` usa `visible`, não `open` como `Modal` e `Drawer`, e os rótulos do
-    fechar são fixos em PT-BR (`'Fechar'`).
+    O `BottomSheet` usa `visible`, não `open` como `Modal` e `Drawer`. Os rótulos do
+    fechar saem do catálogo ou de `closeLabel` / `backdropLabel`; veja
+    [i18n](../modules/i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma).
 
 ## `NativeSheet` (iOS)
 

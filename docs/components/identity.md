@@ -174,7 +174,8 @@ export function FiltrosAplicados() {
 | `variant` | `'neutral' \| 'primary' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `'neutral'` | Cor do chip. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Tamanho. |
 | `onRemove` | `() => void` | — | Mostra o botão de remover e é chamado ao tocar nele. |
-| `removeLabel` | `string` | `'Remover'` | Nome acessível do botão de remover. |
+| `removeLabel` | `string` | `tempest.tag.remove` ("Remover") | Nome acessível do botão de remover; vence o catálogo. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos rótulos embutidos. |
 | `children` | `ReactNode` | — | Conteúdo. Strings e números (inclusive interpolação) viram `Text`. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do chip. As demais `ViewProps` passam. |
 

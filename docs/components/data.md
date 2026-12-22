@@ -480,15 +480,17 @@ export function CategoriasScreen() {
 | `onSelect` | `(node: TreeNode) => void` | — | Chamado ao selecionar um nó habilitado. |
 | `toggleOnSelect` | `boolean` | `true` | Selecionar um ramo também abre/fecha. |
 | `label` | `string` | — | Nome acessível da árvore. |
-| `strings` | `Partial<{ expand: string; collapse: string }>` | `{ expand: 'Expandir', collapse: 'Recolher' }` | Nomes das ações de acessibilidade (só nativo). |
+| `strings` | `Partial<TreeActionLabels>` | `tempest.treeView.expand` / `.collapse` ("Expandir" / "Recolher") | Nomes das ações de acessibilidade (só nativo); vencem o catálogo. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos rótulos embutidos. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. |
 
 `TreeNode`: `id` (único na árvore toda), `label`, `children?`, `icon?`, `disabled?`.
 
 !!! info "Diferença do web"
     No Android e no iOS, abrir e fechar um ramo são **ações de acessibilidade**
-    (TalkBack/VoiceOver listam "Expandir"/"Recolher"); `strings` renomeia essas ações e
-    não existe no web. O chevron é um alvo de toque separado, que abre/fecha sem
+    (TalkBack/VoiceOver listam "Expandir"/"Recolher", ou o texto das chaves
+    `tempest.treeView.*` do catálogo); `strings` e `locale` renomeiam essas ações e não
+    existem no web. O chevron é um alvo de toque separado, que abre/fecha sem
     selecionar. `aria-level` só chega à tecnologia assistiva no react-native-web; no
     celular a profundidade é apenas visual. As setas do teclado funcionam no web e com
     teclado físico.
@@ -839,11 +841,11 @@ export function QuadroScreen() {
 | `columns` | `KanbanColumn[]` | — | `{ id, title, cards, locked? }`. Coluna `locked` recusa entradas, mas seus cards podem sair. |
 | `onMove` | `(move: KanbanMove) => void` | — | Chamado uma vez por movimento confirmado. |
 | `renderCard` | `(card: KanbanCard, column: KanbanColumn) => ReactNode` | `card.content` | Desenha um card. |
-| `emptyLabel` | `ReactNode` | `"Nenhum card"` | Texto de coluna vazia. |
-| `cardRoleDescription` | `string` | instrução padrão | Lido como dica (hint) de cada card. |
-| `label` | `string` | `"Quadro"` | Nome acessível do quadro. |
+| `emptyLabel` | `ReactNode` | `tempest.kanban.empty` ("Nenhum card") | Texto de coluna vazia. |
+| `cardRoleDescription` | `string` | `tempest.kanban.card` | Lido como dica (hint) de cada card. |
+| `label` | `string` | `tempest.kanban.label` ("Quadro") | Nome acessível do quadro. |
 | `disabled` | `boolean` | `false` | Bloqueia qualquer movimento. |
-| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Língua dos textos padrão. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos rótulos embutidos (inclusive as ações `tempest.kanban.move*`). |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do `ScrollView` horizontal. |
 
 `KanbanCard` é `{ id, content }` e `KanbanMove` é
@@ -864,7 +866,8 @@ devolve `columns` sem mudança.
 
 !!! info "Diferença do web"
     `cardRoleDescription` vira a dica de acessibilidade de cada card (o React Native não
-    tem role description) e `locale` escolhe os textos, já que não há `I18nProvider`.
+    tem role description); `locale` é adição nativa (veja
+    [i18n](../modules/i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma)).
     Diferente do caminho de teclado do web, as ações conseguem levar um card para uma
     coluna vazia.
 
@@ -1019,7 +1022,7 @@ export function DestaquesCarousel() {
 | `index` | `number` | — | Slide ativo (controlado). |
 | `defaultIndex` | `number` | `0` | Slide inicial (não controlado). |
 | `onIndexChange` | `(index: number) => void` | — | Chamado a cada troca de slide. |
-| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Língua dos rótulos (inglês para `en`/`en-*`). Só no nativo. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Língua dos rótulos `tempest.carousel.*` (inglês para `en`/`en-*`); pula o catálogo. Só no nativo. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. |
 
 !!! info "Diferença do web"

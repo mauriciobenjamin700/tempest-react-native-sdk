@@ -34,11 +34,11 @@ The golden rule: **never leave an async action without feedback** — show a `Sp
     `Toast` is transient and goes away on its own: use it for quick confirmations.
 
 !!! info "Language of the default texts"
-    `Banner` and `ErrorState` read the `I18nProvider` (keys `tempest.common.close` and
-    `tempest.errorState.*`) and accept `locale`; see
-    [i18n](../modules/i18n.md#how-sdk-components-pick-their-language). The others
-    (`Alert`, `Spinner`, `Progress`, `OfflineIndicator`…) still have fixed PT-BR default
-    text; for another language, pass the matching prop (`closeLabel`, `label`…).
+    `Alert`, `Banner`, `ErrorState`, `Spinner`, `Progress` and `OfflineIndicator` read the
+    `I18nProvider` (keys `tempest.common.close`, `tempest.errorState.*`,
+    `tempest.spinner.label`, `tempest.progress.label`, `tempest.offline.*`) and accept
+    `locale`; each one's text prop (`closeLabel`, `label`…) wins over the catalog. See
+    [i18n](../modules/i18n.md#how-sdk-components-pick-their-language).
 
 ## `Alert`
 
@@ -80,7 +80,8 @@ export function Notices() {
 | `icon` | `ReactNode` | — | Leading icon. |
 | `children` | `ReactNode` | — | Extra content under the description. |
 | `onClose` | `() => void` | — | Shows the close button and is called when it is pressed. |
-| `closeLabel` | `string` | `'Fechar'` | Accessible name of the close button. |
+| `closeLabel` | `string` | `tempest.common.close` | Accessible name of the close button; wins over the catalog. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the built-in labels. |
 | `style` | `StyleProp<ViewStyle>` | — | Container style. Other `ViewProps` pass through. |
 
 `Alert` is controlled: it does **not** hide itself when the close button is pressed. You
@@ -241,8 +242,9 @@ export function Bars({ uploadProgress }: { uploadProgress: number }) {
 | `indeterminate` | `boolean` | `false` | Animated bar without a value. |
 | `showLabel` | `boolean` | `false` | Shows the rounded percentage above the bar. |
 | `label` | `string` | — | Left-aligned descriptor above the bar. |
-| `aria-label` | `string` | `label` or `'Progresso'` | Accessible name. |
+| `aria-label` | `string` | `label` or `tempest.progress.label` ("Progress") | Accessible name. |
 | `aria-labelledby` | `string` | — | `nativeID` of the element that names the bar (Android and web only). |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the built-in labels. |
 | `style` | `StyleProp<ViewStyle>` | — | Container style. |
 | `testID` | `string` | — | Bar test ID. |
 
@@ -278,7 +280,8 @@ export function Loading({ loading }: { loading: boolean }) {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `size` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Diameter: 10, 14, 20, 32 or 48. |
-| `label` | `string` | `'Carregando'` | Name read by screen readers. |
+| `label` | `string` | `tempest.spinner.label` ("Loading") | Name read by screen readers; wins over the catalog. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the built-in labels. |
 | `caption` | `ReactNode` | — | Visible caption under the ring. |
 | `overlay` | `boolean` | `false` | Centers the spinner over the parent's whole area. |
 | `style` | `StyleProp<ViewStyle>` | — | Ring style (or container style, with `caption`/`overlay`). |
@@ -522,4 +525,4 @@ from `tempest-react-native-sdk/offline` (peer `expo-network`). Props and accessi
   `RefreshIndicator` (pull to refresh).
 - **Screen**: `EmptyState` for success without data, `ErrorState` for failures (ignores
   cancellations), `OfflineIndicator` for connectivity.
-- Default copy is fixed PT-BR: for another language, pass the label props.
+- Default copy comes from the `I18nProvider` catalog (PT-BR with no provider); the label props win.

@@ -126,7 +126,8 @@ export function ProductDescription({ text }: { text: string }) {
 | `expandable` | `boolean` | `false` | Shows the expand toggle. |
 | `expanded` / `onExpandedChange` | `boolean` / `(expanded) => void` | — | Controlled mode. |
 | `defaultExpanded` | `boolean` | `false` | Uncontrolled initial state. |
-| `expandLabel` / `collapseLabel` | `string` | `'Ver mais'` / `'Ver menos'` | Toggle labels. |
+| `expandLabel` / `collapseLabel` | `string` | `tempest.truncateText.expand` / `.collapse` ("Show more" / "Show less") | Toggle labels; win over the catalog. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the built-in labels. |
 | `style` / `textStyle` | — | — | Container and text style. |
 | `testID` | `string` | — | Test ID. |
 

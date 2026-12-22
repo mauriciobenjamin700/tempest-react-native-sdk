@@ -478,15 +478,17 @@ export function CategoriesScreen() {
 | `onSelect` | `(node: TreeNode) => void` | — | Called when an enabled node is selected. |
 | `toggleOnSelect` | `boolean` | `true` | Selecting a branch also toggles it. |
 | `label` | `string` | — | Accessible name of the tree. |
-| `strings` | `Partial<{ expand: string; collapse: string }>` | `{ expand: 'Expandir', collapse: 'Recolher' }` | Names of the accessibility actions (native only). |
+| `strings` | `Partial<TreeActionLabels>` | `tempest.treeView.expand` / `.collapse` ("Expand" / "Collapse") | Names of the accessibility actions (native only); win over the catalog. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the built-in labels. |
 | `style` | `StyleProp<ViewStyle>` | — | Container style. |
 
 `TreeNode`: `id` (unique across the whole tree), `label`, `children?`, `icon?`,
 `disabled?`.
 
-!!! warning "The action names default to Portuguese"
-    In an English app pass `strings={{ expand: 'Expand', collapse: 'Collapse' }}`, as
-    above; otherwise TalkBack/VoiceOver read "Expandir"/"Recolher".
+!!! info "Language of the action names"
+    The action names follow the `I18nProvider`: the catalog's `tempest.treeView.expand` /
+    `.collapse` keys, else English under an `en` locale and Portuguese otherwise. `strings`
+    renames them per tree; see [i18n](../modules/i18n.md#how-sdk-components-pick-their-language).
 
 !!! info "Web difference"
     On Android and iOS, opening and closing a branch are **accessibility actions**
@@ -841,11 +843,11 @@ export function BoardScreen() {
 | `columns` | `KanbanColumn[]` | — | `{ id, title, cards, locked? }`. A `locked` column refuses drops, but its cards can leave. |
 | `onMove` | `(move: KanbanMove) => void` | — | Called once per committed move. |
 | `renderCard` | `(card: KanbanCard, column: KanbanColumn) => ReactNode` | `card.content` | Draws a card. |
-| `emptyLabel` | `ReactNode` | `"Nenhum card"` / `"No cards"` | Text of an empty column. |
-| `cardRoleDescription` | `string` | default instruction | Read as each card's hint. |
-| `label` | `string` | `"Quadro"` / `"Board"` | Accessible name of the board. |
+| `emptyLabel` | `ReactNode` | `tempest.kanban.empty` ("No cards") | Text of an empty column. |
+| `cardRoleDescription` | `string` | `tempest.kanban.card` | Read as each card's hint. |
+| `label` | `string` | `tempest.kanban.label` ("Board") | Accessible name of the board. |
 | `disabled` | `boolean` | `false` | Blocks every move. |
-| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Language of the default texts. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the built-in labels (including the `tempest.kanban.move*` actions). |
 | `style` | `StyleProp<ViewStyle>` | — | Style of the horizontal `ScrollView`. |
 
 `KanbanCard` is `{ id, content }` and `KanbanMove` is
@@ -866,7 +868,8 @@ the source column does not exist, it returns `columns` unchanged.
 
 !!! info "Web difference"
     `cardRoleDescription` becomes each card's accessibility hint (React Native has no
-    role description) and `locale` picks the texts, since there is no `I18nProvider`.
+    role description); `locale` is a native addition (see
+    [i18n](../modules/i18n.md#how-sdk-components-pick-their-language)).
     Unlike the web keyboard path, the actions can move a card into an empty column.
 
 ## `Transfer`
@@ -1021,7 +1024,7 @@ export function HighlightsCarousel() {
 | `index` | `number` | — | Active slide (controlled). |
 | `defaultIndex` | `number` | `0` | Initial slide (uncontrolled). |
 | `onIndexChange` | `(index: number) => void` | — | Called on every slide change. |
-| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the labels (English for `en`/`en-*`). Native only. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the `tempest.carousel.*` labels (English for `en`/`en-*`); skips the catalog. Native only. |
 | `style` | `StyleProp<ViewStyle>` | — | Container style. |
 
 !!! info "Web difference"

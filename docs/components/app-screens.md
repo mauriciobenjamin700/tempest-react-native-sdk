@@ -736,10 +736,12 @@ export function CustomOnboarding() {
 | `currentIndex` | `number` | — | Passo atual (limitado ao intervalo válido). |
 | `onSelectStep` | `(index: number) => void` | — | Torna os pontos tocáveis. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos nomes acessíveis (`tempest.stepIndicator.progress`, `.goTo`). |
 
 !!! info "Acessibilidade"
-    O `StepIndicator` é um `progressbar` com valor `now`/`max`. O rótulo ("Passo 1 de 3",
-    "Ir para o passo 2") é fixo em pt-BR.
+    O `StepIndicator` é um `progressbar` com valor `now`/`max`. Os rótulos ("Passo 1 de 3",
+    "Ir para o passo 2") saem das chaves `tempest.stepIndicator.*` do catálogo; veja
+    [i18n](../modules/i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma).
 
 ## `HomeShellScreen`: o início
 

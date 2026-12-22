@@ -50,7 +50,8 @@ export default function ProfileScreen() {
 | `title` | `ReactNode` | — | Título. Texto vira um `Text` de uma linha anunciado como cabeçalho de nível 1. |
 | `showBack` | `boolean` | `false` | Mostra o botão voltar (só se houver `onBack` no Android/iOS). |
 | `onBack` | `() => void` | — | Ação do voltar. Sem default no nativo; na web cai em `history.back()`. |
-| `backLabel` | `string` | `'Voltar'` | Nome acessível do botão voltar. |
+| `backLabel` | `string` | `tempest.appBar.back` ("Voltar") | Nome acessível do botão voltar; vence o catálogo. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos rótulos embutidos. |
 | `backIcon` | `ReactNode` | seta do SDK | Troca o ícone do voltar. |
 | `leading` | `ReactNode` | — | Substitui toda a área da esquerda (voltar + marca). |
 | `brand` | `ReactNode` | — | Marca ao lado do voltar, numa linha só. |
@@ -128,7 +129,8 @@ export function AppSidebar() {
 | `collapsed` | `boolean` | `false` | Só ícones; o rótulo das seções some. |
 | `width` | `number \| string` | `240` | Largura aberta: dp, `'240px'` ou porcentagem. |
 | `collapsedWidth` | `number \| string` | `64` | Largura recolhida. |
-| `accessibilityLabel` | `string` | `'Navegação lateral'` | Nome do landmark de navegação. |
+| `accessibilityLabel` | `string` | `tempest.sidebar.label` ("Navegação lateral") | Nome do landmark de navegação; vence o catálogo. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos rótulos embutidos. |
 
 Cada `SidebarItem` tem `key`, `label`, e opcionalmente `icon`, `badge`, `disabled` e
 `href`.
@@ -197,7 +199,8 @@ export function AppRail() {
 | `labelVisibility` | `'all' \| 'selected' \| 'none'` | `'all'` | Quais rótulos aparecem. Com `'none'` o rótulo continua sendo o nome acessível. |
 | `header` | `ReactNode` | — | Topo da coluna (um FAB, a marca). |
 | `footer` | `ReactNode` | — | Base da coluna. |
-| `accessibilityLabel` | `string` | `'Navegação lateral'` | Nome do landmark. |
+| `accessibilityLabel` | `string` | `tempest.navigationRail.label` ("Navegação lateral") | Nome do landmark; vence o catálogo. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos rótulos embutidos. |
 
 !!! warning "Ícone não herda cor"
     No CSS o ícone herdaria a cor do item ativo; no React Native não. Se quiser o ícone
@@ -350,11 +353,11 @@ export function SignUpWizard() {
 | `defaultActiveIndex` | `number` | `0` | Etapa inicial (não controlado). |
 | `onStepChange` | `(index, step) => void` | — | Chamado a cada mudança de etapa. |
 | `onComplete` | `() => void \| Promise<void>` | — | Chamado quando a última etapa passa na validação. |
-| `nextLabel` / `backLabel` / `finishLabel` | `string` | do `locale` | Rótulos dos botões. |
-| `optionalLabel` | `string` | `'(opcional)'` | Sufixo na descrição das etapas opcionais. |
+| `nextLabel` / `backLabel` / `finishLabel` | `string` | `tempest.wizard.next` / `.back` / `.finish` | Rótulos dos botões; vencem o catálogo. |
+| `optionalLabel` | `string` | `tempest.wizard.optional` ("(opcional)") | Sufixo na descrição das etapas opcionais. |
 | `clickableSteps` | `boolean` | `false` | Deixa tocar o indicador. Pular para frente valida cada etapa no meio. |
 | `renderActions` | `(controls: WizardControls) => ReactNode` | — | Substitui a fileira de botões. |
-| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos rótulos padrão (`en`/`en-*` para inglês). |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos rótulos embutidos (`en`/`en-*` para inglês); pula o catálogo. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo da raiz. |
 
 `content` pode ser uma função que recebe `WizardControls` (`activeIndex`, `step`,
@@ -416,7 +419,7 @@ export function OrdersPager() {
 | `pageSizeOptions` | `number[]` | `[10, 25, 50, 100]` | Tamanhos oferecidos. |
 | `siblingCount` | `number` | `3` | Páginas mantidas em volta da atual (cerca de `siblingCount + 4` botões). |
 | `compactOnMobile` | `boolean` | `true` | Abaixo de 640dp mostra só `‹` / `›` e o resumo. |
-| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos textos (`en`/`en-*` para inglês). |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos textos `tempest.pagination.*` (`en`/`en-*` para inglês); pula o catálogo. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo da raiz. |
 
 Com uma página só e sem `onPageSizeChange`, o componente não renderiza nada.
