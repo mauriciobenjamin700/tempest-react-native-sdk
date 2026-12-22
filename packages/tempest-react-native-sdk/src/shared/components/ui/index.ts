@@ -205,6 +205,7 @@ export {
   AuthForm,
   authEmail,
   authPassword,
+  createAuthFields,
   createAuthSchemas,
   DEFAULT_AUTH_FORM_LABELS,
   FORGOT_PASSWORD_FIELDS,
@@ -220,6 +221,7 @@ export {
   SignUpForm,
   signUpSchema,
   type AuthField,
+  type AuthFieldLists,
   type AuthFieldName,
   type AuthFieldRenderProps,
   type AuthFieldType,
@@ -354,11 +356,13 @@ export {
 
 export {
   AudioPlayer,
+  type AudioPlayerLabels,
   type AudioPlayerProps,
 } from './AudioPlayer';
 
 export {
   AudioRecorder,
+  type AudioRecorderLabels,
   type AudioRecorderProps,
   type AudioRecording,
 } from './AudioRecorder';
@@ -370,6 +374,7 @@ export type {
 export {
   DEFAULT_PLAYBACK_RATES,
   VideoPlayer,
+  type VideoPlayerLabels,
   type VideoPlayerProps,
 } from './VideoPlayer';
 
@@ -512,6 +517,7 @@ export {
 
 export {
   TreeView,
+  type TreeActionLabels,
   type TreeNode,
   type TreeViewProps,
 } from './TreeView';
@@ -739,6 +745,7 @@ export {
 export {
   Tour,
   TourTarget,
+  type TourLabels,
   type TourPlacement,
   type TourProps,
   type TourStep,

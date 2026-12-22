@@ -4,7 +4,7 @@ import { useStyles } from '../../hooks/useStyles';
 
 import { CameraPreviewGate } from './CameraPreviewGate';
 import { createStyles } from './styles.module';
-import type { CameraPreviewProps } from './types';
+import type { CameraPreviewLabels, CameraPreviewProps } from './types';
 import { useCameraCapture } from './useCameraCapture';
 import { useLightMeter } from './useLightMeter';
 import {
@@ -14,7 +14,7 @@ import {
   useCameraLifecycle,
 } from './useCameraLifecycle';
 
-export type { CameraBarcodeBounds, CameraBarcodePoint, CameraBarcodeResult, CameraPreviewProps };
+export type { CameraBarcodeBounds, CameraBarcodePoint, CameraBarcodeResult, CameraPreviewLabels, CameraPreviewProps };
 export {
   CameraCaptureError,
   type CameraCaptureErrorCode,
@@ -32,10 +32,6 @@ export {
   type EstimateSceneLightOptions,
 } from './lightMeter';
 
-const DEFAULT_UNAVAILABLE_TITLE = 'Câmera indisponível';
-const DEFAULT_UNAVAILABLE_DESCRIPTION =
-  'A pré-visualização da câmera não está disponível neste dispositivo ou ambiente.';
-
 /**
  * Live camera preview with the permission flow built in, optional barcode
  * scanning, an imperative `ref` ({@link CameraPreviewHandle}) to take a
@@ -52,8 +48,10 @@ export function CameraPreview({
   enableTorch = false,
   flash = 'off',
   fallback,
-  unavailableTitle = DEFAULT_UNAVAILABLE_TITLE,
-  unavailableDescription = DEFAULT_UNAVAILABLE_DESCRIPTION,
+  unavailableTitle,
+  unavailableDescription,
+  labels,
+  locale,
   style,
   onLightLevel,
   lightMeter,
@@ -102,6 +100,8 @@ export function CameraPreview({
           fallback={fallback}
           unavailableTitle={unavailableTitle}
           unavailableDescription={unavailableDescription}
+          labels={labels}
+          locale={locale}
           requestPermission={requestPermission}
           openSettings={openSettings}
         />

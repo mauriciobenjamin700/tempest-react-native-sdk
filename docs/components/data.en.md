@@ -478,15 +478,17 @@ export function CategoriesScreen() {
 | `onSelect` | `(node: TreeNode) => void` | — | Called when an enabled node is selected. |
 | `toggleOnSelect` | `boolean` | `true` | Selecting a branch also toggles it. |
 | `label` | `string` | — | Accessible name of the tree. |
-| `strings` | `Partial<{ expand: string; collapse: string }>` | `{ expand: 'Expandir', collapse: 'Recolher' }` | Names of the accessibility actions (native only). |
+| `strings` | `Partial<TreeActionLabels>` | `tempest.treeView.expand` / `.collapse` ("Expand" / "Collapse") | Names of the accessibility actions (native only); win over the catalog. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the built-in labels. |
 | `style` | `StyleProp<ViewStyle>` | — | Container style. |
 
 `TreeNode`: `id` (unique across the whole tree), `label`, `children?`, `icon?`,
 `disabled?`.
 
-!!! warning "The action names default to Portuguese"
-    In an English app pass `strings={{ expand: 'Expand', collapse: 'Collapse' }}`, as
-    above; otherwise TalkBack/VoiceOver read "Expandir"/"Recolher".
+!!! info "Language of the action names"
+    The action names follow the `I18nProvider`: the catalog's `tempest.treeView.expand` /
+    `.collapse` keys, else English under an `en` locale and Portuguese otherwise. `strings`
+    renames them per tree; see [i18n](../modules/i18n.md#how-sdk-components-pick-their-language).
 
 !!! info "Web difference"
     On Android and iOS, opening and closing a branch are **accessibility actions**
@@ -622,7 +624,7 @@ export function RevenueKpi() {
 | `min` / `max` | `number` | the series extremes | Pins the axis, to compare several sparklines. |
 | `valueFormatter` | `(value: number) => string` | — | Formats the values of the accessible description. |
 | `label` | `string` | generated sentence | Accessible name; replaces the automatic description. |
-| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Language of the automatic description. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the automatic description (`tempest.sparkline.*`). See [i18n](../modules/i18n.md#how-sdk-components-pick-their-language). |
 | `style` | `StyleProp<ViewStyle>` | — | Container style. |
 
 !!! warning "To compare lines, pin `min` and `max`"
@@ -632,7 +634,8 @@ export function RevenueKpi() {
 !!! info "Accessibility"
     The sparkline is an image (`accessibilityRole="image"`) with a sentence describing
     direction, ends and extremes. With no axis or legend, that is the only reading
-    available outside sight. Pass `locale="en"` in an English app.
+    available outside sight. The sentence follows the `I18nProvider` (keys
+    `tempest.sparkline.*`).
 
 ## `Masonry`
 
@@ -723,7 +726,7 @@ export function WhatsNewScreen() {
 | `showLineNumbers` | `boolean` | `false` | Numbers the lines of fenced code. |
 | `linkProps` | `Omit<TextProps, 'children' \| 'onPress'>` | — | Extra props for every link `Text`. |
 | `onLinkPress` | `(href: string) => void` | `Linking.openURL` | Receives the vetted URL when a link is pressed. |
-| `locale` | `'pt-BR' \| 'en'` | — | Language of the words the renderer adds (copy button, table name). |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the words the renderer adds (`tempest.markdown.table` and the `CodeBlock`/`CopyButton` keys, which get the raw prop). See [i18n](../modules/i18n.md#how-sdk-components-pick-their-language). |
 | `style` | `StyleProp<ViewStyle>` | — | Container style. |
 
 The `MarkdownBlock`, `MarkdownInline` and `MarkdownAlign` types describe the parsed
@@ -781,7 +784,7 @@ export function CodeSample() {
 | `maxHeight` | `number` or a percentage (`"50%"`) | — | Caps the height; the body scrolls past it. |
 | `wrap` | `boolean` | `false` | Wraps long lines instead of scrolling sideways. |
 | `label` | `string` | language or file name | Accessible name of the region. |
-| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Language of the copy button and the region name — both follow the same value. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the copy button (`tempest.copyButton.*`) and the region name (`tempest.codeBlock.*`) — both follow the same value. See [i18n](../modules/i18n.md#how-sdk-components-pick-their-language). |
 | `style` | `StyleProp<ViewStyle>` | — | Container style. |
 
 The known languages (`CodeLanguage`) are `typescript`, `javascript`, `tsx`, `jsx`,
@@ -789,10 +792,10 @@ The known languages (`CodeLanguage`) are `typescript`, `javascript`, `tsx`, `jsx
 `shell`, `py`, `xml` and `scss`. `Token` and `TokenKind` describe the tokenizer output.
 
 !!! info "One `locale` for the whole block"
-    `CodeBlock` forwards its `locale` (default `'pt-BR'`) to the `CopyButton`, so the
-    region name and the copy button never mix languages. In an English app, pass
-    `locale="en"`: without it, the button now says "Copiar" (it used to inherit the
-    `CopyButton`'s "Copy").
+    `CodeBlock` forwards its raw `locale` prop to the `CopyButton`, so the region name and
+    the copy button never mix languages. Without the prop both follow the
+    `I18nProvider` and read the catalog keys (`tempest.codeBlock.*`,
+    `tempest.copyButton.*`); with no provider, pt-BR.
 
 !!! tip "Copying uses `expo-clipboard`"
     The button is a `CopyButton`, which is already one of the SDK's required peers.
@@ -841,11 +844,11 @@ export function BoardScreen() {
 | `columns` | `KanbanColumn[]` | — | `{ id, title, cards, locked? }`. A `locked` column refuses drops, but its cards can leave. |
 | `onMove` | `(move: KanbanMove) => void` | — | Called once per committed move. |
 | `renderCard` | `(card: KanbanCard, column: KanbanColumn) => ReactNode` | `card.content` | Draws a card. |
-| `emptyLabel` | `ReactNode` | `"Nenhum card"` / `"No cards"` | Text of an empty column. |
-| `cardRoleDescription` | `string` | default instruction | Read as each card's hint. |
-| `label` | `string` | `"Quadro"` / `"Board"` | Accessible name of the board. |
+| `emptyLabel` | `ReactNode` | `tempest.kanban.empty` ("No cards") | Text of an empty column. |
+| `cardRoleDescription` | `string` | `tempest.kanban.card` | Read as each card's hint. |
+| `label` | `string` | `tempest.kanban.label` ("Board") | Accessible name of the board. |
 | `disabled` | `boolean` | `false` | Blocks every move. |
-| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Language of the default texts. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the built-in labels (including the `tempest.kanban.move*` actions). |
 | `style` | `StyleProp<ViewStyle>` | — | Style of the horizontal `ScrollView`. |
 
 `KanbanCard` is `{ id, content }` and `KanbanMove` is
@@ -866,7 +869,8 @@ the source column does not exist, it returns `columns` unchanged.
 
 !!! info "Web difference"
     `cardRoleDescription` becomes each card's accessibility hint (React Native has no
-    role description) and `locale` picks the texts, since there is no `I18nProvider`.
+    role description); `locale` is a native addition (see
+    [i18n](../modules/i18n.md#how-sdk-components-pick-their-language)).
     Unlike the web keyboard path, the actions can move a card into an empty column.
 
 ## `Transfer`
@@ -908,11 +912,11 @@ export function RolesScreen() {
 | `items` | `readonly TransferItem[]` | — | The whole catalogue. |
 | `value` | `readonly string[]` | — | Ids on the target side (controlled). |
 | `onChange` | `(value: string[]) => void` | — | Next value, always in catalogue order. |
-| `sourceTitle` | `ReactNode` | `"Disponíveis"` | Heading of the source pane. |
-| `targetTitle` | `ReactNode` | `"Selecionados"` | Heading of the target pane. |
+| `sourceTitle` | `ReactNode` | `tempest.transfer.sourceTitle` (`"Disponíveis"`) | Heading of the source pane. |
+| `targetTitle` | `ReactNode` | `tempest.transfer.targetTitle` (`"Selecionados"`) | Heading of the target pane. |
 | `searchable` | `boolean` | `true` past 8 items | Search box above each pane. |
 | `renderItem` | `(item: TransferItem, side: TransferSide) => ReactNode` | `item.label` | Row body. |
-| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Language of the labels. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the labels (`tempest.transfer.*`). See [i18n](../modules/i18n.md#how-sdk-components-pick-their-language). |
 | `height` | `number` | `256` | Height of each pane's scroll area, in dp. |
 | `disabled` | `boolean` | `false` | Blocks every move. |
 | `style` | `StyleProp<ViewStyle>` | — | Container style. |
@@ -973,7 +977,7 @@ export function AgendaScreen() {
 | `onEventClick` | `(event: SchedulerEvent) => void` | — | Tap on an event. |
 | `onSlotClick` | `(start: Date) => void` | — | Tap on empty space, already snapped. |
 | `renderEvent` | `(event: SchedulerEvent) => ReactNode` | start time + title | Event contents. |
-| `locale` | `string` | `'pt-BR'` | Locale of the day and hour labels. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Locale of the day and hour labels and of `tempest.scheduler.grid` / `.allDay` ("Dia inteiro"). See [i18n](../modules/i18n.md#how-sdk-components-pick-their-language). |
 | `showCurrentTime` | `boolean` | `true` | Current-time line. |
 | `now` | `Date` | real clock, ticking each minute | Fixed "now" for the indicator (handy in tests). |
 | `hourHeight` | `number` | `48` | Height of one hour, in px. |
@@ -1021,7 +1025,7 @@ export function HighlightsCarousel() {
 | `index` | `number` | — | Active slide (controlled). |
 | `defaultIndex` | `number` | `0` | Initial slide (uncontrolled). |
 | `onIndexChange` | `(index: number) => void` | — | Called on every slide change. |
-| `locale` | `string` | `'pt-BR'` | Language of the labels (English for `en`). Native only. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the `tempest.carousel.*` labels (English for `en`/`en-*`); skips the catalog. Native only. |
 | `style` | `StyleProp<ViewStyle>` | — | Container style. |
 
 !!! info "Web difference"
@@ -1108,7 +1112,7 @@ export function OrdersScreen() {
 | `fields` | `readonly FilterField[]` | — | Fields people may filter by. |
 | `value` | `readonly Filter[]` | — | Applied filters (controlled). |
 | `onChange` | `(filters: Filter[]) => void` | — | Next filter set. |
-| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Language of the labels. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the labels (`tempest.filterBar.*`, operators under `tempest.filterBar.operators.*`). See [i18n](../modules/i18n.md#how-sdk-components-pick-their-language). |
 | `actions` | `ReactNode` | — | Rendered at the end of the bar (a counter, "save view"). |
 | `style` | `StyleProp<ViewStyle>` | — | Container style. |
 
@@ -1331,13 +1335,13 @@ Note that a filter with an empty value (`customer: ''`) is incomplete and
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | — | The filter controls, one grid cell each. |
-| `title` | `ReactNode` | `"Filtros"` / `"Filters"` | Heading. A string renders as a heading; a node renders as given. |
+| `title` | `ReactNode` | `tempest.filterPanel.title` (`"Filtros"` / `"Filters"`) | Heading. A string renders as a heading; a node renders as given. |
 | `actions` | `ReactNode` | — | Header actions that are not fields ("Export CSV"). |
 | `onClear` | `() => void` | — | Returns to the initial filters. The button shows only when set. |
 | `onApply` | `() => void` | — | Publishes the draft. The button shows only when set. |
 | `applyDisabled` | `boolean` | `false` | Disables apply — pass `!isDirty`. |
-| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Language of the default title and buttons. |
-| `labels` | `Partial<FilterPanelLabels>` | — | Overrides `title`, `clear` or `apply`. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the default title and buttons (`tempest.filterPanel.*`). See [i18n](../modules/i18n.md#how-sdk-components-pick-their-language). |
+| `labels` | `Partial<FilterPanelLabels>` | — | Overrides `title`, `clear` or `apply`; wins over the catalog. |
 | `minFieldWidth` | `number` | `192` | Narrowest a field may get before the grid drops a column, in dp. |
 | `columns` | `number` | — | Fixed column count. Replaces `minFieldWidth`. |
 | `style` | `StyleProp<ViewStyle>` | — | Card style. |

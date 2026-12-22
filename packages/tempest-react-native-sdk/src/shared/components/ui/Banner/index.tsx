@@ -11,6 +11,8 @@ import {
 import { useStyles } from '../../../hooks/useStyles';
 import { useTheme } from '../../../hooks/useTheme';
 import { renderTextChildren } from '../../../utils/renderTextChildren';
+import { COMMON_MESSAGES } from '../../../../services/i18n/messages/common';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { getAlertToneStyles } from '../Alert/styles.module';
 import { createStyles } from './styles.module';
@@ -21,8 +23,8 @@ export type BannerVariant = 'info' | 'success' | 'warning' | 'danger';
  * Props of {@link Banner}. Mirrors the web SDK `BannerProps`.
  *
  * Platform divergences: `className` becomes `style`, HTML div attributes
- * become `ViewProps`, and the dismiss button is named with the fixed PT-BR
- * "Fechar" because the native SDK has no i18n catalog.
+ * become `ViewProps`; `closeLabel` and `locale` are native additions (the
+ * web SDK names the dismiss button only from the catalog).
  */
 export type BannerProps = Omit<ViewProps, 'style' | 'children'> & {
   /** Visual variant. Default `"info"`. */
@@ -37,6 +39,10 @@ export type BannerProps = Omit<ViewProps, 'style' | 'children'> & {
   dismissible?: boolean;
   /** Callback fired after the dismiss button hides the banner. */
   onDismiss?: () => void;
+  /** Accessible name of the dismiss button; wins over the catalog. Default: `tempest.common.close`. */
+  closeLabel?: string;
+  /** Language of the built-in labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   /** Description. Text content (including interpolation) is wrapped in a themed `Text`. */
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -61,12 +67,15 @@ export function Banner({
   action,
   dismissible = false,
   onDismiss,
+  closeLabel,
+  locale,
   children,
   style,
   ...rest
 }: BannerProps) {
   const theme = useTheme();
   const styles = useStyles(createStyles);
+  const text = useTempestText(COMMON_MESSAGES, locale);
   const [open, setOpen] = useState(true);
 
   if (!open) {
@@ -99,7 +108,7 @@ export function Banner({
       {dismissible ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Fechar"
+          accessibilityLabel={closeLabel ?? text.t('tempest.common.close')}
           hitSlop={8}
           onPress={() => {
             setOpen(false);

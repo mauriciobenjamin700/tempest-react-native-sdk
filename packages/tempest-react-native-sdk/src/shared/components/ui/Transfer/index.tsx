@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useMemo } from 'react';
 import {
   type StyleProp,
   Text,
@@ -8,6 +8,8 @@ import {
 } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
+import { TRANSFER_MESSAGES } from '../../../../services/i18n/messages/transfer';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { createStyles } from './styles.module';
 import { TransferControls } from './TransferControls';
@@ -16,7 +18,7 @@ import {
   movableIds,
   type TransferItem,
   type TransferSide,
-  transferStrings,
+  transferStringsFrom,
 } from './transferState';
 import { useTransferState } from './useTransferState';
 
@@ -26,8 +28,8 @@ export type { TransferItem, TransferSide } from './transferState';
  * Props of {@link Transfer}. Mirrors the web SDK `TransferProps`.
  *
  * Platform divergences: `height` is a number in dp (default `256`, the web
- * `16rem`), `locale` defaults to `"pt-BR"` because the native SDK has no
- * `I18nProvider`, and `className` becomes `style`.
+ * `16rem`), `locale` follows the `I18nProvider` (labels from the
+ * `tempest.transfer.*` keys), else `"pt-BR"`, and `className` becomes `style`.
  */
 export type TransferProps = Omit<ViewProps, 'style' | 'children'> & {
   /** The whole catalogue. Both panes are derived from it. */
@@ -36,16 +38,16 @@ export type TransferProps = Omit<ViewProps, 'style' | 'children'> & {
   value: readonly string[];
   /** Next value, always in catalogue order. */
   onChange: (value: string[]) => void;
-  /** Heading of the source pane. Default `"Disponíveis"`. */
+  /** Heading of the source pane. Default `tempest.transfer.sourceTitle` (`"Disponíveis"`). */
   sourceTitle?: ReactNode;
-  /** Heading of the target pane. Default `"Selecionados"`. */
+  /** Heading of the target pane. Default `tempest.transfer.targetTitle` (`"Selecionados"`). */
   targetTitle?: ReactNode;
   /** Show a search box above each pane. Default `true` past 8 items. */
   searchable?: boolean;
   /** Custom row body. Gets the item and which side it is on. */
   renderItem?: (item: TransferItem, side: TransferSide) => ReactNode;
-  /** Locale for labels. Default `"pt-BR"`. */
-  locale?: 'pt-BR' | 'en';
+  /** Language of the labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   /** Height of each pane's scroll area, in dp. */
   height?: number;
   /** Block every move. */
@@ -74,14 +76,15 @@ export function Transfer({
   targetTitle,
   searchable,
   renderItem,
-  locale = 'pt-BR',
+  locale,
   height = 256,
   disabled = false,
   style,
   ...rest
 }: TransferProps) {
   const styles = useStyles(createStyles);
-  const strings = transferStrings(locale);
+  const text = useTempestText(TRANSFER_MESSAGES, locale);
+  const strings = useMemo(() => transferStringsFrom(text.t), [text]);
   const state = useTransferState({ items, value, onChange, searchable, disabled, strings });
   const { visible, checkedOn, move } = state;
 

@@ -1,11 +1,11 @@
 import { type StyleProp, Text, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
+import { PAGINATION_MESSAGES } from '../../../../services/i18n/messages/pagination';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { useViewportBreakpoint } from '../internal/breakpoints';
-import { formatMessage, pickMessages } from '../internal/messages';
 import { buildRange, mergePageSizes } from './buildRange';
-import { PAGINATION_MESSAGES } from './messages';
 import { PageButton } from './PageButton';
 import { PageNumbers } from './PageNumbers';
 import { PageSizes } from './PageSizes';
@@ -18,8 +18,9 @@ import { createStyles } from './styles.module';
  * on native, so the page-size control is a row of radio chips labelled
  * "{size} / página". `compactOnMobile` reads the viewport width via
  * `useViewportBreakpoint` with the same 640 breakpoint as the web media
- * query. The extra `locale` prop picks the catalog (PT-BR default, English
- * for `en`/`en-*`), since the native SDK has no `I18nProvider`.
+ * query. The extra `locale` prop picks the SDK table (English for
+ * `en`/`en-*`, PT-BR otherwise) and skips the app catalog; without it the
+ * `I18nProvider` catalog (`tempest.pagination.*`) and locale decide.
  */
 export type PaginationProps = {
   page: number;
@@ -39,8 +40,8 @@ export type PaginationProps = {
    * mobile-first app: the numbers stay and scroll horizontally on their own.
    */
   compactOnMobile?: boolean;
-  /** Language of the labels. Default `'pt-BR'`. Native-only addition. */
-  locale?: string;
+  /** Language of the labels. Default: the `I18nProvider` locale, else `'pt-BR'`. Native-only addition. */
+  locale?: TempestLocale;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -69,17 +70,15 @@ export function Pagination({
 }: PaginationProps) {
   const styles = useStyles(createStyles);
   const { below } = useViewportBreakpoint();
-  const text = pickMessages(PAGINATION_MESSAGES, locale);
+  const text = useTempestText(PAGINATION_MESSAGES, locale);
   const compact = compactOnMobile && below('sm');
 
   if (totalPages <= 1 && !onPageSizeChange) return null;
 
   const summary =
     typeof totalItems === 'number'
-      ? formatMessage(totalItems === 1 ? text.resultsOne : text.resultsOther, {
-          count: totalItems,
-        })
-      : formatMessage(text.pageOf, { page, total: totalPages });
+      ? text.plural('tempest.pagination.results', totalItems)
+      : text.t('tempest.pagination.pageOf', { page, total: totalPages });
 
   return (
     <View style={[styles.wrapper, style]}>
@@ -87,7 +86,7 @@ export function Pagination({
       <View style={styles.controls}>
         <PageButton
           text="‹"
-          accessibilityLabel={text.previous}
+          accessibilityLabel={text.t('tempest.pagination.previous')}
           disabled={page <= 1}
           onPress={() => onPageChange(Math.max(1, page - 1))}
         />
@@ -96,13 +95,13 @@ export function Pagination({
             pages={buildRange(page, totalPages, siblingCount)}
             page={page}
             onPageChange={onPageChange}
-            pageLabel={(entry) => formatMessage(text.goTo, { page: entry })}
+            pageLabel={(entry) => text.t('tempest.pagination.goTo', { page: entry })}
             scrollable={!compactOnMobile}
           />
         )}
         <PageButton
           text="›"
-          accessibilityLabel={text.next}
+          accessibilityLabel={text.t('tempest.pagination.next')}
           disabled={page >= totalPages}
           onPress={() => onPageChange(Math.min(totalPages, page + 1))}
         />
@@ -111,8 +110,8 @@ export function Pagination({
         <PageSizes
           sizes={mergePageSizes(pageSize, pageSizeOptions)}
           pageSize={pageSize}
-          label={text.pageSize}
-          optionLabel={(size) => formatMessage(text.pageSizeOption, { size })}
+          label={text.t('tempest.pagination.pageSize')}
+          optionLabel={(size) => text.t('tempest.pagination.pageSizeOption', { size })}
           onPageSizeChange={onPageSizeChange}
         />
       ) : null}

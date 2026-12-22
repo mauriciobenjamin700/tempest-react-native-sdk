@@ -1,6 +1,8 @@
 import { Text, View } from 'react-native';
 import Svg, { G, Line } from 'react-native-svg';
 
+import { LIVE_ROUTE_MAP_MESSAGES } from '../../i18n/messages/geo';
+import { useTempestText } from '../../i18n/useTempestText';
 import { useStyles } from '../../../shared/hooks/useStyles';
 import { useTheme } from '../../../shared/hooks/useTheme';
 
@@ -9,14 +11,7 @@ import { createStyles } from './styles.module';
 import { badgeHalfWidth, hasInnerMark, markerGeometry, resolveMarkerScale } from './symbols';
 import type { LiveRouteLegendItem, LiveRouteMapLegendProps } from './types';
 
-const DEFAULT_ITEMS: readonly LiveRouteLegendItem[] = [
-  { symbol: 'origin', label: 'Origem' },
-  { symbol: 'stop', label: 'Parada' },
-  { symbol: 'destination', label: 'Destino' },
-  { symbol: 'vehicle', label: 'Veículo' },
-  { symbol: 'route', label: 'Rota planejada' },
-  { symbol: 'trail', label: 'Trajeto percorrido' },
-];
+const DEFAULT_SYMBOLS = ['origin', 'stop', 'destination', 'vehicle', 'route', 'trail'] as const;
 
 const LINE_HALF_LENGTH = 14;
 const VEHICLE_HALF_SIZE = 18;
@@ -35,13 +30,17 @@ function symbolHalfSize(item: LiveRouteLegendItem): number {
  * semantic theme colors as the map.
  */
 export function LiveRouteMapLegend({
-  items = DEFAULT_ITEMS,
+  items,
   markerScale,
-  label = 'Legenda do mapa',
+  label,
+  locale,
   style,
   ...rest
 }: LiveRouteMapLegendProps) {
   const styles = useStyles(createStyles);
+  const text = useTempestText(LIVE_ROUTE_MAP_MESSAGES, locale);
+  const entries: readonly LiveRouteLegendItem[] =
+    items ?? DEFAULT_SYMBOLS.map((symbol) => ({ symbol, label: text.t(`tempest.liveRouteMap.legend.${symbol}`) }));
   const theme = useTheme();
   const colors = resolveLiveRouteColors(theme);
   const scale = resolveMarkerScale(markerScale);
@@ -49,10 +48,10 @@ export function LiveRouteMapLegend({
   return (
     <View
       role="list"
-      accessibilityLabel={label}
+      accessibilityLabel={label ?? text.t('tempest.liveRouteMap.legend.label')}
       style={[styles.legend, style]}
       {...rest}>
-      {items.map((item, idx) => {
+      {entries.map((item, idx) => {
         const half = symbolHalfSize(item);
         const factor =
           item.symbol === 'route' || item.symbol === 'trail' || item.symbol === 'vehicle'

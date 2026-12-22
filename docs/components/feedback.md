@@ -34,10 +34,12 @@ A regra de ouro: **nunca deixe uma ação assíncrona sem feedback** — mostre 
     persistente que vale para a tela ou o app inteiro (manutenção, assinatura vencendo).
     `Toast` é transiente e some sozinho: use para confirmações rápidas.
 
-!!! info "Diferença do web: textos padrão em PT-BR fixo"
-    O SDK nativo ainda não tem catálogo de i18n. Rótulos padrão como `"Fechar"`,
-    `"Carregando"`, `"Progresso"` e `"Tentar novamente"` são fixos em PT-BR; para outro
-    idioma, passe a prop correspondente (`closeLabel`, `label`, `retryLabel`…).
+!!! info "Idioma dos textos padrão"
+    `Alert`, `Banner`, `ErrorState`, `Spinner`, `Progress` e `OfflineIndicator` leem o
+    `I18nProvider` (chaves `tempest.common.close`, `tempest.errorState.*`,
+    `tempest.spinner.label`, `tempest.progress.label`, `tempest.offline.*`) e aceitam
+    `locale`; a prop de texto de cada um (`closeLabel`, `label`…) vence o catálogo. Veja
+    [i18n](../modules/i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma).
 
 ## `Alert`
 
@@ -79,7 +81,8 @@ export function Avisos() {
 | `icon` | `ReactNode` | — | Ícone à esquerda. |
 | `children` | `ReactNode` | — | Conteúdo extra abaixo da descrição. |
 | `onClose` | `() => void` | — | Mostra o botão de fechar e é chamado ao tocar nele. |
-| `closeLabel` | `string` | `'Fechar'` | Nome acessível do botão de fechar. |
+| `closeLabel` | `string` | `tempest.common.close` | Nome acessível do botão de fechar; vence o catálogo. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos rótulos embutidos. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. As demais `ViewProps` também passam. |
 
 O `Alert` é controlado: ele **não** some sozinho ao tocar em fechar. Você decide quando
@@ -121,6 +124,8 @@ export function AvisoDeAssinatura() {
 | `action` | `ReactNode` | — | Ação à direita, normalmente um `Button`. |
 | `dismissible` | `boolean` | `false` | Mostra o botão de dispensar. |
 | `onDismiss` | `() => void` | — | Chamado **depois** que o banner se esconde. |
+| `closeLabel` | `string` | `tempest.common.close` | Nome acessível do botão de dispensar; vence o catálogo. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma do rótulo embutido. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. |
 
 !!! warning "Dispensar não é controlado"
@@ -129,7 +134,7 @@ export function AvisoDeAssinatura() {
     `key`). Se você precisa persistir "não mostrar de novo", grave isso em `onDismiss` e
     deixe de renderizar o banner.
 
-O botão de dispensar tem o nome acessível fixo `"Fechar"`; o `Banner` é uma região
+O botão de dispensar se chama "Fechar" (ou "Close", ou o `closeLabel`); o `Banner` é uma região
 `role="status"` educada (`aria-live="polite"`).
 
 ## `Badge`
@@ -239,8 +244,9 @@ export function Barras({ uploadProgress }: { uploadProgress: number }) {
 | `indeterminate` | `boolean` | `false` | Barra animada sem valor. |
 | `showLabel` | `boolean` | `false` | Mostra a porcentagem arredondada acima da barra. |
 | `label` | `string` | — | Descrição à esquerda, acima da barra. |
-| `aria-label` | `string` | `label` ou `'Progresso'` | Nome acessível. |
+| `aria-label` | `string` | `label` ou `tempest.progress.label` ("Progresso") | Nome acessível. |
 | `aria-labelledby` | `string` | — | `nativeID` do elemento que nomeia a barra (só Android e web). |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos rótulos embutidos. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. |
 | `testID` | `string` | — | ID da barra. |
 
@@ -276,7 +282,8 @@ export function Carregando({ loading }: { loading: boolean }) {
 | Prop | Tipo | Default | Descrição |
 | --- | --- | --- | --- |
 | `size` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Diâmetro: 10, 14, 20, 32 ou 48. |
-| `label` | `string` | `'Carregando'` | Nome lido pelo leitor de tela. |
+| `label` | `string` | `tempest.spinner.label` ("Carregando") | Nome lido pelo leitor de tela; vence o catálogo. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos rótulos embutidos. |
 | `caption` | `ReactNode` | — | Legenda visível abaixo do anel. |
 | `overlay` | `boolean` | `false` | Centraliza o spinner sobre toda a área do pai. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do anel (ou do contêiner, com `caption`/`overlay`). |
@@ -426,10 +433,11 @@ export function FalhaAoCarregar({ error, refetch }: { error: unknown; refetch: (
 
 | Prop | Tipo | Default | Descrição |
 | --- | --- | --- | --- |
-| `title` | `string` | `'Algo deu errado'` | Título. |
-| `description` | `string` | `'Não foi possível carregar essas informações.'` | Corpo; `''` esconde. |
+| `title` | `string` | `tempest.errorState.title` ("Algo deu errado") | Título. |
+| `description` | `string` | `tempest.errorState.description` | Corpo; `''` esconde. |
 | `onRetry` | `() => void` | — | Mostra um botão secundário de tentar de novo. |
-| `retryLabel` | `string` | `'Tentar novamente'` | Rótulo do botão. |
+| `retryLabel` | `string` | `tempest.errorState.retry` ("Tentar novamente") | Rótulo do botão. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos textos embutidos; as props de texto vencem. |
 | `icon` | `ReactNode` | triângulo de alerta | Substitui o ícone padrão. |
 | `error` | `unknown` | — | O erro capturado. Se for um cancelamento, nada é renderizado. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. |
@@ -523,4 +531,4 @@ Barra que aparece enquanto o aparelho está sem conexão e confirma quando ela v
   `RefreshIndicator` (puxar para atualizar).
 - **Tela**: `EmptyState` para sucesso sem dados, `ErrorState` para falha (ignora
   cancelamentos), `OfflineIndicator` para conexão.
-- Textos padrão são PT-BR fixo: para outro idioma, passe as props de rótulo.
+- Textos padrão vêm do catálogo do `I18nProvider` (PT-BR sem provider); as props de rótulo vencem.

@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
+import type { TempestLocale } from '../../services/i18n/tempestLocale';
+
 /** User summary rendered in the {@link ProfilePage} header. */
 export interface ProfileUser {
   name: string;
@@ -26,7 +28,8 @@ export interface ProfileSection {
 }
 
 /**
- * Props for {@link ProfilePage}, mirroring `tempest-react-sdk#927`.
+ * Props for {@link ProfilePage}, mirroring `tempest-react-sdk#927`;
+ * `locale` is a native addition.
  */
 export interface ProfilePageProps {
   /** User data displayed in the header. */
@@ -35,22 +38,24 @@ export interface ProfilePageProps {
   sections?: ProfileSection[];
   /** Handler for the "Editar perfil" action. */
   onEdit?: () => void;
-  /** Label for the edit button. Defaults to `"Editar perfil"`. */
+  /** Label for the edit button. Default: `tempest.profilePage.edit` ("Editar perfil"). */
   editLabel?: string;
   /** Handler for signing out. */
   onSignOut?: () => void;
-  /** Label for the sign-out button. Defaults to `"Sair"`. */
+  /** Label for the sign-out button. Default: `tempest.profilePage.signOut` ("Sair"). */
   signOutLabel?: string;
   /** Show a `ConfirmDialog` before invoking `onSignOut`. Defaults to `true`. */
   confirmSignOut?: boolean;
-  /** Title of the sign-out confirmation dialog. */
+  /** Title of the sign-out confirmation dialog. Default: `tempest.profilePage.signOutTitle`. */
   signOutTitle?: string;
-  /** Description of the sign-out confirmation dialog. */
+  /** Description of the sign-out confirmation dialog. Default: `tempest.profilePage.signOutDescription`. */
   signOutDescription?: string;
-  /** Confirm button label inside the dialog. */
+  /** Confirm button label inside the dialog. Default: the sign-out label. */
   signOutConfirmLabel?: string;
-  /** Cancel button label inside the dialog. */
+  /** Cancel button label inside the dialog. Default: `tempest.confirmDialog.cancel` ("Cancelar"). */
   signOutCancelLabel?: string;
+  /** Language of the built-in texts. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   /** Style applied to the outer `ScreenLayout`. */
   style?: StyleProp<ViewStyle>;
 }

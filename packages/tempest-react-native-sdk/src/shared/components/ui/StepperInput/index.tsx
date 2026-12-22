@@ -3,6 +3,8 @@ import { type StyleProp, Text, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
 import { renderTextChildren } from '../../../utils/renderTextChildren';
+import { STEPPER_INPUT_MESSAGES } from '../../../../services/i18n/messages/stepperInput';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { clampNumber, roundLike } from '../internal/sliderMath';
 import { StepperButton } from './StepperButton';
@@ -15,9 +17,8 @@ export type StepperInputSize = 'sm' | 'md' | 'lg';
  * Props of {@link StepperInput}. Mirrors the web SDK `StepperInputProps`.
  *
  * Platform divergences: `className` becomes `style` (plus `testID`); the
- * React 19 `ref` prop targets the outer `View` instead of a `<div>`; the
- * default button names are the fixed PT-BR "Diminuir"/"Aumentar" of the web
- * catalog because the native SDK has no i18n catalog yet.
+ * React 19 `ref` prop targets the outer `View` instead of a `<div>`; `locale`
+ * is a native addition and `labels` may give only one of the two names.
  */
 export type StepperInputProps = {
   /** Current value (controlled, like the web SDK). */
@@ -38,8 +39,10 @@ export type StepperInputProps = {
   label?: ReactNode;
   /** Optional formatter for the displayed value. */
   format?: (value: number) => string;
-  /** Accessible names of the buttons. Default `Diminuir` / `Aumentar`. */
-  labels?: { decrement: string; increment: string };
+  /** Accessible names of the buttons; win over `tempest.stepper.decrement` / `.increment` (`Diminuir` / `Aumentar`). */
+  labels?: { decrement?: string; increment?: string };
+  /** Language of the button names. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   style?: StyleProp<ViewStyle>;
   testID?: string;
   ref?: Ref<ComponentRef<typeof View>>;
@@ -70,12 +73,14 @@ export function StepperInput({
   disabled = false,
   label,
   format,
-  labels = { decrement: 'Diminuir', increment: 'Aumentar' },
+  labels,
+  locale,
   style,
   testID,
   ref,
 }: StepperInputProps) {
   const styles = useStyles(createStyles);
+  const text = useTempestText(STEPPER_INPUT_MESSAGES, locale);
   const move = (delta: number): void => {
     if (!disabled) {
       onChange(clampNumber(roundLike(value + delta, value, step), min, max));
@@ -90,7 +95,7 @@ export function StepperInput({
           styles={styles}
           size={size}
           glyph="−"
-          label={labels.decrement}
+          label={labels?.decrement ?? text.t('tempest.stepper.decrement')}
           disabled={disabled || value <= min}
           onPress={() => move(-step)}
         />
@@ -105,7 +110,7 @@ export function StepperInput({
           styles={styles}
           size={size}
           glyph="+"
-          label={labels.increment}
+          label={labels?.increment ?? text.t('tempest.stepper.increment')}
           disabled={disabled || value >= max}
           onPress={() => move(step)}
         />

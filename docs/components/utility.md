@@ -52,7 +52,7 @@ export function Timestamps({ createdAt }: { createdAt: string }) {
 | Prop | Tipo | Default | Descrição |
 | --- | --- | --- | --- |
 | `date` | `Date \| string \| number` | — | O instante. |
-| `locale` | `'pt' \| 'en'` | `'pt'` | Idioma. |
+| `locale` | `TempestLocale` (ou o legado `'pt'`) | provider, senão `'pt-BR'` | Idioma: `en`/`en-*` em inglês, o resto em português. |
 | `now` | `Date \| number` | o render | O relógio do app (um para a lista inteira). Vence `updateEvery`. |
 | `updateEvery` | `number` | desligado | Re-renderiza sozinho nesse intervalo (ms). |
 
@@ -90,7 +90,7 @@ O primeiro mostra "R$ 19,90" e o segundo "$5.00".
 | --- | --- | --- | --- |
 | `cents` | `number` | — | Valor na menor unidade da moeda. |
 | `currency` | `string` | `'BRL'` | Código ISO 4217. |
-| `locale` | `string` | `'pt-BR'` | Locale BCP 47. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Locale BCP 47 da formatação. |
 
 Aceita as `TextProps` (menos `children`). O texto formatado também é o
 `accessibilityLabel`.
@@ -124,7 +124,8 @@ export function ProductDescription({ text }: { text: string }) {
 | `expandable` | `boolean` | `false` | Mostra o botão de expandir. |
 | `expanded` / `onExpandedChange` | `boolean` / `(expanded) => void` | — | Modo controlado. |
 | `defaultExpanded` | `boolean` | `false` | Estado inicial não controlado. |
-| `expandLabel` / `collapseLabel` | `string` | `'Ver mais'` / `'Ver menos'` | Rótulos do botão. |
+| `expandLabel` / `collapseLabel` | `string` | `tempest.truncateText.expand` / `.collapse` ("Ver mais" / "Ver menos") | Rótulos do botão; vencem o catálogo. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos rótulos embutidos. |
 | `style` / `textStyle` | — | — | Estilo do contêiner e do texto. |
 | `testID` | `string` | — | ID de teste. |
 

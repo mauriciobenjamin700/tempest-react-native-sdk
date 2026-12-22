@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { type TempestLocale, useTempestLocale } from '../../../../services/i18n/useTempestText';
 import { useStyles } from '../../../hooks/useStyles';
 import { renderTextChildren } from '../../../utils/renderTextChildren';
 
 import { ChatActionsMenu, type ChatMessageAction } from './ChatActionsMenu';
 import { ChatAttachments } from './ChatAttachments';
 import { QuoteStub, Reactions, Receipt } from './ChatBubbleParts';
-import { CHAT_STRINGS, timeLabel, type ChatLocale, type ChatMessage } from './chatGroups';
+import { timeLabel, type ChatMessage, useChatStrings } from './chatGroups';
 import { resolveReceiptState } from './chatReceipt';
 import { createStyles } from './styles.module';
 
@@ -16,8 +17,8 @@ export interface ChatBubbleProps {
   message: ChatMessage;
   /** Whether it belongs to the current user — side, colour and ticks. */
   own: boolean;
-  /** Locale for labels. Default `"pt-BR"` (there is no `I18nProvider` on native yet). */
-  locale?: ChatLocale;
+  /** Language of the labels (`tempest.chat.*`). Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   onRetry?: (message: ChatMessage) => void;
   onReact?: (message: ChatMessage, emoji: string) => void;
   /** Per-message actions, opened by a long press or the `⋮` button. */
@@ -35,14 +36,15 @@ export interface ChatBubbleProps {
 export function ChatBubble({
   message,
   own,
-  locale = 'pt-BR',
+  locale,
   onRetry,
   onReact,
   messageActions,
   onQuoteClick,
 }: ChatBubbleProps) {
   const styles = useStyles(createStyles);
-  const strings = CHAT_STRINGS[locale];
+  const strings = useChatStrings(locale);
+  const resolvedLocale = useTempestLocale(locale);
   const [menuOpen, setMenuOpen] = useState(false);
   const receiptState = own ? resolveReceiptState(message) : null;
   const actions = message.deleted ? [] : (messageActions?.(message) ?? []);
@@ -78,7 +80,7 @@ export function ChatBubble({
           )}
           <View style={styles.meta}>
             {message.edited && !message.deleted ? <Text style={metaStyle}>{strings.edited}</Text> : null}
-            <Text style={metaStyle}>{timeLabel(message.sentAt, locale)}</Text>
+            <Text style={metaStyle}>{timeLabel(message.sentAt, resolvedLocale)}</Text>
             {receiptState ? <Receipt message={message} state={receiptState} strings={strings} /> : null}
           </View>
         </Pressable>

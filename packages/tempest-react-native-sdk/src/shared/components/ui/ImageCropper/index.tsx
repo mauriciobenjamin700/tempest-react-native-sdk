@@ -4,6 +4,8 @@ import { GestureDetector } from 'react-native-gesture-handler';
 
 import type { CropOffset } from '../../../../services/media/cropGeometry';
 import { useStyles } from '../../../hooks/useStyles';
+import { IMAGE_CROPPER_MESSAGES } from '../../../../services/i18n/messages/imageCropper';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { Button } from '../Button';
 import type { ImageCropResult } from './cropExport';
@@ -22,7 +24,7 @@ export type { CropOffset, ImageCropperHandle, ImageCropResult };
  * `react-native-gesture-handler` drag (the app must be inside
  * `GestureHandlerRootView`, which `TempestProvider` provides); zoom is by the
  * − / + buttons and the accessibility increment and decrement actions (no
- * pinch or wheel). `className` becomes `style`.
+ * pinch or wheel). `className` becomes `style`. `locale` is a native addition.
  */
 export type ImageCropperProps = {
   /** The image to crop: a local or remote URI. */
@@ -41,8 +43,10 @@ export type ImageCropperProps = {
   shape?: 'rect' | 'circle';
   /** Called whenever the crop changes. */
   onCropChange?: (state: { zoom: number; offset: CropOffset }) => void;
-  /** Accessible name of the crop area. Default `"Área de recorte"`. */
+  /** Accessible name of the crop area. Default `tempest.imageCropper.label` (`"Área de recorte"`). */
   label?: string;
+  /** Language of the built-in labels (`tempest.imageCropper.*`). Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   ref?: Ref<ImageCropperHandle>;
   style?: StyleProp<ViewStyle>;
 };
@@ -67,11 +71,13 @@ export function ImageCropper({
   outputQuality = 0.92,
   shape = 'rect',
   onCropChange,
-  label = 'Área de recorte',
+  label,
+  locale,
   ref,
   style,
 }: ImageCropperProps) {
   const styles = useStyles(createStyles);
+  const text = useTempestText(IMAGE_CROPPER_MESSAGES, locale);
   const crop = useCropState({ src, maxZoom, maxSize, outputType, outputQuality, onCropChange, ref });
   const zoomBy = (delta: number): void => crop.update(crop.zoom + delta, crop.offset);
   const handleAction = (event: AccessibilityActionEvent): void =>
@@ -84,7 +90,7 @@ export function ImageCropper({
         <View
           accessible
           accessibilityRole="adjustable"
-          accessibilityLabel={label}
+          accessibilityLabel={label ?? text.t('tempest.imageCropper.label')}
           accessibilityValue={{ text: zoomText }}
           accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
           onAccessibilityAction={handleAction}
@@ -106,10 +112,10 @@ export function ImageCropper({
         </View>
       </GestureDetector>
       <View style={styles.controls}>
-        <Button size="sm" variant="secondary" label="−" accessibilityLabel="Zoom −" onPress={() => zoomBy(-ZOOM_STEP)} />
+        <Button size="sm" variant="secondary" label="−" accessibilityLabel={text.t('tempest.imageCropper.zoomOut')} onPress={() => zoomBy(-ZOOM_STEP)} />
         <Text style={styles.zoom}>{zoomText}</Text>
-        <Button size="sm" variant="secondary" label="+" accessibilityLabel="Zoom +" onPress={() => zoomBy(ZOOM_STEP)} />
-        <Button size="sm" variant="ghost" label="Centralizar" onPress={crop.reset} />
+        <Button size="sm" variant="secondary" label="+" accessibilityLabel={text.t('tempest.imageCropper.zoomIn')} onPress={() => zoomBy(ZOOM_STEP)} />
+        <Button size="sm" variant="ghost" label={text.t('tempest.imageCropper.reset')} onPress={crop.reset} />
       </View>
     </View>
   );

@@ -37,7 +37,6 @@ describe('date grid helpers', () => {
       const names = getCalendarNames('xx-fallback');
       expect(names.weekdays[1]).toBe('seg.');
       expect(names.monthTitle(new Date(2026, 2, 1))).toBe('março de 2026');
-      expect(names.previous).toBe('Mês anterior');
     } finally {
       Object.defineProperty(Intl, 'DateTimeFormat', {
         configurable: true,

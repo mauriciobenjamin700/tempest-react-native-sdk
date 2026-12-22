@@ -5,6 +5,7 @@ import { type Edge, SafeAreaView } from 'react-native-safe-area-context';
 import { useStyles } from '../../../hooks/useStyles';
 import { useTheme } from '../../../hooks/useTheme';
 import { renderTextChildren } from '../../../utils/renderTextChildren';
+import type { TempestLocale } from '../../../../services/i18n/useTempestText';
 
 import { MainLandmarkContext } from '../AppShell/landmark';
 import { themedTextWrap } from '../internal/themedTextWrap';
@@ -23,8 +24,6 @@ export type AppBarTone = 'surface' | 'primary' | 'inverse' | 'transparent';
  *   `goBack`. Without it, `showBack` renders no back button on Android/iOS
  *   rather than a dead control. On web it defaults to
  *   `window.history.back()`, like the web SDK.
- * - `backLabel` defaults to the PT-BR "Voltar" (the native SDK has no i18n
- *   catalog).
  * - `sticky` is accepted for parity but has no effect: render the bar outside
  *   the `ScrollView` and it stays on top.
  * - `tone="inverse"` swaps the theme `text`/`background` tokens; components
@@ -41,6 +40,7 @@ export type AppBarProps = Omit<ViewProps, 'children'> & {
   leading?: ReactNode;
   showBack?: boolean;
   onBack?: () => void;
+  /** Accessible name of the back button; wins over the catalog. Default: `tempest.appBar.back`. */
   backLabel?: string;
   backIcon?: ReactNode;
   brand?: ReactNode;
@@ -50,6 +50,8 @@ export type AppBarProps = Omit<ViewProps, 'children'> & {
   tone?: AppBarTone;
   bordered?: boolean;
   safeArea?: boolean;
+  /** Language of the built-in labels (native addition). Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
 };
 
 /**
@@ -66,7 +68,7 @@ export function AppBar({
   leading,
   showBack = false,
   onBack,
-  backLabel = 'Voltar',
+  backLabel,
   backIcon,
   brand,
   actions,
@@ -75,6 +77,7 @@ export function AppBar({
   tone = 'surface',
   bordered = true,
   safeArea = true,
+  locale,
   style,
   ...props
 }: AppBarProps) {
@@ -94,6 +97,7 @@ export function AppBar({
       showBack={showBack}
       onBack={onBack}
       backLabel={backLabel}
+      locale={locale}
       backIcon={backIcon}
       brand={brand}
       hasTitle={hasTitle}
@@ -125,11 +129,7 @@ export function AppBar({
                 accessibilityRole="header"
                 accessibilityLiveRegion="polite"
                 numberOfLines={1}
-                style={[
-                  styles.title,
-                  centered ? styles.titleCentered : styles.titleFill,
-                  { color: colors.ink },
-                ]}
+                style={[styles.title, centered ? styles.titleCentered : styles.titleFill, { color: colors.ink }]}
                 {...headingProps}>
                 {text}
               </Text>

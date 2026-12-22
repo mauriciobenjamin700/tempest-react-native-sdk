@@ -480,15 +480,17 @@ export function CategoriasScreen() {
 | `onSelect` | `(node: TreeNode) => void` | — | Chamado ao selecionar um nó habilitado. |
 | `toggleOnSelect` | `boolean` | `true` | Selecionar um ramo também abre/fecha. |
 | `label` | `string` | — | Nome acessível da árvore. |
-| `strings` | `Partial<{ expand: string; collapse: string }>` | `{ expand: 'Expandir', collapse: 'Recolher' }` | Nomes das ações de acessibilidade (só nativo). |
+| `strings` | `Partial<TreeActionLabels>` | `tempest.treeView.expand` / `.collapse` ("Expandir" / "Recolher") | Nomes das ações de acessibilidade (só nativo); vencem o catálogo. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos rótulos embutidos. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. |
 
 `TreeNode`: `id` (único na árvore toda), `label`, `children?`, `icon?`, `disabled?`.
 
 !!! info "Diferença do web"
     No Android e no iOS, abrir e fechar um ramo são **ações de acessibilidade**
-    (TalkBack/VoiceOver listam "Expandir"/"Recolher"); `strings` renomeia essas ações e
-    não existe no web. O chevron é um alvo de toque separado, que abre/fecha sem
+    (TalkBack/VoiceOver listam "Expandir"/"Recolher", ou o texto das chaves
+    `tempest.treeView.*` do catálogo); `strings` e `locale` renomeiam essas ações e não
+    existem no web. O chevron é um alvo de toque separado, que abre/fecha sem
     selecionar. `aria-level` só chega à tecnologia assistiva no react-native-web; no
     celular a profundidade é apenas visual. As setas do teclado funcionam no web e com
     teclado físico.
@@ -620,7 +622,7 @@ export function ReceitaKpi() {
 | `min` / `max` | `number` | extremos da série | Fixa o eixo, para comparar várias sparklines. |
 | `valueFormatter` | `(value: number) => string` | — | Formata os valores da descrição acessível. |
 | `label` | `string` | frase gerada | Nome acessível; substitui a descrição automática. |
-| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Língua da descrição automática. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Língua da descrição automática (`tempest.sparkline.*`). Veja [i18n](../modules/i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma). |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. |
 
 !!! warning "Para comparar linhas, fixe `min` e `max`"
@@ -630,7 +632,7 @@ export function ReceitaKpi() {
 !!! info "Acessibilidade"
     A sparkline é uma imagem (`accessibilityRole="image"`) com uma frase descrevendo
     direção, pontas e extremos. Sem eixo nem legenda, essa é a única leitura possível
-    fora da visão.
+    fora da visão. A frase segue o `I18nProvider` (chaves `tempest.sparkline.*`).
 
 ## `Masonry`
 
@@ -722,7 +724,7 @@ export function NovidadesScreen() {
 | `showLineNumbers` | `boolean` | `false` | Numera as linhas dos blocos de código. |
 | `linkProps` | `Omit<TextProps, 'children' \| 'onPress'>` | — | Props extras de cada `Text` de link. |
 | `onLinkPress` | `(href: string) => void` | `Linking.openURL` | Recebe a URL já validada quando o link é tocado. |
-| `locale` | `'pt-BR' \| 'en'` | — | Língua das palavras que o renderizador adiciona (botão copiar, nome da tabela). |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Língua das palavras que o renderizador adiciona (`tempest.markdown.table` e as chaves do `CodeBlock`/`CopyButton`, que recebem a prop crua). Veja [i18n](../modules/i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma). |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. |
 
 Os tipos `MarkdownBlock`, `MarkdownInline` e `MarkdownAlign` descrevem a árvore
@@ -780,7 +782,7 @@ export function CodigoExemplo() {
 | `maxHeight` | `number` ou porcentagem (`"50%"`) | — | Limita a altura; o corpo rola além dela. |
 | `wrap` | `boolean` | `false` | Quebra linhas longas em vez de rolar para o lado. |
 | `label` | `string` | nome da linguagem ou do arquivo | Nome acessível da região. |
-| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Língua do botão de copiar e do nome da região — os dois seguem o mesmo valor. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Língua do botão de copiar (`tempest.copyButton.*`) e do nome da região (`tempest.codeBlock.*`) — os dois seguem o mesmo valor. Veja [i18n](../modules/i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma). |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. |
 
 As linguagens conhecidas (`CodeLanguage`) são `typescript`, `javascript`, `tsx`, `jsx`,
@@ -788,10 +790,10 @@ As linguagens conhecidas (`CodeLanguage`) são `typescript`, `javascript`, `tsx`
 `shell`, `py`, `xml` e `scss`. `Token` e `TokenKind` descrevem a saída do tokenizador.
 
 !!! info "Um `locale` para o bloco inteiro"
-    O `CodeBlock` repassa o seu `locale` (default `'pt-BR'`) ao `CopyButton`, então o
-    nome da região e o botão de copiar nunca misturam línguas. Num app em inglês, passe
-    `locale="en"`: sem ele, o botão agora diz "Copiar" (antes herdava o "Copy" do
-    `CopyButton`).
+    O `CodeBlock` repassa a sua prop `locale` crua ao `CopyButton`, então o nome da região
+    e o botão de copiar nunca misturam línguas. Sem a prop, os dois seguem o
+    `I18nProvider` e leem as chaves do catálogo (`tempest.codeBlock.*`,
+    `tempest.copyButton.*`); sem provider, pt-BR.
 
 !!! tip "Cópia usa `expo-clipboard`"
     O botão é um `CopyButton`, que já faz parte das peers obrigatórias do SDK.
@@ -839,11 +841,11 @@ export function QuadroScreen() {
 | `columns` | `KanbanColumn[]` | — | `{ id, title, cards, locked? }`. Coluna `locked` recusa entradas, mas seus cards podem sair. |
 | `onMove` | `(move: KanbanMove) => void` | — | Chamado uma vez por movimento confirmado. |
 | `renderCard` | `(card: KanbanCard, column: KanbanColumn) => ReactNode` | `card.content` | Desenha um card. |
-| `emptyLabel` | `ReactNode` | `"Nenhum card"` | Texto de coluna vazia. |
-| `cardRoleDescription` | `string` | instrução padrão | Lido como dica (hint) de cada card. |
-| `label` | `string` | `"Quadro"` | Nome acessível do quadro. |
+| `emptyLabel` | `ReactNode` | `tempest.kanban.empty` ("Nenhum card") | Texto de coluna vazia. |
+| `cardRoleDescription` | `string` | `tempest.kanban.card` | Lido como dica (hint) de cada card. |
+| `label` | `string` | `tempest.kanban.label` ("Quadro") | Nome acessível do quadro. |
 | `disabled` | `boolean` | `false` | Bloqueia qualquer movimento. |
-| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Língua dos textos padrão. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos rótulos embutidos (inclusive as ações `tempest.kanban.move*`). |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do `ScrollView` horizontal. |
 
 `KanbanCard` é `{ id, content }` e `KanbanMove` é
@@ -864,7 +866,8 @@ devolve `columns` sem mudança.
 
 !!! info "Diferença do web"
     `cardRoleDescription` vira a dica de acessibilidade de cada card (o React Native não
-    tem role description) e `locale` escolhe os textos, já que não há `I18nProvider`.
+    tem role description); `locale` é adição nativa (veja
+    [i18n](../modules/i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma)).
     Diferente do caminho de teclado do web, as ações conseguem levar um card para uma
     coluna vazia.
 
@@ -906,11 +909,11 @@ export function PapeisScreen() {
 | `items` | `readonly TransferItem[]` | — | Catálogo completo. |
 | `value` | `readonly string[]` | — | Ids do lado de destino (controlado). |
 | `onChange` | `(value: string[]) => void` | — | Próximo valor, sempre na ordem do catálogo. |
-| `sourceTitle` | `ReactNode` | `"Disponíveis"` | Título do painel de origem. |
-| `targetTitle` | `ReactNode` | `"Selecionados"` | Título do painel de destino. |
+| `sourceTitle` | `ReactNode` | `tempest.transfer.sourceTitle` (`"Disponíveis"`) | Título do painel de origem. |
+| `targetTitle` | `ReactNode` | `tempest.transfer.targetTitle` (`"Selecionados"`) | Título do painel de destino. |
 | `searchable` | `boolean` | `true` acima de 8 itens | Caixa de busca em cada painel. |
 | `renderItem` | `(item: TransferItem, side: TransferSide) => ReactNode` | `item.label` | Corpo da linha. |
-| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Língua dos rótulos. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Língua dos rótulos (`tempest.transfer.*`). Veja [i18n](../modules/i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma). |
 | `height` | `number` | `256` | Altura da área rolável de cada painel, em dp. |
 | `disabled` | `boolean` | `false` | Bloqueia qualquer movimento. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. |
@@ -971,7 +974,7 @@ export function AgendaScreen() {
 | `onEventClick` | `(event: SchedulerEvent) => void` | — | Toque num evento. |
 | `onSlotClick` | `(start: Date) => void` | — | Toque num espaço vazio, já arredondado. |
 | `renderEvent` | `(event: SchedulerEvent) => ReactNode` | horário + título | Conteúdo do evento. |
-| `locale` | `string` | `'pt-BR'` | Locale dos rótulos de dia e hora. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Locale dos rótulos de dia e hora e de `tempest.scheduler.grid` / `.allDay` ("Dia inteiro"). Veja [i18n](../modules/i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma). |
 | `showCurrentTime` | `boolean` | `true` | Linha da hora atual. |
 | `now` | `Date` | relógio real, a cada minuto | "Agora" fixo para o indicador (útil em testes). |
 | `hourHeight` | `number` | `48` | Altura de uma hora, em px. |
@@ -1019,7 +1022,7 @@ export function DestaquesCarousel() {
 | `index` | `number` | — | Slide ativo (controlado). |
 | `defaultIndex` | `number` | `0` | Slide inicial (não controlado). |
 | `onIndexChange` | `(index: number) => void` | — | Chamado a cada troca de slide. |
-| `locale` | `string` | `'pt-BR'` | Língua dos rótulos (inglês para `en`). Só no nativo. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Língua dos rótulos `tempest.carousel.*` (inglês para `en`/`en-*`); pula o catálogo. Só no nativo. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. |
 
 !!! info "Diferença do web"
@@ -1106,7 +1109,7 @@ Props de `FilterBar`:
 | `fields` | `readonly FilterField[]` | — | Campos que a pessoa pode filtrar. |
 | `value` | `readonly Filter[]` | — | Filtros aplicados (controlado). |
 | `onChange` | `(filters: Filter[]) => void` | — | Próximo conjunto de filtros. |
-| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Língua dos rótulos. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Língua dos rótulos (`tempest.filterBar.*`, operadores em `tempest.filterBar.operators.*`). Veja [i18n](../modules/i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma). |
 | `actions` | `ReactNode` | — | Renderizado no fim da barra (contador, "salvar visão"). |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. |
 
@@ -1327,13 +1330,13 @@ ignora — o campo em branco não esvazia a lista.
 | Prop | Tipo | Default | O que faz |
 | --- | --- | --- | --- |
 | `children` | `ReactNode` | — | Os controles de filtro, uma célula da grade cada. |
-| `title` | `ReactNode` | `"Filtros"` | Título. String vira título; nó é renderizado como está. |
+| `title` | `ReactNode` | `tempest.filterPanel.title` (`"Filtros"`) | Título. String vira título; nó é renderizado como está. |
 | `actions` | `ReactNode` | — | Ações do cabeçalho que não são campos ("Exportar CSV"). |
 | `onClear` | `() => void` | — | Volta aos filtros iniciais. O botão só aparece quando definido. |
 | `onApply` | `() => void` | — | Publica o rascunho. O botão só aparece quando definido. |
 | `applyDisabled` | `boolean` | `false` | Desabilita o aplicar — passe `!isDirty`. |
-| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Língua do título e dos botões padrão. |
-| `labels` | `Partial<FilterPanelLabels>` | — | Sobrescreve `title`, `clear` ou `apply`. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Língua do título e dos botões padrão (`tempest.filterPanel.*`). Veja [i18n](../modules/i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma). |
+| `labels` | `Partial<FilterPanelLabels>` | — | Sobrescreve `title`, `clear` ou `apply`; vence o catálogo. |
 | `minFieldWidth` | `number` | `192` | Largura mínima de um campo antes de a grade perder uma coluna, em dp. |
 | `columns` | `number` | — | Número fixo de colunas. Substitui `minFieldWidth`. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do cartão. |

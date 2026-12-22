@@ -1,12 +1,13 @@
 import type { ReactNode, Ref } from 'react';
 import { Platform, TextInput, type TextInputProps, View } from 'react-native';
 
+import type { TempestLocale } from '../../../../services/i18n/tempestLocale';
 import { useStyles } from '../../../hooks/useStyles';
 import { useTheme } from '../../../hooks/useTheme';
 import { renderTextChildren } from '../../../utils/renderTextChildren';
 
 import { Button } from '../Button';
-import { CHAT_STRINGS, type ChatLocale } from './chatGroups';
+import { useChatStrings } from './chatGroups';
 import { createStyles } from './styles.module';
 import { useComposerDraft, type ComposerDraftHandle } from './useComposerDraft';
 
@@ -20,13 +21,13 @@ export type ChatComposerHandle = ComposerDraftHandle;
 export type ChatComposerProps = Omit<TextInputProps, 'value' | 'defaultValue' | 'multiline'> & {
   /** Called with the trimmed text. The field clears only when this does not throw. */
   onSend: (text: string) => void | Promise<void>;
-  /** Locale for the placeholder and the send label. Default `"pt-BR"`. */
-  locale?: ChatLocale;
+  /** Language of the labels (`tempest.chat.*`). Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   /** Rendered before the send button — an attach button, an emoji picker. */
   actions?: ReactNode;
   /** Largest height the field grows to, in lines. Default 6. */
   maxRows?: number;
-  /** Send label. Defaults to the locale string. */
+  /** Send label. Default: `tempest.chat.send`. */
   sendLabel?: string;
   /** Called when `onSend` rejects. The draft is kept either way. */
   onError?: (error: unknown) => void;
@@ -45,7 +46,7 @@ export type ChatComposerProps = Omit<TextInputProps, 'value' | 'defaultValue' | 
  */
 export function ChatComposer({
   onSend,
-  locale = 'pt-BR',
+  locale,
   actions,
   maxRows = 6,
   sendLabel,
@@ -60,7 +61,7 @@ export function ChatComposer({
 }: ChatComposerProps) {
   const styles = useStyles(createStyles);
   const theme = useTheme();
-  const strings = CHAT_STRINGS[locale];
+  const strings = useChatStrings(locale);
   const { input, value, setValue, busy, submit, onWebKeyPress } = useComposerDraft({ ref, onSend, onError, blocked: disabled });
   const lineHeight = theme.typography.default.lineHeight;
 

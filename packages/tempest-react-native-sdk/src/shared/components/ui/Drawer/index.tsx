@@ -1,17 +1,11 @@
 import type { ReactNode } from 'react';
-import {
-  Animated,
-  Platform,
-  ScrollView,
-  type StyleProp,
-  View,
-  type ViewStyle,
-  useWindowDimensions,
-} from 'react-native';
+import { Animated, Platform, ScrollView, type StyleProp, View, type ViewStyle, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useStyles } from '../../../hooks/useStyles';
 import { renderTextChildren, textOf } from '../../../utils/renderTextChildren';
+import { COMMON_MESSAGES } from '../../../../services/i18n/messages/common';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { OverlayBackdrop } from '../internal/OverlayBackdrop';
 import { OverlayHeader } from '../internal/OverlayHeader';
@@ -28,7 +22,7 @@ export type DrawerPlacement = 'right' | 'left' | 'top' | 'bottom';
  * Platform divergences: `className` becomes `style` (applied to the panel);
  * `closeOnEsc` also governs the Android back button; `mobilePlacement`
  * switches below a 768px window width (the web `md` breakpoint);
- * `closeLabel` is added because the native SDK has no i18n catalog.
+ * `closeLabel` and `locale` are native additions.
  */
 export type DrawerProps = {
   open: boolean;
@@ -50,8 +44,10 @@ export type DrawerProps = {
   mobilePlacement?: DrawerPlacement;
   /** Drag-handle pill on top/bottom placements (bottom-sheet affordance). */
   showHandle?: boolean;
-  /** Accessible name of the close button. Default `"Fechar"`. */
+  /** Accessible name of the close button; wins over the catalog. Default: `tempest.common.close`. */
   closeLabel?: string;
+  /** Language of the built-in labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   testID?: string;
 };
 
@@ -84,10 +80,12 @@ export function Drawer({
   style,
   mobilePlacement,
   showHandle = false,
-  closeLabel = 'Fechar',
+  closeLabel,
+  locale,
   testID,
 }: DrawerProps) {
   const styles = useStyles(createStyles);
+  const text = useTempestText(COMMON_MESSAGES, locale);
   const window = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { progress } = useEnterTransition(open);
@@ -130,7 +128,7 @@ export function Drawer({
           <OverlayHeader
             title={title}
             hideCloseButton={hideCloseButton}
-            closeLabel={closeLabel}
+            closeLabel={closeLabel ?? text.t('tempest.common.close')}
             onClose={onClose}
           />
           <ScrollView

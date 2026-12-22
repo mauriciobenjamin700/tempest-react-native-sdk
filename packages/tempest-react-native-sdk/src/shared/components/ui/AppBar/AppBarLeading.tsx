@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { Platform, Pressable, Text } from 'react-native';
 
 import { renderTextChildren } from '../../../utils/renderTextChildren';
+import { APP_BAR_MESSAGES } from '../../../../services/i18n/messages/appBar';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { themedTextWrap } from '../internal/themedTextWrap';
 import { BackIcon } from './BackIcon';
@@ -21,7 +23,8 @@ type AppBarLeadingProps = {
   leading?: ReactNode;
   showBack: boolean;
   onBack?: () => void;
-  backLabel: string;
+  backLabel?: string;
+  locale?: TempestLocale;
   backIcon?: ReactNode;
   brand?: ReactNode;
   hasTitle: boolean;
@@ -40,12 +43,14 @@ export function AppBarLeading({
   showBack,
   onBack,
   backLabel,
+  locale,
   backIcon,
   brand,
   hasTitle,
   inkColor,
   styles,
 }: AppBarLeadingProps) {
+  const text = useTempestText(APP_BAR_MESSAGES, locale);
   if (leading != null) {
     return <>{renderTextChildren(leading, themedTextWrap)}</>;
   }
@@ -63,7 +68,7 @@ export function AppBarLeading({
       {showBack && canGoBack ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={backLabel}
+          accessibilityLabel={backLabel ?? text.t('tempest.appBar.back')}
           hitSlop={4}
           onPress={onBack ?? defaultBack}
           style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}>

@@ -78,7 +78,8 @@ export function EditNameModal() {
 | `fullscreen` | `boolean` | `false` | Fullscreen at every width. |
 | `fullscreenOnMobile` | `boolean` | `false` | Fullscreen below 640dp. |
 | `aria-label` | `string` | — | Accessible name when there is no text `title`. |
-| `closeLabel` | `string` | `'Fechar'` | Accessible name of the close button. |
+| `closeLabel` | `string` | `tempest.common.close` | Accessible name of the close button; wins over the catalog. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the built-in labels. |
 | `style` | `StyleProp<ViewStyle>` | — | Style of the dialog card. |
 | `testID` | `string` | — | Test ID (the backdrop gets `<testID>-backdrop`). |
 
@@ -90,8 +91,9 @@ export function EditNameModal() {
 
 !!! info "Difference from web"
     `closeOnEsc` also governs the Android back button and the iOS dismiss gesture,
-    because on native the three are the same "leave the dialog" request. `closeLabel`
-    exists because the native SDK has no i18n catalog.
+    because on native the three are the same "leave the dialog" request. `closeLabel` and
+    `locale` are native additions; the button name comes from the catalog key
+    `tempest.common.close` (see [i18n](../modules/i18n.md#how-sdk-components-pick-their-language)).
 
 ## `Drawer`
 
@@ -137,7 +139,8 @@ export function FiltersDrawer() {
 | `closeOnBackdrop` | `boolean` | `true` | Closes on a backdrop press. |
 | `closeOnEsc` | `boolean` | `true` | Closes on `Escape` (web) and Android back. |
 | `hideCloseButton` | `boolean` | `false` | Hides the X. |
-| `closeLabel` | `string` | `'Fechar'` | Accessible name of the close button. |
+| `closeLabel` | `string` | `tempest.common.close` | Accessible name of the close button; wins over the catalog. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the built-in labels. |
 | `style` | `StyleProp<ViewStyle>` | — | Panel style. |
 | `testID` | `string` | — | Test ID. |
 
@@ -193,8 +196,9 @@ export function DeleteOrderButton() {
 | `open` | `boolean` | — | Visible or not. |
 | `title` | `ReactNode` | — | The question. |
 | `description` | `ReactNode` | — | Detail, in the `Modal` body. |
-| `confirmLabel` | `string` | `'Confirmar'` | Confirm button label. |
-| `cancelLabel` | `string` | `'Cancelar'` | Cancel button label. |
+| `confirmLabel` | `string` | `tempest.confirmDialog.confirm` ("Confirmar") | Confirm button label; wins over the catalog. |
+| `cancelLabel` | `string` | `tempest.confirmDialog.cancel` ("Cancelar") | Cancel button label; wins over the catalog. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the built-in labels (passed to the `Modal`). |
 | `variant` | `'primary' \| 'danger'` | `'primary'` | `'danger'` paints confirm with the danger token. |
 | `confirmIcon` | `ReactNode` | — | Icon before the confirm label. |
 | `loading` | `boolean` | `false` | Confirmation in flight: spinner, Cancel disabled and **no** way out calls `onCancel`. |
@@ -302,8 +306,8 @@ export function ArchiveActions() {
 `OpenModalOptions`: `children` (required), `title`, `size` (`'md'`), `closeOnBackdrop`
 (`true`), `closeOnEsc` (`true`), `hideCloseButton`, `onClose`.
 
-`ConfirmModalOptions`: `message` (required), `title`, `confirmLabel` (`'Confirmar'`),
-`cancelLabel` (`'Cancelar'`), `danger`, `hideCancel`, `onConfirm`, `onCancel`. If
+`ConfirmModalOptions`: `message` (required), `title`, `confirmLabel` (catalog
+default, "Confirmar"), `cancelLabel` ("Cancelar"), `danger`, `hideCancel`, `onConfirm`, `onCancel`. If
 `onConfirm` returns a promise, the dialog stays `loading` until it settles.
 
 !!! warning "`useModals` outside the provider throws"
@@ -658,7 +662,8 @@ export function Gallery() {
 | `showThumbnails` | `boolean` | `true` with more than 1 item | Thumbnail strip. |
 | `showCounter` | `boolean` | `true` | `3 / 12` counter. |
 | `loop` | `boolean` | `true` | Wraps around at the ends. |
-| `closeLabel` / `previousLabel` / `nextLabel` | `string` | `'Fechar'` / `'Imagem anterior'` / `'Próxima imagem'` | Accessible names. |
+| `closeLabel` / `previousLabel` / `nextLabel` | `string` | `tempest.common.close` / `tempest.lightbox.previous` / `tempest.lightbox.next` | Accessible names; win over the catalog. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the built-in labels. |
 | `style` | `StyleProp<ViewStyle>` | — | Root style. |
 
 !!! tip "`alt` is required"
@@ -710,6 +715,9 @@ export function ShareSheet() {
 | `closeIcon` | `ReactNode` | `×` | Replaces the close icon. |
 | `scrollable` | `boolean` | `false` | Body inside a `ScrollView`. |
 | `maxHeight` | `number \| \`${number}%\`` | — | Maximum sheet height. |
+| `closeLabel` | `string` | `tempest.common.close` | Accessible name of the X; wins over the catalog. |
+| `backdropLabel` | `string` | `tempest.bottomSheet.backdrop` ("Close sheet") | Accessible name of the backdrop that dismisses the sheet. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the built-in labels. |
 
 !!! warning "`/animated` peers"
     Importing from `/animated` requires `react-native-reanimated` and
@@ -718,8 +726,9 @@ export function ShareSheet() {
     `/ui` does not depend on them.
 
 !!! info "Mind the prop name"
-    `BottomSheet` uses `visible`, not `open` like `Modal` and `Drawer`, and its close
-    labels are fixed in Portuguese (`'Fechar'`).
+    `BottomSheet` uses `visible`, not `open` like `Modal` and `Drawer`. Its close labels
+    come from the catalog or from `closeLabel` / `backdropLabel`; see
+    [i18n](../modules/i18n.md#how-sdk-components-pick-their-language).
 
 ## `NativeSheet` (iOS)
 

@@ -136,8 +136,27 @@ import { Button, Icon, ThemedText } from 'tempest-react-native-sdk/ui';
     The title renders with `accessibilityRole="header"`. When `alert={true}`, the content
     column gets `accessibilityRole="alert"` and `accessibilityLiveRegion="assertive"`.
 
+## 7. In another language
+
+`NotFoundPage`, `ErrorPage`, `PermissionPage`, `MaintenancePage` and `ProfilePage` read
+the `I18nProvider` catalog (see [i18n](../modules/i18n.md)): the default texts follow
+its language, and the `tempest.notFound.*`, `tempest.errorPage.*`,
+`tempest.permission.*`, `tempest.maintenance.*` and `tempest.profilePage.*` keys
+replace each sentence. Every page also takes `locale` (any tag; English for
+`en`/`en-*`, pt-BR otherwise), which pins the language without looking at the catalog.
+The text props (`title`, `description`, `retryLabel`...) win over everything.
+
+```tsx
+<NotFoundPage locale="en" showPath homeHref="/" />
+```
+
+- `MaintenancePage` formats `until` in the resolved language.
+- `ProfilePage` passes `locale` on to the "Sign out" `ConfirmDialog`.
+- `ForceUpdatePage` still has fixed pt-BR text.
+
 ## Recap
 
 - All ready-made pages live in `tempest-react-native-sdk/screens`.
+- The texts follow the `I18nProvider`; `locale` pins one page's language.
 - Permission, version and OTA native modules are optional peers loaded lazily.
 - Use `compareVersions(current, minimum)` to decide when to show `ForceUpdatePage`.

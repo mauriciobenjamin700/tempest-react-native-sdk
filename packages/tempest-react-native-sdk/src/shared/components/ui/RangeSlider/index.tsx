@@ -3,6 +3,8 @@ import { type StyleProp, View, type ViewStyle } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 
 import { useStyles } from '../../../hooks/useStyles';
+import { RANGE_SLIDER_MESSAGES } from '../../../../services/i18n/messages/rangeSlider';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { adjustableProps } from '../internal/adjustableProps';
 import { SliderFrame } from '../internal/SliderFrame';
@@ -16,10 +18,8 @@ export type { RangeValue } from './rangeMath';
 /**
  * Props of {@link RangeSlider}. Mirrors the web SDK `RangeSliderProps`.
  *
- * Platform divergences: `className` becomes `style` (plus `testID`); the
- * thumb names are the fixed PT-BR defaults of the web catalog
- * (`"<name> (mínimo)"` / `"<name> (máximo)"`, or `"Mínimo"` / `"Máximo"`)
- * because the native SDK has no i18n catalog yet.
+ * Platform divergences: `className` becomes `style` (plus `testID`); `locale`
+ * is a native addition. Thumb names: `tempest.rangeSlider.*` in the catalog.
  */
 export type RangeSliderProps = {
   /** Current `[low, high]` pair (controlled, like the web SDK). */
@@ -44,17 +44,16 @@ export type RangeSliderProps = {
   'aria-label'?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
+  /** Language of the thumb names. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
 };
 
 /**
- * Dual-thumb range slider. A tap or a drag moves the thumb nearest to the
- * touch (see `grabThumb` / `nearestThumb`) and keeps it for the whole drag;
- * when both thumbs overlap the touch, the thumb is picked once the drag leaves
- * that value. `low` is capped at `high` and `high` floored at `low`.
- *
+ * Dual-thumb range slider. A tap or drag moves the thumb nearest to the touch
+ * (`grabThumb`) for the whole drag; on overlap the thumb is picked once the
+ * drag leaves that value. `low` is capped at `high`, `high` floored at `low`.
  * Each thumb is its own adjustable element (`increment`/`decrement` on native,
- * focusable `role="slider"` with arrows/PageUp/PageDown/Home/End on web)
- * announcing its own raw value.
+ * `role="slider"` with arrows/PageUp/PageDown/Home/End on web).
  *
  * @param props - {@link RangeSliderProps}.
  * @returns The range slider field.
@@ -72,8 +71,10 @@ export function RangeSlider({
   'aria-label': ariaLabel,
   style,
   testID,
+  locale,
 }: RangeSliderProps) {
   const styles = useStyles(createStyles);
+  const text = useTempestText(RANGE_SLIDER_MESSAGES, locale);
   const active = useRef<RangeThumb | null>(null);
   const [low, high] = value;
   const scale = { min, max, step };
@@ -120,7 +121,7 @@ export function RangeSlider({
             <View
               style={[thumbStyle, { left: `${lowPct}%` }]}
               {...adjustableProps({
-                label: name ? `${name} (mínimo)` : 'Mínimo',
+                label: name ? text.t('tempest.rangeSlider.namedMin', { name }) : text.t('tempest.rangeSlider.min'),
                 value: low,
                 scale,
                 upper: high,
@@ -132,7 +133,7 @@ export function RangeSlider({
             <View
               style={[thumbStyle, { left: `${highPct}%` }]}
               {...adjustableProps({
-                label: name ? `${name} (máximo)` : 'Máximo',
+                label: name ? text.t('tempest.rangeSlider.namedMax', { name }) : text.t('tempest.rangeSlider.max'),
                 value: high,
                 scale,
                 lower: low,

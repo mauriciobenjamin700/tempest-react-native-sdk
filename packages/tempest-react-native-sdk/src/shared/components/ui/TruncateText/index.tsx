@@ -11,6 +11,8 @@ import {
 } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
+import { TRUNCATE_TEXT_MESSAGES } from '../../../../services/i18n/messages/truncateText';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { createStyles } from './styles.module';
 
@@ -20,7 +22,7 @@ import { createStyles } from './styles.module';
  * Platform divergences: the CSS line-clamp becomes `Text.numberOfLines`, so
  * `children` must be text content (strings or nested `Text`); `className`
  * becomes `style` / `textStyle`. Additive native-only props: `expandable` and
- * its controlled/uncontrolled state, since a touch screen has no hover
+ * its controlled/uncontrolled state, the toggle labels and `locale`, since a touch screen has no hover
  * tooltip to reveal the clamped text.
  */
 export type TruncateTextProps = {
@@ -28,7 +30,7 @@ export type TruncateTextProps = {
   lines?: number;
   /** Text content to clamp. */
   children: ReactNode;
-  /** Shows a "ver mais / ver menos" toggle under the text. Default `false`. */
+  /** Shows a "see more / see less" toggle under the text. Default `false`. */
   expandable?: boolean;
   /** Controlled expanded state. */
   expanded?: boolean;
@@ -36,13 +38,15 @@ export type TruncateTextProps = {
   defaultExpanded?: boolean;
   /** Called with the next expanded state when the toggle is pressed. */
   onExpandedChange?: (expanded: boolean) => void;
-  /** Toggle label while clamped. Default `'Ver mais'`. */
+  /** Toggle label while clamped. Default: `tempest.truncateText.expand`. */
   expandLabel?: string;
-  /** Toggle label while expanded. Default `'Ver menos'`. */
+  /** Toggle label while expanded. Default: `tempest.truncateText.collapse`. */
   collapseLabel?: string;
   style?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
   testID?: string;
+  /** Language of the built-in labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
 };
 
 /**
@@ -64,13 +68,15 @@ export function TruncateText({
   expanded,
   defaultExpanded = false,
   onExpandedChange,
-  expandLabel = 'Ver mais',
-  collapseLabel = 'Ver menos',
+  expandLabel,
+  collapseLabel,
   style,
   textStyle,
   testID,
+  locale,
 }: TruncateTextProps) {
   const styles = useStyles(createStyles);
+  const text = useTempestText(TRUNCATE_TEXT_MESSAGES, locale);
   const [internalExpanded, setInternalExpanded] = useState(defaultExpanded);
   const [measuredLines, setMeasuredLines] = useState<number | undefined>(undefined);
   const isExpanded = expandable && (expanded ?? internalExpanded);
@@ -119,7 +125,9 @@ export function TruncateText({
           hitSlop={8}
           onPress={toggle}
           style={({ pressed }) => [styles.toggle, pressed && styles.togglePressed]}>
-          <Text style={styles.toggleLabel}>{isExpanded ? collapseLabel : expandLabel}</Text>
+          <Text style={styles.toggleLabel}>{isExpanded
+              ? (collapseLabel ?? text.t('tempest.truncateText.collapse'))
+              : (expandLabel ?? text.t('tempest.truncateText.expand'))}</Text>
         </Pressable>
       ) : null}
     </View>

@@ -2,11 +2,12 @@ import { type ComponentRef, useId, useRef } from 'react';
 import { type TextInput, View } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
+import { PICKER_MESSAGES } from '../../../../services/i18n/messages/picker';
+import { useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { comboboxAria } from '../internal/picker/comboboxAria';
 import { FieldFrame } from '../internal/picker/FieldFrame';
 import { defaultPickerFilter } from '../internal/picker/foldText';
-import { PICKER_MESSAGES } from '../internal/picker/messages';
 import { OptionList } from '../internal/picker/OptionList';
 import { PickerInput } from '../internal/picker/PickerInput';
 import { PickerOverlay } from '../internal/picker/PickerOverlay';
@@ -21,9 +22,8 @@ import type { MultiSelectProps } from './types';
 import { useMultiSelectValue } from './useMultiSelectValue';
 
 /**
- * Filterable picker of many options, shown as removable chips. Choosing an
- * option toggles it, `maxItems` caps the selection, Backspace on an empty
- * query removes the last chip.
+ * Filterable picker of many options, shown as removable chips. Choosing toggles
+ * an option, `maxItems` caps it, Backspace on an empty query drops the last chip.
  *
  * - **Web:** the chips sit next to a `role="combobox"` input with the
  *   `aria-multiselectable` listbox anchored under it; ArrowUp/ArrowDown move,
@@ -39,17 +39,20 @@ export function MultiSelect({
   value,
   onChange,
   label,
-  placeholder = PICKER_MESSAGES.placeholder,
+  placeholder,
   helperText,
   error,
   disabled = false,
   maxItems,
   filter = defaultPickerFilter,
-  emptyMessage = PICKER_MESSAGES.empty,
+  emptyMessage,
   portal = true,
   style,
   testID,
+  locale,
 }: MultiSelectProps) {
+  const text = useTempestText(PICKER_MESSAGES, locale);
+  const shown = value.length === 0 ? (placeholder ?? text.t('tempest.picker.placeholder')) : '';
   const styles = useStyles(createPickerStyles);
   const id = useId();
   const listId = `${id}-listbox`;
@@ -97,7 +100,7 @@ export function MultiSelect({
           testID={testID}
           {...fieldPress}
           style={fieldStyle}>
-          <SelectedChips options={selection.selectedOptions} disabled={disabled} onRemove={selection.remove} />
+          <SelectedChips options={selection.selectedOptions} disabled={disabled} onRemove={selection.remove} locale={locale} />
           {web ? (
             <PickerInput
               ref={inputRef}
@@ -105,7 +108,7 @@ export function MultiSelect({
               picker={picker}
               nativeID={id}
               accessibilityLabel={label}
-              placeholder={value.length === 0 ? placeholder : ''}
+              placeholder={shown}
               disabled={disabled}
               onKey={onKey}
               webAria={comboboxAria(listId, picker, Boolean(error), describedBy)}
@@ -114,7 +117,7 @@ export function MultiSelect({
             <PickerTrigger
               accessibilityLabel={label}
               accessibilityHint={error ?? helperText}
-              placeholder={value.length === 0 ? placeholder : ''}
+              placeholder={shown}
               expanded={picker.open}
               disabled={disabled}
               onPress={() => picker.openList()}
@@ -125,16 +128,16 @@ export function MultiSelect({
         <PickerOverlay
           picker={picker}
           anchorRef={anchorRef}
-          portal={portal}
+          portal={portal} locale={locale}
           title={label}
-          header={<PickerSheetSearch ref={inputRef} picker={picker} label={label} onKey={onKey} />}>
+          header={<PickerSheetSearch ref={inputRef} picker={picker} label={label} onKey={onKey} locale={locale} />}>
           <OptionList
             id={listId}
             label={label}
             multiple
             options={picker.filtered}
             activeIndex={picker.activeIndex}
-            emptyMessage={emptyMessage}
+            emptyMessage={emptyMessage ?? text.t('tempest.picker.empty')}
             isSelected={(option) => selection.selected.has(option.value)}
             isDisabled={selection.isDisabled}
             onPick={picker.commit}

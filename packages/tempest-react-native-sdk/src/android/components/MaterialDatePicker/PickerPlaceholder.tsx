@@ -1,3 +1,5 @@
+import { MATERIAL_DATE_PICKER_MESSAGES } from '../../../services/i18n/messages/materialDatePicker';
+import { type TempestLocale, useTempestText } from '../../../services/i18n/useTempestText';
 import { Button } from '../../../shared/components/ui/Button';
 
 import { defaultPickValue, type MaterialDatePickerMode } from './dateValue';
@@ -7,8 +9,10 @@ export type PickerPlaceholderProps = {
   mode: MaterialDatePickerMode;
   min?: string;
   max?: string;
-  /** Button label. Default `'Selecionar data'` / `'Selecionar horário'`. */
+  /** Button label. Default `tempest.materialDatePicker.selectDate` / `.selectTime`. */
   label?: string;
+  /** The picker's raw `locale` prop. */
+  locale?: TempestLocale;
   disabled: boolean;
   onChange: (value: string) => void;
 };
@@ -25,13 +29,18 @@ export function PickerPlaceholder({
   min,
   max,
   label,
+  locale,
   disabled,
   onChange,
 }: PickerPlaceholderProps) {
+  const text = useTempestText(MATERIAL_DATE_PICKER_MESSAGES, locale);
   return (
     <Button
       variant="secondary"
-      label={label ?? (mode === 'time' ? 'Selecionar horário' : 'Selecionar data')}
+      label={
+        label ??
+        text.t(mode === 'time' ? 'tempest.materialDatePicker.selectTime' : 'tempest.materialDatePicker.selectDate')
+      }
       disabled={disabled}
       onPress={() => onChange(defaultPickValue(mode, min, max))}
     />

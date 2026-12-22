@@ -228,7 +228,8 @@ export function BirthdayField() {
 | `min` | `string` | — | Limite inferior `YYYY-MM-DD` (só no modo `date`). |
 | `max` | `string` | — | Limite superior `YYYY-MM-DD` (só no modo `date`). |
 | `is24Hour` | `boolean` | configuração do aparelho | Relógio de 24 h no modo `time`. Extra do Android. |
-| `placeholder` | `string` | `'Selecionar data'` / `'Selecionar horário'` | Texto do botão mostrado enquanto `value` está vazio. Extra do Android. |
+| `placeholder` | `string` | `tempest.materialDatePicker.selectDate` / `.selectTime` (`'Selecionar data'` / `'Selecionar horário'`) | Texto do botão mostrado enquanto `value` está vazio. Extra do Android. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma do botão vazio. Extra do Android. Veja [i18n](i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma). |
 | `required` | `boolean` | `false` | Marca o rótulo como obrigatório. |
 | `disabled` | `boolean` | `false` | Desabilita o picker. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. |
@@ -558,7 +559,8 @@ export function HomeScreen() {
 
 | Opção | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
-| `message` | `string` | `'Toque em voltar de novo para sair'` | Toast do primeiro toque. |
+| `message` | `string` | "Toque em voltar de novo para sair" (`tempest.androidBack.exitHint`) | Toast do primeiro toque. Vence o catálogo. |
+| `locale` | `TempestLocale` | idioma do `I18nProvider`, senão `'pt-BR'` | Idioma do toast padrão. Inglês para `en`/`en-*`, pt-BR para o resto. |
 | `timeoutMs` | `number` | `2000` | Janela, em ms, para o segundo toque. |
 | `enabled` | `boolean` | `true` | Se o preset está ativo. |
 

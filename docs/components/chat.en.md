@@ -121,7 +121,7 @@ export function SupportScreen({ me }: { me: { id: string } }) {
 | `header` | `ReactNode` | — | Bar above the thread. A string becomes `Text`. |
 | `emptyState` | `ReactNode` | `EmptyState` with "No messages yet" | Content of an empty thread. A string becomes `Text`. |
 | `groupWindowMs` | `number` | `300000` (`DEFAULT_GROUP_WINDOW_MS`) | Largest gap between two messages from one author that keeps them in one run. |
-| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Labels ("Today", "You", "Sending"…). |
+| `locale` | `TempestLocale` | the `I18nProvider` language, else `'pt-BR'` | Labels ("Today", "You", "Sending"…). English for `en`/`en-*`, pt-BR otherwise; skips the catalog keys. |
 | `now` | `number` | `Date.now()` | Reference instant for "Today"/"Yesterday". Handy in tests. |
 | `placeholder` | `string` | from the locale | Composer placeholder. |
 | `composerActions` | `ReactNode` | — | Content before the send button (attach, emoji). |
@@ -300,7 +300,7 @@ the quote shows (and announces to screen readers) the neutral "Replying to a mes
 
 `ChatMessageAction`: `{ label, onSelect?, disabled?, danger? }` or `{ separator: true }`.
 
-`ChatLocale`: `'pt-BR' | 'en'`.
+`ChatLocale`: `'pt-BR' | 'en'` (deprecated: the `locale` props take any `TempestLocale`).
 
 The `ChatSection`, `ChatDay` and `ChatRun` types describe what the thread draws after
 grouping (day heading and per-author run). You only need them to build your own thread
@@ -324,14 +324,17 @@ export function PinnedMessage({ message }: { message: ChatMessage }) {
 | --- | --- | --- | --- |
 | `message` | `ChatMessage` | — | The message. |
 | `own` | `boolean` | — | Whether it is the current user's: side, colour and ticks. |
-| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Labels. |
+| `locale` | `TempestLocale` | the `I18nProvider` language, else `'pt-BR'` | Labels. English for `en`/`en-*`, pt-BR otherwise; skips the catalog keys. |
 | `onRetry` | `(message: ChatMessage) => void` | — | "Try again" on a `'failed'` message. |
 | `onReact` | `(message: ChatMessage, emoji: string) => void` | — | Makes reactions pressable. |
 | `messageActions` | `(message: ChatMessage) => ChatMessageAction[]` | — | Actions on long press or `⋮`. Ignored on a deleted message. |
 | `onQuoteClick` | `(message: ChatMessage) => void` | — | Press on the quoted excerpt. |
 
-!!! info "Difference from web"
-    Native has no `I18nProvider` yet; the language comes only from the `locale` prop.
+!!! info "Language"
+    `Chat`, `ChatBubble`, `ChatComposer` and the `AIChat` components follow the
+    `I18nProvider` (`tempest.chat.*` and `tempest.aiChat.*` keys, see
+    [i18n](../modules/i18n.md)); `locale` pins the language and skips the catalog. Dates
+    and times come out in the resolved language.
 
 ## `ChatComposer`
 
@@ -372,7 +375,7 @@ export function CommentBox({ onSubmit }: { onSubmit: (text: string) => Promise<v
 | --- | --- | --- | --- |
 | `onSend` | `(text: string) => void \| Promise<void>` | — | Receives the trimmed text. The field clears only if it does not reject. |
 | `onError` | `(error: unknown) => void` | — | Called when `onSend` rejects. The draft stays. |
-| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Placeholder and button label. |
+| `locale` | `TempestLocale` | the `I18nProvider` language, else `'pt-BR'` | Placeholder and button label. English for `en`/`en-*`, pt-BR otherwise; skips the catalog keys. |
 | `actions` | `ReactNode` | — | Before the send button: attach, emoji. |
 | `maxRows` | `number` | `6` | Largest height of the field, in lines. |
 | `sendLabel` | `string` | from the locale ("Send") | Button label. |
@@ -643,7 +646,7 @@ a string becomes `Text`.
 | `showSystem` | `boolean` | `false` | Shows `system` turns. |
 | `defaultReasoningOpen` | `boolean` | `false` | Reasoning blocks start expanded. |
 | `showLineNumbers` | `boolean` | — | Accepted for parity; ignored on native. |
-| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Labels. |
+| `locale` | `TempestLocale` | the `I18nProvider` language, else `'pt-BR'` | Labels. English for `en`/`en-*`, pt-BR otherwise; skips the catalog keys. |
 | `placeholder` | `string` | from the locale | Composer placeholder. |
 | `composerActions` | `ReactNode` | — | Before the send button: attach, model picker. |
 | `composerFooter` | `ReactNode` | — | Under the field: token count, disclaimer. |
@@ -731,7 +734,7 @@ resolves, `ref` with `focus`/`setValue`/`getValue`), plus:
 | `onSend` | `(text: string) => void \| Promise<void>` | — | Receives the trimmed prompt. |
 | `onStop` | `() => void` | — | Aborts generation; with `generating`, the button becomes "Stop". |
 | `generating` | `boolean` | `false` | A turn is being generated: swaps send for stop and refuses to send. |
-| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Labels. |
+| `locale` | `TempestLocale` | the `I18nProvider` language, else `'pt-BR'` | Labels. English for `en`/`en-*`, pt-BR otherwise; skips the catalog keys. |
 | `actions` | `ReactNode` | — | Before the button. |
 | `footer` | `ReactNode` | — | Under the field. |
 | `maxRows` | `number` | `8` | Largest height in lines. |
@@ -747,7 +750,7 @@ dots, error and actions.
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
 | `message` | `AIChatMessage` | — | The turn. |
-| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Labels. |
+| `locale` | `TempestLocale` | the `I18nProvider` language, else `'pt-BR'` | Labels. English for `en`/`en-*`, pt-BR otherwise; skips the catalog keys. |
 | `canRegenerate` | `boolean` | `false` | Shows "Regenerate" (use only on the newest assistant turn). |
 | `onRegenerate` | `(message: AIChatMessage) => void` | — | Regenerate action. |
 | `onFeedback` | `(message: AIChatMessage, vote: AIChatVote) => void` | — | Enables 👍/👎. |

@@ -3,12 +3,13 @@ import { type TextInput, View } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
 import { useTheme } from '../../../hooks/useTheme';
+import { PICKER_MESSAGES } from '../../../../services/i18n/messages/picker';
+import { useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { CaretIcon } from '../internal/picker/CaretIcon';
 import { comboboxAria } from '../internal/picker/comboboxAria';
 import { FieldFrame } from '../internal/picker/FieldFrame';
 import { defaultPickerFilter } from '../internal/picker/foldText';
-import { PICKER_MESSAGES } from '../internal/picker/messages';
 import { OptionList } from '../internal/picker/OptionList';
 import { PickerInput } from '../internal/picker/PickerInput';
 import { PickerOverlay } from '../internal/picker/PickerOverlay';
@@ -30,8 +31,7 @@ import type { ComboboxProps } from './types';
  * - **Android/iOS:** the field is a `combobox` trigger showing the chosen
  *   label; pressing it opens a bottom sheet with a search box and the list.
  *
- * Default texts are the PT-BR ones of the web SDK (no i18n catalog yet).
- * Divergences: see {@link ComboboxProps}.
+ * Default texts: `tempest.picker.*` in the `I18nProvider` catalog. Divergences: see {@link ComboboxProps}.
  *
  * @example
  * <Combobox label="Cidade" options={cities} value={city} onChange={setCity} />
@@ -41,16 +41,19 @@ export function Combobox({
   value,
   onChange,
   label,
-  placeholder = PICKER_MESSAGES.placeholder,
+  placeholder,
   helperText,
   error,
   disabled = false,
   filter = defaultPickerFilter,
-  emptyMessage = PICKER_MESSAGES.empty,
+  emptyMessage,
   portal = true,
   style,
   testID,
+  locale,
 }: ComboboxProps) {
+  const text = useTempestText(PICKER_MESSAGES, locale);
+  const placeholderText = placeholder ?? text.t('tempest.picker.placeholder');
   const theme = useTheme();
   const styles = useStyles(createPickerStyles);
   const id = useId();
@@ -95,7 +98,7 @@ export function Combobox({
       isSelected={(option) => option.value === value}
       onPick={picker.commit}
       onActivate={picker.activateByHover}
-      emptyMessage={emptyMessage}
+      emptyMessage={emptyMessage ?? text.t('tempest.picker.empty')}
     />
   );
 
@@ -113,7 +116,7 @@ export function Combobox({
               picker={picker}
               nativeID={id}
               accessibilityLabel={label}
-              placeholder={placeholder}
+              placeholder={placeholderText}
               disabled={disabled}
               value={picker.open ? picker.query : selectedLabel}
               webAria={comboboxAria(listId, picker, Boolean(error), describedBy)}
@@ -126,7 +129,7 @@ export function Combobox({
             accessibilityLabel={label}
             accessibilityHint={error ?? helperText}
             text={selectedLabel}
-            placeholder={placeholder}
+            placeholder={placeholderText}
             expanded={picker.open}
             disabled={disabled}
             onPress={() => picker.openList()}
@@ -136,9 +139,9 @@ export function Combobox({
         <PickerOverlay
           picker={picker}
           anchorRef={anchorRef}
-          portal={portal}
+          portal={portal} locale={locale}
           title={label}
-          header={<PickerSheetSearch picker={picker} label={label} />}>
+          header={<PickerSheetSearch picker={picker} label={label} locale={locale} />}>
           {list}
         </PickerOverlay>
       </View>

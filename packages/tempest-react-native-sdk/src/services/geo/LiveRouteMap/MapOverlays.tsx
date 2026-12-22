@@ -37,6 +37,7 @@ export type MapOverlaysProps = {
   closeLabel: string;
   kindLabels: Record<LiveRouteMarkerKind, string>;
   visitedLabel: string;
+  vehicleNames: { vehicle: string; stale: string };
   scaleFactor: number;
   onToggleMarker: (marker: LiveRouteMarker) => void;
   onClosePanel: () => void;
@@ -64,6 +65,7 @@ export function MapOverlays({
   closeLabel,
   kindLabels,
   visitedLabel,
+  vehicleNames,
   scaleFactor,
   onToggleMarker,
   onClosePanel,
@@ -186,6 +188,7 @@ export function MapOverlays({
             colors={colors}
             animationMs={animationMs}
             roadMatch={vehicleRoadMatch}
+            names={vehicleNames}
           />
         ) : null}
         {scale ? (

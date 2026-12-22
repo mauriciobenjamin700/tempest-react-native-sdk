@@ -10,23 +10,20 @@ import {
 
 import { useStyles } from '../../../hooks/useStyles';
 import { renderTextChildren } from '../../../utils/renderTextChildren';
+import { COPY_BUTTON_MESSAGES } from '../../../../services/i18n/messages/copyButton';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { createStyles } from './styles.module';
-
-/** Default labels, per locale, shown when no `children` are given (web SDK table). */
-const STRINGS = {
-  en: { copy: 'Copy', copied: 'Copied' },
-  'pt-BR': { copy: 'Copiar', copied: 'Copiado' },
-} as const;
 
 /**
  * Props of {@link CopyButton}. Same as the web SDK (`value`, `timeout`,
  * `children`, `locale`, `onCopied`).
  *
  * Platform divergences: `onClick` is `onPress` and the button HTML attributes
- * are `PressableProps`; `className` becomes `style`. Without an
- * `I18nProvider`, `locale` defaults to `"en"`, the web default with no
- * provider.
+ * are `PressableProps`; `className` becomes `style`. Without a `locale`
+ * prop the label follows the `I18nProvider` (catalog keys
+ * `tempest.copyButton.copy` / `.copied`), else pt-BR; the web SDK still
+ * defaults to English with no provider.
  */
 export type CopyButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   /** Text written to the clipboard when the button is pressed. */
@@ -35,8 +32,11 @@ export type CopyButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   timeout?: number;
   /** Optional label, rendered in both states. Falls back to the `locale`'s "Copy" / "Copied". */
   children?: ReactNode;
-  /** Language of the default label. Default `"en"`. Ignored when `children` are given. */
-  locale?: 'pt-BR' | 'en';
+  /**
+   * Language of the default label. Default: the `I18nProvider` locale, else
+   * `'pt-BR'`. Ignored when `children` are given.
+   */
+  locale?: TempestLocale;
   /** Called after a successful clipboard write. */
   onCopied?: () => void;
   style?: StyleProp<ViewStyle>;
@@ -61,7 +61,7 @@ export function CopyButton({
   value,
   timeout = 2000,
   children,
-  locale = 'en',
+  locale,
   onCopied,
   onPress,
   disabled,
@@ -72,7 +72,7 @@ export function CopyButton({
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const mounted = useRef(true);
-  const strings = STRINGS[locale];
+  const text = useTempestText(COPY_BUTTON_MESSAGES, locale);
 
   useEffect(() => {
     mounted.current = true;
@@ -114,7 +114,7 @@ export function CopyButton({
         style,
       ]}
       {...rest}>
-      {renderTextChildren(children ?? (copied ? strings.copied : strings.copy), labelStyle)}
+      {renderTextChildren(children ?? text.t(copied ? 'tempest.copyButton.copied' : 'tempest.copyButton.copy'), labelStyle)}
     </Pressable>
   );
 }

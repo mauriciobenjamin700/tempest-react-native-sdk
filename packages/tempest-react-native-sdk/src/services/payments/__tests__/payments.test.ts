@@ -44,3 +44,18 @@ describe('payments', () => {
     expect(formatPixRemaining(-5)).toBe('00:00');
   });
 });
+
+describe('describeCardCharge locale', () => {
+  test('keeps pt-BR by default and speaks English for en tags', () => {
+    expect(describeCardCharge({ status: 'failed', status_detail: 'rejected_by_issuer' }).title).toBe('Pagamento recusado');
+    const en = describeCardCharge({ status: 'failed', status_detail: 'rejected_by_issuer' }, {}, 'en-US');
+    expect(en.title).toBe('Payment declined');
+    expect(en.message).toBe('The card issuer declined the payment. Use another card or contact your bank.');
+    expect(describeCardCharge({ status: 'paid', status_detail: null }, {}, 'en').message).toBe('We received your payment.');
+  });
+
+  test('lets messages win over the English table', () => {
+    const outcome = describeCardCharge({ status: 'failed', status_detail: 'high_risk' }, { high_risk: 'Nope.' }, 'en');
+    expect(outcome.message).toBe('Nope.');
+  });
+});

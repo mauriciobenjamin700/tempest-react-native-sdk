@@ -94,7 +94,8 @@ Por partes:
 | `clientId` | `GoogleClientId` | — | Client id OAuth, único ou por plataforma. |
 | `onSuccess` | `(credential: OAuthCredential) => void \| Promise<void>` | — | Chamado com o ID token. |
 | `onError` | `(error: OAuthError) => void` | — | Chamado com o erro normalizado — do provedor, do prompt ou de um `onSuccess` que lança. |
-| `locale` | `string` | — | Idioma da tela de consentimento (enviado como `hl`). |
+| `locale` | `TempestLocale` | idioma do `I18nProvider` | Idioma da tela de consentimento (enviado como `hl`) e do texto do botão. Sem provider e sem `locale`, o texto fica em inglês. |
+| `label` | `string` | — | Texto do botão; vence o `text` e o catálogo (`tempest.googleSignIn.*`). |
 | `theme` | `GoogleSignInTheme` | `"outline"` | `"filled_blue"`, `"filled_black"` ou `"outline"`. |
 | `text` | `GoogleSignInText` | `"signin_with"` | `"signin_with"`, `"signup_with"`, `"continue_with"` ou `"signin"`. |
 | `shape` | `GoogleSignInShape` | `"rectangular"` | `"rectangular"`, `"pill"`, `"circle"` ou `"square"`. |
@@ -121,7 +122,7 @@ Por partes:
 !!! tip "Acessibilidade"
     O botão tem `accessibilityRole="button"` e `accessibilityState` com `disabled` e
     `busy`. Nos formatos só-ícone (`circle`/`square`) o texto vira o
-    `accessibilityLabel`, então o leitor de tela continua dizendo "Sign in with Google".
+    `accessibilityLabel`, então o leitor de tela continua dizendo o texto ("Fazer login com o Google" em pt-BR).
 
 !!! info "Nonce"
     No web o Google exige `nonce` na resposta `id_token`; quando você não passa um, o SDK

@@ -27,6 +27,7 @@ export {
   type CameraLightSource,
   type CameraPicture,
   type CameraPreviewHandle,
+  type CameraPreviewLabels,
   type CameraPreviewProps,
   type CameraTakePictureOptions,
   type EstimateSceneLightOptions,
@@ -39,6 +40,7 @@ export {
 
 export {
   BarcodeScanner,
+  type BarcodeScannerLabels,
   type BarcodeScannerProps,
 } from '../shared/components/BarcodeScanner';
 

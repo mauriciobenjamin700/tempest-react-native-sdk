@@ -52,7 +52,7 @@ export function Timestamps({ createdAt }: { createdAt: string }) {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `date` | `Date \| string \| number` | — | The instant. |
-| `locale` | `'pt' \| 'en'` | `'pt'` | Language. |
+| `locale` | `TempestLocale` (or the legacy `'pt'`) | provider, else `'pt-BR'` | Language: `en`/`en-*` in English, the rest in Portuguese. |
 | `now` | `Date \| number` | the render | The app clock (one for the whole list). Wins over `updateEvery`. |
 | `updateEvery` | `number` | off | Re-renders itself at this interval (ms). |
 
@@ -92,7 +92,7 @@ The first shows "R$ 19,90" and the second "$5.00".
 | --- | --- | --- | --- |
 | `cents` | `number` | — | Amount in the smallest currency unit. |
 | `currency` | `string` | `'BRL'` | ISO 4217 code. |
-| `locale` | `string` | `'pt-BR'` | BCP 47 locale. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | BCP 47 locale for formatting. |
 
 It accepts `TextProps` (except `children`). The formatted text is also the
 `accessibilityLabel`.
@@ -126,7 +126,8 @@ export function ProductDescription({ text }: { text: string }) {
 | `expandable` | `boolean` | `false` | Shows the expand toggle. |
 | `expanded` / `onExpandedChange` | `boolean` / `(expanded) => void` | — | Controlled mode. |
 | `defaultExpanded` | `boolean` | `false` | Uncontrolled initial state. |
-| `expandLabel` / `collapseLabel` | `string` | `'Ver mais'` / `'Ver menos'` | Toggle labels. |
+| `expandLabel` / `collapseLabel` | `string` | `tempest.truncateText.expand` / `.collapse` ("Show more" / "Show less") | Toggle labels; win over the catalog. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the built-in labels. |
 | `style` / `textStyle` | — | — | Container and text style. |
 | `testID` | `string` | — | Test ID. |
 

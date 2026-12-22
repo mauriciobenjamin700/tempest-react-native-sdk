@@ -1,4 +1,6 @@
-import { AUTH_MESSAGES } from './authMessages';
+import type { TempestLocale } from '../../../../services/i18n/tempestLocale';
+
+import { builtInAuthText } from './authMessages';
 
 /** One validation problem, located by field path. Same shape as a zod issue. */
 export interface AuthSchemaIssue {
@@ -32,7 +34,7 @@ export interface AuthSchemaMessages {
   passwordMismatch: string;
 }
 
-const PT_BR = AUTH_MESSAGES['pt-BR'];
+const PT_BR = builtInAuthText('pt-BR');
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function fail<T>(message: string, path: PropertyKey[] = []): AuthSchemaResult<T> {
@@ -101,9 +103,15 @@ function objectSchema<T>(
  * The four preset schemas, worded in the given language. Same shapes and rules
  * as the web SDK; the mismatch of `resetPassword` lands on `confirmPassword`.
  *
- * @param messages - The sentences. Default pt-BR.
+ * Divergence: besides the sentences, a locale tag is accepted
+ * (`createAuthSchemas('en')`), which picks the SDK's built-in sentences in
+ * that language (English for `en`/`en-*`, pt-BR otherwise) without reading
+ * an `I18nProvider` catalog.
+ *
+ * @param source - The sentences, or a locale tag. Default pt-BR.
  */
-export function createAuthSchemas(messages: AuthSchemaMessages = PT_BR) {
+export function createAuthSchemas(source: AuthSchemaMessages | TempestLocale = PT_BR) {
+  const messages: AuthSchemaMessages = typeof source === 'string' ? builtInAuthText(source) : source;
   return {
     login: objectSchema<{ email: string; password: string }>({
       email: authEmail(messages),

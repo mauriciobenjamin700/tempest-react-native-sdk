@@ -506,6 +506,8 @@ nenhum request.
 | `tileAttribution` | `string` | — | Atribuição exibida sobre os tiles |
 | `tileMaxZoom` | `number` | `19` | Zoom máximo do servidor |
 | `label` | `string` | `'Trajetória'` | Nome acessível do mapa |
+| `emptyLabel` | `string` | `'Sem pontos de trajetória ainda.'` | Texto sem pontos |
+| `locale` | `TempestLocale` | idioma do `I18nProvider`, senão `'pt-BR'` | Idioma dos textos padrão (`tempest.trajectoryMap.*`). Inglês para `en`/`en-*`, pt-BR para o resto; ignora as chaves do catálogo. |
 | `markers` | `readonly GeoMarker[]` | — | Pinos extras, incluídos no enquadramento |
 | `onMarkerClick` | `(marker, index) => void` | — | Toque num pino; cada pino vira um botão de 44 px |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner |
@@ -626,6 +628,8 @@ veículo com direção que desliza entre as posições, pontos de embarque que a
 | `closeLabel` | `string` | `'Fechar'` | Botão de fechar do painel do marcador. No Android, o voltar do sistema também fecha |
 | `kindLabels` | `Partial<Record<LiveRouteMarkerKind, string>>` | `origem`, `parada`, `destino` | Nome falado de cada tipo |
 | `visitedLabel` | `string` | `'visita concluída'` | Sufixo acessível de marcador `visited` |
+| `emptyLabel` | `string` | `'Sem rota para mostrar ainda.'` | Texto sem pontos |
+| `locale` | `TempestLocale` | idioma do `I18nProvider`, senão `'pt-BR'` | Idioma dos textos padrão (`tempest.liveRouteMap.*`); `kindLabels` mescla chave a chave. Inglês para `en`/`en-*`, pt-BR para o resto; ignora as chaves do catálogo. |
 | `markerScale` | `number` | `1` | Multiplicador do tamanho dos glifos (alvo de toque fica ≥ 44 px) |
 | `animationMs` | `number` | `600` | Duração do deslize do veículo entre duas posições. `0` pula |
 | `showScale` | `boolean` | `true` | Barra de escala |
@@ -740,14 +744,15 @@ export function TripScreen({ position, heading, updatedAt }: { position: Coordin
 
 ### Legenda — `LiveRouteMapLegend`
 
-Desenha os mesmos glifos e cores do mapa. Sem `items`, mostra as seis entradas padrão em
-PT-BR (Origem, Parada, Destino, Veículo, Rota planejada, Trajeto percorrido).
+Desenha os mesmos glifos e cores do mapa. Sem `items`, mostra as seis entradas padrão no
+idioma resolvido (pt-BR: Origem, Parada, Destino, Veículo, Rota planejada, Trajeto percorrido).
 
 | Prop | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
-| `items` | `readonly LiveRouteLegendItem[]` | 6 entradas PT-BR | Entradas em ordem |
+| `items` | `readonly LiveRouteLegendItem[]` | 6 entradas no idioma resolvido | Entradas em ordem |
 | `markerScale` | `number` | `1` | Use o mesmo valor do mapa |
 | `label` | `string` | `'Legenda do mapa'` | Nome acessível (é uma lista) |
+| `locale` | `TempestLocale` | idioma do `I18nProvider`, senão `'pt-BR'` | Idioma das entradas padrão e do `label` (`tempest.liveRouteMap.legend.*`). Inglês para `en`/`en-*`, pt-BR para o resto; ignora as chaves do catálogo. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner |
 
 Cada `LiveRouteLegendItem` tem `symbol` (`'origin' | 'stop' | 'destination' | 'vehicle' |

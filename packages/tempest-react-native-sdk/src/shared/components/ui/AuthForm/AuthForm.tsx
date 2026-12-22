@@ -8,7 +8,7 @@ import { Alert } from '../Alert';
 import { Button } from '../Button';
 import { AuthDivider } from './AuthLinks';
 import { AuthFieldControl } from './AuthFieldControl';
-import { authDefaults } from './authDefaults';
+import { useAuthDefaults } from './authDefaults';
 import type { AuthSchema } from './authSchemas';
 import { createStyles } from './styles.module';
 import type { AuthField, AuthFormProps } from './types';
@@ -26,7 +26,8 @@ import { useAuthFormState } from './useAuthFormState';
  *
  * Divergences from the web SDK: no react-hook-form/zod dependency (validation
  * runs on submit, then on every change), no `describeApiError` wording, and a
- * `locale` prop instead of the `I18nProvider`.
+ * native `locale` prop. Sentences come from the `tempest.auth.*` catalog keys
+ * of the `I18nProvider`, else the built-in table (pt-BR by default).
  *
  * @example
  * <AuthForm
@@ -47,11 +48,11 @@ export function AuthForm<TSchema extends AuthSchema<unknown>>({
   social,
   labels,
   onError,
-  locale = 'pt-BR',
+  locale,
   style,
 }: AuthFormProps<TSchema>): ReactNode {
   const styles = useStyles(createStyles);
-  const { t } = authDefaults(locale);
+  const { t } = useAuthDefaults(locale);
   const text = { divider: t.divider, error: t.error, ...labels };
   const form = useAuthFormState({
     schema,

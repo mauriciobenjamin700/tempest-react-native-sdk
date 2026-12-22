@@ -3,6 +3,7 @@ import { AndroidImportance, IosAuthorizationStatus } from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { createExpoStorage } from '../../storage/expoStorage';
+import { PUSH_ERROR_MESSAGES } from '../i18n/messages/pushErrors';
 import { type StorageAdapter } from '../../storage/types';
 
 import { isPushSupported } from './utils';
@@ -61,18 +62,33 @@ export interface PushClientConfig {
   storageKey?: string;
 }
 
+/**
+ * Stable `code` of the push client errors, to localize them: the message is
+ * the pt-BR text; `tempest.push.<code>` holds it in pt-BR and English in
+ * `TEMPEST_MESSAGES`. Native addition.
+ */
+export type PushErrorCode = 'unsupported' | 'permissionDenied' | 'tokenUnavailable' | 'unsubscribeFailed';
+
+const PUSH_ERROR_TEXT = PUSH_ERROR_MESSAGES['pt-BR'];
+
 /** Thrown when push is not available on this platform. */
 export class PushUnsupportedError extends Error {
+  /** Stable code: `tempest.push.unsupported` in the catalog. */
+  readonly code: PushErrorCode = 'unsupported';
+
   constructor() {
-    super('Push não suportado nesta plataforma.');
+    super(PUSH_ERROR_TEXT['tempest.push.unsupported']);
     this.name = 'PushUnsupportedError';
   }
 }
 
 /** Thrown when the user refuses the notification permission. */
 export class PushPermissionDeniedError extends Error {
+  /** Stable code: `tempest.push.permissionDenied` in the catalog. */
+  readonly code: PushErrorCode = 'permissionDenied';
+
   constructor() {
-    super('Permissão de notificação negada pelo usuário.');
+    super(PUSH_ERROR_TEXT['tempest.push.permissionDenied']);
     this.name = 'PushPermissionDeniedError';
   }
 }
@@ -86,13 +102,15 @@ export class PushPermissionDeniedError extends Error {
 export class PushTokenUnavailableError extends Error {
   /** Which token was requested: `"expo"` or `"device"`. */
   readonly tokenType: 'expo' | 'device';
+  /** Stable code: `tempest.push.tokenUnavailable` in the catalog. */
+  readonly code: PushErrorCode = 'tokenUnavailable';
 
   /**
    * @param tokenType - Which token was requested.
    * @param cause - What `getExpoPushTokenAsync` / `getDevicePushTokenAsync` threw.
    */
   constructor(tokenType: 'expo' | 'device', cause: unknown) {
-    super('Não foi possível obter o token de push neste aparelho.', { cause });
+    super(PUSH_ERROR_TEXT['tempest.push.tokenUnavailable'], { cause });
     this.name = 'PushTokenUnavailableError';
     this.tokenType = tokenType;
   }
@@ -107,6 +125,8 @@ export class PushUnsubscribeError extends Error {
   readonly token: PushToken;
   /** Whether unregistering the device succeeded. */
   readonly deviceUnsubscribed: boolean;
+  /** Stable code: `tempest.push.unsubscribeFailed` in the catalog. */
+  readonly code: PushErrorCode = 'unsubscribeFailed';
 
   /**
    * @param token - The token whose backend delete failed.
@@ -114,7 +134,7 @@ export class PushUnsubscribeError extends Error {
    * @param cause - What `onUnsubscribe` threw.
    */
   constructor(token: PushToken, deviceUnsubscribed: boolean, cause: unknown) {
-    super('Falha ao remover a inscrição de push no backend.', { cause });
+    super(PUSH_ERROR_TEXT['tempest.push.unsubscribeFailed'], { cause });
     this.name = 'PushUnsubscribeError';
     this.token = token;
     this.deviceUnsubscribed = deviceUnsubscribed;

@@ -1,5 +1,7 @@
 import { Pressable, type StyleProp, View, type ViewStyle } from 'react-native';
 
+import { USER_PROFILE_CARD_MESSAGES } from '../../../../services/i18n/messages/settings';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 import { Avatar } from '../../../../shared/components/ui/Avatar';
 import { Badge } from '../../../../shared/components/ui/Badge';
 import { Card } from '../../../../shared/components/ui/Card';
@@ -9,22 +11,36 @@ import type { UserProfile } from '../../../../store/preferences';
 
 import { createStyles } from './styles.module';
 
+/** Props of {@link UserProfileCard}. */
 export type UserProfileCardProps = {
   profile: UserProfile;
   onPress?: () => void;
+  /** Badge of the edit action. Default: `tempest.userProfileCard.action` ("Editar"). */
   actionLabel?: string;
+  /** Line shown when the profile has no e-mail. Default: `tempest.userProfileCard.hint`. */
+  hintLabel?: string;
+  /** Language of the built-in texts. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 };
 
+/**
+ * Card with the stored profile's avatar, name and e-mail; pressable when
+ * `onPress` is set, with an edit badge and an accessible name read from
+ * `tempest.userProfileCard.editProfileOf`.
+ */
 export function UserProfileCard({
   profile,
   onPress,
-  actionLabel = 'Editar',
+  actionLabel,
+  hintLabel,
+  locale,
   style,
   testID,
 }: UserProfileCardProps) {
   const styles = useStyles(createStyles);
+  const text = useTempestText(USER_PROFILE_CARD_MESSAGES, locale);
 
   const innerContent = (
     <View style={styles.content}>
@@ -35,13 +51,13 @@ export function UserProfileCard({
           {profile.displayName}
         </ThemedText>
         <ThemedText type="small" themeColor="textSecondary" numberOfLines={1}>
-          {profile.email?.trim() || 'Toque para configurar seu perfil'}
+          {profile.email?.trim() || (hintLabel ?? text.t('tempest.userProfileCard.hint'))}
         </ThemedText>
       </View>
 
       {onPress ? (
         <View style={styles.trailing}>
-          <Badge label={actionLabel} tone="accent" />
+          <Badge label={actionLabel ?? text.t('tempest.userProfileCard.action')} tone="accent" />
           <ThemedText type="small" themeColor="textMuted" style={styles.chevron}>
             ›
           </ThemedText>
@@ -56,7 +72,7 @@ export function UserProfileCard({
         <Pressable
           testID={testID}
           accessibilityRole="button"
-          accessibilityLabel={`Editar perfil de ${profile.displayName}`}
+          accessibilityLabel={text.t('tempest.userProfileCard.editProfileOf', { name: profile.displayName })}
           onPress={onPress}
           style={({ pressed }) => pressed && styles.pressed}>
           {innerContent}

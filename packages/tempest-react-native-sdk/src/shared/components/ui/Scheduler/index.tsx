@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { ScrollView, type StyleProp, Text, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
+import { SCHEDULER_MESSAGES } from '../../../../services/i18n/messages/scheduler';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { SchedulerAllDayLane, SchedulerHourGutter } from './AllDayLane';
 import { SchedulerDayColumn } from './DayColumn';
@@ -46,8 +48,8 @@ export type SchedulerProps = {
   onSlotClick?: (start: Date) => void;
   /** Render an event's contents. Defaults to its start time and title. */
   renderEvent?: (event: SchedulerEvent) => ReactNode;
-  /** Locale for the day and hour labels. Default `"pt-BR"`. */
-  locale?: string;
+  /** Locale for the day and hour labels and `tempest.scheduler.*`. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   /** Draw the current-time line. Default `true`. */
   showCurrentTime?: boolean;
   /** Fixed "now" for the indicator. Default: the real clock, ticking each minute. */
@@ -79,7 +81,7 @@ export function Scheduler({
   onEventClick,
   onSlotClick,
   renderEvent,
-  locale = 'pt-BR',
+  locale: localeProp,
   showCurrentTime = true,
   now,
   hourHeight = 48,
@@ -87,6 +89,8 @@ export function Scheduler({
   style,
 }: SchedulerProps) {
   const styles = useStyles(createStyles);
+  const text = useTempestText(SCHEDULER_MESSAGES, localeProp);
+  const { locale } = text;
   const reference = useSchedulerClock(now, showCurrentTime);
   const window: DayWindow = { startMinute: startHour * 60, endMinute: endHour * 60 };
   const span = window.endMinute - window.startMinute;
@@ -113,11 +117,11 @@ export function Scheduler({
       <SchedulerAllDayLane
         items={allDay}
         dayCount={dayCount}
-        label={locale.startsWith('en') ? 'All day' : 'Dia inteiro'}
+        label={text.t('tempest.scheduler.allDay')}
         styles={styles}
         onEventClick={onEventClick}
       />
-      <ScrollView style={{ maxHeight }} accessibilityLabel={locale.startsWith('en') ? 'Time grid' : 'Grade de horários'}>
+      <ScrollView style={{ maxHeight }} accessibilityLabel={text.t('tempest.scheduler.grid')}>
         <View style={styles.body}>
           <SchedulerHourGutter marks={marks} startMinute={window.startMinute} span={span} height={height} timeLabel={timeLabel} styles={styles} />
           {dayList.map((day, index) => (

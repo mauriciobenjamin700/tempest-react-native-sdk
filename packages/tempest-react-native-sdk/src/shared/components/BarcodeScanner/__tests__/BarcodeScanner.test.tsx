@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { AppState, Text } from 'react-native';
 
+import { withLocale } from '../../ui/__testUtils__/i18n';
 import { BarcodeScanner } from '../index';
 
 type ScanEvent = {
@@ -111,5 +112,37 @@ describe('BarcodeScanner', () => {
     await render(<BarcodeScanner onScan={jest.fn()} torch={false} unsupported={<Text>Digite o código</Text>} />);
     expect(screen.getByText('Digite o código')).toBeTruthy();
     expect(screen.queryByRole('switch')).toBeNull();
+  });
+});
+
+describe('BarcodeScanner i18n', () => {
+  beforeEach(() => {
+    mockCameraState.available = true;
+    jest.spyOn(AppState, 'addEventListener').mockReturnValue({ remove: jest.fn() } as never);
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
+  test('speaks pt-BR with no provider and English under an en provider', async () => {
+    await render(<BarcodeScanner onScan={jest.fn()} />);
+    await waitFor(() => expect(screen.getByText('Aponte a câmera para o código.')).toBeTruthy());
+    await render(withLocale('en', <BarcodeScanner onScan={jest.fn()} />));
+    await waitFor(() => expect(screen.getByText('Point the camera at the code.')).toBeTruthy());
+    expect(screen.getByRole('switch', { name: 'Turn torch on' })).toBeTruthy();
+  });
+
+  test('lets the catalog, the locale prop and the labels win in that order', async () => {
+    await render(withLocale('es', <BarcodeScanner onScan={jest.fn()} />, { es: { 'tempest.barcodeScanner.hint': 'Apunta al código.' } }));
+    await waitFor(() => expect(screen.getByText('Apunta al código.')).toBeTruthy());
+    await render(withLocale('pt-BR', <BarcodeScanner onScan={jest.fn()} locale="en" />));
+    await waitFor(() => expect(screen.getByText('Point the camera at the code.')).toBeTruthy());
+    await render(withLocale('en', <BarcodeScanner onScan={jest.fn()} labels={{ hint: 'Mire no código' }} />));
+    await waitFor(() => expect(screen.getByText('Mire no código')).toBeTruthy());
+  });
+
+  test('hands the locale prop to the camera permission states', async () => {
+    mockCameraState.available = false;
+    await render(<BarcodeScanner onScan={jest.fn()} locale="en" />);
+    expect(screen.getByText('Camera unavailable')).toBeTruthy();
   });
 });

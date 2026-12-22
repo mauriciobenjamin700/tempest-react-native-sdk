@@ -3,6 +3,8 @@ import { Pressable, ScrollView, Text, View, type ViewProps } from 'react-native'
 
 import { useStyles } from '../../../hooks/useStyles';
 import { renderTextChildren } from '../../../utils/renderTextChildren';
+import { NAVIGATION_RAIL_MESSAGES } from '../../../../services/i18n/messages/navigationRail';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { navItemLabel } from '../internal/navItemLabel';
 import { themedTextWrap } from '../internal/themedTextWrap';
@@ -28,8 +30,8 @@ export type NavigationRailLabelVisibility = 'all' | 'selected' | 'none';
  * Props of {@link NavigationRail}. Same as the web SDK.
  *
  * Platform divergences: `className` becomes `style`; the landmark name is
- * `accessibilityLabel` (default the PT-BR "Navegação lateral", no i18n
- * catalog on native); the active item sets `aria-current="page"` for web
+ * `accessibilityLabel` (default `tempest.navigationRail.label`), and `locale`
+ * is a native addition; the active item sets `aria-current="page"` for web
  * alongside `accessibilityState.selected` for native. Icons do not inherit a
  * color as in CSS: tint them yourself for the active state. Plain-string
  * `header`, `footer` and `icon` (an emoji) are wrapped in the theme's body text.
@@ -41,6 +43,8 @@ export type NavigationRailProps = Omit<ViewProps, 'children'> & {
   header?: ReactNode;
   footer?: ReactNode;
   labelVisibility?: NavigationRailLabelVisibility;
+  /** Language of the built-in labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
 };
 
 /**
@@ -63,18 +67,20 @@ export function NavigationRail({
   header,
   footer,
   labelVisibility = 'all',
-  accessibilityLabel = 'Navegação lateral',
+  accessibilityLabel,
+  locale,
   style,
   ...props
 }: NavigationRailProps) {
   const styles = useStyles(createStyles);
+  const text = useTempestText(NAVIGATION_RAIL_MESSAGES, locale);
   const headerNode = renderTextChildren(header, themedTextWrap);
   const footerNode = renderTextChildren(footer, themedTextWrap);
 
   return (
     <View
       role="navigation"
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={accessibilityLabel ?? text.t('tempest.navigationRail.label')}
       style={[styles.rail, style]}
       {...props}>
       {headerNode != null ? <View style={styles.header}>{headerNode}</View> : null}

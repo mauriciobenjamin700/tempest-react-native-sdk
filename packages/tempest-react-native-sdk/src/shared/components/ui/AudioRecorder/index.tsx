@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { Pressable, type StyleProp, Text, View, type ViewProps, type ViewStyle } from 'react-native';
 
+import { AUDIO_RECORDER_MESSAGES } from '../../../../services/i18n/messages/audioRecorder';
+import type { TempestLocale } from '../../../../services/i18n/tempestLocale';
 import { formatDuration } from '../../../../services/media/formatDuration';
 import { useStyles } from '../../../hooks/useStyles';
 import { useTheme } from '../../../hooks/useTheme';
@@ -8,13 +10,13 @@ import { renderTextChildren } from '../../../utils/renderTextChildren';
 
 import { AudioPlayer } from '../AudioPlayer';
 import { MediaIcon } from '../internal/MediaIcon';
-import type { MediaLocale } from '../internal/mediaLocale';
+import type { AudioRecorderLabels } from '../internal/mediaLabels';
+import { useMediaLabels } from '../internal/mediaLocale';
 import type { AudioRecording } from './recording';
-import { AUDIO_RECORDER_STRINGS } from './strings';
 import { createStyles } from './styles.module';
 import { type RecorderPhase, useRecorderController } from './useRecorderController';
 
-export type { AudioRecording };
+export type { AudioRecorderLabels, AudioRecording };
 
 /**
  * Props of {@link AudioRecorder}. Mirrors the web SDK `AudioRecorderProps`.
@@ -33,8 +35,10 @@ export type AudioRecorderProps = Omit<ViewProps, 'style' | 'children'> & {
   audioBitsPerSecond?: number;
   /** Offer playback before handing the recording over. Default `true`. */
   review?: boolean;
-  /** Locale of the labels. Default `"pt-BR"`. */
-  locale?: MediaLocale;
+  /** Language of the labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
+  /** Overrides for the labels; they win over the catalog. */
+  labels?: Partial<AudioRecorderLabels>;
   /** Rendered under the controls. Text is wrapped in `Text`. */
   footer?: ReactNode;
   /** Recorder failure (prepare, record or stop threw). */
@@ -43,7 +47,7 @@ export type AudioRecorderProps = Omit<ViewProps, 'style' | 'children'> & {
   style?: StyleProp<ViewStyle>;
 };
 
-function statusText(phase: RecorderPhase, hasResult: boolean, strings: (typeof AUDIO_RECORDER_STRINGS)[MediaLocale]): string {
+function statusText(phase: RecorderPhase, hasResult: boolean, strings: AudioRecorderLabels): string {
   if (phase === 'requesting') return strings.asking;
   if (phase === 'denied') return strings.denied;
   if (phase === 'recording') return strings.recording;
@@ -65,7 +69,8 @@ export function AudioRecorder({
   maxDurationMs,
   audioBitsPerSecond,
   review = true,
-  locale = 'pt-BR',
+  locale,
+  labels,
   footer,
   onError,
   disabled = false,
@@ -74,7 +79,7 @@ export function AudioRecorder({
 }: AudioRecorderProps) {
   const styles = useStyles(createStyles);
   const theme = useTheme();
-  const strings = AUDIO_RECORDER_STRINGS[locale];
+  const strings = useMediaLabels<AudioRecorderLabels>(AUDIO_RECORDER_MESSAGES, 'tempest.audioRecorder.', locale, labels).labels;
   const rec = useRecorderController({ maxDurationMs, audioBitsPerSecond, onRecorded, onError });
   const busy = rec.phase === 'recording' || rec.phase === 'paused';
   const blocked = disabled || rec.phase === 'denied' || rec.phase === 'requesting';

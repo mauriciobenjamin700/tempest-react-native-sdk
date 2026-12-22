@@ -9,12 +9,12 @@ import {
 } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
+import { DATE_PICKER_MESSAGES } from '../../../../services/i18n/messages/datePicker';
+import { type TempestLocale, useTempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
-import { DEFAULT_LOCALE, pickMessages } from '../internal/messages';
 import { Label } from '../Label';
 import { DatePickerDialog } from './DatePickerDialog';
 import { type DatePickerMode, displayValue } from './dateValue';
-import { DATE_PICKER_MESSAGES } from './messages';
 import { createStyles } from './styles.module';
 
 export type { DatePickerMode };
@@ -31,7 +31,8 @@ export type { DatePickerMode };
  * entries). `wrapperClassName` becomes `wrapperStyle`; `min`/`max` bound the
  * date and month modes only. Extra props: `placeholder`, `disabled` (the
  * input attributes it mirrors) and `locale` (display format and labels,
- * default `'pt-BR'`).
+ * default the `I18nProvider` locale, else `'pt-BR'`). Labels:
+ * `tempest.datePicker.*`, plus the `Calendar` and `TimePicker` keys.
  */
 export type DatePickerProps = {
   /** Value in the format of `mode`, or `""`. */
@@ -46,16 +47,17 @@ export type DatePickerProps = {
   max?: string;
   /** Mode. `date` (default), `datetime-local`, `time`, or `month`. */
   mode?: DatePickerMode;
+  /** Wins over `tempest.datePicker.placeholder` (`Selecionar`). */
   placeholder?: string;
   disabled?: boolean;
-  locale?: string;
+  locale?: TempestLocale;
   wrapperStyle?: StyleProp<ViewStyle>;
 };
 
 /**
  * Date field that opens a picker dialog. Picking a day (or month) commits and
- * closes; time modes commit on every pick and close with "Concluir". "Limpar"
- * emits `""`.
+ * closes; time modes commit on every pick and close with "Concluir"
+ * (`tempest.datePicker.done`). "Limpar" (`tempest.datePicker.clear`) emits `""`.
  *
  * @example
  * <DatePicker label="Nascimento" value={birth} onChange={setBirth} max="2026-12-31" />
@@ -71,16 +73,18 @@ export function DatePicker({
   mode = 'date',
   placeholder,
   disabled = false,
-  locale = DEFAULT_LOCALE,
+  locale: localeProp,
   wrapperStyle,
 }: DatePickerProps) {
   const styles = useStyles(createStyles);
   const [open, setOpen] = useState(false);
   const messageId = useId();
-  const text = pickMessages(DATE_PICKER_MESSAGES, locale);
+  const locale = useTempestLocale(localeProp);
+  const text = useTempestText(DATE_PICKER_MESSAGES, localeProp);
   const shown = displayValue(value, mode, locale);
-  const displayText = shown || placeholder || text.placeholder;
-  const baseLabel = label ?? placeholder ?? text.placeholder;
+  const placeholderText = placeholder || text.t('tempest.datePicker.placeholder');
+  const displayText = shown || placeholderText;
+  const baseLabel = label ?? placeholder ?? text.t('tempest.datePicker.placeholder');
   const hasMessage = Boolean(error || helperText);
   const isWeb = Platform.OS === 'web';
   const webFieldAria: Record<string, string | boolean> = isWeb
@@ -134,9 +138,8 @@ export function DatePicker({
         mode={mode}
         min={min}
         max={max}
-        locale={locale}
+        locale={localeProp}
         label={baseLabel}
-        labels={text}
         onChange={onChange}
         onClose={close}
       />

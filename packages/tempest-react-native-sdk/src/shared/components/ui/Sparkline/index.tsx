@@ -3,6 +3,8 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { DEFAULT_CHART_COLORS } from '../../charts/palette';
 import { useTheme } from '../../../hooks/useTheme';
+import { SPARKLINE_MESSAGES } from '../../../../services/i18n/messages/sparkline';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import {
   areaPath,
@@ -10,7 +12,6 @@ import {
   describeSeries,
   linePath,
   type SparklineLocale,
-  sparklineText,
   sparkPoints,
 } from './geometry';
 
@@ -23,8 +24,8 @@ export type SparklineVariant = 'line' | 'area' | 'bar';
  * `variant`, `color`, `showEnd`, `min`, `max`, `valueFormatter`, `label`).
  *
  * Platform divergences: `className`/HTML attributes become `style`; the
- * description language comes from `locale` (default `'pt-BR'`, the web
- * default) because there is no `I18nProvider` here.
+ * description reads the `tempest.sparkline.*` catalog keys, and `locale` is a
+ * native addition.
  */
 export type SparklineProps = {
   /** The series, in order. Non-finite entries are skipped. */
@@ -47,8 +48,8 @@ export type SparklineProps = {
   valueFormatter?: (value: number) => string;
   /** Accessible name. Defaults to a sentence describing the series. */
   label?: string;
-  /** Language of the default description. Default `'pt-BR'`. */
-  locale?: SparklineLocale;
+  /** Language of the default description. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -78,12 +79,13 @@ export function Sparkline({
   max,
   valueFormatter,
   label,
-  locale = 'pt-BR',
+  locale,
   style,
 }: SparklineProps) {
   const theme = useTheme();
+  const text = useTempestText(SPARKLINE_MESSAGES, locale);
   const points = sparkPoints({ values: data, width, height, min, max });
-  const description = label ?? describeSeries(data, valueFormatter, sparklineText(locale));
+  const description = label ?? describeSeries(data, valueFormatter, text.t);
   const withEnd = showEnd ?? variant !== 'bar';
   const last = points[points.length - 1];
   const baselineY = height - 2;

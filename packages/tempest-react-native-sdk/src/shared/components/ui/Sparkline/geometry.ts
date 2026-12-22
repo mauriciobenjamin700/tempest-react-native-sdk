@@ -1,57 +1,16 @@
-/** Language of the accessible description. */
+import { SPARKLINE_MESSAGES } from '../../../../services/i18n/messages/sparkline';
+import { formatMessage } from '../../../../services/i18n/tempestLocale';
+
+/**
+ * The two languages of the SDK's own description table.
+ *
+ * @deprecated `Sparkline`'s `locale` is a `TempestLocale` now; this alias
+ * stays for code that names the old union.
+ */
 export type SparklineLocale = 'pt-BR' | 'en';
 
 /** Values filled into a description sentence. */
 type InterpolationValues = Record<string, string | number>;
-
-/**
- * The web SDK's `tempest.sparkline.*` catalog, copied verbatim. React Native
- * has no `I18nProvider` here, so the component picks the table by its
- * `locale` prop instead.
- */
-export const SPARKLINE_MESSAGES = {
-  'pt-BR': {
-    'tempest.sparkline.empty': 'Sem dados',
-    'tempest.sparkline.single': 'Valor único: {value}',
-    'tempest.sparkline.summary':
-      '{count} pontos, {direction}. Início {first}, fim {last}. Mínimo {min}, máximo {max}.',
-    'tempest.sparkline.up': 'subindo',
-    'tempest.sparkline.down': 'descendo',
-    'tempest.sparkline.flat': 'estável',
-  },
-  en: {
-    'tempest.sparkline.empty': 'No data',
-    'tempest.sparkline.single': 'Single value: {value}',
-    'tempest.sparkline.summary':
-      '{count} points, {direction}. Start {first}, end {last}. Minimum {min}, maximum {max}.',
-    'tempest.sparkline.up': 'rising',
-    'tempest.sparkline.down': 'falling',
-    'tempest.sparkline.flat': 'flat',
-  },
-} as const;
-
-/**
- * Replaces each `{name}` placeholder with its value; unknown placeholders stay.
- *
- * @param template - Sentence with placeholders.
- * @param params - Values per placeholder.
- * @returns The filled sentence.
- */
-function fill(template: string, params?: InterpolationValues): string {
-  return template.replace(/\{(\w+)\}/g, (match, name: string) =>
-    params && name in params ? String(params[name]) : match
-  );
-}
-
-/**
- * Builds the sentence resolver for one locale.
- *
- * @param locale - Table to read.
- * @returns A {@link SparklineText} over that table.
- */
-export function sparklineText(locale: SparklineLocale): SparklineText {
-  return (key, params) => fill(SPARKLINE_MESSAGES[locale][key], params);
-}
 
 /** A point in the sparkline's own coordinate space. */
 export interface SparkPoint {
@@ -171,8 +130,8 @@ export function barRects(
 export type SparklineMessageKey = keyof (typeof SPARKLINE_MESSAGES)['en'];
 
 /**
- * Resolves a sparkline sentence — the component passes the one for its
- * `locale`; the default answers in pt-BR.
+ * Resolves a sparkline sentence — the component passes `useTempestText`'s
+ * `t`; the default answers in pt-BR.
  */
 export type SparklineText = (key: SparklineMessageKey, params?: InterpolationValues) => string;
 
@@ -185,7 +144,7 @@ export type SparklineText = (key: SparklineMessageKey, params?: InterpolationVal
  * @returns The filled pt-BR sentence.
  */
 function ptBR(key: SparklineMessageKey, params?: InterpolationValues): string {
-  return sparklineText('pt-BR')(key, params);
+  return formatMessage(SPARKLINE_MESSAGES['pt-BR'][key], params);
 }
 
 /**
@@ -196,8 +155,8 @@ function ptBR(key: SparklineMessageKey, params?: InterpolationValues): string {
  * than implied by the shape.
  *
  * The sentences are the `tempest.sparkline.*` catalog keys. `Sparkline` passes
- * the resolver for its `locale` as `text`; called on its own the description is
- * pt-BR, as in the web SDK.
+ * its `useTempestText` resolver as `text` (app catalog first); called on its
+ * own the description is pt-BR, as in the web SDK.
  *
  * @param values - The series, in order.
  * @param format - How to render a single value.

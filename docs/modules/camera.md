@@ -134,16 +134,18 @@ export function TicketScanner() {
 | `ref` | `Ref<CameraPreviewHandle>` | — | `takePicture`, `measureLight` e `isReady` ([abaixo](#tirar-foto-pelo-preview)). |
 | `onLightLevel` | `(reading: CameraLightReading) => void` | — | Liga o medidor de luz periódico ([abaixo](#medir-a-luz-do-ambiente)). |
 | `lightMeter` | `CameraLightMeterOptions` | — | Ajustes do medidor de luz. |
+| `labels` | `Partial<CameraPreviewLabels>` | — | Textos dos estados: `blockedTitle`, `blockedDescription`, `openSettings`, `permissionTitle`, `permissionDescription`, `allow`, `checking`, `paused`. |
+| `locale` | `TempestLocale` | idioma do `I18nProvider`, senão `'pt-BR'` | Idioma dos estados (`tempest.cameraPreview.*`). Inglês para `en`/`en-*`, pt-BR para o resto; ignora as chaves do catálogo. |
+| `labels` | `Partial<BarcodeScannerLabels>` | — | `paused`, `hint`, `found` (`{value}`), `torchOn`, `torchOff` (`tempest.barcodeScanner.*`). O `locale` também vai para o `CameraPreview`. |
 
 `CameraBarcodeResult` é o formato cru do `expo-camera`: `{ type, data, bounds?,
 cornerPoints? }`. Para o formato do web, passe por `normalizeBarcode` ou use o
 `BarcodeScanner`.
 
-!!! warning "Textos fixos em PT-BR"
-    Os estados de permissão ("Permitir câmera", "Abrir Configurações", "Câmera pausada")
-    não têm prop nem `locale`; só o estado indisponível pode ser trocado. Para outro
-    idioma, trate a permissão antes com `useMediaPermission` e mostre o `CameraPreview` só
-    quando ela estiver concedida.
+!!! info "Idioma dos estados"
+    Os estados ("Permitir câmera", "Abrir Configurações", "Câmera pausada"...) seguem o
+    `I18nProvider` (chaves `tempest.cameraPreview.*`). `locale` fixa o idioma; `labels`,
+    `unavailableTitle` e `unavailableDescription` vencem os dois.
 
 ### Tirar foto pelo preview
 
@@ -364,7 +366,7 @@ export function ProductLookup() {
 | `repeatDelayMs` | `number` | `2500` | Ignora o mesmo valor de novo por esse tempo. |
 | `torch` | `boolean` | `true` | Mostra o botão de lanterna. |
 | `aspectRatio` | `number` | `4 / 3` | Proporção da moldura. |
-| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Idioma do status e da lanterna. |
+| `locale` | `TempestLocale` | idioma do `I18nProvider`, senão `'pt-BR'` | Idioma do status e da lanterna. Inglês para `en`/`en-*`, pt-BR para o resto; ignora as chaves do catálogo. |
 | `footer` | `ReactNode` | — | Abaixo da moldura. |
 | `unsupported` | `ReactNode` | — | No lugar da câmera quando não há uma. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. |

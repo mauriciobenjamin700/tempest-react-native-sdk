@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 
+import { type TempestLocale, useTempestLocale } from '../../../../services/i18n/useTempestText';
 import { useStyles } from '../../../hooks/useStyles';
 import { renderTextChildren } from '../../../utils/renderTextChildren';
 
 import { ChatBubble, type ChatBubbleProps } from './ChatBubble';
-import { CHAT_STRINGS, dayLabel, type ChatLocale, type ChatMessage, type ChatSection } from './chatGroups';
+import { dayLabel, type ChatMessage, type ChatSection, useChatStrings } from './chatGroups';
 import { createStyles } from './styles.module';
 
 /** Day headings and author runs of a thread. */
@@ -17,16 +18,17 @@ export function ChatSections({
   ...bubble
 }: Omit<ChatBubbleProps, 'message' | 'own' | 'locale'> & {
   sections: readonly ChatSection[];
-  locale: ChatLocale;
+  locale: TempestLocale | undefined;
   now?: number;
   renderAvatar?: (message: ChatMessage) => ReactNode;
 }) {
   const styles = useStyles(createStyles);
-  const strings = CHAT_STRINGS[locale];
+  const strings = useChatStrings(locale);
+  const resolvedLocale = useTempestLocale(locale);
   return sections.map((section) =>
     section.kind === 'day' ? (
       <View key={section.key} style={styles.day} role="heading">
-        <Text style={styles.dayLabel}>{dayLabel(section.date, { locale, now })}</Text>
+        <Text style={styles.dayLabel}>{dayLabel(section.date, { locale: resolvedLocale, now, strings })}</Text>
       </View>
     ) : (
       <View key={section.key} style={[styles.run, section.own && styles.ownRun]}>

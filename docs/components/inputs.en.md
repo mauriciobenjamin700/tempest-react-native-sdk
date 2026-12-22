@@ -153,15 +153,17 @@ export function NewPasswordField() {
 | --- | --- | --- | --- |
 | `showStrength` | `boolean` | `false` | Shows the strength meter below the field. |
 | `strength` | `0 \| 1 \| 2 \| 3 \| 4` | computed | Fixed strength instead of the automatic one. |
-| `strengthLabels` | tuple of 5 `string` | `Muito fraca` … `Excelente` | Label per level. |
-| `toggleLabels` | `{ show: string; hide: string }` | `Mostrar senha` / `Esconder senha` | Accessible name of the eye button. |
+| `strengthLabels` | tuple of 5 `string` | `tempest.password.strength0`–`4` (`Muito fraca` … `Excelente`) | Label per level. |
+| `toggleLabels` | `{ show: string; hide: string }` | `tempest.password.show` / `.hide` (`Mostrar senha` / `Esconder senha`) | Accessible name of the eye button. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the built-in labels. See [i18n](../modules/i18n.md#how-sdk-components-pick-their-language). |
 | `disabled` | `boolean` | `false` | Disables the field and the button. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Size. |
 | `label`, `helperText`, `error`, `required`, `containerStyle`, `ref` | — | — | Same as `Input`. |
 
-!!! note "PT-BR defaults"
-    The default strength and toggle labels are Portuguese. In an English app, pass
-    `strengthLabels` and `toggleLabels`.
+!!! note "Defaults follow the provider"
+    Without an `I18nProvider` the strength and toggle labels are Portuguese. Under an
+    `en` provider (or with `locale="en"`) they are English; `strengthLabels` and
+    `toggleLabels` still win.
 
 `estimatePasswordStrength(password)` is the same heuristic as the web: one point per
 criterion (8+ characters, 12+ characters, mixed case, digit, symbol), capped at `4`. Use it
@@ -206,7 +208,7 @@ export function OtpField() {
 
 ### `SearchBar`
 
-Search field with a magnifier and a clear button (`Limpar busca`) shown while there is
+Search field with a magnifier and a clear button (`tempest.searchBar.clear`, `Limpar busca`) shown while there is
 text. Always controlled: pass `value` and `onChange`.
 
 ```tsx
@@ -233,7 +235,9 @@ export function ProductSearch() {
 | `onChange` | `(value: string) => void` | — | New text (replaces `onChangeText`). |
 | `onClear` | `() => void` | — | After the clear button empties the field. |
 | `fullWidth` | `boolean` | `false` | Takes the full width (no 360 pt cap). |
-| `placeholder` | `string` | `'Buscar...'` | Empty-field text. |
+| `placeholder` | `string` | `tempest.searchBar.placeholder` (`'Buscar...'`) | Empty-field text. Without it the input is named `tempest.searchBar.label` (`Buscar`). |
+| `clearLabel` | `string` | `tempest.searchBar.clear` (`'Limpar busca'`) | Name of the clear button. Native addition. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the built-in texts. See [i18n](../modules/i18n.md#how-sdk-components-pick-their-language). |
 | `containerStyle` | `StyleProp<ViewStyle>` | — | Style of the outer wrapper. |
 
 !!! tip "Debounce"
@@ -388,11 +392,13 @@ export function StatusFilter() {
 }
 ```
 
-!!! note "PT-BR labels"
-    `useOptionLabels` always returns the Portuguese labels (`'Todos'`,
-    `'— Não definido —'`), even under an `I18nProvider` in another language. For another
-    language, pass the label as the second argument of `withAllOption`/`withEmptyOption`,
-    as above.
+!!! note "Labels in the provider's language"
+    `useOptionLabels()` reads `tempest.select.all` and `tempest.select.empty` from the
+    `I18nProvider` catalog; without the key it answers with the SDK table in the
+    provider's language (`'Todos'` / `'— Não definido —'` in pt-BR, `'All'` /
+    `'— Not set —'` in English). `useOptionLabels('en')` forces the English table.
+    `withAllOption`/`withEmptyOption` called without a label stay pt-BR: pass
+    `labels.all` / `labels.empty`, as above.
 
 !!! tip "Native variant on iOS"
     `tempest-react-native-sdk/ios` exports a `Select` backed by the real SwiftUI picker
@@ -435,9 +441,11 @@ export function CityField() {
 | `value` | `string` | — | Chosen value (always controlled). |
 | `onChange` | `(value: string) => void` | — | When an option is chosen. |
 | `filter` | `(option, query) => boolean` | accent-insensitive substring | Custom filter. |
-| `emptyMessage` | `string` | `'Nenhuma opção encontrada'` | No-match text; `''` hides it. |
+| `emptyMessage` | `string` | `tempest.picker.empty` (`'Nenhuma opção encontrada'`) | No-match text; `''` hides it. |
 | `portal` | `boolean` | `true` | Web only: list in a portal with `position: fixed`. |
-| `label`, `placeholder`, `helperText`, `error`, `disabled` | — | — | As in the other fields. |
+| `placeholder` | `string` | `tempest.picker.placeholder` (`'Selecione'`) | Empty-field text. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the built-in texts (`tempest.picker.*`, including the native sheet's search and close). See [i18n](../modules/i18n.md#how-sdk-components-pick-their-language). |
+| `label`, `helperText`, `error`, `disabled` | — | — | As in the other fields. |
 
 ### `MultiSelect`
 
@@ -472,7 +480,7 @@ export function SkillsField() {
 | `value` | `string[]` | — | Chosen values (always controlled). |
 | `onChange` | `(value: string[]) => void` | — | New list. |
 | `maxItems` | `number` | — | Item cap. |
-| `options`, `filter`, `emptyMessage`, `portal` | — | — | Same as `Combobox`. |
+| `options`, `filter`, `emptyMessage`, `portal`, `placeholder`, `locale` | — | — | Same as `Combobox`. The chips are named `tempest.picker.remove` (`Remover {label}`). |
 
 !!! warning "No `required`"
     `Combobox` and `MultiSelect` have no `required` prop (`Select` does). To mark the field
@@ -681,9 +689,11 @@ export function PriceRange() {
 | `onChange` | `(value: RangeValue) => void` | — | New pair. |
 | `formatValue` | `(value: RangeValue) => string` | `low – high` | Badge text. |
 | `min`, `max`, `step`, `label`, `helperText`, `aria-label`, `disabled` | — | — | Same as `Slider`. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the thumb names. See [i18n](../modules/i18n.md#how-sdk-components-pick-their-language). |
 
 Each thumb is its own adjustable element, announced as `"<label> (mínimo)"` and
-`"<label> (máximo)"` (fixed Portuguese suffixes).
+`"<label> (máximo)"` (`tempest.rangeSlider.namedMin` / `.namedMax`; without a label,
+`tempest.rangeSlider.min` / `.max`; English under an `en` provider).
 
 ### `StepperInput`
 
@@ -717,7 +727,8 @@ export function QuantityField() {
 | `step` | `number` | `1` | Increment per press. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Size. |
 | `format` | `(value: number) => string` | — | Formats the displayed number. |
-| `labels` | `{ decrement: string; increment: string }` | `Diminuir` / `Aumentar` | Accessible names of the buttons. |
+| `labels` | `{ decrement?: string; increment?: string }` | `tempest.stepper.decrement` / `.increment` (`Diminuir` / `Aumentar`) | Accessible names of the buttons. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the button names. See [i18n](../modules/i18n.md#how-sdk-components-pick-their-language). |
 | `label` | `ReactNode` | — | Label above. |
 | `disabled` | `boolean` | `false` | Disables everything. |
 
@@ -791,7 +802,7 @@ export function AgendaCalendar() {
 | `month` / `onMonthChange` | `Date` / `(month: Date) => void` | — | Controlled visible month. |
 | `minDate` / `maxDate` | `Date` | — | Inclusive bounds. |
 | `weekStartsOn` | `0 \| 1` | `0` | Sunday or Monday. |
-| `locale` | `string` | `'pt-BR'` | Day and month names. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Day and month names (`Intl`) and the `tempest.calendar.previous` / `.next` buttons. See [i18n](../modules/i18n.md#how-sdk-components-pick-their-language). |
 
 ### `DatePicker`
 
@@ -843,8 +854,9 @@ export function MeetingField() {
 | `onChange` | `(value: string) => void` | — | New value. |
 | `mode` | `'date' \| 'datetime-local' \| 'time' \| 'month'` | `'date'` | What to pick. |
 | `min` / `max` | `string` | — | `YYYY-MM-DD` (or `YYYY-MM` in `month` mode). |
-| `locale` | `string` | `'pt-BR'` | Display format and labels. |
-| `placeholder`, `disabled` | — | — | Empty text / disables. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Display format and labels (`tempest.datePicker.*`, plus the `Calendar` and `TimePicker` keys; they get the raw prop, so they read the catalog too). See [i18n](../modules/i18n.md#how-sdk-components-pick-their-language). |
+| `placeholder` | `string` | `tempest.datePicker.placeholder` (`'Selecionar'`) | Empty-field text. |
+| `disabled` | `boolean` | `false` | Disables. |
 | `label`, `helperText`, `error` | `string` | — | Label, help and error. |
 | `wrapperStyle` | `StyleProp<ViewStyle>` | — | Wrapper style (web `wrapperClassName`). |
 
@@ -890,7 +902,7 @@ export function PeriodFilter() {
 | `presets` | `readonly DateRangePreset[]` | — | Shortcut buttons. |
 | `preset` | `string \| null` | — | Id of the active shortcut (to highlight). |
 | `withTime` | `boolean` | `false` | Hour and minute pickers. |
-| `locale` | `string` | `'pt-BR'` | Names, shortcuts and hours. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Names, shortcuts (`tempest.dateRange.*`), hours and month buttons (`tempest.calendar.*`). See [i18n](../modules/i18n.md#how-sdk-components-pick-their-language). |
 
 !!! tip "Two months on a phone"
     The default `numberOfMonths={2}` stacks two grids. On a phone screen, `1` usually fits
@@ -933,7 +945,7 @@ export function OpeningTime() {
 | `onChange` | `(value: string) => void` | — | New time. |
 | `minuteStep` | `number` | `5` | Minute granularity. |
 | `use12Hours` | `boolean` | `false` | 1–12 column and AM/PM (still emits 24h). |
-| `locale` | `string` | `'pt-BR'` | Column labels (English for `en`/`en-*`). |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Column labels (`tempest.timePicker.*`). See [i18n](../modules/i18n.md#how-sdk-components-pick-their-language). |
 | `label`, `helperText`, `disabled` | — | — | Label, help and disabled. |
 
 ## Other fields
@@ -982,8 +994,9 @@ export function DeliveryReceipt() {
 | `onBegin` / `onEnd` | `() => void` / `(dataUrl: string) => void` | — | Start and end of each stroke; `onEnd` gets an SVG data URL. |
 | `onEmptyChange` | `(isEmpty: boolean) => void` | — | When the surface becomes empty or stops being so. |
 | `showActions` | `boolean` | `true` | Clear and Undo buttons. |
-| `clearLabel` / `undoLabel` | `string` | `'Limpar'` / `'Desfazer'` | Button texts. |
-| `label` | `string` | `'Assinatura'` | Accessible name. |
+| `clearLabel` / `undoLabel` | `string` | `tempest.signaturePad.clear` / `.undo` (`'Limpar'` / `'Desfazer'`) | Button texts. |
+| `label` | `string` | `tempest.signaturePad.label` (`'Assinatura'`) | Accessible name. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the built-in labels. See [i18n](../modules/i18n.md#how-sdk-components-pick-their-language). |
 | `disabled` | `boolean` | `false` | Blocks drawing. |
 | `ref` | `Ref<SignaturePadHandle>` | — | `clear`, `undo`, `isEmpty`, `toSVG`, `toDataURL`, `toBlob`. |
 

@@ -196,11 +196,13 @@ export {
   type AuthSchemas,
 } from '../shared/components/ui/AuthForm/authSchemas';
 export {
+  createAuthFields,
   DEFAULT_AUTH_FORM_LABELS,
   FORGOT_PASSWORD_FIELDS,
   LOGIN_FIELDS,
   RESET_PASSWORD_FIELDS,
   SIGN_UP_FIELDS,
+  type AuthFieldLists,
 } from '../shared/components/ui/AuthForm/authDefaults';
 export {
   ForgotPasswordForm,
@@ -342,7 +344,7 @@ export {
   type TimelineProps,
 } from '../shared/components/ui/Timeline';
 export { Transfer, type TransferProps } from '../shared/components/ui/Transfer';
-export { TreeView, type TreeViewProps } from '../shared/components/ui/TreeView';
+export { type TreeActionLabels, TreeView, type TreeViewProps } from '../shared/components/ui/TreeView';
 export { VirtualList, type VirtualListProps } from '../shared/components/ui/VirtualList';
 export {
   type TransferItem,
@@ -493,6 +495,7 @@ export {
   type SyncStatusBadgeTone,
 } from '../shared/components/ui/SyncStatusBadge/types';
 export { type TourPlacement } from '../shared/components/ui/Tour/tourPosition';
+export { type TourLabels } from '../shared/components/ui/Tour/tourStrings';
 export { type TourProps, type TourStep } from '../shared/components/ui/Tour/types';
 export { ConfirmDialog, type ConfirmDialogProps } from '../shared/components/ui/ConfirmDialog';
 export { Drawer, type DrawerPlacement, type DrawerProps } from '../shared/components/ui/Drawer';
@@ -518,3 +521,4 @@ export {
   type ToastVariant,
 } from '../shared/components/ui/Toast/context';
 
+export type { TempestLocale } from '../services/i18n/tempestLocale';

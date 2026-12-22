@@ -11,6 +11,8 @@ import Svg, { Path } from 'react-native-svg';
 import { useStyles } from '../../../hooks/useStyles';
 import { useTheme } from '../../../hooks/useTheme';
 import { renderTextChildren } from '../../../utils/renderTextChildren';
+import { COMMON_MESSAGES } from '../../../../services/i18n/messages/common';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { createStyles, getAlertToneStyles } from './styles.module';
 
@@ -21,8 +23,7 @@ export type AlertAppearance = 'soft' | 'solid' | 'outline';
  * Props of {@link Alert}. Mirrors the web SDK `AlertProps`.
  *
  * Platform divergences: `className` becomes `style`, HTML div attributes
- * become `ViewProps`, and `closeLabel` defaults to the fixed PT-BR "Fechar"
- * because the native SDK has no i18n catalog.
+ * become `ViewProps`; `closeLabel` and `locale` are native additions.
  */
 export type AlertProps = Omit<ViewProps, 'style' | 'children'> & {
   /** Tone of the notice. Default `"info"`. */
@@ -37,8 +38,10 @@ export type AlertProps = Omit<ViewProps, 'style' | 'children'> & {
   icon?: ReactNode;
   /** Show a close button and invoke this when it is pressed. */
   onClose?: () => void;
-  /** Accessible name of the close button. Default `"Fechar"`. */
+  /** Accessible name of the close button; wins over the catalog. Default: `tempest.common.close`. */
   closeLabel?: string;
+  /** Language of the built-in labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   /** Extra content under the description. Text content (including interpolation) is wrapped in a `Text`. */
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -64,12 +67,14 @@ export function Alert({
   icon,
   onClose,
   closeLabel,
+  locale,
   children,
   style,
   ...rest
 }: AlertProps) {
   const theme = useTheme();
   const styles = useStyles(createStyles);
+  const text = useTempestText(COMMON_MESSAGES, locale);
   const tone = getAlertToneStyles(theme, variant, appearance);
 
   return (
@@ -91,7 +96,7 @@ export function Alert({
       {onClose ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={closeLabel ?? 'Fechar'}
+          accessibilityLabel={closeLabel ?? text.t('tempest.common.close')}
           hitSlop={8}
           onPress={onClose}
           style={({ pressed }) => [styles.close, pressed && styles.closePressed]}>

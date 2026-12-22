@@ -1,5 +1,6 @@
 import { authEmail, createAuthSchemas, loginSchema, resetPasswordSchema, signUpSchema } from '../authSchemas';
-import { AUTH_MESSAGES } from '../authMessages';
+import { createAuthFields, LOGIN_FIELDS } from '../authDefaults';
+import { builtInAuthText } from '../authMessages';
 
 describe('auth schemas', () => {
   test('authEmail trims and lower-cases before validating', () => {
@@ -25,7 +26,22 @@ describe('auth schemas', () => {
   test('reset password reports the mismatch on confirmPassword, in the chosen language', () => {
     const pt = resetPasswordSchema.safeParse({ password: '12345678', confirmPassword: '12345679' });
     expect(!pt.success && pt.error.issues[0]).toEqual({ path: ['confirmPassword'], message: 'As senhas não coincidem' });
-    const en = createAuthSchemas(AUTH_MESSAGES.en).resetPassword.safeParse({ password: '12345678', confirmPassword: 'x' });
+    const en = createAuthSchemas(builtInAuthText('en')).resetPassword.safeParse({ password: '12345678', confirmPassword: 'x' });
     expect(!en.success && en.error.issues[0].message).toBe("The passwords don't match");
+  });
+});
+
+describe('auth schemas and fields by locale', () => {
+  test('createAuthSchemas takes a locale tag and keeps pt-BR by default', () => {
+    const pt = createAuthSchemas().login.safeParse({ email: '', password: '12345678' });
+    expect(!pt.success && pt.error.issues[0].message).toBe('Informe seu e-mail');
+    const en = createAuthSchemas('en-US').login.safeParse({ email: '', password: '12345678' });
+    expect(!en.success && en.error.issues[0].message).toBe('Enter your email');
+  });
+
+  test('createAuthFields builds English lists and the exported lists stay pt-BR', () => {
+    expect(createAuthFields('en').login[1].label).toBe('Password');
+    expect(createAuthFields().login[1].label).toBe('Senha');
+    expect(LOGIN_FIELDS[1].label).toBe('Senha');
   });
 });

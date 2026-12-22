@@ -7,7 +7,7 @@ import { renderTextChildren } from '../../../utils/renderTextChildren';
 import { EmptyState } from '../EmptyState';
 import { ChatComposer } from './ChatComposer';
 import { ChatSections } from './ChatThread';
-import { CHAT_STRINGS, groupMessages, typingLabel } from './chatGroups';
+import { groupMessages, typingLabel, useChatStrings } from './chatGroups';
 import { createStyles } from './styles.module';
 import type { ChatProps } from './types';
 
@@ -53,7 +53,7 @@ export function Chat({
   header,
   emptyState,
   groupWindowMs,
-  locale = 'pt-BR',
+  locale,
   placeholder,
   composerActions,
   composerDisabled,
@@ -63,7 +63,7 @@ export function Chat({
 }: ChatProps) {
   const { onRetry, renderAvatar, now, onReact, messageActions, onQuoteClick, ...viewProps } = rest;
   const styles = useStyles(createStyles);
-  const strings = CHAT_STRINGS[locale];
+  const strings = useChatStrings(locale);
   const sections = groupMessages({ messages, currentUserId, windowMs: groupWindowMs });
   const scroll = useRef<ComponentRef<typeof ScrollView> | null>(null);
   const stuckToBottom = useRef(true);

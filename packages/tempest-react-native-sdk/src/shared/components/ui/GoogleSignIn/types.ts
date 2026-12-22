@@ -1,5 +1,6 @@
 import type { StyleProp, ViewStyle } from 'react-native';
 
+import type { TempestLocale } from '../../../../services/i18n/tempestLocale';
 import type { OAuthCredential, OAuthError } from '../../../../services/oauth/types';
 
 import type { GoogleClientId } from './googleAuth';
@@ -25,8 +26,15 @@ export type GoogleSignInProps = {
   onSuccess: (credential: OAuthCredential) => void | Promise<void>;
   /** Fired with a normalized error, including an `onSuccess` that throws. Closing the browser is not an error. */
   onError?: (error: OAuthError) => void;
-  /** Locale of Google's consent screen (sent as `hl`). */
-  locale?: string;
+  /**
+   * Locale of Google's consent screen (sent as `hl`) and of the button label
+   * (`tempest.googleSignIn.*`). Without it the label follows the
+   * `I18nProvider` (catalog, then the built-in table), and with neither it
+   * stays English, as before the catalog existed.
+   */
+  locale?: TempestLocale;
+  /** Button label (and accessible name); wins over the catalog. Native addition. */
+  label?: string;
   /** Visual theme. Default `"outline"`. */
   theme?: GoogleSignInTheme;
   /** Button text variant. Default `"signin_with"`. */
@@ -56,12 +64,4 @@ export type GoogleSignInProps = {
   /** Scopes. Default `["openid", "profile", "email"]`. */
   scopes?: string[];
   style?: StyleProp<ViewStyle>;
-};
-
-/** Button label per {@link GoogleSignInText}. */
-export const GOOGLE_SIGN_IN_LABELS: Record<GoogleSignInText, string> = {
-  signin_with: 'Sign in with Google',
-  signup_with: 'Sign up with Google',
-  continue_with: 'Continue with Google',
-  signin: 'Sign in',
 };

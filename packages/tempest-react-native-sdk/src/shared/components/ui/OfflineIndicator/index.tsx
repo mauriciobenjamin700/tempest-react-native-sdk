@@ -12,6 +12,8 @@ import {
 import { useStyles } from '../../../hooks/useStyles';
 import { useTheme } from '../../../hooks/useTheme';
 import { renderTextChildren, textOf } from '../../../utils/renderTextChildren';
+import { OFFLINE_INDICATOR_MESSAGES } from '../../../../services/i18n/messages/offlineIndicator';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { LINE_ICONS, LineIcon } from '../internal/LineIcon';
 import { useNetworkOnline } from '../internal/useNetworkOnline';
@@ -28,20 +30,22 @@ export type OfflineIndicatorPosition = 'top' | 'bottom';
  * connection plus internet reachability) instead of `navigator.onLine`; HTML
  * div attributes become `ViewProps` and `className` becomes `style`; the bar is
  * `position: absolute` in its parent (no `position: fixed`), so mount it at
- * the screen root; label defaults are fixed PT-BR (no i18n catalog).
+ * the screen root; `locale` is a native addition.
  */
 export type OfflineIndicatorProps = Omit<ViewProps, 'style' | 'children'> & {
   /** Where to pin the bar. Default `"bottom"`. */
   position?: OfflineIndicatorPosition;
-  /** Message shown while offline. */
+  /** Message shown while offline. Default: `tempest.offline.offline`. */
   offlineLabel?: ReactNode;
-  /** Message flashed briefly when connectivity returns. */
+  /** Message flashed briefly when connectivity returns. Default: `tempest.offline.online`. */
   onlineLabel?: ReactNode;
   /** How long (ms) the "back online" flash stays. `0` hides it. Default `3000`. */
   onlineFlashMs?: number;
   /** Override the offline body entirely (icon + label ignored). */
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
+  /** Language of the built-in labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
 };
 
 /**
@@ -55,14 +59,18 @@ export type OfflineIndicatorProps = Omit<ViewProps, 'style' | 'children'> & {
  */
 export function OfflineIndicator({
   position = 'bottom',
-  offlineLabel = 'Você está offline. As alterações serão sincronizadas ao reconectar.',
-  onlineLabel = 'Conexão restabelecida.',
+  offlineLabel: offlineProp,
+  onlineLabel: onlineProp,
   onlineFlashMs = 3000,
   children,
   style,
+  locale,
   ...rest
 }: OfflineIndicatorProps) {
   const styles = useStyles(createStyles);
+  const text = useTempestText(OFFLINE_INDICATOR_MESSAGES, locale);
+  const offlineLabel = offlineProp ?? text.t('tempest.offline.offline');
+  const onlineLabel = onlineProp ?? text.t('tempest.offline.online');
   const theme = useTheme();
   const insets = useOverlayInsets();
   const online = useNetworkOnline();

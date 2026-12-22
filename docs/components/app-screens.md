@@ -605,8 +605,8 @@ export const { login: englishLogin } = createAuthSchemas({
 ```
 
 !!! info "Diferença do web"
-    O web lê os textos do `I18nProvider` (chaves `tempest.auth.*`). No nativo ainda não
-    há provider de i18n para estes componentes: o idioma vem da prop `locale`, e os textos
+    O web lê os textos do `I18nProvider` (chaves `tempest.auth.*`). No nativo estes
+    componentes ainda não leem o `I18nProvider`: o idioma vem da prop `locale`, e os textos
     avulsos vão em `labels`, `submitLabel` e nos `label` dos campos.
 
 ## Destinos dos links
@@ -736,10 +736,12 @@ export function CustomOnboarding() {
 | `currentIndex` | `number` | — | Passo atual (limitado ao intervalo válido). |
 | `onSelectStep` | `(index: number) => void` | — | Torna os pontos tocáveis. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos nomes acessíveis (`tempest.stepIndicator.progress`, `.goTo`). |
 
 !!! info "Acessibilidade"
-    O `StepIndicator` é um `progressbar` com valor `now`/`max`. O rótulo ("Passo 1 de 3",
-    "Ir para o passo 2") é fixo em pt-BR.
+    O `StepIndicator` é um `progressbar` com valor `now`/`max`. Os rótulos ("Passo 1 de 3",
+    "Ir para o passo 2") saem das chaves `tempest.stepIndicator.*` do catálogo; veja
+    [i18n](../modules/i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma).
 
 ## `HomeShellScreen`: o início
 

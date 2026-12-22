@@ -314,7 +314,10 @@ erro de `onSubscribe` chega sem embrulho.
 
 A falha ao obter o token não chega mais crua: vem embrulhada em
 `PushTokenUnavailableError`, com o erro original do `expo-notifications` em `cause`. As
-mensagens das quatro classes são fixas em PT-BR.
+mensagens das quatro classes são em PT-BR; cada uma tem um `code` estável
+(`PushErrorCode`: `'unsupported'`, `'permissionDenied'`, `'tokenUnavailable'`,
+`'unsubscribeFailed'`) cuja frase, em pt-BR e inglês, está em `tempest.push.<code>` no
+catálogo. Para mostrar no idioma do app, use `` t(`tempest.push.${error.code}`) ``.
 
 ## Recapitulando
 

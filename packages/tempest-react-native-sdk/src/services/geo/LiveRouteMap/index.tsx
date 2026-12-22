@@ -2,6 +2,9 @@ import { useMemo, useState } from 'react';
 import { type LayoutChangeEvent, Pressable, Text, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 
+import { COMMON_MESSAGES } from '../../i18n/messages/common';
+import { LIVE_ROUTE_MAP_MESSAGES } from '../../i18n/messages/geo';
+import { useTempestText } from '../../i18n/useTempestText';
 import { useStyles } from '../../../shared/hooks/useStyles';
 import { useTheme } from '../../../shared/hooks/useTheme';
 import { useAnnounceOnIos } from '../../../shared/components/ui/internal/useAnnounceOnIos';
@@ -36,12 +39,6 @@ export type {
   LiveVehicle,
 };
 
-const DEFAULT_KIND_LABELS: Record<LiveRouteMarkerKind, string> = {
-  origin: 'origem',
-  stop: 'parada',
-  destination: 'destino',
-};
-
 /**
  * Live trip map drawn with `react-native-svg` and `react-native-gesture-handler`.
  * On Android, hardware/gesture back closes an open marker panel before navigating away.
@@ -56,11 +53,13 @@ export function LiveRouteMap<E extends RoadEdge = RoadEdge>({
   etaLabel,
   height = 360,
   padding = 32,
-  label = 'Mapa da viagem',
-  recenterLabel = 'Recentralizar',
-  closeLabel = 'Fechar',
+  label,
+  recenterLabel,
+  closeLabel,
   kindLabels,
-  visitedLabel = 'visita concluída',
+  visitedLabel,
+  emptyLabel,
+  locale,
   markerScale,
   animationMs = 600,
   showScale = true,
@@ -74,6 +73,8 @@ export function LiveRouteMap<E extends RoadEdge = RoadEdge>({
   ...rest
 }: LiveRouteMapProps<E>) {
   const styles = useStyles(createStyles);
+  const text = useTempestText(LIVE_ROUTE_MAP_MESSAGES, locale);
+  const common = useTempestText(COMMON_MESSAGES, locale);
   const theme = useTheme();
   const colors = resolveLiveRouteColors(theme);
   const [width, setWidth] = useState(600);
@@ -94,10 +95,10 @@ export function LiveRouteMap<E extends RoadEdge = RoadEdge>({
   useAnnounceOnIos(etaLabel);
 
   return (
-    <View role="region" accessibilityLabel={label} onLayout={onLayout} style={[styles.map, { height }, style]} {...rest}>
+    <View role="region" accessibilityLabel={label ?? text.t('tempest.liveRouteMap.label')} onLayout={onLayout} style={[styles.map, { height }, style]} {...rest}>
       {!ctrl.view ? (
         <View style={styles.empty}>
-          <Text style={styles.emptyText}>Sem rota para mostrar ainda.</Text>
+          <Text style={styles.emptyText}>{emptyLabel ?? text.t('tempest.liveRouteMap.empty')}</Text>
         </View>
       ) : (
         <GestureDetector gesture={ctrl.pan}>
@@ -117,9 +118,14 @@ export function LiveRouteMap<E extends RoadEdge = RoadEdge>({
               animationMs={animationMs}
               scale={scale}
               openId={openId}
-              closeLabel={closeLabel}
-              kindLabels={{ ...DEFAULT_KIND_LABELS, ...kindLabels }}
-              visitedLabel={visitedLabel}
+              closeLabel={closeLabel ?? common.t('tempest.common.close')}
+              kindLabels={{
+                origin: kindLabels?.origin ?? text.t('tempest.liveRouteMap.kind.origin'),
+                stop: kindLabels?.stop ?? text.t('tempest.liveRouteMap.kind.stop'),
+                destination: kindLabels?.destination ?? text.t('tempest.liveRouteMap.kind.destination'),
+              }}
+              visitedLabel={visitedLabel ?? text.t('tempest.liveRouteMap.visited')}
+              vehicleNames={{ vehicle: text.t('tempest.liveRouteMap.vehicle'), stale: text.t('tempest.liveRouteMap.stale') }}
               scaleFactor={resolveMarkerScale(markerScale)}
               onToggleMarker={(marker) => setOpen(openId === marker.id ? null : marker.id)}
               onClosePanel={() => setOpen(null)}
@@ -129,7 +135,7 @@ export function LiveRouteMap<E extends RoadEdge = RoadEdge>({
       )}
       {ctrl.view && ctrl.detached ? (
         <Pressable testID="live-route-recenter" accessibilityRole="button" style={styles.recenterButton} onPress={() => ctrl.setViewState((prev) => recenterLiveView(prev, ctrl.target))}>
-          <Text style={styles.recenterText}>{recenterLabel}</Text>
+          <Text style={styles.recenterText}>{recenterLabel ?? text.t('tempest.liveRouteMap.recenter')}</Text>
         </Pressable>
       ) : null}
       {tileUrl && tileAttribution ? (

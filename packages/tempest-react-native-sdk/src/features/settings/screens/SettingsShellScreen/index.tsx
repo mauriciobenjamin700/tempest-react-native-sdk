@@ -1,7 +1,9 @@
-import { type ReactNode, useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { ScreenLayout } from '../../../../layouts/ScreenLayout';
+import { SETTINGS_SHELL_MESSAGES } from '../../../../services/i18n/messages/settings';
+import { useTempestText } from '../../../../services/i18n/useTempestText';
 import { Divider } from '../../../../shared/components/ui/Divider';
 import { ErrorText } from '../../../../shared/components/ui/ErrorText';
 import { ListTile } from '../../../../shared/components/ui/ListTile';
@@ -18,33 +20,9 @@ import type { ThemePreference } from '../../../../styles/theme';
 import { EditProfileModal } from '../../components/EditProfileModal';
 import { UserProfileCard } from '../../components/UserProfileCard';
 import { createStyles } from './styles.module';
+import type { SettingsShellLabels, SettingsShellScreenProps } from './types';
 
-/** Props of {@link SettingsShellScreen}. */
-export type SettingsShellScreenProps = {
-  /** Screen title. Default `'Configurações'`. */
-  title?: string;
-  /** Text under the title. */
-  subtitle?: string;
-  /** Version shown in the "Aplicativo" section (a `v` is prepended). */
-  appVersion?: string;
-  /** Consumer sections rendered between "Aparência" and "Aplicativo". */
-  extraSections?: ReactNode;
-  /** Called after the onboarding flag was reset successfully. */
-  onReplayOnboarding?: () => void;
-  /** Caption at the bottom of the screen. */
-  footerNote?: string;
-};
-
-const THEME_ERROR = 'Não foi possível salvar o tema.';
-const REPLAY_ERROR = 'Não foi possível reiniciar a apresentação.';
-
-const THEME_OPTIONS: SegmentedControlOption<ThemePreference>[] = [
-  { value: 'light', label: 'Claro' },
-  { value: 'dark', label: 'Escuro' },
-  { value: 'system', label: 'Sistema' },
-];
-
-const DEFAULT_SUBTITLE = 'Gerencie seu perfil, aparência e preferências do aplicativo.';
+export type { SettingsShellLabels, SettingsShellScreenProps } from './types';
 
 function formatVersion(version: string): string {
   return version.startsWith('v') ? version : `v${version}`;
@@ -60,40 +38,50 @@ function formatVersion(version: string): string {
  * `onReplayOnboarding` only runs when the reset actually persisted.
  */
 export function SettingsShellScreen({
-  title = 'Configurações',
-  subtitle = DEFAULT_SUBTITLE,
+  title,
+  subtitle,
   appVersion = '1.0.0',
   extraSections,
   onReplayOnboarding,
   footerNote,
+  labels,
+  locale,
 }: SettingsShellScreenProps) {
+  const text = useTempestText(SETTINGS_SHELL_MESSAGES, locale);
+  const label = (key: keyof SettingsShellLabels): string => labels?.[key] ?? text.t(`tempest.settingsShell.${key}`);
+  const resolvedSubtitle = subtitle ?? text.t('tempest.settingsShell.subtitle');
+  const themeOptions: SegmentedControlOption<ThemePreference>[] = [
+    { value: 'light', label: label('themeLight') },
+    { value: 'dark', label: label('themeDark') },
+    { value: 'system', label: label('themeSystem') },
+  ];
   const { userProfile, themePreference, setThemePreference, resetOnboarding } =
     useUserPreferences();
   const styles = useStyles(createStyles);
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
-  const [themeError, setThemeError] = useState<string>();
-  const [replayError, setReplayError] = useState<string>();
+  const [themeError, setThemeError] = useState(false);
+  const [replayError, setReplayError] = useState(false);
 
   const handleThemeChange = (next: ThemePreference) => {
-    setThemeError(undefined);
-    setThemePreference(next).catch(() => setThemeError(THEME_ERROR));
+    setThemeError(false);
+    setThemePreference(next).catch(() => setThemeError(true));
   };
 
   const handleReplayOnboarding = () => {
-    setReplayError(undefined);
+    setReplayError(false);
     resetOnboarding().then(
       () => onReplayOnboarding?.(),
-      () => setReplayError(REPLAY_ERROR)
+      () => setReplayError(true)
     );
   };
 
   return (
     <ScreenLayout contentContainerStyle={styles.layoutContent}>
       <View style={styles.header}>
-        <ThemedText type="title">{title}</ThemedText>
-        {subtitle ? (
+        <ThemedText type="title">{title ?? text.t('tempest.settingsShell.title')}</ThemedText>
+        {resolvedSubtitle ? (
           <ThemedText type="small" themeColor="textSecondary">
-            {subtitle}
+            {resolvedSubtitle}
           </ThemedText>
         ) : null}
       </View>
@@ -101,33 +89,34 @@ export function SettingsShellScreen({
       <UserProfileCard
         profile={userProfile}
         onPress={() => setIsEditProfileOpen(true)}
+        locale={locale}
       />
 
-      <ListSection title="Aparência">
+      <ListSection title={label('appearance')}>
         <View style={styles.themePickerContainer}>
-          <ThemedText type="smallBold">Tema do aplicativo</ThemedText>
+          <ThemedText type="smallBold">{label('theme')}</ThemedText>
           <SegmentedControl
-            options={THEME_OPTIONS}
+            options={themeOptions}
             value={themePreference}
             onChange={handleThemeChange}
           />
-          <ErrorText>{themeError}</ErrorText>
+          <ErrorText>{themeError ? label('themeError') : undefined}</ErrorText>
         </View>
       </ListSection>
 
       {extraSections}
 
-      <ListSection title="Aplicativo">
+      <ListSection title={label('app')}>
         <ListTile
-          title="Rever apresentação"
-          subtitle="Exibir novamente a introdução"
+          title={label('replay')}
+          subtitle={label('replayHint')}
           showChevron
           onPress={handleReplayOnboarding}
         />
         <Divider spacing="none" />
-        <ListTile title="Versão" value={formatVersion(appVersion)} />
+        <ListTile title={label('version')} value={formatVersion(appVersion)} />
       </ListSection>
-      <ErrorText>{replayError}</ErrorText>
+      <ErrorText>{replayError ? label('replayError') : undefined}</ErrorText>
 
       {footerNote ? (
         <ThemedText type="caption" themeColor="textMuted" style={styles.footerNote}>
@@ -138,6 +127,7 @@ export function SettingsShellScreen({
       <EditProfileModal
         visible={isEditProfileOpen}
         onClose={() => setIsEditProfileOpen(false)}
+        locale={locale}
       />
     </ScreenLayout>
   );

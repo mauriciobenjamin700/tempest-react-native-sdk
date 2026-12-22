@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Text, type TextProps } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
+import { isEnglishLocale, type TempestLocale } from '../../../../services/i18n/tempestLocale';
+import { useTempestLocale } from '../../../../services/i18n/useTempestText';
 
 import { formatRelativeTime, type RelativeTimeLocale } from './format';
 import { createStyles } from './styles.module';
@@ -21,8 +23,12 @@ export type { RelativeTimeLocale };
 export type RelativeTimeProps = Omit<TextProps, 'children'> & {
   /** The instant to render relative to now. */
   date: Date | string | number;
-  /** Output language. Default `'pt'`. */
-  locale?: RelativeTimeLocale;
+  /**
+   * Output language: any BCP 47 tag (`en`/`en-*` reads English, anything else
+   * Portuguese); the legacy `'pt'` keeps working. Default: the `I18nProvider`
+   * locale, else `'pt-BR'`.
+   */
+  locale?: RelativeTimeLocale | TempestLocale;
   /** The app's clock (shared interval or pinned test time). Wins over `updateEvery`. */
   now?: Date | number;
   /**
@@ -90,7 +96,7 @@ function useClock(
  */
 export function RelativeTime({
   date,
-  locale = 'pt',
+  locale: localeProp,
   now,
   updateEvery,
   style,
@@ -99,10 +105,12 @@ export function RelativeTime({
   const styles = useStyles(createStyles);
   const reference = useClock(now, updateEvery);
   const target = (date instanceof Date ? date : new Date(date)).getTime();
-  const label = formatRelativeTime(target, reference, locale);
+  const resolved = useTempestLocale(localeProp);
+  const english = isEnglishLocale(resolved);
+  const label = formatRelativeTime(target, reference, english ? 'en' : 'pt');
   const hint = Number.isNaN(target)
     ? undefined
-    : new Date(target).toLocaleString(locale === 'en' ? 'en-US' : 'pt-BR', {
+    : new Date(target).toLocaleString(english ? 'en-US' : 'pt-BR', {
         day: 'numeric',
         month: 'long',
         year: 'numeric',

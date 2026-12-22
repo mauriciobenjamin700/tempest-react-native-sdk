@@ -6,6 +6,8 @@ import type {
   ViewStyle,
 } from 'react-native';
 
+import type { TempestLocale } from '../../../../services/i18n/tempestLocale';
+
 import type { PasswordStrength } from './strength';
 
 /**
@@ -18,7 +20,10 @@ import type { PasswordStrength } from './strength';
  * - `onChange(event)` → `onChangeText(value)`; `disabled` maps to
  *   `editable={false}`.
  * - `type` is replaced by `secureTextEntry`, which the component owns.
- * - Default labels are the web SDK pt-BR strings (no i18n provider yet).
+ * - Default labels come from the `I18nProvider` catalog
+ *   (`tempest.password.show` / `.hide`, `tempest.password.strength0`–`4`),
+ *   else the built-in table in the provider's language, else pt-BR. `locale`
+ *   is a native addition.
  * - `ref` (a React 19 prop) targets the inner `TextInput`, like the web
  *   `forwardRef` to `<input>`, so `ref.current.focus()` works.
  * - React Native has no `aria-invalid`: the error is read via
@@ -45,10 +50,12 @@ export type PasswordInputProps = Omit<TextInputProps, 'secureTextEntry'> & {
   showStrength?: boolean;
   /** Override the automatic strength calc (0–4). */
   strength?: PasswordStrength;
-  /** Custom labels per strength level (5 entries). */
+  /** Custom labels per strength level (5 entries); win over `tempest.password.strength0`–`4`. */
   strengthLabels?: readonly [string, string, string, string, string];
-  /** Custom toggle button labels for accessibility. */
+  /** Custom toggle button labels for accessibility; win over `tempest.password.show` / `.hide`. */
   toggleLabels?: { show: string; hide: string };
+  /** Language of the built-in labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   /** Style of the outer wrapper (web `className`). */
   containerStyle?: StyleProp<ViewStyle>;
   /** Ref to the inner `TextInput`. */

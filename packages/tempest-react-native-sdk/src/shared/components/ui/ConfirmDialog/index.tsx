@@ -3,6 +3,8 @@ import { ActivityIndicator } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
 import { useTheme } from '../../../hooks/useTheme';
+import { CONFIRM_DIALOG_MESSAGES } from '../../../../services/i18n/messages/confirmDialog';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { Button } from '../Button';
 import { Modal } from '../Modal';
@@ -11,9 +13,8 @@ import { createStyles } from './styles.module';
 /**
  * Props of {@link ConfirmDialog}. Same API as the web SDK `ConfirmDialogProps`.
  *
- * Platform divergences: `confirmLabel` / `cancelLabel` default to the fixed
- * PT-BR "Confirmar" / "Cancelar" (the native SDK has no i18n catalog), and
- * `hideCancel` cannot move focus to the confirm button on native, where
+ * Platform divergences: the extra `locale` prop (also handed to the inner
+ * `Modal`), and `hideCancel` cannot move focus to the confirm button on native, where
  * there is no programmatic initial focus; the screen reader starts at the
  * dialog heading instead.
  */
@@ -23,8 +24,12 @@ export type ConfirmDialogProps = {
   title: ReactNode;
   /** Detail under the title, rendered as the Modal body (text is wrapped in a `Text`). */
   description?: ReactNode;
+  /** Wins over the catalog. Default: `tempest.confirmDialog.confirm` ("Confirmar" / "Confirm"). */
   confirmLabel?: string;
+  /** Wins over the catalog. Default: `tempest.confirmDialog.cancel` ("Cancelar" / "Cancel"). */
   cancelLabel?: string;
+  /** Language of the built-in labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   /** `"danger"` paints the confirm button with the danger token. Default `"primary"`. */
   variant?: 'primary' | 'danger';
   /** Decorative icon before the confirm label (the button's `leftIcon`). */
@@ -63,17 +68,20 @@ export function ConfirmDialog({
   confirmIcon,
   loading = false,
   hideCancel = false,
+  locale,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
   const theme = useTheme();
   const styles = useStyles(createStyles);
+  const text = useTempestText(CONFIRM_DIALOG_MESSAGES, locale);
   return (
     <Modal
       open={open}
       onClose={onCancel}
       title={title}
       size="sm"
+      locale={locale}
       closeOnEsc={!loading}
       closeOnBackdrop={!loading}
       hideCloseButton={loading}
@@ -81,14 +89,14 @@ export function ConfirmDialog({
         <>
           {hideCancel ? null : (
             <Button
-              label={cancelLabel ?? 'Cancelar'}
+              label={cancelLabel ?? text.t('tempest.confirmDialog.cancel')}
               variant="secondary"
               disabled={loading}
               onPress={onCancel}
             />
           )}
           <Button
-            label={confirmLabel ?? 'Confirmar'}
+            label={confirmLabel ?? text.t('tempest.confirmDialog.confirm')}
             disabled={loading}
             aria-busy={loading || undefined}
             leftIcon={

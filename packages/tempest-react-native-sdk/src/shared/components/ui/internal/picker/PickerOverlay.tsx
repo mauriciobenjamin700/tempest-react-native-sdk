@@ -9,10 +9,12 @@ import {
 } from 'react-native';
 
 import { useStyles } from '../../../../hooks/useStyles';
+import { COMMON_MESSAGES } from '../../../../../services/i18n/messages/common';
+import { PICKER_MESSAGES } from '../../../../../services/i18n/messages/picker';
+import { type TempestLocale, useTempestText } from '../../../../../services/i18n/useTempestText';
 
 import { ThemedText } from '../../ThemedText';
 import type { PickerOption } from './foldText';
-import { PICKER_MESSAGES } from './messages';
 import { PickerPortal } from './PickerPortal';
 import { createPickerStyles } from './styles.module';
 import type { PickerState } from './usePickerState';
@@ -35,6 +37,11 @@ export type PickerOverlayProps = {
   header?: ReactNode;
   /** The option list. */
   children: ReactNode;
+  /**
+   * The field's raw `locale` prop, for the sheet's backdrop
+   * (`tempest.picker.closeList`) and close button (`tempest.common.close`).
+   */
+  locale?: TempestLocale;
 };
 
 /**
@@ -70,6 +77,7 @@ export function PickerOverlay({
   title,
   header,
   children,
+  locale,
 }: PickerOverlayProps) {
   const { open, close: onClose } = picker;
   const styles = useStyles(createPickerStyles);
@@ -77,6 +85,8 @@ export function PickerOverlay({
   const translateY = useSheetSlideIn(open && !web);
   const placement = useWebDropdownPlacement(anchorRef, open && web && portal);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const text = useTempestText(PICKER_MESSAGES, locale);
+  const common = useTempestText(COMMON_MESSAGES, locale);
   useRevealActiveOption(scrollRef, picker.activeIndex, open && web && (!portal || placement !== null));
 
   if (!open) {
@@ -104,7 +114,7 @@ export function PickerOverlay({
       <KeyboardAvoidingView behavior="padding" style={styles.sheetRoot}>
         <Pressable
           role="button"
-          accessibilityLabel={PICKER_MESSAGES.sheetBackdrop}
+          accessibilityLabel={text.t('tempest.picker.closeList')}
           style={styles.backdrop}
           onPress={onClose}
         />
@@ -118,7 +128,7 @@ export function PickerOverlay({
             </ThemedText>
             <Pressable
               role="button"
-              accessibilityLabel={PICKER_MESSAGES.sheetClose}
+              accessibilityLabel={common.t('tempest.common.close')}
               hitSlop={8}
               onPress={onClose}>
               <ThemedText type="heading" themeColor="textMuted">
