@@ -14,8 +14,23 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `PushTokenUnavailableError` in `tempest-react-native-sdk/push`, thrown by `ExpoPushClient.subscribe` when no push token can be obtained (Expo Go on Android, simulator, missing `projectId`), with the original failure on `cause`. (#93)
 - `LiveRouteMap` and `LiveRouteMapLegend` (with road snapping, pan gesture via `react-native-gesture-handler`, marker panels, stale/visited/badge/emphasis states, scale bar and ETA announcements) in `tempest-react-native-sdk/geo`. (#77)
 
+### Fixed
+
+- `validateCNPJ`, `formatCNPJ`, `unmask` and `CNPJInput` in `tempest-react-native-sdk/forms` accept the alphanumeric CNPJ (IN RFB 2.229/2024, e.g. `12.ABC.345/01DE-35`), case-insensitively, keeping letters upper-cased in the mask; `CNPJInput` now opens the text keyboard with `autoCapitalize="characters"`. Numeric CNPJs validate as before. (#94)
+- `formState.isValid` no longer starts `true`: like react-hook-form, the form is validated silently (no error shown) on mount and after every value change, so `disabled={!isValid}` keeps an empty required form from being sent. (#94)
+- `useFormContext()` is typed `UseFormReturn<T> | null`, matching what it returns outside a `FormProvider`; callers that relied on the non-null type now have to handle `null`. (#94)
+- `zodResolver` with `criteriaMode: 'all'` keeps the first issue as `type`/`message` and lists every issue of the field in the new `FieldError.types` (`MultipleFieldErrors`, exported from `tempest-react-native-sdk/forms`), instead of overwriting the error with the last issue. (#94)
+- `zodResolver` files a schema-level issue (empty path) under `errors.root`, the key `setError('root', ...)` writes, instead of `errors._root`; `validateForm` keeps `_root` (web SDK parity). (#94)
+- `useViaCEP` clears `data` when `lookup` rejects an invalid CEP, instead of keeping the previous address next to the error. (#94)
+- `tempest-react-native-sdk/forms` also exports `formatCPF`, `formatPhone` and `FormatPhoneOptions` (the same functions as `/utils`), so every form mask is importable from one entry. (#94)
+- `reverseGeocode(coord, { uf })` in `tempest-react-native-sdk/br` falls back to the nearest municipality of that `uf` when the point is inside none of its polygons, instead of a nationwide search that could answer with another state. (#94)
+- `PixCheckout` in `tempest-react-native-sdk/payments` draws the QR on the device from `br_code` with `QRCode` when the charge has no well-formed `qr_code_base64` (OpenPix), like the web SDK, instead of showing only the copia-e-cola line. (#94)
+- `filtersFromSearchParams` in `tempest-react-native-sdk/ui` also reads the Expo Router params object (`useLocalSearchParams()`, a repeated param as an array), and `filtersToSearchParams(filters, { format: 'object' })` returns one for `router.setParams`; new types `FilterRouteParams` and `FiltersToSearchParamsOptions`. (#94)
+- `useUrlState` in `tempest-react-native-sdk/router` types a boolean default as `boolean` instead of its literal (new `UrlState<T>` type), so `useUrlState({ archived: false })` accepts `set({ archived: true })` without a cast. (#94)
+
 ### Deprecated
 
+- `formatCpf` in `tempest-react-native-sdk/utils` is now an alias of `formatCPF` (identical output); use `formatCPF`. (#94)
 - `LineChartProps.stack` is deprecated (kept optional for backwards compatibility within 0.x, matching the web SDK where `LineChart` ignores `stack`). (#89)
 
 ### Fixed

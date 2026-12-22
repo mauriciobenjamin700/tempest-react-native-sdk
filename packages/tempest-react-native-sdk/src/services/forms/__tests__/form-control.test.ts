@@ -88,7 +88,44 @@ describe('zodResolver / validateForm', () => {
     const first = await resolver({ email: 'x' }, undefined, {});
     expect(first.errors).toEqual({ email: { type: 'invalid_string', message: 'E-mail inválido' } });
     const all = await resolver({ email: 'x' }, undefined, { criteriaMode: 'all' });
-    expect(all.errors.email?.message).toBe('second');
+    expect(all.errors.email).toEqual({
+      type: 'invalid_string',
+      message: 'E-mail inválido',
+      types: { invalid_string: 'E-mail inválido', custom: 'second' },
+    });
+  });
+
+  test('criteriaMode all groups repeated codes of one path into an array', async () => {
+    const schema: ZodLikeSchema<{ password: string }> = {
+      safeParse: () => ({
+        success: false,
+        error: {
+          issues: [
+            { path: ['password'], message: 'Uma maiúscula', code: 'custom' },
+            { path: ['password'], message: 'Um número', code: 'custom' },
+            { path: ['password'], message: 'Curta', code: 'too_small' },
+          ],
+        },
+      }),
+    };
+    const { errors } = await zodResolver(schema)({ password: 'a' }, undefined, { criteriaMode: 'all' });
+    expect(errors.password).toEqual({
+      type: 'custom',
+      message: 'Uma maiúscula',
+      types: { custom: ['Uma maiúscula', 'Um número'], too_small: 'Curta' },
+    });
+  });
+
+  test('zodResolver files a schema-level issue under root, the key setError uses', async () => {
+    const schema: ZodLikeSchema<{ a: string; b: string }> = {
+      safeParse: () => ({ success: false, error: { issues: [{ path: [], message: 'Campos não conferem', code: 'custom' }] } }),
+    };
+    const control = createFormControl({ defaultValues: { a: '', b: '' }, resolver: zodResolver(schema) });
+    await control.submit(jest.fn());
+    expect(control.getSnapshot().errors).toEqual({ root: { type: 'custom', message: 'Campos não conferem' } });
+    control.clearErrors('root');
+    expect(control.getSnapshot().errors).toEqual({});
+    expect(validateForm(schema, {}).errors).toEqual({ _root: 'Campos não conferem' });
   });
 
   test('validateForm returns a flat message map', () => {

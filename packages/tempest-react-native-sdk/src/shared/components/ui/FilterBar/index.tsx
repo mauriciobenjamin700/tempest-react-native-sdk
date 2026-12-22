@@ -24,8 +24,10 @@ export {
   type FilterField,
   type FilterFieldType,
   type FilterOperator,
+  type FilterRouteParams,
   filtersFromSearchParams,
   filtersToSearchParams,
+  type FiltersToSearchParamsOptions,
   type FilterWords,
   operatorsFor,
 } from './filterModel';

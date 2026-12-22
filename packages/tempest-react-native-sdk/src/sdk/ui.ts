@@ -315,6 +315,8 @@ export {
   type FilterField,
   type FilterFieldType,
   type FilterOperator,
+  type FilterRouteParams,
+  type FiltersToSearchParamsOptions,
   type FilterWords,
 } from '../shared/components/ui/FilterBar/filterModel';
 export {
