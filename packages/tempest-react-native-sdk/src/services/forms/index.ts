@@ -12,6 +12,7 @@ export type {
   FieldState,
   FieldValues,
   FormState,
+  MultipleFieldErrors,
   Path,
   Resolver,
   ResolverOptions,

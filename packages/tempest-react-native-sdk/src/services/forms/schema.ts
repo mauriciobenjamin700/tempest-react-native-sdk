@@ -1,5 +1,5 @@
 import { useForm, type UseFormReturn } from './form/useForm';
-import type { FieldErrors, FieldValues, Resolver, UseFormProps } from './form/types';
+import type { FieldError, FieldErrors, FieldValues, Resolver, UseFormProps } from './form/types';
 
 /** One issue as zod reports it (`path`, `message`, `code`). */
 export interface ZodLikeIssue {
@@ -77,9 +77,27 @@ export function validateForm<TSchema extends ZodLikeSchema>(
 }
 
 /**
+ * Adds one issue to the `types` of a field error, turning a repeated type into
+ * an array of messages.
+ *
+ * @param error - The field error being built (first issue of its path).
+ * @param type - The issue code.
+ * @param message - The issue message.
+ */
+const addType = (error: FieldError, type: string, message: string): void => {
+  const types = error.types ?? {};
+  const current = Object.prototype.hasOwnProperty.call(types, type) ? types[type] : undefined;
+  const next = current === undefined ? message : [...(Array.isArray(current) ? current : [String(current)]), message];
+  define(types, type, next);
+  error.types = types;
+};
+
+/**
  * `useForm` resolver built on a zod schema; the same shape as
- * `@hookform/resolvers/zod`. Honors `criteriaMode` (`firstError` keeps the
- * first issue per path).
+ * `@hookform/resolvers/zod`. Honors `criteriaMode`: `firstError` (default)
+ * keeps the first issue per path; `all` keeps the first issue as
+ * `type`/`message` and lists every issue of the path in `types`, keyed by
+ * code (an array when one code repeats), like react-hook-form.
  *
  * @param schema - Schema with `safeParse`.
  * @returns The resolver.
@@ -91,12 +109,13 @@ export function zodResolver<TSchema extends ZodLikeSchema>(
   return async (values, _context, options) => {
     const result = schema.safeParse(values);
     if (result.success) return { values: result.data as Values, errors: {} };
-    const errors: Record<string, unknown> = {};
-    const firstOnly = (options.criteriaMode ?? 'firstError') === 'firstError';
+    const errors: Record<string, FieldError> = {};
+    const all = options.criteriaMode === 'all';
     for (const issue of result.error.issues) {
       const path = issuePath(issue);
-      if (firstOnly && Object.prototype.hasOwnProperty.call(errors, path)) continue;
-      define(errors, path, { type: issue.code ?? 'validate', message: issue.message });
+      const type = issue.code ?? 'validate';
+      if (!Object.prototype.hasOwnProperty.call(errors, path)) define(errors, path, { type, message: issue.message });
+      if (all) addType(errors[path], type, issue.message);
     }
     return { values: {}, errors: errors as FieldErrors<Values> };
   };

@@ -97,6 +97,7 @@ export {
   type FieldState,
   type FieldValues,
   type FormState,
+  type MultipleFieldErrors,
   type Path,
   type Resolver,
   type ResolverOptions,
