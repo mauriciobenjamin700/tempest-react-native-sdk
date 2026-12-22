@@ -506,6 +506,7 @@ export {
   type NotificationCenterProps,
 } from '../shared/components/ui/NotificationCenter';
 export { ToastProvider, type ToastProviderProps } from '../shared/components/ui/Toast';
+export { MissingProviderError } from '../shared/utils/missingProviderError';
 export {
   useModals,
   type ConfirmModalOptions,
