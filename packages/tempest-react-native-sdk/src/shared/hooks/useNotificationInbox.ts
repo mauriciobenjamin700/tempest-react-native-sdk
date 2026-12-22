@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { useLatestRef } from './useLatestRef';
+
 /** One entry in the inbox. Same shape as the web SDK `NotificationItem`. */
 export type NotificationItem = {
   /** Stable id. Re-adding an existing id updates that entry instead of duplicating it. */
@@ -119,10 +121,7 @@ export function useNotificationInbox(
     sortAndCap([...initialItems], limit)
   );
   const itemsRef = useRef(items);
-  const onChangeRef = useRef(onChange);
-  useEffect(() => {
-    onChangeRef.current = onChange;
-  });
+  const onChangeRef = useLatestRef(onChange);
 
   const update = useCallback((next: (current: NotificationItem[]) => NotificationItem[]) => {
     const result = next(itemsRef.current);
@@ -132,7 +131,7 @@ export function useNotificationInbox(
     itemsRef.current = result;
     setItems(result);
     onChangeRef.current?.(result);
-  }, []);
+  }, [onChangeRef]);
 
   const add = useCallback(
     (item: NotificationItem) => {

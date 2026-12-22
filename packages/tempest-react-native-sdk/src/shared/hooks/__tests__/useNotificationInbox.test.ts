@@ -9,6 +9,24 @@ const newer: NotificationItem = { id: 'b', title: 'Nova', receivedAt: 2_000, rea
 type Listener = (event: { data: unknown }) => void;
 
 describe('useNotificationInbox', () => {
+  it('calls the latest onChange from an effect declared before the inbox in the same commit', async () => {
+    const calls: string[] = [];
+    const holder: { add?: (item: NotificationItem) => void } = {};
+    const { rerender } = await renderHook(
+      ({ tag }: { tag: string }) => {
+        useEffect(() => {
+          if (tag === 'second') holder.add?.(older);
+        }, [tag]);
+        const inbox = useNotificationInbox({ onChange: () => calls.push(tag) });
+        holder.add = inbox.add;
+        return inbox;
+      },
+      { initialProps: { tag: 'first' } }
+    );
+    await act(async () => rerender({ tag: 'second' }));
+    expect(calls).toEqual(['second']);
+  });
+
   it('keeps the actions stable with an inline onChange and calls the latest one', async () => {
     const calls: string[] = [];
     const { result, rerender } = await renderHook(

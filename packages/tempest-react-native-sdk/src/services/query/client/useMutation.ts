@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
+
+import { useLatestRef } from '../../../shared/hooks/useLatestRef';
 
 import { useQueryClient } from './context';
 import { runWithRetry } from './QueryClient';
@@ -58,6 +60,10 @@ const toError = (error: unknown): Error => (error instanceof Error ? error : new
  * resolved, the write happened: an error thrown by `onSuccess` or `onSettled`
  * does not call `onError`, `onSettled` still runs exactly once, and the error
  * rejects `mutateAsync` and becomes the mutation's `error` (#93).
+
+ *
+ * The options are read through a ref written during render, so a child
+ * effect calling `mutate` in the same commit already runs the new options.
  *
  * @param options - Mutation function and callbacks.
  * @returns State plus `mutate`/`mutateAsync`/`reset`.
@@ -73,10 +79,7 @@ export function useMutation<TData = unknown, TVariables = void, TContext = unkno
     status: 'idle',
   });
 
-  const optionsRef = useRef(options);
-  useEffect(() => {
-    optionsRef.current = options;
-  });
+  const optionsRef = useLatestRef(options);
 
   const mutateAsync = useCallback(
     async (variables: TVariables): Promise<TData> => {
@@ -120,7 +123,7 @@ export function useMutation<TData = unknown, TVariables = void, TContext = unkno
       setState({ data, error: null, variables, status: 'success' });
       return data;
     },
-    [client]
+    [client, optionsRef]
   );
 
   const reset = useCallback(() => setState({ data: undefined, error: null, variables: undefined, status: 'idle' }), []);

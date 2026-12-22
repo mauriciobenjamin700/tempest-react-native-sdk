@@ -1,5 +1,5 @@
-import { act, renderHook } from '@testing-library/react-native';
-import type { ReactNode } from 'react';
+import { act, render, renderHook } from '@testing-library/react-native';
+import { useEffect, type ReactNode } from 'react';
 
 import { QueryClient } from '../client/QueryClient';
 import { useMutation, type UseMutationOptions } from '../client/useMutation';
@@ -54,4 +54,30 @@ describe('useMutation (#93)', () => {
       expect(onSettled).toHaveBeenCalledWith('x', null, 'x', undefined);
     },
   );
+
+  test('a child effect in the same commit runs the latest options', async () => {
+    const seen: string[] = [];
+    const client = new QueryClient();
+    const Child = ({ run, label }: { run: (value: string) => Promise<string>; label: string }) => {
+      useEffect(() => {
+        void run(label).then((value) => seen.push(value));
+      }, [run, label]);
+      return null;
+    };
+    const Host = ({ label }: { label: string }) => {
+      const mutation = useMutation({ mutationFn: async (value: string) => `${label}:${value}` });
+      return <Child run={mutation.mutateAsync} label={label} />;
+    };
+    const tree = (label: string) => (
+      <QueryProvider client={client}>
+        <Host label={label} />
+      </QueryProvider>
+    );
+
+    const screen = await render(tree('a'));
+    await screen.rerender(tree('b'));
+    await act(async () => undefined);
+
+    expect(seen).toEqual(['a:a', 'b:b']);
+  });
 });
