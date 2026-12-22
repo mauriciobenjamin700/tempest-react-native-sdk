@@ -116,6 +116,18 @@ describe('zodResolver / validateForm', () => {
     });
   });
 
+  test('zodResolver files a schema-level issue under root, the key setError uses', async () => {
+    const schema: ZodLikeSchema<{ a: string; b: string }> = {
+      safeParse: () => ({ success: false, error: { issues: [{ path: [], message: 'Campos não conferem', code: 'custom' }] } }),
+    };
+    const control = createFormControl({ defaultValues: { a: '', b: '' }, resolver: zodResolver(schema) });
+    await control.submit(jest.fn());
+    expect(control.getSnapshot().errors).toEqual({ root: { type: 'custom', message: 'Campos não conferem' } });
+    control.clearErrors('root');
+    expect(control.getSnapshot().errors).toEqual({});
+    expect(validateForm(schema, {}).errors).toEqual({ _root: 'Campos não conferem' });
+  });
+
   test('validateForm returns a flat message map', () => {
     expect(validateForm(emailSchema, { email: 'x' })).toEqual({ success: false, errors: { email: 'E-mail inválido' } });
     expect(validateForm(emailSchema, { email: 'a@b' })).toEqual({ success: true, data: { email: 'a@b' }, errors: {} });

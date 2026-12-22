@@ -34,8 +34,15 @@ const define = (target: object, key: string, value: unknown): void => {
   Object.defineProperty(target, key, { value, enumerable: true, writable: true, configurable: true });
 };
 
-const issuePath = (issue: ZodLikeIssue): string =>
-  issue.path.length === 0 ? '_root' : issue.path.map(String).join('.');
+/**
+ * Dotted path of an issue, `rootKey` for a schema-level issue (empty path).
+ *
+ * @param issue - The zod issue.
+ * @param rootKey - Key of a schema-level issue.
+ * @returns The error key.
+ */
+const issuePath = (issue: ZodLikeIssue, rootKey: string): string =>
+  issue.path.length === 0 ? rootKey : issue.path.map(String).join('.');
 
 /** Successful `validateForm` result. */
 export interface ValidateFormSuccess<T> {
@@ -57,6 +64,9 @@ export type ValidateFormResult<T> = ValidateFormSuccess<T> | ValidateFormFailure
  * Validates `values` against a zod schema and returns a per-field error map
  * keyed by dotted path (`"address.city"`); the first issue per path wins.
  * Keys are written as own properties so `constructor`/`__proto__` stay keys.
+ * A schema-level issue (empty path, e.g. a `refine` on the object) is keyed
+ * `"_root"`, as in the web SDK; `zodResolver` files it under `"root"` instead,
+ * the key `setError` uses inside a form.
  *
  * @param schema - Schema with `safeParse`.
  * @param values - Raw values.
@@ -70,7 +80,7 @@ export function validateForm<TSchema extends ZodLikeSchema>(
   if (result.success) return { success: true, data: result.data as SchemaOutput<TSchema>, errors: {} };
   const errors: Record<string, string> = {};
   for (const issue of result.error.issues) {
-    const path = issuePath(issue);
+    const path = issuePath(issue, '_root');
     if (!Object.prototype.hasOwnProperty.call(errors, path)) define(errors, path, issue.message);
   }
   return { success: false, errors };
@@ -97,7 +107,10 @@ const addType = (error: FieldError, type: string, message: string): void => {
  * `@hookform/resolvers/zod`. Honors `criteriaMode`: `firstError` (default)
  * keeps the first issue per path; `all` keeps the first issue as
  * `type`/`message` and lists every issue of the path in `types`, keyed by
- * code (an array when one code repeats), like react-hook-form.
+ * code (an array when one code repeats), like react-hook-form. A
+ * schema-level issue (empty path) is filed under `errors.root`, the same key
+ * `setError('root', ...)` writes, so one `errors.root` shows both.
+ * Divergence: the web SDK resolver uses `"_root"`.
  *
  * @param schema - Schema with `safeParse`.
  * @returns The resolver.
@@ -112,7 +125,7 @@ export function zodResolver<TSchema extends ZodLikeSchema>(
     const errors: Record<string, FieldError> = {};
     const all = options.criteriaMode === 'all';
     for (const issue of result.error.issues) {
-      const path = issuePath(issue);
+      const path = issuePath(issue, 'root');
       const type = issue.code ?? 'validate';
       if (!Object.prototype.hasOwnProperty.call(errors, path)) define(errors, path, { type, message: issue.message });
       if (all) addType(errors[path], type, issue.message);
