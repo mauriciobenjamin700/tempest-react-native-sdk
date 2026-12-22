@@ -56,6 +56,17 @@ describe('AIChat', () => {
     expect(onSend).toHaveBeenCalledWith('Resuma');
   });
 
+  test('routes a rejected suggestion send to onSendError', async () => {
+    const failure = new Error('offline');
+    const onSend = jest.fn(() => Promise.reject(failure));
+    const onSendError = jest.fn();
+    const { getByText } = await render(
+      <AIChat messages={[]} onSend={onSend} onSendError={onSendError} suggestions={['Resuma']} />
+    );
+    await fireEvent.press(getByText('Resuma'));
+    await waitFor(() => expect(onSendError).toHaveBeenCalledWith(failure));
+  });
+
   test('turns send into stop while streaming and hides the actions', async () => {
     const onStop = jest.fn();
     const streaming: AIChatMessage[] = [turns[1], { id: 'a2', role: 'assistant', content: '', streaming: true }];

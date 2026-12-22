@@ -17,6 +17,10 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 
 - `LineChartProps.stack` is deprecated (kept optional for backwards compatibility within 0.x, matching the web SDK where `LineChart` ignores `stack`). (#89)
 
+### Fixed
+
+- Tapping an `AIChat` suggestion now goes through the composer send path, so a rejected `onSend` reaches `onSendError` instead of becoming an unhandled rejection. (#95)
+
 ## [0.2.0] — 2026-12-20
 
 ### Added
