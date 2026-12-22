@@ -4,6 +4,8 @@ import { Platform, type StyleProp, Text, View, type ViewProps, type ViewStyle } 
 import { useStyles } from '../../../hooks/useStyles';
 import { useTheme } from '../../../hooks/useTheme';
 import { renderTextChildren, textOf } from '../../../utils/renderTextChildren';
+import { FILTER_PANEL_MESSAGES } from '../../../../services/i18n/messages/filterPanel';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { Button } from '../Button';
 import { Card } from '../Card';
@@ -12,17 +14,12 @@ import { createStyles } from './styles.module';
 
 /** Labels the panel writes itself. Mirrors the web SDK `FilterPanelLabels`. */
 export type FilterPanelLabels = {
-  /** Default title. `"Filtros"` / `"Filters"`. */
+  /** Default title. `tempest.filterPanel.title` (`"Filtros"` / `"Filters"`). */
   title: string;
-  /** The clear button. `"Limpar filtros"` / `"Clear filters"`. */
+  /** The clear button. `tempest.filterPanel.clear` (`"Limpar filtros"` / `"Clear filters"`). */
   clear: string;
-  /** The apply button. `"Filtrar"` / `"Apply filters"`. */
+  /** The apply button. `tempest.filterPanel.apply` (`"Filtrar"` / `"Apply filters"`). */
   apply: string;
-};
-
-const LABELS: Record<'pt-BR' | 'en', FilterPanelLabels> = {
-  'pt-BR': { title: 'Filtros', clear: 'Limpar filtros', apply: 'Filtrar' },
-  en: { title: 'Filters', clear: 'Clear filters', apply: 'Apply filters' },
 };
 
 /**
@@ -30,8 +27,8 @@ const LABELS: Record<'pt-BR' | 'en', FilterPanelLabels> = {
  *
  * Platform divergences: `minFieldWidth` is a number in dp (default `192`, the
  * web `12rem`); `columns` is a fixed number (the web `ResponsiveValue` follows
- * viewport breakpoints the native SDK has no `Grid` for); `locale` defaults
- * to `"pt-BR"`; there is no `<form>`, so Enter in a field does not apply on
+ * viewport breakpoints the native SDK has no `Grid` for); `locale` follows
+ * the `I18nProvider`, else `"pt-BR"`; there is no `<form>`, so Enter in a field does not apply on
  * its own — wire `onSubmitEditing` of the inputs to the same handler.
  */
 export type FilterPanelProps = Omit<ViewProps, 'style' | 'children'> & {
@@ -47,9 +44,9 @@ export type FilterPanelProps = Omit<ViewProps, 'style' | 'children'> & {
   onApply?: () => void;
   /** Disable the apply button — pass `!filters.isDirty`. */
   applyDisabled?: boolean;
-  /** Locale for the default title and button labels. Default `"pt-BR"`. */
-  locale?: 'pt-BR' | 'en';
-  /** Override any of the labels. */
+  /** Language of the default title and button labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
+  /** Override any of the labels; wins over the catalog. */
   labels?: Partial<FilterPanelLabels>;
   /** Narrowest a field may get before the grid drops a column, in dp. */
   minFieldWidth?: number;
@@ -86,7 +83,7 @@ export function FilterPanel({
   onClear,
   onApply,
   applyDisabled = false,
-  locale = 'pt-BR',
+  locale,
   labels,
   minFieldWidth = 192,
   columns,
@@ -96,7 +93,12 @@ export function FilterPanel({
   const theme = useTheme();
   const styles = useStyles(createStyles);
   const [width, setWidth] = useState(0);
-  const text: FilterPanelLabels = { ...LABELS[locale], ...labels };
+  const t = useTempestText(FILTER_PANEL_MESSAGES, locale).t;
+  const text: FilterPanelLabels = {
+    title: labels?.title ?? t('tempest.filterPanel.title'),
+    clear: labels?.clear ?? t('tempest.filterPanel.clear'),
+    apply: labels?.apply ?? t('tempest.filterPanel.apply'),
+  };
   const heading = title ?? text.title;
   const gap = theme.spacing.md;
   const count = panelColumns(width, minFieldWidth, gap, columns);

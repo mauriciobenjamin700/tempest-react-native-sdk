@@ -6,7 +6,10 @@ import { DATE_PICKER_MESSAGES } from './messages/datePicker';
 import { DATE_RANGE_MESSAGES } from './messages/dateRange';
 import { TEMPEST_MESSAGES_EN } from './messages/en';
 import { ERROR_STATE_MESSAGES } from './messages/errorState';
+import { FILTER_BAR_MESSAGES } from './messages/filterBar';
+import { FILTER_PANEL_MESSAGES } from './messages/filterPanel';
 import { IMAGE_CROPPER_MESSAGES } from './messages/imageCropper';
+import { NOTIFICATION_CENTER_MESSAGES } from './messages/notificationCenter';
 import { PASSWORD_INPUT_MESSAGES } from './messages/passwordInput';
 import { PICKER_MESSAGES } from './messages/picker';
 import { TEMPEST_MESSAGES_PT_BR } from './messages/ptBR';
@@ -15,8 +18,10 @@ import { SCHEDULER_MESSAGES } from './messages/scheduler';
 import { SEARCH_BAR_MESSAGES } from './messages/searchBar';
 import { SELECT_MESSAGES } from './messages/select';
 import { SIGNATURE_PAD_MESSAGES } from './messages/signaturePad';
+import { SPARKLINE_MESSAGES } from './messages/sparkline';
 import { STEPPER_INPUT_MESSAGES } from './messages/stepperInput';
 import { TIME_PICKER_MESSAGES } from './messages/timePicker';
+import { TRANSFER_MESSAGES } from './messages/transfer';
 import { UPLOAD_MESSAGES } from './messages/upload';
 import type { TempestTableLocale } from './tempestLocale';
 
@@ -34,7 +39,10 @@ export const COMPONENT_TABLES = [
   DATE_PICKER_MESSAGES,
   DATE_RANGE_MESSAGES,
   ERROR_STATE_MESSAGES,
+  FILTER_BAR_MESSAGES,
+  FILTER_PANEL_MESSAGES,
   IMAGE_CROPPER_MESSAGES,
+  NOTIFICATION_CENTER_MESSAGES,
   PASSWORD_INPUT_MESSAGES,
   PICKER_MESSAGES,
   RANGE_SLIDER_MESSAGES,
@@ -42,8 +50,10 @@ export const COMPONENT_TABLES = [
   SEARCH_BAR_MESSAGES,
   SELECT_MESSAGES,
   SIGNATURE_PAD_MESSAGES,
+  SPARKLINE_MESSAGES,
   STEPPER_INPUT_MESSAGES,
   TIME_PICKER_MESSAGES,
+  TRANSFER_MESSAGES,
   UPLOAD_MESSAGES,
 ] as const;
 
