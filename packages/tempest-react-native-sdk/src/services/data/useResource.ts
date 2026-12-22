@@ -139,6 +139,11 @@ export function useUpdate<T>(resource: string, options?: UseUpdateOptions<T>): U
  * Deletes a record, invalidates the resource lists and drops the record's
  * {@link oneQueryKey} from the cache, so no screen reads it back as live.
  *
+ * A `useOne` still mounted for a deleted id is reset to the empty state
+ * (`data` `undefined`, status `pending`) and is not refetched — the same as
+ * `removeQueries` in TanStack Query: navigate away from (or unmount) the
+ * detail screen on success rather than waiting for it to update.
+ *
  * @param resource - The resource.
  * @param options - `useMutation` options.
  * @returns The mutation.
@@ -163,6 +168,11 @@ export function useDelete<T>(resource: string, options?: UseDeleteOptions<T>): U
  * the resource lists and drops the {@link oneQueryKey} of every record that was
  * deleted. Partial failures come back in the result, and their records stay
  * cached.
+ *
+ * A `useOne` still mounted for one of the deleted ids is reset to the empty state
+ * (`data` `undefined`, status `pending`) and is not refetched — the same as
+ * `removeQueries` in TanStack Query: navigate away from (or unmount) the
+ * detail screen on success rather than waiting for it to update.
  *
  * @param resource - The resource.
  * @param options - `useMutation` options.
