@@ -8,7 +8,10 @@ import type { FieldPath, FieldRules, FieldValues, Focusable } from './form/types
  * Props `FormField` injects into its child. Besides the web contract
  * (`value`, `onChange`, `onBlur`, `ref`, `error`, `label`, `helperText`,
  * `required`), it adds `onChangeText` and `hint` so the SDK `Input` (and any
- * `TextInput`) binds without an adapter.
+ * `TextInput`) binds without an adapter. A `TextInput` fires both `onChange`
+ * and `onChangeText` per keystroke; both carry the same text and the form
+ * ignores a change to the value it already holds, so the field changes (and
+ * validates) once.
  */
 export interface FormFieldChildProps {
   name: string;
