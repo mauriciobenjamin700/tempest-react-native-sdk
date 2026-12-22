@@ -28,10 +28,15 @@ export function FormProvider<TValues extends FieldValues = FieldValues>({
 
 /**
  * Reads the form published by the nearest `FormProvider`. Returns `null`
- * outside a provider, like react-hook-form.
+ * outside a provider, like react-hook-form at runtime; unlike its type, the
+ * return type says so, so the caller has to handle the missing provider.
  *
- * @returns The form API, or `null`.
+ * @example
+ * const form = useFormContext<LoginValues>();
+ * if (!form) throw new Error('LoginFields must be inside <FormProvider>');
+ *
+ * @returns The form API, or `null` outside a `FormProvider`.
  */
-export function useFormContext<TValues extends FieldValues = FieldValues>(): UseFormReturn<TValues> {
-  return useContext(FormContext) as unknown as UseFormReturn<TValues>;
+export function useFormContext<TValues extends FieldValues = FieldValues>(): UseFormReturn<TValues> | null {
+  return useContext(FormContext) as unknown as UseFormReturn<TValues> | null;
 }
