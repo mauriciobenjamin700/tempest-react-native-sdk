@@ -293,7 +293,10 @@ What each field does in the bubble:
 
 `ChatQuote`: `{ messageId, senderName?, excerpt?, kind?, revoked? }`. `excerpt` is never
 truncated for you — send a short piece. `kind` (`'text'` or a `ChatAttachmentKind`) gives
-the label when there is no `excerpt` ("Photo", "Voice message"…).
+the label when there is no `excerpt` ("Photo", "Voice message"…). Without `senderName`,
+the quote shows (and announces to screen readers) the neutral "Replying to a message" /
+"Em resposta a uma mensagem" in place of the author — `messageId` only lets
+`onQuoteClick` find the original and never appears on screen.
 
 `ChatMessageAction`: `{ label, onSelect?, disabled?, danger? }` or `{ separator: true }`.
 
@@ -585,7 +588,8 @@ The vote is kept locally in the turn; to control it (persist it on the server), 
 ### Suggested prompts and empty state
 
 With an empty transcript, `suggestions` shows buttons with ready prompts — pressing one
-calls `onSend` with that text. Without suggestions, the default `EmptyState` ("Start the
+calls `onSend` with that text through the same path as the composer, so an `onSend` that
+rejects lands in `onSendError` (no unhandled rejection). Without suggestions, the default `EmptyState` ("Start the
 conversation") or your `emptyState` shows.
 
 ### Markdown in answers
@@ -623,7 +627,7 @@ a string becomes `Text`.
 | --- | --- | --- | --- |
 | `messages` | `readonly AIChatMessage[]` | — | The transcript, oldest first. Never reordered. |
 | `onSend` | `(text: string) => void \| Promise<void>` | — | Renders the composer and enables suggestions. |
-| `onSendError` | `(error: unknown) => void` | — | Rejection of `onSend` or `onEditSubmit`. The draft stays. |
+| `onSendError` | `(error: unknown) => void` | — | Rejection of `onSend` (from the composer or a suggestion) or of `onEditSubmit`. The draft stays. |
 | `onStop` | `() => void` | — | While generating, swaps "Send" for "Stop". |
 | `onRegenerate` | `(message: AIChatMessage) => void` | — | "Regenerate" on the newest assistant turn. |
 | `onEditSubmit` | `(message: AIChatMessage, text: string) => void \| Promise<void>` | — | Enables "Edit" on user turns. |

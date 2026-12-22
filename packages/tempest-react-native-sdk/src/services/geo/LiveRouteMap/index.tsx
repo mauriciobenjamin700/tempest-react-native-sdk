@@ -62,6 +62,7 @@ export function LiveRouteMap<E extends RoadEdge = RoadEdge>({
   kindLabels,
   visitedLabel = 'visita concluída',
   markerScale,
+  animationMs = 600,
   showScale = true,
   tileUrl,
   tileAttribution,
@@ -113,6 +114,7 @@ export function LiveRouteMap<E extends RoadEdge = RoadEdge>({
               markers={markers}
               vehicle={ctrl.shownVehicle}
               vehicleRoadMatch={ctrl.vehicleRoadMatch}
+              animationMs={animationMs}
               scale={scale}
               openId={openId}
               closeLabel={closeLabel}

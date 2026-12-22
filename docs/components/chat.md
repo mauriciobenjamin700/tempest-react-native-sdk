@@ -290,7 +290,10 @@ O que cada campo faz na bolha:
 
 `ChatQuote`: `{ messageId, senderName?, excerpt?, kind?, revoked? }`. O `excerpt` nunca é
 cortado para você — mande um trecho curto. `kind` (`'text'` ou um `ChatAttachmentKind`)
-dá o rótulo quando não há `excerpt` ("Foto", "Mensagem de voz"…).
+dá o rótulo quando não há `excerpt` ("Foto", "Mensagem de voz"…). Sem `senderName`, a
+citação mostra (e anuncia ao leitor de tela) o neutro "Em resposta a uma mensagem" /
+"Replying to a message" no lugar do autor — o `messageId` é só para `onQuoteClick` achar a
+original e nunca aparece na tela.
 
 `ChatMessageAction`: `{ label, onSelect?, disabled?, danger? }` ou `{ separator: true }`.
 
@@ -581,7 +584,8 @@ salvar, `onEditSubmit(message, text)` é chamado e, se rejeitar, o erro vai para
 ### Prompts sugeridos e estado vazio
 
 Com o transcript vazio, `suggestions` mostra botões com prompts prontos — tocar em um
-chama `onSend` com aquele texto. Sem sugestões, aparece o `EmptyState` padrão ("Comece a
+chama `onSend` com aquele texto pelo mesmo caminho do composer, então um `onSend` que
+rejeita cai em `onSendError` (nada de rejeição não tratada). Sem sugestões, aparece o `EmptyState` padrão ("Comece a
 conversa") ou o seu `emptyState`.
 
 ### Markdown nas respostas
@@ -619,7 +623,7 @@ uma tabela. Retornar uma string vira `Text`.
 | --- | --- | --- | --- |
 | `messages` | `readonly AIChatMessage[]` | — | O transcript, mais antigo primeiro. Nunca reordenado. |
 | `onSend` | `(text: string) => void \| Promise<void>` | — | Renderiza o composer e liga as sugestões. |
-| `onSendError` | `(error: unknown) => void` | — | Rejeição de `onSend` ou de `onEditSubmit`. O rascunho fica. |
+| `onSendError` | `(error: unknown) => void` | — | Rejeição de `onSend` (pelo composer ou por uma sugestão) ou de `onEditSubmit`. O rascunho fica. |
 | `onStop` | `() => void` | — | Com geração em curso, troca "Enviar" por "Parar". |
 | `onRegenerate` | `(message: AIChatMessage) => void` | — | "Gerar de novo" no último turno do assistente. |
 | `onEditSubmit` | `(message: AIChatMessage, text: string) => void \| Promise<void>` | — | Liga "Editar" nos turnos do usuário. |

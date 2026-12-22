@@ -107,13 +107,21 @@ SDK defaults: without `staleTime` everything is born stale, and the default `ret
 | `prefetchQuery(options)` | Same, but never throws. |
 | `refetch(key)` | Re-runs the stored `queryFn`, ignoring freshness. |
 | `isStale(key, staleTime?)` | Whether the data is stale or invalidated. |
-| `invalidateQueries(filters?)` | Marks as stale and refetches the keys with an active `useQuery`. |
+| `invalidateQueries(filters?)` | Marks as stale and refetches the keys with an active `useQuery`; a fetch already in flight for those keys is aborted and restarted. |
 | `cancelQueries(filters?)` | Aborts in-flight fetches; the state stays as it was. |
 | `removeQueries(filters?)` | Drops the keys from the cache, without refetching. |
 | `clear()` | `removeQueries()` over everything — for sign-out. |
 
 `filters` (`QueryFilters`) are `{ queryKey?, exact? }`: without `exact`, `queryKey`
 matches by prefix.
+
+!!! info "`invalidateQueries` does not join the in-flight fetch"
+    If an observed key is already fetching when you invalidate it, that fetch may have
+    left **before** the write that prompted the invalidation. So the `QueryClient` aborts
+    its `signal` and starts another one: the old answer never lands in the cache as fresh.
+    Whoever was awaiting the aborted fetch (a `fetchQuery`, the `useQuery` itself) gets the
+    new fetch's result, not an `AbortError` — even when the new one settles first. A key
+    with no active `useQuery` is only marked stale; its in-flight fetch carries on.
 
 !!! warning "`clear()` and `removeQueries()` do not refetch"
     A mounted screen that read the key goes back to `pending` and stays there until it
@@ -213,7 +221,8 @@ fetching), `isFetching`, `isSuccess`, `isError`, `isPlaceholderData`, `dataUpdat
 
 !!! tip "Forward the `signal`"
     The `queryFn`'s `signal` aborts when the fetch is cancelled (`cancelQueries`,
-    `removeQueries`, `clear`). Passed to `api.get`, it cancels the HTTP request too.
+    `removeQueries`, `clear`) or replaced by an `invalidateQueries`. Passed to `api.get`,
+    it cancels the HTTP request too.
 
 !!! note "`keepPreviousData`"
     `placeholderData: keepPreviousData` keeps the previous key's data on screen while the
@@ -292,9 +301,24 @@ booleans.
     ones, `MutateOptions`). `mutateAsync` returns the promise and rejects with the error —
     use it inside `try/catch`.
 
-!!! warning "`mutate` changes identity every render"
-    Do not put `mutate`/`mutateAsync` in a `useEffect` or `useCallback` dependency list:
-    they are recreated on every render.
+!!! tip "`mutate` and `mutateAsync` are stable"
+    Both keep their identity across renders and always run the options of the latest
+    render (read through a ref). You can put them in a `useEffect` or `useCallback`
+    dependency list without firing the effect on every render.
+
+When a hook callback throws, the rule is: a write that already happened does not become a
+failed write.
+
+| Who throws | Hook `onError` | Hook `onSettled` | `mutateAsync` | `error` / `status` |
+| --- | --- | --- | --- | --- |
+| `onSuccess` (after `mutationFn` resolved) | Does **not** run | Runs once | Rejects with the `onSuccess` error | That error / `'error'` |
+| `onSettled` (after success) | Does **not** run | Already ran (once) | Rejects with the `onSettled` error | That error / `'error'` |
+| `onError` (after `onMutate`/`mutationFn` failed) | Already ran | Runs anyway | Rejects with the `onError` error | That error / `'error'` |
+
+In every case the mutation `error` is **the same** error that rejects `mutateAsync` (the
+first one a callback threw; with no callback throwing, the write's error). The **per-call**
+`onError` of `mutate` gets that same error, since it only observes the `mutateAsync`
+promise.
 
 ### Optimistic list updates: `upsertById` and `removeById`
 
@@ -394,7 +418,7 @@ export function ProductPages() {
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `queryKey` | `QueryKey` | — (required) | Prefix; page and size are appended. |
-| `queryFn` | `(params: OffsetParams) => Promise<OffsetPage<T>>` | — (required) | Receives `page`, the size and, with `orderBy`, `order_by`/`ascending`. |
+| `queryFn` | `(params: OffsetParams, context: PageFetchContext) => Promise<OffsetPage<T>>` | — (required) | Receives `page`, the size and, with `orderBy`, `order_by`/`ascending`; the second argument carries the query's `signal`. |
 | `initialPage` | `number` | `1` | First page when uncontrolled. |
 | `page` / `onPageChange` | `number` / `(page) => void` | — | Controlled mode. |
 | `pageSize` | `number` | `20` | Page size. |
@@ -442,7 +466,7 @@ export function Feed() {
 }
 ```
 
-Options: `queryKey`, `queryFn` (receives `CursorParams`), `limit` (default `20`), `orderBy`,
+Options: `queryKey`, `queryFn` (receives `CursorParams` and `{ signal }`), `limit` (default `20`), `orderBy`,
 `ascending` (default `false`), plus `useQuery`'s except `select`, `placeholderData` and
 `initialData`. The result has `items` (every batch flattened), `pages`, `hasNextPage`,
 `isLoading`, `isFetchingNextPage`, `error`, `fetchNextPage` and `refetch`.
@@ -451,10 +475,39 @@ Options: `queryKey`, `queryFn` (receives `CursorParams`), `limit` (default `20`)
     The batches live in the cache under the key. `refetch` and `invalidateQueries` fetch
     only the first batch and replace the whole list.
 
-!!! info "Pagination `queryFn`s get no `signal`"
-    Unlike `useQuery`, the `queryFn` of `usePaginatedQuery` and `useCursorQuery` receives
-    only the page parameters, without a `signal`. Cancelling the query does not abort the
-    HTTP request.
+A `fetchNextPage` still in flight when the cached batches were swapped (a `refetch`, an
+`invalidateQueries`, a `setQueryData`) is **dropped**: it would continue a list that no
+longer exists, and appending it would bring duplicate items or holes. Just call
+`fetchNextPage` again. Unmounting the screen aborts the in-flight batch.
+
+### `PageFetchContext`: the pagination `signal`
+
+The `queryFn` of `usePaginatedQuery` and `useCursorQuery` gets a second argument,
+`PageFetchContext` (`{ signal }`). The page parameters stay alone in the first one, so they
+go straight into `params`; forward the `signal` to `api.get` and the HTTP request is
+cancelled along with it:
+
+```tsx
+import { createApiClient } from 'tempest-react-native-sdk/http';
+import { useCursorQuery, type CursorPage, type CursorParams, type PageFetchContext } from 'tempest-react-native-sdk/query';
+
+const api = createApiClient({ baseURL: 'https://api.exemplo.com', prefix: '/api' });
+
+type Product = { id: number; name: string };
+
+function fetchFeed(params: CursorParams, { signal }: PageFetchContext) {
+  return api.get<CursorPage<Product>>('/feed', { params, signal });
+}
+
+export function useFeed() {
+  return useCursorQuery<Product>({ queryKey: ['feed'], queryFn: fetchFeed });
+}
+```
+
+| Where the `signal` comes from | Aborts when |
+| --- | --- |
+| `usePaginatedQuery`, and the first batch of `useCursorQuery` | The query's `signal`: `cancelQueries`, `removeQueries`, `clear` or an `invalidateQueries` that restarts the fetch. |
+| `fetchNextPage` batches | The screen unmounts. |
 
 ### Envelope utilities
 
@@ -483,7 +536,12 @@ export function guards(body: unknown) {
   30 min `gcTime`, one retry for recoverable errors only, none for mutations.
 - `createQueryKeys` organizes keys; `useQuery` reads, `useMutation` writes,
   `invalidateQueries`/`setQueryData` update.
-- `usePaginatedQuery` for numbered pages, `useCursorQuery` for infinite lists.
+- `invalidateQueries` aborts and restarts the in-flight fetch of an observed key; whoever
+  awaited it gets the new result.
+- `mutate`/`mutateAsync` are stable; an error in `onSuccess`/`onSettled` does not call
+  `onError` and becomes the `error` that rejects `mutateAsync`.
+- `usePaginatedQuery` for numbered pages, `useCursorQuery` for infinite lists; both pass
+  `{ signal }` (`PageFetchContext`) as the second argument of `queryFn`.
 - `clear()` at sign-out; nothing refetches on its own after it, nor when coming back from
   the background.
 

@@ -159,12 +159,12 @@ export function dates(): string[] {
 ## Brazilian documents and phone numbers
 
 ```tsx
-import { formatCPF, formatCpf, formatPhone, formatPhoneBR, onlyDigits } from 'tempest-react-native-sdk/utils';
+import { formatCPF, formatPhone, formatPhoneBR, onlyDigits } from 'tempest-react-native-sdk/utils';
 
 export function masks(): string[] {
   return [
     formatCPF('12345678909'), // "123.456.789-09"
-    formatCpf('1234567'), // "123.456.7"
+    formatCPF('1234567'), // "123.456.7"
     formatPhone('1191234', { mobile: true }), // "(11) 91234"
     formatPhoneBR('11912345678'), // "(11) 91234-5678"
     onlyDigits('(11) 91234-5678'), // "11912345678"
@@ -174,7 +174,8 @@ export function masks(): string[] {
 
 | Function | What it does |
 | --- | --- |
-| `formatCPF` / `formatCpf` | The `XXX.XXX.XXX-XX` mask applied to partial digits. Two names for the same mask. |
+| `formatCPF` | The `XXX.XXX.XXX-XX` mask applied to partial digits. |
+| `formatCpf` | **Deprecated**: alias of `formatCPF` (identical output), kept for compatibility. Use `formatCPF`. |
 | `formatPhone(value, { mobile? })` | `(XX) XXXX-XXXX` or `(XX) XXXXX-XXXX` by length; with `mobile: true`, groups `5+4` from the first digit and inserts the missing `9`. |
 | `formatPhoneBR` | Length-based mask, without the `mobile` option. |
 | `onlyDigits` | Strips every non-digit. |
@@ -183,9 +184,10 @@ export function masks(): string[] {
     Without `mobile`, a half-typed mobile number renders as a landline (`(11) 9123-4`) and
     the hyphen jumps when the 11th digit arrives. With `mobile`, it stays put.
 
-Validation (`validateCPF`, `validateCNPJ`), the CNPJ and CEP masks (`formatCNPJ`,
-`formatCEP`) and the ready-made fields (`CPFInput`, `CNPJInput`, `CEPInput`) live in
-`/forms`.
+Validation (`validateCPF`, `validateCNPJ`), the CNPJ (numeric or alphanumeric) and CEP
+masks (`formatCNPJ`, `formatCEP`) and the ready-made fields (`CPFInput`, `CNPJInput`,
+`CEPInput`) live in `/forms`, which also re-exports `formatCPF`, `formatPhone` and
+`FormatPhoneOptions`.
 
 ## Strings
 

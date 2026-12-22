@@ -153,8 +153,8 @@ export function Providers({ children }: { children: ReactNode }) {
 | `useOne<T>` | `(resource, id, options?)` → `UseQueryResult<T>` | — |
 | `useCreate<T>` | `(resource, options?)` → mutation com `variables: unknown` | listas do recurso |
 | `useUpdate<T>` | `(resource, options?)` → mutation com `variables: { id, data }` | listas + o registro |
-| `useDelete<T>` | `(resource, options?)` → mutation com `variables: id` | listas do recurso |
-| `useDeleteMany<T>` | `(resource, options?)` → mutation com `variables: id[]` | listas do recurso |
+| `useDelete<T>` | `(resource, options?)` → mutation com `variables: id` | listas do recurso; **remove** o registro do cache |
+| `useDeleteMany<T>` | `(resource, options?)` → mutation com `variables: id[]` | listas do recurso; **remove** cada registro excluído do cache |
 
 Os `options` de `useList`/`useOne` são os do [`useQuery`](query.md#usequery) (sem
 `queryKey` e `queryFn`); os das mutations são os do [`useMutation`](query.md#usemutation)
@@ -235,10 +235,43 @@ export function PostEditor({ id }: { id: number | null }) {
 }
 ```
 
-!!! warning "Excluir não limpa o cache do detalhe"
-    `useDelete` e `useDeleteMany` invalidam só as listas. Uma tela de detalhe do registro
-    excluído que ainda esteja no cache continua mostrando o dado antigo até a chave
-    `oneQueryKey(resource, id)` ser invalidada ou removida.
+### Excluir tira o registro do cache
+
+No sucesso, `useDelete` remove a chave `oneQueryKey(resource, id)` do cache (além de
+invalidar as listas), e `useDeleteMany` faz o mesmo para cada id em `deleted`. Os ids em
+`failed` continuam no cache como estavam. Nenhuma tela lê de volta um registro excluído
+como se ainda existisse.
+
+!!! warning "Um `useOne` montado do registro excluído fica em `pending`"
+    Se a tela de detalhe daquele id ainda está montada, o `useOne` dela volta para o estado
+    vazio — `data` `undefined`, `status: 'pending'`, `isPending: true` — e **não** busca de
+    novo (é o `removeQueries`, igual ao TanStack Query). Sem nada a fazer, a tela fica em
+    "Carregando..." para sempre. Com `refetchInterval`, o próximo tique busca o id
+    excluído e cai no erro do servidor (um `404`, tipicamente). Saia da tela no
+    `onSuccess`:
+
+```tsx
+import { router } from 'expo-router';
+import { Button, Text, View } from 'react-native';
+
+import { useDelete, useOne } from 'tempest-react-native-sdk/data';
+
+type Post = { id: number; title: string };
+
+export function PostDetail({ id }: { id: number }) {
+  const post = useOne<Post>('posts', id);
+  const remove = useDelete<Post>('posts', { onSuccess: () => router.back() });
+
+  if (post.isPending) return <Text>Carregando...</Text>;
+
+  return (
+    <View>
+      <Text>{post.data?.title}</Text>
+      <Button title="Excluir" onPress={() => remove.mutate(id)} disabled={remove.isPending} />
+    </View>
+  );
+}
+```
 
 ### Excluir uma seleção: `useDeleteMany`
 
@@ -293,4 +326,6 @@ export function useRefreshPosts() {
 - `TempestDataProvider` vai dentro do `QueryProvider`.
 - `useList`/`useOne` leem; `useCreate`/`useUpdate`/`useDelete`/`useDeleteMany` escrevem e
   invalidam as listas (e o registro, no `useUpdate`).
+- `useDelete`/`useDeleteMany` removem do cache o `oneQueryKey` de cada registro excluído;
+  saia da tela de detalhe no `onSuccess`, porque o `useOne` dela fica em `pending`.
 - `listQueryKey`/`oneQueryKey` para mexer no cache à mão.

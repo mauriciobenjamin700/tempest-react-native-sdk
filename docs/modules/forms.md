@@ -88,7 +88,7 @@ export function ProfileForm() {
 | `resolver` | `Resolver<TValues>` | — | Valida tudo de uma vez (veja `zodResolver`). |
 | `mode` | `'onSubmit' \| 'onBlur' \| 'onChange' \| 'onTouched' \| 'all'` | `'onSubmit'` | Quando validar pela primeira vez. |
 | `reValidateMode` | `'onChange' \| 'onBlur' \| 'onSubmit'` | `'onChange'` | Quando revalidar depois do primeiro envio. |
-| `criteriaMode` | `'firstError' \| 'all'` | `'firstError'` | Repassado ao `resolver`. Cada campo guarda **uma** mensagem; com `zodResolver`, `'all'` deixa a última. |
+| `criteriaMode` | `'firstError' \| 'all'` | `'firstError'` | Repassado ao `resolver`. Com `zodResolver` e `'all'`, o erro do campo continua sendo o primeiro problema (`type`/`message`) e `types` lista todos. |
 | `context` | `unknown` | — | Repassado ao `resolver`. |
 
 | Retorno | O que faz |
@@ -104,10 +104,40 @@ export function ProfileForm() {
 | `reset(values?, { keepErrors?, keepDirty? })` / `resetField(name)` | Volta ao estado inicial. |
 | `setFocus(name)` / `getFieldState(name)` / `unregister(name)` | Foco, estado de um campo, remover campo. |
 
-!!! warning "`isValid` começa `true`"
-    `formState.isValid` quer dizer "nenhum erro agora", e reflete a última validação. Antes
-    de qualquer validação ele é `true`, mesmo com campo obrigatório vazio. Não use
-    `disabled={!isValid}` para travar o botão de envio: deixe o `handleSubmit` validar.
+### `isValid` e o botão de envio
+
+Como no react-hook-form, o formulário é validado **em silêncio** (sem mostrar erro nenhum)
+ao montar e depois de cada mudança de valor, e `formState.isValid` reflete essa validação.
+Um formulário com campo obrigatório vazio começa com `isValid: false`, então
+`disabled={!isValid}` impede o envio sem pintar o campo de vermelho antes da hora:
+
+```tsx
+import { FormField, FormProvider, useForm } from 'tempest-react-native-sdk/forms';
+import { Button, Input } from 'tempest-react-native-sdk/ui';
+
+export function NewsletterForm() {
+  const form = useForm<{ email: string }>({ defaultValues: { email: '' } });
+  const { isValid, isSubmitting } = form.formState;
+  return (
+    <FormProvider {...form}>
+      <FormField name="email" label="E-mail" rules={{ required: 'Informe o e-mail' }}>
+        <Input autoCapitalize="none" />
+      </FormField>
+      <Button
+        label="Assinar"
+        disabled={!isValid || isSubmitting}
+        onPress={form.handleSubmit((values) => console.log(values))}
+      />
+    </FormProvider>
+  );
+}
+```
+
+!!! warning "`isValid` não começa mais `true`"
+    Até a versão anterior, `isValid` era `true` antes da primeira validação, mesmo com
+    campo obrigatório vazio. Agora ele começa `false` e vira `true` assim que a validação
+    silenciosa do mount passa; um teste que esperava `true` logo no primeiro render precisa
+    esperar essa validação.
 
 !!! warning "Erro dentro do `onValid` sobe"
     Se `onValid` lançar, `handleSubmit` marca `isSubmitSuccessful: false` e relança o erro —
@@ -223,6 +253,7 @@ export function SubmitBar() {
   const form = useFormContext<Profile>();
   const { isDirty, isSubmitting } = useFormState();
   const name = useWatch({ name: 'name' });
+  if (!form) return null;
   return (
     <Button
       label={`Salvar ${String(name ?? '')}`}
@@ -233,14 +264,17 @@ export function SubmitBar() {
 }
 ```
 
-- `useFormContext()` — o formulário do `FormProvider` mais próximo.
+- `useFormContext()` — o formulário do `FormProvider` mais próximo, tipado
+  `UseFormReturn<T> | null`.
 - `useFormState({ control? })` — o `formState`, sem ser dono do formulário.
 - `useWatch({ name?, control?, defaultValue? })` — um valor (ou todos) e re-renderiza só
   quando essa fatia muda.
 
 !!! warning "`useFormContext` fora do provider"
-    Fora de um `FormProvider`, `useFormContext` devolve `null`, mas o tipo diz
-    `UseFormReturn`. Se o componente pode aparecer fora de um provider, trate o `null`.
+    Fora de um `FormProvider`, `useFormContext` devolve `null`, e o tipo
+    (`UseFormReturn<T> | null`) obriga a tratar isso, como o `if (!form) return null` do
+    exemplo (depois dos hooks, para não mudar a ordem deles). Código que contava com o
+    tipo não nulo passa a precisar dessa checagem.
 
 ## `useFieldArray`
 
@@ -352,14 +386,55 @@ export function checkOutsideForm(values: unknown) {
     recebe em tempo de execução a **saída** do `safeParse` (com `transform`/`coerce`
     aplicados). Se o schema transforma valores, converta o tipo no handler.
 
+### Todos os problemas do campo: `criteriaMode: 'all'`
+
+Com `criteriaMode: 'all'`, o `zodResolver` mantém o **primeiro** problema em
+`type`/`message` (o que o `FormField` mostra) e lista todos os problemas do campo em
+`FieldError.types` (`MultipleFieldErrors`), por código do zod; um código repetido vira
+array:
+
+```tsx
+import { z } from 'zod';
+import { useForm, zodResolver, type MultipleFieldErrors } from 'tempest-react-native-sdk/forms';
+
+const passwordSchema = z
+  .object({
+    password: z
+      .string()
+      .min(8, 'Mínimo de 8 caracteres')
+      .regex(/[0-9]/, 'Inclua um número'),
+    confirm: z.string(),
+  })
+  .refine((values) => values.password === values.confirm, { message: 'As senhas não conferem' });
+
+export function usePasswordForm() {
+  return useForm({
+    resolver: zodResolver(passwordSchema),
+    criteriaMode: 'all',
+    defaultValues: { password: '', confirm: '' },
+  });
+}
+
+export function passwordProblems(types: MultipleFieldErrors | undefined): string[] {
+  return Object.values(types ?? {}).flatMap((value) =>
+    typeof value === 'string' ? [value] : Array.isArray(value) ? value : []
+  );
+}
+```
+
+Para uma senha `'abc'`, `errors.password?.types` traz os dois problemas (o `min` e o
+`regex`), cada um sob o código que o zod deu, prontos para uma lista de requisitos.
+
 !!! note "Erro na raiz do objeto"
-    Um erro do zod sem caminho (um `refine` no objeto inteiro) fica na chave `'_root'` em
-    `errors`, não em `'root'` (a chave que `setError('root', ...)` usa).
+    Um erro do zod sem caminho (o `refine` no objeto inteiro do exemplo acima) fica em
+    `errors.root`, a mesma chave que `setError('root', ...)` escreve, então um só
+    `errors.root` mostra os dois. O `validateForm` continua usando `'_root'` nesse caso
+    (paridade com o web SDK).
 
 ## Campos brasileiros com máscara
 
 `CPFInput`, `CNPJInput`, `PhoneInput` e `CEPInput` são o `Input` de `/ui` com máscara e o
-teclado certo (numérico ou de telefone). O `onChange` recebe a string **mascarada**; `value`
+teclado certo (numérico, de telefone ou, no `CNPJInput`, de texto). O `onChange` recebe a string **mascarada**; `value`
 e `onChange` são opcionais para funcionar dentro do `FormField`, que injeta os dois.
 
 ```tsx
@@ -404,18 +479,24 @@ export function CustomerForm() {
 | Função | O que faz |
 | --- | --- |
 | `validateCPF(valor)` | Confere os dígitos verificadores; aceita com ou sem máscara; rejeita dígitos todos iguais. |
-| `validateCNPJ(valor)` | Idem para CNPJ numérico (14 dígitos). |
+| `validateCNPJ(valor)` | Idem para CNPJ, numérico ou alfanumérico, sem diferenciar maiúscula de minúscula. |
 | `formatCEP(valor)` | `00000-000`, progressivo para entrada parcial. |
-| `formatCNPJ(valor)` | `00.000.000/0000-00`, progressivo. |
-| `unmask(valor)` | Só os dígitos — use antes de enviar para a API. |
+| `formatCNPJ(valor)` | `00.000.000/0000-00`, progressivo; letras ficam em maiúscula (`12.ABC.345/01DE-35`). |
+| `unmask(valor)` | Tira a máscara: os dígitos, mais as letras de um CNPJ alfanumérico em maiúscula — use antes de enviar para a API. |
 
-!!! warning "CNPJ alfanumérico"
-    `validateCNPJ`, `formatCNPJ` e `CNPJInput` só aceitam dígitos. O CNPJ alfanumérico da
-    Receita Federal (com letras nas 12 primeiras posições) é rejeitado.
+!!! info "CNPJ alfanumérico"
+    `validateCNPJ`, `formatCNPJ`, `unmask` e `CNPJInput` aceitam o CNPJ alfanumérico da
+    Receita Federal (IN RFB 2.229/2024, letras nas 12 primeiras posições, por exemplo
+    `12.ABC.345/01DE-35`), sem diferenciar caixa: `formatCNPJ('12abc34501de35')` devolve
+    `12.ABC.345/01DE-35` e `unmask` devolve `12ABC34501DE35`. Os dois últimos caracteres
+    continuam numéricos, e um CNPJ só de dígitos valida como antes. Por isso o `CNPJInput`
+    abre o teclado de **texto** com `autoCapitalize="characters"`, não o numérico.
 
 !!! tip "Outras máscaras"
-    `formatCPF` e `formatPhone` estão em `tempest-react-native-sdk/utils`, junto com as
-    demais máscaras.
+    `formatCPF`, `formatPhone` e o tipo `FormatPhoneOptions` também saem de
+    `tempest-react-native-sdk/forms` (são as mesmas funções de `/utils`), então todas as
+    máscaras de formulário vêm de um import só. `formatCpf` de `/utils` é um alias
+    obsoleto de `formatCPF`.
 
 ## Dinheiro: `MoneyInput`, `useMoneyMask`, `centsFromDigits`
 
@@ -526,7 +607,9 @@ estão em `VIACEP_MESSAGES`.
 
 !!! info "Rede"
     O hook não lança: falha de rede ou resposta não-OK vira `errorCode: 'unavailable'`. Um
-    CEP com menos de 8 dígitos vira `'invalid'` sem fazer requisição.
+    CEP com menos de 8 dígitos vira `'invalid'` sem fazer requisição. Toda busca que falha
+    (`invalid`, `not-found`, `unavailable`) limpa `data`, então o formulário nunca mostra o
+    endereço do CEP anterior ao lado do erro.
 
 ## Erros da API nos campos: `applyApiFieldErrors`
 
@@ -605,7 +688,9 @@ export const standaloneControl = createFormControl<{ q: string }>({ defaultValue
 | `useFieldArray` | Listas dinâmicas |
 | `useZodForm` / `zodResolver` / `validateForm` | Validação com schema zod |
 | `CPFInput` / `CNPJInput` / `PhoneInput` / `CEPInput` | Campos brasileiros com máscara |
-| `validateCPF` / `validateCNPJ` / `unmask` | Validar e limpar documentos |
+| `validateCPF` / `validateCNPJ` / `unmask` | Validar e limpar documentos (CNPJ numérico ou alfanumérico) |
+| `formState.isValid` | Validação silenciosa desde o mount: `disabled={!isValid}` funciona |
+| `criteriaMode: 'all'` + `FieldError.types` | Todos os problemas de um campo |
 | `MoneyInput` / `useMoneyMask` | Valor em centavos, estilo app de banco |
 | `useViaCEP` | Endereço a partir do CEP |
 | `applyApiFieldErrors` | Erros do backend nos campos certos |

@@ -18,7 +18,9 @@ npx expo install expo-notifications
     - **Android in Expo Go cannot obtain a remote push token**: make a *development
       build* (`npx expo run:android` or `npx eas-cli@latest build --profile development`).
     - **Emulators and simulators cannot obtain a token**: test remote push on a physical
-      device. `subscribe()` rejects with the `expo-notifications` error in those cases.
+      device. In those cases (and without a `projectId`), `ExpoPushClient.subscribe()`
+      rejects with `PushTokenUnavailableError` (the original error on `cause`), and the
+      hook puts that error on `error`.
     - The Expo token (`tokenType: 'expo'`, the default) needs the EAS `projectId`. By
       default it comes from the app config (`extra.eas.projectId`, written by
       `npx eas-cli@latest init`); pass `projectId` when it is not there.
@@ -44,7 +46,11 @@ npx expo install expo-notifications
 ```tsx
 import { Linking, Text, View } from 'react-native';
 
-import { PushPermissionDeniedError, usePushSubscription, type PushToken } from 'tempest-react-native-sdk/push';
+import {
+  PushTokenUnavailableError,
+  usePushSubscription,
+  type PushToken,
+} from 'tempest-react-native-sdk/push';
 import { Button } from 'tempest-react-native-sdk/ui';
 
 async function saveToken(token: PushToken): Promise<void> {
@@ -70,36 +76,33 @@ export function PushSettings() {
 
   if (!push.supported) return <Text>Push não disponível nesta plataforma.</Text>;
 
-  async function enable() {
-    try {
-      await push.subscribe();
-    } catch (error) {
-      if (error instanceof PushPermissionDeniedError) {
-        await Linking.openSettings();
-      }
-    }
-  }
-
   return (
     <View style={{ gap: 8 }}>
       <Text>Permissão: {push.permission}</Text>
       {push.permission === 'denied' ? (
-        <Text>Ative as notificações nos ajustes do sistema.</Text>
+        <Button label="Abrir ajustes do sistema" onPress={() => void Linking.openSettings()} />
       ) : null}
-      {push.error ? <Text>{push.error.message}</Text> : null}
+      {push.error instanceof PushTokenUnavailableError ? (
+        <Text>Este aparelho não recebe push (Expo Go no Android ou simulador).</Text>
+      ) : push.error ? (
+        <Text>{push.error.message}</Text>
+      ) : null}
       {push.subscribed ? (
-        <Button label="Desativar notificações" disabled={push.loading} onPress={() => void push.unsubscribe().catch(() => undefined)} />
+        <Button label="Desativar notificações" disabled={push.loading} onPress={() => void push.unsubscribe()} />
       ) : (
-        <Button label="Ativar notificações" disabled={push.loading} onPress={() => void enable()} />
+        <Button label="Ativar notificações" disabled={push.loading} onPress={() => void push.subscribe()} />
       )}
     </View>
   );
 }
 ```
 
-!!! warning "`subscribe` and `unsubscribe` reject"
-    Both store the error in `error` **and** rethrow it. Always handle the promise
-    (`try/catch` or `.catch`), or the error becomes an *unhandled rejection*.
+!!! info "`subscribe` and `unsubscribe` never reject"
+    Both resolve once settled and expose the failure **only** on `error`, so
+    `onPress={() => void push.subscribe()}` is safe: no *unhandled rejection* and no
+    `try/catch` to write. To react to the kind of error, check `push.error` in the render
+    (like the `instanceof PushTokenUnavailableError` above). Up to the previous version they
+    also rethrew; an old `try/catch` around them no longer catches anything.
 
 ### Result (`UsePushSubscriptionResult`)
 
@@ -110,9 +113,9 @@ export function PushSettings() {
 | `subscribed` | `boolean` | A token is registered on this device. |
 | `token` | `PushToken \| null` | Native addition: the registered token. |
 | `loading` | `boolean` | `subscribe`/`unsubscribe` in flight. |
-| `error` | `Error \| null` | Last `subscribe`/`unsubscribe` error. |
-| `subscribe()` | `() => Promise<void>` | Asks permission, gets the token, calls `onSubscribe`. |
-| `unsubscribe()` | `() => Promise<void>` | Calls `onUnsubscribe` and unregisters the device. |
+| `error` | `Error \| null` | Last `subscribe`/`unsubscribe` error (the only place a failure shows up). |
+| `subscribe()` | `() => Promise<void>` | Asks permission, gets the token, calls `onSubscribe`. Never rejects; on failure `subscribed` stays `false` on a device that was not subscribed. |
+| `unsubscribe()` | `() => Promise<void>` | Calls `onUnsubscribe` and unregisters the device. Never rejects; `subscribed` turns `false` whenever the device was released, even when the backend call failed. |
 | `refresh()` | `() => Promise<void>` | Re-reads permission and subscription (e.g. back from Settings). |
 
 On mount the hook restores `subscribed`/`token` when this device subscribed before and the
@@ -232,10 +235,10 @@ It comes from `tempest-react-native-sdk/hooks` and pairs with `NotificationCente
 
 Returns `{ items, unreadCount, add, markRead, markUnread, markAllRead, remove, clear }`.
 
-!!! warning "Stable `onChange`"
-    Declare `onChange` outside the component (or with `useCallback`). Every handler
-    depends on its identity: an inline arrow changes `add` and friends on every render, and
-    a `useEffect` that calls `add` starts looping.
+!!! tip "An inline `onChange` is safe"
+    The hook reads `onChange` through a ref, always the latest render's version. An inline
+    arrow does not change the identity of `add`, `markRead`, `remove` and friends, so a
+    `useEffect` that depends on `add` does not loop (*Maximum update depth exceeded*).
 
 ## Imperative version: `ExpoPushClient`
 
@@ -277,7 +280,7 @@ export async function logoutPush(): Promise<void> {
 | `ExpoPushClient.isSupported()` | `boolean` | Static; same as `isPushSupported()`. |
 | `getPermission()` | `Promise<PushPermission>` | Current permission, without asking. |
 | `requestPermission()` | `Promise<PushPermission>` | Creates the channel (Android) and asks. Throws `PushUnsupportedError` off Android/iOS. |
-| `subscribe()` | `Promise<PushToken>` | Permission + token + `onSubscribe`. |
+| `subscribe()` | `Promise<PushToken>` | Permission + token + `onSubscribe`. Throws `PushTokenUnavailableError` without a token. |
 | `getSubscription()` | `Promise<PushToken \| null>` | Token in memory, or recovered on a *cold start* when the device was subscribed. |
 | `isSubscribed()` | `Promise<boolean>` | Permission granted **and** a token. |
 | `unsubscribe()` | `Promise<boolean>` | `onUnsubscribe`, then **always** unregisters. `false` when there was no token. |
@@ -286,6 +289,17 @@ export async function logoutPush(): Promise<void> {
 re-registers the device. So the client keeps a durable flag in `storage`: reading the state
 never creates a subscription, and `unsubscribe` fetches the token even without the flag,
 so a logout always releases the device.
+
+### When `onSubscribe` fails
+
+Asking for the token already registers the device for remote push. So when `onSubscribe`
+fails on a device that was **not** subscribed before the call, `subscribe` rolls the
+registration back (`unregisterForNotificationsAsync`, best effort) and clears the
+"subscribed" flag: the device does not keep receiving push the backend never stored while
+the client reports not subscribed. On a device that **was** already subscribed (token in
+memory or the flag set, the re-`subscribe` on app launch that refreshes the token), a
+transient backend failure keeps the registration and the flag: a 503 does not silently
+unsubscribe anyone. Either way the `onSubscribe` error comes through unwrapped.
 
 `mapPushPermission(response)` converts the `expo-notifications` response into a
 `PushPermission`; iOS provisional authorization counts as `'granted'`.
@@ -296,10 +310,12 @@ so a logout always releases the device.
 | --- | --- | --- |
 | `PushUnsupportedError` | `requestPermission`/`subscribe` off Android/iOS. | — |
 | `PushPermissionDeniedError` | The user denied the permission in `subscribe`. | — |
+| `PushTokenUnavailableError` | `subscribe` could not get a token: Expo Go on Android (SDK 53+), iOS simulator, a build without an EAS `projectId`, missing FCM/APNs credentials or no network. | `tokenType` (`'expo' \| 'device'`), `cause` (the original `expo-notifications` error) |
 | `PushUnsubscribeError` | `onUnsubscribe` failed. The device was unregistered anyway. | `token`, `deviceUnsubscribed`, `cause` |
 
-Errors from `expo-notifications` itself (Expo Go on Android, simulator, missing
-`projectId`) come through unwrapped. The three classes' messages are fixed in PT-BR.
+A failure to get the token no longer comes through raw: it is wrapped in
+`PushTokenUnavailableError`, with the original `expo-notifications` error on `cause`. The
+four classes' messages are fixed in PT-BR.
 
 ## Recap
 
@@ -307,7 +323,11 @@ Errors from `expo-notifications` itself (Expo Go on Android, simulator, missing
   device.
 - `usePushSubscription({ onSubscribe, onUnsubscribe })` handles permission, token and
   state.
-- Handle the rejection of `subscribe`/`unsubscribe`.
+- The hook's `subscribe`/`unsubscribe` never reject: read the failure on `error`.
+- `PushTokenUnavailableError` = this device/build gives no token (Expo Go on Android,
+  simulator, no `projectId`).
+- `onSubscribe` failed on a new device? The registration is rolled back; on an already
+  subscribed one, it is kept.
 - `configureForegroundNotifications` once, or Android hides the notification.
 - `usePushNotificationListeners` + `useNotificationInbox` + `NotificationCenter` = an
   in-app inbox.

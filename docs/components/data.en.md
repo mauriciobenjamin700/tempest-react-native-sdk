@@ -781,17 +781,18 @@ export function CodeSample() {
 | `maxHeight` | `number` or a percentage (`"50%"`) | — | Caps the height; the body scrolls past it. |
 | `wrap` | `boolean` | `false` | Wraps long lines instead of scrolling sideways. |
 | `label` | `string` | language or file name | Accessible name of the region. |
-| `locale` | `'pt-BR' \| 'en'` | — | Language of the copy button and the region name. |
+| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Language of the copy button and the region name — both follow the same value. |
 | `style` | `StyleProp<ViewStyle>` | — | Container style. |
 
 The known languages (`CodeLanguage`) are `typescript`, `javascript`, `tsx`, `jsx`,
 `json`, `css`, `html`, `bash`, `python` and `sql`, with aliases such as `ts`, `js`, `sh`,
 `shell`, `py`, `xml` and `scss`. `Token` and `TokenKind` describe the tokenizer output.
 
-!!! warning "Pass `locale` explicitly"
-    Without `locale`, the region name comes out in Portuguese but the copy button keeps
-    the `CopyButton` default, which is English ("Copy"). To avoid mixing languages,
-    always pass `locale`.
+!!! info "One `locale` for the whole block"
+    `CodeBlock` forwards its `locale` (default `'pt-BR'`) to the `CopyButton`, so the
+    region name and the copy button never mix languages. In an English app, pass
+    `locale="en"`: without it, the button now says "Copiar" (it used to inherit the
+    `CopyButton`'s "Copy").
 
 !!! tip "Copying uses `expo-clipboard`"
     The button is a `CopyButton`, which is already one of the SDK's required peers.
@@ -1147,11 +1148,15 @@ Operators offered per type (the first one is the default):
 `filtersToSearchParams(filters)` serializes one param per filter
 (`field=operator:value`, with `|` between the values of `between`/`in`), and
 `filtersFromSearchParams(params, fields)` reads them back, dropping anything that does
-not parse or names an unknown field. Both work with `URLSearchParams`, which Expo
-installs as a global polyfill.
+not parse or names an unknown field.
+
+Both speak Expo Router's language: `filtersFromSearchParams` takes the object from
+`useLocalSearchParams()` directly (a repeated param arrives as an array), and
+`filtersToSearchParams(filters, { format: 'object' })` returns an object ready for
+`router.setParams`, with a repeated field as an array.
 
 ```tsx
-import { type Href, router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import {
   type Filter,
   FilterBar,
@@ -1165,32 +1170,33 @@ const FIELDS: FilterField[] = [
   { name: 'customer', label: 'Customer', type: 'text' },
 ];
 
-function toSearchParams(raw: Record<string, string | string[] | undefined>): URLSearchParams {
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(raw)) {
-    for (const item of Array.isArray(value) ? value : value === undefined ? [] : [value]) {
-      params.append(key, item);
-    }
-  }
-  return params;
-}
+const NO_FILTERS = Object.fromEntries(FIELDS.map((field) => [field.name, undefined]));
 
 export function LinkedOrders() {
-  const raw = useLocalSearchParams();
-  const filters = filtersFromSearchParams(toSearchParams(raw), FIELDS);
+  const filters = filtersFromSearchParams(useLocalSearchParams(), FIELDS);
 
   const apply = (next: Filter[]): void => {
-    router.replace(`/orders?${filtersToSearchParams(next).toString()}` as Href);
+    router.setParams({ ...NO_FILTERS, ...filtersToSearchParams(next, { format: 'object' }) });
   };
 
   return <FilterBar fields={FIELDS} value={filters} onChange={apply} locale="en" />;
 }
 ```
 
-!!! warning "`useLocalSearchParams` returns an object, not `URLSearchParams`"
-    Expo Router hands the params over as `Record<string, string | string[]>`. The
-    `toSearchParams` helper above converts the object while keeping repeated fields
-    (`status=eq:paid&status=eq:late` are two filters).
+!!! warning "`router.setParams` merges, it does not replace"
+    `setParams` merges the new object into the current params. Without `NO_FILTERS`
+    (every field set to `undefined`), a filter the user removed would stay in the route.
+
+| Call | Returns |
+| --- | --- |
+| `filtersToSearchParams(filters)` | `URLSearchParams` — to build a URL (`?${params.toString()}`), a shared link or a `fetch`. |
+| `filtersToSearchParams(filters, { format: 'object' })` | `Record<string, string \| string[]>` — for `router.setParams` or the `params` of an `Href`. |
+| `filtersFromSearchParams(params, fields)` | `Filter[]` — `params` is `URLSearchParams` or `FilterRouteParams`. |
+
+`FilterRouteParams` (`Record<string, string | string[] | undefined>`) is the shape of
+`useLocalSearchParams()`; `FiltersToSearchParamsOptions` types the second argument
+(`format?: 'searchParams' | 'object'`, default `'searchParams'`). Both are exported from
+`tempest-react-native-sdk/ui`.
 
 ### `filtersToQueryParams` — filtering on the server
 

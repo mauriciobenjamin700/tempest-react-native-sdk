@@ -139,9 +139,9 @@ export function FinancePanel() {
 
 | Campo | Tipo | Descrição |
 | --- | --- | --- |
-| `allowed` | `boolean` | Se a ação é permitida. `false` enquanto pendente. |
+| `allowed` | `boolean` | Se a ação é permitida. `false` enquanto pendente (`isLoading: true`) ou quando a checagem falhou; `true` sem provider. |
 | `isLoading` | `boolean` | `true` enquanto a checagem não resolveu. |
-| `reason` | `string \| undefined` | Motivo, normalmente quando negado. |
+| `reason` | `string \| undefined` | Motivo, normalmente quando negado. Traz a mensagem do erro quando a checagem lança ou rejeita. |
 
 `CanParams` (aceito por `useCan`, `<Can>` e `control.can`):
 
@@ -158,8 +158,8 @@ Comportamentos que valem saber:
 - Uma resposta só vale para os parâmetros e o `control` que a produziram. No primeiro
   render depois de mudar o recurso, o hook volta a `{ allowed: false, isLoading: true }`
   — nunca mostra o resultado do recurso anterior.
-- Se a estratégia rejeitar, o resultado é `allowed: false` com a mensagem do erro em
-  `reason`.
+- Se a estratégia rejeitar, **ou lançar de forma síncrona** dentro de `can`, o resultado é
+  `allowed: false` com a mensagem do erro em `reason`; a exceção nunca escapa do efeito.
 
 !!! info "Até checagem síncrona passa por um render pendente"
     A checagem roda num efeito, então o primeiro render é sempre pendente — mesmo com

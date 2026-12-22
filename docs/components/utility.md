@@ -184,10 +184,35 @@ export function TermsLink() {
 
 Recebe as props do `Link` do Expo Router, com `href` obrigatório e em string.
 
-!!! warning "`onPress` próprio é ignorado"
-    O componente define o próprio `onPress` para abrir o navegador, por cima do que você
-    passar. Para registrar o clique, envolva o link num `Pressable` seu ou chame
-    `openBrowserAsync` do `expo-web-browser` diretamente.
+O seu `onPress` roda **primeiro**, com o evento do toque — bom lugar para registrar o
+clique. Chamar `event.preventDefault()` nele cancela a ação padrão: no nativo o navegador
+do app não abre, e na web o link não navega.
+
+```tsx
+import { Linking } from 'react-native';
+import { ExternalLink, ThemedText } from 'tempest-react-native-sdk/ui';
+
+export function TrackedTermsLink({ onOpen }: { onOpen: (url: string) => void }) {
+  return (
+    <ExternalLink href="https://example.com/termos" onPress={() => onOpen('https://example.com/termos')}>
+      <ThemedText type="link">Termos de uso</ThemedText>
+    </ExternalLink>
+  );
+}
+
+export function SystemBrowserLink() {
+  return (
+    <ExternalLink
+      href="https://example.com/ajuda"
+      onPress={(event) => {
+        event.preventDefault();
+        void Linking.openURL('https://example.com/ajuda');
+      }}>
+      <ThemedText type="link">Abrir no navegador do sistema</ThemedText>
+    </ExternalLink>
+  );
+}
+```
 
 ### `Image`
 
@@ -405,9 +430,11 @@ com formulário no rodapé, use o `KeyboardAvoidingView` do React Native.
 ## Recapitulando
 
 - `CopyButton`, `RelativeTime`, `Money` e `TruncateText` formatam e exibem; fixe o
-  `locale` do `CopyButton` e do `CodeBlock`.
+  `locale` do `CopyButton` e do `CodeBlock` (o do `CodeBlock` vale também para o botão de
+  copiar dele).
 - `RelativeTime` só se atualiza com `updateEvery` ou `now`.
 - `Image` precisa de tamanho; `QRCode` é preto no branco e lança `QRCapacityError` quando
   o conteúdo não cabe.
 - `For`, `ConditionalWrapper` e `ErrorText` são lógicos e não impõem visual.
-- `Collapsible` abre e fecha uma seção; `ExternalLink` abre URLs no navegador do app.
+- `Collapsible` abre e fecha uma seção; `ExternalLink` abre URLs no navegador do app,
+  depois do seu `onPress` (que pode cancelar com `event.preventDefault()`).

@@ -285,11 +285,39 @@ export function RouteEstimate({ origin, destination }: { origin: Coordinate; des
 }
 ```
 
-!!! warning "Failures are a plain `Error`"
-    A network error throws `Error('OSRM request failed: …')` (with `cause`) and a
-    response with no route throws `Error('OSRM returned no route (code: …)')`. There is no
-    dedicated class for `instanceof`; the example above falls back to the offline
-    estimate on any failure.
+### Errors — `RoutingError`
+
+Every `route()` failure rejects with `RoutingError`, so you tell the cases apart with
+`instanceof` and read the fields instead of parsing the message:
+
+| Situation | `status` | `code` | `cause` |
+| --- | --- | --- | --- |
+| Network failure (no response) | `undefined` | — | original `fetch` error |
+| Non-2xx response (OSRM sends `NoRoute` as a 400; a proxy's HTML page included) | HTTP | OSRM `code`, if the body has one | — |
+| Body that isn't JSON | HTTP | — | parse error |
+| 2xx without a route (`code` other than `Ok`) | HTTP | OSRM `code` | — |
+
+```tsx
+import { createOSRMBackend, estimateTravel, RoutingError, type Coordinate } from 'tempest-react-native-sdk/geo';
+
+const backend = createOSRMBackend({ baseUrl: 'https://osrm.my-company.com' });
+
+export async function routeOrEstimate(origin: Coordinate, destination: Coordinate) {
+  try {
+    return await backend.route(origin, destination, { mode: 'car' });
+  } catch (error) {
+    if (error instanceof RoutingError && error.code === 'NoRoute') {
+      return null;
+    }
+    return estimateTravel(origin, destination, 'car');
+  }
+}
+```
+
+!!! tip "No route is not the same as server down"
+    `code === 'NoRoute'` says the points aren't connected by streets: a straight-line
+    estimate would mislead the user. `status === undefined` (network) or `status >= 500`
+    are transient, and falling back to `estimateTravel` keeps the screen useful.
 
 ## Current position — `useGeolocation`
 
@@ -582,7 +610,7 @@ Latitude is clamped to ±85.05° before projecting (the tile-map limit).
 
 ## Live trip — `LiveRouteMap`
 
-A trip-tracking map: dashed planned route, solid traveled trail, animated vehicle with
+A trip-tracking map: dashed planned route, solid traveled trail, vehicle that glides between positions with
 heading, pickup points that open a panel on tap, "follow" mode and a **Recenter** button.
 Drawn with `react-native-svg` and `react-native-gesture-handler`.
 
@@ -599,13 +627,14 @@ Drawn with `react-native-svg` and `react-native-gesture-handler`.
 | `padding` | `number` | `32` | Margin of the initial framing |
 | `label` | `string` | `'Mapa da viagem'` | Accessible name of the region |
 | `recenterLabel` | `string` | `'Recentralizar'` | Text of the button that resumes following after a drag |
-| `closeLabel` | `string` | `'Fechar'` | Close button of a marker panel |
+| `closeLabel` | `string` | `'Fechar'` | Close button of a marker panel. On Android, system back also closes it |
 | `kindLabels` | `Partial<Record<LiveRouteMarkerKind, string>>` | `origem`, `parada`, `destino` | Spoken name per kind |
 | `visitedLabel` | `string` | `'visita concluída'` | Accessible suffix of a `visited` marker |
 | `markerScale` | `number` | `1` | Glyph size multiplier (hit target stays ≥ 44 px) |
+| `animationMs` | `number` | `600` | Duration of the vehicle glide between two positions. `0` jumps |
 | `showScale` | `boolean` | `true` | Scale bar |
 | `tileUrl` / `tileAttribution` / `tileMaxZoom` | `string` / `string` / `number` | — / — / `19` | Tiles from your own server |
-| `onMarkerOpenChange` | `(id: string \| null) => void` | — | A marker panel opened (`id`) or closed (`null`) |
+| `onMarkerOpenChange` | `(id: string \| null) => void` | — | A marker panel opened (`id`) or closed (`null`, Android back included) |
 | `roads` | `RoadGraph<E>` | — | Road graph: draws the streets and snaps vehicle and trail onto them |
 | `onMatch` | `(match: MatchedFix<E> \| null) => void` | — | Each new snapped vehicle position (only with `roads`) |
 | `style` | `StyleProp<ViewStyle>` | — | Container style |
@@ -718,9 +747,17 @@ export function TripScreen({ position, heading, updatedAt }: { position: Coordin
     VoiceOver announcement on iOS. With no route, markers or vehicle, the map shows the
     PT-BR text "Sem rota para mostrar ainda.".
 
-!!! warning "`animationMs` has no effect yet"
-    The `animationMs` prop exists in the `LiveRouteMapProps` type, but the current version
-    doesn't read it. Don't rely on it to tune the vehicle animation.
+!!! info "The vehicle glides"
+    On each new position the vehicle glides there for `animationMs` (600 ms by default),
+    turning its heading along the shortest arc. With "Reduce motion" on in the system
+    (iOS/Android) it jumps straight there, with nothing for you to do; `animationMs={0}`
+    turns it off for everyone. The animation runs on the JS thread and doesn't need
+    `react-native-reanimated`.
+
+!!! tip "Android back closes the panel"
+    With a marker panel open, the Android back button/gesture closes the panel (and calls
+    `onMarkerOpenChange(null)`) instead of leaving the screen. With the panel closed, back
+    goes to the navigator as usual.
 
 ### Legend — `LiveRouteMapLegend`
 

@@ -107,13 +107,21 @@ Métodos do `QueryClient`:
 | `prefetchQuery(options)` | Igual, mas nunca lança. |
 | `refetch(key)` | Roda de novo o `queryFn` guardado, ignorando frescor. |
 | `isStale(key, staleTime?)` | Se o dado está velho ou invalidado. |
-| `invalidateQueries(filters?)` | Marca como velho e busca de novo as chaves com um `useQuery` ativo. |
+| `invalidateQueries(filters?)` | Marca como velho e busca de novo as chaves com um `useQuery` ativo; uma busca já em voo nessas chaves é abortada e recomeçada. |
 | `cancelQueries(filters?)` | Aborta as buscas em andamento; o estado fica como estava. |
 | `removeQueries(filters?)` | Tira as chaves do cache, sem buscar de novo. |
 | `clear()` | `removeQueries()` em tudo — para o logout. |
 
 Os `filters` (`QueryFilters`) são `{ queryKey?, exact? }`: sem `exact`, `queryKey` casa
 por prefixo.
+
+!!! info "`invalidateQueries` não aproveita a busca em voo"
+    Se uma chave observada já está buscando quando você invalida, essa busca pode ter
+    saído **antes** da escrita que motivou a invalidação. Por isso o `QueryClient` aborta
+    o `signal` dela e começa outra: a resposta antiga nunca entra no cache como fresca.
+    Quem estava esperando a busca abortada (um `fetchQuery`, o próprio `useQuery`) recebe
+    o resultado da nova, e não um `AbortError` — mesmo que a nova termine antes. Chave sem
+    `useQuery` ativo só é marcada como velha; a busca em voo dela segue normalmente.
 
 !!! warning "`clear()` e `removeQueries()` não buscam de novo"
     Uma tela montada que lia a chave volta para `pending` e fica assim até remontar, mudar
@@ -211,7 +219,8 @@ buscando), `isFetching`, `isSuccess`, `isError`, `isPlaceholderData`, `dataUpdat
 
 !!! tip "Repasse o `signal`"
     O `signal` do `queryFn` aborta quando a busca é cancelada (`cancelQueries`,
-    `removeQueries`, `clear`). Passado ao `api.get`, ele também cancela a requisição HTTP.
+    `removeQueries`, `clear`) ou substituída por um `invalidateQueries`. Passado ao
+    `api.get`, ele também cancela a requisição HTTP.
 
 !!! note "`keepPreviousData`"
     `placeholderData: keepPreviousData` mantém o dado da chave anterior na tela enquanto a
@@ -290,9 +299,24 @@ O resultado (`UseMutationResult`) tem `mutate(variables, callbacks?)`,
     `MutateOptions`). `mutateAsync` devolve a promise e rejeita com o erro — use dentro de
     `try/catch`.
 
-!!! warning "`mutate` muda de identidade a cada render"
-    Não coloque `mutate`/`mutateAsync` na lista de dependências de um `useEffect` ou
-    `useCallback`: eles são recriados a cada render.
+!!! tip "`mutate` e `mutateAsync` são estáveis"
+    Os dois mantêm a identidade entre renders e sempre rodam as opções do render mais
+    recente (lidas por ref). Pode colocá-los na lista de dependências de um `useEffect`
+    ou `useCallback` sem disparar o efeito a cada render.
+
+Quando um callback do hook lança, a regra é: a escrita que já aconteceu não vira falha
+de escrita.
+
+| Quem lança | `onError` do hook | `onSettled` do hook | `mutateAsync` | `error` / `status` |
+| --- | --- | --- | --- | --- |
+| `onSuccess` (depois de `mutationFn` resolver) | **Não** roda | Roda uma vez | Rejeita com o erro do `onSuccess` | Esse erro / `'error'` |
+| `onSettled` (depois do sucesso) | **Não** roda | Já rodou (uma vez) | Rejeita com o erro do `onSettled` | Esse erro / `'error'` |
+| `onError` (depois de `onMutate`/`mutationFn` falhar) | Já rodou | Roda mesmo assim | Rejeita com o erro do `onError` | Esse erro / `'error'` |
+
+Em todos os casos o `error` da mutation é **o mesmo** erro que rejeita o `mutateAsync`
+(o primeiro que um callback lançou; sem callback lançando, o erro da escrita). O
+`onError` **por chamada** do `mutate` recebe esse mesmo erro, porque ele só observa a
+promise do `mutateAsync`.
 
 ### Atualização otimista em listas: `upsertById` e `removeById`
 
@@ -392,7 +416,7 @@ export function ProductPages() {
 | Opção | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
 | `queryKey` | `QueryKey` | — (obrigatório) | Prefixo; a página e o tamanho são acrescentados. |
-| `queryFn` | `(params: OffsetParams) => Promise<OffsetPage<T>>` | — (obrigatório) | Recebe `page`, o tamanho e, com `orderBy`, `order_by`/`ascending`. |
+| `queryFn` | `(params: OffsetParams, context: PageFetchContext) => Promise<OffsetPage<T>>` | — (obrigatório) | Recebe `page`, o tamanho e, com `orderBy`, `order_by`/`ascending`; o segundo argumento traz o `signal` da query. |
 | `initialPage` | `number` | `1` | Página inicial quando não controlado. |
 | `page` / `onPageChange` | `number` / `(page) => void` | — | Modo controlado. |
 | `pageSize` | `number` | `20` | Tamanho da página. |
@@ -440,7 +464,7 @@ export function Feed() {
 }
 ```
 
-Opções: `queryKey`, `queryFn` (recebe `CursorParams`), `limit` (padrão `20`), `orderBy`,
+Opções: `queryKey`, `queryFn` (recebe `CursorParams` e `{ signal }`), `limit` (padrão `20`), `orderBy`,
 `ascending` (padrão `false`), mais as do `useQuery` exceto `select`, `placeholderData` e
 `initialData`. O resultado tem `items` (todos os lotes achatados), `pages`, `hasNextPage`,
 `isLoading`, `isFetchingNextPage`, `error`, `fetchNextPage` e `refetch`.
@@ -449,10 +473,39 @@ Opções: `queryKey`, `queryFn` (recebe `CursorParams`), `limit` (padrão `20`),
     Os lotes vivem no cache sob a chave. `refetch` e `invalidateQueries` buscam só o
     primeiro lote e substituem a lista inteira.
 
-!!! info "Os `queryFn` de paginação não recebem `signal`"
-    Diferente do `useQuery`, o `queryFn` do `usePaginatedQuery` e do `useCursorQuery`
-    recebe só os parâmetros de página, sem `signal`. Cancelar a query não aborta a
-    requisição HTTP.
+Um `fetchNextPage` que ainda estava em voo quando os lotes em cache foram trocados (um
+`refetch`, um `invalidateQueries`, um `setQueryData`) é **descartado**: ele continuaria
+uma lista que não existe mais, e acrescentá-lo traria itens duplicados ou buracos. Basta
+chamar `fetchNextPage` de novo. Desmontar a tela aborta o lote em voo.
+
+### `PageFetchContext`: o `signal` da paginação
+
+O `queryFn` do `usePaginatedQuery` e do `useCursorQuery` recebe um segundo argumento,
+`PageFetchContext` (`{ signal }`). Os parâmetros de página continuam sozinhos no
+primeiro, para irem direto em `params`; repasse o `signal` ao `api.get` e a requisição
+HTTP é cancelada junto:
+
+```tsx
+import { createApiClient } from 'tempest-react-native-sdk/http';
+import { useCursorQuery, type CursorPage, type CursorParams, type PageFetchContext } from 'tempest-react-native-sdk/query';
+
+const api = createApiClient({ baseURL: 'https://api.exemplo.com', prefix: '/api' });
+
+type Product = { id: number; name: string };
+
+function fetchFeed(params: CursorParams, { signal }: PageFetchContext) {
+  return api.get<CursorPage<Product>>('/feed', { params, signal });
+}
+
+export function useFeed() {
+  return useCursorQuery<Product>({ queryKey: ['feed'], queryFn: fetchFeed });
+}
+```
+
+| De onde vem o `signal` | Aborta quando |
+| --- | --- |
+| `usePaginatedQuery`, e o primeiro lote do `useCursorQuery` | O `signal` da query: `cancelQueries`, `removeQueries`, `clear` ou um `invalidateQueries` que recomeça a busca. |
+| Lotes do `fetchNextPage` | A tela desmonta. |
 
 ### Utilitários de envelope
 
@@ -481,7 +534,12 @@ export function guards(body: unknown) {
   30 min de `gcTime`, uma repetição só para erro recuperável, nenhuma em mutation.
 - `createQueryKeys` organiza as chaves; `useQuery` lê, `useMutation` escreve,
   `invalidateQueries`/`setQueryData` atualizam.
-- `usePaginatedQuery` para páginas numeradas, `useCursorQuery` para lista infinita.
+- `invalidateQueries` aborta e recomeça a busca em voo de uma chave observada; quem
+  esperava por ela recebe o resultado novo.
+- `mutate`/`mutateAsync` são estáveis; um erro no `onSuccess`/`onSettled` não chama o
+  `onError` e vira o `error` que rejeita o `mutateAsync`.
+- `usePaginatedQuery` para páginas numeradas, `useCursorQuery` para lista infinita; os dois
+  passam `{ signal }` (`PageFetchContext`) como segundo argumento do `queryFn`.
 - `clear()` no logout; nada rebusca sozinho depois dele, nem ao voltar do background.
 
 Próximo: o CRUD pronto sobre esse cache, no [Data Provider](data-provider.md).

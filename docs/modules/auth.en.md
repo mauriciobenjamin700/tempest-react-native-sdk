@@ -449,25 +449,36 @@ ten expired requests at once make a single `POST refreshPath`. The refresh:
 3. Validates with `parseTokens`, stores the rotated refresh token and installs the access
    token.
 
-When the refresh fails:
+When the refresh fails, the SDK tells a **transient** failure (the auth server gave no
+usable answer, so the session may still be valid) from a **definitive** one (the server
+refused the refresh token):
 
-| Error | What happens to the session |
-| --- | --- |
-| Server `401`/`403` | Ended, `onSessionEnd("refresh-failed")`. |
-| Response without `access_token` (`InvalidAuthResponseError`) | Ended, `onSessionEnd("refresh-failed")`. |
-| Network, timeout or `5xx` | **Kept**, when you called `refresh()`/`restore()` yourself. The error reaches the caller. |
-| Logout/login during the refresh | Nothing is installed; rejects with `SessionSupersededError`. |
+| Error | Kind | What happens to the session |
+| --- | --- | --- |
+| Network (`fetch` `TypeError`, error flagged `isNetworkError`) | Transient | **Kept**. The error reaches the caller. |
+| Timeout or abort (`TimeoutError`/`AbortError`, `TempestApiError` with `status: 0`) | Transient | **Kept**. |
+| `408`, `429` or any `5xx` | Transient | **Kept**. |
+| `400`, `401`, `403`, `404`, `422` or any other `4xx` | Definitive | Ended, `onSessionEnd("refresh-failed")`. |
+| Response without `access_token` (`InvalidAuthResponseError`) | Definitive | Ended, `onSessionEnd("refresh-failed")`. |
+| Any other unexpected error | Definitive | Ended, `onSessionEnd("refresh-failed")`. |
+| Logout/login during the refresh | — | Nothing is installed; rejects with `SessionSupersededError`. |
 
-The `api`'s automatic refresh is stricter: when a request gets a `401` and the refresh it
-triggers fails **for any reason** (network or `5xx` included), the `api` gives up, rejects
-with the original `401` and, if there was still a token, the session ends with
-`onSessionEnd("unauthorized")`. The same applies to a `401` on the replay after the
-refresh.
+The rule is the same for the `refresh()` you call, for `restore()` and for the `api`'s
+automatic refresh. When a request gets a `401` and the refresh it triggers fails:
 
-!!! warning "A `5xx` on a refresh triggered by a `401` signs the user out"
-    Outside `restore()`, a refresh that fails because of server instability right after a
-    `401` ends the session. If your backend's refresh is flaky, handle
-    `onSessionEnd("unauthorized")` by sending the user to login with a friendly message.
+- **Transiently:** the session stays as it was and the request rejects with the original
+  `401`. No `onSessionEnd`: the next `401` tries to refresh again.
+- **Definitively:** the session ends with `onSessionEnd("refresh-failed")` and the request
+  rejects with the original `401`.
+
+A `401` on the **replay**, sent with the fresh token, ends the session with
+`onSessionEnd("unauthorized")` — the server refused a freshly issued token. This holds even
+when a concurrent refresh (started from the old token) failed transiently at the same time.
+
+!!! tip "No signal, still signed in"
+    A `401` followed by a refresh that fails for lack of signal, a `502` or a `429` signs
+    nobody out: treat the request's `401` as "try again later". Only a refusal from the
+    auth server (or a fresh token that is refused too) sends the user to login.
 
 ### Restore at boot — `restore()`
 
@@ -515,8 +526,9 @@ And the offline semantics:
 | --- | --- | --- |
 | Refresh and `mePath` answer | Restored with a fresh user | the user |
 | No `mePath` | Refreshed token installed | `null` |
-| `401`/`403` or malformed response (refresh or `mePath`) | Ended (`"refresh-failed"`) | `null` |
-| Network or `5xx` on the refresh | **Kept** as stored | `null` |
+| Definitive refusal on the refresh (`4xx` other than `408`/`429`, or malformed response) | Ended (`"refresh-failed"`) | `null` |
+| `401`/`403` or malformed response on `mePath` | Ended (`"refresh-failed"`) | `null` |
+| Network, timeout, `408`, `429` or `5xx` on the refresh | **Kept** as stored | `null` |
 | Network or `5xx` only on `mePath` | Rotated token stays installed; the user the store already had is kept | `null` |
 
 !!! warning "`null` does not mean “no session”"
@@ -543,8 +555,8 @@ same promise.
 | `TempestSessionEnd` | When |
 | --- | --- |
 | `"logout"` | `logout()` was called. |
-| `"refresh-failed"` | The refresh was refused (`401`/`403`), malformed, or there was no refresh token. |
-| `"unauthorized"` | The `api` got a `401` the refresh could not fix, with a session installed. |
+| `"refresh-failed"` | The refresh failed definitively (`4xx` other than `408`/`429`, malformed response) or there was no refresh token. |
+| `"unauthorized"` | The `api` got a `401` on the replay with the fresh token, with a session installed. |
 
 ### Known session — `isSessionKnown()`
 
@@ -641,6 +653,9 @@ export async function refreshInvoices(onData: (rows: Invoice[]) => void): Promis
 - `createRefreshQueue` with `getToken` turns a burst of `401`s into one refresh.
 - `createTempestAuth` logs in without half sessions, refreshes single-flight, restores
   without signing out offline and logs out after waiting for the in-flight refresh.
+- A refresh that fails on the network, a timeout, `408`, `429` or `5xx` keeps the session (the
+  request rejects with its original `401`); only a definitive refusal or a `401` with the
+  fresh token signs out.
 - `withSession` + `SessionSupersededError` keep one account's response off another's
   screen.
 
