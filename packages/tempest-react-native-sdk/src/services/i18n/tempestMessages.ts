@@ -1,4 +1,5 @@
 import { APP_BAR_MESSAGES } from './messages/appBar';
+import { BOTTOM_SHEET_MESSAGES } from './messages/bottomSheet';
 import { CAROUSEL_MESSAGES } from './messages/carousel';
 import { COMMON_MESSAGES } from './messages/common';
 import { CONFIRM_DIALOG_MESSAGES } from './messages/confirmDialog';
@@ -14,6 +15,7 @@ import { PROGRESS_MESSAGES } from './messages/progress';
 import { TEMPEST_MESSAGES_PT_BR } from './messages/ptBR';
 import { SIDEBAR_MESSAGES } from './messages/sidebar';
 import { SPINNER_MESSAGES } from './messages/spinner';
+import { STEP_INDICATOR_MESSAGES } from './messages/stepIndicator';
 import { TAG_MESSAGES } from './messages/tag';
 import { TOUR_MESSAGES } from './messages/tour';
 import { TREE_VIEW_MESSAGES } from './messages/treeView';
@@ -29,6 +31,7 @@ import type { TempestTableLocale } from './tempestLocale';
  */
 export const COMPONENT_TABLES = [
   APP_BAR_MESSAGES,
+  BOTTOM_SHEET_MESSAGES,
   CAROUSEL_MESSAGES,
   COMMON_MESSAGES,
   CONFIRM_DIALOG_MESSAGES,
@@ -42,6 +45,7 @@ export const COMPONENT_TABLES = [
   PROGRESS_MESSAGES,
   SIDEBAR_MESSAGES,
   SPINNER_MESSAGES,
+  STEP_INDICATOR_MESSAGES,
   TAG_MESSAGES,
   TOUR_MESSAGES,
   TREE_VIEW_MESSAGES,

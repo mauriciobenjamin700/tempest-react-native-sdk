@@ -9,6 +9,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useStyles } from '../../hooks/useStyles';
 import { useTheme } from '../../hooks/useTheme';
+import { BOTTOM_SHEET_MESSAGES } from '../../../services/i18n/messages/bottomSheet';
+import { COMMON_MESSAGES } from '../../../services/i18n/messages/common';
+import { type TempestLocale, useTempestText } from '../../../services/i18n/useTempestText';
 
 import { Divider } from '../ui/Divider';
 import { ThemedText } from '../ui/ThemedText';
@@ -26,6 +29,12 @@ export type BottomSheetProps = {
   closeIcon?: ReactNode;
   scrollable?: boolean;
   maxHeight?: number | `${number}%`;
+  /** Accessible name of the close button; wins over the catalog. Default: `tempest.common.close`. */
+  closeLabel?: string;
+  /** Accessible name of the dimmed backdrop that dismisses the sheet. Default: `tempest.bottomSheet.backdrop`. */
+  backdropLabel?: string;
+  /** Language of the built-in labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
 };
 
 export function BottomSheet({
@@ -39,10 +48,15 @@ export function BottomSheet({
   closeIcon,
   scrollable = false,
   maxHeight,
+  closeLabel,
+  backdropLabel,
+  locale,
 }: BottomSheetProps) {
   const theme = useTheme();
   const styles = useStyles(createStyles);
   const insets = useSafeAreaInsets();
+  const common = useTempestText(COMMON_MESSAGES, locale);
+  const text = useTempestText(BOTTOM_SHEET_MESSAGES, locale);
   const {
     mounted,
     panGesture,
@@ -68,7 +82,7 @@ export function BottomSheet({
         <Animated.View style={[styles.backdrop, backdropStyle]}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="Fechar modal"
+            accessibilityLabel={backdropLabel ?? text.t('tempest.bottomSheet.backdrop')}
             style={styles.modalRoot}
             onPress={onClose}
           />
@@ -103,7 +117,7 @@ export function BottomSheet({
                     {headerRight}
                     <Pressable
                       accessibilityRole="button"
-                      accessibilityLabel="Fechar"
+                      accessibilityLabel={closeLabel ?? common.t('tempest.common.close')}
                       hitSlop={8}
                       onPress={onClose}
                       style={({ pressed }) => [
