@@ -1,5 +1,28 @@
-import * as Network from 'expo-network';
+import type * as ExpoNetwork from 'expo-network';
 import { Platform } from 'react-native';
+
+import { isDevBuild } from '../utils/devMode';
+
+let warnedMissingNetwork = false;
+
+/**
+ * Load `expo-network`, an optional peer, on first use.
+ *
+ * Never imported statically, so `/ws` bundles and runs without it: an app
+ * that passes `waitForOnline: false`, or only runs on web, does not need it.
+ * The `require` sits directly inside a `try` so Metro treats it as an
+ * optional dependency (see `/webrtc`'s runtime).
+ *
+ * @returns The module, or `null` when it is not installed.
+ */
+function loadNetwork(): typeof ExpoNetwork | null {
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    return require('expo-network') as typeof ExpoNetwork;
+  } catch {
+    return null;
+  }
+}
 
 /** Live view of whether the device has a network, for the reconnect schedule. */
 export interface ConnectivityWatch {
@@ -22,14 +45,30 @@ export interface ConnectivityWatch {
  * finishes. On web the browser APIs are used, because expo-network reports
  * `type: UNKNOWN` (and so `isConnected: false`) for a connected browser.
  *
+ * Without `expo-network` installed the device is treated as always online:
+ * reconnects follow the backoff schedule alone, as with
+ * `waitForOnline: false`, and a development build warns once.
+ *
  * @param onOnline - Called on every offline-to-online transition.
  * @returns The watch handle.
  */
 export function watchConnectivity(onOnline: () => void): ConnectivityWatch {
   if (Platform.OS === 'web') return watchBrowser(onOnline);
+  const Network = loadNetwork();
+  if (Network === null) {
+    if (isDevBuild() && !warnedMissingNetwork) {
+      warnedMissingNetwork = true;
+      console.warn(
+        '[ws] waitForOnline needs the optional peer expo-network (`npx expo install ' +
+          'expo-network`); without it the socket retries on its backoff schedule as if online. ' +
+          'Pass waitForOnline: false to silence this.',
+      );
+    }
+    return { isOffline: () => false, dispose: () => undefined };
+  }
   let offline = false;
   let disposed = false;
-  const apply = (state: Network.NetworkState): void => {
+  const apply = (state: ExpoNetwork.NetworkState): void => {
     if (disposed) return;
     const next = state.isConnected === false;
     const recovered = offline && !next;

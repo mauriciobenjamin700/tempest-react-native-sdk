@@ -41,6 +41,7 @@ describe('/ws without expo-network', () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
     const controller = ws.createWebSocket('wss://example.com/socket');
     expect(FakeSocket.instances).toHaveLength(1);
+    expect(warn).toHaveBeenCalledWith(expect.stringMatching(/expo-network/));
     controller.close();
     warn.mockRestore();
   });
