@@ -53,7 +53,9 @@ export const VIACEP_MESSAGES: Record<'pt' | 'en', Record<ViaCEPErrorCode, string
  * Looks up a Brazilian CEP on ViaCEP. A new lookup aborts the previous one,
  * and unmounting aborts the pending request. Messages follow the active
  * `I18nProvider` locale (`pt*` -> Portuguese, anything else -> English;
- * Portuguese without a provider).
+ * Portuguese without a provider). Every failed lookup (`invalid`, `not-found`,
+ * `unavailable`) clears `data`, so a form never keeps the address of a
+ * previous CEP next to an error.
  *
  * @param options - Message overrides.
  * @returns State plus `lookup` and `reset`.
@@ -76,6 +78,7 @@ export function useViaCEP(options: UseViaCEPOptions = {}): UseViaCEPResult {
     if (digits.length !== 8) {
       setLoading(false);
       setErrorCode('invalid');
+      setData(null);
       return null;
     }
     setLoading(true);
