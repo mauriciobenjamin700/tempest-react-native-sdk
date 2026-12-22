@@ -31,10 +31,6 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - **Breaking:** `formState.isValid` no longer starts `true`: like react-hook-form, the form is validated silently (no error shown) on mount and after every value change, so `disabled={!isValid}` keeps an empty required form from being sent. (#94)
 - **Breaking:** `CodeBlock` passes its `locale` (default `"pt-BR"`) to the copy button, so the region name and the button no longer mix Portuguese and English. (#95)
 
-### Fixed
-
-- Close an open `LiveRouteMap` marker panel on Android hardware/gesture back (`BackHandler`) via `onMarkerOpenChange(null)` before letting back navigate away.
-
 ### Deprecated
 
 - `formatCpf` in `tempest-react-native-sdk/utils` is now an alias of `formatCPF` (identical output); use `formatCPF`. (#94)
@@ -42,6 +38,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 
 ### Fixed
 
+- Close an open `LiveRouteMap` marker panel on Android hardware/gesture back (`BackHandler`) via `onMarkerOpenChange(null)` before letting back navigate away. (#91)
 - `createTempestAuth` no longer ends the session when a request gets `401` and the refresh fails transiently (network error, timeout/abort, `408`, `429` or 5xx); any other refresh failure (`400`, `401`, `403`, `404`, `422`, `InvalidAuthResponseError`, …) signs out, and the request surfaces its original `401`. A `401` on the replay with a fresh token still ends the session even when a concurrent refresh failed transiently. (#93)
 - `TempestApiError` now keeps `retryAfter` from the `Retry-After` header, so `respectRetryAfter` applies to 429/503 retries in `createApiClient`. (#93)
 - `QueryClient.invalidateQueries` aborts and restarts a fetch already in flight for an observed key instead of joining it, so a response sent before the change is no longer cached as fresh; callers of the aborted fetch get the refetch result, even when it settled before the aborted one. (#93)
