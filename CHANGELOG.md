@@ -11,6 +11,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `xAxisFormatter`, `tooltipLabelFormatter`, `referenceLines` (extending the Y domain) and `seriesStyle` on cartesian charts (`AreaChart`, `BarChart`, `LineChart`), plus `loading` and `emptyState` states across all five charts (`Area`, `Bar`, `Line`, `Pie`, `Radar`) in `tempest-react-native-sdk/charts`, with `tempest.charts.*` i18n keys. (#89)
 - `DateRangePicker` presets (`presets`, `preset`, `RELATIVE_RANGE_PRESETS`, `PRESET_LABEL_KEYS`, `resolveDateRangePreset`), `onChange(range, { preset })` detail argument, `withTime` hour/minute controls localized via `Intl`, and `tempest.dateRange.*` i18n keys in `tempest-react-native-sdk/ui`. (#86)
 - Expandable rows (`renderExpanded`, controlled `expandedKeys` + `onExpandedChange` union `DataListExpandProps`) and declarative `formatCell(value, format, locale)` helper in `tempest-react-native-sdk/ui` (`DataList`), with `tempest.dataTable.details` / `tempest.dataTable.expandRow` i18n keys. (#87)
+- `PushTokenUnavailableError` in `tempest-react-native-sdk/push`, thrown by `ExpoPushClient.subscribe` when no push token can be obtained (Expo Go on Android, simulator, missing `projectId`), with the original failure on `cause`. (#93)
 - `LiveRouteMap` and `LiveRouteMapLegend` (with road snapping, pan gesture via `react-native-gesture-handler`, marker panels, stale/visited/badge/emphasis states, scale bar and ETA announcements) in `tempest-react-native-sdk/geo`. (#77)
 
 ### Deprecated
@@ -26,6 +27,12 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `useMutation` returns stable `mutate`/`mutateAsync` that run the latest options, and an error thrown by `onSuccess`/`onSettled` no longer calls `onError` after a successful write nor runs `onSettled` twice; it rejects `mutateAsync` and becomes the mutation `error`. (#93)
 - `useDelete` and `useDeleteMany` remove the `oneQueryKey` of each deleted record from the query cache (failed ids in `useDeleteMany` stay cached). (#93)
 - `createStore` persistence keeps a `setState` made before hydration finished (it no longer clobbers the stored state before it is read nor gets overwritten by it), and `persist.onFinishHydration` registered after hydration runs the listener right away. (#93)
+- `createTicketEventStream` now reconnects when the ticket request fails on the network: `isRetriableTicketError` treats the raw `fetch` `TypeError` rethrown by `createApiClient` as retriable, while a ticket response without a `ticket` still stops at `status: "error"`. (#93)
+- `ExpoPushClient.subscribe` rolls the device registration back (`unregisterForNotificationsAsync`) and clears the subscribed flag when `onSubscribe` fails, so the device no longer receives push the backend never stored while the client reports not subscribed. (#93)
+- `usePushSubscription().subscribe` / `unsubscribe` no longer reject after setting `error`: they resolve once settled and expose the failure on `error` only, so `void push.subscribe()` no longer raises an unhandled rejection. (#95)
+- `createOfflineSync` no longer reports `persisted: true` when the outbox only lives in memory: `StorageAdapter` gains an optional `persistent` flag (`false` on `createMemoryStorage()` and on the `createExpoStorage()` in-memory fallback, `true` on AsyncStorage; omitted means persistent) that drives `SyncState.persisted`. (#93)
+- `useNotificationInbox` reads `onChange` through a ref, so an inline callback keeps `add` / `markRead` / `remove` / ... stable and an effect depending on `add` no longer loops ("Maximum update depth exceeded"). (#93)
+- `createPeerMesh` now emits the `reconnecting` and `failed` states `MeshState` already declared: `reconnecting` (`"ice_disconnected"`) while no link is up and one is `disconnected`, `failed` (detail: the peer id) when the last link's connection fails, and `onNotice("link_failed")` for every failed link instead of dropping it silently. (#93)
 
 ## [0.2.0] — 2026-12-20
 

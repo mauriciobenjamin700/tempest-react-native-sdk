@@ -37,7 +37,7 @@ Cada seção é um ponto de entrada do pacote. Importe só do subpath que você 
 | [`tempest-react-native-sdk/offline`](#tempest-react-native-sdkoffline) | Sincronização offline e monitoramento de rede. | 31 |
 | [`tempest-react-native-sdk/payments`](#tempest-react-native-sdkpayments) | Helpers de pagamento (status de cartão, contagem do Pix). | 14 |
 | [`tempest-react-native-sdk/perf`](#tempest-react-native-sdkperf) | Monitor de performance e perfil do aparelho. | 26 |
-| [`tempest-react-native-sdk/push`](#tempest-react-native-sdkpush) | Notificações push com Expo. | 21 |
+| [`tempest-react-native-sdk/push`](#tempest-react-native-sdkpush) | Notificações push com Expo. | 22 |
 | [`tempest-react-native-sdk/query`](#tempest-react-native-sdkquery) | Query client próprio: `useQuery`, `useMutation`, paginação, chaves. | 48 |
 | [`tempest-react-native-sdk/router`](#tempest-react-native-sdkrouter) | Helpers do Expo Router: `RouteGuard`, `useReturnTo`, `useUrlState`. | 10 |
 | [`tempest-react-native-sdk/screens`](#tempest-react-native-sdkscreens) | Telas prontas: onboarding, home, configurações, perfil. | 44 |
@@ -502,7 +502,7 @@ Notificações push com Expo.
 
 **Peers opcionais necessários:** `expo-notifications`
 
-**Componentes e classes** (4): `ExpoPushClient`, `PushPermissionDeniedError`, `PushUnsubscribeError`, `PushUnsupportedError`
+**Componentes e classes** (5): `ExpoPushClient`, `PushPermissionDeniedError`, `PushTokenUnavailableError`, `PushUnsubscribeError`, `PushUnsupportedError`
 
 **Hooks** (2): `usePushNotificationListeners`, `usePushSubscription`
 

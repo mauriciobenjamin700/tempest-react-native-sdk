@@ -57,6 +57,10 @@ function randomId(prefix: string): string {
  * Concurrent callers share a single retry per failed read, and a read that
  * lands after the outbox is already loaded never replaces it in memory.
  *
+ * `state.persisted` comes from the storage adapter's `persistent` flag: `false`
+ * when the outbox only lives in memory (e.g. `createExpoStorage()` without the
+ * AsyncStorage native module), `true` for a persistent or custom adapter.
+ *
  * `clearOutbox` joins the same write chain as every save, so a save queued
  * with an older snapshot cannot resurrect the outbox after it was cleared
  * (e.g. on logout while a flush is persisting attempts).
@@ -72,7 +76,7 @@ export function createOfflineSync<TPayload = unknown, TRemote = unknown>(
   const idPrefix = config.idPrefix ?? '';
   const listeners = new Set<(state: SyncState) => void>();
   let entries: OutboxEntry<TPayload>[] = [];
-  let state: SyncState = INITIAL_STATE;
+  let state: SyncState = { ...INITIAL_STATE, persisted: storage.persistent ?? true };
   let lastEnqueuedAt = 0;
   let epoch = 0;
   let running: Promise<SyncRunSummary> | null = null;

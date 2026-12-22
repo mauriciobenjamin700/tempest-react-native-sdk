@@ -590,6 +590,7 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.isPushSupported).toBe('function');
     expect(typeof TempestSDK.mapPushPermission).toBe('function');
     expect(typeof TempestSDK.PushPermissionDeniedError).toBe('function');
+    expect(typeof TempestSDK.PushTokenUnavailableError).toBe('function');
     expect(typeof TempestSDK.PushUnsubscribeError).toBe('function');
     expect(typeof TempestSDK.PushUnsupportedError).toBe('function');
     expect(typeof TempestSDK.urlBase64ToUint8Array).toBe('function');
