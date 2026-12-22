@@ -34,10 +34,12 @@ A regra de ouro: **nunca deixe uma ação assíncrona sem feedback** — mostre 
     persistente que vale para a tela ou o app inteiro (manutenção, assinatura vencendo).
     `Toast` é transiente e some sozinho: use para confirmações rápidas.
 
-!!! info "Diferença do web: textos padrão em PT-BR fixo"
-    O SDK nativo ainda não tem catálogo de i18n. Rótulos padrão como `"Fechar"`,
-    `"Carregando"`, `"Progresso"` e `"Tentar novamente"` são fixos em PT-BR; para outro
-    idioma, passe a prop correspondente (`closeLabel`, `label`, `retryLabel`…).
+!!! info "Idioma dos textos padrão"
+    `Banner` e `ErrorState` leem o `I18nProvider` (chaves `tempest.common.close` e
+    `tempest.errorState.*`) e aceitam `locale`; veja
+    [i18n](../modules/i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma). Os demais
+    (`Alert`, `Spinner`, `Progress`, `OfflineIndicator`…) ainda têm texto padrão fixo em
+    PT-BR; para outro idioma, passe a prop correspondente (`closeLabel`, `label`…).
 
 ## `Alert`
 
@@ -121,6 +123,8 @@ export function AvisoDeAssinatura() {
 | `action` | `ReactNode` | — | Ação à direita, normalmente um `Button`. |
 | `dismissible` | `boolean` | `false` | Mostra o botão de dispensar. |
 | `onDismiss` | `() => void` | — | Chamado **depois** que o banner se esconde. |
+| `closeLabel` | `string` | `tempest.common.close` | Nome acessível do botão de dispensar; vence o catálogo. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma do rótulo embutido. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. |
 
 !!! warning "Dispensar não é controlado"
@@ -129,7 +133,7 @@ export function AvisoDeAssinatura() {
     `key`). Se você precisa persistir "não mostrar de novo", grave isso em `onDismiss` e
     deixe de renderizar o banner.
 
-O botão de dispensar tem o nome acessível fixo `"Fechar"`; o `Banner` é uma região
+O botão de dispensar se chama "Fechar" (ou "Close", ou o `closeLabel`); o `Banner` é uma região
 `role="status"` educada (`aria-live="polite"`).
 
 ## `Badge`
@@ -426,10 +430,11 @@ export function FalhaAoCarregar({ error, refetch }: { error: unknown; refetch: (
 
 | Prop | Tipo | Default | Descrição |
 | --- | --- | --- | --- |
-| `title` | `string` | `'Algo deu errado'` | Título. |
-| `description` | `string` | `'Não foi possível carregar essas informações.'` | Corpo; `''` esconde. |
+| `title` | `string` | `tempest.errorState.title` ("Algo deu errado") | Título. |
+| `description` | `string` | `tempest.errorState.description` | Corpo; `''` esconde. |
 | `onRetry` | `() => void` | — | Mostra um botão secundário de tentar de novo. |
-| `retryLabel` | `string` | `'Tentar novamente'` | Rótulo do botão. |
+| `retryLabel` | `string` | `tempest.errorState.retry` ("Tentar novamente") | Rótulo do botão. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos textos embutidos; as props de texto vencem. |
 | `icon` | `ReactNode` | triângulo de alerta | Substitui o ícone padrão. |
 | `error` | `unknown` | — | O erro capturado. Se for um cancelamento, nada é renderizado. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. |

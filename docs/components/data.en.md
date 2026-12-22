@@ -973,7 +973,7 @@ export function AgendaScreen() {
 | `onEventClick` | `(event: SchedulerEvent) => void` | — | Tap on an event. |
 | `onSlotClick` | `(start: Date) => void` | — | Tap on empty space, already snapped. |
 | `renderEvent` | `(event: SchedulerEvent) => ReactNode` | start time + title | Event contents. |
-| `locale` | `string` | `'pt-BR'` | Locale of the day and hour labels. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Locale of the day and hour labels. |
 | `showCurrentTime` | `boolean` | `true` | Current-time line. |
 | `now` | `Date` | real clock, ticking each minute | Fixed "now" for the indicator (handy in tests). |
 | `hourHeight` | `number` | `48` | Height of one hour, in px. |
@@ -1021,7 +1021,7 @@ export function HighlightsCarousel() {
 | `index` | `number` | — | Active slide (controlled). |
 | `defaultIndex` | `number` | `0` | Initial slide (uncontrolled). |
 | `onIndexChange` | `(index: number) => void` | — | Called on every slide change. |
-| `locale` | `string` | `'pt-BR'` | Language of the labels (English for `en`). Native only. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the labels (English for `en`/`en-*`). Native only. |
 | `style` | `StyleProp<ViewStyle>` | — | Container style. |
 
 !!! info "Web difference"

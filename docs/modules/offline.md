@@ -461,7 +461,7 @@ Aceita também as demais `ViewProps` (`testID`, por exemplo).
     `AccessibilityInfo.announceForAccessibility`.
 
 !!! info "Diferença do web"
-    Os textos padrão são fixos em PT-BR (não há catálogo de i18n); passe `offlineLabel` e
+    Os textos padrão são fixos em PT-BR (ainda não lidos do catálogo de i18n); passe `offlineLabel` e
     `onlineLabel` para outro idioma.
 
 ## Recapitulando

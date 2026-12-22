@@ -175,16 +175,17 @@ export function PixKey() {
 | `value` | `string` | — | Texto escrito na área de transferência. |
 | `timeout` | `number` | `2000` | Tempo (ms) do estado "copiado". |
 | `children` | `ReactNode` | `'Copy'`/`'Copied'` | Rótulo fixo nos dois estados; sem ele, o texto alterna. |
-| `locale` | `'pt-BR' \| 'en'` | `'en'` | Idioma do rótulo padrão (`'pt-BR'` mostra "Copiar"/"Copiado"). |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma do rótulo padrão (`tempest.copyButton.copy` / `.copied`: "Copiar"/"Copiado", "Copy"/"Copied"). |
 | `onCopied` | `() => void` | — | Chamado depois de uma escrita bem-sucedida. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do botão. |
 
 Aceita também as `PressableProps` (menos `children` e `style`).
 
-!!! warning "O default é inglês"
-    Por paridade com o web, `locale` começa em `'en'`: sem `children`, o rótulo padrão é
-    `Copy`, mesmo com um `I18nProvider` em português. Passe `locale="pt-BR"` (ou um
-    `children`) num app em português.
+!!! warning "Diferença do web: o default é PT-BR"
+    Sem `locale` e sem `children`, o rótulo segue o `I18nProvider` (o catálogo pode trocar
+    `tempest.copyButton.copy` / `.copied`) e, sem provider, é "Copiar". No web, sem
+    provider, ele diz "Copy". Até a versão anterior o nativo também começava em `'en'`:
+    passe `locale="en"` para manter o texto em inglês.
 
 !!! info "Falha silenciosa"
     Se a escrita falhar (no web, fora de contexto seguro ou sem permissão), o botão

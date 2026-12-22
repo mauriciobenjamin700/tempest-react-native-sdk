@@ -354,7 +354,7 @@ export function SignUpWizard() {
 | `optionalLabel` | `string` | `'(opcional)'` | Sufixo na descrição das etapas opcionais. |
 | `clickableSteps` | `boolean` | `false` | Deixa tocar o indicador. Pular para frente valida cada etapa no meio. |
 | `renderActions` | `(controls: WizardControls) => ReactNode` | — | Substitui a fileira de botões. |
-| `locale` | `string` | `'pt-BR'` | Idioma dos rótulos padrão (`en`/`en-*` para inglês). |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos rótulos padrão (`en`/`en-*` para inglês). |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo da raiz. |
 
 `content` pode ser uma função que recebe `WizardControls` (`activeIndex`, `step`,
@@ -372,8 +372,8 @@ export function SignUpWizard() {
 
 !!! info "Diferença do web"
     O `Button` nativo não tem a prop `loading`; por isso o estado pendente desabilita o
-    botão e mostra o `Spinner` como `leftIcon`. Os rótulos vêm da prop `locale`, porque o
-    SDK nativo não tem `I18nProvider`.
+    botão e mostra o `Spinner` como `leftIcon`. Os rótulos vêm da prop `locale` ou, sem
+    ela, do idioma do `I18nProvider`.
 
 ## `Pagination`
 
@@ -416,7 +416,7 @@ export function OrdersPager() {
 | `pageSizeOptions` | `number[]` | `[10, 25, 50, 100]` | Tamanhos oferecidos. |
 | `siblingCount` | `number` | `3` | Páginas mantidas em volta da atual (cerca de `siblingCount + 4` botões). |
 | `compactOnMobile` | `boolean` | `true` | Abaixo de 640dp mostra só `‹` / `›` e o resumo. |
-| `locale` | `string` | `'pt-BR'` | Idioma dos textos (`en`/`en-*` para inglês). |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos textos (`en`/`en-*` para inglês). |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo da raiz. |
 
 Com uma página só e sem `onPageSizeChange`, o componente não renderiza nada.

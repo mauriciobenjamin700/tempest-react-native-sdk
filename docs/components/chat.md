@@ -328,7 +328,7 @@ export function PinnedMessage({ message }: { message: ChatMessage }) {
 | `onQuoteClick` | `(message: ChatMessage) => void` | — | Toque no trecho citado. |
 
 !!! info "Diferença do web"
-    No nativo ainda não existe `I18nProvider`; o idioma vem só da prop `locale`.
+    Estes componentes ainda não leem o `I18nProvider`; o idioma vem só da prop `locale`.
 
 ## `ChatComposer`
 

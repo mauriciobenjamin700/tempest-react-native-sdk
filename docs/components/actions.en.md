@@ -175,16 +175,17 @@ export function PixKey() {
 | `value` | `string` | — | Text written to the clipboard. |
 | `timeout` | `number` | `2000` | Duration (ms) of the "copied" state. |
 | `children` | `ReactNode` | `'Copy'`/`'Copied'` | Fixed label in both states; without it, the text toggles. |
-| `locale` | `'pt-BR' \| 'en'` | `'en'` | Language of the default label (`'pt-BR'` shows "Copiar"/"Copiado"). |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the default label (`tempest.copyButton.copy` / `.copied`: "Copiar"/"Copiado", "Copy"/"Copied"). |
 | `onCopied` | `() => void` | — | Called after a successful write. |
 | `style` | `StyleProp<ViewStyle>` | — | Button style. |
 
 It also accepts `PressableProps` (except `children` and `style`).
 
-!!! warning "The default is English"
-    For parity with the web, `locale` starts at `'en'`: without `children`, the default label
-    is `Copy`, even under a Portuguese `I18nProvider`. Pass `locale="pt-BR"` (or `children`)
-    in a Portuguese app.
+!!! warning "Web difference: the default is PT-BR"
+    Without `locale` and `children`, the label follows the `I18nProvider` (the catalog can
+    change `tempest.copyButton.copy` / `.copied`) and, with no provider, is "Copiar". On
+    web, with no provider, it says "Copy". Up to the previous release native also started at
+    `'en'`: pass `locale="en"` to keep the English text.
 
 !!! info "Silent failure"
     If the write fails (on the web, outside a secure context or without permission), the

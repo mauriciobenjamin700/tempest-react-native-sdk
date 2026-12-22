@@ -843,7 +843,7 @@ export function MeetingField() {
 | `onChange` | `(value: string) => void` | — | New value. |
 | `mode` | `'date' \| 'datetime-local' \| 'time' \| 'month'` | `'date'` | What to pick. |
 | `min` / `max` | `string` | — | `YYYY-MM-DD` (or `YYYY-MM` in `month` mode). |
-| `locale` | `string` | `'pt-BR'` | Display format and labels. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Display format and labels. |
 | `placeholder`, `disabled` | — | — | Empty text / disables. |
 | `label`, `helperText`, `error` | `string` | — | Label, help and error. |
 | `wrapperStyle` | `StyleProp<ViewStyle>` | — | Wrapper style (web `wrapperClassName`). |
@@ -933,7 +933,7 @@ export function OpeningTime() {
 | `onChange` | `(value: string) => void` | — | New time. |
 | `minuteStep` | `number` | `5` | Minute granularity. |
 | `use12Hours` | `boolean` | `false` | 1–12 column and AM/PM (still emits 24h). |
-| `locale` | `string` | `'pt-BR'` | Column labels (English for `en`/`en-*`). |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Column labels (English for `en`/`en-*`). |
 | `label`, `helperText`, `disabled` | — | — | Label, help and disabled. |
 
 ## Other fields

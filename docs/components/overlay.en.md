@@ -78,7 +78,8 @@ export function EditNameModal() {
 | `fullscreen` | `boolean` | `false` | Fullscreen at every width. |
 | `fullscreenOnMobile` | `boolean` | `false` | Fullscreen below 640dp. |
 | `aria-label` | `string` | — | Accessible name when there is no text `title`. |
-| `closeLabel` | `string` | `'Fechar'` | Accessible name of the close button. |
+| `closeLabel` | `string` | `tempest.common.close` | Accessible name of the close button; wins over the catalog. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the built-in labels. |
 | `style` | `StyleProp<ViewStyle>` | — | Style of the dialog card. |
 | `testID` | `string` | — | Test ID (the backdrop gets `<testID>-backdrop`). |
 
@@ -90,8 +91,9 @@ export function EditNameModal() {
 
 !!! info "Difference from web"
     `closeOnEsc` also governs the Android back button and the iOS dismiss gesture,
-    because on native the three are the same "leave the dialog" request. `closeLabel`
-    exists because the native SDK has no i18n catalog.
+    because on native the three are the same "leave the dialog" request. `closeLabel` and
+    `locale` are native additions; the button name comes from the catalog key
+    `tempest.common.close` (see [i18n](../modules/i18n.md#how-sdk-components-pick-their-language)).
 
 ## `Drawer`
 
@@ -193,8 +195,9 @@ export function DeleteOrderButton() {
 | `open` | `boolean` | — | Visible or not. |
 | `title` | `ReactNode` | — | The question. |
 | `description` | `ReactNode` | — | Detail, in the `Modal` body. |
-| `confirmLabel` | `string` | `'Confirmar'` | Confirm button label. |
-| `cancelLabel` | `string` | `'Cancelar'` | Cancel button label. |
+| `confirmLabel` | `string` | `tempest.confirmDialog.confirm` ("Confirmar") | Confirm button label; wins over the catalog. |
+| `cancelLabel` | `string` | `tempest.confirmDialog.cancel` ("Cancelar") | Cancel button label; wins over the catalog. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the built-in labels (passed to the `Modal`). |
 | `variant` | `'primary' \| 'danger'` | `'primary'` | `'danger'` paints confirm with the danger token. |
 | `confirmIcon` | `ReactNode` | — | Icon before the confirm label. |
 | `loading` | `boolean` | `false` | Confirmation in flight: spinner, Cancel disabled and **no** way out calls `onCancel`. |
@@ -302,8 +305,8 @@ export function ArchiveActions() {
 `OpenModalOptions`: `children` (required), `title`, `size` (`'md'`), `closeOnBackdrop`
 (`true`), `closeOnEsc` (`true`), `hideCloseButton`, `onClose`.
 
-`ConfirmModalOptions`: `message` (required), `title`, `confirmLabel` (`'Confirmar'`),
-`cancelLabel` (`'Cancelar'`), `danger`, `hideCancel`, `onConfirm`, `onCancel`. If
+`ConfirmModalOptions`: `message` (required), `title`, `confirmLabel` (catalog
+default, "Confirmar"), `cancelLabel` ("Cancelar"), `danger`, `hideCancel`, `onConfirm`, `onCancel`. If
 `onConfirm` returns a promise, the dialog stays `loading` until it settles.
 
 !!! warning "`useModals` outside the provider throws"

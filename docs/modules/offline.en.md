@@ -466,7 +466,7 @@ It also takes the remaining `ViewProps` (`testID`, for example).
     `AccessibilityInfo.announceForAccessibility`.
 
 !!! info "Difference from the web"
-    The default texts are fixed PT-BR (there is no i18n catalog); pass `offlineLabel` and
+    The default texts are fixed PT-BR (not read from the i18n catalog yet); pass `offlineLabel` and
     `onlineLabel` for another language.
 
 ## Recap

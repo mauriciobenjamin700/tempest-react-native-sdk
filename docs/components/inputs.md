@@ -822,7 +822,7 @@ export function MeetingField() {
 | `onChange` | `(value: string) => void` | — | Novo valor. |
 | `mode` | `'date' \| 'datetime-local' \| 'time' \| 'month'` | `'date'` | O que escolher. |
 | `min` / `max` | `string` | — | `YYYY-MM-DD` (ou `YYYY-MM` no modo `month`). |
-| `locale` | `string` | `'pt-BR'` | Formato exibido e rótulos. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Formato exibido e rótulos. |
 | `placeholder`, `disabled` | — | — | Texto vazio / desabilita. |
 | `label`, `helperText`, `error` | `string` | — | Rótulo, ajuda e erro. |
 | `wrapperStyle` | `StyleProp<ViewStyle>` | — | Estilo do wrapper (web `wrapperClassName`). |
@@ -911,7 +911,7 @@ export function OpeningTime() {
 | `onChange` | `(value: string) => void` | — | Nova hora. |
 | `minuteStep` | `number` | `5` | Granularidade dos minutos. |
 | `use12Hours` | `boolean` | `false` | Coluna 1–12 e AM/PM (ainda emite 24 h). |
-| `locale` | `string` | `'pt-BR'` | Rótulos das colunas (inglês para `en`/`en-*`). |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Rótulos das colunas (inglês para `en`/`en-*`). |
 | `label`, `helperText`, `disabled` | — | — | Rótulo, ajuda e desabilitado. |
 
 ## Outros campos

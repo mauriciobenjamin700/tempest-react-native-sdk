@@ -358,7 +358,7 @@ export function SignUpWizard() {
 | `optionalLabel` | `string` | `'(opcional)'` | Suffix on the description of optional steps. |
 | `clickableSteps` | `boolean` | `false` | Lets the indicator be pressed. Forward jumps validate every step in between. |
 | `renderActions` | `(controls: WizardControls) => ReactNode` | — | Replaces the button row. |
-| `locale` | `string` | `'pt-BR'` | Language of the default labels (`en`/`en-*` for English). |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the default labels (`en`/`en-*` for English). |
 | `style` | `StyleProp<ViewStyle>` | — | Root style. |
 
 `content` can be a function that receives `WizardControls` (`activeIndex`, `step`,
@@ -376,8 +376,8 @@ link inside the step. The same object reaches `renderActions`.
 
 !!! info "Difference from web"
     The native `Button` has no `loading` prop, so the pending state disables the button
-    and shows the `Spinner` as its `leftIcon`. Labels come from the `locale` prop, because
-    the native SDK has no `I18nProvider`.
+    and shows the `Spinner` as its `leftIcon`. Labels come from the `locale` prop or,
+    without it, from the `I18nProvider` language.
 
 ## `Pagination`
 
@@ -421,7 +421,7 @@ export function OrdersPager() {
 | `pageSizeOptions` | `number[]` | `[10, 25, 50, 100]` | Offered sizes. |
 | `siblingCount` | `number` | `3` | Pages kept around the current one (about `siblingCount + 4` buttons). |
 | `compactOnMobile` | `boolean` | `true` | Below 640dp shows only `‹` / `›` and the summary. |
-| `locale` | `string` | `'pt-BR'` | Language of the texts (`en`/`en-*` for English). |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the texts (`en`/`en-*` for English). |
 | `style` | `StyleProp<ViewStyle>` | — | Root style. |
 
 With a single page and no `onPageSizeChange`, the component renders nothing.

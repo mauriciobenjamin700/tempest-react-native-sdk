@@ -33,10 +33,12 @@ The golden rule: **never leave an async action without feedback** — show a `Sp
     persistent notice for the whole screen or app (maintenance, expiring subscription).
     `Toast` is transient and goes away on its own: use it for quick confirmations.
 
-!!! info "Web difference: fixed PT-BR default copy"
-    The native SDK has no i18n catalog yet. Default labels such as `"Fechar"`,
-    `"Carregando"`, `"Progresso"` and `"Tentar novamente"` are fixed PT-BR; for another
-    language, pass the matching prop (`closeLabel`, `label`, `retryLabel`…).
+!!! info "Language of the default texts"
+    `Banner` and `ErrorState` read the `I18nProvider` (keys `tempest.common.close` and
+    `tempest.errorState.*`) and accept `locale`; see
+    [i18n](../modules/i18n.md#how-sdk-components-pick-their-language). The others
+    (`Alert`, `Spinner`, `Progress`, `OfflineIndicator`…) still have fixed PT-BR default
+    text; for another language, pass the matching prop (`closeLabel`, `label`…).
 
 ## `Alert`
 
@@ -120,6 +122,8 @@ export function SubscriptionNotice() {
 | `action` | `ReactNode` | — | Trailing action, usually a `Button`. |
 | `dismissible` | `boolean` | `false` | Shows the dismiss button. |
 | `onDismiss` | `() => void` | — | Called **after** the banner hides itself. |
+| `closeLabel` | `string` | `tempest.common.close` | Accessible name of the dismiss button; wins over the catalog. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the built-in label. |
 | `style` | `StyleProp<ViewStyle>` | — | Container style. |
 
 !!! warning "Dismissal is not controlled"
@@ -128,7 +132,7 @@ export function SubscriptionNotice() {
     need to persist "don't show again", save that in `onDismiss` and stop rendering the
     banner.
 
-The dismiss button has the fixed accessible name `"Fechar"`; `Banner` is a polite
+The dismiss button is named "Fechar" (or "Close", or the `closeLabel`); `Banner` is a polite
 `role="status"` region (`aria-live="polite"`).
 
 ## `Badge`
@@ -422,10 +426,11 @@ export function LoadFailed({ error, refetch }: { error: unknown; refetch: () => 
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `title` | `string` | `'Algo deu errado'` | Title. |
-| `description` | `string` | `'Não foi possível carregar essas informações.'` | Body; `''` hides it. |
+| `title` | `string` | `tempest.errorState.title` ("Algo deu errado") | Title. |
+| `description` | `string` | `tempest.errorState.description` | Body; `''` hides it. |
 | `onRetry` | `() => void` | — | Shows a secondary retry button. |
-| `retryLabel` | `string` | `'Tentar novamente'` | Button label. |
+| `retryLabel` | `string` | `tempest.errorState.retry` ("Tentar novamente") | Button label. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the built-in texts; the text props win. |
 | `icon` | `ReactNode` | warning triangle | Replaces the default icon. |
 | `error` | `unknown` | — | The caught error. When it is a cancellation, nothing renders. |
 | `style` | `StyleProp<ViewStyle>` | — | Container style. |

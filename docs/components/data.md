@@ -971,7 +971,7 @@ export function AgendaScreen() {
 | `onEventClick` | `(event: SchedulerEvent) => void` | — | Toque num evento. |
 | `onSlotClick` | `(start: Date) => void` | — | Toque num espaço vazio, já arredondado. |
 | `renderEvent` | `(event: SchedulerEvent) => ReactNode` | horário + título | Conteúdo do evento. |
-| `locale` | `string` | `'pt-BR'` | Locale dos rótulos de dia e hora. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Locale dos rótulos de dia e hora. |
 | `showCurrentTime` | `boolean` | `true` | Linha da hora atual. |
 | `now` | `Date` | relógio real, a cada minuto | "Agora" fixo para o indicador (útil em testes). |
 | `hourHeight` | `number` | `48` | Altura de uma hora, em px. |
@@ -1019,7 +1019,7 @@ export function DestaquesCarousel() {
 | `index` | `number` | — | Slide ativo (controlado). |
 | `defaultIndex` | `number` | `0` | Slide inicial (não controlado). |
 | `onIndexChange` | `(index: number) => void` | — | Chamado a cada troca de slide. |
-| `locale` | `string` | `'pt-BR'` | Língua dos rótulos (inglês para `en`). Só no nativo. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Língua dos rótulos (inglês para `en`/`en-*`). Só no nativo. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. |
 
 !!! info "Diferença do web"

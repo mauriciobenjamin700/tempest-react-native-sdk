@@ -605,8 +605,8 @@ export const { login: englishLogin } = createAuthSchemas({
 ```
 
 !!! info "Diferença do web"
-    O web lê os textos do `I18nProvider` (chaves `tempest.auth.*`). No nativo ainda não
-    há provider de i18n para estes componentes: o idioma vem da prop `locale`, e os textos
+    O web lê os textos do `I18nProvider` (chaves `tempest.auth.*`). No nativo estes
+    componentes ainda não leem o `I18nProvider`: o idioma vem da prop `locale`, e os textos
     avulsos vão em `labels`, `submitLabel` e nos `label` dos campos.
 
 ## Destinos dos links

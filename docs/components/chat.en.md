@@ -331,7 +331,7 @@ export function PinnedMessage({ message }: { message: ChatMessage }) {
 | `onQuoteClick` | `(message: ChatMessage) => void` | — | Press on the quoted excerpt. |
 
 !!! info "Difference from web"
-    Native has no `I18nProvider` yet; the language comes only from the `locale` prop.
+    These components do not read the `I18nProvider` yet; the language comes only from the `locale` prop.
 
 ## `ChatComposer`
 

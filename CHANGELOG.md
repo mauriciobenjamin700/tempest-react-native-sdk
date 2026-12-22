@@ -21,6 +21,9 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `FieldError.types` and the `MultipleFieldErrors` type in `tempest-react-native-sdk/forms`, filled by `zodResolver` with `criteriaMode: 'all'`. (#94)
 - `UrlState<T>` in `tempest-react-native-sdk/router`, the state type of `useUrlState` with boolean defaults widened to `boolean`. (#94)
 - `FilterRouteParams`, `FiltersToSearchParamsOptions` and the `{ format: 'object' }` option of `filtersToSearchParams` in `tempest-react-native-sdk/ui`, for the Expo Router params object. (#94)
+- `TempestLocale` (`'pt-BR' | 'en'` or any BCP 47 tag) in `tempest-react-native-sdk/i18n` and `/ui`, plus `DEFAULT_TEMPEST_LOCALE` and `TempestTableLocale` in `/i18n`: one type for every component `locale` prop. (#96)
+- `Modal`, `ConfirmDialog`, `ErrorState` and `Banner` read the `I18nProvider` catalog (`tempest.common.close`, `tempest.confirmDialog.*`, `tempest.errorState.*`), falling back to their built-in English table for an `en`/`en-*` provider locale; all four take a `locale` prop and `Banner` a `closeLabel`. (#96)
+- `CopyButton` reads `tempest.copyButton.copy` / `tempest.copyButton.copied` from the catalog, and `TEMPEST_MESSAGES` carries both keys. (#96)
 - `StorageAdapter.persistent` (optional): `false` on `createMemoryStorage()` and on the in-memory fallback of `createExpoStorage()`, `true` on AsyncStorage, omitted means persistent. (#93)
 
 - `showAccentBorder` on `ToastProvider` and `ToastOptions` in `tempest-react-native-sdk/ui` to hide the 4px colored left accent of toasts (default `true`), and a `toast` prop on `AppProviders` that forwards `ToastProvider` props (e.g. `toast={{ showAccentBorder: false }}`). (#103)
@@ -33,6 +36,8 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - **Breaking:** `useCursorQuery` drops a `fetchNextPage` batch that lands after the cached pages were refetched or replaced instead of appending it (duplicates/holes), and aborts it on unmount; `useCursorQuery` and `usePaginatedQuery` now pass `{ signal }` (new `PageFetchContext` type) as the second argument of `queryFn`. (#93)
 - **Breaking:** `useFormContext()` is typed `UseFormReturn<T> | null`, matching what it returns outside a `FormProvider`; callers that relied on the non-null type now have to handle `null`. (#94)
 - **Breaking:** `formState.isValid` no longer starts `true`: like react-hook-form, the form is validated silently (no error shown) on mount and after every value change, so `disabled={!isValid}` keeps an empty required form from being sent. (#94)
+- **Breaking:** `CopyButton` without `locale` follows the `I18nProvider` and, with no provider, defaults to pt-BR ("Copiar") instead of English; pass `locale="en"` to keep "Copy". (#96)
+- `RelativeTime`, `Money`, `Pagination`, `Wizard`, `Carousel`, `Scheduler`, `DatePicker` and `TimePicker` take `locale?: TempestLocale` and, without the prop, follow the `I18nProvider` locale before falling back to pt-BR; old values keep working (`'pt'` in `RelativeTime`, any BCP 47 tag elsewhere). (#96)
 - **Breaking:** `CodeBlock` passes its `locale` (default `"pt-BR"`) to the copy button, so the region name and the button no longer mix Portuguese and English. (#95)
 
 ### Deprecated
