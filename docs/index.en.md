@@ -75,6 +75,8 @@ what you import. The why is in [Subpaths and peer dependencies](advanced/subpath
 
 ## Links
 
+- [Components](components/inputs.md): one guide per category, from data entry to app screens
+- [Modules](modules/http.md): one guide per subpath, from `/http` to `/vision`
 - [Reference of every subpath](reference/subpaths.md)
 - [Parity matrix with `tempest-react-sdk`](parity.md)
 - [Source on GitHub](https://github.com/mauriciobenjamin700/tempest-react-native-sdk)
