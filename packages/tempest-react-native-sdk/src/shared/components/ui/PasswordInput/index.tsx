@@ -3,16 +3,14 @@ import { Platform, Pressable, TextInput, View } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
 import { useTheme } from '../../../hooks/useTheme';
+import { PASSWORD_INPUT_MESSAGES } from '../../../../services/i18n/messages/passwordInput';
+import { useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { ErrorText } from '../ErrorText';
 import { Label } from '../Label';
 import { ThemedText } from '../ThemedText';
 import { StrengthMeter } from './StrengthMeter';
-import {
-  DEFAULT_STRENGTH_LABELS,
-  DEFAULT_TOGGLE_LABELS,
-  estimatePasswordStrength,
-} from './strength';
+import { estimatePasswordStrength } from './strength';
 import { createStyles } from './styles.module';
 import { toggleA11yProps } from './toggleA11y';
 import type { PasswordInputProps } from './types';
@@ -39,8 +37,9 @@ export function PasswordInput({
   size = 'md',
   showStrength = false,
   strength,
-  strengthLabels = DEFAULT_STRENGTH_LABELS,
-  toggleLabels = DEFAULT_TOGGLE_LABELS,
+  strengthLabels,
+  toggleLabels,
+  locale,
   containerStyle,
   style,
   value,
@@ -66,7 +65,12 @@ export function PasswordInput({
   const isDisabled = disabled || editable === false;
   const current = value ?? internal;
   const computedStrength = strength ?? estimatePasswordStrength(current);
-  const toggleLabel = revealed ? toggleLabels.hide : toggleLabels.show;
+  const text = useTempestText(PASSWORD_INPUT_MESSAGES, locale);
+  const toggleLabel = revealed
+    ? (toggleLabels?.hide ?? text.t('tempest.password.hide'))
+    : (toggleLabels?.show ?? text.t('tempest.password.show'));
+  const strengthLabel =
+    strengthLabels?.[computedStrength] ?? text.t(`tempest.password.strength${computedStrength}`);
 
   return (
     <View style={[styles.wrapper, containerStyle]}>
@@ -131,7 +135,7 @@ export function PasswordInput({
         </Pressable>
       </View>
       {showStrength ? (
-        <StrengthMeter strength={computedStrength} labels={strengthLabels} />
+        <StrengthMeter strength={computedStrength} label={strengthLabel} />
       ) : null}
       {error ? (
         <ErrorText>{error}</ErrorText>
