@@ -111,6 +111,31 @@ import { ProfilePage } from 'tempest-react-native-sdk/screens';
 Without `avatarUrl`, `Avatar` renders the user initials. Sign-out opens a `ConfirmDialog`
 by default (`confirmSignOut={false}` skips confirmation).
 
+## 6. Custom status screens (`StatusPage`)
+
+`NotFoundPage`, `ErrorPage`, `ForceUpdatePage` and `MaintenancePage` all share the
+`StatusPage` shell. Use it directly for domain screens (e.g. "Offline", "Account
+suspended") with the same layout rhythm:
+
+```tsx
+import { StatusPage } from 'tempest-react-native-sdk/screens';
+import { Button, Icon, ThemedText } from 'tempest-react-native-sdk/ui';
+
+<StatusPage
+  tone="warning"
+  alert
+  icon={<Icon name="triangle-exclamation-point" size={32} />}
+  title="No connection"
+  description="Check your internet and try again."
+  meta={<ThemedText type="caption">offline</ThemedText>}
+  actions={<Button label="Try again" onPress={retry} />}
+/>
+```
+
+!!! note "Accessibility"
+    The title renders with `accessibilityRole="header"`. When `alert={true}`, the content
+    column gets `accessibilityRole="alert"` and `accessibilityLiveRegion="assertive"`.
+
 ## Recap
 
 - All ready-made pages live in `tempest-react-native-sdk/screens`.
