@@ -229,24 +229,43 @@ export class QueryClient {
     return this.run(entry) as Promise<TData>;
   }
 
-  private run(entry: QueryEntry): Promise<unknown> {
-    if (entry.promise) return entry.promise;
+  /**
+   * Runs the stored `queryFn` of an entry, joining the fetch already in flight.
+   *
+   * With `cancelRefetch`, an in-flight fetch is aborted and a new one starts
+   * instead of being joined: it may have been sent before the change that made
+   * the key stale, and joining it would install that old answer as fresh. The
+   * aborted fetch never writes to the cache, and its callers (`fetchQuery`,
+   * `useQuery`) are handed the result of the fetch that replaced it rather
+   * than an `AbortError`.
+   *
+   * @param entry - The cache entry.
+   * @param cancelRefetch - Abort and restart an in-flight fetch.
+   * @returns The data.
+   */
+  private run(entry: QueryEntry, cancelRefetch = false): Promise<unknown> {
+    if (entry.promise && !cancelRefetch) return entry.promise;
     const queryFn = entry.queryFn;
-    if (!queryFn) return Promise.resolve(entry.state.data);
+    if (!queryFn) return entry.promise ?? Promise.resolve(entry.state.data);
+    entry.controller?.abort();
     const controller = new AbortController();
     entry.controller = controller;
     const defaults = this.defaultOptions.queries ?? {};
     const retry = entry.options?.retry ?? defaults.retry ?? 3;
     const retryDelay = entry.options?.retryDelay ?? defaults.retryDelay;
     this.write(entry, { fetchStatus: 'fetching' });
-    const promise = runWithRetry(() => queryFn({ queryKey: entry.key, signal: controller.signal }), retry, retryDelay, controller.signal)
+    const replacement = (): Promise<unknown> | undefined =>
+      controller.signal.aborted && entry.promise !== promise ? entry.promise : undefined;
+    const promise: Promise<unknown> = runWithRetry(() => queryFn({ queryKey: entry.key, signal: controller.signal }), retry, retryDelay, controller.signal)
       .then((data) => {
         if (!controller.signal.aborted) {
           this.write(entry, { data, error: null, status: 'success', fetchStatus: 'idle', dataUpdatedAt: Date.now(), isInvalidated: false });
         }
-        return data;
+        return replacement() ?? data;
       })
       .catch((error: unknown) => {
+        const next = replacement();
+        if (next) return next;
         if (!controller.signal.aborted) {
           this.write(entry, { error: error instanceof Error ? error : new Error(String(error)), status: 'error', fetchStatus: 'idle' });
         }
@@ -285,13 +304,15 @@ export class QueryClient {
 
   /**
    * Marks matching keys stale and refetches the ones with an enabled observer.
+   * A fetch already in flight for such a key is aborted and restarted, since
+   * it may predate the change being invalidated (#93).
    *
    * @param filters - Key prefix (or exact key).
    */
   async invalidateQueries(filters: QueryFilters = {}): Promise<void> {
     const pending = this.matching(filters).map((entry) => {
       this.write(entry, { isInvalidated: true });
-      return this.hasEnabledObserver(entry) ? this.run(entry).catch(() => undefined) : undefined;
+      return this.hasEnabledObserver(entry) ? this.run(entry, true).catch(() => undefined) : undefined;
     });
     await Promise.all(pending);
   }
