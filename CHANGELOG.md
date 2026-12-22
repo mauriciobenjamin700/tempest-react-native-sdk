@@ -17,6 +17,10 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 
 - `LineChartProps.stack` is deprecated (kept optional for backwards compatibility within 0.x, matching the web SDK where `LineChart` ignores `stack`). (#89)
 
+### Fixed
+
+- `TempestApiError` now keeps `retryAfter` from the `Retry-After` header, so `respectRetryAfter` applies to 429/503 retries in `createApiClient`. (#93)
+
 ## [0.2.0] — 2026-12-20
 
 ### Added
