@@ -15,9 +15,21 @@ export {
 } from '../services/camera/types';
 
 export {
+  CameraCaptureError,
   CameraPreview,
+  DEFAULT_LOW_LIGHT_LUX,
+  estimateSceneLight,
   type CameraBarcodeResult,
+  type CameraCaptureErrorCode,
+  type CameraFlashMode,
+  type CameraLightMeterOptions,
+  type CameraLightReading,
+  type CameraLightSource,
+  type CameraPicture,
+  type CameraPreviewHandle,
   type CameraPreviewProps,
+  type CameraTakePictureOptions,
+  type EstimateSceneLightOptions,
 } from '../shared/components/CameraPreview';
 
 export {

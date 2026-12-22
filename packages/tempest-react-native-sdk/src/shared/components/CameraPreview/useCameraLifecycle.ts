@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react';
+import type { ComponentType, Ref } from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AppState,
@@ -8,6 +8,8 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+
+import type { CameraFlashMode, NativeCameraViewInstance } from './cameraCapture';
 
 /**
  * One barcode read by `CameraPreview`. `bounds` and `cornerPoints` are
@@ -51,9 +53,14 @@ type RawBarcodeEvent = {
 };
 
 export type NativeCameraViewProps = {
+  ref?: Ref<NativeCameraViewInstance>;
   style?: StyleProp<ViewStyle>;
   facing?: 'back' | 'front';
   enableTorch?: boolean;
+  flash?: CameraFlashMode;
+  animateShutter?: boolean;
+  onCameraReady?: () => void;
+  onMountError?: (event: { message?: string }) => void;
   barcodeScannerSettings?: {
     barcodeTypes: string[];
   };

@@ -189,6 +189,9 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.useCamera).toBe('function');
     expect(TempestSDK.CameraContext).toBeDefined();
     expect(typeof TempestSDK.CameraPreview).toBe('function');
+    expect(new TempestSDK.CameraCaptureError('not-ready', 'x').code).toBe('not-ready');
+    expect(typeof TempestSDK.estimateSceneLight).toBe('function');
+    expect(TempestSDK.DEFAULT_LOW_LIGHT_LUX).toBe(50);
   });
 
   it('exports Layouts, UI Primitives, and Composite Overlays', () => {
