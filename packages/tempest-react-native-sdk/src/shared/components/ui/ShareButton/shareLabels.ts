@@ -48,7 +48,7 @@ export function useShareTexts(locale: TempestLocale | undefined, labels: Partial
  * @returns The icon colour.
  */
 export function shareIconColor(theme: AppTheme, variant: ButtonVariant): string {
-  if (variant === 'primary') return theme.colors.accentText;
+  if (variant === 'primary' || variant === 'danger') return theme.colors.accentText;
   if (variant === 'ghost') return theme.colors.accent;
   return theme.colors.text;
 }
