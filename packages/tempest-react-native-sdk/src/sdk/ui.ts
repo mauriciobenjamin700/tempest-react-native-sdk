@@ -19,7 +19,15 @@ export {
   type AvatarGroupItem,
   type AvatarGroupProps,
 } from '../shared/components/ui/AvatarGroup';
-export { Badge, type BadgeProps, type BadgeTone } from '../shared/components/ui/Badge';
+export {
+  Badge,
+  type BadgeAppearance,
+  type BadgeProps,
+  type BadgeShape,
+  type BadgeSize,
+  type BadgeTone,
+  type BadgeVariant,
+} from '../shared/components/ui/Badge';
 export { Banner, type BannerProps, type BannerVariant } from '../shared/components/ui/Banner';
 export {
   Button,

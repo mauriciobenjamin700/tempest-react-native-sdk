@@ -22,6 +22,7 @@ const VARIANTS: [ToastVariant, string][] = [
   ['success', lightTheme.colors.success],
   ['warning', lightTheme.colors.warning],
   ['error', lightTheme.colors.danger],
+  ['danger', lightTheme.colors.danger],
 ];
 
 async function renderToast(props: Omit<ToastProviderProps, 'children'> = {}): Promise<ToastApi> {

@@ -91,7 +91,7 @@ export function ToastProvider({
       const entry: ToastEntry = {
         ...options,
         id,
-        variant: options.variant ?? 'info',
+        variant: options.variant === 'danger' ? 'error' : (options.variant ?? 'info'),
         duration: options.duration ?? defaultDuration,
         align: options.align ?? 'start',
         revision: ++revision.current,

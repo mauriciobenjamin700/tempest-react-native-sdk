@@ -16,7 +16,15 @@ export {
   type AvatarGroupItem,
   type AvatarGroupProps,
 } from './AvatarGroup';
-export { Badge, type BadgeProps, type BadgeTone } from './Badge';
+export {
+  Badge,
+  type BadgeAppearance,
+  type BadgeProps,
+  type BadgeShape,
+  type BadgeSize,
+  type BadgeTone,
+  type BadgeVariant,
+} from './Badge';
 export { Banner, type BannerProps, type BannerVariant } from './Banner';
 export {
   Button,
