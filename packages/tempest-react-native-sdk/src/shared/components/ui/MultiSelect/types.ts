@@ -1,5 +1,7 @@
 import type { StyleProp, ViewStyle } from 'react-native';
 
+import type { TempestLocale } from '../../../../services/i18n/tempestLocale';
+
 /** One entry of a `MultiSelect` list. */
 export type MultiSelectOption = {
   value: string;
@@ -20,6 +22,7 @@ export type MultiSelectProps = {
   value: string[];
   onChange: (value: string[]) => void;
   label?: string;
+  /** Placeholder; wins over `tempest.picker.placeholder` ("Selecione"). */
   placeholder?: string;
   helperText?: string;
   error?: string;
@@ -28,7 +31,7 @@ export type MultiSelectProps = {
   maxItems?: number;
   /** Custom filter — return true to keep the option. Default: case- and accent-insensitive substring on label. */
   filter?: (option: MultiSelectOption, query: string) => boolean;
-  /** Message shown when no option matches. Default `'Nenhuma opção encontrada'`; `''` hides it. */
+  /** Message shown when no option matches; wins over `tempest.picker.empty` ("Nenhuma opção encontrada"). `''` hides it. */
   emptyMessage?: string;
   /**
    * Web: render the list in a portal at the end of `document.body`, placed
@@ -42,4 +45,6 @@ export type MultiSelectProps = {
   portal?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
+  /** Language of the built-in texts (`tempest.picker.*`). Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
 };
