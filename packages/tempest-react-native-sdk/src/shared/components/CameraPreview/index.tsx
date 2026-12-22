@@ -6,6 +6,7 @@ import { CameraPreviewGate } from './CameraPreviewGate';
 import { createStyles } from './styles.module';
 import type { CameraPreviewProps } from './types';
 import { useCameraCapture } from './useCameraCapture';
+import { useLightMeter } from './useLightMeter';
 import {
   type CameraBarcodeBounds,
   type CameraBarcodePoint,
@@ -18,10 +19,18 @@ export {
   CameraCaptureError,
   type CameraCaptureErrorCode,
   type CameraFlashMode,
+  type CameraLightMeterOptions,
   type CameraPicture,
   type CameraPreviewHandle,
   type CameraTakePictureOptions,
 } from './cameraCapture';
+export {
+  DEFAULT_LOW_LIGHT_LUX,
+  estimateSceneLight,
+  type CameraLightReading,
+  type CameraLightSource,
+  type EstimateSceneLightOptions,
+} from './lightMeter';
 
 const DEFAULT_UNAVAILABLE_TITLE = 'Câmera indisponível';
 const DEFAULT_UNAVAILABLE_DESCRIPTION =
@@ -29,8 +38,9 @@ const DEFAULT_UNAVAILABLE_DESCRIPTION =
 
 /**
  * Live camera preview with the permission flow built in, optional barcode
- * scanning, and an imperative `ref` ({@link CameraPreviewHandle}) to take a
- * picture with the configured `flash`.
+ * scanning, an imperative `ref` ({@link CameraPreviewHandle}) to take a
+ * picture with the configured `flash`, and an optional periodic light meter
+ * (`onLightLevel`).
  */
 export function CameraPreview({
   active = true,
@@ -45,6 +55,8 @@ export function CameraPreview({
   unavailableTitle = DEFAULT_UNAVAILABLE_TITLE,
   unavailableDescription = DEFAULT_UNAVAILABLE_DESCRIPTION,
   style,
+  onLightLevel,
+  lightMeter,
   ref,
 }: CameraPreviewProps) {
   const styles = useStyles(createStyles);
@@ -63,11 +75,22 @@ export function CameraPreview({
     barcodeTypes,
     onBarcodeScanned,
   });
-  const { setCameraRef, handleCameraReady, handleMountError } = useCameraCapture({
-    ref,
-    canRender: isAvailable && CameraView !== null,
-    permissionStatus,
-    isCameraActive,
+  const { setCameraRef, isReady, measureLight, handleCameraReady, handleMountError } =
+    useCameraCapture({
+      ref,
+      canRender: isAvailable && CameraView !== null,
+      permissionStatus,
+      isCameraActive,
+      flash,
+      enableTorch,
+      lightMeter,
+    });
+  useLightMeter({
+    enabled: Boolean(onLightLevel) && isCameraActive && isReady && flash === 'off' && !enableTorch,
+    intervalMs: lightMeter?.intervalMs,
+    measure: measureLight,
+    onReading: onLightLevel,
+    onError: lightMeter?.onError,
   });
 
   if (!isAvailable || !CameraView || !isCameraActive) {
@@ -95,6 +118,7 @@ export function CameraPreview({
         facing={facing}
         enableTorch={enableTorch}
         flash={flash}
+        animateShutter={!onLightLevel}
         onCameraReady={handleCameraReady}
         onMountError={handleMountError}
         barcodeScannerSettings={barcodeScannerSettings}

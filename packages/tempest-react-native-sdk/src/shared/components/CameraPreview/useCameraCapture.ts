@@ -2,15 +2,19 @@ import { type Ref, useCallback, useImperativeHandle, useRef, useState } from 're
 
 import {
   CameraCaptureError,
+  type CameraFlashMode,
+  type CameraLightMeterOptions,
   type CameraPicture,
   type CameraPreviewHandle,
   type CameraTakePictureOptions,
   type NativeCameraViewInstance,
   type NativeCapturedPicture,
+  METERING_PICTURE_OPTIONS,
   type NativePictureOptions,
   toCameraPicture,
   toNativePictureOptions,
 } from './cameraCapture';
+import { type CameraLightReading, estimateSceneLight } from './lightMeter';
 import type { CameraPreviewPermissionStatus } from './useCameraLifecycle';
 
 type UseCameraCaptureParams = {
@@ -18,6 +22,9 @@ type UseCameraCaptureParams = {
   canRender: boolean;
   permissionStatus: CameraPreviewPermissionStatus;
   isCameraActive: boolean;
+  flash: CameraFlashMode;
+  enableTorch: boolean;
+  lightMeter?: CameraLightMeterOptions;
 };
 
 /**
@@ -31,12 +38,19 @@ type UseCameraCaptureParams = {
  * queue) only the live ref and readiness are re-checked, because those are
  * what the native call needs. Captures run one at a time: iOS rejects a
  * second `takePictureAsync` while one is in flight.
+ *
+ * `measureLight` refuses while `flash` is not `'off'` or the torch is on:
+ * the flash prop applies to every capture, so a metering capture would fire
+ * it, and a lit lamp makes the camera expose for the lamp, not the room.
  */
 export function useCameraCapture({
   ref,
   canRender,
   permissionStatus,
   isCameraActive,
+  flash,
+  enableTorch,
+  lightMeter,
 }: UseCameraCaptureParams) {
   const cameraRef = useRef<NativeCameraViewInstance | null>(null);
   const readyRef = useRef(false);
@@ -113,19 +127,46 @@ export function useCameraCapture({
     [capture]
   );
 
+  const lowLightLux = lightMeter?.lowLightLux;
+  const discardCapture = lightMeter?.discardCapture;
+
+  const measureLight = useCallback(async (): Promise<CameraLightReading> => {
+    if (flash !== 'off' || enableTorch) {
+      throw new CameraCaptureError(
+        'flash-active',
+        'Light cannot be measured while the flash or the torch is on.'
+      );
+    }
+    const raw = await capture(METERING_PICTURE_OPTIONS);
+    if (discardCapture) {
+      Promise.resolve()
+        .then(() => discardCapture(raw.uri))
+        .catch(() => undefined);
+    }
+    const reading = estimateSceneLight(raw.exif, { lowLightLux });
+    if (!reading) {
+      throw new CameraCaptureError(
+        'no-exposure-data',
+        'The capture has no exposure metadata to estimate light from.'
+      );
+    }
+    return reading;
+  }, [capture, discardCapture, enableTorch, flash, lowLightLux]);
+
   useImperativeHandle(
     ref,
     () => ({
       takePicture,
+      measureLight,
       isReady: () => readyRef.current,
     }),
-    [takePicture]
+    [measureLight, takePicture]
   );
 
   return {
     setCameraRef,
     isReady,
-    capture,
+    measureLight,
     handleCameraReady,
     handleMountError,
   };
