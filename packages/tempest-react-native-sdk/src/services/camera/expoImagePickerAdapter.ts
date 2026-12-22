@@ -1,6 +1,8 @@
 import type * as ExpoImagePicker from 'expo-image-picker';
 import { Linking } from 'react-native';
 
+import { CameraCaptureError } from './errors';
+
 import type {
   CameraAdapter,
   CameraCaptureOptions,
@@ -156,7 +158,7 @@ export function createExpoImagePickerAdapter(
     ): Promise<CapturedMedia | null> {
       const picker = safeLoad();
       if (!picker) {
-        throw new Error('Camera module is unavailable.');
+        throw new CameraCaptureError('unavailable', 'Camera module is unavailable.');
       }
 
       const current = await picker.getCameraPermissionsAsync();
@@ -164,18 +166,20 @@ export function createExpoImagePickerAdapter(
 
       if (mappedStatus !== 'granted') {
         if (mappedStatus === 'blocked') {
-          throw new Error(
+          throw new CameraCaptureError(
+            'permission-blocked',
             'Camera permission is blocked. Open settings to enable access.'
           );
         }
         const requested = await picker.requestCameraPermissionsAsync();
         mappedStatus = mapExpoPermissionStatus(requested);
         if (mappedStatus !== 'granted') {
-          throw new Error(
-            mappedStatus === 'blocked'
-              ? 'Camera permission is blocked. Open settings to enable access.'
-              : 'Camera permission was denied.'
-          );
+          throw mappedStatus === 'blocked'
+            ? new CameraCaptureError(
+                'permission-blocked',
+                'Camera permission is blocked. Open settings to enable access.'
+              )
+            : new CameraCaptureError('permission', 'Camera permission was denied.');
         }
       }
 
@@ -195,7 +199,7 @@ export function createExpoImagePickerAdapter(
     ): Promise<CapturedMedia | null> {
       const picker = safeLoad();
       if (!picker || typeof picker.launchImageLibraryAsync !== 'function') {
-        throw new Error('Photo library module is unavailable.');
+        throw new CameraCaptureError('unavailable', 'Photo library module is unavailable.');
       }
 
       if (typeof picker.getMediaLibraryPermissionsAsync === 'function') {
@@ -204,7 +208,8 @@ export function createExpoImagePickerAdapter(
 
         if (mappedStatus !== 'granted') {
           if (mappedStatus === 'blocked') {
-            throw new Error(
+            throw new CameraCaptureError(
+              'permission-blocked',
               'Photo library permission is blocked. Open settings to enable access.'
             );
           }
@@ -213,11 +218,12 @@ export function createExpoImagePickerAdapter(
               await picker.requestMediaLibraryPermissionsAsync();
             mappedStatus = mapExpoPermissionStatus(requested);
             if (mappedStatus !== 'granted') {
-              throw new Error(
-                mappedStatus === 'blocked'
-                  ? 'Photo library permission is blocked. Open settings to enable access.'
-                  : 'Photo library permission was denied.'
-              );
+              throw mappedStatus === 'blocked'
+                ? new CameraCaptureError(
+                    'permission-blocked',
+                    'Photo library permission is blocked. Open settings to enable access.'
+                  )
+                : new CameraCaptureError('permission', 'Photo library permission was denied.');
             }
           }
         }
