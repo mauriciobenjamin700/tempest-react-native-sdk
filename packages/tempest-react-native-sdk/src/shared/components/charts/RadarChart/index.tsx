@@ -35,6 +35,8 @@ export function RadarChart({
   showTooltip = true,
   valueFormatter,
   labels,
+  loading = false,
+  emptyState,
   style,
 }: CartesianChartProps) {
   const palette = useChartColors(colors);
@@ -53,6 +55,9 @@ export function RadarChart({
       width={width}
       height={height}
       style={style}
+      loading={loading}
+      empty={data.length === 0}
+      emptyState={emptyState}
       legend={
         showLegend
           ? categories.map((category, i) => ({
