@@ -261,6 +261,10 @@ export function StatsGrid() {
 | `columns` | `ResponsiveValue<number \| string>` | `2` | Número de colunas ou um template (`'1fr 2fr'`, `'repeat(auto-fill, minmax(160px, 1fr))'`). |
 | `gap` | `ResponsiveValue<number \| string>` | `4` (16dp) | Mesma regra do `Stack`. |
 
+!!! note "Por que `Stack` usa `2` e `Grid` usa `4`"
+    São os padrões do web (`Stack` `gap = 2`, `Grid` `gap = 4`): uma pilha junta itens de
+    um mesmo grupo, uma grade separa cartões. Passe `gap` para igualar os dois.
+
 !!! info "Diferença do web"
     Cada item ocupa uma célula (sem `span`). O template em string é aproximado por pesos
     flex; `repeat(auto-fill | auto-fit, minmax(Npx, 1fr))` é resolvido contra a largura
@@ -433,8 +437,10 @@ export function ResponsiveNav() {
 | `below` | `Breakpoint` | Largura `<` o breakpoint. |
 | `only` | `Breakpoint \| Breakpoint[]` | Só nesses breakpoints; vence `above`/`below`. |
 
-`Breakpoint` é `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'`. Para ler a largura no
-código, use `useBreakpoint` de `tempest-react-native-sdk/hooks`.
+`Breakpoint` é `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'`, exportado de `/ui` (e de
+`/hooks`). Para ler a largura no código, use `useBreakpoint` de
+`tempest-react-native-sdk/hooks`: é a mesma implementação que o `Show`, o `Hide`, o `Stack`
+e o `Grid` leem, então tudo troca na mesma largura.
 
 !!! tip "Esconder não é desmontar só visualmente"
     `Show`/`Hide` **desmontam** os filhos, não os escondem com estilo. Estado interno se

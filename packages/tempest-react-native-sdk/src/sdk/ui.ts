@@ -399,6 +399,7 @@ export {
 export { For, type ForProps } from '../shared/components/ui/For';
 export { Grid, type GridProps } from '../shared/components/ui/Layout/Grid';
 export { Hide, Show, type HideProps, type ShowProps } from '../shared/components/ui/Responsive';
+export { type Breakpoint } from '../shared/hooks/useBreakpoint';
 export {
   NavigationRail,
   type NavigationRailItem,

@@ -623,6 +623,7 @@ export {
   type HideProps,
   type ShowProps,
 } from './Responsive';
+export { type Breakpoint } from '../../hooks/useBreakpoint';
 
 export {
   Container,

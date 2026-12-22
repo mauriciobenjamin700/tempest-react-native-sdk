@@ -259,6 +259,10 @@ export function StatsGrid() {
 | `columns` | `ResponsiveValue<number \| string>` | `2` | Number of columns or a template (`'1fr 2fr'`, `'repeat(auto-fill, minmax(160px, 1fr))'`). |
 | `gap` | `ResponsiveValue<number \| string>` | `4` (16dp) | Same rule as `Stack`. |
 
+!!! note "Why `Stack` uses `2` and `Grid` uses `4`"
+    Those are the web defaults (`Stack` `gap = 2`, `Grid` `gap = 4`): a stack groups items
+    that belong together, a grid spaces cards apart. Pass `gap` to match them.
+
 !!! info "Difference from web"
     Each item takes one cell (no `span`). A template string is approximated with flex
     weights; `repeat(auto-fill | auto-fit, minmax(Npx, 1fr))` is resolved against the
@@ -431,8 +435,10 @@ export function ResponsiveNav() {
 | `below` | `Breakpoint` | Width `<` the breakpoint. |
 | `only` | `Breakpoint \| Breakpoint[]` | Only on these breakpoints; wins over `above`/`below`. |
 
-`Breakpoint` is `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'`. To read the width in code,
-use `useBreakpoint` from `tempest-react-native-sdk/hooks`.
+`Breakpoint` is `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'`, exported from `/ui` (and
+`/hooks`). To read the width in code, use `useBreakpoint` from
+`tempest-react-native-sdk/hooks`: it is the same implementation `Show`, `Hide`, `Stack` and
+`Grid` read, so everything switches at the same width.
 
 !!! tip "Hiding means unmounting"
     `Show`/`Hide` **unmount** their children; they do not hide them with a style. Inner
