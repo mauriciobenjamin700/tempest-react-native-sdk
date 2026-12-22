@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useQueryClient } from './context';
 import { runWithRetry } from './QueryClient';
@@ -51,6 +51,14 @@ const toError = (error: unknown): Error => (error instanceof Error ? error : new
  * -> `onSettled`), the TanStack Query contract. Retries default to the
  * client's `defaultOptions.mutations.retry` (0 with `createQueryClient`).
  *
+ * `mutate` and `mutateAsync` keep their identity across renders and always run
+ * the latest options, so they are safe in effect and memo dependencies.
+ *
+ * `onError` runs only when `onMutate` or `mutationFn` fails. Once `mutationFn`
+ * resolved, the write happened: an error thrown by `onSuccess` or `onSettled`
+ * does not call `onError`, `onSettled` still runs exactly once, and the error
+ * rejects `mutateAsync` and becomes the mutation's `error` (#93).
+ *
  * @param options - Mutation function and callbacks.
  * @returns State plus `mutate`/`mutateAsync`/`reset`.
  */
@@ -65,34 +73,60 @@ export function useMutation<TData = unknown, TVariables = void, TContext = unkno
     status: 'idle',
   });
 
-  const mutateAsync = async (variables: TVariables): Promise<TData> => {
-    const defaults = client.defaultOptions.mutations ?? {};
-    setState({ data: undefined, error: null, variables, status: 'pending' });
-    let context: TContext | undefined;
-    try {
-      context = await options.onMutate?.(variables);
-      const data = await runWithRetry(
-        () => options.mutationFn(variables),
-        options.retry ?? defaults.retry ?? 0,
-        options.retryDelay ?? defaults.retryDelay
-      );
-      await options.onSuccess?.(data, variables, context);
-      await options.onSettled?.(data, null, variables, context);
+  const optionsRef = useRef(options);
+  useEffect(() => {
+    optionsRef.current = options;
+  });
+
+  const mutateAsync = useCallback(
+    async (variables: TVariables): Promise<TData> => {
+      const current = optionsRef.current;
+      const defaults = client.defaultOptions.mutations ?? {};
+      setState({ data: undefined, error: null, variables, status: 'pending' });
+      let context: TContext | undefined;
+      let data: TData;
+      try {
+        context = await current.onMutate?.(variables);
+        data = await runWithRetry(
+          () => current.mutationFn(variables),
+          current.retry ?? defaults.retry ?? 0,
+          current.retryDelay ?? defaults.retryDelay
+        );
+      } catch (raw) {
+        const error = toError(raw);
+        try {
+          await current.onError?.(error, variables, context);
+          await current.onSettled?.(undefined, error, variables, context);
+        } finally {
+          setState({ data: undefined, error, variables, status: 'error' });
+        }
+        throw error;
+      }
+      let callbackError: Error | null = null;
+      try {
+        await current.onSuccess?.(data, variables, context);
+      } catch (raw) {
+        callbackError = toError(raw);
+      }
+      try {
+        await current.onSettled?.(data, null, variables, context);
+      } catch (raw) {
+        callbackError ??= toError(raw);
+      }
+      if (callbackError) {
+        setState({ data: undefined, error: callbackError, variables, status: 'error' });
+        throw callbackError;
+      }
       setState({ data, error: null, variables, status: 'success' });
       return data;
-    } catch (raw) {
-      const error = toError(raw);
-      await options.onError?.(error, variables, context);
-      await options.onSettled?.(undefined, error, variables, context);
-      setState({ data: undefined, error, variables, status: 'error' });
-      throw error;
-    }
-  };
+    },
+    [client]
+  );
 
   const reset = useCallback(() => setState({ data: undefined, error: null, variables: undefined, status: 'idle' }), []);
 
-  return {
-    mutate: (variables, callbacks) => {
+  const mutate = useCallback(
+    (variables: TVariables, callbacks?: MutateOptions<TData, TVariables>): void => {
       mutateAsync(variables).then(
         (data) => {
           callbacks?.onSuccess?.(data, variables);
@@ -104,6 +138,11 @@ export function useMutation<TData = unknown, TVariables = void, TContext = unkno
         }
       );
     },
+    [mutateAsync]
+  );
+
+  return {
+    mutate,
     mutateAsync,
     reset,
     ...state,

@@ -17,6 +17,16 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 
 - `LineChartProps.stack` is deprecated (kept optional for backwards compatibility within 0.x, matching the web SDK where `LineChart` ignores `stack`). (#89)
 
+### Fixed
+
+- `createTempestAuth` no longer ends the session when a request gets `401` and the refresh fails by network error, timeout or 5xx; only a refresh rejected with 401/403 or `InvalidAuthResponseError` signs out, and the request surfaces its original `401`. (#93)
+- `TempestApiError` now keeps `retryAfter` from the `Retry-After` header, so `respectRetryAfter` applies to 429/503 retries in `createApiClient`. (#93)
+- `QueryClient.invalidateQueries` aborts and restarts a fetch already in flight for an observed key instead of joining it, so a response sent before the change is no longer cached as fresh; callers of the aborted fetch get the refetch result. (#93)
+- `useCursorQuery` drops a `fetchNextPage` batch that lands after the cached pages were refetched or replaced instead of appending it (duplicates/holes), and aborts it on unmount; `useCursorQuery` and `usePaginatedQuery` now pass `{ signal }` (new `PageFetchContext` type) as the second argument of `queryFn`. (#93)
+- `useMutation` returns stable `mutate`/`mutateAsync` that run the latest options, and an error thrown by `onSuccess`/`onSettled` no longer calls `onError` after a successful write nor runs `onSettled` twice; it rejects `mutateAsync` and becomes the mutation `error`. (#93)
+- `useDelete` and `useDeleteMany` remove the `oneQueryKey` of each deleted record from the query cache (failed ids in `useDeleteMany` stay cached). (#93)
+- `createStore` persistence keeps a `setState` made before hydration finished (it no longer clobbers the stored state before it is read nor gets overwritten by it), and `persist.onFinishHydration` registered after hydration runs the listener right away. (#93)
+
 ## [0.2.0] — 2026-12-20
 
 ### Added

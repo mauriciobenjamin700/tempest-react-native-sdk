@@ -270,16 +270,47 @@ export function createTempestAuth<TUser, TCredentials = { email: string; passwor
     }
   };
 
+  /**
+   * The session epoch whose last refresh attempt failed transiently (network
+   * error, timeout, 5xx), or `null`. `createApiClient` calls `onUnauthorized`
+   * whenever the refresh after a `401` rejects, whatever the cause; reading
+   * this marker there keeps the session when the refresh never got an answer
+   * from the auth server, so only a refresh rejected with 401/403 or an
+   * {@link InvalidAuthResponseError} ends it, and the request surfaces its
+   * original `401`. A later successful refresh clears the marker (#93).
+   */
+  let transientRefreshEpoch: number | null = null;
+
+  /**
+   * The client's `refresh` hook: runs {@link performRefresh} and records a
+   * transient failure in {@link transientRefreshEpoch} before rethrowing it.
+   */
+  const refreshForClient = async (): Promise<void> => {
+    const expectedEpoch = sessionEpoch;
+    try {
+      await performRefresh();
+      transientRefreshEpoch = null;
+    } catch (error) {
+      if (
+        expectedEpoch === sessionEpoch &&
+        !(error instanceof SessionSupersededError) &&
+        !shouldClearOnRefreshError(error)
+      ) {
+        transientRefreshEpoch = sessionEpoch;
+      }
+      throw error;
+    }
+  };
+
   const api = createApiClient({
     baseURL,
     prefix,
     fetcher,
     getToken,
     getSessionEpoch: () => sessionEpoch,
-    refresh: async () => {
-      await performRefresh();
-    },
-    onUnauthorized: () => {
+    refresh: refreshForClient,
+    onUnauthorized: (_response, context) => {
+      if (context.epoch !== null && context.epoch === transientRefreshEpoch) return;
       if (getToken() !== null) {
         void clearLocalSession('unauthorized');
       }
