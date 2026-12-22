@@ -1,16 +1,11 @@
-import { View } from 'react-native';
-
-import { ScreenLayout } from '../../layouts/ScreenLayout';
 import { TempestApiError } from '../../services/http/errors';
 import { Button } from '../../shared/components/ui/Button';
-import { EmptyState } from '../../shared/components/ui/EmptyState';
 import { Icon } from '../../shared/components/ui/Icon';
 import { ThemedText } from '../../shared/components/ui/ThemedText';
-import { useStyles } from '../../shared/hooks/useStyles';
 import { useTheme } from '../../shared/hooks/useTheme';
+import { StatusPage } from '../statusPage';
 
 import { ErrorDetails } from './ErrorDetails';
-import { createStyles } from './styles.module';
 import type { ErrorPageProps } from './types';
 
 const DEFAULT_TITLE = 'Algo deu errado';
@@ -69,7 +64,6 @@ export function ErrorPage({
   copiedLabel = DEFAULT_COPIED_LABEL,
   style,
 }: ErrorPageProps) {
-  const styles = useStyles(createStyles);
   const theme = useTheme();
   const resolvedStatus = resolveStatus(error, status);
   const defaults = defaultCopyForStatus(resolvedStatus);
@@ -82,34 +76,37 @@ export function ErrorPage({
     );
 
   return (
-    <ScreenLayout style={style} contentContainerStyle={styles.container}>
-      <View style={styles.alert} testID="error-page-alert" accessibilityRole="alert" role="alert">
-        {resolvedStatus !== undefined ? (
-          <View style={styles.statusBadge}>
-            <ThemedText type="caption" themeColor="textMuted">
-              {`HTTP ${resolvedStatus}`}
-            </ThemedText>
-          </View>
-        ) : null}
-        <EmptyState
-          icon={resolvedIcon}
-          title={title ?? defaults.title}
-          description={description ?? defaults.description}
-        />
-        {retryHandler || onGoHome ? (
-          <View style={styles.actions}>
+    <StatusPage
+      style={style}
+      testID="error-page-alert"
+      alert
+      tone="danger"
+      icon={resolvedIcon}
+      title={title ?? defaults.title}
+      description={description ?? defaults.description}
+      meta={
+        resolvedStatus !== undefined ? (
+          <ThemedText type="caption" themeColor="textMuted">
+            {`HTTP ${resolvedStatus}`}
+          </ThemedText>
+        ) : undefined
+      }
+      actions={
+        retryHandler || onGoHome ? (
+          <>
             {retryHandler ? (
               <Button label={retryLabel} onPress={retryHandler} variant="primary" size="md" />
             ) : null}
             {onGoHome ? (
               <Button label={homeLabel} onPress={onGoHome} variant="secondary" size="md" />
             ) : null}
-          </View>
-        ) : null}
-        {showDetails && error ? (
-          <ErrorDetails error={error} copyLabel={copyLabel} copiedLabel={copiedLabel} />
-        ) : null}
-      </View>
-    </ScreenLayout>
+          </>
+        ) : undefined
+      }
+    >
+      {showDetails && error ? (
+        <ErrorDetails error={error} copyLabel={copyLabel} copiedLabel={copiedLabel} />
+      ) : null}
+    </StatusPage>
   );
 }

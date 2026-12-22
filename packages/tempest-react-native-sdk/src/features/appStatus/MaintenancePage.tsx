@@ -1,14 +1,11 @@
-import { Linking, View } from 'react-native';
+import { Linking } from 'react-native';
 
-import { ScreenLayout } from '../../layouts/ScreenLayout';
 import { Button } from '../../shared/components/ui/Button';
-import { EmptyState } from '../../shared/components/ui/EmptyState';
 import { Icon } from '../../shared/components/ui/Icon';
 import { ThemedText } from '../../shared/components/ui/ThemedText';
-import { useStyles } from '../../shared/hooks/useStyles';
 import { useTheme } from '../../shared/hooks/useTheme';
+import { StatusPage } from '../statusPage';
 
-import { createStyles } from './styles.module';
 import type { MaintenancePageProps } from './types';
 
 const DEFAULT_TITLE = 'Em manutenção';
@@ -46,7 +43,6 @@ export function MaintenancePage({
   onError,
   style,
 }: MaintenancePageProps) {
-  const styles = useStyles(createStyles);
   const theme = useTheme();
   const resolvedIcon =
     icon === undefined ? <Icon name="wrench" size={32} color={theme.colors.accent} /> : icon;
@@ -59,30 +55,36 @@ export function MaintenancePage({
   };
 
   return (
-    <ScreenLayout style={style} contentContainerStyle={styles.container}>
-      <EmptyState icon={resolvedIcon} title={title} description={description} />
-      {until ? (
-        <View style={styles.metaBadge}>
+    <StatusPage
+      style={style}
+      tone="warning"
+      icon={resolvedIcon}
+      title={title}
+      description={description}
+      meta={
+        until ? (
           <ThemedText type="caption" themeColor="textMuted">
             {`Previsão de retorno: ${formatUntil(until)}`}
           </ThemedText>
-        </View>
-      ) : null}
-      {onRetry || statusUrl ? (
-        <View style={styles.actions}>
-          {onRetry ? (
-            <Button label={retryLabel} onPress={onRetry} variant="primary" size="md" />
-          ) : null}
-          {statusUrl ? (
-            <Button
-              label={statusLabel}
-              onPress={handleOpenStatus}
-              variant="secondary"
-              size="md"
-            />
-          ) : null}
-        </View>
-      ) : null}
-    </ScreenLayout>
+        ) : undefined
+      }
+      actions={
+        onRetry || statusUrl ? (
+          <>
+            {onRetry ? (
+              <Button label={retryLabel} onPress={onRetry} variant="primary" size="md" />
+            ) : null}
+            {statusUrl ? (
+              <Button
+                label={statusLabel}
+                onPress={handleOpenStatus}
+                variant="secondary"
+                size="md"
+              />
+            ) : null}
+          </>
+        ) : undefined
+      }
+    />
   );
 }
