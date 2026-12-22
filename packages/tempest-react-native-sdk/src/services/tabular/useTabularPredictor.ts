@@ -14,7 +14,8 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { useLatestRef } from '../../shared/hooks/useLatestRef';
-import { fetchModelBytes, type ModelCacheOptions } from './cache';
+import { cacheOptionsFor, fetchModelBytes, type ModelCacheOptions } from './cache';
+import { PredictorNotReadyError } from './exceptions';
 import { isRemoteModel } from '../onnx/modelStore';
 import { TabularPredictor } from './predictor';
 import type {
@@ -58,7 +59,8 @@ export interface UseTabularPredictorResult {
   /**
    * Predict for a batch of rows.
    *
-   * @throws When called before the model is ready — gate on `isReady`.
+   * @throws {PredictorNotReadyError} When called before the model is ready —
+   *   gate on `isReady`.
    */
   readonly predict: (rows: readonly FeatureRow[]) => Promise<TabularPrediction>;
   /** Load the model again, e.g. after a failure or a new version. */
@@ -105,12 +107,13 @@ export function useTabularPredictor(
         const cache = current.cache ?? true;
         const bytes =
           typeof source === 'string' && isRemoteModel(source) && cache !== false
-            ? await fetchModelBytes(source, typeof cache === 'object' ? cache : {})
+            ? await fetchModelBytes(source, cacheOptionsFor(cache, current.requestInit))
             : source;
         const created = await TabularPredictor.create(bytes, {
           providers: current.providers,
           warmup: current.warmup,
           sessionOptions: current.sessionOptions,
+          requestInit: current.requestInit,
         });
         loaded = created;
         if (cancelled) {
@@ -144,7 +147,7 @@ export function useTabularPredictor(
   const predict = useCallback(
     async (rows: readonly FeatureRow[]): Promise<TabularPrediction> => {
       if (predictor === null) {
-        throw new Error(
+        throw new PredictorNotReadyError(
           'predict() was called before the model finished loading. Gate on `isReady`.',
         );
       }

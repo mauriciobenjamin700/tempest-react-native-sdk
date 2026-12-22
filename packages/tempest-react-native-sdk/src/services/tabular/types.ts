@@ -68,4 +68,10 @@ export interface TabularPredictorOptions {
   readonly warmup?: boolean;
   /** Session options forwarded verbatim to `InferenceSession.create`. */
   readonly sessionOptions?: Record<string, unknown>;
+  /**
+   * `fetch` options (headers, credentials) used when the source is an
+   * `http(s)` URL, for a model behind an authenticated endpoint. Ignored for
+   * paths and bytes.
+   */
+  readonly requestInit?: RequestInit;
 }

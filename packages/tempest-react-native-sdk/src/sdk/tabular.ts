@@ -11,6 +11,7 @@ export {
   InferenceError,
   ModelFetchError,
   ModelLoadError,
+  PredictorNotReadyError,
   TabularError,
   UnsupportedGraphError,
 } from '../services/tabular/exceptions';
