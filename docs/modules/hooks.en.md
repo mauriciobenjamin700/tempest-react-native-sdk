@@ -1369,8 +1369,11 @@ Drives the `AIChat` component from any streaming source. Full reference in
 
 ### Notification inbox — `useNotificationInbox`
 
-Local state of received notifications (newest first, deduplicated, with a limit). Full
-reference in [Push](push.md#usenotificationinbox).
+Local state of received notifications (newest first, deduplicated, with a limit). The
+`onChange` (where you persist the list) is read through a ref: passing an inline arrow keeps
+`add`, `markRead`, `remove` and friends stable, with no *Maximum update depth exceeded* loop
+in a `useEffect` that depends on them. Full reference in
+[Push](push.md#usenotificationinbox).
 
 ## Web hooks that do not exist here
 

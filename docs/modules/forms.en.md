@@ -88,7 +88,7 @@ export function ProfileForm() {
 | `resolver` | `Resolver<TValues>` | — | Validates everything at once (see `zodResolver`). |
 | `mode` | `'onSubmit' \| 'onBlur' \| 'onChange' \| 'onTouched' \| 'all'` | `'onSubmit'` | When to validate the first time. |
 | `reValidateMode` | `'onChange' \| 'onBlur' \| 'onSubmit'` | `'onChange'` | When to revalidate after the first submit. |
-| `criteriaMode` | `'firstError' \| 'all'` | `'firstError'` | Passed to the `resolver`. Each field holds **one** message; with `zodResolver`, `'all'` keeps the last one. |
+| `criteriaMode` | `'firstError' \| 'all'` | `'firstError'` | Passed to the `resolver`. With `zodResolver` and `'all'`, the field error is still the first issue (`type`/`message`) and `types` lists all of them. |
 | `context` | `unknown` | — | Passed to the `resolver`. |
 
 | Returns | What it does |
@@ -104,10 +104,40 @@ export function ProfileForm() {
 | `reset(values?, { keepErrors?, keepDirty? })` / `resetField(name)` | Back to the initial state. |
 | `setFocus(name)` / `getFieldState(name)` / `unregister(name)` | Focus, one field's state, remove a field. |
 
-!!! warning "`isValid` starts `true`"
-    `formState.isValid` means "no error right now" and reflects the last validation. Before
-    any validation it is `true`, even with an empty required field. Do not use
-    `disabled={!isValid}` to lock the submit button: let `handleSubmit` validate.
+### `isValid` and the submit button
+
+Like react-hook-form, the form is validated **silently** (no error shown) on mount and
+after every value change, and `formState.isValid` reflects that validation. A form with an
+empty required field starts with `isValid: false`, so `disabled={!isValid}` blocks sending
+without painting the field red too early:
+
+```tsx
+import { FormField, FormProvider, useForm } from 'tempest-react-native-sdk/forms';
+import { Button, Input } from 'tempest-react-native-sdk/ui';
+
+export function NewsletterForm() {
+  const form = useForm<{ email: string }>({ defaultValues: { email: '' } });
+  const { isValid, isSubmitting } = form.formState;
+  return (
+    <FormProvider {...form}>
+      <FormField name="email" label="E-mail" rules={{ required: 'Informe o e-mail' }}>
+        <Input autoCapitalize="none" />
+      </FormField>
+      <Button
+        label="Assinar"
+        disabled={!isValid || isSubmitting}
+        onPress={form.handleSubmit((values) => console.log(values))}
+      />
+    </FormProvider>
+  );
+}
+```
+
+!!! warning "`isValid` no longer starts `true`"
+    Up to the previous version, `isValid` was `true` before the first validation, even
+    with an empty required field. Now it starts `false` and turns `true` as soon as the
+    silent validation on mount passes; a test that expected `true` on the first render has
+    to wait for that validation.
 
 !!! warning "Errors inside `onValid` propagate"
     If `onValid` throws, `handleSubmit` sets `isSubmitSuccessful: false` and rethrows — in
@@ -223,6 +253,7 @@ export function SubmitBar() {
   const form = useFormContext<Profile>();
   const { isDirty, isSubmitting } = useFormState();
   const name = useWatch({ name: 'name' });
+  if (!form) return null;
   return (
     <Button
       label={`Save ${String(name ?? '')}`}
@@ -233,14 +264,17 @@ export function SubmitBar() {
 }
 ```
 
-- `useFormContext()` — the form of the nearest `FormProvider`.
+- `useFormContext()` — the form of the nearest `FormProvider`, typed
+  `UseFormReturn<T> | null`.
 - `useFormState({ control? })` — the `formState`, without owning the form.
 - `useWatch({ name?, control?, defaultValue? })` — one value (or all) that re-renders only
   when that slice changes.
 
 !!! warning "`useFormContext` outside the provider"
-    Outside a `FormProvider`, `useFormContext` returns `null`, but its type says
-    `UseFormReturn`. If the component can render outside a provider, handle the `null`.
+    Outside a `FormProvider`, `useFormContext` returns `null`, and its type
+    (`UseFormReturn<T> | null`) makes you handle it, like the example's
+    `if (!form) return null` (after the hooks, so their order does not change). Code that
+    relied on the non-null type now needs that check.
 
 ## `useFieldArray`
 
@@ -352,14 +386,53 @@ export function checkOutsideForm(values: unknown) {
     `handleSubmit` receives the `safeParse` **output** (with `transform`/`coerce`
     applied). If the schema transforms values, convert the type in the handler.
 
+### Every issue of a field: `criteriaMode: 'all'`
+
+With `criteriaMode: 'all'`, `zodResolver` keeps the **first** issue as `type`/`message`
+(what `FormField` shows) and lists every issue of the field in `FieldError.types`
+(`MultipleFieldErrors`), keyed by zod code; a repeated code becomes an array:
+
+```tsx
+import { z } from 'zod';
+import { useForm, zodResolver, type MultipleFieldErrors } from 'tempest-react-native-sdk/forms';
+
+const passwordSchema = z
+  .object({
+    password: z
+      .string()
+      .min(8, 'Mínimo de 8 caracteres')
+      .regex(/[0-9]/, 'Inclua um número'),
+    confirm: z.string(),
+  })
+  .refine((values) => values.password === values.confirm, { message: 'As senhas não conferem' });
+
+export function usePasswordForm() {
+  return useForm({
+    resolver: zodResolver(passwordSchema),
+    criteriaMode: 'all',
+    defaultValues: { password: '', confirm: '' },
+  });
+}
+
+export function passwordProblems(types: MultipleFieldErrors | undefined): string[] {
+  return Object.values(types ?? {}).flatMap((value) =>
+    typeof value === 'string' ? [value] : Array.isArray(value) ? value : []
+  );
+}
+```
+
+For a password `'abc'`, `errors.password?.types` holds both issues (the `min` and the
+`regex`), each under the code zod gave it, ready for a requirements list.
+
 !!! note "Error at the object root"
-    A zod issue without a path (a `refine` on the whole object) lands under the `'_root'`
-    key in `errors`, not `'root'` (the key `setError('root', ...)` uses).
+    A zod issue without a path (the whole-object `refine` in the example above) lands in
+    `errors.root`, the same key `setError('root', ...)` writes, so a single `errors.root`
+    shows both. `validateForm` still uses `'_root'` in that case (web SDK parity).
 
 ## Brazilian masked fields
 
 `CPFInput`, `CNPJInput`, `PhoneInput` and `CEPInput` are the `/ui` `Input` with a mask and
-the right keyboard (numeric or phone). `onChange` receives the **masked** string; `value`
+the right keyboard (numeric, phone or, for `CNPJInput`, text). `onChange` receives the **masked** string; `value`
 and `onChange` are optional so they work inside `FormField`, which injects both.
 
 ```tsx
@@ -404,18 +477,23 @@ export function CustomerForm() {
 | Function | What it does |
 | --- | --- |
 | `validateCPF(value)` | Checks the check digits; accepts masked or raw; rejects all-equal digits. |
-| `validateCNPJ(value)` | Same for a numeric CNPJ (14 digits). |
+| `validateCNPJ(value)` | Same for a CNPJ, numeric or alphanumeric, case-insensitively. |
 | `formatCEP(value)` | `00000-000`, progressive for partial input. |
-| `formatCNPJ(value)` | `00.000.000/0000-00`, progressive. |
-| `unmask(value)` | Digits only — use it before sending to the API. |
+| `formatCNPJ(value)` | `00.000.000/0000-00`, progressive; letters are upper-cased (`12.ABC.345/01DE-35`). |
+| `unmask(value)` | Strips the mask: the digits, plus the letters of an alphanumeric CNPJ upper-cased — use it before sending to the API. |
 
-!!! warning "Alphanumeric CNPJ"
-    `validateCNPJ`, `formatCNPJ` and `CNPJInput` accept digits only. The Receita Federal's
-    alphanumeric CNPJ (letters in the first 12 positions) is rejected.
+!!! info "Alphanumeric CNPJ"
+    `validateCNPJ`, `formatCNPJ`, `unmask` and `CNPJInput` accept the Receita Federal's
+    alphanumeric CNPJ (IN RFB 2.229/2024, letters in the first 12 positions, e.g.
+    `12.ABC.345/01DE-35`), case-insensitively: `formatCNPJ('12abc34501de35')` returns
+    `12.ABC.345/01DE-35` and `unmask` returns `12ABC34501DE35`. The last two characters are
+    still numeric, and an all-digit CNPJ validates as before. That is why `CNPJInput` opens
+    the **text** keyboard with `autoCapitalize="characters"`, not the numeric one.
 
 !!! tip "Other masks"
-    `formatCPF` and `formatPhone` live in `tempest-react-native-sdk/utils`, with the other
-    masks.
+    `formatCPF`, `formatPhone` and the `FormatPhoneOptions` type also come from
+    `tempest-react-native-sdk/forms` (the same functions as `/utils`), so every form mask
+    is one import away. `formatCpf` from `/utils` is a deprecated alias of `formatCPF`.
 
 ## Money: `MoneyInput`, `useMoneyMask`, `centsFromDigits`
 
@@ -528,7 +606,8 @@ the built-in ones are in `VIACEP_MESSAGES`.
 !!! info "Network"
     The hook does not throw: a network failure or a non-OK response becomes
     `errorCode: 'unavailable'`. A CEP with fewer than 8 digits becomes `'invalid'` without a
-    request.
+    request. Every failed lookup (`invalid`, `not-found`, `unavailable`) clears `data`, so
+    the form never shows the previous CEP's address next to the error.
 
 ## API errors on fields: `applyApiFieldErrors`
 
@@ -607,7 +686,9 @@ export const standaloneControl = createFormControl<{ q: string }>({ defaultValue
 | `useFieldArray` | Dynamic lists |
 | `useZodForm` / `zodResolver` / `validateForm` | Validation with a zod schema |
 | `CPFInput` / `CNPJInput` / `PhoneInput` / `CEPInput` | Brazilian masked fields |
-| `validateCPF` / `validateCNPJ` / `unmask` | Validate and strip documents |
+| `validateCPF` / `validateCNPJ` / `unmask` | Validate and strip documents (numeric or alphanumeric CNPJ) |
+| `formState.isValid` | Silent validation from mount: `disabled={!isValid}` works |
+| `criteriaMode: 'all'` + `FieldError.types` | Every issue of a field |
 | `MoneyInput` / `useMoneyMask` | Amount in cents, bank-app style |
 | `useViaCEP` | Address from a CEP |
 | `applyApiFieldErrors` | Backend errors on the right fields |

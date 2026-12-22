@@ -60,7 +60,7 @@ O pacote é carregado **sob demanda**, nunca por import estático. Então:
   `setTunedLocalDescription`, `setSenderBitrate`, `createLinkStatsSampler`,
   `scaleForRoom`, `resolveDegradation`, `stopMediaStream`) funcionam.
 - O que toca o nativo (`getUserMedia`, `enumerateMediaDevices`, o primeiro `addPeer`
-  ou a primeira oferta recebida, `MediaStreamView` sem `fallback`) lança
+  ou a primeira oferta recebida, `MediaStreamView` sem `fallback` e com um stream) lança
   `WebRtcUnavailableError`.
 - Uma falha de carga não fica em cache: instale, gere o build de novo e recarregue o
   bundle.
@@ -238,7 +238,7 @@ export function PeerTile({ peer }: { peer: MeshPeer }) {
 
 | Prop | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
-| `stream` | `WebRtcMediaStreamLike \| null` | obrigatório | O stream; `null` não desenha nada. |
+| `stream` | `WebRtcMediaStreamLike \| null` | obrigatório | O stream; `null` não desenha nada (ou o `fallback`, se o pacote faltar) e nem carrega o `react-native-webrtc`. |
 | `mirror` | `boolean` | `false` | Espelha a imagem (o esperado num self view da câmera frontal). |
 | `objectFit` | `'contain' \| 'cover'` | `'cover'` | `cover` corta para preencher; `contain` faz letterbox. |
 | `zOrder` | `number` | — | Ordem de empilhamento quando superfícies de vídeo se sobrepõem (Android), ex.: `1` para o self view sobre o remoto. |
@@ -246,10 +246,12 @@ export function PeerTile({ peer }: { peer: MeshPeer }) {
 | `style` | `StyleProp<ViewStyle>` | — | Dê um tamanho: a superfície nativa não tem tamanho próprio. |
 | `testID` | `string` | — | Id de teste. |
 
-!!! warning "Sem `fallback`, lança"
-    Sem `fallback`, o componente lança `WebRtcUnavailableError` quando o pacote falta
-    (mesmo com `stream={null}`), para que o setup incompleto apareça no
-    desenvolvimento. Passe um `fallback` se a tela também roda no Expo Go.
+!!! warning "Sem `fallback`, lança assim que houver stream"
+    Com `stream={null}` e sem `fallback`, o componente não desenha nada e **não** carrega o
+    `react-native-webrtc`: a tela da chamada abre no Expo Go antes de a chamada começar.
+    Quando chega um stream e o pacote falta, ele lança `WebRtcUnavailableError`, para que o
+    setup incompleto apareça no desenvolvimento. Passe um `fallback` se a tela também
+    roda no Expo Go com a chamada em andamento.
 
 !!! tip "Acessibilidade"
     O vídeo não tem texto: ponha o nome do participante e o estado (mudo, câmera
@@ -366,7 +368,7 @@ O fluxo:
 | `onState` | `(state: MeshState, detail?: string) => void` | — | O estado agregado mudou. |
 | `onDataChannel` | `(peerId, channel) => void` | — | O peer remoto abriu um canal de dados. |
 | `onDataMessage` | `(peerId, label, data) => void` | — | Chegou mensagem em qualquer canal aberto ou aceito pela mesh. |
-| `onNotice` | `(reason: string) => void` | — | Falha não fatal: `"offer_refused"`, `"offer_failed"`, `"empty_local_offer_sdp"`, `"empty_local_answer_sdp"`. |
+| `onNotice` | `(reason: string) => void` | — | Falha não fatal: `"offer_refused"`, `"offer_failed"`, `"empty_local_offer_sdp"`, `"empty_local_answer_sdp"`, `"link_failed"` (a conexão de um link foi para `failed`; vem a cada link, mesmo com outros no ar). |
 | `acceptPeer` | `(peerId: string) => boolean` | aceita todos | Decide se a oferta de um peer desconhecido é respondida (ex.: "está no roster da sala?"). Recusa reporta `onNotice("offer_refused")`. |
 | `quality` | `MeshQuality` | — | Limites iniciais do encoder. |
 | `stats` | `MeshStatsOptions` | — | Mede todos os links num timer só. |
@@ -392,10 +394,19 @@ Cada `MeshPeer` traz `peerId`, `connection` (o `RTCPeerConnectionState`), `strea
 `stats` (só com a opção `stats`).
 
 !!! info "Estado agregado"
-    `onState` hoje emite `"connecting"` (com detalhe `"signaling"` ou
-    `"negotiating"`), `"connected"` (inclusive `"connected", "alone"`: quem chegou
-    primeiro está sozinho, não falhando) e `"closed"`. Um link que vai para `failed`
-    ou `closed` é removido da lista de peers.
+    `onState(state, detail)` resume todos os links num estado só (`MeshState`):
+
+    | Estado | Detalhe | Quando |
+    | --- | --- | --- |
+    | `"connecting"` | `"signaling"` ou `"negotiating"` | Sinalizando, ou links ainda negociando. |
+    | `"connected"` | — ou `"alone"` | Pelo menos um link no ar; `"alone"` = quem chegou primeiro está sozinho, não falhando. |
+    | `"reconnecting"` | `"ice_disconnected"` | Nenhum link no ar e pelo menos um `disconnected`: o ICE perdeu o caminho e ainda pode voltar. |
+    | `"failed"` | o `peerId` | A conexão do **último** link falhou e ele saiu. Não é terminal: a mesh ainda aceita peers. |
+    | `"closed"` | — | `stop()` foi chamado. |
+
+    Um link que vai para `failed` ou `closed` é removido da lista de peers. Todo link que
+    falha também chama `onNotice("link_failed")`, mesmo com outros links no ar, então um
+    peer que cai numa sala cheia não some em silêncio.
 
 ## Canais de dados
 
@@ -704,6 +715,8 @@ usa no `applyQuality`; chame à mão só sobre um sender que você gerencia.
 - `useUserMedia` captura, `MediaStreamView` desenha, `stopMediaStream` libera.
 - `createPeerMesh` cuida da sala; a sinalização (`send`/`accept`) é sua, quem chega
   depois oferece, e `setLocalTrack(slot, null)` muta sem renegociar.
+- `onState` passa por `reconnecting` (`"ice_disconnected"`) e `failed` (o `peerId`);
+  `onNotice("link_failed")` avisa cada link que caiu.
 - Canais de dados com `openDataChannel`/`onDataChannel`/`onDataMessage`; um peer web
   precisa ignorar `BOOTSTRAP_DATA_CHANNEL_LABEL`.
 - `useLinkStats` ou a opção `stats` medem; `applyQuality` divide o uplink com piso.

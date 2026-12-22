@@ -140,9 +140,9 @@ export function FinancePanel() {
 
 | Field | Type | Description |
 | --- | --- | --- |
-| `allowed` | `boolean` | Whether the action is permitted. `false` while pending. |
+| `allowed` | `boolean` | Whether the action is permitted. `false` while pending (`isLoading: true`) or when the check failed; `true` without a provider. |
 | `isLoading` | `boolean` | `true` until the check resolves. |
-| `reason` | `string \| undefined` | Explanation, usually when denied. |
+| `reason` | `string \| undefined` | Explanation, usually when denied. Carries the error message when the check throws or rejects. |
 
 `CanParams` (taken by `useCan`, `<Can>` and `control.can`):
 
@@ -159,8 +159,9 @@ Behaviors worth knowing:
 - An answer only counts for the params and `control` that produced it. On the first
   render after the resource changes, the hook goes back to
   `{ allowed: false, isLoading: true }` — it never shows the previous resource's result.
-- If the strategy rejects, the result is `allowed: false` with the error message in
-  `reason`.
+- If the strategy rejects, **or throws synchronously** inside `can`, the result is
+  `allowed: false` with the error message in `reason`; the exception never escapes the
+  effect.
 
 !!! info "Even a synchronous check goes through one pending render"
     The check runs in an effect, so the first render is always pending — even with

@@ -161,12 +161,12 @@ export function datas(): string[] {
 ## Documentos brasileiros e telefone
 
 ```tsx
-import { formatCPF, formatCpf, formatPhone, formatPhoneBR, onlyDigits } from 'tempest-react-native-sdk/utils';
+import { formatCPF, formatPhone, formatPhoneBR, onlyDigits } from 'tempest-react-native-sdk/utils';
 
 export function mascaras(): string[] {
   return [
     formatCPF('12345678909'), // "123.456.789-09"
-    formatCpf('1234567'), // "123.456.7"
+    formatCPF('1234567'), // "123.456.7"
     formatPhone('1191234', { mobile: true }), // "(11) 91234"
     formatPhoneBR('11912345678'), // "(11) 91234-5678"
     onlyDigits('(11) 91234-5678'), // "11912345678"
@@ -176,7 +176,8 @@ export function mascaras(): string[] {
 
 | Função | O que faz |
 | --- | --- |
-| `formatCPF` / `formatCpf` | Máscara `XXX.XXX.XXX-XX` aplicada a dígitos parciais. Dois nomes para a mesma máscara. |
+| `formatCPF` | Máscara `XXX.XXX.XXX-XX` aplicada a dígitos parciais. |
+| `formatCpf` | **Obsoleto**: alias de `formatCPF` (mesma saída), mantido por compatibilidade. Use `formatCPF`. |
 | `formatPhone(value, { mobile? })` | `(XX) XXXX-XXXX` ou `(XX) XXXXX-XXXX` pelo tamanho; com `mobile: true`, agrupa `5+4` desde o primeiro dígito e insere o `9` que falta. |
 | `formatPhoneBR` | Máscara pelo tamanho, sem a opção `mobile`. |
 | `onlyDigits` | Remove tudo que não é dígito. |
@@ -185,7 +186,7 @@ export function mascaras(): string[] {
     Sem `mobile`, um celular digitado pela metade aparece como fixo (`(11) 9123-4`) e o
     hífen "pula" quando chega o 11º dígito. Com `mobile`, ele fica parado.
 
-Validação (`validateCPF`, `validateCNPJ`), máscara de CNPJ e CEP (`formatCNPJ`, `formatCEP`) e os campos prontos (`CPFInput`, `CNPJInput`, `CEPInput`) ficam no `/forms`.
+Validação (`validateCPF`, `validateCNPJ`), máscara de CNPJ (numérico ou alfanumérico) e CEP (`formatCNPJ`, `formatCEP`) e os campos prontos (`CPFInput`, `CNPJInput`, `CEPInput`) ficam no `/forms`, que também reexporta `formatCPF`, `formatPhone` e `FormatPhoneOptions`.
 
 ## Strings
 
