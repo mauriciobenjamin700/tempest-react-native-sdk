@@ -6,6 +6,7 @@ import type { OrtTensor } from '../../onnx/types';
 
 import { type ModelSource, type OrtSessionOptions, OrtSession } from '../session';
 import { SpeedTimer } from '../timing';
+import { InferenceError, ModelLoadError } from '../exceptions';
 
 import { type ImageInput, loadImageSource } from '../image';
 import { detectionNumClasses, resolveInputSize } from '../graph';
@@ -138,11 +139,16 @@ export class Detector extends VisionTask {
     }
   }
 
-  /** Load the model and resolve labels. */
+  /**
+   * Load the model and resolve labels.
+   *
+   * @throws {ModelLoadError} When `head` is not supported, the model cannot
+   *   be loaded, or `onnxruntime-react-native` is missing.
+   */
   static async create(model: ModelSource, options: DetectorOptions = {}): Promise<Detector> {
     const head: DetectorHead = options.head ?? 'yolo';
     if (head !== 'yolo') {
-      throw new Error(`Unsupported detector head '${head}'. Supported: 'yolo'.`);
+      throw new ModelLoadError(`Unsupported detector head '${head}'. Supported: 'yolo'.`);
     }
     const session = await OrtSession.create(model, options);
     const numClasses = options.numClasses ?? detectionNumClasses(session.outputShape) ?? undefined;
@@ -218,6 +224,8 @@ export class Detector extends VisionTask {
    *
    * The returned envelope carries a {@link Speed} breakdown in `speed`,
    * mirroring Ultralytics' `results[0].speed`.
+   *
+   * @throws {InferenceError} When the run fails or the graph has no readable output.
    */
   async predict(
     image: ImageInput,
@@ -239,11 +247,11 @@ export class Detector extends VisionTask {
 
     const firstOutputName = this._session.outputNames[0];
     if (firstOutputName === undefined) {
-      throw new Error('Detector model has no outputs.');
+      throw new InferenceError('Detector model has no outputs.');
     }
     const raw = outputs[firstOutputName];
     if (raw === undefined) {
-      throw new Error(`Detector model output ${firstOutputName} missing from run() result.`);
+      throw new InferenceError(`Detector model output ${firstOutputName} missing from run() result.`);
     }
 
     const threshold = options.confThreshold ?? this._confThreshold;

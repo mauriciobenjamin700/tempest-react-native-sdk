@@ -6,6 +6,7 @@ import type { OrtTensor } from '../../onnx/types';
 
 import { type ModelSource, type OrtSessionOptions, OrtSession } from '../session';
 import { SpeedTimer } from '../timing';
+import { InferenceError } from '../exceptions';
 import { type ImageInput, loadImageSource } from '../image';
 import { classificationNumClasses, resolveInputSize } from '../graph';
 import { modelNames } from '../metadata';
@@ -173,6 +174,8 @@ export class Classifier extends VisionTask {
    * @param options Labels, input size, normalization, and session options.
    * @throws {RangeError} If `normalization` names an unknown preset, or names
    *   one while `mean`/`std` are also given.
+   * @throws {ModelLoadError} When the model cannot be loaded, or
+   *   `onnxruntime-react-native` is missing.
    */
   static async create(model: ModelSource, options: ClassifierOptions = {}): Promise<Classifier> {
     const session = await OrtSession.create(model, options);
@@ -240,7 +243,12 @@ export class Classifier extends VisionTask {
     return this.predict(image, options);
   }
 
-  /** Run classification on a single image. */
+  /**
+   * Run classification on a single image.
+   *
+   * @throws {InferenceError} When the run fails, the graph has no readable
+   *   output, or the output holds no probabilities.
+   */
   async predict(
     image: ImageInput,
     options: ClassifierPredictOptions = {},
@@ -260,11 +268,11 @@ export class Classifier extends VisionTask {
     timer.stage('inference');
     const firstOutputName = this._session.outputNames[0];
     if (firstOutputName === undefined) {
-      throw new Error('Classifier model has no outputs.');
+      throw new InferenceError('Classifier model has no outputs.');
     }
     const raw = outputs[firstOutputName];
     if (raw === undefined) {
-      throw new Error(`Classifier model output ${firstOutputName} missing from run() result.`);
+      throw new InferenceError(`Classifier model output ${firstOutputName} missing from run() result.`);
     }
     const fullProbs = this._postprocess(asFloat32Array(raw.data));
 
@@ -283,7 +291,7 @@ export class Classifier extends VisionTask {
       });
     }
     if (probabilities.length === 0) {
-      throw new Error('Classifier produced no probabilities (empty output).');
+      throw new InferenceError('Classifier produced no probabilities (empty output).');
     }
 
     const top = probabilities[0] as ClassProbability;

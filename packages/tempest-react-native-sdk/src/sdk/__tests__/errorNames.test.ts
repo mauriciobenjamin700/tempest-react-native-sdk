@@ -25,7 +25,9 @@ describe('error class names', () => {
   const files = sources(SRC);
 
   it('never derives name from new.target, which minifiers rename', () => {
-    const offenders = files.filter((file) => /=\s*new\.target\.name/.test(readFileSync(file, 'utf8')));
+    const offenders = files.filter((file) =>
+      /=\s*new\.target\.name/.test(readFileSync(file, 'utf8')),
+    );
     expect(offenders.map((file) => path.relative(SRC, file))).toEqual([]);
   });
 
