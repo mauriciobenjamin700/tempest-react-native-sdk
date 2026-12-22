@@ -58,6 +58,32 @@ describe('filter model', () => {
     params.append('total', 'contains:1');
     expect(filtersFromSearchParams(params, FIELDS)).toEqual(filters);
   });
+
+  test('reads the Expo Router params object, repeated fields as arrays', () => {
+    const params: Record<string, string | string[] | undefined> = {
+      status: ['eq:paid', 'eq:sent'],
+      titulo: 'contains:nota',
+      unknown: 'eq:x',
+      total: undefined,
+    };
+    expect(filtersFromSearchParams(params, FIELDS)).toEqual([
+      { field: 'status', operator: 'eq', value: 'paid' },
+      { field: 'status', operator: 'eq', value: 'sent' },
+      { field: 'titulo', operator: 'contains', value: 'nota' },
+    ]);
+  });
+
+  test('writes an Expo Router params object that round-trips', () => {
+    const filters: Filter[] = [
+      { field: 'status', operator: 'eq', value: 'paid' },
+      { field: 'status', operator: 'eq', value: 'sent' },
+      { field: 'total', operator: 'between', value: ['1', '5'] },
+      { field: 'titulo', operator: 'empty' },
+    ];
+    const params: Record<string, string | string[]> = filtersToSearchParams(filters, { format: 'object' });
+    expect(params).toEqual({ status: ['eq:paid', 'eq:sent'], total: 'between:1|5', titulo: 'empty' });
+    expect(filtersFromSearchParams(params, FIELDS)).toEqual(filters);
+  });
 });
 
 describe('applyFilters', () => {
