@@ -82,6 +82,10 @@ Step by step:
   the backend**; the app only forwards it.
 - `onError` receives a normalized `OAuthError`. Closing the browser is **not** an error:
   no callback is called.
+- An `onSuccess` that throws or rejects (and a prompt that throws) also lands in
+  `onError`, with `provider: "google"`, the error message and the original error in
+  `raw` — never an unhandled rejection. Without `onError`, the failure is dropped; the
+  example's `try/catch` is still how you give the server refusal a message of your own.
 
 ### Props
 
@@ -89,7 +93,7 @@ Step by step:
 | --- | --- | --- | --- |
 | `clientId` | `GoogleClientId` | — | OAuth client id, single or per platform. |
 | `onSuccess` | `(credential: OAuthCredential) => void \| Promise<void>` | — | Called with the ID token. |
-| `onError` | `(error: OAuthError) => void` | — | Called with the normalized error. |
+| `onError` | `(error: OAuthError) => void` | — | Called with the normalized error — from the provider, the prompt or an `onSuccess` that throws. |
 | `locale` | `string` | — | Consent screen language (sent as `hl`). |
 | `theme` | `GoogleSignInTheme` | `"outline"` | `"filled_blue"`, `"filled_black"` or `"outline"`. |
 | `text` | `GoogleSignInText` | `"signin_with"` | `"signin_with"`, `"signup_with"`, `"continue_with"` or `"signin"`. |
@@ -316,7 +320,8 @@ from the address bar with `history.replaceState`.
 ## Recap
 
 - `<GoogleSignIn>` runs the whole flow with `expo-auth-session` and hands you an
-  `idToken`; cancelling is not an error.
+  `idToken`; cancelling is not an error, and an `onSuccess` that throws goes to
+  `onError`.
 - On Android, pass `redirectUri`; on iOS, register the reversed client id scheme.
 - Always validate the `idToken` on the backend.
 - `useOAuthCallback` exchanges the `code` once, even under StrictMode.

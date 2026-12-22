@@ -897,16 +897,16 @@ export function ProfileSection() {
 | `EditProfileModal` | Tipo | Descrição |
 | --- | --- | --- |
 | `visible` | `boolean` | Abre a folha. |
-| `onClose` | `() => void` | Chamado ao cancelar, ao tocar fora e depois de salvar. |
+| `onClose` | `() => void` | Chamado ao cancelar, ao tocar fora e depois de salvar com sucesso. |
 
 O `EditProfileModal` é uma folha inferior com Nome (obrigatório) e E-mail. Ao abrir, o
 formulário recarrega o perfil salvo. "Salvar" apara os textos, grava com `updateProfile`
 (e-mail vazio vira `undefined`) e fecha.
 
-!!! warning "Falha ao salvar o perfil"
+!!! info "Falha ao salvar o perfil"
     Se `updateProfile` rejeitar (armazenamento cheio, permissão revogada), a folha fica
-    aberta sem mensagem de erro. Para avisar o usuário, monte a sua própria folha com
-    `updateProfile` e trate a rejeição.
+    aberta com o rascunho intacto e um `ErrorText` avisa "Não foi possível salvar o
+    perfil.". A mensagem some na próxima tentativa de salvar ou quando a folha reabre.
 
 ## Recapitulando
 

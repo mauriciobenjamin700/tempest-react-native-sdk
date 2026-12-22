@@ -917,16 +917,17 @@ export function ProfileSection() {
 | `EditProfileModal` | Type | Description |
 | --- | --- | --- |
 | `visible` | `boolean` | Opens the sheet. |
-| `onClose` | `() => void` | Called on cancel, on tapping outside and after saving. |
+| `onClose` | `() => void` | Called on cancel, on tapping outside and after a successful save. |
 
 `EditProfileModal` is a bottom sheet with Name (required) and E-mail, labeled in pt-BR.
 When it opens, the form reloads the stored profile. "Salvar" trims the texts, writes
 them with `updateProfile` (an empty e-mail becomes `undefined`) and closes.
 
-!!! warning "Saving the profile can fail"
+!!! info "When saving the profile fails"
     If `updateProfile` rejects (storage full, permission revoked), the sheet stays open
-    with no error message. To tell the user, build your own sheet with `updateProfile`
-    and handle the rejection.
+    with the draft intact and an `ErrorText` reads "Não foi possível salvar o perfil."
+    (pt-BR, like the rest of the sheet). The message clears on the next save attempt or
+    when the sheet reopens.
 
 ## Recap
 

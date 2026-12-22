@@ -780,17 +780,18 @@ export function CodigoExemplo() {
 | `maxHeight` | `number` ou porcentagem (`"50%"`) | — | Limita a altura; o corpo rola além dela. |
 | `wrap` | `boolean` | `false` | Quebra linhas longas em vez de rolar para o lado. |
 | `label` | `string` | nome da linguagem ou do arquivo | Nome acessível da região. |
-| `locale` | `'pt-BR' \| 'en'` | — | Língua do botão de copiar e do nome da região. |
+| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Língua do botão de copiar e do nome da região — os dois seguem o mesmo valor. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. |
 
 As linguagens conhecidas (`CodeLanguage`) são `typescript`, `javascript`, `tsx`, `jsx`,
 `json`, `css`, `html`, `bash`, `python` e `sql`, com apelidos como `ts`, `js`, `sh`,
 `shell`, `py`, `xml` e `scss`. `Token` e `TokenKind` descrevem a saída do tokenizador.
 
-!!! warning "Passe `locale` explicitamente"
-    Sem `locale`, o nome da região sai em português, mas o botão de copiar herda o
-    default do `CopyButton`, que é inglês ("Copy"). Para não misturar línguas, sempre
-    passe `locale`.
+!!! info "Um `locale` para o bloco inteiro"
+    O `CodeBlock` repassa o seu `locale` (default `'pt-BR'`) ao `CopyButton`, então o
+    nome da região e o botão de copiar nunca misturam línguas. Num app em inglês, passe
+    `locale="en"`: sem ele, o botão agora diz "Copiar" (antes herdava o "Copy" do
+    `CopyButton`).
 
 !!! tip "Cópia usa `expo-clipboard`"
     O botão é um `CopyButton`, que já faz parte das peers obrigatórias do SDK.
@@ -1145,11 +1146,15 @@ Operadores oferecidos por tipo (o primeiro é o padrão):
 `filtersToSearchParams(filters)` serializa um parâmetro por filtro
 (`campo=operador:valor`, com `|` entre os valores de `between`/`in`), e
 `filtersFromSearchParams(params, fields)` lê de volta, descartando o que não parseia ou
-cita campo desconhecido. Os dois trabalham com `URLSearchParams`, que o Expo já instala
-como polyfill global.
+cita campo desconhecido.
+
+Os dois falam a língua do Expo Router: `filtersFromSearchParams` aceita direto o objeto
+de `useLocalSearchParams()` (um parâmetro repetido chega como array), e
+`filtersToSearchParams(filters, { format: 'object' })` devolve um objeto pronto para
+`router.setParams`, com o campo repetido como array.
 
 ```tsx
-import { type Href, router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import {
   type Filter,
   FilterBar,
@@ -1163,32 +1168,33 @@ const CAMPOS: FilterField[] = [
   { name: 'cliente', label: 'Cliente', type: 'text' },
 ];
 
-function paraSearchParams(bruto: Record<string, string | string[] | undefined>): URLSearchParams {
-  const params = new URLSearchParams();
-  for (const [chave, valor] of Object.entries(bruto)) {
-    for (const item of Array.isArray(valor) ? valor : valor === undefined ? [] : [valor]) {
-      params.append(chave, item);
-    }
-  }
-  return params;
-}
+const SEM_FILTROS = Object.fromEntries(CAMPOS.map((campo) => [campo.name, undefined]));
 
 export function OrdensComLink() {
-  const bruto = useLocalSearchParams();
-  const filtros = filtersFromSearchParams(paraSearchParams(bruto), CAMPOS);
+  const filtros = filtersFromSearchParams(useLocalSearchParams(), CAMPOS);
 
   const aplicar = (proximos: Filter[]): void => {
-    router.replace(`/ordens?${filtersToSearchParams(proximos).toString()}` as Href);
+    router.setParams({ ...SEM_FILTROS, ...filtersToSearchParams(proximos, { format: 'object' }) });
   };
 
   return <FilterBar fields={CAMPOS} value={filtros} onChange={aplicar} />;
 }
 ```
 
-!!! warning "`useLocalSearchParams` devolve objeto, não `URLSearchParams`"
-    O Expo Router entrega os parâmetros como `Record<string, string | string[]>`. O
-    helper `paraSearchParams` acima converte o objeto preservando campos repetidos
-    (`status=eq:paid&status=eq:late` são dois filtros).
+!!! warning "`router.setParams` mescla, não substitui"
+    `setParams` junta o objeto novo aos parâmetros atuais. Sem o `SEM_FILTROS` (cada
+    campo em `undefined`), o filtro que o usuário removeu continuaria na rota.
+
+| Chamada | Devolve |
+| --- | --- |
+| `filtersToSearchParams(filters)` | `URLSearchParams` — para montar uma URL (`?${params.toString()}`), um link compartilhado ou o `fetch`. |
+| `filtersToSearchParams(filters, { format: 'object' })` | `Record<string, string \| string[]>` — para `router.setParams` ou o `params` de um `Href`. |
+| `filtersFromSearchParams(params, fields)` | `Filter[]` — `params` é `URLSearchParams` ou `FilterRouteParams`. |
+
+`FilterRouteParams` (`Record<string, string | string[] | undefined>`) é o formato de
+`useLocalSearchParams()`; `FiltersToSearchParamsOptions` tipa o segundo argumento
+(`format?: 'searchParams' | 'object'`, default `'searchParams'`). Os dois são exportados
+de `tempest-react-native-sdk/ui`.
 
 ### `filtersToQueryParams` — filtrar no servidor
 
