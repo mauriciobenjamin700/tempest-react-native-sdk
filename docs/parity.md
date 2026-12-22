@@ -150,7 +150,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Textarea | ✅ portado | exportado por `src/sdk` |
 | Timeline | ✅ portado | exportado por `src/sdk` |
 | TimePicker | ✅ portado | exportado por `src/sdk` |
-| Toast | 🔁 equivalente nativo | `ToastProvider / useToast` — A pasta web exporta ToastProvider e useToast; mesmos nomes e mesma API aqui, pilha sem portal. |
+| Toast | 🔁 equivalente nativo | `ToastProvider / useToast` — A pasta web exporta ToastProvider e useToast; mesmos nomes e mesma API aqui, pilha sem portal. A mais: showAccentBorder (provider e por toast) esconde a faixa colorida da esquerda. |
 | Toggle | ✅ portado | exportado por `src/sdk` |
 | ToggleGroup | ✅ portado | exportado por `src/sdk` |
 | Tooltip | ✅ portado | exportado por `src/sdk` |
@@ -232,7 +232,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Item | Status | Observação |
 | --- | --- | --- |
 | access | ✅ portado |  |
-| app | ✅ portado | AppProviders compõe errorBoundary → query → theme → i18n como no web, com as mesmas props. A camada theme é o TempestProvider (theme aceita defaultTheme e themeOverrides; storage, camera e defaultProfile ficam na raiz); storageKey, target, attribute e themeColor do web são de DOM e não existem: a preferência persiste pelo adapter storage. O tema de navegação do Expo Router, a status bar e o ToastProvider ficam sempre montados. |
+| app | ✅ portado | AppProviders compõe errorBoundary → query → theme → i18n como no web, com as mesmas props. A camada theme é o TempestProvider (theme aceita defaultTheme e themeOverrides; storage, camera e defaultProfile ficam na raiz); storageKey, target, attribute e themeColor do web são de DOM e não existem: a preferência persiste pelo adapter storage. O tema de navegação do Expo Router, a status bar e o ToastProvider ficam sempre montados; a prop toast (só no nativo) repassa as props do ToastProvider, como showAccentBorder. |
 | audio | ✅ portado |  |
 | auth | ✅ portado | Portado em src/services/auth, incluindo createTempestAuth sobre createSecureStorage (Keychain/Keystore via expo-secure-store). Passkeys (createPasskeyClient, usePasskey* e helpers WebAuthn) não se aplicam: são o encanamento de navigator.credentials, e no Android/iOS passkey passa por Credential Manager/ASAuthorization (módulo nativo não instalado). Detalhes no JSDoc de src/services/auth/index.ts. |
 | br | ✅ portado |  |
