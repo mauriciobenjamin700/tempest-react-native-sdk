@@ -17,6 +17,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 ### Fixed
 
 - `validateCNPJ`, `formatCNPJ`, `unmask` and `CNPJInput` in `tempest-react-native-sdk/forms` accept the alphanumeric CNPJ (IN RFB 2.229/2024, e.g. `12.ABC.345/01DE-35`), case-insensitively, keeping letters upper-cased in the mask; `CNPJInput` now opens the text keyboard with `autoCapitalize="characters"`. Numeric CNPJs validate as before. (#94)
+- `pixKeyType` and `normalizePixKey` in `tempest-react-native-sdk/br` recognize an alphanumeric CNPJ key (`12.ABC.345/01DE-35`, normalized upper-case to `12ABC34501DE35`) with the same rules as `validateCNPJ`. (#94)
 - `formState.isValid` no longer starts `true`: like react-hook-form, the form is validated silently (no error shown) on mount and after every value change, so `disabled={!isValid}` keeps an empty required form from being sent. (#94)
 - `useFormContext()` is typed `UseFormReturn<T> | null`, matching what it returns outside a `FormProvider`; callers that relied on the non-null type now have to handle `null`. (#94)
 - `zodResolver` with `criteriaMode: 'all'` keeps the first issue as `type`/`message` and lists every issue of the field in the new `FieldError.types` (`MultipleFieldErrors`, exported from `tempest-react-native-sdk/forms`), instead of overwriting the error with the last issue. (#94)
