@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import path from 'node:path';
 
 import { clearIntlCache } from '../../../../../services/utils/intl-cache';
 import { RELATIVE_RANGE_PRESETS, resolveDateRangePreset } from '../dateRangePresets';
@@ -78,16 +79,20 @@ describe('RELATIVE_RANGE_PRESETS (#86)', () => {
     }
 
     const jestBin = require.resolve('jest/bin/jest');
+    const packageRoot = path.resolve(__dirname, '../../../../../..');
     execFileSync(
       process.execPath,
       [
         jestBin,
+        '--config',
+        path.join(packageRoot, 'jest.config.js'),
         __filename,
         '-t',
         'keeps 24h a real duration and 7d at wall-clock time across America/New_York DST',
         '--runInBand',
       ],
       {
+        cwd: packageRoot,
         env: { ...process.env, TZ: 'America/New_York', TEMPEST_DST_CHILD: '1' },
         stdio: 'pipe',
       },
