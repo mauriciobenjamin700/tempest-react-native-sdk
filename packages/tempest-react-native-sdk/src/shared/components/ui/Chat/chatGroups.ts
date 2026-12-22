@@ -35,7 +35,7 @@ export interface ChatAttachment {
 export interface ChatQuote {
   /** Id of the quoted message, so the app can scroll to it. */
   messageId: string;
-  /** Who wrote it. */
+  /** Who wrote it. When absent the stub reads "Em resposta a uma mensagem" / "Replying to a message". */
   senderName?: string;
   /** A short piece of what it said. Never truncated for you. */
   excerpt?: string;
@@ -188,6 +188,8 @@ export interface ChatStrings {
   deleted: string;
   edited: string;
   replyingTo: string;
+  /** Author line of a quote whose `senderName` is unknown; never shows the internal message id. */
+  replyingToMessage: string;
   quoteRevoked: string;
   quoteKind: Record<ChatAttachmentKind, string>;
   reactions: string;
@@ -223,6 +225,7 @@ export const CHAT_STRINGS: Readonly<Record<ChatLocale, ChatStrings>> = {
     deleted: 'Esta mensagem foi apagada',
     edited: 'editada',
     replyingTo: 'Em resposta a {name}',
+    replyingToMessage: 'Em resposta a uma mensagem',
     quoteRevoked: 'Mensagem apagada',
     quoteKind: {
       image: 'Foto',
@@ -261,6 +264,7 @@ export const CHAT_STRINGS: Readonly<Record<ChatLocale, ChatStrings>> = {
     deleted: 'This message was deleted',
     edited: 'edited',
     replyingTo: 'Replying to {name}',
+    replyingToMessage: 'Replying to a message',
     quoteRevoked: 'Message deleted',
     quoteKind: {
       image: 'Photo',

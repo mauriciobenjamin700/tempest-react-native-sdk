@@ -33,6 +33,15 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `createOfflineSync` no longer reports `persisted: true` when the outbox only lives in memory: `StorageAdapter` gains an optional `persistent` flag (`false` on `createMemoryStorage()` and on the `createExpoStorage()` in-memory fallback, `true` on AsyncStorage; omitted means persistent) that drives `SyncState.persisted`. (#93)
 - `useNotificationInbox` reads `onChange` through a ref, so an inline callback keeps `add` / `markRead` / `remove` / ... stable and an effect depending on `add` no longer loops ("Maximum update depth exceeded"). (#93)
 - `createPeerMesh` now emits the `reconnecting` and `failed` states `MeshState` already declared: `reconnecting` (`"ice_disconnected"`) while no link is up and one is `disconnected`, `failed` (detail: the peer id) when the last link's connection fails, and `onNotice("link_failed")` for every failed link instead of dropping it silently. (#93)
+- Tapping an `AIChat` suggestion now goes through the composer send path, so a rejected `onSend` reaches `onSendError` instead of becoming an unhandled rejection. (#95)
+- `EditProfileModal` keeps the sheet open and shows an `ErrorText` ("Não foi possível salvar o perfil.") when `updateProfile` rejects, instead of an unhandled rejection with no feedback. (#95)
+- `GoogleSignIn` routes an `onSuccess` that throws (or a prompt that throws) to `onError` instead of leaving an unhandled rejection. (#95)
+- `ExternalLink` no longer drops the app `onPress`: it runs first, and `event.preventDefault()` there skips opening the in-app browser. (#95)
+- `useCan` denies (with the error message as `reason`) when `control.can` throws synchronously, instead of the exception escaping the effect; the `allowed` JSDoc now says it is `false` while loading. (#95)
+- `MediaStreamView` with `stream={null}` and no `fallback` renders nothing without loading `react-native-webrtc`, so it no longer throws in Expo Go before a call starts. (#95)
+- A `Chat` quote without `senderName` shows (and announces) the neutral "Em resposta a uma mensagem" / "Replying to a message" instead of the internal message id. (#95)
+- `CodeBlock` passes its `locale` (default `"pt-BR"`) to the copy button, so the region name and the button no longer mix Portuguese and English. (#95)
+- `createOSRMBackend` checks `response.ok` and rejects with the new `RoutingError` (exported from `tempest-react-native-sdk/geo`, with `status`, OSRM `code` and `cause`) for HTTP errors, missing routes and network failures, instead of a generic `Error` or a JSON parse error on an HTML error page. (#95)
 
 ## [0.2.0] — 2026-12-20
 

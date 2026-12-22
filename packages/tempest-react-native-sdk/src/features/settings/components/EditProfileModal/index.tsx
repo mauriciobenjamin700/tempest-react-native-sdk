@@ -3,11 +3,14 @@ import { View } from 'react-native';
 
 import { BottomSheet } from '../../../../shared/components/BottomSheet';
 import { Button } from '../../../../shared/components/ui/Button';
+import { ErrorText } from '../../../../shared/components/ui/ErrorText';
 import { Input } from '../../../../shared/components/ui/Input';
 import { useStyles } from '../../../../shared/hooks/useStyles';
 import { useUserPreferences } from '../../../../store/preferences';
 
 import { createStyles } from './styles.module';
+
+const SAVE_ERROR = 'Não foi possível salvar o perfil.';
 
 export type EditProfileModalProps = {
   visible: boolean;
@@ -21,6 +24,10 @@ export type EditProfileModalProps = {
  * the profile changes while it is open. The reset is done while rendering,
  * by comparing a sync key against the last applied one, instead of in an
  * effect, which avoids the extra cascading render.
+ *
+ * When `updateProfile` rejects, the sheet stays open with the draft intact and
+ * an {@link ErrorText} explains the failure; the message clears on the next
+ * save attempt or when the sheet reopens.
  */
 export function EditProfileModal({ visible, onClose }: EditProfileModalProps) {
   const { userProfile, updateProfile } = useUserPreferences();
@@ -30,6 +37,7 @@ export function EditProfileModal({ visible, onClose }: EditProfileModalProps) {
   const [email, setEmail] = useState(userProfile.email ?? '');
   const [nameError, setNameError] = useState<string | undefined>(undefined);
   const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | undefined>(undefined);
 
   const syncKey = visible
     ? JSON.stringify([userProfile.displayName, userProfile.email ?? ''])
@@ -41,10 +49,11 @@ export function EditProfileModal({ visible, onClose }: EditProfileModalProps) {
       setDisplayName(userProfile.displayName);
       setEmail(userProfile.email ?? '');
       setNameError(undefined);
+      setSaveError(undefined);
     }
   }
 
-  const handleSave = async () => {
+  const handleSave = async (): Promise<void> => {
     const trimmedName = displayName.trim();
     if (!trimmedName) {
       setNameError('Informe seu nome.');
@@ -53,12 +62,15 @@ export function EditProfileModal({ visible, onClose }: EditProfileModalProps) {
 
     const trimmedEmail = email.trim();
     setIsSaving(true);
+    setSaveError(undefined);
     try {
       await updateProfile({
         displayName: trimmedName,
         email: trimmedEmail || undefined,
       });
       onClose();
+    } catch {
+      setSaveError(SAVE_ERROR);
     } finally {
       setIsSaving(false);
     }
@@ -116,6 +128,7 @@ export function EditProfileModal({ visible, onClose }: EditProfileModalProps) {
           value={email}
           onChangeText={setEmail}
         />
+        <ErrorText>{saveError}</ErrorText>
       </View>
     </BottomSheet>
   );

@@ -524,6 +524,7 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.boundsCenter).toBe('function');
     expect(typeof TempestSDK.clampLatitude).toBe('function');
     expect(typeof TempestSDK.createOSRMBackend).toBe('function');
+    expect(typeof TempestSDK.RoutingError).toBe('function');
     expect(typeof TempestSDK.createPositionTracker).toBe('function');
     expect(typeof TempestSDK.createRoadGraph).toBe('function');
     expect(typeof TempestSDK.createRoadMatcher).toBe('function');

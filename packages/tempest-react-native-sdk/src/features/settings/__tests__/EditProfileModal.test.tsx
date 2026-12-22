@@ -106,4 +106,27 @@ describe('EditProfileModal', () => {
     expect(view.getByLabelText('E-mail').props.value).toBe('bia@tempest.dev');
     expect(view.queryByText('Informe seu nome.')).toBeNull();
   });
+
+  test('keeps the sheet open and shows an error when saving fails', async () => {
+    const onClose = jest.fn();
+    const storage = createMemoryStorage();
+    storage.setItem = () => Promise.reject(new Error('disk full'));
+    const view = await render(
+      <TempestProvider storage={storage} defaultProfile={{ displayName: 'Ana' }}>
+        <PreferencesProbe />
+        <EditProfileModal visible onClose={onClose} />
+      </TempestProvider>
+    );
+    await waitFor(() => {
+      expect(latest.preferences?.isHydrated).toBe(true);
+    });
+
+    await fireEvent.press(view.getByText('Salvar'));
+
+    await waitFor(() => {
+      expect(view.getByText('Não foi possível salvar o perfil.')).toBeTruthy();
+    });
+    expect(onClose).not.toHaveBeenCalled();
+    expect(view.getByText('Salvar')).toBeTruthy();
+  });
 });

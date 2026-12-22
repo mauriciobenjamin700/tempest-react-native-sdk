@@ -38,7 +38,12 @@ export {
   type MercatorPoint,
   type PixelPoint,
 } from './projection';
-export { createOSRMBackend, type OSRMBackendOptions, type RoutingBackend } from './routing';
+export {
+  createOSRMBackend,
+  RoutingError,
+  type OSRMBackendOptions,
+  type RoutingBackend,
+} from './routing';
 export {
   createPositionTracker,
   POSITION_PERMISSION_DENIED,
