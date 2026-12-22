@@ -62,8 +62,18 @@ export interface MeshPeer {
 /**
  * The single state a call badge shows.
  *
- * `connected` covers being alone in the room: a mesh with no peers has nothing
- * to connect to and is not failing.
+ * - `connecting` — signalling (`"signaling"`) or links still negotiating
+ *   (`"negotiating"`).
+ * - `connected` — at least one link is up. Also covers being alone in the
+ *   room (`"alone"`): a mesh with no peers has nothing to connect to and is
+ *   not failing.
+ * - `reconnecting` — no link is up and at least one is `disconnected`
+ *   (`"ice_disconnected"`): ICE lost its path and may still recover.
+ * - `failed` — the last link's connection `failed` and was dropped; the
+ *   detail is that peer's id. Not terminal: the mesh still accepts peers.
+ *   Every failed link also reports `onNotice("link_failed")`, even when
+ *   other links stay up.
+ * - `closed` — `stop()` was called.
  */
 export type MeshState = 'connecting' | 'connected' | 'reconnecting' | 'failed' | 'closed';
 
