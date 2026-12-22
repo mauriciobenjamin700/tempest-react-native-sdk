@@ -1,25 +1,47 @@
 import { APP_BAR_MESSAGES } from './messages/appBar';
 import { BOTTOM_SHEET_MESSAGES } from './messages/bottomSheet';
+import { CALENDAR_MESSAGES } from './messages/calendar';
 import { CAROUSEL_MESSAGES } from './messages/carousel';
+import { CODE_BLOCK_MESSAGES } from './messages/codeBlock';
 import { COMMON_MESSAGES } from './messages/common';
 import { CONFIRM_DIALOG_MESSAGES } from './messages/confirmDialog';
 import { COPY_BUTTON_MESSAGES } from './messages/copyButton';
+import { DATE_PICKER_MESSAGES } from './messages/datePicker';
+import { DATE_RANGE_MESSAGES } from './messages/dateRange';
 import { TEMPEST_MESSAGES_EN } from './messages/en';
 import { ERROR_STATE_MESSAGES } from './messages/errorState';
+import { FILTER_BAR_MESSAGES } from './messages/filterBar';
+import { FILTER_PANEL_MESSAGES } from './messages/filterPanel';
+import { IMAGE_CROPPER_MESSAGES } from './messages/imageCropper';
 import { KANBAN_MESSAGES } from './messages/kanban';
 import { LIGHTBOX_MESSAGES } from './messages/lightbox';
+import { MARKDOWN_MESSAGES } from './messages/markdown';
+import { MATERIAL_DATE_PICKER_MESSAGES } from './messages/materialDatePicker';
 import { NAVIGATION_RAIL_MESSAGES } from './messages/navigationRail';
+import { NOTIFICATION_CENTER_MESSAGES } from './messages/notificationCenter';
 import { OFFLINE_INDICATOR_MESSAGES } from './messages/offlineIndicator';
 import { PAGINATION_MESSAGES } from './messages/pagination';
+import { PASSWORD_INPUT_MESSAGES } from './messages/passwordInput';
+import { PICKER_MESSAGES } from './messages/picker';
 import { PROGRESS_MESSAGES } from './messages/progress';
 import { TEMPEST_MESSAGES_PT_BR } from './messages/ptBR';
+import { RANGE_SLIDER_MESSAGES } from './messages/rangeSlider';
+import { SCHEDULER_MESSAGES } from './messages/scheduler';
+import { SEARCH_BAR_MESSAGES } from './messages/searchBar';
+import { SELECT_MESSAGES } from './messages/select';
 import { SIDEBAR_MESSAGES } from './messages/sidebar';
+import { SIGNATURE_PAD_MESSAGES } from './messages/signaturePad';
+import { SPARKLINE_MESSAGES } from './messages/sparkline';
 import { SPINNER_MESSAGES } from './messages/spinner';
 import { STEP_INDICATOR_MESSAGES } from './messages/stepIndicator';
+import { STEPPER_INPUT_MESSAGES } from './messages/stepperInput';
 import { TAG_MESSAGES } from './messages/tag';
+import { TIME_PICKER_MESSAGES } from './messages/timePicker';
 import { TOUR_MESSAGES } from './messages/tour';
+import { TRANSFER_MESSAGES } from './messages/transfer';
 import { TREE_VIEW_MESSAGES } from './messages/treeView';
 import { TRUNCATE_TEXT_MESSAGES } from './messages/truncateText';
+import { UPLOAD_MESSAGES } from './messages/upload';
 import { WIZARD_MESSAGES } from './messages/wizard';
 import type { TempestTableLocale } from './tempestLocale';
 
@@ -32,24 +54,46 @@ import type { TempestTableLocale } from './tempestLocale';
 export const COMPONENT_TABLES = [
   APP_BAR_MESSAGES,
   BOTTOM_SHEET_MESSAGES,
+  CALENDAR_MESSAGES,
   CAROUSEL_MESSAGES,
+  CODE_BLOCK_MESSAGES,
   COMMON_MESSAGES,
   CONFIRM_DIALOG_MESSAGES,
   COPY_BUTTON_MESSAGES,
+  DATE_PICKER_MESSAGES,
+  DATE_RANGE_MESSAGES,
   ERROR_STATE_MESSAGES,
+  FILTER_BAR_MESSAGES,
+  FILTER_PANEL_MESSAGES,
+  IMAGE_CROPPER_MESSAGES,
   KANBAN_MESSAGES,
   LIGHTBOX_MESSAGES,
+  MARKDOWN_MESSAGES,
+  MATERIAL_DATE_PICKER_MESSAGES,
   NAVIGATION_RAIL_MESSAGES,
+  NOTIFICATION_CENTER_MESSAGES,
   OFFLINE_INDICATOR_MESSAGES,
   PAGINATION_MESSAGES,
+  PASSWORD_INPUT_MESSAGES,
+  PICKER_MESSAGES,
   PROGRESS_MESSAGES,
+  RANGE_SLIDER_MESSAGES,
+  SCHEDULER_MESSAGES,
+  SEARCH_BAR_MESSAGES,
+  SELECT_MESSAGES,
   SIDEBAR_MESSAGES,
+  SIGNATURE_PAD_MESSAGES,
+  SPARKLINE_MESSAGES,
   SPINNER_MESSAGES,
   STEP_INDICATOR_MESSAGES,
+  STEPPER_INPUT_MESSAGES,
   TAG_MESSAGES,
+  TIME_PICKER_MESSAGES,
   TOUR_MESSAGES,
+  TRANSFER_MESSAGES,
   TREE_VIEW_MESSAGES,
   TRUNCATE_TEXT_MESSAGES,
+  UPLOAD_MESSAGES,
   WIZARD_MESSAGES,
 ] as const;
 

@@ -4,11 +4,13 @@ import { Pressable, type StyleProp, Text, View, type ViewProps, type ViewStyle }
 import { type NotificationItem } from '../../../hooks/useNotificationInbox';
 import { useStyles } from '../../../hooks/useStyles';
 import { renderTextChildren } from '../../../utils/renderTextChildren';
+import { NOTIFICATION_CENTER_MESSAGES } from '../../../../services/i18n/messages/notificationCenter';
+import { isEnglishLocale } from '../../../../services/i18n/tempestLocale';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { Badge } from '../Badge';
 import { EmptyState } from '../EmptyState';
 import type { RelativeTimeLocale } from '../RelativeTime/format';
-import { NOTIFICATION_CENTER_TEXT } from './messages';
 import { NotificationRow } from './NotificationRow';
 import { createStyles } from './styles.module';
 
@@ -17,14 +19,14 @@ import { createStyles } from './styles.module';
  * `NotificationCenterProps`.
  *
  * Platform divergences: HTML div attributes become `ViewProps` and
- * `className` becomes `style`; `locale` uses the native `RelativeTime`
- * codes (`'pt' | 'en'`, default `'pt'`) and also picks the built-in strings
- * (the `I18nProvider` catalog is not read yet).
+ * `className` becomes `style`; `locale` also takes the legacy native
+ * `RelativeTime` codes (`'pt' | 'en'`). The built-in strings read the
+ * `tempest.notifications.*` catalog keys.
  */
 export type NotificationCenterProps = Omit<ViewProps, 'children' | 'style'> & {
   /** Entries, rendered in the order given (`useNotificationInbox` sorts newest first). */
   items: readonly NotificationItem[];
-  /** Panel heading. `null` renders the list with no header. Default "Notificações". */
+  /** Panel heading. `null` renders the list with no header. Default `tempest.notifications.title` ("Notificações"). */
   title?: ReactNode;
   /** Activate an entry. Also marks it read when `onMarkRead` is set. */
   onSelect?: (item: NotificationItem) => void;
@@ -36,8 +38,8 @@ export type NotificationCenterProps = Omit<ViewProps, 'children' | 'style'> & {
   onDismiss?: (id: string) => void;
   /** Icon at the leading edge of each row. */
   renderIcon?: (item: NotificationItem) => ReactNode;
-  /** Locale of the timestamps and built-in strings. Default `'pt'`. */
-  locale?: RelativeTimeLocale;
+  /** Language of the timestamps and built-in strings. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: RelativeTimeLocale | TempestLocale;
   /** Shown when `items` is empty. Default: an `EmptyState`. */
   emptyState?: ReactNode;
   /** Reference instant (ms) for the relative timestamps. Default: now, at render. */
@@ -65,15 +67,15 @@ export function NotificationCenter({
   onMarkAllRead,
   onDismiss,
   renderIcon,
-  locale = 'pt',
+  locale,
   emptyState,
   now,
   style,
   ...rest
 }: NotificationCenterProps) {
   const styles = useStyles(createStyles);
-  const text = NOTIFICATION_CENTER_TEXT[locale];
-  const title = titleProp === undefined ? text.title : titleProp;
+  const text = useTempestText(NOTIFICATION_CENTER_MESSAGES, locale);
+  const title = titleProp === undefined ? text.t('tempest.notifications.title') : titleProp;
   const unreadCount = items.filter((item) => !item.read).length;
   const showMarkAll = Boolean(onMarkAllRead) && unreadCount > 0;
   const heading = renderTextChildren(title, (node) => (
@@ -96,26 +98,26 @@ export function NotificationCenter({
           <View style={styles.titleRow}>
             {heading}
             {heading !== null && unreadCount > 0 ? (
-              <View accessible accessibilityLabel={text.unread(unreadCount)}>
+              <View accessible accessibilityLabel={text.t('tempest.notifications.unread', { count: unreadCount })}>
                 <Badge label={String(unreadCount)} tone="accent" />
               </View>
             ) : null}
           </View>
           {showMarkAll ? (
             <Pressable accessibilityRole="button" hitSlop={8} onPress={onMarkAllRead}>
-              <Text style={styles.headerAction}>{text.markAllRead}</Text>
+              <Text style={styles.headerAction}>{text.t('tempest.notifications.markAllRead')}</Text>
             </Pressable>
           ) : null}
         </View>
       ) : null}
       {items.length === 0
-        ? (renderTextChildren(emptyState) ?? <EmptyState title={text.empty} />)
+        ? (renderTextChildren(emptyState) ?? <EmptyState title={text.t('tempest.notifications.empty')} />)
         : items.map((item) => (
             <NotificationRow
               key={item.id}
               item={item}
               text={text}
-              locale={locale}
+              locale={isEnglishLocale(text.locale) ? 'en' : 'pt'}
               now={now}
               icon={renderIcon?.(item)}
               onActivate={onSelect || onMarkRead ? activate : undefined}

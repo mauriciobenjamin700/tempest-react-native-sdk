@@ -258,7 +258,8 @@ export function AttachmentsForm() {
 | `onReject` | `(rejected: FileUploadRejection[]) => void` | — | Refused by `accept` (`'type'`) or `maxSize` (`'size'`). |
 | `onError` | `(error: unknown) => void` | — | The picker rejected. Native addition. |
 | `disabled` | `boolean` | `false` | Blocks. |
-| `title` | `string` | `"Toque para selecionar arquivos"` | Zone title. |
+| `title` | `string` | `tempest.upload.title` (`"Toque para selecionar arquivos"`) | Zone title. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the title and the remove buttons (`tempest.upload.remove`). Native addition. See [i18n](i18n.md#how-sdk-components-pick-their-language). |
 | `subtitle` | `string` | — | Helper line. |
 | `style` | `StyleProp<ViewStyle>` | — | Container style. |
 
@@ -327,7 +328,8 @@ export function AvatarCropper({ photoUri, onDone }: { photoUri: string; onDone: 
 | `outputQuality` | `number` | `0.92` | Quality of lossy types, `0`–`1`. |
 | `shape` | `'rect' \| 'circle'` | `'rect'` | Mask shape (the file is always rectangular). |
 | `onCropChange` | `(state: { zoom, offset }) => void` | — | On every change. |
-| `label` | `string` | `"Área de recorte"` | Accessible name of the area. |
+| `label` | `string` | `tempest.imageCropper.label` (`"Área de recorte"`) | Accessible name of the area. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the labels (`tempest.imageCropper.*`: zoom −/+, center). Native addition. See [i18n](i18n.md#how-sdk-components-pick-their-language). |
 | `ref` | `Ref<ImageCropperHandle>` | — | `crop()` and `reset()`. |
 | `style` | `StyleProp<ViewStyle>` | — | Container style. |
 

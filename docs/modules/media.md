@@ -258,7 +258,8 @@ export function AttachmentsForm() {
 | `onReject` | `(rejected: FileUploadRejection[]) => void` | — | Recusados por `accept` (`'type'`) ou `maxSize` (`'size'`). |
 | `onError` | `(error: unknown) => void` | — | O seletor rejeitou. Adição do native. |
 | `disabled` | `boolean` | `false` | Bloqueia. |
-| `title` | `string` | `"Toque para selecionar arquivos"` | Título da área. |
+| `title` | `string` | `tempest.upload.title` (`"Toque para selecionar arquivos"`) | Título da área. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma do título e dos botões de remover (`tempest.upload.remove`). Adição do native. Veja [i18n](i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma). |
 | `subtitle` | `string` | — | Linha de ajuda. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. |
 
@@ -326,7 +327,8 @@ export function AvatarCropper({ photoUri, onDone }: { photoUri: string; onDone: 
 | `outputQuality` | `number` | `0.92` | Qualidade de tipos com perda, `0`–`1`. |
 | `shape` | `'rect' \| 'circle'` | `'rect'` | Formato da máscara (o arquivo é sempre retangular). |
 | `onCropChange` | `(state: { zoom, offset }) => void` | — | A cada mudança. |
-| `label` | `string` | `"Área de recorte"` | Nome acessível da área. |
+| `label` | `string` | `tempest.imageCropper.label` (`"Área de recorte"`) | Nome acessível da área. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos rótulos (`tempest.imageCropper.*`: zoom −/+, centralizar). Adição do native. Veja [i18n](i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma). |
 | `ref` | `Ref<ImageCropperHandle>` | — | `crop()` e `reset()`. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. |
 

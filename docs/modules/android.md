@@ -228,7 +228,8 @@ export function BirthdayField() {
 | `min` | `string` | — | Limite inferior `YYYY-MM-DD` (só no modo `date`). |
 | `max` | `string` | — | Limite superior `YYYY-MM-DD` (só no modo `date`). |
 | `is24Hour` | `boolean` | configuração do aparelho | Relógio de 24 h no modo `time`. Extra do Android. |
-| `placeholder` | `string` | `'Selecionar data'` / `'Selecionar horário'` | Texto do botão mostrado enquanto `value` está vazio. Extra do Android. |
+| `placeholder` | `string` | `tempest.materialDatePicker.selectDate` / `.selectTime` (`'Selecionar data'` / `'Selecionar horário'`) | Texto do botão mostrado enquanto `value` está vazio. Extra do Android. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma do botão vazio. Extra do Android. Veja [i18n](i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma). |
 | `required` | `boolean` | `false` | Marca o rótulo como obrigatório. |
 | `disabled` | `boolean` | `false` | Desabilita o picker. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. |

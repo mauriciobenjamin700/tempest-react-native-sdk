@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
+import { CALENDAR_MESSAGES } from '../../../../services/i18n/messages/calendar';
+import { DATE_RANGE_MESSAGES } from '../../../../services/i18n/messages/dateRange';
+import { useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { capitalizeFirst, getCalendarNames } from '../internal/calendarNames';
 import { addMonths, isOutOfRange } from '../internal/dates';
@@ -18,7 +21,6 @@ import {
   resolveDateRangePreset,
 } from './dateRangePresets';
 import { DateRangePresets } from './DateRangePresets';
-import { useDateRangeText } from './dateRangeText';
 import { DateRangeTime } from './DateRangeTime';
 import { type DateRange, rangeDayState } from './rangeSelection';
 import { createStyles } from './styles.module';
@@ -51,8 +53,9 @@ export function DateRangePicker({
   style,
 }: DateRangePickerProps) {
   const styles = useStyles(createStyles);
-  const names = getCalendarNames(locale);
-  const text = useDateRangeText(locale);
+  const text = useTempestText(DATE_RANGE_MESSAGES, locale);
+  const calendar = useTempestText(CALENDAR_MESSAGES, locale);
+  const names = getCalendarNames(text.locale);
   const [hovered, setHovered] = useState<Date | null>(null);
   const months = Math.max(1, numberOfMonths);
   const state = useDateRangeState({
@@ -84,8 +87,8 @@ export function DateRangePicker({
         />
       ) : null}
       <MonthHeader
-        previousLabel={names.previous}
-        nextLabel={names.next}
+        previousLabel={calendar.t('tempest.calendar.previous')}
+        nextLabel={calendar.t('tempest.calendar.next')}
         onPrevious={() => state.setVisibleMonth((current) => addMonths(current, -1))}
         onNext={() => state.setVisibleMonth((current) => addMonths(current, 1))}
       />

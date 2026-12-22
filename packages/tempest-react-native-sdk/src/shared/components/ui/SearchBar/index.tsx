@@ -10,8 +10,9 @@ import {
 
 import { useStyles } from '../../../hooks/useStyles';
 import { useTheme } from '../../../hooks/useTheme';
+import { SEARCH_BAR_MESSAGES } from '../../../../services/i18n/messages/searchBar';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
-import { PICKER_MESSAGES } from '../internal/picker/messages';
 import { ClearIcon, SearchIcon } from './icons';
 import { createStyles } from './styles.module';
 
@@ -33,14 +34,19 @@ export type SearchBarProps = Omit<TextInputProps, 'value' | 'onChange' | 'onChan
   fullWidth?: boolean;
   /** Ref to the inner `TextInput` (web `forwardRef` to `<input>`). */
   ref?: Ref<ComponentRef<typeof TextInput>>;
+  /** Name of the clear button; wins over `tempest.searchBar.clear`. Native addition. */
+  clearLabel?: string;
+  /** Language of the built-in texts. Default: the `I18nProvider` locale, else `'pt-BR'`. Native addition. */
+  locale?: TempestLocale;
 };
 
 /**
  * Search input with a magnifier icon and a clear button. Controlled: pass
  * `value` and `onChange`. The input has `role="searchbox"` and the search
- * return key; the clear button (`Limpar busca`) appears while there is text,
- * empties the field and calls `onClear`. Default placeholder `Buscar...`
- * (PT-BR, as the web SDK; the `I18nProvider` catalog is not read yet).
+ * return key; the clear button (`tempest.searchBar.clear`, `Limpar busca`)
+ * appears while there is text, empties the field and calls `onClear`. Default
+ * placeholder `tempest.searchBar.placeholder` (`Buscar...`); with no
+ * placeholder the input is named `tempest.searchBar.label` (`Buscar`).
  *
  * @example
  * <SearchBar value={query} onChange={setQuery} fullWidth />
@@ -56,8 +62,11 @@ export function SearchBar({
   onFocus,
   onBlur,
   ref,
+  clearLabel,
+  locale,
   ...props
 }: SearchBarProps) {
+  const text = useTempestText(SEARCH_BAR_MESSAGES, locale);
   const theme = useTheme();
   const styles = useStyles(createStyles);
   const [focused, setFocused] = useState(false);
@@ -85,9 +94,9 @@ export function SearchBar({
         autoCorrect={false}
         value={value}
         onChangeText={onChange}
-        placeholder={placeholder ?? PICKER_MESSAGES.searchBarPlaceholder}
+        placeholder={placeholder ?? text.t('tempest.searchBar.placeholder')}
         placeholderTextColor={theme.colors.textMuted}
-        accessibilityLabel={props.accessibilityLabel ?? placeholder ?? PICKER_MESSAGES.searchBarLabel}
+        accessibilityLabel={props.accessibilityLabel ?? placeholder ?? text.t('tempest.searchBar.label')}
         onFocus={(event) => {
           setFocused(true);
           onFocus?.(event);
@@ -102,7 +111,7 @@ export function SearchBar({
       {value && props.editable !== false ? (
         <Pressable
           role="button"
-          accessibilityLabel={PICKER_MESSAGES.searchBarClear}
+          accessibilityLabel={clearLabel ?? text.t('tempest.searchBar.clear')}
           hitSlop={8}
           onPress={handleClear}
           style={({ pressed }) => [styles.clear, pressed && styles.clearPressed]}>

@@ -10,6 +10,13 @@
  * @module
  */
 
+import { FILTER_BAR_MESSAGES } from '../../../../services/i18n/messages/filterBar';
+import {
+  type TempestLocale,
+  type TempestTableLocale,
+  tableLocaleOf,
+} from '../../../../services/i18n/tempestLocale';
+
 /** Comparison a filter can make. */
 export type FilterOperator =
   | 'eq'
@@ -70,9 +77,9 @@ export function operatorsFor(field: FilterField): FilterOperator[] {
   return [...(field.operators ?? OPERATORS_BY_TYPE[field.type])];
 }
 
-/** Label of an operator, from the SDK's built-in table. */
-export function operatorLabel(operator: FilterOperator, locale: 'pt-BR' | 'en' = 'pt-BR'): string {
-  return FILTER_STRINGS[locale].operators[operator] ?? operator;
+/** Label of an operator, from the SDK's built-in table (`en`/`en-*` English, else pt-BR). */
+export function operatorLabel(operator: FilterOperator, locale: TempestLocale = 'pt-BR'): string {
+  return FILTER_STRINGS[tableLocaleOf(locale)].operators[operator] ?? operator;
 }
 
 /** True when the operator needs no value input. */
@@ -130,8 +137,8 @@ export interface FilterWords {
 export function describeFilter(
   filter: Filter,
   fields: readonly FilterField[],
-  locale: 'pt-BR' | 'en' = 'pt-BR',
-  words: FilterWords = FILTER_STRINGS[locale],
+  locale: TempestLocale = 'pt-BR',
+  words: FilterWords = FILTER_STRINGS[tableLocaleOf(locale)],
 ): string {
   const field = fields.find((candidate) => candidate.name === filter.field);
   const name = field?.label ?? filter.field;
@@ -320,79 +327,59 @@ export interface FilterStrings {
   operators: Record<FilterOperator, string>;
 }
 
-const PT_BR: FilterStrings = {
-  add: 'Adicionar filtro',
-  apply: 'Aplicar',
-  cancel: 'Cancelar',
-  clear: 'Limpar filtros',
-  field: 'Campo',
-  operator: 'Condição',
-  value: 'Valor',
-  from: 'De',
-  to: 'Até',
-  yes: 'Sim',
-  no: 'Não',
-  remove: 'Remover filtro: {description}',
-  active_one: '{count} filtro ativo',
-  active_other: '{count} filtros ativos',
-  empty: 'Nenhum filtro',
-  and: 'e',
-  datePlaceholder: 'AAAA-MM-DD',
-  operators: {
-    eq: 'é',
-    ne: 'não é',
-    contains: 'contém',
-    gt: 'maior que',
-    gte: 'maior ou igual a',
-    lt: 'menor que',
-    lte: 'menor ou igual a',
-    between: 'entre',
-    in: 'é um de',
-    empty: 'está vazio',
-    notEmpty: 'não está vazio',
-  },
-};
+/** The keys of {@link FILTER_BAR_MESSAGES}. */
+type FilterBarKey = keyof (typeof FILTER_BAR_MESSAGES)['pt-BR'];
 
-const EN: FilterStrings = {
-  add: 'Add filter',
-  apply: 'Apply',
-  cancel: 'Cancel',
-  clear: 'Clear filters',
-  field: 'Field',
-  operator: 'Condition',
-  value: 'Value',
-  from: 'From',
-  to: 'To',
-  yes: 'Yes',
-  no: 'No',
-  remove: 'Remove filter: {description}',
-  active_one: '{count} active filter',
-  active_other: '{count} active filters',
-  empty: 'No filters',
-  and: 'and',
-  datePlaceholder: 'YYYY-MM-DD',
-  operators: {
-    eq: 'is',
-    ne: 'is not',
-    contains: 'contains',
-    gt: 'greater than',
-    gte: 'at least',
-    lt: 'less than',
-    lte: 'at most',
-    between: 'between',
-    in: 'is any of',
-    empty: 'is empty',
-    notEmpty: 'is not empty',
-  },
-};
+/** Every operator, in the order of their names in the strings. */
+const ALL_OPERATORS: readonly FilterOperator[] = [
+  'eq',
+  'ne',
+  'contains',
+  'gt',
+  'gte',
+  'lt',
+  'lte',
+  'between',
+  'in',
+  'empty',
+  'notEmpty',
+];
 
-/** Locale strings for the bar. */
-export const FILTER_STRINGS: Readonly<Record<'pt-BR' | 'en', FilterStrings>> = {
-  'pt-BR': PT_BR,
-  en: EN,
-};
-
-/** Locale strings for the bar, by language. */
-export function filterStrings(locale: 'pt-BR' | 'en'): FilterStrings {
-  return locale === 'en' ? EN : PT_BR;
+/**
+ * The bar's labels through a lookup of the `tempest.filterBar.*` keys, so the
+ * component can feed it `useTempestText` (catalog first) and the pure helpers
+ * the SDK table.
+ *
+ * @param t - Resolves one `tempest.filterBar.*` key.
+ * @returns The labels.
+ */
+export function filterStringsFrom(t: (key: FilterBarKey) => string): FilterStrings {
+  return {
+    add: t('tempest.filterBar.add'),
+    apply: t('tempest.filterBar.apply'),
+    cancel: t('tempest.filterBar.cancel'),
+    clear: t('tempest.filterBar.clear'),
+    field: t('tempest.filterBar.field'),
+    operator: t('tempest.filterBar.operator'),
+    value: t('tempest.filterBar.value'),
+    from: t('tempest.filterBar.from'),
+    to: t('tempest.filterBar.to'),
+    yes: t('tempest.filterBar.yes'),
+    no: t('tempest.filterBar.no'),
+    remove: t('tempest.filterBar.remove'),
+    active_one: t('tempest.filterBar.active_one'),
+    active_other: t('tempest.filterBar.active_other'),
+    empty: t('tempest.filterBar.empty'),
+    and: t('tempest.filterBar.and'),
+    datePlaceholder: t('tempest.filterBar.datePlaceholder'),
+    operators: Object.fromEntries(
+      ALL_OPERATORS.map((operator) => [operator, t(`tempest.filterBar.operators.${operator}`)])
+    ) as Record<FilterOperator, string>,
+  };
 }
+
+/** The SDK's own labels for the bar, per shipped language. */
+export const FILTER_STRINGS: Readonly<Record<TempestTableLocale, FilterStrings>> = {
+  'pt-BR': filterStringsFrom((key) => FILTER_BAR_MESSAGES['pt-BR'][key]),
+  en: filterStringsFrom((key) => FILTER_BAR_MESSAGES.en[key]),
+};

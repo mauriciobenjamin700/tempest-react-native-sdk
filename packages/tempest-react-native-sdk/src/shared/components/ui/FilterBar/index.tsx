@@ -1,4 +1,4 @@
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 import {
   type StyleProp,
   Text,
@@ -9,12 +9,14 @@ import {
 
 import { useStyles } from '../../../hooks/useStyles';
 import { renderTextChildren } from '../../../utils/renderTextChildren';
+import { FILTER_BAR_MESSAGES } from '../../../../services/i18n/messages/filterBar';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { Button } from '../Button';
 import { Tag } from '../Tag';
 import { draftFor, type FilterDraft, draftValuesParse, toFilter } from './draft';
 import { FilterEditor } from './FilterEditor';
-import { describeFilter, type Filter, type FilterField, filterStrings, isComplete } from './filterModel';
+import { describeFilter, type Filter, type FilterField, filterStringsFrom, isComplete } from './filterModel';
 import { createStyles } from './styles.module';
 
 export { applyFilters } from './filterApply';
@@ -36,8 +38,9 @@ export { filtersToQueryParams, type FiltersToQueryParamsOptions } from './filter
 /**
  * Props of {@link FilterBar}. Mirrors the web SDK `FilterBarProps`.
  *
- * Platform divergences: `locale` defaults to `"pt-BR"` (the `I18nProvider`
- * locale is not read yet), and `className` becomes `style`.
+ * Platform divergences: `locale` follows the `I18nProvider`, else `"pt-BR"`,
+ * and the labels read the `tempest.filterBar.*` catalog keys; `className`
+ * becomes `style`.
  */
 export type FilterBarProps = Omit<ViewProps, 'style' | 'children'> & {
   /** Fields the user may filter by. */
@@ -46,8 +49,8 @@ export type FilterBarProps = Omit<ViewProps, 'style' | 'children'> & {
   value: readonly Filter[];
   /** Next filter set. Combined with AND. */
   onChange: (filters: Filter[]) => void;
-  /** Locale for the labels. Default `"pt-BR"`. */
-  locale?: 'pt-BR' | 'en';
+  /** Language of the labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   /** Rendered at the end of the bar — a "save this view" button, a counter. */
   actions?: ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -72,13 +75,14 @@ export function FilterBar({
   fields,
   value,
   onChange,
-  locale = 'pt-BR',
+  locale,
   actions,
   style,
   ...rest
 }: FilterBarProps) {
   const styles = useStyles(createStyles);
-  const strings = filterStrings(locale);
+  const text = useTempestText(FILTER_BAR_MESSAGES, locale);
+  const strings = useMemo(() => filterStringsFrom(text.t), [text]);
   const [draft, setDraft] = useState<FilterDraft | null>(null);
 
   const field = draft ? fields.find((candidate) => candidate.name === draft.field) : undefined;
@@ -99,7 +103,7 @@ export function FilterBar({
       <View role="list" style={styles.chips}>
         {value.length === 0 && !draft ? renderTextChildren(strings.empty, styles.empty) : null}
         {value.map((filter, index) => {
-          const description = describeFilter(filter, fields, locale, strings);
+          const description = describeFilter(filter, fields, text.locale, strings);
           return (
             <View key={`${filter.field}-${filter.operator}-${index}`} role="listitem">
               <Tag

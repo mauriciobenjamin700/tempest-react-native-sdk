@@ -1,5 +1,7 @@
 import type { StyleProp, ViewStyle } from 'react-native';
 
+import type { TempestLocale } from '../../../../services/i18n/tempestLocale';
+
 import type { WeekStart } from '../internal/dates';
 import type { DateRangeChangeDetail, DateRangePreset } from './dateRangePresets';
 import type { DateRange } from './rangeSelection';
@@ -18,8 +20,12 @@ export type DateRangePickerProps = {
   maxDate?: Date;
   /** First column of the week — `0` Sunday (default) or `1` Monday. */
   weekStartsOn?: WeekStart;
-  /** BCP 47 locale of the day/month names, presets and hour labels. Default `'pt-BR'`. */
-  locale?: string;
+  /**
+   * Language of the day/month names, presets (`tempest.dateRange.*`), hour
+   * labels and month buttons (`tempest.calendar.*`). Default: the
+   * `I18nProvider` locale, else `'pt-BR'`.
+   */
+  locale?: TempestLocale;
   /** Shortcut buttons rendered above the calendar, computed at press time. */
   presets?: readonly DateRangePreset[];
   /** Currently active preset id (for highlighting from URL/state). */
