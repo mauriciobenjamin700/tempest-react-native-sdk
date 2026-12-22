@@ -15,7 +15,7 @@ import { renderTextChildren } from '../../../utils/renderTextChildren';
 
 import { useRestoreFocus } from '../internal/useRestoreFocus';
 import { createStyles } from './styles.module';
-import { fillTourText, type TourStrings } from './tourStrings';
+import type { TourLabels } from './tourStrings';
 
 type Props = {
   title?: ReactNode;
@@ -23,7 +23,7 @@ type Props = {
   label: string;
   current: number;
   total: number;
-  strings: TourStrings;
+  strings: TourLabels;
   top: number;
   left: number;
   style?: StyleProp<ViewStyle>;
@@ -76,9 +76,7 @@ export function TourCard({
       onLayout={onLayout}
       style={[styles.card, { top, left }, style]}>
       <View style={styles.header}>
-        <Text style={styles.progress}>
-          {fillTourText(strings.progress, { current: current + 1, total })}
-        </Text>
+        <Text style={styles.progress}>{strings.progress}</Text>
         <Pressable role="button" aria-label={strings.close} onPress={onClose} style={styles.close}>
           <Text style={styles.closeText}>×</Text>
         </Pressable>

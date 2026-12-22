@@ -493,6 +493,7 @@ export {
   type SyncStatusBadgeTone,
 } from '../shared/components/ui/SyncStatusBadge/types';
 export { type TourPlacement } from '../shared/components/ui/Tour/tourPosition';
+export { type TourLabels } from '../shared/components/ui/Tour/tourStrings';
 export { type TourProps, type TourStep } from '../shared/components/ui/Tour/types';
 export { ConfirmDialog, type ConfirmDialogProps } from '../shared/components/ui/ConfirmDialog';
 export { Drawer, type DrawerPlacement, type DrawerProps } from '../shared/components/ui/Drawer';

@@ -740,6 +740,7 @@ export {
 export {
   Tour,
   TourTarget,
+  type TourLabels,
   type TourPlacement,
   type TourProps,
   type TourStep,
