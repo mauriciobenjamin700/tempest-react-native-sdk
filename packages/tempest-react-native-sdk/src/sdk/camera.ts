@@ -27,6 +27,7 @@ export {
   type CameraLightSource,
   type CameraPicture,
   type CameraPreviewHandle,
+  type CameraPreviewLabels,
   type CameraPreviewProps,
   type CameraTakePictureOptions,
   type EstimateSceneLightOptions,

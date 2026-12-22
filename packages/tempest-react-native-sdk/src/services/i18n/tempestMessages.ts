@@ -1,5 +1,6 @@
 import { AUTH_MESSAGES } from './messages/auth';
 import { BOOT_SCREEN_MESSAGES } from './messages/bootScreen';
+import { CAMERA_PREVIEW_MESSAGES } from './messages/cameraPreview';
 import { COMMON_MESSAGES } from './messages/common';
 import { CONFIRM_DIALOG_MESSAGES } from './messages/confirmDialog';
 import { COPY_BUTTON_MESSAGES } from './messages/copyButton';
@@ -28,6 +29,7 @@ import type { TempestTableLocale } from './tempestLocale';
 export const COMPONENT_TABLES = [
   AUTH_MESSAGES,
   BOOT_SCREEN_MESSAGES,
+  CAMERA_PREVIEW_MESSAGES,
   COMMON_MESSAGES,
   CONFIRM_DIALOG_MESSAGES,
   COPY_BUTTON_MESSAGES,
