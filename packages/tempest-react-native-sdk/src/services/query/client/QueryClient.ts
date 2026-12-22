@@ -317,6 +317,14 @@ export class QueryClient {
    * A fetch already in flight for such a key is aborted and restarted, since
    * it may predate the change being invalidated (#93).
    *
+   * Only keys with an enabled observer (a mounted `useQuery` with `enabled`
+   * not `false`) are refetched — the behavior of TanStack Query's default
+   * `refetchType: 'active'`. A key with no observer, or only disabled ones,
+   * is just marked invalidated, so the next `fetchQuery` or mount refetches
+   * it. An in-flight fetch for such a key is neither aborted nor restarted:
+   * callers joining it get its answer, which clears the invalidated flag when
+   * it lands.
+   *
    * @param filters - Key prefix (or exact key).
    */
   async invalidateQueries(filters: QueryFilters = {}): Promise<void> {
