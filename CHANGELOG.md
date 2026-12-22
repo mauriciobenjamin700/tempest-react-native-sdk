@@ -23,6 +23,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `EditProfileModal` keeps the sheet open and shows an `ErrorText` ("Não foi possível salvar o perfil.") when `updateProfile` rejects, instead of an unhandled rejection with no feedback. (#95)
 - `GoogleSignIn` routes an `onSuccess` that throws (or a prompt that throws) to `onError` instead of leaving an unhandled rejection. (#95)
 - `ExternalLink` no longer drops the app `onPress`: it runs first, and `event.preventDefault()` there skips opening the in-app browser. (#95)
+- `useCan` denies (with the error message as `reason`) when `control.can` throws synchronously, instead of the exception escaping the effect; the `allowed` JSDoc now says it is `false` while loading. (#95)
 
 ## [0.2.0] — 2026-12-20
 
