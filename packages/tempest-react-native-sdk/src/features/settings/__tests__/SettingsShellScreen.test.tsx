@@ -7,6 +7,8 @@ import { ListSection } from '../../../shared/components/ui/ListSection';
 import { createMemoryStorage } from '../../../storage/memoryStorage';
 import { STORAGE_KEYS } from '../../../storage/keys';
 
+import { withLocale } from '../../../shared/components/ui/__testUtils__/i18n';
+
 import { SettingsShellScreen } from '../screens/SettingsShellScreen';
 
 jest.mock('react-native-worklets', () => ({
@@ -246,5 +248,37 @@ describe('SettingsShellScreen', () => {
     await fireEvent.press(getByText('Rever apresentação'));
     expect(await findByText('Não foi possível reiniciar a apresentação.')).toBeTruthy();
     expect(onReplayOnboarding).not.toHaveBeenCalled();
+  });
+});
+
+describe('SettingsShellScreen i18n', () => {
+  const settings = (ui: React.ReactElement, locale?: string, messages = {}) => {
+    const tree = (
+      <TempestProvider storage={createMemoryStorage()} defaultProfile={{ displayName: 'Ana' }}>
+        {ui}
+      </TempestProvider>
+    );
+    return render(locale === undefined ? tree : withLocale(locale, tree, messages));
+  };
+
+  test('speaks pt-BR with no provider and English under an en provider', async () => {
+    const pt = await settings(<SettingsShellScreen />);
+    await waitFor(() => expect(pt.getByText('Configurações')).toBeTruthy());
+    expect(pt.getByText('Toque para configurar seu perfil')).toBeTruthy();
+    const en = await settings(<SettingsShellScreen />, 'en');
+    await waitFor(() => expect(en.getByText('Settings')).toBeTruthy());
+    expect(en.getByRole('tab', { name: 'Dark' })).toBeTruthy();
+    expect(en.getByText('Tap to set up your profile')).toBeTruthy();
+    expect(en.getByRole('button', { name: 'Edit the profile of Ana' })).toBeTruthy();
+  });
+
+  test('lets the catalog, the locale prop and the labels win in that order', async () => {
+    const es = await settings(<SettingsShellScreen />, 'es', { es: { 'tempest.settingsShell.themeDark': 'Oscuro' } });
+    await waitFor(() => expect(es.getByRole('tab', { name: 'Oscuro' })).toBeTruthy());
+    const prop = await settings(<SettingsShellScreen locale="en" />, 'pt-BR');
+    await waitFor(() => expect(prop.getByText('Appearance')).toBeTruthy());
+    expect(prop.getByText('Edit')).toBeTruthy();
+    const label = await settings(<SettingsShellScreen labels={{ appearance: 'Visual' }} />, 'en');
+    await waitFor(() => expect(label.getByText('Visual')).toBeTruthy());
   });
 });
