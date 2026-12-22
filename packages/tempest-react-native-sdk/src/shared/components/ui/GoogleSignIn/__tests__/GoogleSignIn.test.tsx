@@ -54,6 +54,25 @@ describe('GoogleSignIn', () => {
     });
   });
 
+  it('routes a throwing onSuccess to onError', async () => {
+    mockPrompt.mockResolvedValue({ type: 'success', params: { id_token: 'id-token' } });
+    const failure = new Error('session store offline');
+    const onSuccess = jest.fn(() => Promise.reject(failure));
+    const onError = jest.fn();
+    await render(<GoogleSignIn clientId={IOS_ID} onSuccess={onSuccess} onError={onError} />);
+
+    fireEvent.press(screen.getByRole('button', { name: 'Sign in with Google' }));
+
+    await waitFor(() =>
+      expect(onError).toHaveBeenCalledWith(
+        expect.objectContaining({ provider: 'google', message: 'session store offline', raw: failure })
+      )
+    );
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Sign in with Google' })).not.toBeDisabled()
+    );
+  });
+
   it('normalizes a provider error and ignores a cancel', async () => {
     const onError = jest.fn();
     const onSuccess = jest.fn();

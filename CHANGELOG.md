@@ -21,6 +21,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 
 - Tapping an `AIChat` suggestion now goes through the composer send path, so a rejected `onSend` reaches `onSendError` instead of becoming an unhandled rejection. (#95)
 - `EditProfileModal` keeps the sheet open and shows an `ErrorText` ("Não foi possível salvar o perfil.") when `updateProfile` rejects, instead of an unhandled rejection with no feedback. (#95)
+- `GoogleSignIn` routes an `onSuccess` that throws (or a prompt that throws) to `onError` instead of leaving an unhandled rejection. (#95)
 
 ## [0.2.0] — 2026-12-20
 
