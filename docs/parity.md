@@ -54,7 +54,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | ContextMenu | ✅ portado | exportado por `src/sdk` |
 | CopyButton | ✅ portado | exportado por `src/sdk` |
 | DataList | ✅ portado | exportado por `src/sdk` |
-| DataTable | 🔁 equivalente nativo | `DataList` — Tabela com colunas não cabe no celular; cada linha vira um item da DataList (use applyFilters/FilterBar para filtrar). Suporta renderExpanded (controlado/não controlado) e helper formatCell. |
+| DataTable | 🔁 equivalente nativo | `DataList` — Tabela com colunas não cabe no celular; cada linha vira um item da DataList (use applyFilters/FilterBar para filtrar). Suporta renderExpanded (controlado/não controlado) e helper formatCell(value, format, locale) (assinatura mais simples que o web formatCell(format, value, row, locale), pois não há conceito de coluna/linha tabular). |
 | DatePicker | ✅ portado | exportado por `src/sdk` |
 | DateRangePicker | ✅ portado | exportado por `src/sdk` |
 | DescriptionList | ✅ portado | exportado por `src/sdk` |
