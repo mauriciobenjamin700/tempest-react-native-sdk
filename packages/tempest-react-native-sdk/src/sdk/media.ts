@@ -1,15 +1,20 @@
 /**
  * `tempest-react-native-sdk/media` entry.
  */
-export { AudioPlayer, type AudioPlayerProps } from '../shared/components/ui/AudioPlayer';
+export { AudioPlayer, type AudioPlayerLabels, type AudioPlayerProps } from '../shared/components/ui/AudioPlayer';
 
-export { AudioRecorder, type AudioRecorderProps } from '../shared/components/ui/AudioRecorder';
+export {
+  AudioRecorder,
+  type AudioRecorderLabels,
+  type AudioRecorderProps,
+} from '../shared/components/ui/AudioRecorder';
 
 export { createUploadFormData } from '../shared/components/ui/FileUpload/files';
 
 export {
   DEFAULT_PLAYBACK_RATES,
   VideoPlayer,
+  type VideoPlayerLabels,
   type VideoPlayerProps,
 } from '../shared/components/ui/VideoPlayer';
 

@@ -1,23 +1,4 @@
-export const VIDEO_PLAYER_STRINGS = {
-  'pt-BR': {
-    play: 'Tocar',
-    pause: 'Pausar',
-    seek: 'Posição',
-    mute: 'Silenciar',
-    unmute: 'Ativar som',
-    rate: 'Velocidade',
-    enterFullscreen: 'Tela cheia',
-  },
-  en: {
-    play: 'Play',
-    pause: 'Pause',
-    seek: 'Seek',
-    mute: 'Mute',
-    unmute: 'Unmute',
-    rate: 'Speed',
-    enterFullscreen: 'Full screen',
-  },
-} as const;
+import { isEnglishLocale } from '../../../../services/i18n/tempestLocale';
 
 /** Same presets as the web SDK `DEFAULT_PLAYBACK_RATES`. */
 export const DEFAULT_PLAYBACK_RATES: readonly number[] = [0.5, 0.75, 1, 1.25, 1.5, 2];
@@ -26,11 +7,11 @@ export const DEFAULT_PLAYBACK_RATES: readonly number[] = [0.5, 0.75, 1, 1.25, 1.
  * Labels a rate the way a viewer reads it: `"1,5×"` in pt-BR, `"1.5×"` in English.
  *
  * @param rate - The multiplier.
- * @param locale - Which decimal separator to use.
+ * @param locale - Which decimal separator to use: a point for `en`/`en-*`, a comma otherwise.
  * @returns The label.
  */
-export function rateLabel(rate: number, locale: 'pt-BR' | 'en'): string {
-  return `${String(rate).replace('.', locale === 'en' ? '.' : ',')}×`;
+export function rateLabel(rate: number, locale: string): string {
+  return `${String(rate).replace('.', isEnglishLocale(locale) ? '.' : ',')}×`;
 }
 
 /**

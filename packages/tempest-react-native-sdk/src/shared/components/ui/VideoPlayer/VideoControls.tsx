@@ -1,20 +1,24 @@
 import type { ReactNode } from 'react';
 import { Pressable, type PressableProps, Text, View } from 'react-native';
 
+import { VIDEO_PLAYER_MESSAGES } from '../../../../services/i18n/messages/videoPlayer';
+import type { TempestLocale } from '../../../../services/i18n/tempestLocale';
 import { formatDuration } from '../../../../services/media/formatDuration';
 import { useStyles } from '../../../hooks/useStyles';
 import { useTheme } from '../../../hooks/useTheme';
 import { renderTextChildren } from '../../../utils/renderTextChildren';
 
 import { MediaIcon } from '../internal/MediaIcon';
-import type { MediaLocale } from '../internal/mediaLocale';
+import type { VideoPlayerLabels } from '../internal/mediaLabels';
+import { useMediaLabels } from '../internal/mediaLocale';
 import { MediaSeekBar } from '../internal/MediaSeekBar';
-import { rateLabel, VIDEO_PLAYER_STRINGS } from './strings';
+import { rateLabel } from './strings';
 import { createStyles } from './styles.module';
 
 /** Props of the control bar drawn under the video frame. */
 export type VideoControlsProps = {
-  locale: MediaLocale;
+  locale: TempestLocale | undefined;
+  labels: Partial<VideoPlayerLabels> | undefined;
   playing: boolean;
   muted: boolean;
   currentMs: number;
@@ -40,7 +44,12 @@ export type VideoControlsProps = {
 export function VideoControls(props: VideoControlsProps) {
   const styles = useStyles(createStyles);
   const theme = useTheme();
-  const strings = VIDEO_PLAYER_STRINGS[props.locale];
+  const { labels: strings, locale } = useMediaLabels<VideoPlayerLabels>(
+    VIDEO_PLAYER_MESSAGES,
+    'tempest.videoPlayer.',
+    props.locale,
+    props.labels
+  );
   const seekable = Number.isFinite(props.totalMs) && props.totalMs > 0;
   const button = (label: string, onPress: () => void, extra?: PressableProps['style']) => ({
     accessibilityRole: 'button' as const,
@@ -77,8 +86,8 @@ export function VideoControls(props: VideoControlsProps) {
         <MediaIcon name={props.muted ? 'muted' : 'volume'} color={theme.colors.text} />
       </Pressable>
       {props.showRate ? (
-        <Pressable {...button(`${strings.rate}: ${rateLabel(props.rate, props.locale)}`, props.onNextRate)}>
-          <Text style={styles.rate}>{rateLabel(props.rate, props.locale)}</Text>
+        <Pressable {...button(`${strings.rate}: ${rateLabel(props.rate, locale)}`, props.onNextRate)}>
+          <Text style={styles.rate}>{rateLabel(props.rate, locale)}</Text>
         </Pressable>
       ) : null}
       {props.showFullscreen ? (

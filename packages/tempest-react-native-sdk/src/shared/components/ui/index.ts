@@ -356,11 +356,13 @@ export {
 
 export {
   AudioPlayer,
+  type AudioPlayerLabels,
   type AudioPlayerProps,
 } from './AudioPlayer';
 
 export {
   AudioRecorder,
+  type AudioRecorderLabels,
   type AudioRecorderProps,
   type AudioRecording,
 } from './AudioRecorder';
@@ -372,6 +374,7 @@ export type {
 export {
   DEFAULT_PLAYBACK_RATES,
   VideoPlayer,
+  type VideoPlayerLabels,
   type VideoPlayerProps,
 } from './VideoPlayer';
 

@@ -1,4 +1,7 @@
+import { AUDIO_PLAYER_MESSAGES } from './messages/audioPlayer';
+import { AUDIO_RECORDER_MESSAGES } from './messages/audioRecorder';
 import { AUTH_MESSAGES } from './messages/auth';
+import { BARCODE_SCANNER_MESSAGES } from './messages/barcodeScanner';
 import { BOOT_SCREEN_MESSAGES } from './messages/bootScreen';
 import { CAMERA_PREVIEW_MESSAGES } from './messages/cameraPreview';
 import { COMMON_MESSAGES } from './messages/common';
@@ -18,6 +21,7 @@ import { PROFILE_PAGE_MESSAGES } from './messages/profilePage';
 import { TEMPEST_MESSAGES_PT_BR } from './messages/ptBR';
 import { EDIT_PROFILE_MESSAGES, SETTINGS_SHELL_MESSAGES, USER_PROFILE_CARD_MESSAGES } from './messages/settings';
 import { SHARE_MESSAGES } from './messages/share';
+import { VIDEO_PLAYER_MESSAGES } from './messages/videoPlayer';
 import type { TempestTableLocale } from './tempestLocale';
 
 /**
@@ -27,7 +31,10 @@ import type { TempestTableLocale } from './tempestLocale';
  * Internal: exported for the catalog tests, not from a public subpath.
  */
 export const COMPONENT_TABLES = [
+  AUDIO_PLAYER_MESSAGES,
+  AUDIO_RECORDER_MESSAGES,
   AUTH_MESSAGES,
+  BARCODE_SCANNER_MESSAGES,
   BOOT_SCREEN_MESSAGES,
   CAMERA_PREVIEW_MESSAGES,
   COMMON_MESSAGES,
@@ -48,6 +55,7 @@ export const COMPONENT_TABLES = [
   SHARE_MESSAGES,
   TRAJECTORY_MAP_MESSAGES,
   USER_PROFILE_CARD_MESSAGES,
+  VIDEO_PLAYER_MESSAGES,
 ] as const;
 
 type TableKey<T> = T extends { 'pt-BR': infer R } ? keyof R & string : never;

@@ -40,6 +40,7 @@ export {
 
 export {
   BarcodeScanner,
+  type BarcodeScannerLabels,
   type BarcodeScannerProps,
 } from '../shared/components/BarcodeScanner';
 
