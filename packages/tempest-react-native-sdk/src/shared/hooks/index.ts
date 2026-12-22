@@ -323,6 +323,7 @@ export {
   DEFAULT_PUSH_TO_TALK_KEY,
   PUSH_TO_TALK_KEYS,
   pushToTalkKeyLabel,
+  pushToTalkKeys,
   usePushToTalk,
   type PushToTalkKey,
   type PushToTalkPressHandlers,

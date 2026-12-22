@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { ViewProps } from 'react-native';
 
-import type { AuthLocale } from '../AuthForm/authMessages';
+import type { TempestLocale } from '../../../../services/i18n/tempestLocale';
 
 /** How the page is laid out: brand panel beside the form, or one centered card. */
 export type AuthPageVariant = 'split' | 'card';
@@ -24,7 +24,7 @@ export interface AuthPageAside {
 export interface AuthPageBackAction {
   /** Expo Router route (or `http(s)` URL), vetted before use. */
   to?: string;
-  /** Visible label and accessible name. Default "Voltar" / "Back". */
+  /** Visible label and accessible name. Default: `tempest.auth.back` ("Voltar" / "Back"). */
   label?: string;
   /** Press handler — alone or together with `to` (name kept from the web API). */
   onClick?: () => void;
@@ -45,7 +45,8 @@ export type AuthPageProps = Omit<ViewProps, 'children'> & {
   headingLevel?: AuthPageHeadingLevel;
   /** `"main"` (default) sets `role="main"`; `"div"` sets no landmark role. */
   as?: 'main' | 'div';
-  locale?: AuthLocale;
+  /** Language of the back label (`tempest.auth.back`). Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   /** The form. Bare text is wrapped in a `Text` so it renders on native. */
   children?: ReactNode;
 };

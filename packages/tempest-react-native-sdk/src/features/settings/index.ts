@@ -1,5 +1,6 @@
 export {
   EditProfileModal,
+  type EditProfileLabels,
   type EditProfileModalProps,
 } from './components/EditProfileModal';
 export {
@@ -9,5 +10,6 @@ export {
 export { SettingsScreen } from './screens/SettingsScreen';
 export {
   SettingsShellScreen,
+  type SettingsShellLabels,
   type SettingsShellScreenProps,
 } from './screens/SettingsShellScreen';

@@ -1,19 +1,24 @@
 import type { ReactNode } from 'react';
 import { View } from 'react-native';
 
+import { CAMERA_PREVIEW_MESSAGES } from '../../../services/i18n/messages/cameraPreview';
+import { type TempestLocale, useTempestText } from '../../../services/i18n/useTempestText';
 import { useStyles } from '../../hooks/useStyles';
 
 import { EmptyState } from '../ui/EmptyState';
 import { ThemedText } from '../ui/ThemedText';
 import { createStyles } from './styles.module';
+import type { CameraPreviewLabels } from './types';
 import type { CameraPreviewPermissionStatus } from './useCameraLifecycle';
 
 type CameraPreviewGateProps = {
   unavailable: boolean;
   permissionStatus: CameraPreviewPermissionStatus;
   fallback?: ReactNode;
-  unavailableTitle: string;
-  unavailableDescription: string;
+  unavailableTitle?: string;
+  unavailableDescription?: string;
+  labels?: Partial<CameraPreviewLabels>;
+  locale?: TempestLocale;
   requestPermission: () => void;
   openSettings: () => void;
 };
@@ -29,21 +34,30 @@ export function CameraPreviewGate({
   fallback,
   unavailableTitle,
   unavailableDescription,
+  labels,
+  locale,
   requestPermission,
   openSettings,
 }: CameraPreviewGateProps) {
   const styles = useStyles(createStyles);
+  const text = useTempestText(CAMERA_PREVIEW_MESSAGES, locale);
+  const label = (key: keyof CameraPreviewLabels): string => labels?.[key] ?? text.t(`tempest.cameraPreview.${key}`);
 
   if (unavailable) {
-    return fallback ?? <EmptyState title={unavailableTitle} description={unavailableDescription} />;
+    return fallback ?? (
+        <EmptyState
+          title={unavailableTitle ?? text.t('tempest.cameraPreview.unavailableTitle')}
+          description={unavailableDescription ?? text.t('tempest.cameraPreview.unavailableDescription')}
+        />
+      );
   }
 
   if (permissionStatus === 'blocked') {
     return (
       <EmptyState
-        title="Acesso à câmera bloqueado"
-        description="Habilite a permissão da câmera nas configurações do dispositivo para continuar."
-        actionLabel="Abrir Configurações"
+        title={label('blockedTitle')}
+        description={label('blockedDescription')}
+        actionLabel={label('openSettings')}
         onAction={openSettings}
       />
     );
@@ -52,9 +66,9 @@ export function CameraPreviewGate({
   if (permissionStatus === 'undetermined' || permissionStatus === 'denied') {
     return (
       <EmptyState
-        title="Permissão de câmera necessária"
-        description="Permita o acesso à câmera para exibir a pré-visualização ao vivo."
-        actionLabel="Permitir câmera"
+        title={label('permissionTitle')}
+        description={label('permissionDescription')}
+        actionLabel={label('allow')}
         onAction={requestPermission}
       />
     );
@@ -63,7 +77,7 @@ export function CameraPreviewGate({
   return (
     <View style={styles.statusContainer}>
       <ThemedText type="small" themeColor="textSecondary" style={styles.statusText}>
-        {permissionStatus === 'checking' ? 'Verificando câmera...' : 'Câmera pausada'}
+        {label(permissionStatus === 'checking' ? 'checking' : 'paused')}
       </ThemedText>
     </View>
   );

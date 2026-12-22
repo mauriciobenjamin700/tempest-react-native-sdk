@@ -1176,12 +1176,15 @@ export default function TalkButton({ muted }: { muted: boolean }) {
 | `onUp` | `() => void` | — | on release, going to the background, disabling or unmount |
 | `enabled` | `boolean` | `true` | turning it off releases first |
 
-`PUSH_TO_TALK_KEYS` lists the keys worth offering in a settings screen (`{ code, label }`),
-and `pushToTalkKeyLabel(code)` returns a code's label.
+`PUSH_TO_TALK_KEYS` lists the keys worth offering in a settings screen (`{ code, label }`,
+pt-BR labels), and `pushToTalkKeyLabel(code)` returns a code's label. For another
+language, `pushToTalkKeys(locale)` and `pushToTalkKeyLabel(code, locale)` use the
+`tempest.pushToTalk.*` table (English for `en`/`en-*`, pt-BR otherwise). Native
+addition.
 
-!!! warning
-    The labels in `PUSH_TO_TALK_KEYS` are in Portuguese ("Espaço", "Ctrl esquerdo"). In
-    an English app, map `code` to your own label.
+!!! tip
+    In an English app, use `pushToTalkKeys('en')` ("Space", "Left Ctrl") instead of
+    `PUSH_TO_TALK_KEYS`.
 
 !!! info "Difference from the web"
     The return value (`{ onPressIn, onPressOut }`) is an addition: the web SDK hook
@@ -1229,7 +1232,8 @@ export default function PriorityList() {
 | `itemCount` | `number` | — | total items (across groups); a change cancels a drag |
 | `onReorder` | `(target: SortableDropTarget) => void` | — | `{ from, to, fromGroup?, toGroup? }` |
 | `disabled` | `boolean` | `false` | blocks all interaction |
-| `roleDescription` | `string` | `'Sortable item'` | hint the screen reader reads on each item |
+| `roleDescription` | `string` | `tempest.sortable.roleDescription`; with no provider nor `locale`, `'Sortable item'` | hint the screen reader reads on each item |
+| `locale` | `TempestLocale` | the `I18nProvider` language | language of the default hint ("Item reordenável" / "Sortable item") |
 
 Returns `activeIndex`, `overIndex`, `activeGroup`, `overGroup`, `getItemProps(index,
 group?)`, `getEmptyGroupProps(group)`, `getListProps()`, `cancel()` and `setContainer`

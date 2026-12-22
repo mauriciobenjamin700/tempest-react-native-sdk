@@ -3,17 +3,12 @@ import { Button } from '../../shared/components/ui/Button';
 import { Icon } from '../../shared/components/ui/Icon';
 import { ThemedText } from '../../shared/components/ui/ThemedText';
 import { useTheme } from '../../shared/hooks/useTheme';
+import { ERROR_PAGE_MESSAGES } from '../../services/i18n/messages/errorPage';
+import { useTempestText } from '../../services/i18n/useTempestText';
 import { StatusPage } from '../statusPage';
 
 import { ErrorDetails } from './ErrorDetails';
 import type { ErrorPageProps } from './types';
-
-const DEFAULT_TITLE = 'Algo deu errado';
-const DEFAULT_DESCRIPTION = 'Ocorreu um erro inesperado. Tente novamente em instantes.';
-const DEFAULT_RETRY_LABEL = 'Tentar de novo';
-const DEFAULT_HOME_LABEL = 'Voltar ao início';
-const DEFAULT_COPY_LABEL = 'Copiar detalhes';
-const DEFAULT_COPIED_LABEL = 'Copiado!';
 
 function resolveStatus(error: Error | null | undefined, status?: number): number | undefined {
   if (typeof status === 'number') return status;
@@ -21,20 +16,16 @@ function resolveStatus(error: Error | null | undefined, status?: number): number
   return undefined;
 }
 
-function defaultCopyForStatus(status?: number): { title: string; description: string } {
+type ErrorPageKey = keyof (typeof ERROR_PAGE_MESSAGES)['en'];
+
+function defaultCopyKeys(status?: number): { title: ErrorPageKey; description: ErrorPageKey } {
   if (status === 503) {
-    return {
-      title: 'Serviço indisponível',
-      description: 'O serviço está temporariamente fora do ar. Tente novamente em instantes.',
-    };
+    return { title: 'tempest.errorPage.unavailableTitle', description: 'tempest.errorPage.unavailableDescription' };
   }
   if (status !== undefined && status >= 500) {
-    return {
-      title: 'Erro no servidor',
-      description: 'Não foi possível concluir a solicitação agora. Tente novamente.',
-    };
+    return { title: 'tempest.errorPage.serverTitle', description: 'tempest.errorPage.serverDescription' };
   }
-  return { title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION };
+  return { title: 'tempest.errorPage.title', description: 'tempest.errorPage.description' };
 }
 
 /**
@@ -53,20 +44,22 @@ export function ErrorPage({
   reset,
   onRetry,
   onGoHome,
-  retryLabel = DEFAULT_RETRY_LABEL,
-  homeLabel = DEFAULT_HOME_LABEL,
+  retryLabel,
+  homeLabel,
   title,
   description,
   icon,
   status,
   showDetails = false,
-  copyLabel = DEFAULT_COPY_LABEL,
-  copiedLabel = DEFAULT_COPIED_LABEL,
+  copyLabel,
+  copiedLabel,
+  locale,
   style,
 }: ErrorPageProps) {
+  const text = useTempestText(ERROR_PAGE_MESSAGES, locale);
   const theme = useTheme();
   const resolvedStatus = resolveStatus(error, status);
-  const defaults = defaultCopyForStatus(resolvedStatus);
+  const defaults = defaultCopyKeys(resolvedStatus);
   const retryHandler = onRetry ?? reset;
   const resolvedIcon =
     icon === undefined ? (
@@ -82,8 +75,8 @@ export function ErrorPage({
       alert
       tone="danger"
       icon={resolvedIcon}
-      title={title ?? defaults.title}
-      description={description ?? defaults.description}
+      title={title ?? text.t(defaults.title)}
+      description={description ?? text.t(defaults.description)}
       meta={
         resolvedStatus !== undefined ? (
           <ThemedText type="caption" themeColor="textMuted">
@@ -95,17 +88,21 @@ export function ErrorPage({
         retryHandler || onGoHome ? (
           <>
             {retryHandler ? (
-              <Button label={retryLabel} onPress={retryHandler} variant="primary" size="md" />
+              <Button label={retryLabel ?? text.t('tempest.errorPage.retry')} onPress={retryHandler} variant="primary" size="md" />
             ) : null}
             {onGoHome ? (
-              <Button label={homeLabel} onPress={onGoHome} variant="secondary" size="md" />
+              <Button label={homeLabel ?? text.t('tempest.errorPage.home')} onPress={onGoHome} variant="secondary" size="md" />
             ) : null}
           </>
         ) : undefined
       }
     >
       {showDetails && error ? (
-        <ErrorDetails error={error} copyLabel={copyLabel} copiedLabel={copiedLabel} />
+        <ErrorDetails
+          error={error}
+          copyLabel={copyLabel ?? text.t('tempest.errorPage.copy')}
+          copiedLabel={copiedLabel ?? text.t('tempest.errorPage.copied')}
+        />
       ) : null}
     </StatusPage>
   );

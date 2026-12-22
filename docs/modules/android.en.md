@@ -561,7 +561,8 @@ export function HomeScreen() {
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `message` | `string` | `'Toque em voltar de novo para sair'` | Toast on the first press. |
+| `message` | `string` | "Toque em voltar de novo para sair" (`tempest.androidBack.exitHint`) | Toast on the first press. Wins over the catalog. |
+| `locale` | `TempestLocale` | the `I18nProvider` language, else `'pt-BR'` | Language of the default toast. English for `en`/`en-*`, pt-BR otherwise. |
 | `timeoutMs` | `number` | `2000` | Window, in ms, for the second press. |
 | `enabled` | `boolean` | `true` | Whether the preset is active. |
 

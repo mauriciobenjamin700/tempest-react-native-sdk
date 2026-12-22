@@ -21,10 +21,12 @@ export { type HomeQuickAction, type HomeShellScreenProps } from '../features/hom
 
 export {
   EditProfileModal,
+  type EditProfileLabels,
   type EditProfileModalProps,
 } from '../features/settings/components/EditProfileModal';
 export {
   SettingsShellScreen,
+  type SettingsShellLabels,
   type SettingsShellScreenProps,
 } from '../features/settings/screens/SettingsShellScreen';
 export {

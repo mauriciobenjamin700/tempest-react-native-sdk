@@ -5,7 +5,9 @@ import { TempestProvider } from '../../../core/providers/TempestProvider';
 import { createMemoryStorage } from '../../../storage/memoryStorage';
 import { useUserPreferences, type UserPreferencesContextValue } from '../../../store/preferences';
 
-import { EditProfileModal } from '../components/EditProfileModal';
+import { withLocale } from '../../../shared/components/ui/__testUtils__/i18n';
+
+import { EditProfileModal, type EditProfileModalProps } from '../components/EditProfileModal';
 
 jest.mock('react-native-gesture-handler', () => ({
   GestureHandlerRootView: jest.requireActual<typeof import('react-native')>(
@@ -128,5 +130,41 @@ describe('EditProfileModal', () => {
     });
     expect(onClose).not.toHaveBeenCalled();
     expect(view.getByText('Salvar')).toBeTruthy();
+  });
+});
+
+describe('EditProfileModal i18n', () => {
+  const modal = (props: Partial<EditProfileModalProps> = {}) => (
+    <TempestProvider storage={createMemoryStorage()} defaultProfile={{ displayName: 'Ana' }}>
+      <EditProfileModal visible onClose={jest.fn()} {...props} />
+    </TempestProvider>
+  );
+
+  test('speaks pt-BR with no provider and English under an en provider', async () => {
+    const pt = await render(modal());
+    expect(pt.getByText('Salvar')).toBeTruthy();
+    const en = await render(withLocale('en', modal()));
+    expect(en.getByText('Save')).toBeTruthy();
+    expect(en.getByLabelText('Name')).toBeTruthy();
+  });
+
+  test('lets the catalog, the locale prop and the labels win in that order', async () => {
+    const es = await render(withLocale('es', modal(), { es: { 'tempest.editProfile.save': 'Guardar' } }));
+    expect(es.getByText('Guardar')).toBeTruthy();
+    const prop = await render(withLocale('pt-BR', modal({ locale: 'en' })));
+    expect(prop.getByText('Cancel')).toBeTruthy();
+    const label = await render(withLocale('en', modal({ labels: { save: 'Pronto' } })));
+    expect(label.getByText('Pronto')).toBeTruthy();
+  });
+
+  test('words the empty-name error in the active language', async () => {
+    const en = await render(withLocale('en', modal()));
+    await act(async () => {
+      fireEvent.changeText(en.getByLabelText('Name'), ' ');
+    });
+    await act(async () => {
+      fireEvent.press(en.getByText('Save'));
+    });
+    expect(en.getByText('Enter your name.')).toBeTruthy();
   });
 });

@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { ScreenLayout } from '../../layouts/ScreenLayout';
+import { PROFILE_PAGE_MESSAGES } from '../../services/i18n/messages/profilePage';
+import { useTempestText } from '../../services/i18n/useTempestText';
 import { Avatar } from '../../shared/components/ui/Avatar';
 import { Button } from '../../shared/components/ui/Button';
 import { Card } from '../../shared/components/ui/Card';
@@ -13,12 +15,6 @@ import { useStyles } from '../../shared/hooks/useStyles';
 import { createStyles } from './styles.module';
 import type { ProfilePageProps } from './types';
 
-const DEFAULT_EDIT_LABEL = 'Editar perfil';
-const DEFAULT_SIGN_OUT_LABEL = 'Sair';
-const DEFAULT_SIGN_OUT_TITLE = 'Sair da conta?';
-const DEFAULT_SIGN_OUT_DESCRIPTION = 'Você precisará entrar novamente para acessar sua conta.';
-const DEFAULT_CANCEL_LABEL = 'Cancelar';
-
 /**
  * Ready-made profile screen with avatar (initials fallback), user summary,
  * grouped action sections, edit button and optional sign-out confirmation.
@@ -29,16 +25,19 @@ export function ProfilePage({
   user,
   sections = [],
   onEdit,
-  editLabel = DEFAULT_EDIT_LABEL,
+  editLabel,
   onSignOut,
-  signOutLabel = DEFAULT_SIGN_OUT_LABEL,
+  signOutLabel,
   confirmSignOut = true,
-  signOutTitle = DEFAULT_SIGN_OUT_TITLE,
-  signOutDescription = DEFAULT_SIGN_OUT_DESCRIPTION,
-  signOutConfirmLabel = DEFAULT_SIGN_OUT_LABEL,
-  signOutCancelLabel = DEFAULT_CANCEL_LABEL,
+  signOutTitle,
+  signOutDescription,
+  signOutConfirmLabel,
+  signOutCancelLabel,
+  locale,
   style,
 }: ProfilePageProps) {
+  const text = useTempestText(PROFILE_PAGE_MESSAGES, locale);
+  const signOutText = signOutLabel ?? text.t('tempest.profilePage.signOut');
   const styles = useStyles(createStyles);
   const [confirmOpen, setConfirmOpen] = useState(false);
 
@@ -69,7 +68,7 @@ export function ProfilePage({
           ) : null}
         </View>
         {onEdit ? (
-          <Button label={editLabel} onPress={onEdit} variant="secondary" size="sm" />
+          <Button label={editLabel ?? text.t('tempest.profilePage.edit')} onPress={onEdit} variant="secondary" size="sm" />
         ) : null}
       </View>
 
@@ -97,7 +96,7 @@ export function ProfilePage({
 
       {onSignOut ? (
         <Button
-          label={signOutLabel}
+          label={signOutText}
           onPress={handleSignOutPress}
           variant="secondary"
           size="md"
@@ -108,10 +107,11 @@ export function ProfilePage({
       {onSignOut && confirmSignOut ? (
         <ConfirmDialog
           open={confirmOpen}
-          title={signOutTitle}
-          description={signOutDescription}
-          confirmLabel={signOutConfirmLabel}
+          title={signOutTitle ?? text.t('tempest.profilePage.signOutTitle')}
+          description={signOutDescription ?? text.t('tempest.profilePage.signOutDescription')}
+          confirmLabel={signOutConfirmLabel ?? signOutText}
           cancelLabel={signOutCancelLabel}
+          locale={locale}
           variant="danger"
           onCancel={() => setConfirmOpen(false)}
           onConfirm={() => {

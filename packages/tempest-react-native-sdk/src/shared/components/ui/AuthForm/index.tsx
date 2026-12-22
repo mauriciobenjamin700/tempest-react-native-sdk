@@ -1,10 +1,12 @@
 export { AuthForm } from './AuthForm';
 export {
+  createAuthFields,
   DEFAULT_AUTH_FORM_LABELS,
   FORGOT_PASSWORD_FIELDS,
   LOGIN_FIELDS,
   RESET_PASSWORD_FIELDS,
   SIGN_UP_FIELDS,
+  type AuthFieldLists,
 } from './authDefaults';
 export type { AuthLocale } from './authMessages';
 export {

@@ -1,4 +1,8 @@
-import type { ChatLocale } from '../Chat/chatGroups';
+import { useMemo } from 'react';
+
+import { AI_CHAT_MESSAGES } from '../../../../services/i18n/messages/aiChat';
+import { DEFAULT_TEMPEST_LOCALE, type TempestLocale, tableLocaleOf } from '../../../../services/i18n/tempestLocale';
+import { useTempestText } from '../../../../services/i18n/useTempestText';
 
 /** Who produced a turn. */
 export type AIChatRole = 'user' | 'assistant' | 'system';
@@ -108,69 +112,45 @@ export interface AIChatStrings {
   turnActions: string;
 }
 
-const PT_BR: AIChatStrings = {
-  thread: 'Conversa',
-  empty: 'Comece a conversa',
-  emptyHint: 'Pergunte qualquer coisa.',
-  placeholder: 'Pergunte alguma coisa…',
-  send: 'Enviar',
-  stop: 'Parar',
-  regenerate: 'Gerar de novo',
-  copy: 'Copiar',
-  copied: 'Copiado',
-  edit: 'Editar',
-  save: 'Enviar edição',
-  cancel: 'Cancelar',
-  editing: 'Editando a mensagem',
-  good: 'Boa resposta',
-  bad: 'Resposta ruim',
-  reasoning: 'Raciocínio',
-  thinking: 'Pensando…',
-  generating: 'Gerando resposta',
-  done: 'Resposta concluída',
-  stopped: 'Geração interrompida',
-  you: 'Você',
-  assistant: 'Assistente',
-  system: 'Sistema',
-  retry: 'Tentar de novo',
-  jumpToLatest: 'Ir para a última mensagem',
-  attachment: 'Anexo',
-  turnActions: 'Ações da mensagem',
+type AIChatMessageKey = keyof (typeof AI_CHAT_MESSAGES)['en'];
+
+const AI_CHAT_PREFIX = 'tempest.aiChat.';
+
+function aiChatStringsFrom(resolve: (key: AIChatMessageKey) => string): AIChatStrings {
+  const strings: Record<string, string> = {};
+  for (const key of Object.keys(AI_CHAT_MESSAGES.en) as AIChatMessageKey[]) {
+    strings[key.slice(AI_CHAT_PREFIX.length)] = resolve(key);
+  }
+  return strings as unknown as AIChatStrings;
+}
+
+const BUILT_IN: Readonly<Record<'pt-BR' | 'en', AIChatStrings>> = {
+  'pt-BR': aiChatStringsFrom((key) => AI_CHAT_MESSAGES['pt-BR'][key]),
+  en: aiChatStringsFrom((key) => AI_CHAT_MESSAGES.en[key]),
 };
 
-const EN: AIChatStrings = {
-  thread: 'Conversation',
-  empty: 'Start the conversation',
-  emptyHint: 'Ask anything.',
-  placeholder: 'Ask anything…',
-  send: 'Send',
-  stop: 'Stop',
-  regenerate: 'Regenerate',
-  copy: 'Copy',
-  copied: 'Copied',
-  edit: 'Edit',
-  save: 'Send edit',
-  cancel: 'Cancel',
-  editing: 'Editing the message',
-  good: 'Good response',
-  bad: 'Bad response',
-  reasoning: 'Reasoning',
-  thinking: 'Thinking…',
-  generating: 'Generating a response',
-  done: 'Response complete',
-  stopped: 'Generation stopped',
-  you: 'You',
-  assistant: 'Assistant',
-  system: 'System',
-  retry: 'Try again',
-  jumpToLatest: 'Jump to the latest message',
-  attachment: 'Attachment',
-  turnActions: 'Message actions',
-};
+/**
+ * The SDK's built-in strings for the conversation, without the app catalog:
+ * English for `en`/`en-*`, pt-BR for any other tag. The components read the
+ * `tempest.aiChat.*` catalog keys instead (see {@link useAIChatStrings}).
+ *
+ * @param locale - Any BCP 47 tag.
+ * @returns Every label of the conversation.
+ */
+export function aiChatStrings(locale: TempestLocale): AIChatStrings {
+  return BUILT_IN[tableLocaleOf(locale)];
+}
 
-/** Locale strings for the conversation. */
-export function aiChatStrings(locale: ChatLocale): AIChatStrings {
-  return locale === 'en' ? EN : PT_BR;
+/**
+ * The conversation labels of one component: the `tempest.aiChat.*` keys of
+ * the `I18nProvider` catalog, else the built-in table.
+ *
+ * @param locale - The component's raw `locale` prop.
+ * @returns Every label of the conversation.
+ */
+export function useAIChatStrings(locale: TempestLocale | undefined): AIChatStrings {
+  const text = useTempestText(AI_CHAT_MESSAGES, locale);
+  return useMemo(() => aiChatStringsFrom(text.t), [text]);
 }
 
 /** Role label used in the turn header and by screen readers. */
@@ -180,9 +160,15 @@ export function roleLabel(role: AIChatRole, strings: AIChatStrings): string {
   return strings.system;
 }
 
-/** Clock label for a turn. */
-export function turnTime(timestamp: number, locale: ChatLocale = 'pt-BR'): string {
-  return new Date(timestamp).toLocaleTimeString(locale === 'en' ? 'en-US' : 'pt-BR', {
+/**
+ * Clock label for a turn.
+ *
+ * @param timestamp - When the turn was created, in ms.
+ * @param locale - Any BCP 47 tag (`'en'` reads as `en-US`). Default `'pt-BR'`.
+ * @returns `HH:MM` in that locale.
+ */
+export function turnTime(timestamp: number, locale: TempestLocale = DEFAULT_TEMPEST_LOCALE): string {
+  return new Date(timestamp).toLocaleTimeString(locale === 'en' ? 'en-US' : locale, {
     hour: '2-digit',
     minute: '2-digit',
   });

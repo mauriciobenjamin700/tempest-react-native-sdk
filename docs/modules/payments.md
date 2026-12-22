@@ -85,7 +85,8 @@ e nunca deixa um estado final voltar atrás. Para push em vez de polling, passe
 | --- | --- | --- | --- |
 | `charge` | `PixCharge` | — | A cobrança como o backend reporta. Obrigatória. |
 | `qrSize` | `number` | `220` | Lado do QR em dp. |
-| `labels` | `Partial<PixCheckoutLabels>` (com `states` parcial) | textos PT-BR | Textos mesclados sobre o padrão. |
+| `labels` | `Partial<PixCheckoutLabels>` (com `states` parcial) | chaves `tempest.pix.*` | Textos mesclados sobre o padrão. |
+| `locale` | `TempestLocale` | idioma do `I18nProvider`, senão `'pt-BR'` | Idioma dos textos e do valor (`Money`). Inglês para `en`/`en-*`, pt-BR para o resto; ignora as chaves do catálogo. |
 | `formatRemaining` | `(ms: number) => string` | `formatPixRemaining` | Formato da contagem. |
 | `onCopied` | `() => void` | — | Chamado depois que o copia-e-cola chegou na área de transferência. |
 | `footer` | `ReactNode` | — | Abaixo do estado, ex.: botão "gerar novo Pix". Texto puro é envolvido em `Text`. |
@@ -113,6 +114,10 @@ e nunca deixa um estado final voltar atrás. Para push em vez de polling, passe
 
 ### Traduzir os textos
 
+Dentro de um `I18nProvider` os textos seguem o idioma dele, e as chaves `tempest.pix.*`
+do catálogo trocam cada frase (veja [i18n](i18n.md)). `locale="en"` fixa o inglês do
+SDK sem provider. Para um texto seu, use `labels`, que vence os dois:
+
 ```tsx
 import { PixCheckout, type PixCharge } from 'tempest-react-native-sdk/payments';
 
@@ -139,7 +144,7 @@ export function EnglishPixCheckout({ charge }: { charge: PixCharge }) {
 
 `PixCheckoutLabels` tem `qr`, `copyHint`, `copy`, `copied`, `expiresIn`, `confirming` e
 `states` (um `{ title, description }` por `PaymentStatus`). Estados não informados mantêm o
-texto PT-BR.
+texto do idioma resolvido.
 
 ## Acompanhando a cobrança: `usePixCharge`
 
@@ -246,9 +251,16 @@ export function describeInEnglish(charge: CardCharge): string {
 }
 ```
 
-!!! warning "Título só em PT-BR"
-    O override cobre só a frase de `status_detail`. `title` e a frase genérica de cada status
-    são fixos em PT-BR; para outro idioma, traduza a partir de `outcome.status`.
+O terceiro argumento é o idioma (`TempestLocale`, padrão `'pt-BR'`): inglês para
+`en`/`en-*`, pt-BR para o resto. Ele vale para `title`, a frase genérica e as frases de
+`status_detail` (tabela `tempest.cardCharge.*`); o segundo argumento continua vencendo:
+
+```tsx
+import { useI18n } from 'tempest-react-native-sdk/i18n';
+
+const { locale } = useI18n();
+const outcome = describeCardCharge(charge, {}, locale);
+```
 
 !!! info "Diferença do web"
     O web tem `useMercadoPagoCard`/`loadMercadoPago` para tokenizar o cartão no navegador.

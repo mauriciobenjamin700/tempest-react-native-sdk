@@ -7,6 +7,7 @@ import {
   PushPermissionDeniedError,
   PushTokenUnavailableError,
   PushUnsubscribeError,
+  PushUnsupportedError,
 } from '../push-client';
 import { isPushSupported, urlBase64ToUint8Array } from '../utils';
 import {
@@ -14,6 +15,7 @@ import {
   usePushSubscription,
 } from '../../../shared/hooks/usePushSubscription';
 import { createMemoryStorage } from '../../../storage/memoryStorage';
+import { PUSH_ERROR_MESSAGES } from '../../i18n/messages/pushErrors';
 
 jest.mock('expo-notifications', () => ({
   AndroidImportance: { DEFAULT: 5 },
@@ -287,5 +289,22 @@ describe('usePushSubscription', () => {
     const { unmount } = await renderHook(() => usePushNotificationListeners({ onResponse }));
     expect(onResponse).toHaveBeenCalledWith({ actionIdentifier: 'tap' });
     await unmount();
+  });
+});
+
+describe('push error codes', () => {
+  test('keep the pt-BR messages and carry a code the catalog translates', () => {
+    const errors = [
+      new PushUnsupportedError(),
+      new PushPermissionDeniedError(),
+      new PushTokenUnavailableError('expo', null),
+      new PushUnsubscribeError({ type: 'expo', value: 'x' } as never, true, null),
+    ];
+    expect(errors.map((error) => error.code)).toEqual(['unsupported', 'permissionDenied', 'tokenUnavailable', 'unsubscribeFailed']);
+    for (const error of errors) {
+      expect(error.message).toBe(PUSH_ERROR_MESSAGES['pt-BR'][`tempest.push.${error.code}`]);
+    }
+    expect(errors[0].message).toBe('Push não suportado nesta plataforma.');
+    expect(PUSH_ERROR_MESSAGES.en['tempest.push.permissionDenied']).toBe('The user denied the notification permission.');
   });
 });

@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import { Platform } from 'react-native';
 
 import { GoogleSignIn } from '..';
+import { withLocale } from '../../__testUtils__/i18n';
 
 const mockPrompt = jest.fn();
 const mockExchange = jest.fn();
@@ -36,7 +37,7 @@ describe('GoogleSignIn', () => {
     const onSuccess = jest.fn();
     await render(<GoogleSignIn clientId={IOS_ID} nonce="n1" locale="pt-BR" onSuccess={onSuccess} />);
 
-    fireEvent.press(screen.getByRole('button', { name: 'Sign in with Google' }));
+    fireEvent.press(screen.getByRole('button', { name: 'Fazer login com o Google' }));
 
     await waitFor(() =>
       expect(onSuccess).toHaveBeenCalledWith(
@@ -127,5 +128,27 @@ describe('GoogleSignIn', () => {
       redirectUri: 'tempest://redirect',
       extraParams: { nonce: 'generated-nonce' },
     });
+  });
+});
+
+describe('GoogleSignIn i18n', () => {
+  const button = (props: Partial<React.ComponentProps<typeof GoogleSignIn>> = {}) => (
+    <GoogleSignIn clientId={IOS_ID} onSuccess={jest.fn()} {...props} />
+  );
+
+  it('stays English with no provider and no locale', async () => {
+    await render(button({ text: 'continue_with' }));
+    expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeTruthy();
+  });
+
+  it('follows the provider language, the catalog, the locale prop and the label', async () => {
+    await render(withLocale('pt-BR', button()));
+    expect(screen.getByRole('button', { name: 'Fazer login com o Google' })).toBeTruthy();
+    await render(withLocale('es', button(), { es: { 'tempest.googleSignIn.signinWith': 'Acceder con Google' } }));
+    expect(screen.getByRole('button', { name: 'Acceder con Google' })).toBeTruthy();
+    await render(withLocale('pt-BR', button({ locale: 'en' })));
+    expect(screen.getByRole('button', { name: 'Sign in with Google' })).toBeTruthy();
+    await render(withLocale('en', button({ label: 'Entrar com Google' })));
+    expect(screen.getByRole('button', { name: 'Entrar com Google' })).toBeTruthy();
   });
 });

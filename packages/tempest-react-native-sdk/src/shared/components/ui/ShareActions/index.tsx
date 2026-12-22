@@ -6,22 +6,16 @@ import { useTheme } from '../../../hooks/useTheme';
 
 import { Button, type ButtonSize, type ButtonVariant } from '../Button';
 import { MediaIcon } from '../internal/MediaIcon';
-import { SHARE_LABELS, shareIconColor } from '../ShareButton/shareLabels';
+import type { TempestLocale } from '../../../../services/i18n/tempestLocale';
+import { shareIconColor, type ShareTexts, useShareTexts } from '../ShareButton/shareLabels';
 import { createStyles } from './styles.module';
 import { useCopyState } from './useCopyState';
 
 /** One button of {@link ShareActions}. */
 export type ShareAction = 'whatsapp' | 'native' | 'copy';
 
-/** Texts of {@link ShareActions}. Defaults are the PT-BR `tempest.share.*` strings. */
-export type ShareActionsLabels = {
-  whatsapp: string;
-  native: string;
-  copy: string;
-  copied: string;
-  manual: string;
-  field: string;
-};
+/** Texts of {@link ShareActions}. Defaults: the `tempest.share.*` catalog keys. */
+export type ShareActionsLabels = ShareTexts;
 
 /**
  * Props of {@link ShareActions}. Mirrors the web SDK `ShareActionsProps`.
@@ -29,7 +23,7 @@ export type ShareActionsLabels = {
  * Platform divergences: `imageUrl` / `imageFileName` are dropped (see
  * `ShareButton`); copy goes through `expo-clipboard`, so the manual field only
  * appears where the clipboard refuses (some browsers). `variant` uses the
- * native `ButtonVariant`. `className` becomes `style`.
+ * native `ButtonVariant`. `className` becomes `style`; `locale` is native.
  */
 export type ShareActionsProps = {
   /** The link being shared — what "copy" copies and what the WhatsApp text ends with. */
@@ -40,8 +34,10 @@ export type ShareActionsProps = {
   text?: string;
   /** Which buttons, in order. Default `["whatsapp", "native", "copy"]`. */
   actions?: readonly ShareAction[];
-  /** Overrides for any default text. */
+  /** Overrides for any default text; they win over the catalog. */
   labels?: Partial<ShareActionsLabels>;
+  /** Language of the built-in texts. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   /** Button variant. Default `"secondary"`. */
   variant?: ButtonVariant;
   /** Button size. Default `"md"`. */
@@ -71,6 +67,7 @@ export function ShareActions({
   text,
   actions = DEFAULT_ACTIONS,
   labels,
+  locale,
   variant = 'secondary',
   size = 'md',
   'aria-label': ariaLabel,
@@ -80,7 +77,7 @@ export function ShareActions({
 }: ShareActionsProps) {
   const styles = useStyles(createStyles);
   const theme = useTheme();
-  const label: ShareActionsLabels = { ...SHARE_LABELS, ...labels };
+  const label = useShareTexts(locale, labels);
   const copy = useCopyState(url, onCopy);
   const color = shareIconColor(theme, variant);
   const common = { variant, size } as const;

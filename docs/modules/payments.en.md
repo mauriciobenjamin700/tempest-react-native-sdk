@@ -85,7 +85,8 @@ never lets a final state move back. For push instead of polling, pass
 | --- | --- | --- | --- |
 | `charge` | `PixCharge` | — | The charge as the backend reports it. Required. |
 | `qrSize` | `number` | `220` | QR side in dp. |
-| `labels` | `Partial<PixCheckoutLabels>` (with partial `states`) | PT-BR copy | Strings merged over the defaults. |
+| `labels` | `Partial<PixCheckoutLabels>` (with partial `states`) | `tempest.pix.*` keys | Strings merged over the defaults. |
+| `locale` | `TempestLocale` | the `I18nProvider` language, else `'pt-BR'` | Language of the texts and the amount (`Money`). English for `en`/`en-*`, pt-BR otherwise; skips the catalog keys. |
 | `formatRemaining` | `(ms: number) => string` | `formatPixRemaining` | Countdown format. |
 | `onCopied` | `() => void` | — | Called after the copy-and-paste code reached the clipboard. |
 | `footer` | `ReactNode` | — | Under the state, e.g. a "new Pix" button. Plain text is wrapped in a `Text`. |
@@ -115,6 +116,11 @@ never lets a final state move back. For push instead of polling, pass
 
 ### Translating the strings
 
+Inside an `I18nProvider` the strings follow its language, and the catalog's
+`tempest.pix.*` keys replace each sentence (see [i18n](i18n.md)). `locale="en"` pins
+the SDK's English with no provider. For your own copy, use `labels`, which wins over
+both:
+
 ```tsx
 import { PixCheckout, type PixCharge } from 'tempest-react-native-sdk/payments';
 
@@ -141,7 +147,7 @@ export function EnglishPixCheckout({ charge }: { charge: PixCharge }) {
 
 `PixCheckoutLabels` has `qr`, `copyHint`, `copy`, `copied`, `expiresIn`, `confirming`
 and `states` (one `{ title, description }` per `PaymentStatus`). States you leave out keep
-the PT-BR text.
+the text of the resolved language.
 
 ## Following the charge: `usePixCharge`
 
@@ -248,10 +254,17 @@ export function describeInEnglish(charge: CardCharge): string {
 }
 ```
 
-!!! warning "Titles are PT-BR only"
-    The override only covers the `status_detail` sentence. `title` and each status's
-    generic sentence are fixed in PT-BR; for another language, translate from
-    `outcome.status`.
+The third argument is the language (`TempestLocale`, default `'pt-BR'`): English for
+`en`/`en-*`, pt-BR otherwise. It covers `title`, the generic sentence and the
+`status_detail` sentences (the `tempest.cardCharge.*` table); the second argument still
+wins:
+
+```tsx
+import { useI18n } from 'tempest-react-native-sdk/i18n';
+
+const { locale } = useI18n();
+const outcome = describeCardCharge(charge, {}, locale);
+```
 
 !!! info "Difference from web"
     The web has `useMercadoPagoCard`/`loadMercadoPago` to tokenize the card in the browser.

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { StyleProp, ViewProps, ViewStyle } from 'react-native';
 
+import type { TempestLocale } from '../../i18n/tempestLocale';
 import type { MatchedFix, RoadFix } from '../map-matching';
 import type { RoadEdge, RoadGraph } from '../road-graph';
 import type { Coordinate } from '../types';
@@ -36,11 +37,11 @@ export interface LiveVehicle {
   position: RoadFix;
   /** Compass heading in degrees (0 = north, clockwise). */
   heading?: number | null;
-  /** Accessible name of the vehicle glyph. Defaults to `"Veículo"`. */
+  /** Accessible name of the vehicle glyph. Default: `tempest.liveRouteMap.vehicle` ("Veículo"). */
   label?: string;
   /** Draws the vehicle muted with no halo when the position is outdated. */
   stale?: boolean;
-  /** Appended to `label` while `stale`. Defaults to `"posição desatualizada"`. */
+  /** Appended to `label` while `stale`. Default: `tempest.liveRouteMap.stale` ("posição desatualizada"). */
   staleLabel?: string;
 }
 
@@ -65,16 +66,20 @@ export interface LiveRouteMapProps<E extends RoadEdge = RoadEdge>
   height?: number;
   /** Margin in pixels around the initial framing. Default `32`. */
   padding?: number;
-  /** Accessible name of the map region. Default `"Mapa da viagem"`. */
+  /** Accessible name of the map region. Default: `tempest.liveRouteMap.label` ("Mapa da viagem"). */
   label?: string;
-  /** Label of the button that resumes following after a drag. Default `"Recentralizar"`. */
+  /** Label of the button that resumes following after a drag. Default: `tempest.liveRouteMap.recenter` ("Recentralizar"). */
   recenterLabel?: string;
-  /** Label of the close button in a marker panel. Default `"Fechar"`. On Android, hardware/gesture back also closes the panel. */
+  /** Label of the close button in a marker panel. Default: `tempest.common.close` ("Fechar"). On Android, hardware/gesture back also closes the panel. */
   closeLabel?: string;
-  /** Spoken name per marker kind. Default PT-BR (`origem`, `parada`, `destino`). */
+  /** Spoken name per marker kind. Default: `tempest.liveRouteMap.kind.*` (`origem`, `parada`, `destino`). */
   kindLabels?: Partial<Record<LiveRouteMarkerKind, string>>;
-  /** Appended to the accessible name of a `visited` marker. Default `"visita concluída"`. */
+  /** Appended to the accessible name of a `visited` marker. Default: `tempest.liveRouteMap.visited` ("visita concluída"). */
   visitedLabel?: string;
+  /** Text shown while there is nothing to frame. Default: `tempest.liveRouteMap.empty`. Native addition. */
+  emptyLabel?: string;
+  /** Language of the built-in texts (vehicle and stale names included). Native addition. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   /** Size multiplier for marker glyphs (hit target stays at least 44 px). Default `1`. */
   markerScale?: number;
   /** Duration of the vehicle glide between positions in ms. `0` jumps, and so does the OS reduce-motion setting. Default `600`. */
@@ -122,12 +127,14 @@ export interface LiveRouteLegendItem {
 
 /** Props of {@link LiveRouteMapLegend}. */
 export interface LiveRouteMapLegendProps extends Omit<ViewProps, 'style' | 'children'> {
-  /** Legend entries in order. Defaults to the 6 standard PT-BR entries. */
+  /** Legend entries in order. Default: the 6 standard entries, `tempest.liveRouteMap.legend.*`. */
   items?: readonly LiveRouteLegendItem[];
   /** Matches the map's `markerScale`. Default `1`. */
   markerScale?: number;
-  /** Accessible name of the legend. Default `"Legenda do mapa"`. */
+  /** Accessible name of the legend. Default: `tempest.liveRouteMap.legend.label` ("Legenda do mapa"). */
   label?: string;
+  /** Language of the built-in texts. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   /** Optional style override on the container. */
   style?: StyleProp<ViewStyle>;
 }

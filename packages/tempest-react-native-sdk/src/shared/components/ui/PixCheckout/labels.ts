@@ -1,3 +1,7 @@
+import { useMemo } from 'react';
+
+import { PIX_CHECKOUT_MESSAGES } from '../../../../services/i18n/messages/pixCheckout';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 import type { PaymentStatus } from '../../../../services/payments/types';
 
 import type { AlertVariant } from '../Alert';
@@ -20,42 +24,67 @@ export interface PixCheckoutLabels {
   states: Record<PaymentStatus, { title: string; description: string }>;
 }
 
+type PixMessageKey = keyof (typeof PIX_CHECKOUT_MESSAGES)['en'];
+
+const PIX_STATUSES: readonly PaymentStatus[] = [
+  'pending',
+  'authorized',
+  'in_analysis',
+  'paid',
+  'expired',
+  'cancelled',
+  'refunded',
+  'charged_back',
+  'failed',
+  'unknown',
+];
+
+/**
+ * Builds {@link PixCheckoutLabels} from a resolver of the `tempest.pix.*` keys.
+ *
+ * @param resolve - Returns the sentence of one catalog key.
+ * @returns Every label of the screen.
+ */
+export function pixLabelsFrom(resolve: (key: PixMessageKey) => string): PixCheckoutLabels {
+  const states = {} as PixCheckoutLabels['states'];
+  for (const status of PIX_STATUSES) {
+    states[status] = {
+      title: resolve(`tempest.pix.${status}.title`),
+      description: resolve(`tempest.pix.${status}.description`),
+    };
+  }
+  return {
+    qr: resolve('tempest.pix.qr'),
+    copyHint: resolve('tempest.pix.copyHint'),
+    copy: resolve('tempest.pix.copy'),
+    copied: resolve('tempest.pix.copied'),
+    expiresIn: resolve('tempest.pix.expiresIn'),
+    confirming: resolve('tempest.pix.confirming'),
+    states,
+  };
+}
+
 /** Default PT-BR copy, identical to the web SDK. */
-export const DEFAULT_PIX_LABELS: PixCheckoutLabels = {
-  qr: 'QR code do Pix',
-  copyHint: 'Ou copie o código Pix e cole no app do seu banco',
-  copy: 'Copiar código',
-  copied: 'Copiado',
-  expiresIn: 'Expira em',
-  confirming: 'O prazo acabou. Estamos confirmando com o banco se o pagamento chegou.',
-  states: {
-    pending: {
-      title: 'Aguardando pagamento',
-      description: 'Abra o app do seu banco, escolha Pix e escaneie o QR code.',
-    },
-    authorized: { title: 'Pagamento autorizado', description: 'Estamos concluindo o pagamento.' },
-    in_analysis: { title: 'Pagamento em análise', description: 'Avisaremos assim que for concluído.' },
-    paid: { title: 'Pagamento confirmado', description: 'Recebemos o seu Pix. Obrigado!' },
-    expired: { title: 'Pix expirado', description: 'O prazo para pagar acabou. Gere um novo Pix.' },
-    cancelled: {
-      title: 'Pix cancelado',
-      description: 'Esta cobrança foi cancelada e não pode mais ser paga.',
-    },
-    refunded: { title: 'Pix devolvido', description: 'O valor foi devolvido para a sua conta.' },
-    charged_back: {
-      title: 'Pix contestado',
-      description: 'O pagamento foi contestado junto ao banco.',
-    },
-    failed: {
-      title: 'Pix não concluído',
-      description: 'Não foi possível concluir o pagamento. Gere um novo Pix.',
-    },
-    unknown: {
-      title: 'Verificando o pagamento',
-      description: 'Ainda estamos confirmando este Pix.',
-    },
-  },
-};
+export const DEFAULT_PIX_LABELS: PixCheckoutLabels = pixLabelsFrom((key) => PIX_CHECKOUT_MESSAGES['pt-BR'][key]);
+
+/**
+ * The labels of one `PixCheckout`: each `labels` entry wins, then the
+ * `tempest.pix.*` keys of the `I18nProvider` catalog, then the built-in table.
+ *
+ * @param locale - The component's raw `locale` prop.
+ * @param labels - The component's overrides.
+ * @returns Every label of the screen.
+ */
+export function usePixLabels(
+  locale: TempestLocale | undefined,
+  labels: (Partial<Omit<PixCheckoutLabels, 'states'>> & { states?: Partial<PixCheckoutLabels['states']> }) | undefined
+): PixCheckoutLabels {
+  const text = useTempestText(PIX_CHECKOUT_MESSAGES, locale);
+  return useMemo(() => {
+    const base = pixLabelsFrom(text.t);
+    return { ...base, ...labels, states: { ...base.states, ...labels?.states } };
+  }, [text, labels]);
+}
 
 /** Alert tone per status. */
 export const PIX_STATE_VARIANT: Record<PaymentStatus, AlertVariant> = {

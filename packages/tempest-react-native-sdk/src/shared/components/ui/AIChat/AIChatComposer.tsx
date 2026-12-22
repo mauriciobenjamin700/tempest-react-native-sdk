@@ -1,14 +1,14 @@
 import type { ReactNode, Ref } from 'react';
 import { Platform, TextInput, type TextInputProps, View } from 'react-native';
 
+import type { TempestLocale } from '../../../../services/i18n/tempestLocale';
 import { useStyles } from '../../../hooks/useStyles';
 import { useTheme } from '../../../hooks/useTheme';
 import { renderTextChildren } from '../../../utils/renderTextChildren';
 
 import { Button } from '../Button';
-import type { ChatLocale } from '../Chat/chatGroups';
 import { useComposerDraft, type ComposerDraftHandle } from '../Chat/useComposerDraft';
-import { aiChatStrings } from './aiChatTurns';
+import { useAIChatStrings } from './aiChatTurns';
 import { createStyles } from './styles.module';
 
 /** Imperative handle: `focus()`, `setValue()`, `getValue()`. Same as the web SDK. */
@@ -22,7 +22,8 @@ export type AIChatComposerProps = Omit<TextInputProps, 'value' | 'defaultValue' 
   onStop?: () => void;
   /** A turn is being generated. Replaces send with stop and refuses to send. */
   generating?: boolean;
-  locale?: ChatLocale;
+  /** Language of the labels (`tempest.aiChat.*`). Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   /** Before the send button — an attach control, a model picker. */
   actions?: ReactNode;
   /** Under the field — a token count, the model name, a disclaimer. */
@@ -46,7 +47,7 @@ export function AIChatComposer({
   onSend,
   onStop,
   generating = false,
-  locale = 'pt-BR',
+  locale,
   actions,
   footer,
   maxRows = 8,
@@ -61,7 +62,7 @@ export function AIChatComposer({
 }: AIChatComposerProps) {
   const styles = useStyles(createStyles);
   const theme = useTheme();
-  const strings = aiChatStrings(locale);
+  const strings = useAIChatStrings(locale);
   const showStop = generating && onStop !== undefined;
   const { input, value, setValue, busy, submit, onWebKeyPress } = useComposerDraft({
     ref,

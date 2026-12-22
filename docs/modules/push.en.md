@@ -315,7 +315,10 @@ unsubscribe anyone. Either way the `onSubscribe` error comes through unwrapped.
 
 A failure to get the token no longer comes through raw: it is wrapped in
 `PushTokenUnavailableError`, with the original `expo-notifications` error on `cause`. The
-four classes' messages are fixed in PT-BR.
+four classes' messages are PT-BR; each has a stable `code` (`PushErrorCode`:
+`'unsupported'`, `'permissionDenied'`, `'tokenUnavailable'`, `'unsubscribeFailed'`)
+whose sentence, in pt-BR and English, is at `tempest.push.<code>` in the catalog. To show
+it in the app's language, use `` t(`tempest.push.${error.code}`) ``.
 
 ## Recap
 

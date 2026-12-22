@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { AppState, Platform } from 'react-native';
 
+import { PUSH_TO_TALK_MESSAGES } from '../../services/i18n/messages/pushToTalk';
+import { DEFAULT_TEMPEST_LOCALE, type TempestLocale, tableLocaleOf } from '../../services/i18n/tempestLocale';
+
 /** A key offered for push-to-talk, with the label a settings screen shows. */
 export interface PushToTalkKey {
   /** `KeyboardEvent.code`, layout-independent. */
@@ -9,14 +12,28 @@ export interface PushToTalkKey {
   label: string;
 }
 
-/** The keys worth offering for push-to-talk (web / hardware keyboards). */
-export const PUSH_TO_TALK_KEYS: readonly PushToTalkKey[] = [
-  { code: 'Space', label: 'Espaço' },
-  { code: 'ControlLeft', label: 'Ctrl esquerdo' },
-  { code: 'AltLeft', label: 'Alt esquerdo' },
-  { code: 'ShiftLeft', label: 'Shift esquerdo' },
-  { code: 'Backquote', label: 'Crase (`)' },
-];
+const PUSH_TO_TALK_CODES = ['Space', 'ControlLeft', 'AltLeft', 'ShiftLeft', 'Backquote'] as const;
+
+type PushToTalkMessageKey = keyof (typeof PUSH_TO_TALK_MESSAGES)['en'];
+
+/**
+ * The keys worth offering for push-to-talk, labelled in one language from the
+ * SDK's built-in `tempest.pushToTalk.*` sentences (English for `en`/`en-*`,
+ * pt-BR otherwise). Native addition: the web SDK only ships the pt-BR list.
+ *
+ * @param locale Any BCP 47 tag. Default `'pt-BR'`.
+ * @returns The keys with their labels.
+ */
+export function pushToTalkKeys(locale: TempestLocale = DEFAULT_TEMPEST_LOCALE): readonly PushToTalkKey[] {
+  const table = PUSH_TO_TALK_MESSAGES[tableLocaleOf(locale)];
+  return PUSH_TO_TALK_CODES.map((code) => ({
+    code,
+    label: table[`tempest.pushToTalk.${code[0].toLowerCase()}${code.slice(1)}` as PushToTalkMessageKey],
+  }));
+}
+
+/** The keys worth offering for push-to-talk (web / hardware keyboards), labelled in pt-BR. */
+export const PUSH_TO_TALK_KEYS: readonly PushToTalkKey[] = pushToTalkKeys();
 
 /** The key used when the caller does not choose one. */
 export const DEFAULT_PUSH_TO_TALK_KEY = 'Space';
@@ -25,10 +42,12 @@ export const DEFAULT_PUSH_TO_TALK_KEY = 'Space';
  * The label to show for a `KeyboardEvent.code`.
  *
  * @param code The bound key's code.
+ * @param locale Language of the label (see {@link pushToTalkKeys}). Default `'pt-BR'`.
  * @returns Its label, or the code itself for a key the list does not name.
  */
-export function pushToTalkKeyLabel(code: string): string {
-  return PUSH_TO_TALK_KEYS.find((key) => key.code === code)?.label ?? code;
+export function pushToTalkKeyLabel(code: string, locale?: TempestLocale): string {
+  const keys = locale === undefined ? PUSH_TO_TALK_KEYS : pushToTalkKeys(locale);
+  return keys.find((key) => key.code === code)?.label ?? code;
 }
 
 /** Options for {@link usePushToTalk}. Same shape as the web SDK's. */

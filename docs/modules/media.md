@@ -55,10 +55,12 @@ Para o `AudioRecorder` gravar, declare a permissão de microfone no `app.json`:
     de loja (`npx expo run:android|ios` ou
     `npx eas-cli@latest build --profile development`).
 
-!!! info "Rótulos em PT-BR ou inglês"
-    `AudioPlayer`, `AudioRecorder` e `VideoPlayer` aceitam `locale: 'pt-BR' | 'en'`
-    (padrão `'pt-BR'`). `FileUpload`, `ImageCropper`, `ShareButton` e `ShareActions` têm
-    textos padrão em PT-BR e props de texto (`title`, `label`, `labels`) para trocar.
+!!! info "Idioma dos rótulos"
+    `AudioPlayer`, `AudioRecorder`, `VideoPlayer`, `ShareButton` e `ShareActions` seguem o
+    `I18nProvider` (veja [i18n](i18n.md)) e aceitam `locale` (qualquer tag; inglês para
+    `en`/`en-*`, pt-BR para o resto) e `labels`, que vencem o catálogo. `FileUpload` e
+    `ImageCropper` têm textos padrão em PT-BR e props de texto (`title`, `label`) para
+    trocar.
 
 ## `AudioPlayer`
 
@@ -83,7 +85,8 @@ export function EpisodePlayer() {
 | `durationMs` | `number` | — | Duração conhecida; vence a do player. |
 | `autoPlay` | `boolean` | `false` | Toca assim que carregar. |
 | `loop` | `boolean` | `false` | Repete. |
-| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Idioma dos rótulos. |
+| `locale` | `TempestLocale` | idioma do `I18nProvider`, senão `'pt-BR'` | Idioma dos rótulos. Inglês para `en`/`en-*`, pt-BR para o resto; ignora as chaves do catálogo. |
+| `labels` | `Partial<AudioPlayerLabels>` | — | Rótulos que vencem o catálogo (`tempest.audioPlayer.*`): `play`, `pause`, `seek`. |
 | `actions` | `ReactNode` | — | Depois dos tempos (baixar, apagar). Texto vira `Text`. |
 | `onEnded` | `() => void` | — | Fim (não em loop). |
 | `onError` | `(error: unknown) => void` | — | `play` ou `seek` lançou. |
@@ -137,7 +140,8 @@ export function VoiceMessageComposer({ onSend }: { onSend: (recording: AudioReco
 | `maxDurationMs` | `number` | — | Para sozinho depois desse tempo. |
 | `audioBitsPerSecond` | `number` | — | Bitrate alvo. |
 | `review` | `boolean` | `true` | Mostra um `AudioPlayer` para ouvir antes de enviar. |
-| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Idioma dos rótulos. |
+| `locale` | `TempestLocale` | idioma do `I18nProvider`, senão `'pt-BR'` | Idioma dos rótulos. Inglês para `en`/`en-*`, pt-BR para o resto; ignora as chaves do catálogo. |
+| `labels` | `Partial<AudioRecorderLabels>` | — | Rótulos que vencem o catálogo (`tempest.audioRecorder.*`): `record`, `stop`, `pause`, `resume`, `retake`, `level`, `asking`, `denied`, `idleHint`, `recording`, `paused`. |
 | `footer` | `ReactNode` | — | Abaixo dos controles. |
 | `onError` | `(error: unknown) => void` | — | Falha ao preparar, gravar ou parar. |
 | `disabled` | `boolean` | `false` | Bloqueia o botão de gravar. |
@@ -187,7 +191,8 @@ export function LessonVideo() {
 | `fullscreen` | `boolean` | `true` | Mostra o botão de tela cheia (player nativo do `VideoView`). |
 | `autoPlay` / `loop` | `boolean` | `false` | Tocar ao carregar / repetir. |
 | `muted` | `boolean` | `false` | Começa mudo. **Só o valor inicial**. |
-| `locale` | `'pt-BR' \| 'en'` | `'pt-BR'` | Idioma dos rótulos. |
+| `locale` | `TempestLocale` | idioma do `I18nProvider`, senão `'pt-BR'` | Idioma dos rótulos. Inglês para `en`/`en-*`, pt-BR para o resto; ignora as chaves do catálogo. |
+| `labels` | `Partial<VideoPlayerLabels>` | — | Rótulos que vencem o catálogo (`tempest.videoPlayer.*`): `play`, `pause`, `seek`, `mute`, `unmute`, `rate`, `enterFullscreen`. |
 | `actions` | `ReactNode` | — | No fim da barra de controles. |
 | `onEnded` / `onError` | — | — | Fim e erro reportado pelo player. |
 | `disabled` | `boolean` | `false` | Bloqueia os controles. |
@@ -379,7 +384,8 @@ export function RideShare() {
 | `url` | `string` | — | Link compartilhado. |
 | `title` | `string` | — | Título da folha (Android) / assunto (iOS). |
 | `text` | `string` | — | Mensagem; `url` é anexado se o texto não o contém. |
-| `labels` | `Partial<{ native, whatsapp }>` | `"Compartilhar"` / `"Compartilhar no WhatsApp"` | Textos. |
+| `labels` | `Partial<{ native, whatsapp }>` | "Compartilhar" / "Compartilhar no WhatsApp" (`tempest.share.*`) | Textos. |
+| `locale` | `TempestLocale` | idioma do `I18nProvider`, senão `'pt-BR'` | Idioma dos textos padrão. Inglês para `en`/`en-*`, pt-BR para o resto; ignora as chaves do catálogo. |
 | `variant` | `'primary' \| 'secondary' \| 'ghost'` | `'secondary'` | Variante do botão. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Tamanho. |
 | `iconOnly` | `boolean` | `false` | Só o ícone; o rótulo vira nome acessível. |
@@ -394,7 +400,8 @@ export function RideShare() {
 | `url` | `string` | — | O que "copiar" copia e o fim do texto do WhatsApp. |
 | `title` / `text` | `string` | — | Como no `ShareButton`. |
 | `actions` | `readonly ('whatsapp' \| 'native' \| 'copy')[]` | `['whatsapp', 'native', 'copy']` | Quais botões, em ordem. `native` some onde não há folha. |
-| `labels` | `Partial<ShareActionsLabels>` | textos PT-BR | `whatsapp`, `native`, `copy`, `copied`, `manual`, `field`. |
+| `labels` | `Partial<ShareActionsLabels>` | `tempest.share.*` | `whatsapp`, `native`, `copy`, `copied`, `manual`, `field`. |
+| `locale` | `TempestLocale` | idioma do `I18nProvider`, senão `'pt-BR'` | Idioma dos textos padrão. Inglês para `en`/`en-*`, pt-BR para o resto; ignora as chaves do catálogo. |
 | `variant` / `size` | — | `'secondary'` / `'md'` | Como no `ShareButton`. |
 | `aria-label` | `string` | rótulo `native` | Nome acessível do grupo. |
 | `onShare` | `(outcome: ShareOutcome) => void` | — | Resultado da folha do sistema. |
