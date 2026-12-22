@@ -5,7 +5,6 @@ import type { TEMPEST_MESSAGES_PT_BR } from './ptBR';
  * {@link TEMPEST_MESSAGES_PT_BR}.
  */
 export const TEMPEST_MESSAGES_EN: Record<keyof typeof TEMPEST_MESSAGES_PT_BR, string> = {
-  'tempest.spinner.label': 'Loading',
   'tempest.pagination.results_one': '{count} result',
   'tempest.pagination.results_other': '{count} results',
   'tempest.pagination.pageOf': 'Page {page} of {total}',
@@ -14,7 +13,6 @@ export const TEMPEST_MESSAGES_EN: Record<keyof typeof TEMPEST_MESSAGES_PT_BR, st
   'tempest.pagination.pageSize': 'Items per page',
   'tempest.pagination.pageSizeOption': '{size} / page',
   'tempest.bottomNavigation.label': 'Main navigation',
-  'tempest.tag.remove': 'Remove',
   'tempest.searchBar.clear': 'Clear search',
   'tempest.searchBar.placeholder': 'Search...',
   'tempest.share.whatsapp': 'Share on WhatsApp',
@@ -43,8 +41,6 @@ export const TEMPEST_MESSAGES_EN: Record<keyof typeof TEMPEST_MESSAGES_PT_BR, st
   'tempest.notifications.markAllRead': 'Mark all as read',
   'tempest.notifications.empty': 'No notifications',
   'tempest.notifications.dismiss': 'Dismiss: {title}',
-  'tempest.offline.offline': "You're offline. Changes will sync when you reconnect.",
-  'tempest.offline.online': 'Connection restored.',
   'tempest.password.show': 'Show password',
   'tempest.password.hide': 'Hide password',
   'tempest.password.strength0': 'Very weak',
@@ -189,7 +185,6 @@ export const TEMPEST_MESSAGES_EN: Record<keyof typeof TEMPEST_MESSAGES_PT_BR, st
   'tempest.timePicker.hours': 'Hours',
   'tempest.timePicker.minutes': 'Minutes',
   'tempest.timePicker.period': 'Period',
-  'tempest.progress.label': 'Progress',
   'tempest.wizard.next': 'Next',
   'tempest.wizard.back': 'Back',
   'tempest.wizard.finish': 'Finish',

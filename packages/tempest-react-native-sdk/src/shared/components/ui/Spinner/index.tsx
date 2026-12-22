@@ -3,6 +3,8 @@ import { Animated, type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
 import { renderTextChildren, textOf } from '../../../utils/renderTextChildren';
+import { SPINNER_MESSAGES } from '../../../../services/i18n/messages/spinner';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { createStyles } from './styles.module';
 import { useSpinnerRotation } from './useSpinnerRotation';
@@ -12,15 +14,14 @@ export type SpinnerSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 /**
  * Props of {@link Spinner}. Mirrors the web SDK `SpinnerProps`.
  *
- * Platform divergences: `className` becomes `style`; the default `label` is
- * the fixed PT-BR "Carregando" (not read from the `I18nProvider` catalog yet);
- * `overlay` fills the nearest parent with `position: absolute` (there is no
+ * Platform divergences: `className` becomes `style`; `locale` is a native
+ * addition; `overlay` fills the nearest parent with `position: absolute` (there is no
  * `60vh` minimum height on native).
  */
 export type SpinnerProps = {
   /** Preset diameter: xs 10, sm 14, md 20, lg 32, xl 48. Default `"md"`. */
   size?: SpinnerSize;
-  /** Accessible label announced by screen readers. Default `"Carregando"`. */
+  /** Accessible label announced by screen readers; wins over the catalog. Default: `tempest.spinner.label`. */
   label?: string;
   /**
    * Visible caption under the spinner; wraps both in a centered column.
@@ -33,6 +34,8 @@ export type SpinnerProps = {
   overlay?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
+  /** Language of the built-in labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
 };
 
 /**
@@ -52,13 +55,16 @@ export type SpinnerProps = {
  */
 export function Spinner({
   size = 'md',
-  label = 'Carregando',
+  label: labelProp,
   caption,
   overlay = false,
   style,
   testID,
+  locale,
 }: SpinnerProps) {
   const styles = useStyles(createStyles);
+  const text = useTempestText(SPINNER_MESSAGES, locale);
+  const label = labelProp ?? text.t('tempest.spinner.label');
   const rotationStyle = useSpinnerRotation();
   const ringStyle = [styles.ring, styles[`size_${size}`], rotationStyle];
 

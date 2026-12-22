@@ -3,7 +3,6 @@
  * key from the web SDK tables so a catalog written for one SDK works in the other.
  */
 export const TEMPEST_MESSAGES_PT_BR = {
-  'tempest.spinner.label': 'Carregando',
   'tempest.pagination.results_one': '{count} resultado',
   'tempest.pagination.results_other': '{count} resultados',
   'tempest.pagination.pageOf': 'Página {page} de {total}',
@@ -12,7 +11,6 @@ export const TEMPEST_MESSAGES_PT_BR = {
   'tempest.pagination.pageSize': 'Itens por página',
   'tempest.pagination.pageSizeOption': '{size} / página',
   'tempest.bottomNavigation.label': 'Navegação principal',
-  'tempest.tag.remove': 'Remover',
   'tempest.searchBar.clear': 'Limpar busca',
   'tempest.searchBar.placeholder': 'Buscar...',
   'tempest.share.whatsapp': 'Compartilhar no WhatsApp',
@@ -41,8 +39,6 @@ export const TEMPEST_MESSAGES_PT_BR = {
   'tempest.notifications.markAllRead': 'Marcar todas como lidas',
   'tempest.notifications.empty': 'Nenhuma notificação',
   'tempest.notifications.dismiss': 'Descartar: {title}',
-  'tempest.offline.offline': 'Você está offline. As alterações serão sincronizadas ao reconectar.',
-  'tempest.offline.online': 'Conexão restabelecida.',
   'tempest.password.show': 'Mostrar senha',
   'tempest.password.hide': 'Esconder senha',
   'tempest.password.strength0': 'Muito fraca',
@@ -187,7 +183,6 @@ export const TEMPEST_MESSAGES_PT_BR = {
   'tempest.timePicker.hours': 'Horas',
   'tempest.timePicker.minutes': 'Minutos',
   'tempest.timePicker.period': 'Período',
-  'tempest.progress.label': 'Progresso',
   'tempest.wizard.next': 'Avançar',
   'tempest.wizard.back': 'Voltar',
   'tempest.wizard.finish': 'Concluir',

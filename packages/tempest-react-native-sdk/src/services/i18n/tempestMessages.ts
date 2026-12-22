@@ -6,8 +6,13 @@ import { TEMPEST_MESSAGES_EN } from './messages/en';
 import { ERROR_STATE_MESSAGES } from './messages/errorState';
 import { LIGHTBOX_MESSAGES } from './messages/lightbox';
 import { NAVIGATION_RAIL_MESSAGES } from './messages/navigationRail';
+import { OFFLINE_INDICATOR_MESSAGES } from './messages/offlineIndicator';
+import { PROGRESS_MESSAGES } from './messages/progress';
 import { TEMPEST_MESSAGES_PT_BR } from './messages/ptBR';
 import { SIDEBAR_MESSAGES } from './messages/sidebar';
+import { SPINNER_MESSAGES } from './messages/spinner';
+import { TAG_MESSAGES } from './messages/tag';
+import { TRUNCATE_TEXT_MESSAGES } from './messages/truncateText';
 import type { TempestTableLocale } from './tempestLocale';
 
 /**
@@ -24,7 +29,12 @@ export const COMPONENT_TABLES = [
   ERROR_STATE_MESSAGES,
   LIGHTBOX_MESSAGES,
   NAVIGATION_RAIL_MESSAGES,
+  OFFLINE_INDICATOR_MESSAGES,
+  PROGRESS_MESSAGES,
   SIDEBAR_MESSAGES,
+  SPINNER_MESSAGES,
+  TAG_MESSAGES,
+  TRUNCATE_TEXT_MESSAGES,
 ] as const;
 
 type TableKey<T> = T extends { 'pt-BR': infer R } ? keyof R & string : never;
