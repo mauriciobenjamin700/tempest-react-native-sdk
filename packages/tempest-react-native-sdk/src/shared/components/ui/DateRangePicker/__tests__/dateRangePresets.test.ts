@@ -1,14 +1,11 @@
+import { execFileSync } from 'node:child_process';
+
 import { clearIntlCache } from '../../../../../services/utils/intl-cache';
 import { RELATIVE_RANGE_PRESETS, resolveDateRangePreset } from '../dateRangePresets';
 
 const previousTz = process.env.TZ;
 const HOUR = 3_600_000;
-
-function inNewYorkDst(): boolean {
-  const spring = new Date(2026, 2, 8, 12, 0).getTimezoneOffset();
-  const before = new Date(2026, 2, 7, 12, 0).getTimezoneOffset();
-  return spring !== before;
-}
+const IS_NY_CHILD = process.env.TEMPEST_DST_CHILD === '1';
 
 afterEach(() => {
   if (previousTz === undefined) delete process.env.TZ;
@@ -53,26 +50,6 @@ describe('RELATIVE_RANGE_PRESETS (#86)', () => {
     ]);
   });
 
-  it('keeps 24h a real duration across a daylight-saving change', () => {
-    process.env.TZ = 'America/New_York';
-    const now = new Date(2026, 2, 8, 12, 0);
-    const { start, end } = at('24h', now);
-    expect(end.getTime() - start.getTime()).toBe(24 * HOUR);
-    if (inNewYorkDst()) {
-      expect([start.getDate(), start.getHours()]).toEqual([7, 11]);
-    }
-  });
-
-  it('keeps 7d at the same wall-clock time across a daylight-saving change', () => {
-    process.env.TZ = 'America/New_York';
-    const now = new Date(2026, 2, 10, 10, 0);
-    const { start, end } = at('7d', now);
-    expect([start.getDate(), start.getHours(), start.getMinutes()]).toEqual([3, 10, 0]);
-    if (inNewYorkDst()) {
-      expect(end.getTime() - start.getTime()).toBe(167 * HOUR);
-    }
-  });
-
   it('computes the same instants whatever the time zone for the hour presets', () => {
     const instant = Date.UTC(2026, 5, 10, 3, 0);
     const starts = ['Asia/Kolkata', 'America/Sao_Paulo', 'Pacific/Auckland'].map((zone) => {
@@ -80,6 +57,45 @@ describe('RELATIVE_RANGE_PRESETS (#86)', () => {
       return at('24h', new Date(instant)).start.getTime();
     });
     expect(new Set(starts)).toEqual(new Set([instant - 24 * HOUR]));
+  });
+
+  it('verifies 24h duration and 7d wall-clock arithmetic across America/New_York DST', () => {
+    if (IS_NY_CHILD) {
+      const dayNow = new Date(2026, 2, 8, 12, 0);
+      const dayRange = at('24h', dayNow);
+      expect(dayRange.end.getTime() - dayRange.start.getTime()).toBe(24 * HOUR);
+      expect([dayRange.start.getDate(), dayRange.start.getHours()]).toEqual([7, 11]);
+
+      const weekNow = new Date(2026, 2, 10, 10, 0);
+      const weekRange = at('7d', weekNow);
+      expect([
+        weekRange.start.getDate(),
+        weekRange.start.getHours(),
+        weekRange.start.getMinutes(),
+      ]).toEqual([3, 10, 0]);
+      expect(weekRange.end.getTime() - weekRange.start.getTime()).toBe(167 * HOUR);
+      return;
+    }
+
+    const jestBin = require.resolve('jest/bin/jest');
+    execFileSync(
+      process.execPath,
+      [
+        jestBin,
+        __filename,
+        '-t',
+        'verifies 24h duration and 7d wall-clock arithmetic across America/New_York DST',
+        '--runInBand',
+      ],
+      {
+        env: {
+          ...process.env,
+          TZ: 'America/New_York',
+          TEMPEST_DST_CHILD: '1',
+        },
+        stdio: 'pipe',
+      },
+    );
   });
 });
 
