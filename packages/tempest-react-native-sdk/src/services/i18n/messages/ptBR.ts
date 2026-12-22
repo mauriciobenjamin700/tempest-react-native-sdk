@@ -133,8 +133,6 @@ export const TEMPEST_MESSAGES_PT_BR = {
   'tempest.kanban.empty': 'Nenhum card',
   'tempest.kanban.card': 'Card do quadro — Espaço pega, setas movem, Espaço solta',
   'tempest.kanban.label': 'Quadro',
-  'tempest.lightbox.previous': 'Imagem anterior',
-  'tempest.lightbox.next': 'Próxima imagem',
   'tempest.navigationRail.label': 'Navegação lateral',
   'tempest.perfHud.title': 'Desempenho',
   'tempest.perfHud.battery': 'Bateria',

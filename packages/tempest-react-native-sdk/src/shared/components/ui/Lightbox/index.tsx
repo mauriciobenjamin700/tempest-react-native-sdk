@@ -2,6 +2,9 @@ import { Modal, Platform, Pressable, type StyleProp, Text, View, type ViewStyle 
 
 import { useStyles } from '../../../hooks/useStyles';
 import { useTheme } from '../../../hooks/useTheme';
+import { COMMON_MESSAGES } from '../../../../services/i18n/messages/common';
+import { LIGHTBOX_MESSAGES } from '../../../../services/i18n/messages/lightbox';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { Image } from '../Image';
 import { LINE_ICONS, LineIcon } from '../internal/LineIcon';
@@ -16,9 +19,8 @@ export type { LightboxItem } from './types';
 /**
  * Props of {@link Lightbox}. Mirrors the web SDK `LightboxProps`.
  *
- * Platform divergences: `className` becomes `style`; the label defaults are
- * the fixed PT-BR "Fechar" / "Imagem anterior" / "Próxima imagem" (not read
- * from the `I18nProvider` catalog yet); focus trap and scroll lock come from the
+ * Platform divergences: `className` becomes `style`; the label props and
+ * `locale` are native additions; focus trap and scroll lock come from the
  * full-screen `Modal`, and Escape (web) / back (Android) call `onClose`.
  */
 export type LightboxProps = {
@@ -36,12 +38,14 @@ export type LightboxProps = {
   showCounter?: boolean;
   /** Wrap around at the ends. Default `true`. */
   loop?: boolean;
-  /** Close button. Default `"Fechar"`. */
+  /** Close button; wins over the catalog. Default: `tempest.common.close`. */
   closeLabel?: string;
-  /** Previous-image button. Default `"Imagem anterior"`. */
+  /** Previous-image button. Default: `tempest.lightbox.previous`. */
   previousLabel?: string;
-  /** Next-image button. Default `"Próxima imagem"`. */
+  /** Next-image button. Default: `tempest.lightbox.next`. */
   nextLabel?: string;
+  /** Language of the built-in labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -65,13 +69,16 @@ export function Lightbox({
   showThumbnails,
   showCounter = true,
   loop = true,
-  closeLabel = 'Fechar',
-  previousLabel = 'Imagem anterior',
-  nextLabel = 'Próxima imagem',
+  closeLabel,
+  previousLabel,
+  nextLabel,
+  locale,
   style,
 }: LightboxProps) {
   const styles = useStyles(createStyles);
   const theme = useTheme();
+  const common = useTempestText(COMMON_MESSAGES, locale);
+  const text = useTempestText(LIGHTBOX_MESSAGES, locale);
   const insets = useOverlayInsets();
   const { current, move, panHandlers } = useLightboxNavigation({ items, open, index, loop, onIndexChange });
 
@@ -120,18 +127,18 @@ export function Lightbox({
           ) : (
             <View />
           )}
-          <Pressable role="button" aria-label={closeLabel} onPress={onClose} style={styles.iconButton}>
+          <Pressable role="button" aria-label={closeLabel ?? common.t('tempest.common.close')} onPress={onClose} style={styles.iconButton}>
             <LineIcon paths={LINE_ICONS.close} size={20} color={iconColor} />
           </Pressable>
         </View>
         <View style={styles.stage} {...panHandlers}>
-          {multiple ? navButton(previousLabel, -1, LINE_ICONS.chevronLeft, !loop && safe === 0) : null}
+          {multiple ? navButton(previousLabel ?? text.t('tempest.lightbox.previous'), -1, LINE_ICONS.chevronLeft, !loop && safe === 0) : null}
           <View style={styles.figure}>
             <Image src={item.src} alt={item.alt} contentFit="contain" style={styles.image} />
             {item.caption ? <Text style={styles.caption}>{item.caption}</Text> : null}
           </View>
           {multiple
-            ? navButton(nextLabel, 1, LINE_ICONS.chevronRight, !loop && safe === items.length - 1)
+            ? navButton(nextLabel ?? text.t('tempest.lightbox.next'), 1, LINE_ICONS.chevronRight, !loop && safe === items.length - 1)
             : null}
         </View>
         {(showThumbnails ?? multiple) && multiple ? (

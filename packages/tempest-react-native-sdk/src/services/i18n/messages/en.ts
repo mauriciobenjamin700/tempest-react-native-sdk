@@ -135,8 +135,6 @@ export const TEMPEST_MESSAGES_EN: Record<keyof typeof TEMPEST_MESSAGES_PT_BR, st
   'tempest.kanban.empty': 'No cards',
   'tempest.kanban.card': 'Board card — Space picks up, arrows move, Space drops',
   'tempest.kanban.label': 'Board',
-  'tempest.lightbox.previous': 'Previous image',
-  'tempest.lightbox.next': 'Next image',
   'tempest.navigationRail.label': 'Side navigation',
   'tempest.perfHud.title': 'Performance',
   'tempest.perfHud.battery': 'Battery',
