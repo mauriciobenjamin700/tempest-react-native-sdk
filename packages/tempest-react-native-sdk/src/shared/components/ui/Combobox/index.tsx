@@ -30,7 +30,8 @@ import type { ComboboxProps } from './types';
  * - **Android/iOS:** the field is a `combobox` trigger showing the chosen
  *   label; pressing it opens a bottom sheet with a search box and the list.
  *
- * Default texts are the PT-BR ones of the web SDK (no i18n catalog yet).
+ * Default texts are the PT-BR ones of the web SDK (the `I18nProvider` catalog
+ * is not read yet).
  * Divergences: see {@link ComboboxProps}.
  *
  * @example

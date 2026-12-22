@@ -22,7 +22,7 @@ export type AlertAppearance = 'soft' | 'solid' | 'outline';
  *
  * Platform divergences: `className` becomes `style`, HTML div attributes
  * become `ViewProps`, and `closeLabel` defaults to the fixed PT-BR "Fechar"
- * because the native SDK has no i18n catalog.
+ * (not read from the `I18nProvider` catalog yet).
  */
 export type AlertProps = Omit<ViewProps, 'style' | 'children'> & {
   /** Tone of the notice. Default `"info"`. */

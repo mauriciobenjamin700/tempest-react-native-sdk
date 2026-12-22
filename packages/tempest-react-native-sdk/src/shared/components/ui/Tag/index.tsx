@@ -44,7 +44,7 @@ export type TagProps = Omit<ViewProps, 'style' | 'children'> & {
  * pushing the remove button outside the parent.
  *
  * Divergences from the web SDK: `className` becomes `style`; the remove label
- * defaults to the PT-BR `'Remover'` because this SDK has no i18n catalog yet;
+ * defaults to the PT-BR `'Remover'` (not read from the `I18nProvider` catalog yet);
  * the `info` variant uses the accent tokens because the theme has no `info` color.
  *
  * @example

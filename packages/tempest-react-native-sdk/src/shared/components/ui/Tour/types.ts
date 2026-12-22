@@ -26,7 +26,7 @@ export type TourStep = {
  * of resolving a CSS selector; the tour lives in a full-screen `Modal`, so the
  * highlighted element is not pressable while the tour is open and the target
  * is not scrolled into view (a missing or off-screen target centers the
- * card); `locale` defaults to `"pt-BR"` (no i18n provider on native);
+ * card); `locale` defaults to `"pt-BR"` (the `I18nProvider` is not read yet);
  * `className` becomes `style` on the card.
  */
 export type TourProps = {

@@ -23,8 +23,8 @@ export type AppBarTone = 'surface' | 'primary' | 'inverse' | 'transparent';
  *   `goBack`. Without it, `showBack` renders no back button on Android/iOS
  *   rather than a dead control. On web it defaults to
  *   `window.history.back()`, like the web SDK.
- * - `backLabel` defaults to the PT-BR "Voltar" (the native SDK has no i18n
- *   catalog).
+ * - `backLabel` defaults to the PT-BR "Voltar" (not read from the
+ *   `I18nProvider` catalog yet).
  * - `sticky` is accepted for parity but has no effect: render the bar outside
  *   the `ScrollView` and it stays on top.
  * - `tone="inverse"` swaps the theme `text`/`background` tokens; components

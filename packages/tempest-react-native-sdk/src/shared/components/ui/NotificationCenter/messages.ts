@@ -13,7 +13,7 @@ export type NotificationCenterText = {
 /**
  * Defaults of `NotificationCenter`, ported from the web SDK's
  * `NOTIFICATION_CENTER_MESSAGES`. Keyed by the same `locale` prop that
- * drives the relative timestamps, since the native SDK has no i18n catalog.
+ * drives the relative timestamps (not read from the `I18nProvider` catalog yet).
  */
 export const NOTIFICATION_CENTER_TEXT: Record<RelativeTimeLocale, NotificationCenterText> = {
   pt: {

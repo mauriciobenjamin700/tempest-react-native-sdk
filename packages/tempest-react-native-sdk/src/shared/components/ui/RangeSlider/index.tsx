@@ -19,7 +19,7 @@ export type { RangeValue } from './rangeMath';
  * Platform divergences: `className` becomes `style` (plus `testID`); the
  * thumb names are the fixed PT-BR defaults of the web catalog
  * (`"<name> (mínimo)"` / `"<name> (máximo)"`, or `"Mínimo"` / `"Máximo"`)
- * because the native SDK has no i18n catalog yet.
+ * (not read from the `I18nProvider` catalog yet).
  */
 export type RangeSliderProps = {
   /** Current `[low, high]` pair (controlled, like the web SDK). */

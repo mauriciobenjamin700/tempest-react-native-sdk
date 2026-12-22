@@ -40,7 +40,7 @@ export type SearchBarProps = Omit<TextInputProps, 'value' | 'onChange' | 'onChan
  * `value` and `onChange`. The input has `role="searchbox"` and the search
  * return key; the clear button (`Limpar busca`) appears while there is text,
  * empties the field and calls `onClear`. Default placeholder `Buscar...`
- * (PT-BR, as the web SDK; no i18n catalog yet).
+ * (PT-BR, as the web SDK; the `I18nProvider` catalog is not read yet).
  *
  * @example
  * <SearchBar value={query} onChange={setQuery} fullWidth />

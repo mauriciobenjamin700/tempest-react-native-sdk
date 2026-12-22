@@ -28,7 +28,8 @@ export type OfflineIndicatorPosition = 'top' | 'bottom';
  * connection plus internet reachability) instead of `navigator.onLine`; HTML
  * div attributes become `ViewProps` and `className` becomes `style`; the bar is
  * `position: absolute` in its parent (no `position: fixed`), so mount it at
- * the screen root; label defaults are fixed PT-BR (no i18n catalog).
+ * the screen root; label defaults are fixed PT-BR (not read from the
+ * `I18nProvider` catalog yet).
  */
 export type OfflineIndicatorProps = Omit<ViewProps, 'style' | 'children'> & {
   /** Where to pin the bar. Default `"bottom"`. */

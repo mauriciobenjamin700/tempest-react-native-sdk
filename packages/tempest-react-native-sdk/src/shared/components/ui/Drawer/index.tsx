@@ -28,7 +28,8 @@ export type DrawerPlacement = 'right' | 'left' | 'top' | 'bottom';
  * Platform divergences: `className` becomes `style` (applied to the panel);
  * `closeOnEsc` also governs the Android back button; `mobilePlacement`
  * switches below a 768px window width (the web `md` breakpoint);
- * `closeLabel` is added because the native SDK has no i18n catalog.
+ * `closeLabel` is added (fixed PT-BR "Fechar" default, not read from the
+ * `I18nProvider` catalog yet).
  */
 export type DrawerProps = {
   open: boolean;

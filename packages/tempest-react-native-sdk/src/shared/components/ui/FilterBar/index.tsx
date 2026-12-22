@@ -36,8 +36,8 @@ export { filtersToQueryParams, type FiltersToQueryParamsOptions } from './filter
 /**
  * Props of {@link FilterBar}. Mirrors the web SDK `FilterBarProps`.
  *
- * Platform divergences: `locale` defaults to `"pt-BR"` because the native
- * SDK has no `I18nProvider`, and `className` becomes `style`.
+ * Platform divergences: `locale` defaults to `"pt-BR"` (the `I18nProvider`
+ * locale is not read yet), and `className` becomes `style`.
  */
 export type FilterBarProps = Omit<ViewProps, 'style' | 'children'> & {
   /** Fields the user may filter by. */

@@ -13,7 +13,7 @@ export type SpinnerSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
  * Props of {@link Spinner}. Mirrors the web SDK `SpinnerProps`.
  *
  * Platform divergences: `className` becomes `style`; the default `label` is
- * the fixed PT-BR "Carregando" because the native SDK has no i18n catalog;
+ * the fixed PT-BR "Carregando" (not read from the `I18nProvider` catalog yet);
  * `overlay` fills the nearest parent with `position: absolute` (there is no
  * `60vh` minimum height on native).
  */

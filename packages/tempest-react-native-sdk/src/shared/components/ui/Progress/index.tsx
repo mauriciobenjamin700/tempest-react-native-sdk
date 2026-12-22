@@ -13,7 +13,7 @@ export type ProgressVariant = 'primary' | 'success' | 'warning' | 'danger';
  *
  * Platform divergences: `className` becomes `style`; `aria-labelledby` takes
  * a `nativeID` and is honored on Android and web only; the fallback name is
- * the fixed PT-BR "Progresso" because the native SDK has no i18n catalog.
+ * the fixed PT-BR "Progresso" (not read from the `I18nProvider` catalog yet).
  */
 export type ProgressProps = {
   /** Value between 0 and `max` (0-100 by default). Ignored when `indeterminate`. */

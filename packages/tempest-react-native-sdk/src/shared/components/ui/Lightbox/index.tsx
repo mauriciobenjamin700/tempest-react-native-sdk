@@ -17,8 +17,8 @@ export type { LightboxItem } from './types';
  * Props of {@link Lightbox}. Mirrors the web SDK `LightboxProps`.
  *
  * Platform divergences: `className` becomes `style`; the label defaults are
- * the fixed PT-BR "Fechar" / "Imagem anterior" / "Próxima imagem" because the
- * native SDK has no i18n catalog; focus trap and scroll lock come from the
+ * the fixed PT-BR "Fechar" / "Imagem anterior" / "Próxima imagem" (not read
+ * from the `I18nProvider` catalog yet); focus trap and scroll lock come from the
  * full-screen `Modal`, and Escape (web) / back (Android) call `onClose`.
  */
 export type LightboxProps = {

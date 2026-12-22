@@ -28,8 +28,8 @@ export type NavigationRailLabelVisibility = 'all' | 'selected' | 'none';
  * Props of {@link NavigationRail}. Same as the web SDK.
  *
  * Platform divergences: `className` becomes `style`; the landmark name is
- * `accessibilityLabel` (default the PT-BR "Navegação lateral", no i18n
- * catalog on native); the active item sets `aria-current="page"` for web
+ * `accessibilityLabel` (default the PT-BR "Navegação lateral", not read from
+ * the `I18nProvider` catalog yet); the active item sets `aria-current="page"` for web
  * alongside `accessibilityState.selected` for native. Icons do not inherit a
  * color as in CSS: tint them yourself for the active state. Plain-string
  * `header`, `footer` and `icon` (an emoji) are wrapped in the theme's body text.

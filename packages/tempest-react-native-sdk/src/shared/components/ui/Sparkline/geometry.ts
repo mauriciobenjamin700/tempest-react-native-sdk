@@ -5,9 +5,9 @@ export type SparklineLocale = 'pt-BR' | 'en';
 type InterpolationValues = Record<string, string | number>;
 
 /**
- * The web SDK's `tempest.sparkline.*` catalog, copied verbatim. React Native
- * has no `I18nProvider` here, so the component picks the table by its
- * `locale` prop instead.
+ * The web SDK's `tempest.sparkline.*` catalog, copied verbatim. The component
+ * picks the table by its `locale` prop (the `I18nProvider` catalog is not
+ * read yet).
  */
 export const SPARKLINE_MESSAGES = {
   'pt-BR': {

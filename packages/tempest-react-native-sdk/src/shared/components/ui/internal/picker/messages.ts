@@ -1,7 +1,7 @@
 /**
  * Default texts of the form pickers, the PT-BR strings of the web SDK
  * catalogs (`tempest.picker.*`, `tempest.chipInput.*`, `tempest.searchBar.*`).
- * This SDK has no i18n catalog yet, so they are fixed; every one of them can
+ * They are not read from the `I18nProvider` catalog yet; every one of them can
  * be overridden by the matching prop.
  */
 export const PICKER_MESSAGES = {

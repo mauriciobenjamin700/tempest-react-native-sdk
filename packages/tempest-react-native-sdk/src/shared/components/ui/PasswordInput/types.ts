@@ -18,7 +18,8 @@ import type { PasswordStrength } from './strength';
  * - `onChange(event)` → `onChangeText(value)`; `disabled` maps to
  *   `editable={false}`.
  * - `type` is replaced by `secureTextEntry`, which the component owns.
- * - Default labels are the web SDK pt-BR strings (no i18n provider yet).
+ * - Default labels are the web SDK pt-BR strings (the `I18nProvider` catalog
+ *   is not read yet).
  * - `ref` (a React 19 prop) targets the inner `TextInput`, like the web
  *   `forwardRef` to `<input>`, so `ref.current.focus()` works.
  * - React Native has no `aria-invalid`: the error is read via

@@ -17,7 +17,7 @@ const PT_BR_OPTION_LABELS: OptionLabels = {
  * The labels of the "all" and "empty" option entries in the active language.
  *
  * Same name and return shape as the web SDK hook, so screens port unchanged.
- * Divergence: this SDK has no i18n catalog yet, so it always returns the
+ * Divergence: it does not read the `I18nProvider` catalog yet, so it returns the
  * PT-BR labels (what the web hook returns without an `I18nProvider`); the
  * object is a module constant, stable across renders.
  *

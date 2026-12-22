@@ -18,8 +18,8 @@ import { createStyles } from './styles.module';
  *
  * Platform divergences: HTML div attributes become `ViewProps` and
  * `className` becomes `style`; `locale` uses the native `RelativeTime`
- * codes (`'pt' | 'en'`, default `'pt'`) and also picks the built-in strings,
- * because the native SDK has no `I18nProvider`.
+ * codes (`'pt' | 'en'`, default `'pt'`) and also picks the built-in strings
+ * (the `I18nProvider` catalog is not read yet).
  */
 export type NotificationCenterProps = Omit<ViewProps, 'children' | 'style'> & {
   /** Entries, rendered in the order given (`useNotificationInbox` sorts newest first). */

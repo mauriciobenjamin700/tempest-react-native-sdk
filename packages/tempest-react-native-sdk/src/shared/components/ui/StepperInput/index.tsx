@@ -17,7 +17,7 @@ export type StepperInputSize = 'sm' | 'md' | 'lg';
  * Platform divergences: `className` becomes `style` (plus `testID`); the
  * React 19 `ref` prop targets the outer `View` instead of a `<div>`; the
  * default button names are the fixed PT-BR "Diminuir"/"Aumentar" of the web
- * catalog because the native SDK has no i18n catalog yet.
+ * catalog (not read from the `I18nProvider` catalog yet).
  */
 export type StepperInputProps = {
   /** Current value (controlled, like the web SDK). */
