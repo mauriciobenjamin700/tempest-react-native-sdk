@@ -6,6 +6,7 @@ import type { PixCharge } from '../../../../services/payments/types';
 
 import { PixCheckout } from '../PixCheckout';
 import { qrImageSource } from '../PixCheckout/qrSource';
+import { withLocale } from '../__testUtils__/i18n';
 
 jest.mock('expo-clipboard', () => ({ setStringAsync: jest.fn(() => Promise.resolve(true)) }));
 
@@ -159,5 +160,25 @@ describe('PixCheckout', () => {
   test('qrImageSource rejects malformed Base64', () => {
     expect(qrImageSource('not base64!')).toBeNull();
     expect(qrImageSource(`data:image/png;base64,${PNG}`)).toBe(`data:image/png;base64,${PNG}`);
+  });
+});
+
+describe('PixCheckout i18n', () => {
+  test('speaks pt-BR with no provider and English under an en provider', async () => {
+    const pt = await render(<PixCheckout charge={charge()} />);
+    expect(pt.getByText('Aguardando pagamento')).toBeTruthy();
+    const en = await render(withLocale('en', <PixCheckout charge={charge({ status: 'paid' })} />));
+    expect(en.getByText('Payment confirmed')).toBeTruthy();
+  });
+
+  test('lets the catalog, the locale prop and the labels win in that order', async () => {
+    const es = await render(withLocale('es', <PixCheckout charge={charge()} />, { es: { 'tempest.pix.pending.title': 'Esperando el pago' } }));
+    expect(es.getByText('Esperando el pago')).toBeTruthy();
+    const prop = await render(withLocale('pt-BR', <PixCheckout charge={charge()} locale="en" />));
+    expect(prop.getByText('Waiting for payment')).toBeTruthy();
+    const label = await render(
+      withLocale('en', <PixCheckout charge={charge()} labels={{ states: { pending: { title: 'Pague', description: '-' } } }} />)
+    );
+    expect(label.getByText('Pague')).toBeTruthy();
   });
 });

@@ -19,6 +19,7 @@ import { MAINTENANCE_PAGE_MESSAGES } from './messages/maintenancePage';
 import { NOT_FOUND_PAGE_MESSAGES } from './messages/notFoundPage';
 import { ONBOARDING_MESSAGES } from './messages/onboarding';
 import { PERMISSION_PAGE_MESSAGES } from './messages/permissionPage';
+import { PIX_CHECKOUT_MESSAGES } from './messages/pixCheckout';
 import { PROFILE_PAGE_MESSAGES } from './messages/profilePage';
 import { TEMPEST_MESSAGES_PT_BR } from './messages/ptBR';
 import { EDIT_PROFILE_MESSAGES, SETTINGS_SHELL_MESSAGES, USER_PROFILE_CARD_MESSAGES } from './messages/settings';
@@ -54,6 +55,7 @@ export const COMPONENT_TABLES = [
   NOT_FOUND_PAGE_MESSAGES,
   ONBOARDING_MESSAGES,
   PERMISSION_PAGE_MESSAGES,
+  PIX_CHECKOUT_MESSAGES,
   PROFILE_PAGE_MESSAGES,
   SETTINGS_SHELL_MESSAGES,
   SHARE_MESSAGES,
