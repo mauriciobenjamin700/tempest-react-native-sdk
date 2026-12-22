@@ -17,44 +17,8 @@ usa o `expo-image`, `ExternalLink` usa o `expo-web-browser` e o `QRCode` usa o
 
 ### `CopyButton`
 
-Botão que copia uma string para a área de transferência e mostra o estado "copiado" por
-alguns segundos.
-
-```tsx
-import { CopyButton, useToast } from 'tempest-react-native-sdk/ui';
-
-export function TokenRow({ token }: { token: string }) {
-  const toast = useToast();
-
-  return (
-    <>
-      <CopyButton value="npx expo install tempest-react-native-sdk" locale="pt-BR" />
-      <CopyButton value={token} timeout={3000} onCopied={() => toast.success('Token copiado')}>
-        Copiar token
-      </CopyButton>
-    </>
-  );
-}
-```
-
-| Prop | Tipo | Default | Descrição |
-| --- | --- | --- | --- |
-| `value` | `string` | — | Texto escrito na área de transferência. |
-| `timeout` | `number` | `2000` | Tempo (ms) do estado "copiado". |
-| `children` | `ReactNode` | `'Copy'`/`'Copied'` | Rótulo fixo nos dois estados; sem ele, o texto alterna. |
-| `locale` | `'pt-BR' \| 'en'` | `'en'` | Idioma do rótulo padrão (`'pt-BR'` mostra "Copiar"/"Copiado"). |
-| `onCopied` | `() => void` | — | Chamado depois de uma escrita bem-sucedida. |
-| `style` | `StyleProp<ViewStyle>` | — | Estilo do botão. |
-
-Aceita também as `PressableProps` (menos `children` e `style`).
-
-!!! warning "O default é em inglês"
-    Por paridade com o web, `locale` começa em `'en'`. Num app em português, passe
-    `locale="pt-BR"` ou um `children`.
-
-!!! info "Falha silenciosa"
-    Uma escrita que falha (na web, fora de contexto seguro ou sem permissão) é engolida: o
-    botão só não entra no estado "copiado". O timer é limpo no desmonte.
+Botão que copia uma string para a área de transferência e mostra "copiado" por alguns
+segundos. Referência completa em [Ações → `CopyButton`](actions.md#copybutton).
 
 ### `RelativeTime`
 
@@ -266,53 +230,8 @@ Aceita as props do `expo-image` (menos `source`, `alt` e `accessibilityLabel`).
 
 ### `CodeBlock`
 
-Trecho de código somente leitura: cores de sintaxe, números de linha opcionais, linhas
-destacadas e botão de copiar.
-
-```tsx
-import { CodeBlock } from 'tempest-react-native-sdk/ui';
-
-const SNIPPET = `import { Button } from 'tempest-react-native-sdk/ui';
-
-export function Save() {
-  return <Button label="Salvar" />;
-}`;
-
-export function InstallSnippet() {
-  return (
-    <CodeBlock
-      code={SNIPPET}
-      language="tsx"
-      filename="src/Save.tsx"
-      showLineNumbers
-      highlightLines={[4]}
-      locale="pt-BR"
-      maxHeight={280}
-    />
-  );
-}
-```
-
-| Prop | Tipo | Default | Descrição |
-| --- | --- | --- | --- |
-| `code` | `string` | — | O código. Linhas em branco nas pontas são removidas. |
-| `language` | `string` | — | Gramática ou apelido (`ts`, `bash`, `json`…). Desconhecida = texto puro. |
-| `filename` | `ReactNode` | — | Mostrado no cabeçalho. |
-| `showLineNumbers` | `boolean` | `false` | Numera as linhas. |
-| `highlightLines` | `readonly number[]` | — | Linhas (base 1) destacadas. |
-| `copyable` | `boolean` | `true` | Botão de copiar. |
-| `maxHeight` | `number \| \`${number}%\`` | — | Altura máxima; o corpo rola depois dela. |
-| `wrap` | `boolean` | `false` | Quebra linhas longas em vez de rolar para o lado. |
-| `label` | `string` | pela linguagem ou arquivo | Nome acessível da região. |
-| `locale` | `'pt-BR' \| 'en'` | — | Idioma do botão de copiar e do nome da região. |
-| `style` | `StyleProp<ViewStyle>` | — | Estilo da raiz. |
-
-!!! warning "Fixe o `locale`"
-    Sem `locale`, o nome da região sai em português, mas o botão de copiar sai em inglês
-    ("Copy"), como no web sem provider. Passe `locale="pt-BR"` (ou `"en"`) para os dois
-    ficarem no mesmo idioma.
-
-Os tipos `CodeLanguage`, `Token` e `TokenKind` do scanner também são exportados.
+Trecho de código somente leitura, com cores de sintaxe, números de linha e botão de copiar.
+Referência completa em [Dados → `CodeBlock`](data.md#codeblock).
 
 ### `QRCode`
 

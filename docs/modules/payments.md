@@ -141,6 +141,24 @@ export function EnglishPixCheckout({ charge }: { charge: PixCharge }) {
 `states` (um `{ title, description }` por `PaymentStatus`). Estados não informados mantêm o
 texto PT-BR.
 
+## Acompanhando a cobrança: `usePixCharge`
+
+`usePixCharge(initial, options)` (de `tempest-react-native-sdk/hooks`) acompanha uma
+cobrança Pix até o backend dizer que ela é final. O app **nunca** decide que um Pix foi
+pago: o hook só repassa o que `refresh` / `subscribe` informam e para de consultar num
+estado final. O uso completo, junto do `PixCheckout`, está em
+[A tela do Pix](#a-tela-do-pix-pixcheckout).
+
+| Opção | Tipo | Padrão | Descrição |
+| --- | --- | --- | --- |
+| `refresh` | `(signal: AbortSignal) => Promise<PixCharge>` | — | Relê a cobrança a cada `intervalMs`. |
+| `subscribe` | `(emit) => () => void` | — | Push (SSE, WebSocket) em vez de polling. |
+| `intervalMs` | `number` | `5000` | Período do polling. |
+
+Retorna `{ charge, error }`. Uma atualização só é aceita se for da mesma cobrança, nunca
+volta de um estado final, e uma cobrança `paid` só vai para `refunded` ou `charged_back`.
+Uma falha mantém a última cobrança boa e aparece em `error`.
+
 ## `formatPixRemaining`
 
 O formato padrão da contagem, exportado para quem monta a própria tela de Pix mostrar o

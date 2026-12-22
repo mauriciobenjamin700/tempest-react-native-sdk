@@ -206,7 +206,7 @@ export function AppRail() {
 
 !!! info "`NavigationRail` não é barra inferior"
     Ele é vertical. No telefone, a navegação principal é o `AppTabs` (`/layouts`); para uma
-    barra de opções horizontal dentro da tela, use o [`SegmentedControl`](#segmentedcontrol).
+    barra de opções horizontal dentro da tela, use o [`SegmentedControl`](actions.md#segmentedcontrol).
 
 ## `Tabs`
 
@@ -258,44 +258,9 @@ export function OrderTabs() {
 
 ## `SegmentedControl`
 
-Grupo de opções mutuamente exclusivas em uma faixa horizontal, o "segmented control" do
-iOS. Bom para alternar a visão de uma lista (Dia/Semana/Mês) ou como barra inferior do
-`AppShell`.
-
-```tsx
-import { useState } from 'react';
-
-import { SegmentedControl } from 'tempest-react-native-sdk/ui';
-
-type Period = 'day' | 'week' | 'month';
-
-export function PeriodSwitch() {
-  const [period, setPeriod] = useState<Period>('week');
-
-  return (
-    <SegmentedControl<Period>
-      value={period}
-      onChange={setPeriod}
-      options={[
-        { value: 'day', label: 'Dia' },
-        { value: 'week', label: 'Semana' },
-        { value: 'month', label: 'Mês' },
-      ]}
-    />
-  );
-}
-```
-
-| Prop | Tipo | Default | Descrição |
-| --- | --- | --- | --- |
-| `options` | `SegmentedControlOption<T>[]` | — | `value`, `label` (string) e `icon?`. |
-| `value` | `T` | — | Opção selecionada. |
-| `onChange` | `(value: T) => void` | — | Chamado com o novo valor. |
-| `disabled` | `boolean` | `false` | Desabilita o grupo inteiro. |
-| `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. |
-
-O tipo genérico `T extends string` estreita `value` e `onChange` para as suas opções.
-Cada opção é anunciada como `tab` com estado `selected`.
+Faixa de opções mutuamente exclusivas para alternar a visão de uma lista (Dia/Semana/Mês)
+ou servir de barra inferior do `AppShell`. Referência completa em
+[Ações → `SegmentedControl`](actions.md#segmentedcontrol).
 
 ## `Stepper`
 

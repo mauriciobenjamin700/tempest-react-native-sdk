@@ -465,7 +465,9 @@ a barra de navegação edge-to-edge nunca o cobre. Ele é anunciado como região
 !!! info "Fora do Android"
     Diferente dos outros componentes, o provider **nunca descarta os filhos**, porque
     envolve o app. Em produção, fora do Android, ele renderiza só `children`, e `show`
-    resolve `'dismissed'` sem mostrar nada. Em `__DEV__` os dois ainda lançam erro.
+    resolve `'dismissed'` sem mostrar nada. Em `__DEV__` os dois ainda lançam erro. Para o
+    mesmo código em todas as plataformas, use o
+    [`useToast` do `/ui`](../components/overlay.md#toastprovider-e-usetoast).
 
 !!! info "Diferença do web"
     A API segue o Compose (`message`, `actionLabel`, `duration`, `withDismissAction`, promise

@@ -998,28 +998,9 @@ export function DeliveryReceipt() {
 
 ### `IconPicker`
 
-Icon field: an `Input` with a live preview and tappable suggestions. The value is always the
-canonical slug (e.g. `shopping-cart`). Takes the `Input` props except `error`, which it
-controls itself.
-
-```tsx
-import { useState } from 'react';
-import { IconPicker } from 'tempest-react-native-sdk/ui';
-
-export function CategoryIconField() {
-  const [icon, setIcon] = useState('');
-  return <IconPicker label="Category icon" value={icon} onChange={setIcon} limit={20} />;
-}
-```
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `value` | `string` | — | Chosen slug. |
-| `onChange` | `(slug: string) => void` | — | On every key and every tapped suggestion. |
-| `limit` | `number` | `40` | How many suggestions to show. |
-| `previewSize` | `number` | `20` | Preview size, in px. |
-| `invalidMessage` | `string` | — | Message for a slug that does not exist. |
-| `emptyPreview` | `ReactNode` | `null` | Preview while nothing valid is chosen. |
+Icon field: an `Input` with a live preview and tappable suggestions that always emits the
+canonical slug. Full reference in
+[Icons → `IconPicker`](../modules/icons.md#ready-made-icon-field-iconpicker).
 
 ## Laying out the form: `Form`, `FormSection`, `FormRow`, `FormActions`
 

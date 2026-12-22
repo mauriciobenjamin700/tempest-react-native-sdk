@@ -468,7 +468,8 @@ edge-to-edge navigation bar never covers it. It is announced as a live region
 !!! info "Off Android"
     Unlike the other components, the provider **never drops its children**, since it wraps
     the app. In production, off Android, it renders only `children`, and `show` resolves
-    `'dismissed'` without showing anything. In `__DEV__` both still throw.
+    `'dismissed'` without showing anything. In `__DEV__` both still throw. For the same code
+    on every platform, use [`useToast` from `/ui`](../components/overlay.md#toastprovider-and-usetoast).
 
 !!! info "Web difference"
     The API follows Compose (`message`, `actionLabel`, `duration`, `withDismissAction`, a

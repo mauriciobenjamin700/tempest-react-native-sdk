@@ -507,10 +507,13 @@ export function LinkBadge({ mesh, peerId }: { mesh: PeerMesh; peerId: string }) 
 
 Retorna `LinkStats | null` (`null` antes da primeira amostra). Só amostra enquanto a
 conexão está `"connected"`; ao voltar de uma pausa, zera a base da taxa.
+O mesmo hook também é exportado por `tempest-react-native-sdk/hooks`.
 
 !!! info "Diferença do web"
     "Oculto" é lido do `AppState` (`background` e, no iOS, `inactive`) em vez da Page
     Visibility API.
+    O SDK não traz o `react-native-webrtc`: a conexão é tipada só por `getStats()` +
+    `connectionState`, então passe a do módulo WebRTC que o app instalou.
 
 `LinkStats` traz:
 

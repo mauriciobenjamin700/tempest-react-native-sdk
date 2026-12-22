@@ -203,7 +203,31 @@ export function DeleteOrderButton() {
 !!! warning "Enquanto `loading`, não dá para sair"
     Com `loading`, fundo, `Escape` e o voltar do Android são ignorados e o X some.
     Cancelar no meio da requisição diria "cancelado" com o pedido ainda rodando. Garanta
-    que `loading` volte a `false` também no `catch`.
+    que `loading` volte a `false` também no `catch`. O `ConfirmDialog` não fecha sozinho
+    depois do `onConfirm`: feche você mesmo (`setOpen(false)`) quando a promessa terminar.
+
+### Aviso informativo: um botão só
+
+```tsx
+import { ConfirmDialog } from 'tempest-react-native-sdk/ui';
+
+export function SessionExpired({ open, onClose }: { open: boolean; onClose: () => void }) {
+  return (
+    <ConfirmDialog
+      open={open}
+      title="Sua sessão expirou"
+      description="Entre de novo para continuar."
+      confirmLabel="OK"
+      hideCancel
+      onConfirm={onClose}
+      onCancel={onClose}
+    />
+  );
+}
+```
+
+Para vários diálogos empilhados ou abertos de fora do componente, veja
+[`ModalsProvider` e `useModals`](#modalsprovider-e-usemodals).
 
 ## `ModalsProvider` e `useModals`
 
@@ -361,6 +385,9 @@ export function CopyLinkButton() {
     O texto de `content` também vira o `accessibilityHint` do gatilho, o equivalente
     nativo do `aria-describedby`. Leitores de tela leem a dica sem precisar do toque longo.
 
+O `Tooltip` encadeia os handlers do filho, então um `onLongPress` do próprio gatilho continua
+funcionando.
+
 ## `DropdownMenu`
 
 Menu de ações ancorado a um botão (o "⋯" de um item). Ações fecham o menu; entradas
@@ -398,6 +425,16 @@ export function RowActions({ onEdit, onDelete }: { onEdit: () => void; onDelete:
 | `portal` | `boolean` | — | Aceito por paridade. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do menu. |
 | `testID` | `string` | — | ID de teste. |
+
+| Entrada | Campos |
+| --- | --- |
+| `{ type: 'item' }` | `id`, `label`, `onSelect`, `icon?`, `danger?`, `disabled?` |
+| `{ type: 'checkbox' }` | `id`, `label`, `checked`, `onSelect`, `icon?`, `disabled?` |
+| `{ type: 'separator' }` | `id` |
+| `{ type: 'label' }` | `id`, `label` |
+
+Fecha com toque fora, botão voltar (Android), Escape e Tab (web). No web, setas, Home/End,
+Enter e espaço navegam e ativam.
 
 ## `ContextMenu`
 
@@ -446,14 +483,18 @@ export function MessageBubble({ text }: { text: string }) {
     `string`, `children` é um único elemento e `longPressDelay`/`viewportMargin` não
     existem (o iOS controla tempo e posição). É só iOS: escolha com `Platform.OS`.
 
+!!! note "Duas formas de item"
+    O `DropdownMenu` usa entradas com `type` e `id`; o `ContextMenu` usa `{ label }` e
+    `{ separator: true }`, como no web. Não dá para reaproveitar a mesma lista nos dois.
+
 ## `ToastProvider` e `useToast`
 
-Notificações transientes ("Salvo", "Item removido"). O provider desenha a pilha; o hook
-devolve a API imperativa.
+Notificações transientes que somem sozinhas ("Salvo", "Item removido"). O provider
+desenha a pilha; o hook `useToast` devolve a API imperativa. Monte o `ToastProvider` perto
+da raiz do app.
 
 ```tsx title="src/app/_layout.tsx"
 import { Stack } from 'expo-router';
-
 import { ToastProvider } from 'tempest-react-native-sdk/ui';
 
 export default function RootLayout() {
@@ -468,42 +509,76 @@ export default function RootLayout() {
 ```tsx
 import { Button, useToast } from 'tempest-react-native-sdk/ui';
 
-export function SaveButton() {
+export function SalvarComToast({ salvarPedido }: { salvarPedido: () => Promise<void> }) {
   const toast = useToast();
 
+  const salvar = async () => {
+    const id = toast.show({ title: 'Salvando…', duration: 0 });
+    try {
+      await salvarPedido();
+      toast.success('Pedido salvo.', { id });
+    } catch {
+      toast.error('Não foi possível salvar.', { id, title: 'Erro' });
+    }
+  };
+
+  return <Button label="Salvar" onPress={salvar} />;
+}
+```
+
+Repetir o `id` de um toast que já está na tela **substitui** esse toast no lugar (e
+reinicia o timer) em vez de empilhar outro — é assim que o "Salvando…" acima vira
+"Pedido salvo.".
+
+`ToastProvider`:
+
+| Prop | Tipo | Default | Descrição |
+| --- | --- | --- | --- |
+| `children` | `ReactNode` | — | O app. |
+| `defaultDuration` | `number` | `4000` | Tempo padrão até sumir, em ms. |
+| `position` | `'top-right' \| 'top-left' \| 'top-center' \| 'bottom-right' \| 'bottom-left' \| 'bottom-center'` | `'top-right'` | Onde a pilha aparece, respeitando a área segura. |
+
+`useToast()` devolve um `ToastApi`:
+
+| Método | Assinatura | Descrição |
+| --- | --- | --- |
+| `show` | `(options: ToastOptions) => string` | Mostra um toast e devolve o `id`. |
+| `success` / `error` / `warning` / `info` | `(description: string, options?) => string` | Atalhos que fixam `variant` e `description`. |
+| `dismiss` | `(id: string) => void` | Remove o toast. |
+
+`ToastOptions`:
+
+| Opção | Tipo | Default | Descrição |
+| --- | --- | --- | --- |
+| `id` | `string` | gerado | Reusar um `id` visível substitui o toast. |
+| `title` | `string` | — | Título. |
+| `description` | `string` | — | Texto. |
+| `variant` | `'success' \| 'warning' \| 'error' \| 'info'` | `'info'` | Tom. Note que aqui é `error`, não `danger`. |
+| `duration` | `number` | `defaultDuration` | Em ms. `0` mantém até `dismiss`. |
+| `icon` | `ReactNode` | — | Ícone decorativo, recortado em 32 × 32. |
+| `iconLabel` | `string` | — | Torna o ícone `role="img"` com esse nome. |
+| `align` | `'start' \| 'center'` | `'start'` | Alinhamento do texto; `center` para o toast curto de comemoração. |
+
+```tsx
+import { Text } from 'react-native';
+import { Button, useToast } from 'tempest-react-native-sdk/ui';
+
+export function Celebrar() {
+  const toast = useToast();
   return (
     <Button
-      label="Salvar"
-      onPress={() => {
-        toast.success('Salvo!');
-        toast.show({
-          id: 'sync',
-          title: 'Sincronização',
-          description: 'Em andamento…',
-          variant: 'info',
-          duration: 0,
-        });
-      }}
+      label="Concluir"
+      onPress={() =>
+        toast.show({ title: 'Meta batida!', variant: 'success', align: 'center', icon: <Text>🎉</Text> })
+      }
     />
   );
 }
 ```
 
-| Prop de `ToastProvider` | Tipo | Default | Descrição |
-| --- | --- | --- | --- |
-| `position` | `'top-right' \| 'top-left' \| 'top-center' \| 'bottom-right' \| 'bottom-left' \| 'bottom-center'` | `'top-right'` | Onde a pilha aparece. |
-| `defaultDuration` | `number` | `4000` | Tempo (ms) até sumir sozinho. |
-| `children` | `ReactNode` | — | O app. |
-
-| Método de `ToastApi` | Assinatura |
-| --- | --- |
-| `show` | `(options: ToastOptions) => string` (devolve o id) |
-| `success` / `error` / `warning` / `info` | `(description: string, options?) => string` |
-| `dismiss` | `(id: string) => void` |
-
-`ToastOptions`: `id`, `title`, `description`, `variant` (`'success' \| 'warning' \|
-'error' \| 'info'`), `duration` (`0` = só some quando dispensado), `icon`, `iconLabel` e
-`align` (`'start' \| 'center'`).
+Um toast sem título, sem descrição e sem ícone que renderize algo **não aparece**:
+`toast.error('')` de uma requisição abortada não pinta uma caixa vazia (o `id` é
+devolvido mesmo assim).
 
 !!! tip "Já vem montado no `AppProviders`"
     Se o app usa `AppProviders` de `tempest-react-native-sdk`, ele já monta um
@@ -515,11 +590,6 @@ export function SaveButton() {
     O `Modal` do React Native é uma janela nativa separada; toasts mostrados com um
     `Modal`/`Drawer` aberto ficam **atrás** dele. Mostre o toast depois de fechar o
     diálogo, ou monte um segundo `ToastProvider` dentro do conteúdo do diálogo.
-
-!!! info "Diferença do web"
-    Mostrar um toast com o `id` de um que já está na tela **substitui** o existente (e
-    reinicia o tempo) em vez de empilhar um duplicado. Toast sem texto e sem ícone não
-    aparece: `toast.error('')` devolve o id e não desenha nada.
 
 ## `Lightbox`
 
@@ -633,129 +703,15 @@ export function ShareSheet() {
 
 ## `NativeSheet` (iOS)
 
-A sheet **nativa** do iOS (SwiftUI `.sheet` via `@expo/ui`): detents, alça do sistema,
-dispensar arrastando e a física de mola do sistema. Os `children` são views React Native
-hospedadas na sheet. Mesma forma do `BottomSheet` (`visible`, `onClose`, `title`,
-`subtitle`, `headerRight`, `footer`).
-
-```tsx
-import { useState } from 'react';
-import { Platform } from 'react-native';
-
-import { BottomSheet } from 'tempest-react-native-sdk/animated';
-import { NativeSheet, type NativeSheetDetent } from 'tempest-react-native-sdk/ios';
-import { Button, ThemedText } from 'tempest-react-native-sdk/ui';
-
-export function DetailsSheet() {
-  const [visible, setVisible] = useState(false);
-  const [detent, setDetent] = useState<NativeSheetDetent>('medium');
-  const close = () => setVisible(false);
-  const body = <ThemedText>Detalhes do pedido</ThemedText>;
-
-  return (
-    <>
-      <Button label="Detalhes" onPress={() => setVisible(true)} />
-      {Platform.OS === 'ios' ? (
-        <NativeSheet
-          visible={visible}
-          onClose={close}
-          title="Pedido #42"
-          detents={['medium', 'large', { fraction: 0.25 }]}
-          selectedDetent={detent}
-          onDetentChange={setDetent}>
-          {body}
-        </NativeSheet>
-      ) : (
-        <BottomSheet visible={visible} onClose={close} title="Pedido #42">
-          {body}
-        </BottomSheet>
-      )}
-    </>
-  );
-}
-```
-
-| Prop | Tipo | Default | Descrição |
-| --- | --- | --- | --- |
-| `visible` / `onClose` | `boolean` / `() => void` | — | Controle da apresentação. |
-| `detents` | `NativeSheetDetent[]` | `['medium', 'large']` | Alturas: `'medium'`, `'large'`, `{ fraction }` em `(0, 1]` ou `{ height }` em pontos. Inválidas são descartadas. |
-| `selectedDetent` | `NativeSheetDetent` | — | Detent atual (controlado). |
-| `onDetentChange` | `(detent) => void` | — | Chamado quando o usuário arrasta para outro detent. |
-| `dragIndicator` | `'automatic' \| 'visible' \| 'hidden'` | `'visible'` | Alça do sistema. |
-| `fitToContents` | `boolean` | `false` | Altura pelo conteúdo, ignorando `detents`. |
-| `dismissible` | `boolean` | `true` | `false` desliga o dispensar arrastando. |
-| `onDismissed` | `() => void` | — | Depois da animação de saída e do desmonte. |
-
-`DEFAULT_NATIVE_SHEET_DETENTS` e `normalizeDetents(detents)` também são exportados, caso
-você precise da mesma normalização (descarta inválidos e duplicados) no seu código.
-
-!!! danger "Só iOS"
-    Fora do iOS, `NativeSheet` **lança erro em desenvolvimento** e renderiza `null` em
-    produção. Escolha com `Platform.OS === 'ios'`, como no exemplo. Ele também precisa de
-    um development build (o `@expo/ui` não está no Expo Go).
+A sheet **nativa** do iOS (SwiftUI `.sheet` via `@expo/ui`), com detents e a mesma forma do
+`BottomSheet`. Só iOS: escolha com `Platform.OS`. Referência completa em
+[iOS → `NativeSheet`](../modules/ios.md#nativesheet).
 
 ## Snackbar e toast do Android
 
-`tempest-react-native-sdk/android` traz o snackbar **Material 3** (Jetpack Compose via
-`@expo/ui`) e o `ToastAndroid` do sistema.
-
-```tsx
-import { Platform } from 'react-native';
-
-import { MaterialSnackbarProvider, showAndroidToast, useMaterialSnackbar } from 'tempest-react-native-sdk/android';
-import { Button } from 'tempest-react-native-sdk/ui';
-
-function RemoveItemButton({ onUndo }: { onUndo: () => void }) {
-  const snackbar = useMaterialSnackbar();
-
-  return (
-    <Button
-      label="Remover"
-      onPress={async () => {
-        const result = await snackbar.show({ message: 'Item removido', actionLabel: 'Desfazer' });
-        if (result === 'actionPerformed') onUndo();
-        else showAndroidToast('Removido de vez', 'short');
-      }}
-    />
-  );
-}
-
-export function AndroidCart({ onUndo }: { onUndo: () => void }) {
-  if (Platform.OS !== 'android') return null;
-
-  return (
-    <MaterialSnackbarProvider actionOnNewLine={false}>
-      <RemoveItemButton onUndo={onUndo} />
-    </MaterialSnackbarProvider>
-  );
-}
-```
-
-| Prop de `MaterialSnackbarProvider` | Tipo | Default | Descrição |
-| --- | --- | --- | --- |
-| `children` | `ReactNode` | — | Subárvore onde `useMaterialSnackbar` funciona. |
-| `containerColor` | `ColorValue` | `inverseSurface` do M3 | Fundo. |
-| `contentColor` | `ColorValue` | `inverseOnSurface` | Cor da mensagem. |
-| `actionContentColor` | `ColorValue` | `inversePrimary` | Cor da ação. |
-| `dismissActionContentColor` | `ColorValue` | — | Cor do X de `withDismissAction`. |
-| `actionOnNewLine` | `boolean` | `false` | Ação abaixo da mensagem. |
-| `style` | `StyleProp<ViewStyle>` | — | Estilo da view raiz. |
-
-`useMaterialSnackbar().show(options)` recebe `message`, `actionLabel?`,
-`withDismissAction?` e `duration?` (`'short'` sem ação, `'indefinite'` com ação) e devolve
-uma promessa de `'actionPerformed'` ou `'dismissed'`. Chamadas feitas com um snackbar na
-tela esperam a vez, como no `SnackbarHostState` do Compose.
-
-`showAndroidToast(message, duration?)` mostra o `ToastAndroid` do sistema (`'short'` ≈ 2 s,
-`'long'` ≈ 3,5 s): só texto, sem ação, desenhado pelo SO acima de qualquer janela, então
-sobrevive à navegação.
-
-!!! danger "Só Android"
-    Fora do Android, `useMaterialSnackbar` e `showAndroidToast` lançam erro em
-    desenvolvimento; em produção, `show` resolve `'dismissed'` sem mostrar nada e o toast
-    não faz nada. O `MaterialSnackbarProvider` nunca descarta os `children` (em produção
-    fora do Android ele só os renderiza). Para o mesmo código em todas as plataformas, use
-    o `useToast` do `/ui`.
+`tempest-react-native-sdk/android` traz o snackbar **Material 3** (`MaterialSnackbarProvider`
+e `useMaterialSnackbar`) e o `ToastAndroid` do sistema (`showAndroidToast`). Referência
+completa em [Android → Snackbar e toast](../modules/android.md#snackbar-e-toast).
 
 ## `Reveal`
 

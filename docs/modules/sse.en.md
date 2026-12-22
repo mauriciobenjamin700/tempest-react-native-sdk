@@ -185,7 +185,8 @@ Accepts every `createEventStream` option (except `onStatusChange`), plus:
 | `enabled` | `boolean` | `true` | With `false`, the stream does not open and the status stays `"idle"`. |
 | `sessionKey` | `SessionKey` | — | A **value** (not a function) identifying the session. When it changes, the stream closes, `lastMessage` goes back to `null` and the stream reopens. |
 
-Returns `{ status, lastMessage, reconnect }`.
+Returns `{ status, lastMessage, reconnect }`; `status` is `'idle' | 'connecting' | 'open' |
+'closed' | 'error'`.
 
 !!! tip "What reopens the stream"
     A **string** URL reopens the stream when it changes. A **function** URL does not

@@ -365,105 +365,9 @@ ela rejeitar — e um novo puxão durante a atualização é ignorado.
 
 ## `Toast`
 
-Mensagem transiente que some sozinha. Monte o `ToastProvider` perto da raiz do app e
-dispare toasts com o hook `useToast`.
-
-```tsx title="src/app/_layout.tsx"
-import { Stack } from 'expo-router';
-import { ToastProvider } from 'tempest-react-native-sdk/ui';
-
-export default function RootLayout() {
-  return (
-    <ToastProvider position="bottom-center" defaultDuration={3000}>
-      <Stack />
-    </ToastProvider>
-  );
-}
-```
-
-```tsx
-import { Button, useToast } from 'tempest-react-native-sdk/ui';
-
-export function SalvarComToast({ salvarPedido }: { salvarPedido: () => Promise<void> }) {
-  const toast = useToast();
-
-  const salvar = async () => {
-    const id = toast.show({ title: 'Salvando…', duration: 0 });
-    try {
-      await salvarPedido();
-      toast.success('Pedido salvo.', { id });
-    } catch {
-      toast.error('Não foi possível salvar.', { id, title: 'Erro' });
-    }
-  };
-
-  return <Button label="Salvar" onPress={salvar} />;
-}
-```
-
-Repetir o `id` de um toast que já está na tela **substitui** esse toast no lugar (e
-reinicia o timer) em vez de empilhar outro — é assim que o "Salvando…" acima vira
-"Pedido salvo.".
-
-`ToastProvider`:
-
-| Prop | Tipo | Default | Descrição |
-| --- | --- | --- | --- |
-| `children` | `ReactNode` | — | O app. |
-| `defaultDuration` | `number` | `4000` | Tempo padrão até sumir, em ms. |
-| `position` | `'top-right' \| 'top-left' \| 'top-center' \| 'bottom-right' \| 'bottom-left' \| 'bottom-center'` | `'top-right'` | Onde a pilha aparece, respeitando a área segura. |
-
-`useToast()` devolve um `ToastApi`:
-
-| Método | Assinatura | Descrição |
-| --- | --- | --- |
-| `show` | `(options: ToastOptions) => string` | Mostra um toast e devolve o `id`. |
-| `success` / `error` / `warning` / `info` | `(description: string, options?) => string` | Atalhos que fixam `variant` e `description`. |
-| `dismiss` | `(id: string) => void` | Remove o toast. |
-
-`ToastOptions`:
-
-| Opção | Tipo | Default | Descrição |
-| --- | --- | --- | --- |
-| `id` | `string` | gerado | Reusar um `id` visível substitui o toast. |
-| `title` | `string` | — | Título. |
-| `description` | `string` | — | Texto. |
-| `variant` | `'success' \| 'warning' \| 'error' \| 'info'` | `'info'` | Tom. Note que aqui é `error`, não `danger`. |
-| `duration` | `number` | `defaultDuration` | Em ms. `0` mantém até `dismiss`. |
-| `icon` | `ReactNode` | — | Ícone decorativo, recortado em 32 × 32. |
-| `iconLabel` | `string` | — | Torna o ícone `role="img"` com esse nome. |
-| `align` | `'start' \| 'center'` | `'start'` | Alinhamento do texto; `center` para o toast curto de comemoração. |
-
-```tsx
-import { Text } from 'react-native';
-import { Button, useToast } from 'tempest-react-native-sdk/ui';
-
-export function Celebrar() {
-  const toast = useToast();
-  return (
-    <Button
-      label="Concluir"
-      onPress={() =>
-        toast.show({ title: 'Meta batida!', variant: 'success', align: 'center', icon: <Text>🎉</Text> })
-      }
-    />
-  );
-}
-```
-
-Um toast sem título, sem descrição e sem ícone que renderize algo **não aparece**:
-`toast.error('')` de uma requisição abortada não pinta uma caixa vazia (o `id` é
-devolvido mesmo assim).
-
-!!! danger "`useToast` só existe dentro de um `<ToastProvider>`"
-    Fora dele o hook lança `Error('useToast must be used inside a <ToastProvider>')`.
-    Coloque o provider no layout raiz, acima do roteador.
-
-!!! warning "Toast atrás de `Modal` no Android e no iOS"
-    Um `Modal` do React Native é uma janela nativa separada, desenhada acima do app. Um
-    toast disparado com um `Modal` ou `Drawer` aberto aparece **atrás** dele. Mostre o
-    toast depois de fechar o diálogo, ou monte um segundo `ToastProvider` dentro do
-    conteúdo do diálogo. Na web, a pilha vai para um portal acima dos diálogos.
+Mensagem transiente que some sozinha, disparada com `useToast` dentro de um
+`ToastProvider`. A referência completa (provider, `ToastApi`, `ToastOptions`, toast atrás de
+`Modal`) está em [Overlays → `ToastProvider` e `useToast`](overlay.md#toastprovider-e-usetoast).
 
 ## `EmptyState`
 
@@ -593,39 +497,9 @@ Com `sync`, o tom segue a precedência `syncing` → `offline` → `error` → `
 
 ## `OfflineIndicator`
 
-Barra que aparece enquanto o aparelho está sem conexão e pisca uma confirmação quando a
-conexão volta. Importe de `tempest-react-native-sdk/offline` (peer `expo-network`).
-
-```tsx
-import { View } from 'react-native';
-import { OfflineIndicator } from 'tempest-react-native-sdk/offline';
-import { ThemedText } from 'tempest-react-native-sdk/ui';
-
-export function TelaRaiz() {
-  return (
-    <View style={{ flex: 1 }}>
-      <ThemedText>Conteúdo da tela</ThemedText>
-      <OfflineIndicator position="top" onlineFlashMs={2000} />
-    </View>
-  );
-}
-```
-
-| Prop | Tipo | Default | Descrição |
-| --- | --- | --- | --- |
-| `position` | `'top' \| 'bottom'` | `'bottom'` | Borda onde a barra fica, fora da área insegura. |
-| `offlineLabel` | `ReactNode` | `'Você está offline. As alterações serão sincronizadas ao reconectar.'` | Mensagem offline. |
-| `onlineLabel` | `ReactNode` | `'Conexão restabelecida.'` | Mensagem ao reconectar. |
-| `onlineFlashMs` | `number` | `3000` | Quanto tempo a confirmação fica; `0` não mostra. |
-| `children` | `ReactNode` | — | Substitui o corpo inteiro (ícone e rótulo). |
-| `style` | `StyleProp<ViewStyle>` | — | Estilo da barra. |
-
-!!! info "Diferença do web"
-    A conectividade vem do `expo-network` (conexão do aparelho e alcance da internet),
-    não de `navigator.onLine`. A barra usa `position: absolute` no pai — monte-a na raiz
-    da tela. Enquanto online ela mantém uma região `role="status"` vazia, para que leitores
-    de tela anunciem as mudanças; no iOS as transições também são anunciadas com
-    `AccessibilityInfo.announceForAccessibility`.
+Barra que aparece enquanto o aparelho está sem conexão e confirma quando ela volta; vem de
+`tempest-react-native-sdk/offline` (peer `expo-network`). Props e acessibilidade em
+[Offline → `OfflineIndicator`](../modules/offline.md#offlineindicator).
 
 ## O que não existe no nativo
 

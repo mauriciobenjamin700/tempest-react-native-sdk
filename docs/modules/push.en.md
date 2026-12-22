@@ -216,6 +216,27 @@ Android/iOS they are no-ops. `PushNotification` and `PushNotificationResponse` a
     addition. The native `useNotificationInbox` does not listen to a service worker on
     Android/iOS: feed it with `add`, as above.
 
+### `useNotificationInbox`
+
+Local state of received notifications: newest first, deduplicated by `id`, with a limit.
+It comes from `tempest-react-native-sdk/hooks` and pairs with `NotificationCenter` from
+`/ui`, as in the example above.
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `initialItems` | `readonly NotificationItem[]` | `[]` | Initial entries (what the API returned). |
+| `listenToServiceWorker` | `boolean` | `true` | Only has an effect on web. |
+| `messageType` | `string` | `'tempest:notification'` | `type` accepted from the service worker. |
+| `limit` | `number` | `100` | The oldest drop out beyond this. |
+| `onChange` | `(items) => void` | — | The place to persist the list. |
+
+Returns `{ items, unreadCount, add, markRead, markUnread, markAllRead, remove, clear }`.
+
+!!! warning "Stable `onChange`"
+    Declare `onChange` outside the component (or with `useCallback`). Every handler
+    depends on its identity: an inline arrow changes `add` and friends on every render, and
+    a `useEffect` that calls `add` starts looping.
+
 ## Imperative version: `ExpoPushClient`
 
 For use outside React (a store, a logout service):

@@ -209,7 +209,7 @@ export function AppRail() {
 
 !!! info "`NavigationRail` is not a bottom bar"
     It is vertical. On a phone, the main navigation is `AppTabs` (`/layouts`); for a
-    horizontal options bar inside a screen, use [`SegmentedControl`](#segmentedcontrol).
+    horizontal options bar inside a screen, use [`SegmentedControl`](actions.md#segmentedcontrol).
 
 ## `Tabs`
 
@@ -261,43 +261,9 @@ export function OrderTabs() {
 
 ## `SegmentedControl`
 
-A group of mutually exclusive options in a horizontal strip, the iOS segmented control.
-Good to switch a list view (Day/Week/Month) or as the bottom bar of `AppShell`.
-
-```tsx
-import { useState } from 'react';
-
-import { SegmentedControl } from 'tempest-react-native-sdk/ui';
-
-type Period = 'day' | 'week' | 'month';
-
-export function PeriodSwitch() {
-  const [period, setPeriod] = useState<Period>('week');
-
-  return (
-    <SegmentedControl<Period>
-      value={period}
-      onChange={setPeriod}
-      options={[
-        { value: 'day', label: 'Day' },
-        { value: 'week', label: 'Week' },
-        { value: 'month', label: 'Month' },
-      ]}
-    />
-  );
-}
-```
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `options` | `SegmentedControlOption<T>[]` | — | `value`, `label` (string) and `icon?`. |
-| `value` | `T` | — | Selected option. |
-| `onChange` | `(value: T) => void` | — | Called with the new value. |
-| `disabled` | `boolean` | `false` | Disables the whole group. |
-| `style` | `StyleProp<ViewStyle>` | — | Container style. |
-
-The generic `T extends string` narrows `value` and `onChange` to your options. Each
-option is announced as a `tab` with the `selected` state.
+A strip of mutually exclusive options to switch a list view (Day/Week/Month) or act as the
+bottom bar of `AppShell`. Full reference in
+[Actions → `SegmentedControl`](actions.md#segmentedcontrol).
 
 ## `Stepper`
 

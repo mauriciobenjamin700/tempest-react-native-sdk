@@ -291,6 +291,27 @@ export function ProfilePhoto() {
 has `uri` and, when the platform reports them, `width`, `height`, `mimeType`, `fileSize`
 and `base64`. Cancelling resolves `null`.
 
+The adapter comes from the argument (`useCamera(adapter)`), then from `CameraContext`, and
+finally from the default adapter over `expo-image-picker`. The hook returns:
+
+| Field | Description |
+| --- | --- |
+| `status` | `'undetermined' \| 'granted' \| 'denied' \| 'blocked'` |
+| `isAvailable` / `isCapturing` | Camera exists / capture in progress. |
+| `error` | Message of the last failure, or `null`. |
+| `lastCapture` | The last `CapturedMedia`, or `null`. |
+| `capturePhoto(options?)` / `pickFromLibrary(options?)` | Resolve with the media, or `null` if cancelled/failed. |
+| `requestPermission()` / `refreshStatus()` / `openSettings()` | Permission flow. |
+| `clearCapture()` | Clears `lastCapture` and `error`. |
+
+The methods never reject: the failure goes to `error`. When `status === 'blocked'`, offer
+a button that calls `camera.openSettings()`.
+
+!!! tip "`CameraContext`: one adapter for the whole tree"
+    `CameraContext` (from `tempest-react-native-sdk/hooks`) injects an adapter without going
+    through `TempestProvider` — handy in tests:
+    `<CameraContext.Provider value={createMockCameraAdapter()}>`.
+
 ### `createExpoImagePickerAdapter`
 
 The real adapter, on top of `expo-image-picker` (loaded on first use). The `CameraAdapter`

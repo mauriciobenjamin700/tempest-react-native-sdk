@@ -490,6 +490,17 @@ an SSE reader) or **push chunks** through `request.emit` and resolve at the end.
 chunk is a string (answer text) or `{ content?, reasoning? }`. Forward `request.signal` to
 `fetch`/your model SDK: `onStop` aborts the request and keeps what already arrived.
 
+| Option | Type | Description |
+| --- | --- | --- |
+| `stream` | `AIChatStreamSource` | Receives `{ prompt, messages, signal, emit }`; returns an `AsyncIterable` of chunks or pushes through `emit`. |
+| `initialMessages` | `readonly AIChatMessage[]` | Initial transcript. |
+| `model` | `string` | Name recorded on assistant turns. |
+| `onError` | `(error: unknown) => void` | Every stream error (abort does not count). |
+
+Returns `messages`, `generating`, `setMessages` and the callbacks that match the `AIChat`
+props (`onSend`, `onStop`, `onRegenerate`, `onRetry`, `onEditSubmit`). The in-flight turn
+is aborted on unmount.
+
 !!! info "Difference from web"
     `useAIChatStream` does not exist in `tempest-react-sdk`, where the app owns the
     transport. It exists on native because React Native has no `EventSource` and every app

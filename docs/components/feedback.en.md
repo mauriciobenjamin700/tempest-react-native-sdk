@@ -363,105 +363,9 @@ rejects — and a pull while refreshing is ignored.
 
 ## `Toast`
 
-Transient message that goes away on its own. Mount `ToastProvider` near the app root and
-fire toasts with the `useToast` hook.
-
-```tsx title="src/app/_layout.tsx"
-import { Stack } from 'expo-router';
-import { ToastProvider } from 'tempest-react-native-sdk/ui';
-
-export default function RootLayout() {
-  return (
-    <ToastProvider position="bottom-center" defaultDuration={3000}>
-      <Stack />
-    </ToastProvider>
-  );
-}
-```
-
-```tsx
-import { Button, useToast } from 'tempest-react-native-sdk/ui';
-
-export function SaveWithToast({ saveOrder }: { saveOrder: () => Promise<void> }) {
-  const toast = useToast();
-
-  const save = async () => {
-    const id = toast.show({ title: 'Saving…', duration: 0 });
-    try {
-      await saveOrder();
-      toast.success('Order saved.', { id });
-    } catch {
-      toast.error('Could not save.', { id, title: 'Error' });
-    }
-  };
-
-  return <Button label="Save" onPress={save} />;
-}
-```
-
-Reusing the `id` of a toast already on screen **replaces** it in place (and restarts its
-timer) instead of stacking another one — that is how "Saving…" above turns into "Order
-saved.".
-
-`ToastProvider`:
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `children` | `ReactNode` | — | The app. |
-| `defaultDuration` | `number` | `4000` | Default time before hiding, in ms. |
-| `position` | `'top-right' \| 'top-left' \| 'top-center' \| 'bottom-right' \| 'bottom-left' \| 'bottom-center'` | `'top-right'` | Where the stack appears, respecting the safe area. |
-
-`useToast()` returns a `ToastApi`:
-
-| Method | Signature | Description |
-| --- | --- | --- |
-| `show` | `(options: ToastOptions) => string` | Shows a toast and returns its `id`. |
-| `success` / `error` / `warning` / `info` | `(description: string, options?) => string` | Shortcuts that fix `variant` and `description`. |
-| `dismiss` | `(id: string) => void` | Removes the toast. |
-
-`ToastOptions`:
-
-| Option | Type | Default | Description |
-| --- | --- | --- | --- |
-| `id` | `string` | generated | Reusing a visible `id` replaces the toast. |
-| `title` | `string` | — | Title. |
-| `description` | `string` | — | Text. |
-| `variant` | `'success' \| 'warning' \| 'error' \| 'info'` | `'info'` | Tone. Note it is `error` here, not `danger`. |
-| `duration` | `number` | `defaultDuration` | In ms. `0` keeps it until `dismiss`. |
-| `icon` | `ReactNode` | — | Decorative icon, clipped to 32 × 32. |
-| `iconLabel` | `string` | — | Makes the icon `role="img"` with this name. |
-| `align` | `'start' \| 'center'` | `'start'` | Text alignment; `center` for the short celebratory toast. |
-
-```tsx
-import { Text } from 'react-native';
-import { Button, useToast } from 'tempest-react-native-sdk/ui';
-
-export function Celebrate() {
-  const toast = useToast();
-  return (
-    <Button
-      label="Finish"
-      onPress={() =>
-        toast.show({ title: 'Goal reached!', variant: 'success', align: 'center', icon: <Text>🎉</Text> })
-      }
-    />
-  );
-}
-```
-
-A toast with no title, no description and no icon that renders something **is not
-shown**: `toast.error('')` from an aborted request does not paint an empty box (the `id`
-is still returned).
-
-!!! danger "`useToast` only exists inside a `<ToastProvider>`"
-    Outside of it the hook throws `Error('useToast must be used inside a <ToastProvider>')`.
-    Put the provider in the root layout, above the router.
-
-!!! warning "Toast behind a `Modal` on Android and iOS"
-    A React Native `Modal` is a separate native window drawn above the app. A toast fired
-    while a `Modal` or `Drawer` is open shows **behind** it. Show the toast after closing
-    the dialog, or mount a second `ToastProvider` inside the dialog content. On web, the
-    stack is portalled above dialogs.
+A transient message that hides by itself, fired with `useToast` inside a `ToastProvider`.
+The full reference (provider, `ToastApi`, `ToastOptions`, toast behind a `Modal`) lives in
+[Overlays → `ToastProvider` and `useToast`](overlay.md#toastprovider-and-usetoast).
 
 ## `EmptyState`
 
@@ -587,39 +491,9 @@ With `sync`, the tone follows the precedence `syncing` → `offline` → `error`
 
 ## `OfflineIndicator`
 
-Bar that shows while the device is offline and flashes a confirmation when the connection
-returns. Import it from `tempest-react-native-sdk/offline` (peer `expo-network`).
-
-```tsx
-import { View } from 'react-native';
-import { OfflineIndicator } from 'tempest-react-native-sdk/offline';
-import { ThemedText } from 'tempest-react-native-sdk/ui';
-
-export function RootScreen() {
-  return (
-    <View style={{ flex: 1 }}>
-      <ThemedText>Screen content</ThemedText>
-      <OfflineIndicator position="top" onlineFlashMs={2000} />
-    </View>
-  );
-}
-```
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `position` | `'top' \| 'bottom'` | `'bottom'` | Edge the bar sits on, clear of the unsafe area. |
-| `offlineLabel` | `ReactNode` | `'Você está offline. As alterações serão sincronizadas ao reconectar.'` | Offline message. |
-| `onlineLabel` | `ReactNode` | `'Conexão restabelecida.'` | Message when the connection returns. |
-| `onlineFlashMs` | `number` | `3000` | How long the confirmation stays; `0` hides it. |
-| `children` | `ReactNode` | — | Replaces the whole body (icon and label). |
-| `style` | `StyleProp<ViewStyle>` | — | Bar style. |
-
-!!! info "Web difference"
-    Connectivity comes from `expo-network` (device connection plus internet reachability),
-    not `navigator.onLine`. The bar uses `position: absolute` in its parent — mount it at
-    the screen root. While online it keeps an empty `role="status"` region so screen
-    readers announce changes; on iOS transitions are also announced with
-    `AccessibilityInfo.announceForAccessibility`.
+A bar shown while the device is offline that confirms when the connection returns; it comes
+from `tempest-react-native-sdk/offline` (peer `expo-network`). Props and accessibility in
+[Offline → `OfflineIndicator`](../modules/offline.md#offlineindicator).
 
 ## Not available on native
 

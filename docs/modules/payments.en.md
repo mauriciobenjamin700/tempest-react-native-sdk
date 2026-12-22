@@ -143,6 +143,24 @@ export function EnglishPixCheckout({ charge }: { charge: PixCharge }) {
 and `states` (one `{ title, description }` per `PaymentStatus`). States you leave out keep
 the PT-BR text.
 
+## Following the charge: `usePixCharge`
+
+`usePixCharge(initial, options)` (from `tempest-react-native-sdk/hooks`) follows a Pix
+charge until the backend says it is final. The app **never** decides a Pix was paid: the
+hook only relays what `refresh` / `subscribe` report and stops polling at a final state.
+The full usage, together with `PixCheckout`, is in
+[The Pix screen](#the-pix-screen-pixcheckout).
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `refresh` | `(signal: AbortSignal) => Promise<PixCharge>` | — | Re-reads the charge every `intervalMs`. |
+| `subscribe` | `(emit) => () => void` | — | Push (SSE, WebSocket) instead of polling. |
+| `intervalMs` | `number` | `5000` | Polling period. |
+
+Returns `{ charge, error }`. An update is only accepted if it is for the same charge, it
+never moves back from a final state, and a `paid` charge only moves to `refunded` or
+`charged_back`. A failure keeps the last good charge and shows up in `error`.
+
 ## `formatPixRemaining`
 
 The countdown's default format, exported so an app rendering its own Pix screen shows the

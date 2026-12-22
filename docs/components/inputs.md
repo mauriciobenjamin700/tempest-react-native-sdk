@@ -969,28 +969,9 @@ export function DeliveryReceipt() {
 
 ### `IconPicker`
 
-Campo de ícone: um `Input` com prévia ao vivo e sugestões tocáveis. O valor é sempre o slug
-canônico (por exemplo `shopping-cart`). Aceita as props do `Input`, exceto `error`, que ele
-mesmo controla.
-
-```tsx
-import { useState } from 'react';
-import { IconPicker } from 'tempest-react-native-sdk/ui';
-
-export function CategoryIconField() {
-  const [icon, setIcon] = useState('');
-  return <IconPicker label="Ícone da categoria" value={icon} onChange={setIcon} limit={20} />;
-}
-```
-
-| Prop | Tipo | Default | Descrição |
-| --- | --- | --- | --- |
-| `value` | `string` | — | Slug escolhido. |
-| `onChange` | `(slug: string) => void` | — | A cada tecla e a cada sugestão tocada. |
-| `limit` | `number` | `40` | Quantas sugestões mostrar. |
-| `previewSize` | `number` | `20` | Tamanho da prévia, em px. |
-| `invalidMessage` | `string` | — | Mensagem para slug inexistente. |
-| `emptyPreview` | `ReactNode` | `null` | Prévia enquanto nada válido foi escolhido. |
+Campo de ícone: um `Input` com prévia ao vivo e sugestões tocáveis, que sempre emite o slug
+canônico. Referência completa em
+[Ícones → `IconPicker`](../modules/icons.md#seletor-de-icone-pronto-iconpicker).
 
 ## Arrumando o formulário: `Form`, `FormSection`, `FormRow`, `FormActions`
 

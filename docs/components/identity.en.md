@@ -7,7 +7,6 @@ show up in lists, headers and feeds — so their consistency defines the app's "
 
 ```tsx
 import { Avatar, AvatarGroup, Card, Icon, Tag } from 'tempest-react-native-sdk/ui';
-import { IconProvider, registerIcons } from 'tempest-react-native-sdk/icons';
 ```
 
 None of them needs an optional peer: `react-native-svg` and `@solar-icons/react-native`,
@@ -206,98 +205,12 @@ export function Icons({ category }: { category: { icon_code: string | null } }) 
 }
 ```
 
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `name` | `IconName \| string` | — | Lucide slug. Built-ins autocomplete; any string is accepted. |
-| `icon` | `IconComponent` | — | Component to draw, instead of `name` (exclusive). |
-| `size` | `number` | provider, then `24` | Width and height. |
-| `strokeWidth` | `number` | provider, then the set's | Stroke width. |
-| `color` | `string` | theme `text` color | Glyph color. |
-| `fallback` | `ReactNode` | nothing | Rendered when the slug resolves to nothing. |
-| `normalize` | `boolean` | `true` | Cleans `name` before lookup (`shopping_cart`, `" Save"`, old aliases). |
-| `accessibilityLabel` | `string` | — | Accessible name. Without it the icon is decorative and hidden. |
-| `style` | `StyleProp<ViewStyle>` | — | Glyph style. |
-| `testID` | `string` | — | Test ID. |
-
-!!! info "Web difference: a smaller built-in set"
-    On the web, `Icon` reaches all ~2000 lucide icons. Here, the slugs in `iconNames`
-    (over 200, drawn with Solar glyphs) work with no setup; any other slug renders only
-    once the app registers a component for it. An unknown slug renders `fallback` and
-    warns **once** in development — it never throws. `size` is numeric only.
-
-### Registering icons outside the set
-
-Register components in the global registry with `registerIcons`, or for one subtree with
-`<IconProvider registry>`. Any component that accepts `IconComponentProps` works: icons
-from `@solar-icons/react-native` and `lucide-react-native` already do.
-
-```tsx
-import type { ReactNode } from 'react';
-import { Text } from 'react-native';
-import {
-  createIconRegistry,
-  IconProvider,
-  registerIcons,
-  type IconComponentProps,
-} from 'tempest-react-native-sdk/icons';
-import { Icon } from 'tempest-react-native-sdk/ui';
-
-function RocketIcon({ size = 24, color, ...rest }: IconComponentProps) {
-  return (
-    <Text style={{ fontSize: size, color }} {...rest}>
-      🚀
-    </Text>
-  );
-}
-
-registerIcons({ rocket: RocketIcon });
-
-const appIcons = createIconRegistry({ rocket: RocketIcon });
-
-export function AppWithIcons({ children }: { children: ReactNode }) {
-  return (
-    <IconProvider registry={appIcons} size={20} strokeWidth={1.75}>
-      {children}
-    </IconProvider>
-  );
-}
-
-export function ComponentIcon() {
-  return <Icon icon={RocketIcon} accessibilityLabel="Launch" />;
-}
-```
-
-`IconProvider`:
-
-| Prop | Type | Default | Description |
-| --- | --- | --- | --- |
-| `registry` | `IconRegistry` | `{}` | Extra slugs for the subtree, looked up before the global registry. |
-| `size` | `number` | — | Default size of the `Icon`s below. |
-| `strokeWidth` | `number` | — | Default stroke of the `Icon`s below. |
-| `children` | `ReactNode` | — | Subtree. |
-
-!!! tip "A stable registry"
-    Build the registry with `createIconRegistry` at module level, as in the example. A new
-    object on every render recreates the context and re-renders every icon below it.
-
-### Name utilities
-
-All in `tempest-react-native-sdk/icons`:
-
-| Function | What it does |
-| --- | --- |
-| `iconNames` | Sorted list of the built-in slugs. |
-| `normalizeIconName(code)` | Trims, lowercases, turns `_` into `-` and resolves old aliases (`" Shopping_Cart"` → `shopping-cart`). |
-| `resolveIconAlias(slug)` | Alias resolution only (`alert-circle` → `circle-exclamation-point`). |
-| `isIconName(value)` | `true` when the slug draws something now (built in or registered with `registerIcons`). |
-| `validateIconName(value, message?)` | For forms: `undefined` when valid (empty counts as valid), otherwise the message (`DEFAULT_ICON_PICKER_MESSAGE`). |
-| `fromMaterialSymbol(code, fallback?)` | Turns a Material Symbols name (common in APIs) into a lucide slug; unknown becomes `fallback` (`MATERIAL_SYMBOL_FALLBACK`). |
-| `useIcon(slug)` | Hook returning the slug's component (or `undefined`), re-rendering after `registerIcons`. |
-
-!!! info "Loading functions exist for parity only"
-    `loadIcon`, `preloadIcons` and `subscribeToIconErrors` keep the web API, where icons
-    come from the network. On native everything is bundled: the first two resolve at once
-    and the third never fires. `iconStatus(slug)` only answers `'ready'` or `'missing'`.
+The native built-in set is smaller than the web's: an unknown slug renders `fallback` and
+never throws. The `Icon` props are in [Icons → `Icon` props](../modules/icons.md#icon-props);
+to register icons outside the set
+([`registerIcons`](../modules/icons.md#icons-outside-the-set-registericons),
+[`IconProvider` and `createIconRegistry`](../modules/icons.md#iconprovider-subtree-scope)) and
+for the name helpers, see [Icons by slug](../modules/icons.md).
 
 ## Not available on native
 

@@ -486,6 +486,17 @@ pedaço é uma string (texto da resposta) ou `{ content?, reasoning? }`. Repasse
 `request.signal` ao `fetch`/SDK do modelo: `onStop` aborta o pedido e mantém o que já
 chegou.
 
+| Opção | Tipo | Descrição |
+| --- | --- | --- |
+| `stream` | `AIChatStreamSource` | Recebe `{ prompt, messages, signal, emit }`; devolve um `AsyncIterable` de pedaços ou empurra por `emit`. |
+| `initialMessages` | `readonly AIChatMessage[]` | Transcrição inicial. |
+| `model` | `string` | Nome gravado nos turnos do assistente. |
+| `onError` | `(error: unknown) => void` | Todo erro do stream (abort não conta). |
+
+Retorna `messages`, `generating`, `setMessages` e os callbacks que casam com as props do
+`AIChat` (`onSend`, `onStop`, `onRegenerate`, `onRetry`, `onEditSubmit`). O turno em voo
+é abortado no unmount.
+
 !!! info "Diferença do web"
     `useAIChatStream` não existe no `tempest-react-sdk`, onde o app cuida do transporte.
     Ele existe no nativo porque o React Native não tem `EventSource` e todo app acabava

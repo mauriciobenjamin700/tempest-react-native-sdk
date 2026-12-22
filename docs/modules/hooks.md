@@ -1253,38 +1253,9 @@ group?)`, `getEmptyGroupProps(group)`, `getListProps()`, `cancel()` e `setContai
 
 ### Feature flags — `useFeatureFlag` / `useFlagValue`
 
-Leem uma flag do `FeatureFlagsProvider` mais próximo e re-renderizam quando o adapter
-avisa uma mudança. Sem provider, **lançam** `Error`.
-
-```tsx
-import { Text } from 'react-native';
-
-import { FeatureFlagsProvider, createInMemoryFlags } from 'tempest-react-native-sdk/feature-flags';
-import { useFeatureFlag, useFlagValue } from 'tempest-react-native-sdk/hooks';
-
-const flags = createInMemoryFlags({ initial: { 'new-feed': true, 'checkout-variant': 'b' } });
-
-function Feed() {
-  const showNewFeed = useFeatureFlag('new-feed');
-  const variant = useFlagValue<string>('checkout-variant', 'a');
-  return <Text>{showNewFeed ? `Feed novo (${variant})` : 'Feed antigo'}</Text>;
-}
-
-export default function App() {
-  return (
-    <FeatureFlagsProvider adapter={flags}>
-      <Feed />
-    </FeatureFlagsProvider>
-  );
-}
-```
-
-| Hook | `defaultValue` | Retorno |
-| --- | --- | --- |
-| `useFeatureFlag(key, defaultValue?)` | `false` | `boolean` |
-| `useFlagValue<T>(key, defaultValue?)` | — | `T` (`string`, `number`, `boolean` ou `null`) |
-
-Adapters (memória, GrowthBook, LaunchDarkly): veja [Feature flags](./feature-flags.md).
+Leem uma flag do `FeatureFlagsProvider` mais próximo e re-renderizam quando ela muda;
+sem provider, lançam `Error`. Referência completa em
+[Feature flags](feature-flags.md#lendo-flags-usefeatureflag-e-useflagvalue).
 
 ### Mensagem de erro de API — `useDescribeApiError`
 
@@ -1315,176 +1286,19 @@ e [i18n](./i18n.md).
 
 ### Server-Sent Events — `useEventStream` / `useTicketEventStream`
 
-Abrem um stream SSE enquanto o componente está montado e fecham no unmount.
-
-```tsx
-import { Text } from 'react-native';
-
-import { useEventStream } from 'tempest-react-native-sdk/hooks';
-
-interface Notice {
-  title: string;
-}
-
-export default function LiveNotices({ userId }: { userId: string | null }) {
-  const { status, lastMessage, reconnect } = useEventStream<Notice>(
-    'https://api.example.com/notifications/stream',
-    { enabled: userId !== null, sessionKey: userId }
-  );
-
-  return (
-    <Text onPress={reconnect}>
-      {status} · {lastMessage?.data.title ?? 'sem novidades'}
-    </Text>
-  );
-}
-```
-
-| Opção extra | Tipo | Padrão | Descrição |
-| --- | --- | --- | --- |
-| `enabled` | `boolean` | `true` | `false` não abre o stream |
-| `sessionKey` | `string \| number \| boolean \| null \| undefined` | — | mudar fecha, limpa `lastMessage` e reabre (use o id do usuário) |
-
-As demais opções (`headers`, `namedEvents`, `maxRetries`, `schema`, `onMessage`,
-`onError`…) são as de `createEventStream` em `tempest-react-native-sdk/sse`. Retorna
-`{ status, lastMessage, reconnect }`; `status` é `'idle' | 'connecting' | 'open' |
-'closed' | 'error'`.
-
-!!! warning
-    Uma `url` string reabre o stream quando muda; uma `url` função **não** (uma arrow
-    inline é nova a cada render), e a mais recente é chamada na próxima conexão.
-
-`useTicketEventStream` pede um ticket novo a cada conexão por um cliente autenticado e
-monta a URL do stream:
-
-```tsx
-import { Text } from 'react-native';
-
-import { useTicketEventStream } from 'tempest-react-native-sdk/hooks';
-import { createApiClient } from 'tempest-react-native-sdk/http';
-
-const API_URL = 'https://api.example.com';
-const api = createApiClient({ baseURL: API_URL });
-
-export default function TicketStream({ userId }: { userId: string | null }) {
-  const { status } = useTicketEventStream<{ title: string }>({
-    client: api,
-    baseURL: API_URL,
-    enabled: userId !== null,
-    sessionKey: userId,
-    onMessage: ({ data }) => console.log(data.title),
-  });
-
-  return <Text>{status}</Text>;
-}
-```
-
-| Opção | Tipo | Padrão | Descrição |
-| --- | --- | --- | --- |
-| `client` | `{ post, url? }` | — | cliente autenticado que pede o ticket |
-| `baseURL` | `string` | — | monta a URL quando `client.url` não existe |
-| `prefix` | `string` | `'/sse'` | prefixo do router |
-| `ticketParam` | `string` | `'ticket'` | query param que leva o ticket |
-
-!!! info "Diferença do web"
-    Não há ligação automática com um cliente `createTempestAuth`: passe `sessionKey`
-    (o id do usuário) em todo stream que carrega dados de um usuário.
+Abrem um stream SSE enquanto o componente está montado e fecham no unmount; a versão
+com ticket pede um ticket novo a cada conexão. Veja [`useEventStream`](sse.md#hook-useeventstream)
+e [`useTicketEventStream`](sse.md#autenticacao-por-ticket-createticketeventstream-e-useticketeventstream).
 
 ### Cobrança Pix — `usePixCharge`
 
-Acompanha uma cobrança Pix até o backend dizer que ela é final. O app **nunca** decide
-que um Pix foi pago: o hook só repassa o que `refresh` / `subscribe` informam e para de
-consultar num estado final.
-
-```tsx
-import { Text } from 'react-native';
-
-import { usePixCharge } from 'tempest-react-native-sdk/hooks';
-import { createApiClient } from 'tempest-react-native-sdk/http';
-import { type PixCharge } from 'tempest-react-native-sdk/payments';
-
-const api = createApiClient({ baseURL: 'https://api.example.com' });
-
-export default function PixStatus({ created }: { created: PixCharge }) {
-  const { charge, error } = usePixCharge(created, {
-    refresh: (signal) => api.get<PixCharge>(`/api/pix/${created.provider_charge_id}`, { signal }),
-  });
-
-  return (
-    <Text>
-      {charge.status}
-      {error ? ' · sem conexão, tentando de novo' : ''}
-    </Text>
-  );
-}
-```
-
-| Opção | Tipo | Padrão | Descrição |
-| --- | --- | --- | --- |
-| `refresh` | `(signal: AbortSignal) => Promise<PixCharge>` | — | relê a cobrança a cada `intervalMs` |
-| `subscribe` | `(emit) => () => void` | — | push (SSE, WebSocket) em vez de polling |
-| `intervalMs` | `number` | `5000` | período do polling |
-
-Uma atualização só é aceita se for da mesma cobrança, nunca volta de um estado final, e
-uma cobrança `paid` só vai para `refunded` ou `charged_back`. Uma falha mantém a última
-cobrança boa e aparece em `error`. Para a tela pronta, veja `PixCheckout` em
-`tempest-react-native-sdk/payments`.
+Acompanha uma cobrança Pix até o backend dizer que ela é final, por polling ou push.
+Referência completa em [Pagamentos](payments.md#acompanhando-a-cobranca-usepixcharge).
 
 ### Câmera e galeria — `useCamera` / `CameraContext`
 
-Foto e galeria com estado de permissão. O adapter vem do argumento, depois do
-`CameraContext`, e por fim do adapter padrão sobre `expo-image-picker`.
-
-```tsx
-import { Button, Image, Text, View } from 'react-native';
-
-import { useCamera } from 'tempest-react-native-sdk/hooks';
-
-export default function AvatarPicker() {
-  const camera = useCamera();
-
-  return (
-    <View>
-      {camera.status === 'blocked' ? (
-        <Button title="Abrir ajustes" onPress={() => void camera.openSettings()} />
-      ) : (
-        <Button
-          title="Tirar foto"
-          disabled={camera.isCapturing}
-          onPress={() => void camera.capturePhoto({ facing: 'front', allowsEditing: true, aspect: [1, 1] })}
-        />
-      )}
-      <Button title="Escolher da galeria" onPress={() => void camera.pickFromLibrary({ quality: 0.8 })} />
-      {camera.error ? <Text>{camera.error}</Text> : null}
-      {camera.lastCapture ? (
-        <Image source={{ uri: camera.lastCapture.uri }} style={{ width: 96, height: 96 }} />
-      ) : null}
-    </View>
-  );
-}
-```
-
-| Campo | Descrição |
-| --- | --- |
-| `status` | `'undetermined' \| 'granted' \| 'denied' \| 'blocked'` |
-| `isAvailable` / `isCapturing` | câmera existe / captura em andamento |
-| `error` | mensagem da última falha, ou `null` |
-| `lastCapture` | `{ uri, width?, height?, mimeType?, fileSize?, base64? }` ou `null` |
-| `capturePhoto(options?)` / `pickFromLibrary(options?)` | resolvem com a mídia, ou `null` se cancelado/falhou |
-| `requestPermission()` / `refreshStatus()` / `openSettings()` | fluxo de permissão |
-| `clearCapture()` | limpa `lastCapture` e `error` |
-
-`capturePhoto` e `pickFromLibrary` aceitam `{ facing, quality, allowsEditing, aspect,
-base64 }`. Os métodos nunca rejeitam: a falha vai para `error`.
-
-!!! tip "Testes"
-    Forneça um adapter falso para a árvore toda:
-    `<CameraContext.Provider value={createMockCameraAdapter()}>`, com
-    `createMockCameraAdapter` de `tempest-react-native-sdk/camera`.
-
-!!! warning
-    As mensagens de `error` geradas pelo próprio hook estão em inglês e não passam pelo
-    i18n. Mostre uma frase sua quando `error` não for `null`.
+Foto e galeria com estado de permissão; o `CameraContext` troca o adapter da árvore.
+Referência completa em [Câmera](camera.md#fotos-adapters-e-usecamera).
 
 ### Lanterna — `useTorch`
 
@@ -1549,137 +1363,18 @@ sistema rotear o áudio.
 
 ### Qualidade de conexão WebRTC — `useLinkStats`
 
-Amostra vazão, resolução e round trip de uma conexão enquanto ela está `"connected"`.
-
-```tsx
-import { Text } from 'react-native';
-
-import { useLinkStats } from 'tempest-react-native-sdk/hooks';
-import { type WebRtcStatsSource } from 'tempest-react-native-sdk/webrtc';
-
-export default function CallQuality({ connection }: { connection: WebRtcStatsSource | null }) {
-  const stats = useLinkStats(connection, { intervalMs: 1000 });
-
-  return <Text>{stats ? `${stats.kbps} kbps · ${stats.rttMs ?? '—'} ms` : 'medindo…'}</Text>;
-}
-```
-
-| Opção | Tipo | Padrão | Descrição |
-| --- | --- | --- | --- |
-| `intervalMs` | `number` | `2000` | período de amostragem |
-| `pauseWhenHidden` | `boolean` | `true` | para de medir em segundo plano (a chamada continua) |
-| `kind` | `'video' \| 'audio' \| 'all'` | `'video'` | que mídia a vazão conta |
-
-Devolve o último `LinkStats` (`kbps`, `width`, `height`, `fps`, `rttMs`,
-`availableKbps`…) ou `null` antes da primeira amostra.
-
-!!! info "Diferença do web"
-    "Escondido" vem do `AppState` (`background` e também o `inactive` do iOS). O SDK não
-    traz o `react-native-webrtc`: a conexão é tipada só por `getStats()` +
-    `connectionState`, então passe a do módulo WebRTC que o app instalou.
+Amostra vazão, resolução e round trip de uma conexão WebRTC enquanto ela está
+`"connected"`. Referência completa em [WebRTC](webrtc.md#uselinkstats).
 
 ### Chat de IA em streaming — `useAIChatStream`
 
-Conduz o componente `AIChat` a partir de qualquer fonte de streaming (um async iterator
-ou um callback de chunks), sem depender de SDK de rede. Não existe no web SDK: entrou
-aqui porque o React Native não tem `EventSource` e todo app acabava escrevendo esta
-máquina de estados.
-
-```tsx
-import { useAIChatStream } from 'tempest-react-native-sdk/hooks';
-import { AIChat } from 'tempest-react-native-sdk/ui';
-
-async function* fakeModel(prompt: string, signal: AbortSignal): AsyncGenerator<string> {
-  for (const word of `Você perguntou: ${prompt}`.split(' ')) {
-    if (signal.aborted) return;
-    await new Promise((resolve) => setTimeout(resolve, 80));
-    yield `${word} `;
-  }
-}
-
-export default function Assistant() {
-  const chat = useAIChatStream({
-    stream: ({ prompt, signal }) => fakeModel(prompt, signal),
-    model: 'demo',
-    onError: (error) => console.warn(error),
-  });
-
-  return (
-    <AIChat
-      messages={chat.messages}
-      onSend={chat.onSend}
-      onStop={chat.onStop}
-      onRegenerate={chat.onRegenerate}
-      onRetry={chat.onRetry}
-      onEditSubmit={chat.onEditSubmit}
-    />
-  );
-}
-```
-
-| Opção | Tipo | Descrição |
-| --- | --- | --- |
-| `stream` | `AIChatStreamSource` | recebe `{ prompt, messages, signal, emit }`; devolve um `AsyncIterable` de chunks ou empurra por `emit` |
-| `initialMessages` | `readonly AIChatMessage[]` | transcrição inicial |
-| `model` | `string` | nome gravado nos turnos do assistente |
-| `onError` | `(error: unknown) => void` | todo erro do stream (abort não conta) |
-
-Um chunk é uma `string` ou `{ content?, reasoning? }`, sempre acrescentado. Retorna
-`messages`, `generating`, `setMessages` e os callbacks que casam com as props do
-`AIChat`. O turno em voo é abortado no unmount.
+Conduz o componente `AIChat` a partir de qualquer fonte de streaming. Referência completa
+em [Chat e IA](../components/chat.md#com-useaichatstream).
 
 ### Caixa de notificações — `useNotificationInbox`
 
-Estado local das notificações recebidas: mais nova primeiro, sem duplicar por `id`, com
-limite. Combina com o `NotificationCenter` de `tempest-react-native-sdk/ui`.
-
-```tsx
-import { Button, Text, View } from 'react-native';
-
-import { useNotificationInbox, type NotificationItem } from 'tempest-react-native-sdk/hooks';
-
-const WELCOME: NotificationItem[] = [{ id: 'welcome', title: 'Bem-vindo!', receivedAt: Date.now() }];
-
-function persist(items: readonly NotificationItem[]): void {
-  console.log('salvar', items.length);
-}
-
-export default function Inbox() {
-  const inbox = useNotificationInbox({ initialItems: WELCOME, limit: 50, onChange: persist });
-
-  return (
-    <View>
-      <Text>{inbox.unreadCount} não lidas</Text>
-      {inbox.items.map((item) => (
-        <Text key={item.id} onPress={() => inbox.markRead(item.id)}>
-          {item.read ? '' : '• '}
-          {item.title}
-        </Text>
-      ))}
-      <Button title="Marcar todas como lidas" onPress={inbox.markAllRead} />
-    </View>
-  );
-}
-```
-
-| Opção | Tipo | Padrão | Descrição |
-| --- | --- | --- | --- |
-| `initialItems` | `readonly NotificationItem[]` | `[]` | entradas iniciais (o que a API devolveu) |
-| `listenToServiceWorker` | `boolean` | `true` | só tem efeito no web |
-| `messageType` | `string` | `'tempest:notification'` | `type` aceito do service worker |
-| `limit` | `number` | `100` | as mais antigas saem além disso |
-| `onChange` | `(items) => void` | — | lugar de persistir a lista |
-
-Retorna `{ items, unreadCount, add, markRead, markUnread, markAllRead, remove, clear }`.
-
-!!! warning
-    Declare `onChange` fora do componente (ou com `useCallback`). Todos os handlers
-    dependem da identidade dele: uma arrow inline muda `add` e cia. a cada render, e um
-    `useEffect` que chama `add` passa a rodar em loop.
-
-!!! info "Diferença do web"
-    Android e iOS não têm service worker. Alimente a caixa com `add` a partir de um
-    listener do `expo-notifications` (veja `tempest-react-native-sdk/push`).
+Estado local das notificações recebidas (mais nova primeiro, sem duplicar, com limite).
+Referência completa em [Push](push.md#usenotificationinbox).
 
 ## Hooks do web que não existem aqui
 

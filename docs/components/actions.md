@@ -2,12 +2,13 @@
 
 Componentes de **ação** são onde a pessoa dispara algo: tocar num botão, escolher num menu,
 confirmar antes de apagar. A página reúne o gatilho direto (`Button`, `FloatingActionButton`,
-`CopyButton`), os botões de estado (`Toggle`, `ToggleGroup`, `SegmentedControl`), os menus
-de ações (`DropdownMenu`, `ContextMenu`) e o que cerca uma ação: painel ancorado
-(`Popover`), dica (`Tooltip`) e a confirmação antes de algo destrutivo (`ConfirmDialog`).
+`CopyButton`) e os botões de estado (`Toggle`, `ToggleGroup`, `SegmentedControl`). Os
+menus de ações (`DropdownMenu`, `ContextMenu`) e o que cerca uma ação — painel ancorado
+(`Popover`), dica (`Tooltip`) e a confirmação antes de algo destrutivo (`ConfirmDialog`) —
+estão documentados em [Overlays](overlay.md).
 
 ```tsx
-import { Button, ConfirmDialog, DropdownMenu } from 'tempest-react-native-sdk/ui';
+import { Button, CopyButton, SegmentedControl } from 'tempest-react-native-sdk/ui';
 ```
 
 O `/ui` não pede peer opcional; o `CopyButton` usa `expo-clipboard`, que está entre as
@@ -171,19 +172,24 @@ export function PixKey() {
 
 | Prop | Tipo | Default | Descrição |
 | --- | --- | --- | --- |
-| `value` | `string` | — | Texto copiado (obrigatório). |
-| `timeout` | `number` | `2000` | Quanto tempo o estado "copiado" dura, em ms. |
-| `children` | `ReactNode` | rótulo do `locale` | Rótulo próprio, nos dois estados. |
-| `locale` | `'pt-BR' \| 'en'` | `'en'` | Língua do rótulo padrão (`Copiar`/`Copiado` ou `Copy`/`Copied`). |
-| `onCopied` | `() => void` | — | Depois de uma cópia bem-sucedida. |
+| `value` | `string` | — | Texto escrito na área de transferência. |
+| `timeout` | `number` | `2000` | Tempo (ms) do estado "copiado". |
+| `children` | `ReactNode` | `'Copy'`/`'Copied'` | Rótulo fixo nos dois estados; sem ele, o texto alterna. |
+| `locale` | `'pt-BR' \| 'en'` | `'en'` | Idioma do rótulo padrão (`'pt-BR'` mostra "Copiar"/"Copiado"). |
+| `onCopied` | `() => void` | — | Chamado depois de uma escrita bem-sucedida. |
+| `style` | `StyleProp<ViewStyle>` | — | Estilo do botão. |
+
+Aceita também as `PressableProps` (menos `children` e `style`).
 
 !!! warning "O default é inglês"
-    Sem `children`, o rótulo padrão é `Copy`, mesmo com um `I18nProvider` em português.
-    Passe `locale="pt-BR"` num app em português.
+    Por paridade com o web, `locale` começa em `'en'`: sem `children`, o rótulo padrão é
+    `Copy`, mesmo com um `I18nProvider` em português. Passe `locale="pt-BR"` (ou um
+    `children`) num app em português.
 
 !!! info "Falha silenciosa"
     Se a escrita falhar (no web, fora de contexto seguro ou sem permissão), o botão
-    simplesmente não entra no estado "copiado" e `onCopied` não é chamado.
+    simplesmente não entra no estado "copiado" e `onCopied` não é chamado. O timer é limpo
+    no desmonte.
 
 ## `Toggle`
 
@@ -275,8 +281,10 @@ export function WeekdaysGroup() {
 
 ## `SegmentedControl`
 
-Troca entre visões da mesma tela (lista, quadro, agenda). É genérico no tipo do valor, então
-o TypeScript confere as opções.
+Troca entre visões da mesma tela (lista, quadro, agenda) — o "segmented control" do iOS,
+numa faixa horizontal de opções mutuamente exclusivas. Também serve como barra inferior do
+`AppShell`. É genérico no tipo do valor (`T extends string`), então o TypeScript estreita
+`value` e `onChange` para as suas opções.
 
 ```tsx
 import { useState } from 'react';
@@ -302,7 +310,7 @@ export function ViewSwitcher() {
 
 | Prop | Tipo | Default | Descrição |
 | --- | --- | --- | --- |
-| `options` | `{ value: T; label: string; icon?: ReactNode }[]` | — | Segmentos. |
+| `options` | `SegmentedControlOption<T>[]` | — | Segmentos: `{ value: T; label: string; icon?: ReactNode }`. |
 | `value` | `T` | — | Segmento ativo (controlado). |
 | `onChange` | `(value: T) => void` | — | Ao tocar num segmento. |
 | `disabled` | `boolean` | `false` | Desabilita o controle inteiro. |
@@ -316,239 +324,16 @@ Exposto como `tablist`, com cada segmento como `tab` e `selected` no ativo. Não
     No iOS, o `Select` de `/ios` com `presentation="segmented"` dá o controle segmentado
     do sistema.
 
-## `DropdownMenu`
+## Menus, `Popover`, `Tooltip` e `ConfirmDialog`
 
-Lista de ações secundárias ancorada a um gatilho — o "⋯" de uma linha. Escolher um item roda
-`onSelect` e fecha; uma entrada `checkbox` roda `onSelect` e **continua aberta**, para
-marcar duas opções seguidas.
+O que flutua por cima da tela ao redor de uma ação mora em [Overlays](overlay.md), com a
+referência completa de cada um:
 
-```tsx
-import { useState } from 'react';
-import { Button, DropdownMenu, Icon } from 'tempest-react-native-sdk/ui';
-
-export function RowActions() {
-  const [archived, setArchived] = useState(false);
-  return (
-    <DropdownMenu
-      trigger={<Button label="Ações" variant="secondary" />}
-      placement="bottom-end"
-      items={[
-        { type: 'label', id: 'title', label: 'Pedido #123' },
-        { type: 'item', id: 'edit', label: 'Editar', icon: <Icon name="pencil" size={16} />, onSelect: () => console.log('editar') },
-        { type: 'checkbox', id: 'archived', label: 'Arquivado', checked: archived, onSelect: () => setArchived((v) => !v) },
-        { type: 'separator', id: 'sep' },
-        { type: 'item', id: 'delete', label: 'Excluir', danger: true, onSelect: () => console.log('excluir') },
-      ]}
-    />
-  );
-}
-```
-
-| Prop | Tipo | Default | Descrição |
-| --- | --- | --- | --- |
-| `trigger` | `ReactElement` | — | Elemento que abre o menu; recebe `onPress`. |
-| `items` | `DropdownMenuEntry[]` | — | Entradas (veja abaixo). |
-| `placement` | `'bottom-start' \| 'bottom-end' \| 'top-start' \| 'top-end'` | `'bottom-start'` | Posição; inverte na vertical se faltar espaço. |
-| `portal` | `boolean` | — | Só paridade; o menu sempre flutua num `Modal`. |
-
-| Entrada | Campos |
-| --- | --- |
-| `{ type: 'item' }` | `id`, `label`, `onSelect`, `icon?`, `danger?`, `disabled?` |
-| `{ type: 'checkbox' }` | `id`, `label`, `checked`, `onSelect`, `icon?`, `disabled?` |
-| `{ type: 'separator' }` | `id` |
-| `{ type: 'label' }` | `id`, `label` |
-
-Fecha com toque fora, botão voltar (Android), Escape e Tab (web). No web, setas, Home/End,
-Enter e espaço navegam e ativam.
-
-## `ContextMenu`
-
-Menu aberto no ponto do toque: **toque longo** no celular, clique direito no web. Use para
-ações sobre um item (uma mensagem, uma foto), sem botão visível.
-
-```tsx
-import { ContextMenu, ThemedText } from 'tempest-react-native-sdk/ui';
-
-export function MessageWithMenu() {
-  return (
-    <ContextMenu
-      items={[
-        { label: 'Responder', onSelect: () => console.log('responder') },
-        { label: 'Copiar texto', onSelect: () => console.log('copiar') },
-        { separator: true },
-        { label: 'Apagar', danger: true, onSelect: () => console.log('apagar') },
-      ]}>
-      <ThemedText>Segure esta mensagem</ThemedText>
-    </ContextMenu>
-  );
-}
-```
-
-| Prop | Tipo | Default | Descrição |
-| --- | --- | --- | --- |
-| `items` | `ContextMenuItem[]` | — | `{ label, onSelect?, disabled?, danger? }` ou `{ separator: true }`. |
-| `children` | `ReactNode` | — | Área que abre o menu. |
-| `trigger` | `'contextmenu' \| 'click' \| 'both'` | `'contextmenu'` | Gesto do ponteiro; o toque sempre usa o toque longo. |
-| `longPressDelay` | `number` | `500` | Tempo do toque longo, em ms; `0` desliga. |
-| `viewportMargin` | `number` | `8` | Distância mínima da borda da janela, em px. |
-
-!!! info "Acessibilidade"
-    Leitores de tela não têm "ponto do toque": o `ContextMenu` expõe a ação de
-    acessibilidade `longpress`, que abre o menu logo abaixo do gatilho.
-
-!!! tip "Menu do sistema no iOS"
-    O `ContextMenu` de `/ui` é desenhado em JS. Para o menu de contexto do iOS, com a prévia
-    levantada, use o `ContextMenu` de `tempest-react-native-sdk/ios` (mesma API de `items`).
-
-!!! note "Duas formas de item"
-    O `DropdownMenu` usa entradas com `type` e `id`; o `ContextMenu` usa `{ label }` e
-    `{ separator: true }`, como no web. Não dá para reaproveitar a mesma lista nos dois.
-
-## `Popover`
-
-Painel flutuante com conteúdo livre, ancorado a um gatilho — filtros rápidos, uma ajuda
-mais longa. Inverte para o outro lado quando falta espaço e fica sempre dentro da janela.
-
-```tsx
-import { useState } from 'react';
-import { View } from 'react-native';
-import { Button, Popover, Switch } from 'tempest-react-native-sdk/ui';
-
-export function FiltersPopover() {
-  const [open, setOpen] = useState(false);
-  return (
-    <Popover trigger={<Button label="Filtros" variant="secondary" />} open={open} onOpenChange={setOpen} placement="bottom">
-      <View style={{ gap: 8 }}>
-        <Switch label="Só pendentes" />
-        <Button label="Aplicar" size="sm" onPress={() => setOpen(false)} />
-      </View>
-    </Popover>
-  );
-}
-```
-
-| Prop | Tipo | Default | Descrição |
-| --- | --- | --- | --- |
-| `trigger` | `ReactElement` | — | Recebe `onPress`, `aria-expanded` e `aria-controls`. |
-| `children` | `ReactNode` | — | Conteúdo do painel. |
-| `placement` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'bottom'` | Lado preferido. |
-| `open` / `defaultOpen` | `boolean` | — | Controlado / não controlado. |
-| `onOpenChange` | `(open: boolean) => void` | — | Ao abrir ou fechar. |
-| `closeOnEsc` | `boolean` | `true` | Fecha com Escape (web) e voltar (Android). |
-| `closeOnOutsideClick` | `boolean` | `true` | Fecha com toque fora. |
-
-## `Tooltip`
-
-Dica curta sobre um controle: **toque longo** no celular, hover ou foco no web.
-
-```tsx
-import { Button, Tooltip } from 'tempest-react-native-sdk/ui';
-
-export function HelpTooltip() {
-  return (
-    <Tooltip content="Copia o link público do relatório" placement="bottom">
-      <Button label="Copiar link" variant="ghost" />
-    </Tooltip>
-  );
-}
-```
-
-| Prop | Tipo | Default | Descrição |
-| --- | --- | --- | --- |
-| `content` | `ReactNode` | — | Texto da dica. |
-| `children` | `ReactElement` | — | Um único elemento tocável. |
-| `placement` | `'top' \| 'bottom' \| 'left' \| 'right'` | `'top'` | Posição. |
-| `openDelay` | `number` | `150` | Atraso no hover/foco (web), em ms. |
-| `disabled` | `boolean` | `false` | Desliga a dica sem mexer no gatilho. |
-
-!!! warning "Nada crítico na dica"
-    No celular, pouca gente descobre o toque longo. Nunca coloque numa tooltip algo que a
-    pessoa precisa saber para concluir a tarefa.
-
-!!! info "Diferença do web"
-    O balão é renderizado no fluxo, não num portal (`portal` é só paridade). O `Tooltip`
-    encadeia os handlers do filho, então um `onLongPress` do gatilho continua funcionando.
-
-## `ConfirmDialog`
-
-Pergunta de confirmação antes de uma ação, construída sobre o `Modal` (tamanho `sm`). Use
-`variant="danger"` para ações destrutivas.
-
-```tsx
-import { useState } from 'react';
-import { Button, ConfirmDialog } from 'tempest-react-native-sdk/ui';
-
-export function DeleteTask() {
-  const [open, setOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
-  async function remove() {
-    setLoading(true);
-    try {
-      await new Promise((resolve) => setTimeout(resolve, 800));
-      setOpen(false);
-    } finally {
-      setLoading(false);
-    }
-  }
-  return (
-    <>
-      <Button label="Excluir tarefa" onPress={() => setOpen(true)} />
-      <ConfirmDialog
-        open={open}
-        title="Excluir tarefa?"
-        description="Essa ação não pode ser desfeita."
-        variant="danger"
-        confirmLabel="Excluir"
-        loading={loading}
-        onConfirm={remove}
-        onCancel={() => setOpen(false)}
-      />
-    </>
-  );
-}
-```
-
-| Prop | Tipo | Default | Descrição |
-| --- | --- | --- | --- |
-| `open` | `boolean` | — | Visível ou não (controlado). |
-| `title` | `ReactNode` | — | A pergunta. |
-| `description` | `ReactNode` | — | Detalhe abaixo do título. |
-| `confirmLabel` / `cancelLabel` | `string` | `'Confirmar'` / `'Cancelar'` | Textos dos botões. |
-| `variant` | `'primary' \| 'danger'` | `'primary'` | `'danger'` pinta o botão de confirmar com o token de perigo. |
-| `confirmIcon` | `ReactNode` | — | Ícone antes do texto de confirmar. |
-| `loading` | `boolean` | `false` | Spinner no confirmar e todas as saídas bloqueadas. |
-| `hideCancel` | `boolean` | `false` | Um botão só, para aviso. |
-| `onConfirm` | `() => void \| Promise<void>` | — | Ao confirmar. |
-| `onCancel` | `() => void` | — | Ao cancelar, tocar fora, Escape ou voltar. |
-
-!!! warning "Com `loading`, o diálogo não fecha"
-    Enquanto `loading` é `true`, nem Cancelar, nem toque fora, nem Escape, nem o botão
-    voltar do Android chamam `onCancel`: cancelar no meio diria "cancelado" com a requisição
-    ainda rodando. Feche o diálogo você mesmo (`setOpen(false)`) quando a promessa
-    terminar — o `ConfirmDialog` não fecha sozinho depois do `onConfirm`.
-
-### Aviso informativo: um botão só
-
-```tsx
-import { ConfirmDialog } from 'tempest-react-native-sdk/ui';
-
-export function SessionExpired({ open, onClose }: { open: boolean; onClose: () => void }) {
-  return (
-    <ConfirmDialog
-      open={open}
-      title="Sua sessão expirou"
-      description="Entre de novo para continuar."
-      confirmLabel="OK"
-      hideCancel
-      onConfirm={onClose}
-      onCancel={onClose}
-    />
-  );
-}
-```
-
-Para vários diálogos empilhados ou abertos de fora do componente, veja `ModalsProvider` e
-`useModals` em `/ui`.
+- [`DropdownMenu`](overlay.md#dropdownmenu) — ações secundárias ancoradas a um gatilho (o "⋯").
+- [`ContextMenu`](overlay.md#contextmenu) — menu no ponto do toque longo (ou clique direito no web).
+- [`Popover`](overlay.md#popover) — painel com conteúdo livre ancorado a um gatilho.
+- [`Tooltip`](overlay.md#tooltip) — dica curta, nunca crítica.
+- [`ConfirmDialog`](overlay.md#confirmdialog) — confirmação antes de uma ação destrutiva.
 
 ## Fora do `/ui`
 

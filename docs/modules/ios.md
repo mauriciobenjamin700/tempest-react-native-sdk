@@ -612,6 +612,48 @@ export function ConfirmSheet({ visible, onClose }: { visible: boolean; onClose: 
     `maxHeight` dá lugar a `detents`, e `scrollable` não existe: coloque um `ScrollView` ou
     `FlatList` em `children` e dimensione o sheet com detents.
 
+### Com `BottomSheet` fora do iOS
+
+O `NativeSheet` só existe no iOS. Para a mesma tela no Android e no web, escolha com
+`Platform.OS` e caia no `BottomSheet` de `/animated`, que tem a mesma forma:
+
+```tsx
+import { useState } from 'react';
+import { Platform } from 'react-native';
+
+import { BottomSheet } from 'tempest-react-native-sdk/animated';
+import { NativeSheet, type NativeSheetDetent } from 'tempest-react-native-sdk/ios';
+import { Button, ThemedText } from 'tempest-react-native-sdk/ui';
+
+export function DetailsSheet() {
+  const [visible, setVisible] = useState(false);
+  const [detent, setDetent] = useState<NativeSheetDetent>('medium');
+  const close = () => setVisible(false);
+  const body = <ThemedText>Detalhes do pedido</ThemedText>;
+
+  return (
+    <>
+      <Button label="Detalhes" onPress={() => setVisible(true)} />
+      {Platform.OS === 'ios' ? (
+        <NativeSheet
+          visible={visible}
+          onClose={close}
+          title="Pedido #42"
+          detents={['medium', 'large', { fraction: 0.25 }]}
+          selectedDetent={detent}
+          onDetentChange={setDetent}>
+          {body}
+        </NativeSheet>
+      ) : (
+        <BottomSheet visible={visible} onClose={close} title="Pedido #42">
+          {body}
+        </BottomSheet>
+      )}
+    </>
+  );
+}
+```
+
 ### `normalizeDetents` e `DEFAULT_NATIVE_SHEET_DETENTS`
 
 `normalizeDetents(detents?)` é a função que o `NativeSheet` usa para limpar a prop
