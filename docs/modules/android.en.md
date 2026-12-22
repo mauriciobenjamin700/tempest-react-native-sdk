@@ -228,7 +228,8 @@ export function BirthdayField() {
 | `min` | `string` | — | Lower bound `YYYY-MM-DD` (`date` mode only). |
 | `max` | `string` | — | Upper bound `YYYY-MM-DD` (`date` mode only). |
 | `is24Hour` | `boolean` | device setting | 24-hour clock in `time` mode. Android-only extra. |
-| `placeholder` | `string` | `'Selecionar data'` / `'Selecionar horário'` | Label of the button shown while `value` is empty. Android-only extra. |
+| `placeholder` | `string` | `tempest.materialDatePicker.selectDate` / `.selectTime` (`'Selecionar data'` / `'Selecionar horário'`) | Label of the button shown while `value` is empty. Android-only extra. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the empty-state button. Android-only extra. See [i18n](i18n.md#how-sdk-components-pick-their-language). |
 | `required` | `boolean` | `false` | Marks the label as required. |
 | `disabled` | `boolean` | `false` | Disables the picker. |
 | `style` | `StyleProp<ViewStyle>` | — | Container style. |

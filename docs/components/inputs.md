@@ -154,8 +154,9 @@ export function NewPasswordField() {
 | --- | --- | --- | --- |
 | `showStrength` | `boolean` | `false` | Mostra o medidor de força abaixo do campo. |
 | `strength` | `0 \| 1 \| 2 \| 3 \| 4` | calculada | Força fixa, no lugar do cálculo automático. |
-| `strengthLabels` | tupla de 5 `string` | `Muito fraca` … `Excelente` | Rótulos por nível. |
-| `toggleLabels` | `{ show: string; hide: string }` | `Mostrar senha` / `Esconder senha` | Nome acessível do botão do olho. |
+| `strengthLabels` | tupla de 5 `string` | `tempest.password.strength0`–`4` (`Muito fraca` … `Excelente`) | Rótulos por nível. |
+| `toggleLabels` | `{ show: string; hide: string }` | `tempest.password.show` / `.hide` (`Mostrar senha` / `Esconder senha`) | Nome acessível do botão do olho. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos rótulos embutidos. Veja [i18n](../modules/i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma). |
 | `disabled` | `boolean` | `false` | Desabilita o campo e o botão. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Tamanho. |
 | `label`, `helperText`, `error`, `required`, `containerStyle`, `ref` | — | — | Iguais ao `Input`. |
@@ -203,7 +204,7 @@ export function OtpField() {
 
 ### `SearchBar`
 
-Campo de busca com lupa e botão de limpar (`Limpar busca`), que aparece enquanto há
+Campo de busca com lupa e botão de limpar (`tempest.searchBar.clear`, `Limpar busca`), que aparece enquanto há
 texto. É sempre controlado: passe `value` e `onChange`.
 
 ```tsx
@@ -230,7 +231,9 @@ export function ProductSearch() {
 | `onChange` | `(value: string) => void` | — | Novo texto (substitui `onChangeText`). |
 | `onClear` | `() => void` | — | Depois que o botão de limpar esvazia o campo. |
 | `fullWidth` | `boolean` | `false` | Ocupa a largura toda (sem o limite de 360 pt). |
-| `placeholder` | `string` | `'Buscar...'` | Texto do campo vazio. |
+| `placeholder` | `string` | `tempest.searchBar.placeholder` (`'Buscar...'`) | Texto do campo vazio. Sem ele, o campo se chama `tempest.searchBar.label` (`Buscar`). |
+| `clearLabel` | `string` | `tempest.searchBar.clear` (`'Limpar busca'`) | Nome do botão de limpar. Adição nativa. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos textos embutidos. Veja [i18n](../modules/i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma). |
 | `containerStyle` | `StyleProp<ViewStyle>` | — | Estilo do wrapper externo. |
 
 !!! tip "Debounce"
@@ -385,10 +388,12 @@ export function StatusFilter() {
 }
 ```
 
-!!! note "Rótulos em PT-BR"
-    `useOptionLabels` sempre devolve os rótulos em português (`'Todos'`,
-    `'— Não definido —'`), mesmo com um `I18nProvider` em outra língua. Para outro idioma,
-    passe o rótulo como segundo argumento de `withAllOption`/`withEmptyOption`.
+!!! note "Rótulos no idioma do provider"
+    `useOptionLabels()` lê `tempest.select.all` e `tempest.select.empty` do catálogo do
+    `I18nProvider`; sem a chave, responde com a tabela do SDK no idioma do provider
+    (`'Todos'` / `'— Não definido —'` em pt-BR, `'All'` / `'— Not set —'` em inglês).
+    `useOptionLabels('en')` força a tabela inglesa. `withAllOption`/`withEmptyOption`
+    chamadas sem rótulo continuam em pt-BR: passe `labels.all` / `labels.empty`.
 
 !!! tip "Variante nativa no iOS"
     `tempest-react-native-sdk/ios` exporta um `Select` com o picker SwiftUI de verdade
@@ -431,9 +436,11 @@ export function CityField() {
 | `value` | `string` | — | Valor escolhido (sempre controlado). |
 | `onChange` | `(value: string) => void` | — | Ao escolher uma opção. |
 | `filter` | `(option, query) => boolean` | substring sem acento | Filtro próprio. |
-| `emptyMessage` | `string` | `'Nenhuma opção encontrada'` | Texto sem resultado; `''` esconde. |
+| `emptyMessage` | `string` | `tempest.picker.empty` (`'Nenhuma opção encontrada'`) | Texto sem resultado; `''` esconde. |
 | `portal` | `boolean` | `true` | Só no web: lista num portal com `position: fixed`. |
-| `label`, `placeholder`, `helperText`, `error`, `disabled` | — | — | Como nos outros campos. |
+| `placeholder` | `string` | `tempest.picker.placeholder` (`'Selecione'`) | Texto do campo vazio. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos textos embutidos (`tempest.picker.*`, incluindo busca e fechar da folha nativa). Veja [i18n](../modules/i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma). |
+| `label`, `helperText`, `error`, `disabled` | — | — | Como nos outros campos. |
 
 ### `MultiSelect`
 
@@ -468,7 +475,7 @@ export function SkillsField() {
 | `value` | `string[]` | — | Valores escolhidos (sempre controlado). |
 | `onChange` | `(value: string[]) => void` | — | Nova lista. |
 | `maxItems` | `number` | — | Limite de itens. |
-| `options`, `filter`, `emptyMessage`, `portal` | — | — | Iguais ao `Combobox`. |
+| `options`, `filter`, `emptyMessage`, `portal`, `placeholder`, `locale` | — | — | Iguais ao `Combobox`. Os chips se chamam `tempest.picker.remove` (`Remover {label}`). |
 
 !!! warning "Sem `required`"
     `Combobox` e `MultiSelect` não têm a prop `required` (o `Select` tem). Para marcar o
@@ -676,9 +683,11 @@ export function PriceRange() {
 | `onChange` | `(value: RangeValue) => void` | — | Novo par. |
 | `formatValue` | `(value: RangeValue) => string` | `low – high` | Texto do badge. |
 | `min`, `max`, `step`, `label`, `helperText`, `aria-label`, `disabled` | — | — | Iguais ao `Slider`. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos nomes dos polegares. Veja [i18n](../modules/i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma). |
 
 Cada polegar é um elemento ajustável próprio, anunciado como `"<rótulo> (mínimo)"` e
-`"<rótulo> (máximo)"`.
+`"<rótulo> (máximo)"` (`tempest.rangeSlider.namedMin` / `.namedMax`; sem rótulo,
+`tempest.rangeSlider.min` / `.max`).
 
 ### `StepperInput`
 
@@ -703,7 +712,8 @@ export function QuantityField() {
 | `step` | `number` | `1` | Incremento por toque. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Tamanho. |
 | `format` | `(value: number) => string` | — | Formata o número exibido. |
-| `labels` | `{ decrement: string; increment: string }` | `Diminuir` / `Aumentar` | Nomes acessíveis dos botões. |
+| `labels` | `{ decrement?: string; increment?: string }` | `tempest.stepper.decrement` / `.increment` (`Diminuir` / `Aumentar`) | Nomes acessíveis dos botões. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos nomes dos botões. Veja [i18n](../modules/i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma). |
 | `label` | `ReactNode` | — | Rótulo acima. |
 | `disabled` | `boolean` | `false` | Desabilita tudo. |
 
@@ -771,7 +781,7 @@ export function AgendaCalendar() {
 | `month` / `onMonthChange` | `Date` / `(month: Date) => void` | — | Mês visível controlado. |
 | `minDate` / `maxDate` | `Date` | — | Limites inclusivos. |
 | `weekStartsOn` | `0 \| 1` | `0` | Domingo ou segunda. |
-| `locale` | `string` | `'pt-BR'` | Nomes de dia e mês. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Nomes de dia e mês (`Intl`) e os botões `tempest.calendar.previous` / `.next`. Veja [i18n](../modules/i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma). |
 
 ### `DatePicker`
 
@@ -822,8 +832,9 @@ export function MeetingField() {
 | `onChange` | `(value: string) => void` | — | Novo valor. |
 | `mode` | `'date' \| 'datetime-local' \| 'time' \| 'month'` | `'date'` | O que escolher. |
 | `min` / `max` | `string` | — | `YYYY-MM-DD` (ou `YYYY-MM` no modo `month`). |
-| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Formato exibido e rótulos. |
-| `placeholder`, `disabled` | — | — | Texto vazio / desabilita. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Formato exibido e rótulos (`tempest.datePicker.*`, mais os do `Calendar` e do `TimePicker`, que recebem a prop crua e assim também leem o catálogo). Veja [i18n](../modules/i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma). |
+| `placeholder` | `string` | `tempest.datePicker.placeholder` (`'Selecionar'`) | Texto do campo vazio. |
+| `disabled` | `boolean` | `false` | Desabilita. |
 | `label`, `helperText`, `error` | `string` | — | Rótulo, ajuda e erro. |
 | `wrapperStyle` | `StyleProp<ViewStyle>` | — | Estilo do wrapper (web `wrapperClassName`). |
 
@@ -868,7 +879,7 @@ export function PeriodFilter() {
 | `presets` | `readonly DateRangePreset[]` | — | Botões de atalho. |
 | `preset` | `string \| null` | — | Id do atalho ativo (para destacar). |
 | `withTime` | `boolean` | `false` | Seletores de hora e minuto. |
-| `locale` | `string` | `'pt-BR'` | Nomes, atalhos e horas. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Nomes, atalhos (`tempest.dateRange.*`), horas e botões de mês (`tempest.calendar.*`). Veja [i18n](../modules/i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma). |
 
 !!! tip "Dois meses num celular"
     O default `numberOfMonths={2}` empilha duas grades. Numa tela de celular, `1` costuma
@@ -911,7 +922,7 @@ export function OpeningTime() {
 | `onChange` | `(value: string) => void` | — | Nova hora. |
 | `minuteStep` | `number` | `5` | Granularidade dos minutos. |
 | `use12Hours` | `boolean` | `false` | Coluna 1–12 e AM/PM (ainda emite 24 h). |
-| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Rótulos das colunas (inglês para `en`/`en-*`). |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Rótulos das colunas (`tempest.timePicker.*`). Veja [i18n](../modules/i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma). |
 | `label`, `helperText`, `disabled` | — | — | Rótulo, ajuda e desabilitado. |
 
 ## Outros campos
@@ -953,8 +964,9 @@ export function DeliveryReceipt() {
 | `onBegin` / `onEnd` | `() => void` / `(dataUrl: string) => void` | — | Início e fim de cada traço; `onEnd` recebe um data URL SVG. |
 | `onEmptyChange` | `(isEmpty: boolean) => void` | — | Quando a superfície fica vazia ou deixa de estar. |
 | `showActions` | `boolean` | `true` | Botões Limpar e Desfazer. |
-| `clearLabel` / `undoLabel` | `string` | `'Limpar'` / `'Desfazer'` | Texto dos botões. |
-| `label` | `string` | `'Assinatura'` | Nome acessível. |
+| `clearLabel` / `undoLabel` | `string` | `tempest.signaturePad.clear` / `.undo` (`'Limpar'` / `'Desfazer'`) | Texto dos botões. |
+| `label` | `string` | `tempest.signaturePad.label` (`'Assinatura'`) | Nome acessível. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos rótulos embutidos. Veja [i18n](../modules/i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma). |
 | `disabled` | `boolean` | `false` | Bloqueia o desenho. |
 | `ref` | `Ref<SignaturePadHandle>` | — | `clear`, `undo`, `isEmpty`, `toSVG`, `toDataURL`, `toBlob`. |
 
