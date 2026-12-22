@@ -101,6 +101,13 @@ export async function runWithRetry<T>(
  */
 export class QueryClient {
   private readonly cache = new Map<string, QueryEntry>();
+  /**
+   * The fetch that replaced an aborted one, keyed by the aborted fetch's
+   * controller. Recorded when the abort happens, so the aborted fetch's
+   * callers still get the replacement after it has settled and left
+   * `entry.promise`.
+   */
+  private readonly replacements = new WeakMap<AbortController, Promise<unknown>>();
   readonly defaultOptions: DefaultOptions;
 
   /**
@@ -237,7 +244,8 @@ export class QueryClient {
    * the key stale, and joining it would install that old answer as fresh. The
    * aborted fetch never writes to the cache, and its callers (`fetchQuery`,
    * `useQuery`) are handed the result of the fetch that replaced it rather
-   * than an `AbortError`.
+   * than an `AbortError` — even when the replacement settled first, since it
+   * is recorded at abort time.
    *
    * @param entry - The cache entry.
    * @param cancelRefetch - Abort and restart an in-flight fetch.
@@ -247,7 +255,8 @@ export class QueryClient {
     if (entry.promise && !cancelRefetch) return entry.promise;
     const queryFn = entry.queryFn;
     if (!queryFn) return entry.promise ?? Promise.resolve(entry.state.data);
-    entry.controller?.abort();
+    const previous = entry.controller;
+    previous?.abort();
     const controller = new AbortController();
     entry.controller = controller;
     const defaults = this.defaultOptions.queries ?? {};
@@ -255,7 +264,7 @@ export class QueryClient {
     const retryDelay = entry.options?.retryDelay ?? defaults.retryDelay;
     this.write(entry, { fetchStatus: 'fetching' });
     const replacement = (): Promise<unknown> | undefined =>
-      controller.signal.aborted && entry.promise !== promise ? entry.promise : undefined;
+      controller.signal.aborted ? this.replacements.get(controller) : undefined;
     const promise: Promise<unknown> = runWithRetry(() => queryFn({ queryKey: entry.key, signal: controller.signal }), retry, retryDelay, controller.signal)
       .then((data) => {
         if (!controller.signal.aborted) {
@@ -275,6 +284,7 @@ export class QueryClient {
         if (entry.promise === promise) entry.promise = undefined;
         this.scheduleGc(entry);
       });
+    if (previous) this.replacements.set(previous, promise);
     entry.promise = promise;
     return promise;
   }

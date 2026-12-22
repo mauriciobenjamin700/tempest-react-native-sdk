@@ -60,4 +60,25 @@ describe('QueryClient — invalidateQueries during an in-flight fetch (#93)', ()
     expect(client.getQueryState(['items']).status).toBe('success');
     unsubscribe();
   });
+
+  test('hands the aborted fetch callers the replacement even when it settled first', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const first = deferred<string>();
+    let calls = 0;
+    const queryFn = jest.fn(async () => {
+      calls += 1;
+      return calls === 1 ? first.promise : 'fresh';
+    });
+    const unsubscribe = client.subscribe(['items'], () => undefined);
+
+    const initial = client.fetchQuery({ queryKey: ['items'], queryFn });
+    await Promise.resolve();
+    await client.invalidateQueries({ queryKey: ['items'] });
+    expect(client.getQueryData(['items'])).toBe('fresh');
+    first.resolve('stale');
+
+    await expect(initial).resolves.toBe('fresh');
+    expect(client.getQueryData(['items'])).toBe('fresh');
+    unsubscribe();
+  });
 });
