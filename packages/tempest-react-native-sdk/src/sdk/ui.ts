@@ -44,7 +44,14 @@ export {
 export { Center, type CenterAxis, type CenterProps } from '../shared/components/ui/Center';
 export { Checkbox, type CheckboxProps } from '../shared/components/ui/Checkbox';
 export { Collapsible, type CollapsibleProps } from '../shared/components/ui/Collapsible';
-export { Divider, type DividerProps, type DividerSpacing } from '../shared/components/ui/Divider';
+export {
+  Divider,
+  type DividerAlign,
+  type DividerOrientation,
+  type DividerProps,
+  type DividerSpacing,
+  type DividerVariant,
+} from '../shared/components/ui/Divider';
 export { EmptyState, type EmptyStateProps } from '../shared/components/ui/EmptyState';
 export { ErrorState, type ErrorStateProps } from '../shared/components/ui/ErrorState';
 export { ErrorText, type ErrorTextProps } from '../shared/components/ui/ErrorText';

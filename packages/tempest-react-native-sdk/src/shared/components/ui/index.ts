@@ -41,7 +41,14 @@ export {
 export { Center, type CenterAxis, type CenterProps } from './Center';
 export { Checkbox, type CheckboxProps } from './Checkbox';
 export { Collapsible, type CollapsibleProps } from './Collapsible';
-export { Divider, type DividerProps, type DividerSpacing } from './Divider';
+export {
+  Divider,
+  type DividerAlign,
+  type DividerOrientation,
+  type DividerProps,
+  type DividerSpacing,
+  type DividerVariant,
+} from './Divider';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { ErrorState, type ErrorStateProps } from './ErrorState';
 export { ErrorText, type ErrorTextProps } from './ErrorText';
