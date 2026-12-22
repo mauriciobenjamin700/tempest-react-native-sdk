@@ -3,7 +3,12 @@ import { COMMON_MESSAGES } from './messages/common';
 import { CONFIRM_DIALOG_MESSAGES } from './messages/confirmDialog';
 import { COPY_BUTTON_MESSAGES } from './messages/copyButton';
 import { TEMPEST_MESSAGES_EN } from './messages/en';
+import { ERROR_PAGE_MESSAGES } from './messages/errorPage';
 import { ERROR_STATE_MESSAGES } from './messages/errorState';
+import { MAINTENANCE_PAGE_MESSAGES } from './messages/maintenancePage';
+import { NOT_FOUND_PAGE_MESSAGES } from './messages/notFoundPage';
+import { PERMISSION_PAGE_MESSAGES } from './messages/permissionPage';
+import { PROFILE_PAGE_MESSAGES } from './messages/profilePage';
 import { TEMPEST_MESSAGES_PT_BR } from './messages/ptBR';
 import { SHARE_MESSAGES } from './messages/share';
 import type { TempestTableLocale } from './tempestLocale';
@@ -19,7 +24,12 @@ export const COMPONENT_TABLES = [
   COMMON_MESSAGES,
   CONFIRM_DIALOG_MESSAGES,
   COPY_BUTTON_MESSAGES,
+  ERROR_PAGE_MESSAGES,
   ERROR_STATE_MESSAGES,
+  MAINTENANCE_PAGE_MESSAGES,
+  NOT_FOUND_PAGE_MESSAGES,
+  PERMISSION_PAGE_MESSAGES,
+  PROFILE_PAGE_MESSAGES,
   SHARE_MESSAGES,
 ] as const;
 
