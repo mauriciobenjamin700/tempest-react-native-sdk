@@ -43,17 +43,33 @@ export type CreateTicketEventStreamOptions<T> = TicketEventStreamSource &
 const RETRIABLE_STATUSES: ReadonlySet<number> = new Set([0, 408, 425, 429]);
 
 /**
+ * Raised when `POST <prefix>/ticket` answers without a usable `ticket`. Kept a
+ * `TypeError` for compatibility, but told apart from the raw `TypeError`
+ * `fetch` throws on a network failure: a malformed answer is a backend
+ * contract problem no backoff fixes.
+ */
+class TicketResponseError extends TypeError {
+  override name = 'TicketResponseError';
+}
+
+/**
  * Whether a failure to obtain a ticket is worth another attempt: a network
  * failure, a timeout, `408`, `425`, `429` or a `5xx`. A `401` or `403` is a
  * session decision no backoff fixes.
  *
  * Reads the native `HttpError` shape (`status`, `isNetworkError`,
- * `isTimeoutError`) instead of the web SDK `ApiError`.
+ * `isTimeoutError`) instead of the web SDK `ApiError`. A raw `TypeError` also
+ * counts as a network failure: `createApiClient` rethrows the original `fetch`
+ * error (`TypeError: Network request failed`) instead of an `HttpError`, the
+ * same classification the native transport applies. A ticket response without
+ * a `ticket` string is the exception and stops the stream.
  *
  * @param error - What the ticket request threw.
  * @returns Whether to schedule a reconnect.
  */
 export function isRetriableTicketError(error: unknown): boolean {
+  if (error instanceof TicketResponseError) return false;
+  if (error instanceof TypeError) return true;
   if (typeof error !== 'object' || error === null) return false;
   const { status, isNetworkError, isTimeoutError } = error as {
     status?: unknown;
@@ -78,7 +94,7 @@ export function ticketStreamUrl(source: TicketEventStreamSource): () => Promise<
   return async () => {
     const response = await client.post<SseTicketResponse>(`${prefix}/ticket`);
     if (typeof response?.ticket !== 'string' || response.ticket === '') {
-      throw new TypeError(
+      throw new TicketResponseError(
         `createTicketEventStream: POST ${prefix}/ticket returned no "ticket" string.`
       );
     }
