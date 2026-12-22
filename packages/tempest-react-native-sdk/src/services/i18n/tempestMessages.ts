@@ -1,10 +1,13 @@
+import { APP_BAR_MESSAGES } from './messages/appBar';
 import { COMMON_MESSAGES } from './messages/common';
 import { CONFIRM_DIALOG_MESSAGES } from './messages/confirmDialog';
 import { COPY_BUTTON_MESSAGES } from './messages/copyButton';
 import { TEMPEST_MESSAGES_EN } from './messages/en';
 import { ERROR_STATE_MESSAGES } from './messages/errorState';
 import { LIGHTBOX_MESSAGES } from './messages/lightbox';
+import { NAVIGATION_RAIL_MESSAGES } from './messages/navigationRail';
 import { TEMPEST_MESSAGES_PT_BR } from './messages/ptBR';
+import { SIDEBAR_MESSAGES } from './messages/sidebar';
 import type { TempestTableLocale } from './tempestLocale';
 
 /**
@@ -14,11 +17,14 @@ import type { TempestTableLocale } from './tempestLocale';
  * Internal: exported for the catalog tests, not from a public subpath.
  */
 export const COMPONENT_TABLES = [
+  APP_BAR_MESSAGES,
   COMMON_MESSAGES,
   CONFIRM_DIALOG_MESSAGES,
   COPY_BUTTON_MESSAGES,
   ERROR_STATE_MESSAGES,
   LIGHTBOX_MESSAGES,
+  NAVIGATION_RAIL_MESSAGES,
+  SIDEBAR_MESSAGES,
 ] as const;
 
 type TableKey<T> = T extends { 'pt-BR': infer R } ? keyof R & string : never;
