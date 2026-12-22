@@ -58,7 +58,8 @@ npx expo run:android   # ou: npx expo run:ios / eas build --profile development
     O Expo Go só traz os módulos nativos que vêm com ele, e o ONNX Runtime não é um deles.
     No Expo Go o subpath **continua importando e empacotando** (o runtime é carregado só no
     primeiro uso), as funções puras (`softmax`, `nms`, `letterbox`…) funcionam, mas criar uma
-    tarefa lança `OrtRuntimeUnavailableError`.
+    tarefa rejeita com `ModelLoadError` (que também casa com
+    `instanceof OrtRuntimeUnavailableError`).
 
 ### Saber antes se o runtime está lá
 
@@ -187,7 +188,9 @@ export async function loadBundledModel(): Promise<Detector> {
     O SDK lê o mapa de metadados do modelo (`names`, `task`, `imgsz`) **dos bytes**. Quando o
     modelo vem de um caminho, os bytes não passam pelo SDK, e o mapa fica vazio: os rótulos
     caem para o preset COCO (se o modelo tiver 80 classes) ou para `class_0`, `class_1`…
-    Passe `metadata` (como acima) ou `labels` para resolver.
+    Passe `metadata` (como acima) ou `labels` para resolver. Um `Classifier` carregado assim
+    com `normalization: 'auto'` cai em `'imagenet'` e avisa uma vez com `console.warn` em
+    build de desenvolvimento.
 
 ### Opções da sessão
 
@@ -451,7 +454,8 @@ O envelope `ClassificationResults` traz:
     Um tensor preparado diferente do treino só piora as predições, em silêncio. Se o modelo
     acerta pouco, leia `clf.normalization` e `clf.appliesSoftmax` primeiro. Lembre que um
     modelo carregado **por caminho** não tem metadados lidos, então `'auto'` cai em
-    `'imagenet'`; passe `metadata` ou `normalization` explicitamente.
+    `'imagenet'` (com um `console.warn` único em desenvolvimento); passe `metadata` ou
+    `normalization` explicitamente.
 
 ```tsx
 import { Classifier } from 'tempest-react-native-sdk/vision';
@@ -586,15 +590,21 @@ a lista.
 
 ## Erros
 
-Todo erro de modelo, imagem ou inferência estende `OrtVisionError`. A falta do runtime é
-`OrtRuntimeUnavailableError`, que **não** é subclasse: ela é compartilhada com o
-[`/tabular`](tabular.md) e significa que o binário não tem o runtime.
+Todo erro de modelo, imagem ou inferência estende `OrtVisionError`, e todo `name` é uma
+string literal (`error.name === 'ModelLoadError'` sobrevive à minificação do build de
+release).
+
+A falta do runtime segue o mesmo contrato do web e do [`/tabular`](tabular.md): carregar um
+modelo sem ele rejeita com `ModelLoadError`, com a `OrtRuntimeUnavailableError` em `cause`.
+O `instanceof OrtRuntimeUnavailableError` segue essa `cause`, então as duas checagens
+funcionam. Só os carregadores de baixo nível (`loadOrtRuntime`, `toFloat32Tensor`,
+`session.tensor`) lançam a `OrtRuntimeUnavailableError` direto.
 
 | Erro | Quando |
 | --- | --- |
-| `OrtRuntimeUnavailableError` | `onnxruntime-react-native` não instalado ou ausente do binário (Expo Go). |
-| `ModelLoadError` | Download do modelo falhou, ou o runtime rejeitou o modelo ou um provider. |
-| `InferenceError` | O runtime falhou ao executar; o grafo não tem entradas. |
+| `OrtRuntimeUnavailableError` | `onnxruntime-react-native` não instalado ou ausente do binário (Expo Go). Lançada por `loadOrtRuntime`; nas tarefas, vem como `cause` de um `ModelLoadError`. |
+| `ModelLoadError` | Download do modelo falhou, o runtime rejeitou o modelo ou um provider, o `head` não é suportado, ou o runtime falta. |
+| `InferenceError` | O runtime falhou ao executar; o grafo não tem entradas ou saídas; a saída não veio no resultado; o classificador não produziu probabilidades. |
 | `ImageLoadError` | Pixels inválidos, tamanho errado, URI no lugar de pixels, `Mask` com tamanho errado. |
 | `LabelMapError` | Preset desconhecido ou número de rótulos diferente do modelo. |
 | `NoDetectionsError` | Nada encontrado com `raiseOnEmpty: true`. |
@@ -636,9 +646,9 @@ export async function safeDetect(frame: PixelData) {
 }
 ```
 
-!!! warning "Dois casos ainda lançam `Error` genérico"
-    Um `head` diferente de `'yolo'`/`'yolo-seg'` e um modelo sem saídas lançam `Error`, não
-    uma subclasse de `OrtVisionError`. Mantenha um ramo final para `Error`.
+!!! tip "Teste `OrtRuntimeUnavailableError` antes de `ModelLoadError`"
+    Um runtime ausente casa com as duas classes. Na ordem acima, o ramo do runtime vem
+    primeiro; invertido, ele nunca seria alcançado.
 
 ## Referência: o que mais o subpath exporta
 
@@ -668,5 +678,5 @@ Os blocos que as tarefas usam por dentro também são públicos, para pipelines 
 - `predict()` recebe **pixels** (`PixelData` ou `RGBImage`), nunca um URI.
 - O modelo vem de URL (baixado, com cache só em memória), caminho local (passe `metadata`
   ou `labels`) ou bytes.
-- Erros de visão estendem `OrtVisionError`; a falta do runtime é
-  `OrtRuntimeUnavailableError`.
+- Erros de visão estendem `OrtVisionError`; a falta do runtime é um `ModelLoadError` que
+  também casa com `instanceof OrtRuntimeUnavailableError`.

@@ -109,6 +109,22 @@ export function useEdgePackage(url: string): LoadedEdgePackage | null {
 | `providers` | `readonly string[]` | `['cpu']` | Providers da rota ONNX. |
 | `warmup` | `boolean` | `true` | Uma inferência descartável na criação (rota ONNX). |
 | `sessionOptions` | `Record<string, unknown>` | — | Repassado ao `InferenceSession.create`. |
+| `requestInit` | `RequestInit` | — | Opções do `fetch` (`headers`, `credentials`) enviadas em **toda** requisição do carregamento: manifesto, bytes do modelo e o download do preditor. Um `requestInit` dentro de `cache` vence para os bytes do modelo. |
+
+Um modelo num endpoint autenticado:
+
+```tsx
+import { loadEdgePackage } from 'tempest-react-native-sdk/tabular';
+
+export async function loadPrivateModel(token: string) {
+  return loadEdgePackage('https://api.exemplo.com/models/risk', {
+    requestInit: { headers: { Authorization: `Bearer ${token}` } },
+  });
+}
+```
+
+Uma falha de rede (`TypeError: Network request failed`) em qualquer requisição do
+carregamento chega como `ModelFetchError`, com o erro original em `cause`.
 
 O retorno, `LoadedEdgePackage`:
 
@@ -266,11 +282,13 @@ ou os bytes.
 | `providers` | `readonly string[]` | `['cpu']` (`DEFAULT_TABULAR_PROVIDERS`) | O provider `cpu` implementa os operadores `ai.onnx.ml` do scikit-learn. |
 | `warmup` | `boolean` | `true` | Roda uma linha de zeros na criação; falhas do aquecimento são ignoradas. |
 | `sessionOptions` | `Record<string, unknown>` | — | Repassado ao `InferenceSession.create`. |
+| `requestInit` | `RequestInit` | — | Opções do `fetch` usadas quando `source` é URL. Ignorado para caminho e bytes. |
 
 O `info` (`TabularPredictorInfo`) descreve o grafo: `inputName`, `numFeatures` (ou `null`
 quando o grafo não declara), `outputNames`, `labelOutput`, `probabilityOutput`,
-`isClassifier` e `providers`. `warmUp()` roda o aquecimento manualmente e `dispose()` libera
-a sessão nativa.
+`isClassifier` e `providers`. `warmup()` roda o aquecimento manualmente (a mesma grafia das
+tarefas do `/vision` e da opção `warmup`; `warmUp()` continua como alias `@deprecated`) e
+`dispose()` libera a sessão nativa.
 
 O que o preditor resolve por você:
 
@@ -282,9 +300,9 @@ O que o preditor resolve por você:
 - **Saída ZipMap** (sequência de mapas) é reportada com a flag de export que a corrige.
 
 !!! warning "Sem runtime, `create()` lança `ModelLoadError`"
-    Diferente do `/vision`, a falta do `onnxruntime-react-native` aqui chega como
+    Como no `/vision` e no web, a falta do `onnxruntime-react-native` chega como
     `ModelLoadError`, com o `OrtRuntimeUnavailableError` no `cause` e a sugestão de exportar
-    com `compact=True`.
+    com `compact=True`. `error instanceof OrtRuntimeUnavailableError` também é `true`.
 
 ## `useTabularPredictor`: num componente
 
@@ -327,7 +345,7 @@ export function RiskWidget() {
 | `status` | `'idle' \| 'loading' \| 'ready' \| 'error'` | Onde está o carregamento. |
 | `error` | `Error \| null` | Por que falhou. |
 | `isReady` | `boolean` | Pronto para `predict`. |
-| `predict(rows)` | `Promise<TabularPrediction>` | Lança se chamado antes de pronto: use `isReady`. |
+| `predict(rows)` | `Promise<TabularPrediction>` | Rejeita com `PredictorNotReadyError` se chamado antes de pronto: use `isReady`. |
 | `reload()` | `() => void` | Carrega de novo, por exemplo depois de uma falha. |
 
 !!! tip "Declare a fonte fora do render"
@@ -386,9 +404,10 @@ Todos estendem `TabularError` e têm `name` literal, que sobrevive à minificaç
 
 | Erro | Quando |
 | --- | --- |
-| `ModelFetchError` | Manifesto ou modelo não baixa, manifesto inválido, integridade não bate, pacote sem `.tmc` pedido como compacto. |
+| `ModelFetchError` | Manifesto ou modelo não baixa (inclusive falha de rede), manifesto inválido, integridade não bate, pacote sem `.tmc` pedido como compacto. |
 | `ModelIntegrityUnavailableError` | Há `sha256` a conferir e nem `expo-crypto` nem `crypto.subtle` estão disponíveis. Estende `ModelFetchError`. |
-| `ModelLoadError` | O runtime falta ou rejeitou o modelo. |
+| `ModelLoadError` | O runtime falta (então também casa com `instanceof OrtRuntimeUnavailableError`) ou rejeitou o modelo. |
+| `PredictorNotReadyError` | `predict` do `useTabularPredictor` chamado antes de o modelo carregar. Só no nativo: o web lança `Error`. |
 | `UnsupportedGraphError` | O runtime não tem kernels para os operadores do grafo (um build reduzido sem `ai.onnx.ml`). |
 | `CompactFormatError` | Os bytes não são um `.tmc` ou usam layout mais novo. |
 | `FeatureShapeError` | Lote vazio, linhas de larguras diferentes ou número de colunas errado. |

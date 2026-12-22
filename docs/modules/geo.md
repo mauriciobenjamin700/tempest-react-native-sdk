@@ -24,14 +24,15 @@ npx expo install expo-location
 
 | Dependência | Para quê | Opcional? |
 | --- | --- | --- |
-| `expo-location` | `useGeolocation`, `usePositionTracker`, `createPositionTracker` | Sim no `package.json`, mas **obrigatória para importar `/geo`** (veja o aviso) |
+| `expo-location` | `useGeolocation`, `usePositionTracker`, `createPositionTracker` | Sim: só esses três a usam, e ela é carregada no primeiro uso |
 | `react-native-svg` | `TrajectoryMap`, `LiveRouteMap`, `LiveRouteMapLegend` | Não: peer obrigatória do SDK |
 | `react-native-gesture-handler` | arrastar o `LiveRouteMap` | Não: peer obrigatória do SDK |
 
-!!! warning "`expo-location` é carregada ao importar o subpath"
-    O ponto de entrada `/geo` importa `expo-location` no topo do módulo. Mesmo que você só
-    use `haversineKm` ou `estimateTravel`, a peer precisa estar instalada, senão o Metro
-    falha ao empacotar.
+!!! info "`expo-location` só é carregada quando você lê a posição"
+    O `/geo` não importa `expo-location` no topo do módulo: um app que só usa `haversineKm`,
+    `estimateTravel` ou o casamento com ruas empacota e roda sem ela. Sem a peer,
+    `useGeolocation` e o tracker reportam `POSITION_UNAVAILABLE` com uma mensagem que traz o
+    `npx expo install expo-location`.
 
 As mensagens de permissão ficam no config plugin do `expo-location`, no `app.json`:
 
@@ -326,25 +327,32 @@ SDK web: `{ loading, error, coords, timestamp }`.
 | --- | --- | --- | --- |
 | `enableHighAccuracy` | `boolean` | `false` | `Accuracy.High` em vez de `Accuracy.Balanced` |
 | `maximumAge` | `number` (ms) | — | Aceita a última posição conhecida até essa idade antes de ler de novo |
-| `timeout` | `number` (ms) | — | Desiste da leitura única depois disso (erro código `3`) |
+| `timeout` | `number` (ms) | — | Desiste da leitura única depois disso (`POSITION_TIMEOUT`) |
 | `watch` | `boolean` | `false` | Acompanha a posição em vez de ler uma vez |
 | `disabled` | `boolean` | `false` | Desliga o hook sem desmontar |
 
 `coords` tem `latitude`, `longitude`, `accuracy`, `altitude`, `altitudeAccuracy`,
-`heading` e `speed` — todos exceto latitude/longitude podem ser `null`. `error.code` é
-`1` (permissão negada), `2` (posição indisponível) ou `3` (timeout).
+`heading` e `speed` — todos exceto latitude/longitude podem ser `null`. `error.code` é um
+`GeolocationErrorCode`, o mesmo tipo do `PositionTrackerError.code`; compare com as
+constantes:
+
+| Constante | Valor | Quando |
+| --- | --- | --- |
+| `POSITION_PERMISSION_DENIED` | `1` | Permissão negada |
+| `POSITION_UNAVAILABLE` | `2` | Posição indisponível, ou `expo-location` não instalada |
+| `POSITION_TIMEOUT` | `3` | A leitura única passou do `timeout` |
 
 ```tsx
 import { Linking, Text } from 'react-native';
 
-import { useGeolocation } from 'tempest-react-native-sdk/geo';
+import { POSITION_PERMISSION_DENIED, useGeolocation } from 'tempest-react-native-sdk/geo';
 import { Button } from 'tempest-react-native-sdk/ui';
 
 export function WhereAmI() {
   const { loading, error, coords } = useGeolocation({ enableHighAccuracy: true, timeout: 10_000 });
 
   if (loading) return <Text>Localizando…</Text>;
-  if (error?.code === 1) {
+  if (error?.code === POSITION_PERMISSION_DENIED) {
     return <Button label="Abrir ajustes" onPress={() => void Linking.openSettings()} />;
   }
   if (error) return <Text>Não foi possível ler a posição: {error.message}</Text>;
@@ -375,7 +383,8 @@ export function LiveSpeed() {
 
 !!! info "Diferença do web"
     O navegador pede permissão sozinho; aqui o hook chama
-    `requestForegroundPermissionsAsync` antes de ler, e a recusa vira o código `1`.
+    `requestForegroundPermissionsAsync` antes de ler, e a recusa vira
+    `POSITION_PERMISSION_DENIED`.
     `coords.accuracy` pode ser `null` (o web sempre informa). Só há permissão de primeiro
     plano: o `watch` para de receber atualizações com o app em segundo plano.
 
@@ -436,6 +445,9 @@ export function RunScreen() {
 | --- | --- | --- | --- |
 | `POSITION_PERMISSION_DENIED` | `1` | O usuário negou a permissão | Não: o tracker para; chame `start()` de novo depois que o usuário liberar |
 | `POSITION_UNAVAILABLE` | `2` | Sinal perdido ou falha do aparelho | Sim: o watch continua e a próxima leitura volta o status para `'tracking'` |
+| `POSITION_UNAVAILABLE` | `2` | `expo-location` não instalada | Não: instale a peer e gere o app de novo |
+
+O tracker nunca reporta `POSITION_TIMEOUT`: um watch não tem prazo.
 
 !!! warning "Opções são lidas uma vez"
     O hook lê as opções na montagem. Trocar `minDistanceKm` no meio da gravação não tem
@@ -981,13 +993,14 @@ export function LiveOnRoads({ vehicle }: { vehicle: TrackPoint }) {
 
 ## Recapitulando
 
-- `/geo` precisa de `expo-location` instalada (o subpath a importa no topo); mapas usam
-  `react-native-svg` e `react-native-gesture-handler`. Tudo roda no Expo Go.
+- `expo-location` só é carregada quando você lê a posição; as funções puras funcionam sem
+  ela. Mapas usam `react-native-svg` e `react-native-gesture-handler`. Tudo roda no Expo Go.
 - Matemática pura e offline: `haversineKm`, `pathLengthKm`, `bearingDeg`, `boundingBox`,
   `expandBounds`, `estimateTravel`. Rede só no `createOSRMBackend`, com URL sua.
 - `useGeolocation` lê a posição; `usePositionTracker` / `createPositionTracker` gravam a
-  trajetória. Erros são objetos `{ code, message }`: `1` é recusa (terminal), `2` é sinal
-  perdido (recupera sozinho).
+  trajetória. Erros são objetos `{ code, message }`: `POSITION_PERMISSION_DENIED` (terminal),
+  `POSITION_UNAVAILABLE` (sinal perdido, recupera sozinho) e, só no hook,
+  `POSITION_TIMEOUT`.
 - `TrajectoryMap` desenha a trajetória; `LiveRouteMap` + `LiveRouteMapLegend` acompanham
   uma viagem ao vivo. Dentro de `ScrollView`, use `panEnabled={false}`.
 - `createRoadGraph` + `matchToRoads` (trajeto pronto) ou `createRoadMatcher` / `roads`

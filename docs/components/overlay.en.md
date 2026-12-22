@@ -593,7 +593,9 @@ is still returned).
     If the app uses `AppProviders` from `tempest-react-native-sdk`, it already mounts a
     `ToastProvider` at `bottom-center` and `useToast` works on every screen. With only
     `TempestProvider`, mount your own. Outside a provider, `useToast()` throws
-    `Error('useToast must be used inside a <ToastProvider>')`.
+    `MissingProviderError` (from `tempest-react-native-sdk/ui`), with `hook: 'useToast'`,
+    `provider: 'ToastProvider'` and the message `useToast must be used inside a <ToastProvider>`.
+    On the web it is a plain `Error` with the same message.
 
     The mounted `ToastProvider` takes its props from the `toast` prop of `AppProviders`
     (`position` stays `bottom-center` unless you pass another). To drop the colored
