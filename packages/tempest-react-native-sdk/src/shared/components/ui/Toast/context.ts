@@ -39,6 +39,12 @@ export type ToastOptions = {
   iconLabel?: string;
   /** Text alignment of title and description. Default `"start"`. */
   align?: ToastAlign;
+  /**
+   * Whether this toast draws the 4px colored left accent of its variant.
+   * Overrides the provider's `showAccentBorder`; when off, the left border
+   * matches the other sides (1px, `colors.border`).
+   */
+  showAccentBorder?: boolean;
 };
 
 /** A toast as stored by the provider, with defaults resolved. */
