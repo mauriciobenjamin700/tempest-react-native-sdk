@@ -3,9 +3,10 @@
  * `tempest-react-sdk/vision` (vendored `ort-vision-sdk-web`). Catch it to
  * handle any vision failure uniformly.
  *
- * A missing `onnxruntime-react-native` is reported as
- * `OrtRuntimeUnavailableError`, which is not a subclass: it is shared with
- * `/tabular` and means the binary lacks the runtime, not that a model failed.
+ * Loading a model without `onnxruntime-react-native` rejects with
+ * {@link ModelLoadError}, as on the web and in `/tabular`, with the shared
+ * `OrtRuntimeUnavailableError` as `cause`; `instanceof
+ * OrtRuntimeUnavailableError` follows that `cause`, so it matches too.
  * `FusionError` is not ported because `DetectClassify` is not.
  *
  * Every class sets `name` to a **literal** string, like `/tabular` and

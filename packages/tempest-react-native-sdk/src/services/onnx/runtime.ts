@@ -21,6 +21,9 @@ import type { OrtRuntime } from './types';
 /** npm name of the runtime this module loads. */
 export const ORT_PACKAGE = 'onnxruntime-react-native';
 
+/** How deep {@link OrtRuntimeUnavailableError}'s `instanceof` follows `cause`. */
+const MAX_CAUSE_DEPTH = 8;
+
 /**
  * The runtime could not be loaded.
  *
@@ -28,11 +31,41 @@ export const ORT_PACKAGE = 'onnxruntime-react-native';
  * binding is not in the binary — the case in Expo Go, which only ships the
  * native modules bundled with it. The message names both fixes; the original
  * failure is kept as `cause`.
+ *
+ * Thrown as is by the low-level loaders ({@link ortRuntime},
+ * {@link loadOrtRuntime}, the tensor helpers). Loading a model reports it the
+ * way the web SDK does: `/vision` tasks and `OrtSession.create` reject with
+ * the vision `ModelLoadError`, `TabularPredictor.create` with the tabular
+ * `ModelLoadError`, each with this error as `cause`. `instanceof` follows that
+ * `cause` chain, so `error instanceof OrtRuntimeUnavailableError` is `true` for
+ * both wrappers too, and either check works for "the binary lacks the runtime".
  */
 export class OrtRuntimeUnavailableError extends Error {
   constructor(message: string, options?: ErrorOptions) {
     super(message, options);
     this.name = 'OrtRuntimeUnavailableError';
+  }
+
+  /**
+   * Match a real instance, or an error whose `cause` chain holds one.
+   *
+   * Only this exact class widens the check; a subclass keeps the ordinary
+   * prototype test.
+   *
+   * @param value The left operand of `instanceof`.
+   * @returns Whether `value` reports a missing runtime.
+   */
+  static [Symbol.hasInstance](value: unknown): boolean {
+    const isOwn = (candidate: unknown): boolean =>
+      Function.prototype[Symbol.hasInstance].call(this, candidate);
+    if (this !== OrtRuntimeUnavailableError) return isOwn(value);
+    let current: unknown = value;
+    for (let depth = 0; depth <= MAX_CAUSE_DEPTH; depth += 1) {
+      if (isOwn(current)) return true;
+      if (typeof current !== 'object' || current === null || !('cause' in current)) return false;
+      current = (current as { cause?: unknown }).cause;
+    }
+    return false;
   }
 }
 

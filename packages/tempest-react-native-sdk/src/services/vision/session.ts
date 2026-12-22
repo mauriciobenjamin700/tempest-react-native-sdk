@@ -25,7 +25,7 @@ import {
   writeCachedModel,
 } from '../onnx/modelStore';
 import { ortRuntime } from '../onnx/runtime';
-import type { OrtInferenceSession, OrtTensor } from '../onnx/types';
+import type { OrtInferenceSession, OrtRuntime, OrtTensor } from '../onnx/types';
 import { InferenceError, ModelLoadError } from './exceptions';
 import { type DeclaredShape, declaredShapesFrom } from './graph';
 import { readModelMetadata } from './metadata';
@@ -141,6 +141,27 @@ async function resolveSource(
 }
 
 /**
+ * Load the runtime, reporting a missing one as a load failure of this module.
+ *
+ * Same contract as `/tabular` and as the web SDK: loading a model without the
+ * runtime is a {@link ModelLoadError}. The original message, which names the
+ * fix, is kept.
+ *
+ * @returns The runtime.
+ * @throws {ModelLoadError} When `onnxruntime-react-native` or its native
+ *   binding is missing; the `OrtRuntimeUnavailableError` is the `cause`.
+ */
+function loadRuntime(): OrtRuntime {
+  try {
+    return ortRuntime();
+  } catch (error) {
+    throw new ModelLoadError(error instanceof Error ? error.message : String(error), {
+      cause: error,
+    });
+  }
+}
+
+/**
  * A loaded ONNX model.
  *
  * Tasks own one each; build one directly to drive a model none of the tasks
@@ -168,12 +189,13 @@ export class OrtSession {
    * @param model URL, local path or bytes — see {@link ModelSource}.
    * @param options Providers, cache, metadata and session options.
    * @returns The session.
-   * @throws {OrtRuntimeUnavailableError} When `onnxruntime-react-native` or its
-   *   native binding is missing.
-   * @throws {ModelLoadError} When the model cannot be downloaded or loaded.
+   * @throws {ModelLoadError} When the model cannot be downloaded or loaded,
+   *   or when `onnxruntime-react-native` or its native binding is missing — then
+   *   with the `OrtRuntimeUnavailableError` as `cause`, and matching
+   *   `instanceof OrtRuntimeUnavailableError`.
    */
   static async create(model: ModelSource, options: OrtSessionOptions = {}): Promise<OrtSession> {
-    const runtime = ortRuntime();
+    const runtime = loadRuntime();
     const cacheName =
       options.cache === true ? DEFAULT_MODEL_CACHE : options.cache ? options.cache : null;
     const source = await resolveSource(model, cacheName, options.requestInit);
