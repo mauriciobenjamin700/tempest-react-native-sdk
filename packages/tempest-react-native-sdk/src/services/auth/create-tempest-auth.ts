@@ -1,5 +1,10 @@
 import type { StorageAdapter } from '../../storage/types';
-import { createApiClient, type ApiClient, type ApiClientConfig } from '../http';
+import {
+  createApiClient,
+  type ApiClient,
+  type ApiClientConfig,
+  type RequestAuthContext,
+} from '../http';
 import { TempestApiError } from '../http/errors';
 import { SessionSupersededError } from './with-session';
 import {
@@ -211,6 +216,31 @@ export function createTempestAuth<TUser, TCredentials = { email: string; passwor
     return false;
   };
 
+  /**
+   * Whether a refresh failure means the auth server never gave a usable
+   * answer, so the session may still be valid: a network error (`TypeError`
+   * or an error flagged `isNetworkError`), a timeout or abort
+   * (`TimeoutError`/`AbortError`, or the status-`0` {@link TempestApiError}
+   * the client raises on timeout), `408`, `429` or any `5xx`. Anything else —
+   * a `4xx` such as `400`/`404`/`422`, an {@link InvalidAuthResponseError}, an
+   * unexpected error — is a definitive rejection.
+   *
+   * @param error - What the refresh rejected with.
+   * @returns `true` when the session should survive the failure.
+   */
+  const isTransientRefreshError = (error: unknown): boolean => {
+    if (error instanceof InvalidAuthResponseError) return false;
+    if (error instanceof TempestApiError) {
+      const { status } = error;
+      return status === 0 || status === 408 || status === 429 || status >= 500;
+    }
+    if (error instanceof TypeError) return true;
+    if (error instanceof Error && (error.name === 'AbortError' || error.name === 'TimeoutError')) {
+      return true;
+    }
+    return (error as { isNetworkError?: boolean } | null)?.isNetworkError === true;
+  };
+
   const redeemRefresh = async (commitToken: boolean): Promise<{ token: string; refreshToken?: string }> => {
     const expectedEpoch = sessionEpoch;
     const currentRefresh = await readRefreshToken();
@@ -258,7 +288,7 @@ export function createTempestAuth<TUser, TCredentials = { email: string; passwor
       if (
         expectedEpoch === sessionEpoch &&
         !(error instanceof SessionSupersededError) &&
-        shouldClearOnRefreshError(error)
+        !isTransientRefreshError(error)
       ) {
         await clearLocalSession('refresh-failed');
       }
@@ -270,16 +300,63 @@ export function createTempestAuth<TUser, TCredentials = { email: string; passwor
     }
   };
 
+  /**
+   * The session epoch and request token whose last refresh attempt failed
+   * transiently (see {@link isTransientRefreshError}), or `null`.
+   * `createApiClient` calls `onUnauthorized` whenever the refresh after a
+   * `401` rejects, whatever the cause; reading this marker there keeps the
+   * session when the refresh never got a usable answer from the auth server,
+   * so only a definitive refresh rejection ends it, and the request surfaces
+   * its original `401`. A later successful refresh clears the marker (#93).
+   *
+   * The token tells the two `onUnauthorized` paths apart: after a failed
+   * refresh the context carries the token the failed refresh started from,
+   * while a replay that got `401` carries the fresh token an earlier refresh
+   * installed. So a legit `401` on a replay still ends the session even when
+   * a concurrent refresh (started from an older token) failed transiently in
+   * the same epoch.
+   */
+  let transientRefresh: { epoch: number; token: string | null } | null = null;
+
+  /**
+   * The client's `refresh` hook: runs {@link performRefresh} and records a
+   * transient failure in {@link transientRefresh} before rethrowing it.
+   *
+   * @param context - Credentials of the request whose `401` triggered the
+   *   refresh.
+   */
+  const refreshForClient = async (context: RequestAuthContext): Promise<void> => {
+    const expectedEpoch = sessionEpoch;
+    try {
+      await performRefresh();
+      transientRefresh = null;
+    } catch (error) {
+      if (
+        expectedEpoch === sessionEpoch &&
+        !(error instanceof SessionSupersededError) &&
+        isTransientRefreshError(error)
+      ) {
+        transientRefresh = { epoch: sessionEpoch, token: context.token };
+      }
+      throw error;
+    }
+  };
+
   const api = createApiClient({
     baseURL,
     prefix,
     fetcher,
     getToken,
     getSessionEpoch: () => sessionEpoch,
-    refresh: async () => {
-      await performRefresh();
-    },
-    onUnauthorized: () => {
+    refresh: refreshForClient,
+    onUnauthorized: (_response, context) => {
+      if (
+        transientRefresh !== null &&
+        context.epoch === transientRefresh.epoch &&
+        context.token === transientRefresh.token
+      ) {
+        return;
+      }
       if (getToken() !== null) {
         void clearLocalSession('unauthorized');
       }

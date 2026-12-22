@@ -6,7 +6,10 @@ import type { WebRtcMediaStreamLike } from '../../../services/webrtc/runtimeType
 
 /** Props of {@link MediaStreamView}. */
 export interface MediaStreamViewProps {
-  /** The stream to show; `null` renders nothing. */
+  /**
+   * The stream to show; `null` renders nothing (or `fallback`, when the
+   * library is missing) without loading `react-native-webrtc`.
+   */
   stream: WebRtcMediaStreamLike | null;
   /** Flip the picture horizontally — what a front-camera self view expects. Default `false`. */
   mirror?: boolean;
@@ -16,8 +19,8 @@ export interface MediaStreamViewProps {
   zOrder?: number;
   /**
    * Rendered instead when `react-native-webrtc` is not in the binary (Expo
-   * Go). Without it the view throws `WebRtcUnavailableError`, so the missing
-   * setup surfaces in development.
+   * Go). Without it the view throws `WebRtcUnavailableError` once it has a
+   * stream to show, so the missing setup surfaces in development.
    */
   fallback?: ReactNode;
   /** Layout style; give the view a size, the native surface has none of its own. */
@@ -33,7 +36,7 @@ export interface MediaStreamViewProps {
  *
  * @param props - See {@link MediaStreamViewProps}.
  * @returns The native video surface, the fallback, or `null` without a stream.
- * @throws {WebRtcUnavailableError} When the library is missing and no `fallback` was given.
+ * @throws {WebRtcUnavailableError} When the library is missing, a `stream` was given and no `fallback`.
  *
  * @example
  * <MediaStreamView stream={peer.streams.cam} style={{ flex: 1 }} />
@@ -48,8 +51,8 @@ export function MediaStreamView({
   testID,
 }: MediaStreamViewProps): ReactNode {
   if (fallback !== undefined && !isWebRtcAvailable()) return fallback;
-  const { RTCView } = webRtcRuntime();
   if (stream === null) return null;
+  const { RTCView } = webRtcRuntime();
   return (
     <RTCView
       streamURL={stream.toURL()}

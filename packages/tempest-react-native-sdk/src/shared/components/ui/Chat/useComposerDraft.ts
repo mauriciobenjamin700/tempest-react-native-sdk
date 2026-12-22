@@ -34,6 +34,31 @@ export interface ComposerDraft {
 }
 
 /**
+ * Sends `text` through `onSend` and routes a rejection (or a synchronous
+ * throw) to `onError` instead of re-throwing, so a fire-and-forget caller never
+ * leaves an unhandled rejection behind. The single send path shared by the
+ * composer field and the one-tap entry points (suggestions).
+ *
+ * @param onSend - The app's send handler.
+ * @param text - The text to send.
+ * @param onError - Receives the failure; when absent the failure is dropped.
+ * @returns `true` when `onSend` resolved, `false` when it failed.
+ */
+export async function sendDraft(
+  onSend: (text: string) => void | Promise<void>,
+  text: string,
+  onError?: (error: unknown) => void
+): Promise<boolean> {
+  try {
+    await onSend(text);
+    return true;
+  } catch (error) {
+    onError?.(error);
+    return false;
+  }
+}
+
+/**
  * Draft state, imperative handle and submit logic of a chat composer.
  *
  * The draft clears only when `onSend` resolves; a rejection keeps it and goes
@@ -72,10 +97,7 @@ export function useComposerDraft({
     if (!text || busy || blocked) return;
     setBusy(true);
     try {
-      await onSend(text);
-      setValue('');
-    } catch (error) {
-      onError?.(error);
+      if (await sendDraft(onSend, text, onError)) setValue('');
     } finally {
       setBusy(false);
     }

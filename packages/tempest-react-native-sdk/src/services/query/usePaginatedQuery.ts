@@ -2,13 +2,17 @@ import { useState } from 'react';
 
 import { hashKey, type QueryKey } from './client/hashKey';
 import { keepPreviousData, useQuery, type UseQueryOptions } from './client/useQuery';
-import type { OffsetPage, OffsetParams } from './pagination';
+import type { OffsetPage, OffsetParams, PageFetchContext } from './pagination';
 
 /** Options of `usePaginatedQuery`. */
 export interface UsePaginatedQueryOptions<T>
   extends Omit<UseQueryOptions<OffsetPage<T>>, 'queryKey' | 'queryFn' | 'select' | 'placeholderData'> {
   queryKey: QueryKey;
-  queryFn: (params: OffsetParams) => Promise<OffsetPage<T>> | OffsetPage<T>;
+  /**
+   * Fetches one page. The second argument carries the query's `AbortSignal`,
+   * kept out of `params` so `params` can still go to `api.get(path, { params })`.
+   */
+  queryFn: (params: OffsetParams, context: PageFetchContext) => Promise<OffsetPage<T>> | OffsetPage<T>;
   /** First page when uncontrolled. Default `1`. */
   initialPage?: number;
   /** Controlled page; pair with `onPageChange`. */
@@ -72,13 +76,13 @@ export function usePaginatedQuery<T>(options: UsePaginatedQueryOptions<T>): UseP
   const query = useQuery<OffsetPage<T>>({
     ...queryOptions,
     queryKey: [...queryKey, { page: pageNumber, pageSize, sizeParam, orderBy, ascending }],
-    queryFn: () => {
+    queryFn: ({ signal }) => {
       const params: OffsetParams = { page: pageNumber, [sizeParam]: pageSize };
       if (orderBy) {
         params.order_by = orderBy;
         params.ascending = ascending;
       }
-      return queryFn(params);
+      return queryFn(params, { signal });
     },
     placeholderData: keepPreviousData,
   });

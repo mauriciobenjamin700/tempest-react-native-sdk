@@ -142,6 +142,20 @@ describe('PixCheckout', () => {
     expect(view.queryByTestId('pix-checkout-code')).toBeNull();
   });
 
+  test('draws the QR from br_code when no Base64 image came (OpenPix)', async () => {
+    const { getByRole, getByTestId } = await render(
+      <PixCheckout charge={charge({ qr_code_base64: null, qr_code_image_url: 'https://img.example/qr.png' })} />
+    );
+    const symbol = getByRole('image', { name: 'QR code do Pix' });
+    expect(symbol.props.source).toBeUndefined();
+    expect(getByTestId('pix-checkout-code')).toHaveTextContent(charge().br_code ?? '');
+  });
+
+  test('draws the QR from br_code instead of a malformed Base64 image', async () => {
+    const { getByRole } = await render(<PixCheckout charge={charge({ qr_code_base64: 'x" onerror="alert(1)' })} />);
+    expect(getByRole('image', { name: 'QR code do Pix' }).props.source).toBeUndefined();
+  });
+
   test('qrImageSource rejects malformed Base64', () => {
     expect(qrImageSource('not base64!')).toBeNull();
     expect(qrImageSource(`data:image/png;base64,${PNG}`)).toBe(`data:image/png;base64,${PNG}`);

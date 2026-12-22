@@ -24,6 +24,7 @@ export {
 } from '../services/geo/types';
 export {
   createOSRMBackend,
+  RoutingError,
   type OSRMBackendOptions,
   type RoutingBackend,
 } from '../services/geo/routing';

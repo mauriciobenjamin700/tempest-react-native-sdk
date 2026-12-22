@@ -4,6 +4,7 @@ import { useStyles } from '../../../hooks/useStyles';
 import { renderTextChildren } from '../../../utils/renderTextChildren';
 
 import { EmptyState } from '../EmptyState';
+import { sendDraft } from '../Chat/useComposerDraft';
 import { AIChatComposer } from './AIChatComposer';
 import { AIChatJumpButton, AIChatSuggestions, AIChatThinking } from './AIChatThreadExtras';
 import { AIChatTurn } from './AIChatTurn';
@@ -40,7 +41,9 @@ export {
  * "jump to latest" button otherwise. The start and end of a generation are
  * announced with `AccessibilityInfo.announceForAccessibility` (the native
  * counterpart of the web `useAnnounce` live region). Divergences: assistant
- * text is plain (no Markdown yet), and `showLineNumbers` is ignored.
+ * text is plain (no Markdown yet), and `showLineNumbers` is ignored. A tapped
+ * suggestion goes through the composer's send path, so its failure reaches
+ * `onSendError` too.
  */
 export function AIChat({
   messages,
@@ -110,7 +113,7 @@ export function AIChat({
                 />
               ))}
           {showSuggestions ? (
-            <AIChatSuggestions suggestions={suggestions} strings={strings} onPick={(text) => void onSend?.(text)} />
+            <AIChatSuggestions suggestions={suggestions} strings={strings} onPick={(text) => void (onSend && sendDraft(onSend, text, onSendError))} />
           ) : null}
           {pending && !streaming ? <AIChatThinking strings={strings} /> : null}
         </ScrollView>

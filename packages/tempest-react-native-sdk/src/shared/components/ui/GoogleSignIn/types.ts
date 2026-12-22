@@ -23,7 +23,7 @@ export type GoogleSignInProps = {
   clientId: GoogleClientId;
   /** Fired with the ID token on success. */
   onSuccess: (credential: OAuthCredential) => void | Promise<void>;
-  /** Fired with a normalized error. Closing the browser is not an error. */
+  /** Fired with a normalized error, including an `onSuccess` that throws. Closing the browser is not an error. */
   onError?: (error: OAuthError) => void;
   /** Locale of Google's consent screen (sent as `hl`). */
   locale?: string;

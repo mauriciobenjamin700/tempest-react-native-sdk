@@ -59,6 +59,12 @@ export type CursorParams = {
   ascending?: boolean;
 };
 
+/** Second argument of the `queryFn` of `useCursorQuery` and `usePaginatedQuery`. */
+export interface PageFetchContext {
+  /** Aborts when the fetch is no longer wanted. Pass it to `api.get(path, { params, signal })`. */
+  signal: AbortSignal;
+}
+
 /**
  * Type guard for an {@link OffsetPage} envelope.
  *

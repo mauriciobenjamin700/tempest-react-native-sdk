@@ -11,15 +11,61 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `xAxisFormatter`, `tooltipLabelFormatter`, `referenceLines` (extending the Y domain) and `seriesStyle` on cartesian charts (`AreaChart`, `BarChart`, `LineChart`), plus `loading` and `emptyState` states across all five charts (`Area`, `Bar`, `Line`, `Pie`, `Radar`) in `tempest-react-native-sdk/charts`, with `tempest.charts.*` i18n keys. (#89)
 - `DateRangePicker` presets (`presets`, `preset`, `RELATIVE_RANGE_PRESETS`, `PRESET_LABEL_KEYS`, `resolveDateRangePreset`), `onChange(range, { preset })` detail argument, `withTime` hour/minute controls localized via `Intl`, and `tempest.dateRange.*` i18n keys in `tempest-react-native-sdk/ui`. (#86)
 - Expandable rows (`renderExpanded`, controlled `expandedKeys` + `onExpandedChange` union `DataListExpandProps`) and declarative `formatCell(value, format, locale)` helper in `tempest-react-native-sdk/ui` (`DataList`), with `tempest.dataTable.details` / `tempest.dataTable.expandRow` i18n keys. (#87)
+- `PushTokenUnavailableError` in `tempest-react-native-sdk/push`, thrown by `ExpoPushClient.subscribe` when no push token can be obtained (Expo Go on Android, simulator, missing `projectId`), with the original failure on `cause`. (#93)
 - `LiveRouteMap` and `LiveRouteMapLegend` (with road snapping, pan gesture via `react-native-gesture-handler`, marker panels, stale/visited/badge/emphasis states, scale bar and ETA announcements) in `tempest-react-native-sdk/geo`. (#77)
+- `tempest-react-native-sdk/forms` also exports `formatCPF`, `formatPhone` and `FormatPhoneOptions` (the same functions as `/utils`), so every form mask is importable from one entry. (#94)
+- `RoutingError` in `tempest-react-native-sdk/geo`, with `status`, OSRM `code` and `cause`, rejected by `createOSRMBackend` on HTTP errors, missing routes and network failures. (#95)
+- `PageFetchContext` in `tempest-react-native-sdk/query`: the `{ signal }` passed as the second argument of the `useCursorQuery` / `usePaginatedQuery` `queryFn`. (#93)
+- `FieldError.types` and the `MultipleFieldErrors` type in `tempest-react-native-sdk/forms`, filled by `zodResolver` with `criteriaMode: 'all'`. (#94)
+- `UrlState<T>` in `tempest-react-native-sdk/router`, the state type of `useUrlState` with boolean defaults widened to `boolean`. (#94)
+- `FilterRouteParams`, `FiltersToSearchParamsOptions` and the `{ format: 'object' }` option of `filtersToSearchParams` in `tempest-react-native-sdk/ui`, for the Expo Router params object. (#94)
+- `StorageAdapter.persistent` (optional): `false` on `createMemoryStorage()` and on the in-memory fallback of `createExpoStorage()`, `true` on AsyncStorage, omitted means persistent. (#93)
 
-### Fixed
+### Changed
 
-- Close an open `LiveRouteMap` marker panel on Android hardware/gesture back (`BackHandler`) via `onMarkerOpenChange(null)` before letting back navigate away.
+- **Breaking:** `usePushSubscription().subscribe` / `unsubscribe` no longer reject after setting `error`: they resolve once settled and expose the failure on `error` only, so `void push.subscribe()` no longer raises an unhandled rejection. (#95)
+- **Breaking:** `ExpoPushClient.subscribe` rejects with `PushTokenUnavailableError` (original failure on `cause`) when the OS cannot hand out a push token, instead of the raw error. (#93)
+- **Breaking:** `createTicketEventStream` now reconnects when the ticket request fails on the network: `isRetriableTicketError` treats the raw `fetch` `TypeError` rethrown by `createApiClient` as retriable, while a ticket response without a `ticket` still stops at `status: "error"`. (#93)
+- **Breaking:** `useCursorQuery` drops a `fetchNextPage` batch that lands after the cached pages were refetched or replaced instead of appending it (duplicates/holes), and aborts it on unmount; `useCursorQuery` and `usePaginatedQuery` now pass `{ signal }` (new `PageFetchContext` type) as the second argument of `queryFn`. (#93)
+- **Breaking:** `useFormContext()` is typed `UseFormReturn<T> | null`, matching what it returns outside a `FormProvider`; callers that relied on the non-null type now have to handle `null`. (#94)
+- **Breaking:** `formState.isValid` no longer starts `true`: like react-hook-form, the form is validated silently (no error shown) on mount and after every value change, so `disabled={!isValid}` keeps an empty required form from being sent. (#94)
+- **Breaking:** `CodeBlock` passes its `locale` (default `"pt-BR"`) to the copy button, so the region name and the button no longer mix Portuguese and English. (#95)
 
 ### Deprecated
 
+- `formatCpf` in `tempest-react-native-sdk/utils` is now an alias of `formatCPF` (identical output); use `formatCPF`. (#94)
 - `LineChartProps.stack` is deprecated (kept optional for backwards compatibility within 0.x, matching the web SDK where `LineChart` ignores `stack`). (#89)
+
+### Fixed
+
+- Close an open `LiveRouteMap` marker panel on Android hardware/gesture back (`BackHandler`) via `onMarkerOpenChange(null)` before letting back navigate away. (#91)
+- `createTempestAuth` no longer ends the session when a request gets `401` and the refresh fails transiently (network error, timeout/abort, `408`, `429` or 5xx); any other refresh failure (`400`, `401`, `403`, `404`, `422`, `InvalidAuthResponseError`, …) signs out, and the request surfaces its original `401`. A `401` on the replay with a fresh token still ends the session even when a concurrent refresh failed transiently. (#93)
+- `TempestApiError` now keeps `retryAfter` from the `Retry-After` header, so `respectRetryAfter` applies to 429/503 retries in `createApiClient`. (#93)
+- `QueryClient.invalidateQueries` aborts and restarts a fetch already in flight for an observed key instead of joining it, so a response sent before the change is no longer cached as fresh; callers of the aborted fetch get the refetch result, even when it settled before the aborted one. (#93)
+- `useMutation` returns stable `mutate`/`mutateAsync` that run the latest options, and an error thrown by `onSuccess`/`onSettled` no longer calls `onError` after a successful write nor runs `onSettled` twice; it rejects `mutateAsync` and becomes the mutation `error`. An error thrown by `onError` no longer skips `onSettled`, and the mutation `error` is the same error that rejects `mutateAsync`. (#93)
+- `useDelete` and `useDeleteMany` remove the `oneQueryKey` of each deleted record from the query cache (failed ids in `useDeleteMany` stay cached). (#93)
+- `createStore` persistence keeps a `setState` made before hydration finished (it no longer clobbers the stored state before it is read nor gets overwritten by it), and `persist.onFinishHydration` registered after hydration runs the listener right away; concurrent `persist.rehydrate()` calls share one hydration. (#93)
+- `ExpoPushClient.subscribe` rolls the device registration back (`unregisterForNotificationsAsync`) and clears the subscribed flag when `onSubscribe` fails on a device that was not subscribed before the call, so the device no longer receives push the backend never stored while the client reports not subscribed; an already-subscribed device (re-subscribe on launch) keeps its registration when the backend call fails transiently. (#93)
+- `createOfflineSync` no longer reports `persisted: true` when the outbox only lives in memory: `StorageAdapter` gains an optional `persistent` flag (`false` on `createMemoryStorage()` and on the `createExpoStorage()` in-memory fallback, `true` on AsyncStorage; omitted means persistent) that drives `SyncState.persisted`. (#93)
+- `useNotificationInbox` reads `onChange` through a ref, so an inline callback keeps `add` / `markRead` / `remove` / ... stable and an effect depending on `add` no longer loops ("Maximum update depth exceeded"). (#93)
+- `createPeerMesh` now emits the `reconnecting` and `failed` states `MeshState` already declared: `reconnecting` (`"ice_disconnected"`) while no link is up and one is `disconnected`, `failed` (detail: the peer id) when the last link's connection fails, and `onNotice("link_failed")` for every failed link instead of dropping it silently. (#93)
+- `validateCNPJ`, `formatCNPJ`, `unmask` and `CNPJInput` in `tempest-react-native-sdk/forms` accept the alphanumeric CNPJ (IN RFB 2.229/2024, e.g. `12.ABC.345/01DE-35`), case-insensitively, keeping letters upper-cased in the mask; `CNPJInput` now opens the text keyboard with `autoCapitalize="characters"`. Numeric CNPJs validate as before. (#94)
+- `pixKeyType` and `normalizePixKey` in `tempest-react-native-sdk/br` recognize an alphanumeric CNPJ key (`12.ABC.345/01DE-35`, normalized upper-case to `12ABC34501DE35`) with the same rules as `validateCNPJ`. (#94)
+- `zodResolver` with `criteriaMode: 'all'` keeps the first issue as `type`/`message` and lists every issue of the field in the new `FieldError.types` (`MultipleFieldErrors`, exported from `tempest-react-native-sdk/forms`), instead of overwriting the error with the last issue. (#94)
+- `zodResolver` files a schema-level issue (empty path) under `errors.root`, the key `setError('root', ...)` writes, instead of `errors._root`; `validateForm` keeps `_root` (web SDK parity). (#94)
+- `useViaCEP` clears `data` when `lookup` rejects an invalid CEP, instead of keeping the previous address next to the error. (#94)
+- `reverseGeocode(coord, { uf })` in `tempest-react-native-sdk/br` falls back to the nearest municipality of that `uf` when the point is inside none of its polygons, instead of a nationwide search that could answer with another state. (#94)
+- `PixCheckout` in `tempest-react-native-sdk/payments` draws the QR on the device from `br_code` with `QRCode` when the charge has no well-formed `qr_code_base64` (OpenPix), like the web SDK, instead of showing only the copia-e-cola line. (#94)
+- `filtersFromSearchParams` in `tempest-react-native-sdk/ui` also reads the Expo Router params object (`useLocalSearchParams()`, a repeated param as an array), and `filtersToSearchParams(filters, { format: 'object' })` returns one for `router.setParams`; new types `FilterRouteParams` and `FiltersToSearchParamsOptions`. (#94)
+- `useUrlState` in `tempest-react-native-sdk/router` types a boolean default as `boolean` instead of its literal (new `UrlState<T>` type), so `useUrlState({ archived: false })` accepts `set({ archived: true })` without a cast. (#94)
+- Tapping an `AIChat` suggestion now goes through the composer send path, so a rejected `onSend` reaches `onSendError` instead of becoming an unhandled rejection. (#95)
+- `EditProfileModal` keeps the sheet open and shows an `ErrorText` ("Não foi possível salvar o perfil.") when `updateProfile` rejects, instead of an unhandled rejection with no feedback. (#95)
+- `GoogleSignIn` routes an `onSuccess` that throws (or a prompt that throws) to `onError` instead of leaving an unhandled rejection. (#95)
+- `ExternalLink` no longer drops the app `onPress`: it runs first, and `event.preventDefault()` there skips opening the in-app browser. (#95)
+- `useCan` denies (with the error message as `reason`) when `control.can` throws synchronously, instead of the exception escaping the effect; the `allowed` JSDoc now says it is `false` while loading. (#95)
+- `MediaStreamView` with `stream={null}` and no `fallback` renders nothing without loading `react-native-webrtc`, so it no longer throws in Expo Go before a call starts. (#95)
+- A `Chat` quote without `senderName` shows (and announces) the neutral "Em resposta a uma mensagem" / "Replying to a message" instead of the internal message id. (#95)
+- `createOSRMBackend` checks `response.ok` and rejects with the new `RoutingError` (exported from `tempest-react-native-sdk/geo`, with `status`, OSRM `code` and `cause`) for HTTP errors, missing routes and network failures, instead of a generic `Error` or a JSON parse error on an HTML error page. (#95)
 
 ## [0.2.0] — 2026-12-20
 

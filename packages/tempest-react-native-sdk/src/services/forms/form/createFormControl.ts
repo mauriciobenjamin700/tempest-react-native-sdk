@@ -49,6 +49,10 @@ export interface Control<TValues extends FieldValues = FieldValues> {
  * Creates the store a form runs on. Pure (no React), so it can be tested and
  * reused outside a component.
  *
+ * `snapshot.isValid` is kept by a silent whole-form validation scheduled on
+ * creation and after every value change, reset and field (un)registration;
+ * it never records errors.
+ *
  * @param options - The `useForm` options.
  * @returns The control.
  */
@@ -88,6 +92,28 @@ export function createFormControl<TValues extends FieldValues>(initialOptions: U
       if (error) errors[name] = error;
     }
     return { errors: errors as FieldErrors<TValues>, values };
+  };
+
+  let validitySeq = 0;
+  let validityScheduled = false;
+
+  /**
+   * Validates the whole form without recording errors and stores the result
+   * in `snapshot.isValid`. Calls made in the same tick are coalesced into one
+   * run (scheduled on a resolved promise, which fake timers leave alone), and
+   * a run superseded by a newer one is discarded.
+   */
+  const scheduleValidity = (): void => {
+    if (validityScheduled) return;
+    validityScheduled = true;
+    void Promise.resolve().then(async () => {
+      validityScheduled = false;
+      const seq = ++validitySeq;
+      const { errors } = await validate();
+      if (seq !== validitySeq) return;
+      const isValid = Object.keys(errors).length === 0;
+      if (isValid !== snapshot.isValid) update({ isValid });
+    });
   };
 
   const trigger = async (name?: string | string[]): Promise<boolean> => {
@@ -131,12 +157,15 @@ export function createFormControl<TValues extends FieldValues>(initialOptions: U
     }
     if (setOptions.shouldTouch) patch.touchedFields = { ...snapshot.touchedFields, [name]: true };
     update(patch);
+    scheduleValidity();
     if (setOptions.shouldValidate) void trigger(name);
   };
 
   const focusField = (name: string): void => {
     fields.get(name)?.ref?.focus?.();
   };
+
+  scheduleValidity();
 
   return {
     getOptions: () => options,
@@ -149,10 +178,14 @@ export function createFormControl<TValues extends FieldValues>(initialOptions: U
     },
     getSnapshot: () => snapshot,
     registerField: (name, rules) => {
-      entry(name).rules = rules;
+      const field = entry(name);
+      const changed = Boolean(field.rules) !== Boolean(rules);
+      field.rules = rules;
+      if (changed) scheduleValidity();
     },
     unregisterField: (name) => {
       fields.delete(name);
+      scheduleValidity();
     },
     setFieldRef: (name, ref) => {
       entry(name).ref = ref;
@@ -190,6 +223,7 @@ export function createFormControl<TValues extends FieldValues>(initialOptions: U
         errors: keep.keepErrors ? snapshot.errors : {},
         dirtyFields: keep.keepDirty ? snapshot.dirtyFields : {},
       });
+      scheduleValidity();
     },
     resetField: (name) => {
       update({
@@ -198,6 +232,7 @@ export function createFormControl<TValues extends FieldValues>(initialOptions: U
         dirtyFields: omitPath(snapshot.dirtyFields, name),
         touchedFields: omitPath(snapshot.touchedFields, name),
       });
+      scheduleValidity();
     },
     submit: async (onValid, onInvalid) => {
       update({ isSubmitting: true });

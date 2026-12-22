@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { useLatestRef } from './useLatestRef';
+
 /** One entry in the inbox. Same shape as the web SDK `NotificationItem`. */
 export type NotificationItem = {
   /** Stable id. Re-adding an existing id updates that entry instead of duplicating it. */
@@ -96,6 +98,10 @@ function sortAndCap(items: NotificationItem[], limit: number): NotificationItem[
  * Persistence is left to the app: use `onChange` to write the list (e.g.
  * with `createExpoStorage`) and `initialItems` to read it back.
  *
+ * `onChange` is read from the latest render, so an inline callback does not
+ * change the identity of `add` / `markRead` / `remove` / ...: an effect that
+ * depends on `add` runs once instead of looping.
+ *
  * @example
  * const inbox = useNotificationInbox({ initialItems: saved, onChange: save });
  * <NotificationCenter items={inbox.items} onMarkRead={inbox.markRead} onDismiss={inbox.remove} />
@@ -115,19 +121,17 @@ export function useNotificationInbox(
     sortAndCap([...initialItems], limit)
   );
   const itemsRef = useRef(items);
+  const onChangeRef = useLatestRef(onChange);
 
-  const update = useCallback(
-    (next: (current: NotificationItem[]) => NotificationItem[]) => {
-      const result = next(itemsRef.current);
-      if (result === itemsRef.current) {
-        return;
-      }
-      itemsRef.current = result;
-      setItems(result);
-      onChange?.(result);
-    },
-    [onChange]
-  );
+  const update = useCallback((next: (current: NotificationItem[]) => NotificationItem[]) => {
+    const result = next(itemsRef.current);
+    if (result === itemsRef.current) {
+      return;
+    }
+    itemsRef.current = result;
+    setItems(result);
+    onChangeRef.current?.(result);
+  }, [onChangeRef]);
 
   const add = useCallback(
     (item: NotificationItem) => {

@@ -273,6 +273,8 @@ describe('pixKeyType', () => {
     ['123.456.789-09', 'cpf'],
     ['11222333000181', 'cnpj'],
     ['11.222.333/0001-81', 'cnpj'],
+    ['12ABC34501DE35', 'cnpj'],
+    ['12.abc.345/01de-35', 'cnpj'],
     ['loja@tempest.dev', 'email'],
     ['+5511987654321', 'phone'],
     ['11987654321', 'phone'],
@@ -294,6 +296,7 @@ describe('pixKeyType', () => {
     ['123456789012345'],
     ['441234567890'],
     ['11222333000100'],
+    ['12ABC34501DE36'],
   ])('returns null for %s', (key) => {
     expect(pixKeyType(key)).toBeNull();
   });
@@ -308,6 +311,7 @@ describe('normalizePixKey', () => {
   it.each([
     ['123.456.789-09', 'cpf', '12345678909'],
     ['11.222.333/0001-81', 'cnpj', '11222333000181'],
+    ['12.abc.345/01de-35', 'cnpj', '12ABC34501DE35'],
     ['Loja@Tempest.DEV', 'email', 'loja@tempest.dev'],
     ['(11) 98765-4321', 'phone', '+5511987654321'],
     ['+55 11 98765-4321', 'phone', '+5511987654321'],

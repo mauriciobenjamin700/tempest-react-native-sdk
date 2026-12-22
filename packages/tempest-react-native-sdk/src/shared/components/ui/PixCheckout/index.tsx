@@ -9,6 +9,7 @@ import { renderTextChildren } from '../../../utils/renderTextChildren';
 import { Alert } from '../Alert';
 import { Image } from '../Image';
 import { Money } from '../Money';
+import { QRCode } from '../QRCode';
 import { PixCopyCode } from './CopyCode';
 import { DEFAULT_PIX_LABELS, knownPixStatus, PIX_STATE_VARIANT, type PixCheckoutLabels } from './labels';
 import { qrImageSource } from './qrSource';
@@ -50,11 +51,10 @@ export type PixCheckoutProps = Omit<ViewProps, 'children' | 'style'> & {
  * never decides it was paid. When the countdown reaches zero while the
  * backend still says `pending`, it hides the QR and says it is confirming.
  *
- * Platform divergence: the QR is shown from `qr_code_base64` (Mercado Pago).
- * The web SDK draws it locally from `br_code` when no image came (OpenPix);
- * that needs the `QRCode` component, which this branch does not have yet, so
- * in that case only the copia-e-cola line is shown, which is also what a
- * payer paying from the same phone needs.
+ * The QR is shown from `qr_code_base64` when it is a well-formed Base64 PNG
+ * (Mercado Pago) and is otherwise drawn on the device from `br_code` with
+ * `QRCode` (OpenPix sends a URL instead, which is never loaded), like the web
+ * SDK.
  *
  * @example
  * const { charge } = usePixCharge(created, { refresh: (signal) => readCharge(created.provider_charge_id, signal) });
@@ -110,11 +110,13 @@ export function PixCheckout({
       ) : null}
       {payable && charge.br_code !== null ? (
         <>
-          {image !== null ? (
-            <View style={styles.symbol}>
+          <View style={styles.symbol}>
+            {image !== null ? (
               <Image src={image} alt={text.qr} style={{ width: qrSize, height: qrSize }} />
-            </View>
-          ) : null}
+            ) : (
+              <QRCode value={charge.br_code} size={qrSize} label={text.qr} margin={2} />
+            )}
+          </View>
           <Text style={styles.hint}>{text.copyHint}</Text>
           <PixCopyCode
             code={charge.br_code}

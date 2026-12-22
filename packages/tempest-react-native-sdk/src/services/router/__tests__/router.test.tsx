@@ -97,6 +97,20 @@ describe('useUrlState', () => {
     );
   }
 
+  test('a boolean default is typed boolean, not its literal, so it can be flipped', async () => {
+    const { result } = await renderHook(() =>
+      useUrlState({ archived: false, sort: 'asc' as 'asc' | 'desc', pagina: 1 })
+    );
+    const archived: boolean = result.current.state.archived;
+    const flipped: boolean extends typeof result.current.state.archived ? true : false = true;
+    const sortKeepsUnion: typeof result.current.state.sort extends 'asc' | 'desc' ? true : false = true;
+    expect([archived, flipped, sortKeepsUnion]).toEqual([false, true, true]);
+    await act(async () => {
+      result.current.set({ archived: true, sort: 'desc' });
+    });
+    expect(mockNavigation.setParams).toHaveBeenCalledWith({ archived: 'true', sort: 'desc' });
+  });
+
   test('parses by default type and merges one tick into one update', async () => {
     mockParams = { pagina: 'abc', ativo: 'true', busca: 'x', other: 'kept' };
     const { getByText } = await render(<Screen />);

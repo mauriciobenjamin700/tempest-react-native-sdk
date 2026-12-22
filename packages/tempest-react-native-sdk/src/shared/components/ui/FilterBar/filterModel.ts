@@ -154,6 +154,34 @@ export function defaultOperator(field: FilterField): FilterOperator {
 }
 
 /**
+ * Search params as Expo Router hands them out (`useLocalSearchParams`) and
+ * takes them in (`router.setParams`, `href.params`): one key per param, a
+ * repeated param as an array.
+ */
+export type FilterRouteParams = Record<string, string | string[] | undefined>;
+
+/** Options of {@link filtersToSearchParams}. */
+export interface FiltersToSearchParamsOptions {
+  /**
+   * `'searchParams'` (default) returns a `URLSearchParams`; `'object'`
+   * returns an Expo Router params object, a repeated field as an array.
+   */
+  format?: 'searchParams' | 'object';
+}
+
+/**
+ * Encodes one filter as its param value: `operator:value`, `|` between the
+ * values of a multi-value operator, the bare operator for a valueless one.
+ *
+ * @param filter - A complete filter.
+ * @returns The param value.
+ */
+function encodeFilter(filter: Filter): string {
+  const value = Array.isArray(filter.value) ? filter.value.join('|') : (filter.value ?? '');
+  return isValueless(filter.operator) ? filter.operator : `${filter.operator}:${value}`;
+}
+
+/**
  * Serialize filters into URL search params.
  *
  * One param per filter, `field=operator:value`, with `|` between the values of a
@@ -165,22 +193,55 @@ export function defaultOperator(field: FilterField): FilterOperator {
  * collapsing them would silently drop one.
  *
  * On Android and iOS `URLSearchParams` is the WHATWG polyfill Expo installs
- * globally, so no extra dependency is needed.
+ * globally, so no extra dependency is needed. Pass `{ format: 'object' }` to
+ * get the Expo Router params object instead (`router.setParams(...)`,
+ * `<Link href={{ pathname, params }}>`); a repeated field becomes an array.
+ * Divergence: the web SDK only returns `URLSearchParams`.
+ *
+ * @example
+ * router.setParams(filtersToSearchParams(filters, { format: 'object' }));
  *
  * @param filters - Applied filters.
+ * @param options - `format` of the result.
  * @returns Params ready to merge into a location or an Expo Router link.
  */
-export function filtersToSearchParams(filters: readonly Filter[]): URLSearchParams {
-  const params = new URLSearchParams();
-  for (const filter of filters) {
-    if (!isComplete(filter)) continue;
-    const value = Array.isArray(filter.value) ? filter.value.join('|') : (filter.value ?? '');
-    params.append(
-      filter.field,
-      isValueless(filter.operator) ? filter.operator : `${filter.operator}:${value}`,
-    );
+export function filtersToSearchParams(filters: readonly Filter[], options?: { format?: 'searchParams' }): URLSearchParams;
+export function filtersToSearchParams(
+  filters: readonly Filter[],
+  options: { format: 'object' },
+): Record<string, string | string[]>;
+export function filtersToSearchParams(
+  filters: readonly Filter[],
+  options: FiltersToSearchParamsOptions = {},
+): URLSearchParams | Record<string, string | string[]> {
+  const complete = filters.filter(isComplete);
+  if (options.format === 'object') {
+    const params: Record<string, string | string[]> = {};
+    for (const filter of complete) {
+      const encoded = encodeFilter(filter);
+      const current = Object.prototype.hasOwnProperty.call(params, filter.field) ? params[filter.field] : undefined;
+      const next = current === undefined ? encoded : [...(Array.isArray(current) ? current : [current]), encoded];
+      Object.defineProperty(params, filter.field, { value: next, enumerable: true, writable: true, configurable: true });
+    }
+    return params;
   }
+  const params = new URLSearchParams();
+  for (const filter of complete) params.append(filter.field, encodeFilter(filter));
   return params;
+}
+
+/**
+ * Flattens either params shape into `[name, value]` pairs, in order, one pair
+ * per value of a repeated param; `undefined` values are skipped.
+ *
+ * @param params - `URLSearchParams` or an Expo Router params object.
+ * @returns The pairs.
+ */
+function paramEntries(params: URLSearchParams | FilterRouteParams): [string, string][] {
+  if (params instanceof URLSearchParams) return [...params.entries()];
+  return Object.entries(params).flatMap(([name, raw]) =>
+    raw === undefined ? [] : (Array.isArray(raw) ? raw : [raw]).map((value): [string, string] => [name, value]),
+  );
 }
 
 /**
@@ -190,18 +251,25 @@ export function filtersToSearchParams(filters: readonly Filter[]): URLSearchPara
  * is the normal way this input arrives, and rendering a filter the app cannot
  * evaluate would show a list that does not match what the chips claim.
  *
- * @param params - Params from the location.
+ * Takes `URLSearchParams` or the object Expo Router's `useLocalSearchParams()`
+ * returns, where a repeated param is an array (each item is one filter).
+ *
+ * @example
+ * const params = useLocalSearchParams();
+ * const filters = filtersFromSearchParams(params, FIELDS);
+ *
+ * @param params - Params from the location: `URLSearchParams` or an Expo Router params object.
  * @param fields - Known fields; a param naming anything else is ignored.
  * @returns The filters that parsed.
  */
 export function filtersFromSearchParams(
-  params: URLSearchParams,
+  params: URLSearchParams | FilterRouteParams,
   fields: readonly FilterField[],
 ): Filter[] {
   const known = new Map(fields.map((field) => [field.name, field]));
   const filters: Filter[] = [];
 
-  for (const [name, raw] of params.entries()) {
+  for (const [name, raw] of paramEntries(params)) {
     const field = known.get(name);
     if (!field) continue;
 

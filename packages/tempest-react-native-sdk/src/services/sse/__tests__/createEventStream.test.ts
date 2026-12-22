@@ -239,4 +239,39 @@ describe('createTicketEventStream', () => {
     expect(isRetriableTicketError({ status: 401 })).toBe(false);
     expect(isRetriableTicketError(new Error('x'))).toBe(false);
   });
+
+  it('treats a raw fetch TypeError (network failure) as retriable', () => {
+    expect(isRetriableTicketError(new TypeError('Network request failed'))).toBe(true);
+  });
+
+  it('reconnects after the ticket request fails on the network', async () => {
+    fetchMock.mockResolvedValue(openStream().response);
+    const post = jest
+      .fn()
+      .mockRejectedValueOnce(new TypeError('Network request failed'))
+      .mockResolvedValue({ ticket: 'abc', expires_in: 30 });
+    const controller = createTicketEventStream({
+      client: { post },
+      baseURL: 'https://api.test',
+      initialBackoff: 10,
+    });
+    await flush();
+    expect(controller.status).toBe('closed');
+    jest.advanceTimersByTime(10);
+    await flush();
+    expect(post).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    controller.close();
+  });
+
+  it('stops at error when the ticket response has no ticket', async () => {
+    const post = jest.fn().mockResolvedValue({ expires_in: 30 });
+    const controller = createTicketEventStream({
+      client: { post },
+      baseURL: 'https://api.test',
+    });
+    await flush();
+    expect(controller.status).toBe('error');
+    expect(post).toHaveBeenCalledTimes(1);
+  });
 });

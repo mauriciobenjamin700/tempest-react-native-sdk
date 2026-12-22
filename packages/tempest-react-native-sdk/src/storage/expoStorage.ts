@@ -33,7 +33,8 @@ function resolveAsyncStorage(): typeof AsyncStorageStatic | null {
  *
  * Falls back to `createMemoryStorage()` (with a `console.warn`) when the
  * AsyncStorage native module is missing, so the app keeps working without
- * persistence instead of crashing on startup.
+ * persistence instead of crashing on startup. The fallback reports
+ * `persistent: false`, the AsyncStorage adapter `persistent: true`.
  */
 export function createExpoStorage(): StorageAdapter {
   const storage = resolveAsyncStorage();
@@ -42,6 +43,7 @@ export function createExpoStorage(): StorageAdapter {
   }
 
   return {
+    persistent: true,
     async getItem(key: string): Promise<string | null> {
       return storage.getItem(key);
     },

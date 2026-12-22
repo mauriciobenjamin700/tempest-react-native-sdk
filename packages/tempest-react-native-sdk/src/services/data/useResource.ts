@@ -136,7 +136,13 @@ export function useUpdate<T>(resource: string, options?: UseUpdateOptions<T>): U
 }
 
 /**
- * Deletes a record and invalidates the resource lists.
+ * Deletes a record, invalidates the resource lists and drops the record's
+ * {@link oneQueryKey} from the cache, so no screen reads it back as live.
+ *
+ * A `useOne` still mounted for a deleted id is reset to the empty state
+ * (`data` `undefined`, status `pending`) and is not refetched — the same as
+ * `removeQueries` in TanStack Query: navigate away from (or unmount) the
+ * detail screen on success rather than waiting for it to update.
  *
  * @param resource - The resource.
  * @param options - `useMutation` options.
@@ -150,6 +156,7 @@ export function useDelete<T>(resource: string, options?: UseDeleteOptions<T>): U
     ...rest,
     mutationFn: (id) => provider.deleteOne<T>(resource, id),
     onSuccess: (...args) => {
+      client.removeQueries({ queryKey: oneQueryKey(resource, args[1]), exact: true });
       void client.invalidateQueries({ queryKey: listQueryKey(resource) });
       return onSuccess?.(...args);
     },
@@ -157,8 +164,15 @@ export function useDelete<T>(resource: string, options?: UseDeleteOptions<T>): U
 }
 
 /**
- * Deletes several records (provider `deleteMany`, or one by one) and
- * invalidates the resource lists. Partial failures come back in the result.
+ * Deletes several records (provider `deleteMany`, or one by one), invalidates
+ * the resource lists and drops the {@link oneQueryKey} of every record that was
+ * deleted. Partial failures come back in the result, and their records stay
+ * cached.
+ *
+ * A `useOne` still mounted for one of the deleted ids is reset to the empty state
+ * (`data` `undefined`, status `pending`) and is not refetched — the same as
+ * `removeQueries` in TanStack Query: navigate away from (or unmount) the
+ * detail screen on success rather than waiting for it to update.
  *
  * @param resource - The resource.
  * @param options - `useMutation` options.
@@ -175,6 +189,9 @@ export function useDeleteMany<T>(
     ...rest,
     mutationFn: (ids) => (provider.deleteMany ? provider.deleteMany<T>(resource, ids) : deleteEach<T>(provider, resource, ids)),
     onSuccess: (...args) => {
+      for (const { id } of args[0].deleted) {
+        client.removeQueries({ queryKey: oneQueryKey(resource, id), exact: true });
+      }
       void client.invalidateQueries({ queryKey: listQueryKey(resource) });
       return onSuccess?.(...args);
     },

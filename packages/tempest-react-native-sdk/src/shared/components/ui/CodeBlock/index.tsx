@@ -24,8 +24,9 @@ const STRINGS = {
  *
  * Platform divergences: `className`/HTML attributes become `style`;
  * `maxHeight` takes a number or a percentage (React Native has no other CSS
- * length); with no `I18nProvider`, `locale` defaults to the web no-provider
- * behaviour (Portuguese region name, "Copy" button) unless pinned.
+ * length); `locale` defaults to `"pt-BR"` for both the region name and the
+ * copy button. The web SDK without an `I18nProvider` mixes a Portuguese region
+ * name with an English "Copy" button; here one locale drives both.
  */
 export type CodeBlockProps = {
   /** The source to display. Leading and trailing blank lines are trimmed. */
@@ -46,7 +47,7 @@ export type CodeBlockProps = {
   wrap?: boolean;
   /** Accessible name for the code region. Defaults to naming the language or the filename. */
   label?: string;
-  /** Language of the copy button and the region name. */
+  /** Language of the copy button and the region name. Default `"pt-BR"`. */
   locale?: 'pt-BR' | 'en';
   style?: StyleProp<ViewStyle>;
 };
@@ -72,7 +73,7 @@ export function CodeBlock({
   maxHeight,
   wrap = false,
   label,
-  locale,
+  locale = 'pt-BR',
   style,
 }: CodeBlockProps) {
   const styles = useStyles(createStyles);
@@ -80,7 +81,7 @@ export function CodeBlock({
   const lines = tokenizeLines(trimmed, language);
   const resolved = resolveLanguage(language);
   const marked = new Set(highlightLines ?? []);
-  const strings = STRINGS[locale ?? 'pt-BR'];
+  const strings = STRINGS[locale];
   const name =
     label ??
     (filename && typeof filename === 'string'

@@ -7,10 +7,22 @@ export type FieldPath<TValues extends FieldValues = FieldValues> = Extract<keyof
 /** Alias kept for parity with react-hook-form's `Path`. */
 export type Path<TValues extends FieldValues = FieldValues> = FieldPath<TValues>;
 
-/** One field error. `type` is the failing rule (`"required"`, `"server"`, a schema code). */
+/**
+ * Every failing criterion of a field, by type, as react-hook-form's
+ * `MultipleFieldErrors`: one message per type, or an array when the same type
+ * failed more than once (several zod `custom` refinements, for instance).
+ */
+export type MultipleFieldErrors = Record<string, string | string[] | boolean | undefined>;
+
+/**
+ * One field error. `type` is the failing rule (`"required"`, `"server"`, a
+ * schema code) and `message` its message; with `criteriaMode: 'all'` they
+ * describe the first failure and `types` lists all of them.
+ */
 export interface FieldError {
   type: string;
   message?: string;
+  types?: MultipleFieldErrors;
 }
 
 /**

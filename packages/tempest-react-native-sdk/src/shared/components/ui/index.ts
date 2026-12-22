@@ -536,7 +536,9 @@ export {
   type FilterField,
   type FilterFieldType,
   type FilterOperator,
+  type FilterRouteParams,
   type FiltersToQueryParamsOptions,
+  type FiltersToSearchParamsOptions,
   type FilterWords,
 } from './FilterBar';
 

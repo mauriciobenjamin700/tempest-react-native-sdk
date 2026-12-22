@@ -28,7 +28,10 @@ export type {
  * Same callbacks and visual props as the web SDK. Icon-only shapes
  * (`circle`/`square`) render just the "G" mark and keep the label as the
  * accessibility label. On web, call `WebBrowser.maybeCompleteAuthSession()` in
- * the redirect route so the popup closes.
+ * the redirect route so the popup closes. A failure after the provider answers
+ * (an `onSuccess` that throws or rejects, a prompt that throws) goes to
+ * `onError` as an `OAuthError` with the cause in `raw`, never an unhandled
+ * rejection; without `onError` it is dropped.
  */
 export function GoogleSignIn({
   clientId,
@@ -76,6 +79,8 @@ export function GoogleSignIn({
       const outcome = await completeGoogleSignIn(await promptAsync(), request, resolvedClientId);
       if (outcome.kind === 'success') await onSuccess(outcome.credential);
       else if (outcome.kind === 'error') onError?.(outcome.error);
+    } catch (raw) {
+      onError?.({ provider: 'google', message: raw instanceof Error ? raw.message : 'Google login failed', raw });
     } finally {
       setBusy(false);
     }

@@ -14,7 +14,13 @@ const RECEIPT_GLYPH: Record<ChatReceiptState, string> = {
   failed: '!',
 };
 
-/** The reply stub above a body, or its blanked form once the target is gone. */
+/**
+ * The reply stub above a body, or its blanked form once the target is gone.
+ *
+ * Without `quote.senderName` the author line (shown and read by screen
+ * readers) is the neutral `replyingToMessage` label, never `quote.messageId`,
+ * which is an internal id.
+ */
 export function QuoteStub({
   message,
   strings,
@@ -30,7 +36,7 @@ export function QuoteStub({
   const label = quote.revoked
     ? strings.quoteRevoked
     : (quote.excerpt ?? (quote.kind && quote.kind !== 'text' ? strings.quoteKind[quote.kind] : ''));
-  const author = quote.senderName ?? fillChatText(strings.replyingTo, { name: quote.messageId });
+  const author = quote.senderName ?? strings.replyingToMessage;
   return (
     <Pressable
       disabled={!onQuoteClick}

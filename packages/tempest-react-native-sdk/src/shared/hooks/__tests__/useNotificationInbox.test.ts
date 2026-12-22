@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react-native';
-import { StrictMode } from 'react';
+import { StrictMode, useEffect } from 'react';
 
 import { type NotificationItem, useNotificationInbox } from '../useNotificationInbox';
 
@@ -9,6 +9,58 @@ const newer: NotificationItem = { id: 'b', title: 'Nova', receivedAt: 2_000, rea
 type Listener = (event: { data: unknown }) => void;
 
 describe('useNotificationInbox', () => {
+  it('calls the latest onChange from an effect declared before the inbox in the same commit', async () => {
+    const calls: string[] = [];
+    const holder: { add?: (item: NotificationItem) => void } = {};
+    const { rerender } = await renderHook(
+      ({ tag }: { tag: string }) => {
+        useEffect(() => {
+          if (tag === 'second') holder.add?.(older);
+        }, [tag]);
+        const inbox = useNotificationInbox({ onChange: () => calls.push(tag) });
+        holder.add = inbox.add;
+        return inbox;
+      },
+      { initialProps: { tag: 'first' } }
+    );
+    await act(async () => rerender({ tag: 'second' }));
+    expect(calls).toEqual(['second']);
+  });
+
+  it('keeps the actions stable with an inline onChange and calls the latest one', async () => {
+    const calls: string[] = [];
+    const { result, rerender } = await renderHook(
+      ({ tag }: { tag: string }) =>
+        useNotificationInbox({ onChange: (items) => calls.push(`${tag}:${items.length}`) }),
+      { initialProps: { tag: 'first' } }
+    );
+    const { add, markRead, markUnread, markAllRead, remove, clear } = result.current;
+    await rerender({ tag: 'second' });
+    expect(result.current.add).toBe(add);
+    expect(result.current.markRead).toBe(markRead);
+    expect(result.current.markUnread).toBe(markUnread);
+    expect(result.current.markAllRead).toBe(markAllRead);
+    expect(result.current.remove).toBe(remove);
+    expect(result.current.clear).toBe(clear);
+    await act(async () => result.current.add(older));
+    expect(calls).toEqual(['second:1']);
+  });
+
+  it('does not loop when an effect depends on add with an inline onChange', async () => {
+    let renders = 0;
+    const { result } = await renderHook(() => {
+      renders += 1;
+      const inbox = useNotificationInbox({ onChange: () => undefined });
+      const { add } = inbox;
+      useEffect(() => {
+        add(older);
+      }, [add]);
+      return inbox;
+    });
+    expect(result.current.items).toHaveLength(1);
+    expect(renders).toBeLessThan(5);
+  });
+
   it('sorts initial items newest first and counts unread', async () => {
     const { result } = await renderHook(() =>
       useNotificationInbox({ initialItems: [older, newer] })

@@ -21,6 +21,7 @@ export class TempestApiError extends Error implements ApiError {
   readonly detail: string;
   readonly code?: string;
   readonly requestId?: string;
+  readonly retryAfter?: number;
   readonly fields?: Record<string, string>;
   readonly body?: unknown;
 
@@ -31,6 +32,7 @@ export class TempestApiError extends Error implements ApiError {
     this.detail = init.detail;
     this.code = init.code;
     this.requestId = init.requestId;
+    this.retryAfter = init.retryAfter;
     this.fields = init.fields;
     this.body = init.body;
   }

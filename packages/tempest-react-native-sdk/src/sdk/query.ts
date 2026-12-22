@@ -12,6 +12,7 @@ export {
   type CursorParams,
   type OffsetPage,
   type OffsetParams,
+  type PageFetchContext,
 } from '../services/query/pagination';
 export { hashKey, matchesKey, type QueryKey } from '../services/query/client/hashKey';
 export {
