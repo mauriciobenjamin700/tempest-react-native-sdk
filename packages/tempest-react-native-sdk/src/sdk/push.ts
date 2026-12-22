@@ -18,6 +18,7 @@ export {
   PushUnsupportedError,
   type PushAndroidChannel,
   type PushClientConfig,
+  type PushErrorCode,
   type PushPermission,
   type PushToken,
 } from '../services/push/push-client';

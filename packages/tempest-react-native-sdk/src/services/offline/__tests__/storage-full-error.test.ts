@@ -1,3 +1,4 @@
+import { STORAGE_FULL_MESSAGES } from '../../i18n/messages/storageFull';
 import { isQuotaExceededError, StorageFullError } from '../storage-full-error';
 
 describe('StorageFullError', () => {
@@ -7,6 +8,13 @@ describe('StorageFullError', () => {
     expect(error).toBeInstanceOf(Error);
     expect(error.name).toBe('StorageFullError');
     expect(error.cause).toBe(cause);
+  });
+
+  it('keeps the pt-BR message and carries a code the catalog translates', () => {
+    const error = new StorageFullError(null);
+    expect(error.message).toBe('O armazenamento do dispositivo está cheio.');
+    expect(error.code).toBe('storageFull');
+    expect(STORAGE_FULL_MESSAGES.en['tempest.storageFull.message']).toBe('The device storage is full.');
   });
 });
 

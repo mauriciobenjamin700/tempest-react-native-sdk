@@ -6,6 +6,7 @@ import { AUTH_MESSAGES } from './messages/auth';
 import { BARCODE_SCANNER_MESSAGES } from './messages/barcodeScanner';
 import { BOOT_SCREEN_MESSAGES } from './messages/bootScreen';
 import { CAMERA_PREVIEW_MESSAGES } from './messages/cameraPreview';
+import { CARD_CHARGE_MESSAGES } from './messages/cardCharge';
 import { CHAT_MESSAGES } from './messages/chat';
 import { COMMON_MESSAGES } from './messages/common';
 import { CONFIRM_DIALOG_MESSAGES } from './messages/confirmDialog';
@@ -23,10 +24,12 @@ import { PERMISSION_PAGE_MESSAGES } from './messages/permissionPage';
 import { PIX_CHECKOUT_MESSAGES } from './messages/pixCheckout';
 import { PROFILE_PAGE_MESSAGES } from './messages/profilePage';
 import { TEMPEST_MESSAGES_PT_BR } from './messages/ptBR';
+import { PUSH_ERROR_MESSAGES } from './messages/pushErrors';
 import { PUSH_TO_TALK_MESSAGES } from './messages/pushToTalk';
 import { EDIT_PROFILE_MESSAGES, SETTINGS_SHELL_MESSAGES, USER_PROFILE_CARD_MESSAGES } from './messages/settings';
 import { SHARE_MESSAGES } from './messages/share';
 import { SORTABLE_MESSAGES } from './messages/sortable';
+import { STORAGE_FULL_MESSAGES } from './messages/storageFull';
 import { VIDEO_PLAYER_MESSAGES } from './messages/videoPlayer';
 import type { TempestTableLocale } from './tempestLocale';
 
@@ -45,6 +48,7 @@ export const COMPONENT_TABLES = [
   BARCODE_SCANNER_MESSAGES,
   BOOT_SCREEN_MESSAGES,
   CAMERA_PREVIEW_MESSAGES,
+  CARD_CHARGE_MESSAGES,
   CHAT_MESSAGES,
   COMMON_MESSAGES,
   CONFIRM_DIALOG_MESSAGES,
@@ -61,10 +65,12 @@ export const COMPONENT_TABLES = [
   PERMISSION_PAGE_MESSAGES,
   PIX_CHECKOUT_MESSAGES,
   PROFILE_PAGE_MESSAGES,
+  PUSH_ERROR_MESSAGES,
   PUSH_TO_TALK_MESSAGES,
   SETTINGS_SHELL_MESSAGES,
   SHARE_MESSAGES,
   SORTABLE_MESSAGES,
+  STORAGE_FULL_MESSAGES,
   TRAJECTORY_MAP_MESSAGES,
   USER_PROFILE_CARD_MESSAGES,
   VIDEO_PLAYER_MESSAGES,
