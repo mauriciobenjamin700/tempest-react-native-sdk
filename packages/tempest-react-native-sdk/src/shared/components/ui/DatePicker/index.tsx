@@ -9,8 +9,9 @@ import {
 } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
+import { type TempestLocale, useTempestLocale } from '../../../../services/i18n/useTempestText';
 
-import { DEFAULT_LOCALE, pickMessages } from '../internal/messages';
+import { pickMessages } from '../internal/messages';
 import { Label } from '../Label';
 import { DatePickerDialog } from './DatePickerDialog';
 import { type DatePickerMode, displayValue } from './dateValue';
@@ -31,7 +32,7 @@ export type { DatePickerMode };
  * entries). `wrapperClassName` becomes `wrapperStyle`; `min`/`max` bound the
  * date and month modes only. Extra props: `placeholder`, `disabled` (the
  * input attributes it mirrors) and `locale` (display format and labels,
- * default `'pt-BR'`).
+ * default the `I18nProvider` locale, else `'pt-BR'`).
  */
 export type DatePickerProps = {
   /** Value in the format of `mode`, or `""`. */
@@ -48,7 +49,7 @@ export type DatePickerProps = {
   mode?: DatePickerMode;
   placeholder?: string;
   disabled?: boolean;
-  locale?: string;
+  locale?: TempestLocale;
   wrapperStyle?: StyleProp<ViewStyle>;
 };
 
@@ -71,12 +72,13 @@ export function DatePicker({
   mode = 'date',
   placeholder,
   disabled = false,
-  locale = DEFAULT_LOCALE,
+  locale: localeProp,
   wrapperStyle,
 }: DatePickerProps) {
   const styles = useStyles(createStyles);
   const [open, setOpen] = useState(false);
   const messageId = useId();
+  const locale = useTempestLocale(localeProp);
   const text = pickMessages(DATE_PICKER_MESSAGES, locale);
   const shown = displayValue(value, mode, locale);
   const displayText = shown || placeholder || text.placeholder;

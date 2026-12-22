@@ -1,6 +1,7 @@
 import { Text, type TextProps } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
+import { type TempestLocale, useTempestLocale } from '../../../../services/i18n/useTempestText';
 
 import { createStyles } from './styles.module';
 
@@ -16,8 +17,8 @@ export type MoneyProps = Omit<TextProps, 'children'> & {
   cents: number;
   /** ISO 4217 currency code. Default `'BRL'`. */
   currency?: string;
-  /** BCP 47 locale used for formatting. Default `'pt-BR'`. */
-  locale?: string;
+  /** BCP 47 locale used for formatting. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
 };
 
 const formatters = new Map<string, Intl.NumberFormat>();
@@ -56,12 +57,12 @@ export function formatMoney(amount: number, currency: string, locale: string): s
 export function Money({
   cents,
   currency = 'BRL',
-  locale = 'pt-BR',
+  locale,
   style,
   ...rest
 }: MoneyProps) {
   const styles = useStyles(createStyles);
-  const formatted = formatMoney(cents / 100, currency, locale);
+  const formatted = formatMoney(cents / 100, currency, useTempestLocale(locale));
 
   return (
     <Text accessibilityLabel={formatted} style={[styles.money, style]} {...rest}>

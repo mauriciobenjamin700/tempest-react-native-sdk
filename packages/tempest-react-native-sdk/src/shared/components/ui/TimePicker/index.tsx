@@ -1,6 +1,7 @@
 import { type StyleProp, Text, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
+import { type TempestLocale, useTempestLocale } from '../../../../services/i18n/useTempestText';
 
 import { pickMessages } from '../internal/messages';
 import { TIME_PICKER_MESSAGES } from './messages';
@@ -28,8 +29,8 @@ export type TimePickerProps = {
   label?: string;
   helperText?: string;
   disabled?: boolean;
-  /** Language of the column labels. Default `'pt-BR'`. Native-only addition. */
-  locale?: string;
+  /** Language of the column labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -51,10 +52,11 @@ export function TimePicker({
   label,
   helperText,
   disabled = false,
-  locale,
+  locale: localeProp,
   style,
 }: TimePickerProps) {
   const styles = useStyles(createStyles);
+  const locale = useTempestLocale(localeProp);
   const text = pickMessages(TIME_PICKER_MESSAGES, locale);
   const { hour24, minute } = parseTime(value);
   const period: Period = hour24 !== null && hour24 >= 12 ? 'PM' : 'AM';

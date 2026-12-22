@@ -10,6 +10,8 @@ import {
   tableLocaleOf,
 } from './tempestLocale';
 
+export type { TempestLocale };
+
 /** The `<base>` of every `<base>_one` key of a table, for {@link TempestText.plural}. */
 export type PluralBase<K extends string> = K extends `${infer B}_one` ? B : never;
 

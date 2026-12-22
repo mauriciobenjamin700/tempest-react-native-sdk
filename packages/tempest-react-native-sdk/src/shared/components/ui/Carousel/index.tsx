@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
+import { type TempestLocale, useTempestLocale } from '../../../../services/i18n/useTempestText';
 
 import { formatMessage, pickMessages } from '../internal/messages';
 import { useControllableState } from '../internal/useControllableState';
@@ -28,8 +29,7 @@ import { useCarouselScroll } from './useCarouselScroll';
  * touch scrolling on mobile browsers still scrolls the page). HTML attributes
  * become `style`; Arrow Left/Right on the focused region work on web, the only
  * platform where the region is focusable (so it never groups the arrows and
- * dots into one element for TalkBack/VoiceOver). The extra `locale` prop picks
- * the labels (PT-BR default, English for `en`).
+ * dots into one element for TalkBack/VoiceOver); extra `locale` prop.
  */
 export type CarouselProps = {
   /** Slides — one visible at a time. */
@@ -46,8 +46,8 @@ export type CarouselProps = {
   defaultIndex?: number;
   /** Called whenever the active index changes. */
   onIndexChange?: (index: number) => void;
-  /** Language of the labels. Default `'pt-BR'`. Native-only addition. */
-  locale?: string;
+  /** Language of the labels (`en`/`en-*` English, else PT-BR). Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -73,7 +73,7 @@ export function Carousel({
   style,
 }: CarouselProps) {
   const styles = useStyles(createStyles);
-  const text = pickMessages(CAROUSEL_MESSAGES, locale);
+  const text = pickMessages(CAROUSEL_MESSAGES, useTempestLocale(locale));
   const count = children.length;
   const [current, setCurrent] = useControllableState(index, defaultIndex, onIndexChange);
   const safeCurrent = count > 0 ? Math.max(0, Math.min(current, count - 1)) : 0;

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { ScrollView, type StyleProp, Text, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
+import { type TempestLocale, useTempestLocale } from '../../../../services/i18n/useTempestText';
 
 import { SchedulerAllDayLane, SchedulerHourGutter } from './AllDayLane';
 import { SchedulerDayColumn } from './DayColumn';
@@ -46,8 +47,8 @@ export type SchedulerProps = {
   onSlotClick?: (start: Date) => void;
   /** Render an event's contents. Defaults to its start time and title. */
   renderEvent?: (event: SchedulerEvent) => ReactNode;
-  /** Locale for the day and hour labels. Default `"pt-BR"`. */
-  locale?: string;
+  /** Locale for the day and hour labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   /** Draw the current-time line. Default `true`. */
   showCurrentTime?: boolean;
   /** Fixed "now" for the indicator. Default: the real clock, ticking each minute. */
@@ -79,7 +80,7 @@ export function Scheduler({
   onEventClick,
   onSlotClick,
   renderEvent,
-  locale = 'pt-BR',
+  locale: localeProp,
   showCurrentTime = true,
   now,
   hourHeight = 48,
@@ -87,6 +88,7 @@ export function Scheduler({
   style,
 }: SchedulerProps) {
   const styles = useStyles(createStyles);
+  const locale = useTempestLocale(localeProp);
   const reference = useSchedulerClock(now, showCurrentTime);
   const window: DayWindow = { startMinute: startHour * 60, endMinute: endHour * 60 };
   const span = window.endMinute - window.startMinute;

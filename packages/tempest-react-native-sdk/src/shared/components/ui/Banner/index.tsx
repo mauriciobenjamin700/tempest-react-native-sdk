@@ -12,8 +12,7 @@ import { useStyles } from '../../../hooks/useStyles';
 import { useTheme } from '../../../hooks/useTheme';
 import { renderTextChildren } from '../../../utils/renderTextChildren';
 import { COMMON_MESSAGES } from '../../../../services/i18n/messages/common';
-import type { TempestLocale } from '../../../../services/i18n/tempestLocale';
-import { useTempestText } from '../../../../services/i18n/useTempestText';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { getAlertToneStyles } from '../Alert/styles.module';
 import { createStyles } from './styles.module';

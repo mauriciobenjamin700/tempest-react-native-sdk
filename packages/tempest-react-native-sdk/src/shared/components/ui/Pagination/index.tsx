@@ -1,6 +1,7 @@
 import { type StyleProp, Text, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
+import { type TempestLocale, useTempestLocale } from '../../../../services/i18n/useTempestText';
 
 import { useViewportBreakpoint } from '../internal/breakpoints';
 import { formatMessage, pickMessages } from '../internal/messages';
@@ -18,8 +19,8 @@ import { createStyles } from './styles.module';
  * on native, so the page-size control is a row of radio chips labelled
  * "{size} / página". `compactOnMobile` reads the viewport width via
  * `useViewportBreakpoint` with the same 640 breakpoint as the web media
- * query. The extra `locale` prop picks the catalog (PT-BR default, English
- * for `en`/`en-*`), since the native SDK has no `I18nProvider`.
+ * query. The extra `locale` prop picks the table (English for `en`/`en-*`,
+ * PT-BR otherwise); without it the `I18nProvider` locale decides.
  */
 export type PaginationProps = {
   page: number;
@@ -39,8 +40,8 @@ export type PaginationProps = {
    * mobile-first app: the numbers stay and scroll horizontally on their own.
    */
   compactOnMobile?: boolean;
-  /** Language of the labels. Default `'pt-BR'`. Native-only addition. */
-  locale?: string;
+  /** Language of the labels. Default: the `I18nProvider` locale, else `'pt-BR'`. Native-only addition. */
+  locale?: TempestLocale;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -64,11 +65,12 @@ export function Pagination({
   totalItems,
   siblingCount = 3,
   compactOnMobile = true,
-  locale,
+  locale: localeProp,
   style,
 }: PaginationProps) {
   const styles = useStyles(createStyles);
   const { below } = useViewportBreakpoint();
+  const locale = useTempestLocale(localeProp);
   const text = pickMessages(PAGINATION_MESSAGES, locale);
   const compact = compactOnMobile && below('sm');
 

@@ -3,6 +3,7 @@ import { Platform, type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
 import { renderTextChildren } from '../../../utils/renderTextChildren';
+import { type TempestLocale, useTempestLocale } from '../../../../services/i18n/useTempestText';
 
 import { Button } from '../Button';
 import { pickMessages } from '../internal/messages';
@@ -20,8 +21,8 @@ export type { WizardControls, WizardStep };
  * Props of {@link Wizard}. Mirrors the web SDK `WizardProps`.
  *
  * Platform divergences: `className` becomes `style`. The default labels come
- * from the SDK catalog picked by the extra `locale` prop (PT-BR by default,
- * English for `en`/`en-*`), since the native SDK has no `I18nProvider`. The
+ * from the SDK table picked by the extra `locale` prop (English for
+ * `en`/`en-*`, PT-BR otherwise), else by the `I18nProvider` locale. The
  * native `Button` has no `loading` prop, so a pending gate disables Next and
  * shows a `Spinner` beside its label.
  */
@@ -49,8 +50,8 @@ export type WizardProps = {
   clickableSteps?: boolean;
   /** Replace the default button row. */
   renderActions?: (controls: WizardControls) => ReactNode;
-  /** Language of the default labels. Default `'pt-BR'`. Native-only addition. */
-  locale?: string;
+  /** Language of the default labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -83,10 +84,11 @@ export function Wizard({
   optionalLabel,
   clickableSteps = false,
   renderActions,
-  locale,
+  locale: localeProp,
   style,
 }: WizardProps) {
   const styles = useStyles(createStyles);
+  const locale = useTempestLocale(localeProp);
   const text = pickMessages(WIZARD_MESSAGES, locale);
   const controls = useWizardControls({
     steps,
