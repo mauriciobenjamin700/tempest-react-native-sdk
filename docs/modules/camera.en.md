@@ -2,7 +2,8 @@
 
 This page covers two subpaths:
 
-- `tempest-react-native-sdk/camera`: live preview (`CameraPreview`), a ready-made barcode
+- `tempest-react-native-sdk/camera`: live preview (`CameraPreview`, with photo capture
+  and a light meter), a ready-made barcode
   reader (`BarcodeScanner`), permission reading (`useMediaPermission`) and the photo
   capture *adapters* (the real one and a mock for tests). 📷
 - `tempest-react-native-sdk/capture`: pure barcode helpers (format names, normalising
@@ -14,7 +15,9 @@ import { normalizeBarcode, type BarcodeScanResult } from 'tempest-react-native-s
 ```
 
 To take a photo or pick one from the gallery, the hook is `useCamera` from
-`tempest-react-native-sdk/hooks`, which uses the adapter described here.
+`tempest-react-native-sdk/hooks`, which uses the adapter described here and opens the
+system camera. To shoot from your own preview (frame, overlay), use the `CameraPreview`
+`ref` ([Take a picture from the preview](#take-a-picture-from-the-preview)).
 
 ## Install the peers
 
@@ -124,10 +127,14 @@ export function TicketScanner() {
 | `onBarcodeScanned` | `(result: CameraBarcodeResult) => void` | — | Each read, at most one every 800 ms. |
 | `overlay` | `ReactNode` | — | Drawn over the camera (frame, hint). |
 | `enableTorch` | `boolean` | `false` | Turns the torch on while the camera is active. |
+| `flash` | `'off' \| 'on' \| 'auto'` | `'off'` | Flash fired by `takePicture`, at capture time only. |
 | `fallback` | `ReactNode` | — | Replaces the "camera unavailable" state (e.g. a manual-entry field). |
 | `unavailableTitle` | `string` | `"Câmera indisponível"` | Title of the unavailable state. |
 | `unavailableDescription` | `string` | PT-BR text | Description of the unavailable state. |
 | `style` | `StyleProp<ViewStyle>` | — | Container style. |
+| `ref` | `Ref<CameraPreviewHandle>` | — | `takePicture`, `measureLight` and `isReady` ([below](#take-a-picture-from-the-preview)). |
+| `onLightLevel` | `(reading: CameraLightReading) => void` | — | Turns the periodic light meter on ([below](#measure-ambient-light)). |
+| `lightMeter` | `CameraLightMeterOptions` | — | Light meter tuning. |
 
 `CameraBarcodeResult` is `expo-camera`'s raw shape: `{ type, data, bounds?,
 cornerPoints? }`. For the web shape, pass it through `normalizeBarcode` or use
@@ -138,6 +145,176 @@ cornerPoints? }`. For the web shape, pass it through `normalizeBarcode` or use
     have no prop nor `locale`; only the unavailable state can be changed. For another
     language, handle the permission first with `useMediaPermission` and show
     `CameraPreview` only once it is granted.
+
+### Take a picture from the preview
+
+Pass a `ref` to reach the `CameraPreviewHandle` and call `takePicture`. The photo uses the
+`flash` prop, applied at capture time only; `enableTorch` remains the lamp that stays lit
+during the preview.
+
+```tsx
+import { useRef, useState } from 'react';
+import { Image, View } from 'react-native';
+
+import {
+  CameraCaptureError,
+  CameraPreview,
+  type CameraFlashMode,
+  type CameraPicture,
+  type CameraPreviewHandle,
+} from 'tempest-react-native-sdk/camera';
+import { Button, ThemedText } from 'tempest-react-native-sdk/ui';
+
+export function DocumentPhoto() {
+  const camera = useRef<CameraPreviewHandle>(null);
+  const [flash, setFlash] = useState<CameraFlashMode>('auto');
+  const [photo, setPhoto] = useState<CameraPicture | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const shoot = async () => {
+    try {
+      setPhoto(await camera.current!.takePicture({ quality: 0.8 }));
+    } catch (caught) {
+      if (caught instanceof CameraCaptureError && caught.code === 'not-ready') {
+        setError('Wait for the camera to open.');
+        return;
+      }
+      setError('Could not take the photo.');
+    }
+  };
+
+  return (
+    <View style={{ flex: 1 }}>
+      <CameraPreview ref={camera} flash={flash} style={{ flex: 1 }} />
+      <Button label={`Flash: ${flash}`} onPress={() => setFlash(flash === 'auto' ? 'off' : 'auto')} />
+      <Button label="Take photo" onPress={() => void shoot()} />
+      {error ? <ThemedText>{error}</ThemedText> : null}
+      {photo ? <Image source={{ uri: photo.uri }} style={{ width: 96, height: 128 }} /> : null}
+    </View>
+  );
+}
+```
+
+| `CameraPreviewHandle` | Description |
+| --- | --- |
+| `takePicture(options?)` | Resolves with `CameraPicture` (`uri`, `width`, `height`, `base64?`, `exif?`). |
+| `measureLight()` | One light reading (see below). |
+| `isReady()` | `true` once the preview is live and `onCameraReady` fired. |
+
+`CameraTakePictureOptions`: `quality` (`0`–`1`, default `1`), `base64` (default `false`),
+`exif` (default `false`) and `shutterSound` (default `true`).
+
+Every failure rejects with `CameraCaptureError`; branch on `code`:
+
+| `code` | When |
+| --- | --- |
+| `not-ready` | Preview not live yet (`onCameraReady` has not fired, permission being checked), `active={false}` or app in background. |
+| `unavailable` | No `expo-camera`, no camera, or the preview failed to start (`onMountError`, message included). |
+| `permission` | Camera permission not granted: the preview is showing the permission state. |
+| `capture-failed` | The native capture failed; the original error is on `cause`. |
+| `flash-active` | Only `measureLight`: flash not `'off'` or torch on. |
+| `no-exposure-data` | Only `measureLight`: the capture has no exposure EXIF (web). |
+
+Captures are serialized: a second `takePicture` (or a light reading) waits for the first,
+because iOS rejects two captures at once.
+
+!!! info "What the platform does with the photo"
+    - **Orientation:** the SDK never sets `skipProcessing`, so the platform rotates the
+      photo to the device orientation. Exception on Android: with `exif: true`, `expo-camera`
+      keeps the sensor pixels unrotated and writes the rotation to the EXIF `Orientation`
+      tag (`width`/`height` come in sensor orientation). React Native's `Image` respects
+      the tag; if you send the bytes to a server, either leave `exif` off or rotate there.
+    - **Resolution:** iOS captures at the largest size the camera supports and crops it to
+      the preview's aspect ratio. Android uses CameraX's default picture size for the
+      preview's ratio.
+    - **File:** `uri` lives in the app cache (`Camera/` folder) and can be purged by the OS.
+      Copy it (with `expo-file-system`) to keep it. On web `uri` is a data URI.
+    - **Flash:** `'on'` fires on every capture, `'auto'` when the camera decides it is dark.
+      `expo-camera`'s `'screen'` mode is not exposed.
+
+### Measure ambient light
+
+`expo-camera` 58 gives JavaScript no access to preview frames (no frame processor, no
+luminance or exposure API), so the average luminance of a frame cannot be computed without a
+new native module. What it does deliver is the EXIF of a capture. With `onLightLevel`,
+`CameraPreview` takes a **silent metering capture** from time to time (quality `0`, EXIF on,
+no shutter sound or animation) and estimates the light from what the auto-exposure chose:
+
+- `EV100 = log2(N² / t) − log2(ISO / 100)` from `ExposureTime` (t), `FNumber` (N) and
+  `ISOSpeedRatings`, on both platforms;
+- fallback: `EV100 = BrightnessValue + 5` (APEX Bv, written by iOS) when the exposure triple
+  is incomplete;
+- `lux ≈ 2.5 · 2^EV100` (incident-meter constant `C = 250`).
+
+```tsx
+import { useState } from 'react';
+import { View } from 'react-native';
+
+import { CameraPreview, type CameraLightReading } from 'tempest-react-native-sdk/camera';
+import { Alert } from 'tempest-react-native-sdk/ui';
+
+export function LitCapture() {
+  const [light, setLight] = useState<CameraLightReading | null>(null);
+
+  return (
+    <View style={{ flex: 1 }}>
+      <CameraPreview
+        style={{ flex: 1 }}
+        onLightLevel={setLight}
+        lightMeter={{ intervalMs: 3000, lowLightLux: 50 }}
+      />
+      {light?.isLow ? <Alert variant="warning" title="Too dark: find more light." /> : null}
+    </View>
+  );
+}
+```
+
+`CameraLightReading`: `ev` (EV100), `lux` (approximate), `isLow` (`lux < lowLightLux`) and
+`source` (`'exposure'` or `'brightness-value'`). `ref.measureLight()` takes one reading on
+demand with the same options.
+
+| `lightMeter` | Type | Default | Description |
+| --- | --- | --- | --- |
+| `intervalMs` | `number` | `3000` | Pause between the end of one reading and the next capture. Minimum `1000`. |
+| `lowLightLux` | `number` | `50` (`DEFAULT_LOW_LIGHT_LUX`) | Threshold for `isLow`. |
+| `discardCapture` | `(uri: string) => void \| Promise<void>` | — | Deletes each metering file. Errors are ignored. |
+| `onError` | `(error: CameraCaptureError) => void` | — | Failed periodic readings. `no-exposure-data` stops the meter. |
+
+The meter never freezes the preview: the first reading comes 750 ms after `onCameraReady`
+(time for the auto-exposure to settle), the next capture is only scheduled after the
+previous one settles (no overlap), and it stops on `active={false}`, in background, on
+unmount and while `flash` is not `'off'` or `enableTorch` is on.
+
+!!! warning "Recalibrate the threshold"
+    `50` lux (a dim living room) is a starting point. This scale is not the scale of an
+    average pixel luminance: if the product already has a rule (for example the web app's
+    brightness threshold), measure the same scenes on both and pick the equivalent
+    `lowLightLux` on physical Android and iOS devices.
+
+!!! danger "Cost and trade-offs"
+    - **Each reading is a real photo.** On iOS `expo-camera` always processes the full-size
+      image (it ignores `skipProcessing`); on older phones that can take a second or more
+      and costs battery. Keep `intervalMs` at a few seconds and turn the meter off when the
+      screen does not need it (remove `onLightLevel`).
+    - **Cache files.** Each reading writes a JPEG to the cache. Delete it with
+      `discardCapture`, e.g. `(uri) => new File(uri).delete()` from `expo-file-system`
+      (already installed with `expo`); otherwise the OS purges the cache when it wants.
+    - **Shutter.** `shutterSound: false` is used, but some countries force the sound (e.g.
+      Japan) and it may still play there. The shutter animation is off while
+      `onLightLevel` is set, which also applies to `takePicture`.
+    - **Flash and torch.** The `flash` prop applies to every capture, so a metering capture
+      would fire it; and with the torch lit the camera exposes for the lamp. The meter
+      pauses in both cases and `measureLight` rejects with `flash-active`. Measure with the
+      flash off and only switch it on when the user takes the photo.
+    - **Reflected light.** Auto-exposure assumes an average scene: a white sheet reads
+      brighter, a dark table darker. In very dark scenes the camera hits its longest shutter
+      / highest ISO and the estimate floors: `isLow` stays right, the exact lux does not.
+    - **Web:** the capture has no exposure EXIF; the meter reports `no-exposure-data` once
+      and stops.
+
+To check a photo **after** it was taken, call `takePicture({ exif: true })` and pass
+`photo.exif` to `estimateSceneLight(exif, { lowLightLux })`, the pure function the meter
+uses (also exported).
 
 ## `BarcodeScanner`
 
@@ -434,6 +611,10 @@ turns an empty `bounds` into `boundingBox: null` and an unknown format (or one o
   `expo-image-picker` (already required) for photos.
 - `CameraPreview` handles the permission and pauses in the background; `active={false}`
   releases the camera.
+- `ref.takePicture()` takes the photo from the preview with `flash`; failures are
+  `CameraCaptureError` with a `code`.
+- `onLightLevel` estimates the light from the EXIF of silent metering captures;
+  recalibrate `lowLightLux` against the product's rule.
 - `BarcodeScanner` returns the web-shaped result and suppresses repeats.
 - `useMediaPermission` reads without asking; `'denied'` needs the Settings path.
 - Photos through `useCamera` + an adapter; `createMockCameraAdapter` in tests and the
