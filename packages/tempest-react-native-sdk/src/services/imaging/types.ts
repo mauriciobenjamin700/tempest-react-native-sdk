@@ -9,7 +9,11 @@ export type ImageSource = string;
 /** Encodable formats. `image/avif` is accepted for parity but not encodable on native. */
 export type ImageType = 'image/jpeg' | 'image/png' | 'image/webp' | 'image/avif';
 
-/** How a resize fits the box: `pad` falls back to `contain` off web (no letterbox fill). */
+/**
+ * How a resize fits the box: `pad` falls back to `contain` off web (no
+ * letterbox fill; `expo-image-manipulator` has no native `extent`), with a
+ * one-time warning in development builds.
+ */
 export type ResizeFit = 'contain' | 'cover' | 'fill' | 'pad';
 
 /** Dimensions, type and size of an image. */
@@ -25,7 +29,7 @@ export interface ImageInfo {
 export interface EncodeOptions {
   /** Default `image/jpeg`. */
   readonly type?: ImageType;
-  /** `0`–`1`, ignored for PNG. Default `0.85`. */
+  /** `0`–`1`, ignored for PNG (lossless). Default `0.85`. */
   readonly quality?: number;
 }
 

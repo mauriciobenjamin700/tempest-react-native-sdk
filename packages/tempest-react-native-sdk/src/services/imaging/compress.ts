@@ -23,6 +23,12 @@ export interface CompressedImage extends ProcessedImage {
  * Resize and binary-search the encode quality until the image fits `maxBytes`
  * — same algorithm and result as the web SDK.
  *
+ * PNG is lossless and its encoder ignores `quality`, so for `type:
+ * "image/png"` the search could only repeat the same encode: one encode is
+ * done (`attempts: 1`, `quality` = `maxQuality`) and `withinBudget` says
+ * whether it fits. To shrink a PNG, lower `width`/`height` or encode as
+ * JPEG/WebP.
+ *
  * @param source - The image URI.
  * @param options - Byte budget, quality bounds and resize options.
  * @returns The compressed image with the quality it used.
@@ -35,8 +41,8 @@ export async function compressToTarget(source: ImageSource, options: CompressOpt
   let high = maxQuality;
   let attempts = 1;
   const first = await resizeImage(source, { ...options, quality: maxQuality });
-  if (first.bytes <= options.maxBytes) {
-    return { ...first, quality: maxQuality, attempts, withinBudget: true };
+  if (first.bytes <= options.maxBytes || options.type === 'image/png') {
+    return { ...first, quality: maxQuality, attempts, withinBudget: first.bytes <= options.maxBytes };
   }
   let fitting: ProcessedImage | null = null;
   let fittingQuality = minQuality;
