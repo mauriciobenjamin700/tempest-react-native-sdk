@@ -11,6 +11,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `xAxisFormatter`, `tooltipLabelFormatter`, `referenceLines` (extending the Y domain) and `seriesStyle` on cartesian charts (`AreaChart`, `BarChart`, `LineChart`), plus `loading` and `emptyState` states across all five charts (`Area`, `Bar`, `Line`, `Pie`, `Radar`) in `tempest-react-native-sdk/charts`, with `tempest.charts.*` i18n keys. (#89)
 - `DateRangePicker` presets (`presets`, `preset`, `RELATIVE_RANGE_PRESETS`, `PRESET_LABEL_KEYS`, `resolveDateRangePreset`), `onChange(range, { preset })` detail argument, `withTime` hour/minute controls localized via `Intl`, and `tempest.dateRange.*` i18n keys in `tempest-react-native-sdk/ui`. (#86)
 - Expandable rows (`renderExpanded`, controlled `expandedKeys` + `onExpandedChange` union `DataListExpandProps`) and declarative `formatCell(value, format, locale)` helper in `tempest-react-native-sdk/ui` (`DataList`), with `tempest.dataTable.details` / `tempest.dataTable.expandRow` i18n keys. (#87)
+- `PushTokenUnavailableError` in `tempest-react-native-sdk/push`, thrown by `ExpoPushClient.subscribe` when no push token can be obtained (Expo Go on Android, simulator, missing `projectId`), with the original failure on `cause`. (#93)
 - `LiveRouteMap` and `LiveRouteMapLegend` (with road snapping, pan gesture via `react-native-gesture-handler`, marker panels, stale/visited/badge/emphasis states, scale bar and ETA announcements) in `tempest-react-native-sdk/geo`. (#77)
 
 ### Deprecated
@@ -20,6 +21,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 ### Fixed
 
 - `createTicketEventStream` now reconnects when the ticket request fails on the network: `isRetriableTicketError` treats the raw `fetch` `TypeError` rethrown by `createApiClient` as retriable, while a ticket response without a `ticket` still stops at `status: "error"`. (#93)
+- `ExpoPushClient.subscribe` rolls the device registration back (`unregisterForNotificationsAsync`) and clears the subscribed flag when `onSubscribe` fails, so the device no longer receives push the backend never stored while the client reports not subscribed. (#93)
 
 ## [0.2.0] — 2026-12-20
 

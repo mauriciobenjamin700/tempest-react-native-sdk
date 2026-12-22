@@ -78,6 +78,27 @@ export class PushPermissionDeniedError extends Error {
 }
 
 /**
+ * Thrown by {@link ExpoPushClient.subscribe} when the OS or Expo's push
+ * service cannot hand out a token: Expo Go on Android (SDK 53+), an iOS
+ * simulator, a build without an EAS `projectId`, missing FCM/APNs
+ * credentials, or no network. The original failure is on `cause`.
+ */
+export class PushTokenUnavailableError extends Error {
+  /** Which token was requested: `"expo"` or `"device"`. */
+  readonly tokenType: 'expo' | 'device';
+
+  /**
+   * @param tokenType - Which token was requested.
+   * @param cause - What `getExpoPushTokenAsync` / `getDevicePushTokenAsync` threw.
+   */
+  constructor(tokenType: 'expo' | 'device', cause: unknown) {
+    super('Não foi possível obter o token de push neste aparelho.', { cause });
+    this.name = 'PushTokenUnavailableError';
+    this.tokenType = tokenType;
+  }
+}
+
+/**
  * Thrown by {@link ExpoPushClient.unsubscribe} when `onUnsubscribe` failed. The
  * device was still unregistered, so only the backend row is left behind.
  */
@@ -242,18 +263,51 @@ export class ExpoPushClient {
   /**
    * Request permission, obtain the token and hand it to `onSubscribe`.
    *
+   * Asking for the token registers the device for remote push, so when
+   * `onSubscribe` fails the registration is rolled back
+   * (`unregisterForNotificationsAsync`, best effort) and the durable flag is
+   * cleared: the device does not keep receiving push the backend does not
+   * know about, and the client reports not subscribed.
+   *
    * @returns The token.
    * @throws {PushUnsupportedError} Off Android/iOS.
    * @throws {PushPermissionDeniedError} When the user refuses.
+   * @throws {PushTokenUnavailableError} When no token can be obtained.
+   * @throws The error of `onSubscribe`, unchanged, after the rollback.
    */
   async subscribe(): Promise<PushToken> {
     const permission = await this.requestPermission();
     if (permission !== 'granted') throw new PushPermissionDeniedError();
-    const token = await this.fetchToken();
-    await this.config.onSubscribe(token);
+    let token: PushToken;
+    try {
+      token = await this.fetchToken();
+    } catch (cause) {
+      throw new PushTokenUnavailableError(this.config.tokenType ?? 'expo', cause);
+    }
+    try {
+      await this.config.onSubscribe(token);
+    } catch (error) {
+      await this.rollbackRegistration();
+      throw error;
+    }
     this.token = token;
     await this.markSubscribed(true);
     return token;
+  }
+
+  /**
+   * Undo the device registration a failed `subscribe` left behind. A failure
+   * to unregister is only logged, so the caller still sees the original
+   * `onSubscribe` error.
+   */
+  private async rollbackRegistration(): Promise<void> {
+    this.token = null;
+    try {
+      await Notifications.unregisterForNotificationsAsync();
+    } catch (error) {
+      console.warn('[tempest/push] could not roll back the device registration', error);
+    }
+    await this.markSubscribed(false);
   }
 
   /**

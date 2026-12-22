@@ -2,6 +2,7 @@ export {
   ExpoPushClient,
   mapPushPermission,
   PushPermissionDeniedError,
+  PushTokenUnavailableError,
   PushUnsubscribeError,
   PushUnsupportedError,
   type PushAndroidChannel,
