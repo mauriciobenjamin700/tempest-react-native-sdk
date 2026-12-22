@@ -5,6 +5,7 @@ import {
 } from '../query/client/useMutation';
 import { useQuery, type UseQueryOptions, type UseQueryResult } from '../query/client/useQuery';
 import { useQueryClient } from '../query/client/context';
+import { type QueryClient } from '../query/client/QueryClient';
 import { type OffsetPage } from '../query/pagination';
 
 import { deleteEach, type DeleteManyResult, type GetListParams } from './createDataProvider';
@@ -74,6 +75,29 @@ export function useOne<T>(resource: string, id: string | number | null | undefin
   });
 }
 
+/**
+ * Drops a deleted record's {@link oneQueryKey} so no screen reads it back as
+ * live, then refetches it for the `useOne` still mounted on it.
+ *
+ * `removeQueries` alone resets an observed key to the empty `pending` state
+ * and, by design of the SDK `QueryClient`, never refetches it, so a detail
+ * screen that stays mounted after the delete would spin forever. The exact
+ * `invalidateQueries` that follows only reaches the key when an enabled
+ * observer kept it in the cache: that `useOne` asks the backend again and
+ * settles on what it answers (usually a 404 as `error`, with `data`
+ * `undefined`). An unobserved key is gone and costs no request; a disabled
+ * `useOne` stays empty.
+ *
+ * @param client - The query client.
+ * @param resource - The resource.
+ * @param id - The deleted record id.
+ */
+function dropDeletedRecord(client: QueryClient, resource: string, id: string | number): void {
+  const queryKey = oneQueryKey(resource, id);
+  client.removeQueries({ queryKey, exact: true });
+  void client.invalidateQueries({ queryKey, exact: true });
+}
+
 /** Options of `useCreate`. */
 export type UseCreateOptions<T> = Omit<UseMutationOptions<T, unknown>, 'mutationFn'>;
 
@@ -139,10 +163,9 @@ export function useUpdate<T>(resource: string, options?: UseUpdateOptions<T>): U
  * Deletes a record, invalidates the resource lists and drops the record's
  * {@link oneQueryKey} from the cache, so no screen reads it back as live.
  *
- * A `useOne` still mounted for a deleted id is reset to the empty state
- * (`data` `undefined`, status `pending`) and is not refetched — the same as
- * `removeQueries` in TanStack Query: navigate away from (or unmount) the
- * detail screen on success rather than waiting for it to update.
+ * A `useOne` still mounted (and enabled) for the deleted id refetches it and
+ * settles on the backend's answer — usually a 404 surfaced as `error`, with
+ * `data` `undefined` — instead of staying `pending`.
  *
  * @param resource - The resource.
  * @param options - `useMutation` options.
@@ -156,7 +179,7 @@ export function useDelete<T>(resource: string, options?: UseDeleteOptions<T>): U
     ...rest,
     mutationFn: (id) => provider.deleteOne<T>(resource, id),
     onSuccess: (...args) => {
-      client.removeQueries({ queryKey: oneQueryKey(resource, args[1]), exact: true });
+      dropDeletedRecord(client, resource, args[1]);
       void client.invalidateQueries({ queryKey: listQueryKey(resource) });
       return onSuccess?.(...args);
     },
@@ -169,10 +192,9 @@ export function useDelete<T>(resource: string, options?: UseDeleteOptions<T>): U
  * deleted. Partial failures come back in the result, and their records stay
  * cached.
  *
- * A `useOne` still mounted for one of the deleted ids is reset to the empty state
- * (`data` `undefined`, status `pending`) and is not refetched — the same as
- * `removeQueries` in TanStack Query: navigate away from (or unmount) the
- * detail screen on success rather than waiting for it to update.
+ * A `useOne` still mounted (and enabled) for one of the deleted ids refetches
+ * it and settles on the backend's answer — usually a 404 surfaced as `error`,
+ * with `data` `undefined` — instead of staying `pending`.
  *
  * @param resource - The resource.
  * @param options - `useMutation` options.
@@ -190,7 +212,7 @@ export function useDeleteMany<T>(
     mutationFn: (ids) => (provider.deleteMany ? provider.deleteMany<T>(resource, ids) : deleteEach<T>(provider, resource, ids)),
     onSuccess: (...args) => {
       for (const { id } of args[0].deleted) {
-        client.removeQueries({ queryKey: oneQueryKey(resource, id), exact: true });
+        dropDeletedRecord(client, resource, id);
       }
       void client.invalidateQueries({ queryKey: listQueryKey(resource) });
       return onSuccess?.(...args);
