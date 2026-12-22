@@ -1,9 +1,11 @@
+import { AI_CHAT_MESSAGES } from './messages/aiChat';
 import { AUDIO_PLAYER_MESSAGES } from './messages/audioPlayer';
 import { AUDIO_RECORDER_MESSAGES } from './messages/audioRecorder';
 import { AUTH_MESSAGES } from './messages/auth';
 import { BARCODE_SCANNER_MESSAGES } from './messages/barcodeScanner';
 import { BOOT_SCREEN_MESSAGES } from './messages/bootScreen';
 import { CAMERA_PREVIEW_MESSAGES } from './messages/cameraPreview';
+import { CHAT_MESSAGES } from './messages/chat';
 import { COMMON_MESSAGES } from './messages/common';
 import { CONFIRM_DIALOG_MESSAGES } from './messages/confirmDialog';
 import { COPY_BUTTON_MESSAGES } from './messages/copyButton';
@@ -31,12 +33,14 @@ import type { TempestTableLocale } from './tempestLocale';
  * Internal: exported for the catalog tests, not from a public subpath.
  */
 export const COMPONENT_TABLES = [
+  AI_CHAT_MESSAGES,
   AUDIO_PLAYER_MESSAGES,
   AUDIO_RECORDER_MESSAGES,
   AUTH_MESSAGES,
   BARCODE_SCANNER_MESSAGES,
   BOOT_SCREEN_MESSAGES,
   CAMERA_PREVIEW_MESSAGES,
+  CHAT_MESSAGES,
   COMMON_MESSAGES,
   CONFIRM_DIALOG_MESSAGES,
   COPY_BUTTON_MESSAGES,

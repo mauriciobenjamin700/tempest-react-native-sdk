@@ -8,7 +8,7 @@ import { sendDraft } from '../Chat/useComposerDraft';
 import { AIChatComposer } from './AIChatComposer';
 import { AIChatJumpButton, AIChatSuggestions, AIChatThinking } from './AIChatThreadExtras';
 import { AIChatTurn } from './AIChatTurn';
-import { aiChatStrings, isGenerating, lastAssistantId, visibleTurns } from './aiChatTurns';
+import { isGenerating, lastAssistantId, useAIChatStrings, visibleTurns } from './aiChatTurns';
 import type { AIChatProps } from './types';
 import { useGenerationAnnouncements, useThreadFollow } from './useThreadFollow';
 import { createStyles } from './styles.module';
@@ -55,7 +55,7 @@ export function AIChat({
   header,
   emptyState,
   showSystem = false,
-  locale = 'pt-BR',
+  locale,
   placeholder,
   composerActions,
   composerRef,
@@ -68,7 +68,7 @@ export function AIChat({
 }: AIChatProps) {
   const { onRegenerate, onEditSubmit, onFeedback, onRetry, renderAvatar, renderContent, defaultReasoningOpen, showLineNumbers, ...viewProps } = rest;
   const styles = useStyles(createStyles);
-  const strings = aiChatStrings(locale);
+  const strings = useAIChatStrings(locale);
   const turns = visibleTurns({ messages, showSystem });
   const streaming = isGenerating(messages);
   const generating = pending || streaming;

@@ -1,19 +1,19 @@
 import { useState, type ReactNode } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { type TempestLocale, useTempestLocale } from '../../../../services/i18n/useTempestText';
 import { useStyles } from '../../../hooks/useStyles';
 import { renderTextChildren } from '../../../utils/renderTextChildren';
 
-import type { ChatLocale } from '../Chat/chatGroups';
 import { Collapsible } from '../Collapsible';
 import { Image } from '../Image';
 import { AIChatTurnActions } from './AIChatTurnActions';
 import { AIChatTurnEditor } from './AIChatTurnEditor';
 import {
-  aiChatStrings,
   formatAttachmentSize,
   roleLabel,
   turnTime,
+  useAIChatStrings,
   type AIChatMessage,
   type AIChatVote,
 } from './aiChatTurns';
@@ -22,7 +22,8 @@ import { createStyles } from './styles.module';
 /** Props for {@link AIChatTurn}. Same API as the web SDK. */
 export interface AIChatTurnProps {
   message: AIChatMessage;
-  locale?: ChatLocale;
+  /** Language of the labels (`tempest.aiChat.*`). Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   /** Offer the regenerate control (newest assistant turn only). */
   canRegenerate?: boolean;
   onRegenerate?: (message: AIChatMessage) => void;
@@ -49,7 +50,7 @@ export interface AIChatTurnProps {
  */
 export function AIChatTurn({
   message,
-  locale = 'pt-BR',
+  locale,
   canRegenerate = false,
   onRegenerate,
   onFeedback,
@@ -62,7 +63,8 @@ export function AIChatTurn({
   defaultReasoningOpen = false,
 }: AIChatTurnProps) {
   const styles = useStyles(createStyles);
-  const strings = aiChatStrings(locale);
+  const strings = useAIChatStrings(locale);
+  const resolvedLocale = useTempestLocale(locale);
   const [editing, setEditing] = useState(false);
   const { role, content, reasoning, streaming, error, model, createdAt, attachments } = message;
   const isUser = role === 'user';
@@ -77,7 +79,7 @@ export function AIChatTurn({
         {renderAvatar ? <View aria-hidden>{renderTextChildren(renderAvatar(message), styles.avatarText)}</View> : null}
         {!isUser ? <Text style={styles.role}>{roleLabel(role, strings)}</Text> : null}
         {model && !isUser ? <Text style={styles.meta}>{model}</Text> : null}
-        {createdAt !== undefined ? <Text style={styles.meta}>{turnTime(createdAt, locale)}</Text> : null}
+        {createdAt !== undefined ? <Text style={styles.meta}>{turnTime(createdAt, resolvedLocale)}</Text> : null}
       </View>
       {attachments && attachments.length > 0 ? (
         <View style={styles.attachments}>

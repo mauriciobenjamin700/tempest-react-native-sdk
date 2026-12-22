@@ -1,6 +1,15 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useMemo } from 'react';
 
-/** Locales the chat components ship labels for. */
+import { CHAT_MESSAGES } from '../../../../services/i18n/messages/chat';
+import { DEFAULT_TEMPEST_LOCALE, type TempestLocale, tableLocaleOf } from '../../../../services/i18n/tempestLocale';
+import { useTempestText } from '../../../../services/i18n/useTempestText';
+
+/**
+ * Locales the chat components ship labels for.
+ *
+ * @deprecated The chat `locale` props take any `TempestLocale` now and read
+ * the `I18nProvider` catalog; this alias stays for code that named the type.
+ */
 export type ChatLocale = 'pt-BR' | 'en';
 
 /** What a bubble can carry besides text. */
@@ -204,87 +213,57 @@ export interface ChatStrings {
   download: string;
 }
 
-/** Label tables per locale, PT-BR and EN (copied from the web SDK). */
-export const CHAT_STRINGS: Readonly<Record<ChatLocale, ChatStrings>> = {
-  'pt-BR': {
-    thread: 'Conversa',
-    today: 'Hoje',
-    yesterday: 'Ontem',
-    you: 'Você',
-    typingOne: '{name} está digitando…',
-    typingTwo: '{first} e {second} estão digitando…',
-    typingMany: '{count} pessoas estão digitando…',
-    sending: 'Enviando',
-    sent: 'Enviada',
-    read: 'Lida',
-    failed: 'Falhou ao enviar',
-    retry: 'Tentar de novo',
-    empty: 'Nenhuma mensagem ainda',
-    placeholder: 'Escreva uma mensagem',
-    send: 'Enviar',
-    deleted: 'Esta mensagem foi apagada',
-    edited: 'editada',
-    replyingTo: 'Em resposta a {name}',
-    replyingToMessage: 'Em resposta a uma mensagem',
-    quoteRevoked: 'Mensagem apagada',
-    quoteKind: {
-      image: 'Foto',
-      video: 'Vídeo',
-      audio: 'Áudio',
-      voice: 'Mensagem de voz',
-      file: 'Documento',
-    },
-    reactions: 'Reações',
-    react_one: '{emoji}, {count} pessoa',
-    react_other: '{emoji}, {count} pessoas',
-    deliveredAll: 'Entregue a todos',
-    deliveredSome: 'Entregue a {delivered} de {total}',
-    readAll: 'Lida por todos',
-    readSome: 'Lida por {read} de {total}',
-    messageActions: 'Ações da mensagem',
-    voiceNote: 'Mensagem de voz',
-    download: 'Baixar',
-  },
-  en: {
-    thread: 'Conversation',
-    today: 'Today',
-    yesterday: 'Yesterday',
-    you: 'You',
-    typingOne: '{name} is typing…',
-    typingTwo: '{first} and {second} are typing…',
-    typingMany: '{count} people are typing…',
-    sending: 'Sending',
-    sent: 'Sent',
-    read: 'Read',
-    failed: 'Failed to send',
-    retry: 'Try again',
-    empty: 'No messages yet',
-    placeholder: 'Write a message',
-    send: 'Send',
-    deleted: 'This message was deleted',
-    edited: 'edited',
-    replyingTo: 'Replying to {name}',
-    replyingToMessage: 'Replying to a message',
-    quoteRevoked: 'Message deleted',
-    quoteKind: {
-      image: 'Photo',
-      video: 'Video',
-      audio: 'Audio',
-      voice: 'Voice message',
-      file: 'Document',
-    },
-    reactions: 'Reactions',
-    react_one: '{emoji}, {count} person',
-    react_other: '{emoji}, {count} people',
-    deliveredAll: 'Delivered to everyone',
-    deliveredSome: 'Delivered to {delivered} of {total}',
-    readAll: 'Read by everyone',
-    readSome: 'Read by {read} of {total}',
-    messageActions: 'Message actions',
-    voiceNote: 'Voice message',
-    download: 'Download',
-  },
+type ChatMessageKey = keyof (typeof CHAT_MESSAGES)['en'];
+
+const CHAT_PREFIX = 'tempest.chat.';
+const QUOTE_PREFIX = 'quoteKind.';
+
+/**
+ * Builds the {@link ChatStrings} shape from a resolver of the full
+ * `tempest.chat.*` keys.
+ *
+ * @param resolve - Returns the sentence of one catalog key.
+ * @returns Every chat label.
+ */
+export function chatStringsFrom(resolve: (key: ChatMessageKey) => string): ChatStrings {
+  const flat: Record<string, string> = {};
+  const quoteKind = {} as Record<ChatAttachmentKind, string>;
+  for (const key of Object.keys(CHAT_MESSAGES.en) as ChatMessageKey[]) {
+    const name = key.slice(CHAT_PREFIX.length);
+    if (name.startsWith(QUOTE_PREFIX)) quoteKind[name.slice(QUOTE_PREFIX.length) as ChatAttachmentKind] = resolve(key);
+    else flat[name] = resolve(key);
+  }
+  return { ...(flat as Omit<ChatStrings, 'quoteKind'>), quoteKind };
+}
+
+/** The built-in label tables, PT-BR and EN (copied from the web SDK); no app catalog. */
+export const CHAT_STRINGS: Readonly<Record<'pt-BR' | 'en', ChatStrings>> = {
+  'pt-BR': chatStringsFrom((key) => CHAT_MESSAGES['pt-BR'][key]),
+  en: chatStringsFrom((key) => CHAT_MESSAGES.en[key]),
 };
+
+/**
+ * The chat labels of one component: the `tempest.chat.*` catalog keys of the
+ * `I18nProvider`, else the built-in table (see `useTempestText`).
+ *
+ * @param locale - The component's raw `locale` prop.
+ * @returns Every chat label.
+ */
+export function useChatStrings(locale: TempestLocale | undefined): ChatStrings {
+  const text = useTempestText(CHAT_MESSAGES, locale);
+  return useMemo(() => chatStringsFrom(text.t), [text]);
+}
+
+/**
+ * The `Intl` tag of a chat locale: `'en'` reads as `en-US`, any other tag is
+ * used as given.
+ *
+ * @param locale - Any BCP 47 tag.
+ * @returns The tag handed to `toLocale*String`.
+ */
+function intlTag(locale: TempestLocale): string {
+  return locale === 'en' ? 'en-US' : locale;
+}
 
 /** Replaces each `{name}` in `template` with `values[name]`. */
 export function fillChatText(
@@ -296,25 +275,41 @@ export function fillChatText(
   );
 }
 
-/** `"Hoje"`, `"Ontem"`, or the formatted date of a local midnight. */
+/**
+ * `"Hoje"`, `"Ontem"`, or the formatted date of a local midnight.
+ *
+ * @param date - A local midnight, in ms.
+ * @param options - `locale` (any BCP 47 tag, default `'pt-BR'`), `now`, and
+ *   `strings` for "today"/"yesterday" (default: the built-in table of `locale`).
+ * @returns The day label.
+ */
 export function dayLabel(
   date: number,
-  { locale = 'pt-BR', now }: { locale?: ChatLocale; now?: number } = {}
+  {
+    locale = DEFAULT_TEMPEST_LOCALE,
+    now,
+    strings = CHAT_STRINGS[tableLocaleOf(locale)],
+  }: { locale?: TempestLocale; now?: number; strings?: Pick<ChatStrings, 'today' | 'yesterday'> } = {}
 ): string {
-  const strings = CHAT_STRINGS[locale];
   const today = startOfDay(now ?? Date.now());
   if (date === today) return strings.today;
   if (date === today - DAY_MS) return strings.yesterday;
-  return new Date(date).toLocaleDateString(locale === 'en' ? 'en-US' : 'pt-BR', {
+  return new Date(date).toLocaleDateString(intlTag(locale), {
     day: '2-digit',
     month: 'short',
     year: date < today - 300 * DAY_MS ? 'numeric' : undefined,
   });
 }
 
-/** Clock label for a single message. */
-export function timeLabel(timestamp: number, locale: ChatLocale = 'pt-BR'): string {
-  return new Date(timestamp).toLocaleTimeString(locale === 'en' ? 'en-US' : 'pt-BR', {
+/**
+ * Clock label for a single message.
+ *
+ * @param timestamp - When it was sent, in ms.
+ * @param locale - Any BCP 47 tag. Default `'pt-BR'`.
+ * @returns `HH:MM` in that locale.
+ */
+export function timeLabel(timestamp: number, locale: TempestLocale = DEFAULT_TEMPEST_LOCALE): string {
+  return new Date(timestamp).toLocaleTimeString(intlTag(locale), {
     hour: '2-digit',
     minute: '2-digit',
   });
