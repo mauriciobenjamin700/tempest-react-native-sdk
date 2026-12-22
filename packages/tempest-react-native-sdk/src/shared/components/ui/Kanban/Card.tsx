@@ -3,18 +3,26 @@ import { type AccessibilityActionEvent, Animated, type LayoutChangeEvent } from 
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 
 import { renderTextChildren } from '../../../utils/renderTextChildren';
+import { KANBAN_MESSAGES } from '../../../../services/i18n/messages/kanban';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
-import type { KanbanMessages } from './messages';
 import type { createStyles } from './styles.module';
 
 /** A move requested through an accessibility action. */
 export type KanbanCardAction = 'up' | 'down' | 'previous' | 'next';
 
+const ACTION_KEYS = {
+  up: 'tempest.kanban.moveUp',
+  down: 'tempest.kanban.moveDown',
+  previous: 'tempest.kanban.movePrevious',
+  next: 'tempest.kanban.moveNext',
+} as const;
+
 type CardProps = {
   cardId: string;
   content: ReactNode;
   actions: KanbanCardAction[];
-  messages: KanbanMessages;
+  locale?: TempestLocale;
   hint: string;
   disabled: boolean;
   active: boolean;
@@ -40,7 +48,7 @@ type CardProps = {
 export function KanbanCardView({
   content,
   actions,
-  messages,
+  locale,
   hint,
   disabled,
   active,
@@ -52,6 +60,7 @@ export function KanbanCardView({
   onDragEnd,
   cardId,
 }: CardProps) {
+  const text = useTempestText(KANBAN_MESSAGES, locale);
   const [offset] = useState(() => new Animated.ValueXY({ x: 0, y: 0 }));
   const pan = usePanGesture({
     activateAfterLongPress: 250,
@@ -78,7 +87,7 @@ export function KanbanCardView({
         onLayout={onLayout}
         accessible
         accessibilityHint={hint}
-        accessibilityActions={disabled ? [] : actions.map((name) => ({ name, label: messages[name] }))}
+        accessibilityActions={disabled ? [] : actions.map((name) => ({ name, label: text.t(ACTION_KEYS[name]) }))}
         onAccessibilityAction={(event: AccessibilityActionEvent) => onAction(event.nativeEvent.actionName as KanbanCardAction)}
         style={[styles.card, active && styles.cardActive, active && { transform: offset.getTranslateTransform() }]}>
         {renderTextChildren(content, styles.cardText)}

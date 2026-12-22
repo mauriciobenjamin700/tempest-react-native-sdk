@@ -124,7 +124,8 @@ export function ProductDescription({ text }: { text: string }) {
 | `expandable` | `boolean` | `false` | Mostra o botão de expandir. |
 | `expanded` / `onExpandedChange` | `boolean` / `(expanded) => void` | — | Modo controlado. |
 | `defaultExpanded` | `boolean` | `false` | Estado inicial não controlado. |
-| `expandLabel` / `collapseLabel` | `string` | `'Ver mais'` / `'Ver menos'` | Rótulos do botão. |
+| `expandLabel` / `collapseLabel` | `string` | `tempest.truncateText.expand` / `.collapse` ("Ver mais" / "Ver menos") | Rótulos do botão; vencem o catálogo. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos rótulos embutidos. |
 | `style` / `textStyle` | — | — | Estilo do contêiner e do texto. |
 | `testID` | `string` | — | ID de teste. |
 

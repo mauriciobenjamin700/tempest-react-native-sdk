@@ -452,8 +452,9 @@ export default function RootLayout() {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `position` | `'top' \| 'bottom'` | `'bottom'` | Where to pin the bar (respects the safe area). |
-| `offlineLabel` | `ReactNode` | `"Você está offline. As alterações serão sincronizadas ao reconectar."` | Offline message. |
-| `onlineLabel` | `ReactNode` | `"Conexão restabelecida."` | Message on reconnection. |
+| `offlineLabel` | `ReactNode` | `tempest.offline.offline` ("You're offline. Changes will sync when you reconnect.") | Offline message. |
+| `onlineLabel` | `ReactNode` | `tempest.offline.online` ("Connection restored.") | Message on reconnection. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the built-in labels. |
 | `onlineFlashMs` | `number` | `3000` | How long the reconnection notice stays. `0` turns it off. |
 | `children` | `ReactNode` | — | Replaces the whole body (icon and text). |
 | `style` | `StyleProp<ViewStyle>` | — | Bar style. |
@@ -466,8 +467,9 @@ It also takes the remaining `ViewProps` (`testID`, for example).
     `AccessibilityInfo.announceForAccessibility`.
 
 !!! info "Difference from the web"
-    The default texts are fixed PT-BR (not read from the i18n catalog yet); pass `offlineLabel` and
-    `onlineLabel` for another language.
+    `locale` is a native addition. The default texts come from the `I18nProvider` catalog
+    (`tempest.offline.*`); `offlineLabel` and `onlineLabel` win. See
+    [i18n](../modules/i18n.md#how-sdk-components-pick-their-language).
 
 ## Recap
 

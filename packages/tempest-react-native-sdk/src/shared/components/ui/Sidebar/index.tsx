@@ -3,6 +3,8 @@ import { ScrollView, Text, View, type ViewProps } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
 import { renderTextChildren, textOf } from '../../../utils/renderTextChildren';
+import { SIDEBAR_MESSAGES } from '../../../../services/i18n/messages/sidebar';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { themedTextWrap } from '../internal/themedTextWrap';
 import { SidebarEntry as SidebarRow } from './SidebarEntry';
@@ -19,8 +21,8 @@ export type { SidebarEntry, SidebarItem, SidebarSection, SidebarSeparator } from
  * Platform divergences: `className` becomes `style`; `width` strings accept
  * `"240px"` or a percentage (other CSS lengths are not understood by React
  * Native); `href` only feeds `match="route"` (see `SidebarItem`); the
- * landmark name is `accessibilityLabel`, default the PT-BR "Navegação
- * lateral". The item list is a vertical `ScrollView` (the web `.nav` has
+ * landmark name is `accessibilityLabel` (default `tempest.sidebar.label`),
+ * and `locale` is a native addition. The item list is a vertical `ScrollView` (the web `.nav` has
  * `overflow-y: auto`) while `header` and `footer` stay pinned; plain-string
  * `header`/`footer` are wrapped in the theme's body text.
  */
@@ -34,6 +36,8 @@ export type SidebarProps = Omit<ViewProps, 'children'> & {
   collapsed?: boolean;
   width?: number | string;
   collapsedWidth?: number | string;
+  /** Language of the built-in labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
 };
 
 /**
@@ -64,11 +68,13 @@ export function Sidebar({
   collapsed = false,
   width = 240,
   collapsedWidth = 64,
-  accessibilityLabel = 'Navegação lateral',
+  accessibilityLabel,
+  locale,
   style,
   ...props
 }: SidebarProps) {
   const styles = useStyles(createStyles);
+  const text = useTempestText(SIDEBAR_MESSAGES, locale);
   const activeKey = resolveActiveKey(items, value, match);
   const headerNode = renderTextChildren(header, themedTextWrap);
   const footerNode = renderTextChildren(footer, themedTextWrap);
@@ -89,7 +95,7 @@ export function Sidebar({
       {headerNode != null ? <View style={styles.header}>{headerNode}</View> : null}
       <ScrollView
         role="navigation"
-        accessibilityLabel={accessibilityLabel}
+        accessibilityLabel={accessibilityLabel ?? text.t('tempest.sidebar.label')}
         style={styles.nav}
         contentContainerStyle={styles.navContent}>
         {toBlocks(items).map((block) => {

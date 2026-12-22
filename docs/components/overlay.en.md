@@ -139,7 +139,8 @@ export function FiltersDrawer() {
 | `closeOnBackdrop` | `boolean` | `true` | Closes on a backdrop press. |
 | `closeOnEsc` | `boolean` | `true` | Closes on `Escape` (web) and Android back. |
 | `hideCloseButton` | `boolean` | `false` | Hides the X. |
-| `closeLabel` | `string` | `'Fechar'` | Accessible name of the close button. |
+| `closeLabel` | `string` | `tempest.common.close` | Accessible name of the close button; wins over the catalog. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the built-in labels. |
 | `style` | `StyleProp<ViewStyle>` | — | Panel style. |
 | `testID` | `string` | — | Test ID. |
 
@@ -661,7 +662,8 @@ export function Gallery() {
 | `showThumbnails` | `boolean` | `true` with more than 1 item | Thumbnail strip. |
 | `showCounter` | `boolean` | `true` | `3 / 12` counter. |
 | `loop` | `boolean` | `true` | Wraps around at the ends. |
-| `closeLabel` / `previousLabel` / `nextLabel` | `string` | `'Fechar'` / `'Imagem anterior'` / `'Próxima imagem'` | Accessible names. |
+| `closeLabel` / `previousLabel` / `nextLabel` | `string` | `tempest.common.close` / `tempest.lightbox.previous` / `tempest.lightbox.next` | Accessible names; win over the catalog. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the built-in labels. |
 | `style` | `StyleProp<ViewStyle>` | — | Root style. |
 
 !!! tip "`alt` is required"
@@ -713,6 +715,9 @@ export function ShareSheet() {
 | `closeIcon` | `ReactNode` | `×` | Replaces the close icon. |
 | `scrollable` | `boolean` | `false` | Body inside a `ScrollView`. |
 | `maxHeight` | `number \| \`${number}%\`` | — | Maximum sheet height. |
+| `closeLabel` | `string` | `tempest.common.close` | Accessible name of the X; wins over the catalog. |
+| `backdropLabel` | `string` | `tempest.bottomSheet.backdrop` ("Close sheet") | Accessible name of the backdrop that dismisses the sheet. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the built-in labels. |
 
 !!! warning "`/animated` peers"
     Importing from `/animated` requires `react-native-reanimated` and
@@ -721,8 +726,9 @@ export function ShareSheet() {
     `/ui` does not depend on them.
 
 !!! info "Mind the prop name"
-    `BottomSheet` uses `visible`, not `open` like `Modal` and `Drawer`, and its close
-    labels are fixed in Portuguese (`'Fechar'`).
+    `BottomSheet` uses `visible`, not `open` like `Modal` and `Drawer`. Its close labels
+    come from the catalog or from `closeLabel` / `backdropLabel`; see
+    [i18n](../modules/i18n.md#how-sdk-components-pick-their-language).
 
 ## `NativeSheet` (iOS)
 

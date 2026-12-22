@@ -753,10 +753,12 @@ export function CustomOnboarding() {
 | `currentIndex` | `number` | — | Current step (clamped to the valid range). |
 | `onSelectStep` | `(index: number) => void` | — | Makes the dots pressable. |
 | `style` | `StyleProp<ViewStyle>` | — | Container style. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the accessible names (`tempest.stepIndicator.progress`, `.goTo`). |
 
 !!! info "Accessibility"
-    `StepIndicator` is a `progressbar` with a `now`/`max` value. Its labels ("Passo 1 de
-    3", "Ir para o passo 2") are fixed in pt-BR.
+    `StepIndicator` is a `progressbar` with a `now`/`max` value. Its labels ("Step 1 of 3",
+    "Go to step 2" in English) come from the catalog's `tempest.stepIndicator.*` keys; see
+    [i18n](../modules/i18n.md#how-sdk-components-pick-their-language).
 
 ## `HomeShellScreen`: the home screen
 

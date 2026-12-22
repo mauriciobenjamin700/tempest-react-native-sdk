@@ -3,10 +3,11 @@ import { ScrollView, type StyleProp, Text, View, type ViewStyle } from 'react-na
 
 import { useStyles } from '../../../hooks/useStyles';
 import { renderTextChildren } from '../../../utils/renderTextChildren';
+import { KANBAN_MESSAGES } from '../../../../services/i18n/messages/kanban';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { type KanbanCardAction, KanbanCardView } from './Card';
-import { KANBAN_MESSAGES, type KanbanLocale } from './messages';
-import { applyKanbanMove, type KanbanCard, type KanbanColumn, type KanbanMove, nearestOpenColumn } from './model';
+import { applyKanbanMove, type KanbanCard, type KanbanColumn, type KanbanLocale, type KanbanMove, nearestOpenColumn } from './model';
 import { createStyles } from './styles.module';
 import { useKanbanDrag } from './useKanbanDrag';
 
@@ -19,8 +20,7 @@ export type { KanbanCard, KanbanColumn, KanbanLocale, KanbanMove };
  *
  * Platform divergences: `className` becomes `style`; `cardRoleDescription` is
  * read as each card's accessibility hint (React Native has no role
- * description); `locale` picks the default texts since there is no
- * `I18nProvider` (default `'pt-BR'`).
+ * description); `locale` is a native addition.
  */
 export type KanbanProps = {
   columns: KanbanColumn[];
@@ -28,16 +28,16 @@ export type KanbanProps = {
   onMove: (move: KanbanMove) => void;
   /** Renders a card. Defaults to its `content`. */
   renderCard?: (card: KanbanCard, column: KanbanColumn) => ReactNode;
-  /** Text shown in a column with no cards. */
+  /** Text shown in a column with no cards. Default: `tempest.kanban.empty`. */
   emptyLabel?: ReactNode;
-  /** Announced per card (as its hint), so a screen reader user learns how to move it. */
+  /** Announced per card (as its hint). Default: `tempest.kanban.card`. */
   cardRoleDescription?: string;
-  /** Accessible name of the board. */
+  /** Accessible name of the board. Default: `tempest.kanban.label`. */
   label?: string;
   /** Blocks all moving. */
   disabled?: boolean;
-  /** Language of the default texts. Default `'pt-BR'`. */
-  locale?: KanbanLocale;
+  /** Language of the built-in labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -63,11 +63,11 @@ export function Kanban({
   cardRoleDescription,
   label,
   disabled = false,
-  locale = 'pt-BR',
+  locale,
   style,
 }: KanbanProps) {
   const styles = useStyles(createStyles);
-  const messages = KANBAN_MESSAGES[locale];
+  const text = useTempestText(KANBAN_MESSAGES, locale);
   const dragging = useKanbanDrag(columns, onMove);
 
   function actionsFor(columnIndex: number, cardIndex: number): KanbanCardAction[] {
@@ -96,7 +96,7 @@ export function Kanban({
   }
 
   return (
-    <ScrollView horizontal style={style} contentContainerStyle={styles.board} accessibilityLabel={label ?? messages.label} scrollEnabled={!dragging.drag}>
+    <ScrollView horizontal style={style} contentContainerStyle={styles.board} accessibilityLabel={label ?? text.t('tempest.kanban.label')} scrollEnabled={!dragging.drag}>
       {columns.map((column, columnIndex) => (
         <View
           key={column.id}
@@ -120,8 +120,8 @@ export function Kanban({
                 cardId={card.id}
                 content={renderCard ? renderCard(card, column) : card.content}
                 actions={actionsFor(columnIndex, cardIndex)}
-                messages={messages}
-                hint={cardRoleDescription ?? messages.card}
+                locale={locale}
+                hint={cardRoleDescription ?? text.t('tempest.kanban.card')}
                 disabled={disabled}
                 active={dragging.drag?.cardId === card.id}
                 styles={styles}
@@ -132,7 +132,7 @@ export function Kanban({
                 onDragEnd={dragging.end}
               />
             ))}
-            {column.cards.length === 0 ? renderTextChildren(emptyLabel ?? messages.empty, styles.empty) : null}
+            {column.cards.length === 0 ? renderTextChildren(emptyLabel ?? text.t('tempest.kanban.empty'), styles.empty) : null}
           </View>
         </View>
       ))}

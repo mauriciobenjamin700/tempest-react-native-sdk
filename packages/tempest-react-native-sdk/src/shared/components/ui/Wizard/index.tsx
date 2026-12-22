@@ -3,13 +3,12 @@ import { Platform, type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
 import { renderTextChildren } from '../../../utils/renderTextChildren';
-import { type TempestLocale, useTempestLocale } from '../../../../services/i18n/useTempestText';
+import { WIZARD_MESSAGES } from '../../../../services/i18n/messages/wizard';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { Button } from '../Button';
-import { pickMessages } from '../internal/messages';
 import { Spinner } from '../Spinner';
 import { Stepper } from '../Stepper';
-import { WIZARD_MESSAGES } from './messages';
 import { ThemedText } from '../ThemedText';
 import { createStyles } from './styles.module';
 import type { WizardControls, WizardStep } from './types';
@@ -21,8 +20,8 @@ export type { WizardControls, WizardStep };
  * Props of {@link Wizard}. Mirrors the web SDK `WizardProps`.
  *
  * Platform divergences: `className` becomes `style`. The default labels come
- * from the SDK table picked by the extra `locale` prop (English for
- * `en`/`en-*`, PT-BR otherwise), else by the `I18nProvider` locale. The
+ * from the `I18nProvider` catalog (`tempest.wizard.*`), or from the SDK table
+ * of the extra `locale` prop (English for `en`/`en-*`, PT-BR otherwise). The
  * native `Button` has no `loading` prop, so a pending gate disables Next and
  * shows a `Spinner` beside its label.
  */
@@ -35,13 +34,13 @@ export type WizardProps = {
   onStepChange?: (index: number, step: WizardStep) => void;
   /** Called when the last step passes validation. */
   onComplete?: () => void | Promise<void>;
-  /** Label of the advance button. Default "Avançar" / "Next". */
+  /** Label of the advance button. Default: `tempest.wizard.next`. */
   nextLabel?: string;
-  /** Label of the back button. Default "Voltar" / "Back". */
+  /** Label of the back button. Default: `tempest.wizard.back`. */
   backLabel?: string;
-  /** Label of the button on the last step. Default "Concluir" / "Finish". */
+  /** Label of the button on the last step. Default: `tempest.wizard.finish`. */
   finishLabel?: string;
-  /** Suffix appended to an optional step's description. Default "(opcional)" / "(optional)". */
+  /** Suffix appended to an optional step's description. Default: `tempest.wizard.optional`. */
   optionalLabel?: string;
   /**
    * Allow pressing the indicator to jump. Default `false` — a wizard exists
@@ -84,12 +83,11 @@ export function Wizard({
   optionalLabel,
   clickableSteps = false,
   renderActions,
-  locale: localeProp,
+  locale,
   style,
 }: WizardProps) {
   const styles = useStyles(createStyles);
-  const locale = useTempestLocale(localeProp);
-  const text = pickMessages(WIZARD_MESSAGES, locale);
+  const text = useTempestText(WIZARD_MESSAGES, locale);
   const controls = useWizardControls({
     steps,
     activeIndex,
@@ -98,7 +96,7 @@ export function Wizard({
     onComplete,
   });
   const { step, validating, isFirst, isLast } = controls;
-  const optionalSuffix = optionalLabel ?? text.optional;
+  const optionalSuffix = optionalLabel ?? text.t('tempest.wizard.optional');
   const indicatorSteps = steps.map((item) => ({
     label: item.label,
     description: item.optional
@@ -129,12 +127,12 @@ export function Wizard({
         <View style={styles.actions}>
           <Button
             variant="secondary"
-            label={backLabel ?? text.back}
+            label={backLabel ?? text.t('tempest.wizard.back')}
             onPress={controls.back}
             disabled={isFirst || validating}
           />
           <Button
-            label={isLast ? (finishLabel ?? text.finish) : (nextLabel ?? text.next)}
+            label={isLast ? (finishLabel ?? text.t('tempest.wizard.finish')) : (nextLabel ?? text.t('tempest.wizard.next'))}
             onPress={() => void controls.next()}
             disabled={validating}
             aria-busy={Platform.OS === 'web' ? validating : undefined}

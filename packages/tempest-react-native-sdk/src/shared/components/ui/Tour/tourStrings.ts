@@ -1,37 +1,42 @@
-/** Labels of a {@link Tour}, per locale. */
-export type TourStrings = {
+import type { TOUR_MESSAGES } from '../../../../services/i18n/messages/tour';
+import { formatMessage } from '../../../../services/i18n/tempestLocale';
+import type { TempestText } from '../../../../services/i18n/useTempestText';
+
+/**
+ * Labels of a {@link Tour}. Each one defaults to its `tempest.tour.<name>`
+ * catalog key; `progress` takes `{current}` and `{total}` placeholders.
+ */
+export type TourLabels = {
   next: string;
   back: string;
   finish: string;
   skip: string;
   close: string;
-  /** `{current}` and `{total}` filled with the step number and the step count. */
   progress: string;
 };
 
-/** Both label tables, ported from tempest-react-sdk's `TOUR_STRINGS`. */
-export const TOUR_STRINGS: Readonly<Record<'pt-BR' | 'en', TourStrings>> = {
-  'pt-BR': {
-    next: 'Próximo',
-    back: 'Voltar',
-    finish: 'Concluir',
-    skip: 'Pular',
-    close: 'Fechar tour',
-    progress: 'Passo {current} de {total}',
-  },
-  en: {
-    next: 'Next',
-    back: 'Back',
-    finish: 'Done',
-    skip: 'Skip',
-    close: 'Close tour',
-    progress: 'Step {current} of {total}',
-  },
-};
+/** Keys of the tour table. */
+export type TourMessageKey = keyof (typeof TOUR_MESSAGES)['pt-BR'];
 
-/** Fills `{name}` placeholders of a label. */
-export function fillTourText(template: string, values: Record<string, number>): string {
-  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
-    key in values ? String(values[key]) : match
-  );
+const NAMES = ['next', 'back', 'finish', 'skip', 'close', 'progress'] as const;
+
+/**
+ * Resolves every tour label: the `labels` prop first, else the catalog/table,
+ * with `{current}` / `{total}` filled.
+ *
+ * @param text - The tour table resolver.
+ * @param labels - The `labels` prop.
+ * @param values - The 1-based step number and the step count.
+ * @returns The labels to render, placeholders filled.
+ */
+export function resolveTourLabels(
+  text: TempestText<TourMessageKey>,
+  labels: Partial<TourLabels> | undefined,
+  values: { current: number; total: number }
+): TourLabels {
+  const entries = NAMES.map((name) => [
+    name,
+    formatMessage(labels?.[name] ?? text.t(`tempest.tour.${name}`), values),
+  ]);
+  return Object.fromEntries(entries) as TourLabels;
 }

@@ -35,11 +35,11 @@ A regra de ouro: **nunca deixe uma ação assíncrona sem feedback** — mostre 
     `Toast` é transiente e some sozinho: use para confirmações rápidas.
 
 !!! info "Idioma dos textos padrão"
-    `Banner` e `ErrorState` leem o `I18nProvider` (chaves `tempest.common.close` e
-    `tempest.errorState.*`) e aceitam `locale`; veja
-    [i18n](../modules/i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma). Os demais
-    (`Alert`, `Spinner`, `Progress`, `OfflineIndicator`…) ainda têm texto padrão fixo em
-    PT-BR; para outro idioma, passe a prop correspondente (`closeLabel`, `label`…).
+    `Alert`, `Banner`, `ErrorState`, `Spinner`, `Progress` e `OfflineIndicator` leem o
+    `I18nProvider` (chaves `tempest.common.close`, `tempest.errorState.*`,
+    `tempest.spinner.label`, `tempest.progress.label`, `tempest.offline.*`) e aceitam
+    `locale`; a prop de texto de cada um (`closeLabel`, `label`…) vence o catálogo. Veja
+    [i18n](../modules/i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma).
 
 ## `Alert`
 
@@ -81,7 +81,8 @@ export function Avisos() {
 | `icon` | `ReactNode` | — | Ícone à esquerda. |
 | `children` | `ReactNode` | — | Conteúdo extra abaixo da descrição. |
 | `onClose` | `() => void` | — | Mostra o botão de fechar e é chamado ao tocar nele. |
-| `closeLabel` | `string` | `'Fechar'` | Nome acessível do botão de fechar. |
+| `closeLabel` | `string` | `tempest.common.close` | Nome acessível do botão de fechar; vence o catálogo. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos rótulos embutidos. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. As demais `ViewProps` também passam. |
 
 O `Alert` é controlado: ele **não** some sozinho ao tocar em fechar. Você decide quando
@@ -243,8 +244,9 @@ export function Barras({ uploadProgress }: { uploadProgress: number }) {
 | `indeterminate` | `boolean` | `false` | Barra animada sem valor. |
 | `showLabel` | `boolean` | `false` | Mostra a porcentagem arredondada acima da barra. |
 | `label` | `string` | — | Descrição à esquerda, acima da barra. |
-| `aria-label` | `string` | `label` ou `'Progresso'` | Nome acessível. |
+| `aria-label` | `string` | `label` ou `tempest.progress.label` ("Progresso") | Nome acessível. |
 | `aria-labelledby` | `string` | — | `nativeID` do elemento que nomeia a barra (só Android e web). |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos rótulos embutidos. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. |
 | `testID` | `string` | — | ID da barra. |
 
@@ -280,7 +282,8 @@ export function Carregando({ loading }: { loading: boolean }) {
 | Prop | Tipo | Default | Descrição |
 | --- | --- | --- | --- |
 | `size` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Diâmetro: 10, 14, 20, 32 ou 48. |
-| `label` | `string` | `'Carregando'` | Nome lido pelo leitor de tela. |
+| `label` | `string` | `tempest.spinner.label` ("Carregando") | Nome lido pelo leitor de tela; vence o catálogo. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos rótulos embutidos. |
 | `caption` | `ReactNode` | — | Legenda visível abaixo do anel. |
 | `overlay` | `boolean` | `false` | Centraliza o spinner sobre toda a área do pai. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do anel (ou do contêiner, com `caption`/`overlay`). |
@@ -528,4 +531,4 @@ Barra que aparece enquanto o aparelho está sem conexão e confirma quando ela v
   `RefreshIndicator` (puxar para atualizar).
 - **Tela**: `EmptyState` para sucesso sem dados, `ErrorState` para falha (ignora
   cancelamentos), `OfflineIndicator` para conexão.
-- Textos padrão são PT-BR fixo: para outro idioma, passe as props de rótulo.
+- Textos padrão vêm do catálogo do `I18nProvider` (PT-BR sem provider); as props de rótulo vencem.
