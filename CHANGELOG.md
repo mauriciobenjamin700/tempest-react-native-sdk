@@ -16,6 +16,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 ### Fixed
 
 - `validateCNPJ`, `formatCNPJ`, `unmask` and `CNPJInput` in `tempest-react-native-sdk/forms` accept the alphanumeric CNPJ (IN RFB 2.229/2024, e.g. `12.ABC.345/01DE-35`), case-insensitively, keeping letters upper-cased in the mask; `CNPJInput` now opens the text keyboard with `autoCapitalize="characters"`. Numeric CNPJs validate as before. (#94)
+- `formState.isValid` no longer starts `true`: like react-hook-form, the form is validated silently (no error shown) on mount and after every value change, so `disabled={!isValid}` keeps an empty required form from being sent. (#94)
 
 ### Deprecated
 

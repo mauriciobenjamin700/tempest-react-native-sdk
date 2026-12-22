@@ -12,6 +12,11 @@ export interface FormSnapshot<TValues extends FieldValues = FieldValues> {
   isSubmitSuccessful: boolean;
   submitCount: number;
   isValidating: boolean;
+  /**
+   * Result of the last silent validation of the whole form (no error shown).
+   * `false` until the first one completes.
+   */
+  isValid: boolean;
 }
 
 /**
@@ -32,13 +37,17 @@ export function initialSnapshot<TValues extends FieldValues>(defaultValues: TVal
     isSubmitSuccessful: false,
     submitCount: 0,
     isValidating: false,
+    isValid: false,
   };
 }
 
 /**
- * Derives the public `formState` from a snapshot. `isValid` is "no error is
- * currently recorded" — react-hook-form validates eagerly to fill it; here it
- * reflects the last validation run.
+ * Derives the public `formState` from a snapshot. `isValid` follows
+ * react-hook-form: the whole form is validated silently (rules or resolver,
+ * without recording errors) on mount and after every value change, so an
+ * empty required form is invalid before the first submit. It is `false` until
+ * that first silent validation completes, and also `false` while any error is
+ * recorded (including one set with `setError`).
  *
  * @param snapshot - The control snapshot.
  * @returns The `formState` object.
@@ -53,7 +62,7 @@ export function toFormState<TValues extends FieldValues>(snapshot: FormSnapshot<
     isSubmitted: snapshot.isSubmitted,
     isSubmitSuccessful: snapshot.isSubmitSuccessful,
     submitCount: snapshot.submitCount,
-    isValid: Object.keys(snapshot.errors).length === 0,
+    isValid: snapshot.isValid && Object.keys(snapshot.errors).length === 0,
     isValidating: snapshot.isValidating,
   };
 }
