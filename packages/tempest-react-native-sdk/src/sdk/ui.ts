@@ -297,7 +297,15 @@ export {
   type SchedulerProps,
 } from '../shared/components/ui/Scheduler';
 export { applyFilters } from '../shared/components/ui/FilterBar/filterApply';
-export { DataList, type DataListProps } from '../shared/components/ui/DataList';
+export {
+  DataList,
+  formatCell,
+  type DataListCellFormat,
+  type DataListExpandProps,
+  type DataListKey,
+  type DataListNumericFormat,
+  type DataListProps,
+} from '../shared/components/ui/DataList';
 export {
   describeFilter,
   filtersFromSearchParams,
@@ -348,8 +356,15 @@ export {
 } from '../shared/components/ui/DatePicker';
 export {
   DateRangePicker,
+  PRESET_LABEL_KEYS,
+  RELATIVE_RANGE_PRESETS,
+  resolveDateRangePreset,
   type DateRange,
+  type DateRangeChangeDetail,
   type DateRangePickerProps,
+  type DateRangePreset,
+  type RelativeRangePresetId,
+  type ResolvedDateRange,
 } from '../shared/components/ui/DateRangePicker';
 export { Pagination, type PaginationProps } from '../shared/components/ui/Pagination';
 export { Stepper, type StepItem, type StepperProps } from '../shared/components/ui/Stepper';

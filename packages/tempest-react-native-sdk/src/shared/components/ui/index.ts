@@ -479,6 +479,11 @@ export {
 
 export {
   DataList,
+  formatCell,
+  type DataListCellFormat,
+  type DataListExpandProps,
+  type DataListKey,
+  type DataListNumericFormat,
   type DataListProps,
 } from './DataList';
 
@@ -572,8 +577,15 @@ export {
 
 export {
   DateRangePicker,
+  PRESET_LABEL_KEYS,
+  RELATIVE_RANGE_PRESETS,
+  resolveDateRangePreset,
   type DateRange,
+  type DateRangeChangeDetail,
   type DateRangePickerProps,
+  type DateRangePreset,
+  type RelativeRangePresetId,
+  type ResolvedDateRange,
 } from './DateRangePicker';
 
 export {
