@@ -23,7 +23,7 @@ Each section is one entry point of the package. Import only from the subpath you
 | [`tempest-react-native-sdk/error-boundary`](#tempest-react-native-sdkerror-boundary) | `ErrorBoundary` and `useErrorHandler`. | 4 |
 | [`tempest-react-native-sdk/feature-flags`](#tempest-react-native-sdkfeature-flags) | Feature flags with in-memory, GrowthBook and LaunchDarkly adapters. | 12 |
 | [`tempest-react-native-sdk/forms`](#tempest-react-native-sdkforms) | Forms: `useForm`, `FormField`, validation, Zod and masked inputs. | 79 |
-| [`tempest-react-native-sdk/geo`](#tempest-react-native-sdkgeo) | Geolocation, routing math and trajectory map. | 78 |
+| [`tempest-react-native-sdk/geo`](#tempest-react-native-sdkgeo) | Geolocation, routing math and trajectory map. | 79 |
 | [`tempest-react-native-sdk/hooks`](#tempest-react-native-sdkhooks) | Utility and native capability hooks (camera, network, clipboard, notifications...). | 115 |
 | [`tempest-react-native-sdk/http`](#tempest-react-native-sdkhttp) | Typed HTTP client, errors, retry, uploads and resumable uploads. | 49 |
 | [`tempest-react-native-sdk/i18n`](#tempest-react-native-sdki18n) | Internationalization: `I18nProvider`, `useTranslate`, device locale. | 16 |
@@ -278,7 +278,7 @@ Geolocation, routing math and trajectory map.
 
 **Optional peers needed:** `expo-location`
 
-**Components and classes** (3): `LiveRouteMap`, `LiveRouteMapLegend`, `TrajectoryMap`
+**Components and classes** (4): `LiveRouteMap`, `LiveRouteMapLegend`, `RoutingError`, `TrajectoryMap`
 
 **Hooks** (2): `useGeolocation`, `usePositionTracker`
 

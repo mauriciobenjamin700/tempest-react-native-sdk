@@ -31,6 +31,31 @@ export interface OSRMBackendOptions {
   modeDurationFactors?: Partial<Record<TravelMode, number>>;
 }
 
+/**
+ * Thrown by a {@link RoutingBackend} built with {@link createOSRMBackend} when
+ * the route cannot be computed: the request never reached the server (network
+ * failure, `status` undefined), the server answered non-2xx (`status` set), or
+ * it answered without a usable route (`code` set to OSRM's code, such as
+ * `"NoRoute"`). The original failure, when there is one, is kept in `cause`.
+ */
+export class RoutingError extends Error {
+  /** HTTP status of the answer; `undefined` when the request never got one. */
+  readonly status?: number;
+  /** OSRM's `code` from the answer body, when the body had one. */
+  readonly code?: string;
+
+  /**
+   * @param message - What went wrong.
+   * @param details - The HTTP `status`, the OSRM `code` and the underlying `cause`.
+   */
+  constructor(message: string, details: { status?: number; code?: string; cause?: unknown } = {}) {
+    super(message, details.cause === undefined ? undefined : { cause: details.cause });
+    this.name = 'RoutingError';
+    this.status = details.status;
+    this.code = details.code;
+  }
+}
+
 interface OSRMRoute {
   distance: number;
   duration: number;
@@ -52,8 +77,13 @@ interface OSRMResponse {
  *     SDK calls it unless you construct it and pass your own server URL. For a
  *     zero-network estimate, use {@link estimateTravel} instead.
  *
+ * `route()` rejects with a {@link RoutingError}: with `status` when the server
+ * answers non-2xx (an HTML error page from a proxy included), with `code` when
+ * OSRM answers without a route, and without `status` on a network failure.
+ *
  * @param options - Server URL, optional `fetch`, per-mode factors.
  * @returns A backend whose `route()` queries OSRM.
+ * @throws {RoutingError} From `route()`, as described above.
  *
  * @example
  * const backend = createOSRMBackend({ baseUrl: "https://osrm.internal" });
@@ -73,17 +103,34 @@ export function createOSRMBackend(options: OSRMBackendOptions): RoutingBackend {
       const coords = `${origin.longitude},${origin.latitude};${destination.longitude},${destination.latitude}`;
       const url = `${trimmedBaseUrl}/route/v1/driving/${coords}?overview=false`;
 
+      let response: Response;
+      try {
+        response = await fetch(url);
+      } catch (cause) {
+        throw new RoutingError(`OSRM request failed: ${String(cause)}`, { cause });
+      }
+
+      const { status } = response;
+      if (!response.ok) {
+        const body = (await response.json().catch(() => undefined)) as OSRMResponse | undefined;
+        const code = typeof body?.code === 'string' ? body.code : undefined;
+        const suffix = code ? ` (code: ${code})` : '';
+        throw new RoutingError(`OSRM request failed with HTTP ${status}${suffix}`, { status, code });
+      }
+
       let payload: OSRMResponse;
       try {
-        const response = await fetch(url);
         payload = (await response.json()) as OSRMResponse;
       } catch (cause) {
-        throw new Error(`OSRM request failed: ${String(cause)}`, { cause });
+        throw new RoutingError(`OSRM request failed: invalid JSON (${String(cause)})`, { status, cause });
       }
 
       const route = payload.routes?.[0];
       if (payload.code !== 'Ok' || !route) {
-        throw new Error(`OSRM returned no route (code: ${payload.code ?? "unknown"})`);
+        throw new RoutingError(`OSRM returned no route (code: ${payload.code ?? 'unknown'})`, {
+          status,
+          code: payload.code,
+        });
       }
 
       const distanceKm = route.distance / 1000.0;
