@@ -1,0 +1,487 @@
+# Query
+
+`tempest-react-native-sdk/query` guarda as respostas da API em cache e as entrega para as
+telas: busca quando falta ou está velho, deduplica chamadas iguais, repete a falha que vale
+a pena repetir e re-renderiza quem lê a chave quando ela muda.
+
+```tsx
+import { QueryProvider, useMutation, useQuery } from 'tempest-react-native-sdk/query';
+```
+
+O `/query` **não tem peer dependency**: o `QueryClient` é do próprio SDK.
+
+!!! info "Diferença do web: não é o TanStack Query"
+    O web usa o `@tanstack/react-query`. O pacote nativo implementa o próprio
+    `QueryClient`, com os mesmos nomes (`useQuery`, `useMutation`, `QueryClient`,
+    `invalidateQueries`, `setQueryData`…) e o mesmo contrato **para as opções listadas
+    nesta página**. O que não está aqui não existe: `useInfiniteQuery` (use
+    `useCursorQuery`), `useQueries`, `useSuspenseQuery`, devtools, `networkMode`,
+    `useOfflineMutation` e `persistQueryClientOffline`. Para fila de escrita offline, veja o
+    `/offline`.
+
+!!! tip "Primeiro contato?"
+    O tutorial [Dados com /http e /query](../tutorial/data.md) monta uma lista com
+    `useQuery` e `useMutation` de ponta a ponta.
+
+## Provider
+
+O `AppProviders` já monta um `QueryProvider` por padrão (a prop `query` ajusta ou desliga).
+Fora dele, envolva a árvore uma vez:
+
+```tsx
+import type { ReactNode } from 'react';
+
+import { QueryProvider, STALE_TIME } from 'tempest-react-native-sdk/query';
+
+export function Root({ children }: { children: ReactNode }) {
+  return (
+    <QueryProvider defaultOptions={{ queries: { staleTime: STALE_TIME.SHORT } }}>{children}</QueryProvider>
+  );
+}
+```
+
+| Prop | Tipo | Descrição |
+| --- | --- | --- |
+| `children` | `ReactNode` | A árvore. |
+| `client` | `QueryClient` | Um client pronto (teste, uso fora do React). |
+| `defaultOptions` | `DefaultOptions` | Mesclado sobre os padrões do SDK quando `client` não é passado. |
+
+Os padrões aplicados quando você **não** passa `client`:
+
+| Opção | Valor |
+| --- | --- |
+| `staleTime` | 5 min (`STALE_TIME.DEFAULT`) |
+| `gcTime` | 30 min (`CACHE_TIME.DEFAULT`) |
+| `retry` das queries | `shouldRetryQuery` (uma repetição, só para erro que pode mudar sozinho) |
+| `retry` das mutations | `0` |
+
+!!! warning "Um `QueryClient` por app"
+    Cada `QueryProvider` sem `client` cria um cache isolado; o client é criado uma vez por
+    montagem. Não aninhe dois sem passar o mesmo `client`.
+
+### `createQueryClient`, `QueryClient` e `QueryClientProvider`
+
+`createQueryClient(defaultOptions?)` cria o client com os padrões do SDK. Use quando o
+client precisa existir fora do React — por exemplo, para o logout limpar o cache:
+
+```tsx
+import type { ReactNode } from 'react';
+
+import {
+  CACHE_TIME,
+  createQueryClient,
+  QueryClient,
+  QueryClientProvider,
+  STALE_TIME,
+} from 'tempest-react-native-sdk/query';
+
+export const queryClient = createQueryClient({
+  queries: { staleTime: STALE_TIME.LONG, gcTime: CACHE_TIME.LONG },
+});
+
+export function RootWithClient({ children }: { children: ReactNode }) {
+  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+}
+
+export function signOut() {
+  queryClient.clear();
+}
+
+export const bare = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+```
+
+`QueryClientProvider` só publica um client que já existe; `QueryProvider` cria um com os
+padrões (ou usa o `client` passado). Um `new QueryClient()` direto **não** leva os padrões
+do SDK: sem `staleTime`, tudo nasce velho, e o `retry` padrão é `3`.
+
+`useQueryClient()` lê o client mais próximo e lança `Error` fora de um provider.
+
+Métodos do `QueryClient`:
+
+| Método | O que faz |
+| --- | --- |
+| `getQueryData(key)` | O dado em cache, ou `undefined`. |
+| `getQueryState(key)` | O estado completo (`QueryState`): `data`, `error`, `status`, `fetchStatus`, `dataUpdatedAt`, `isInvalidated`. |
+| `setQueryData(key, updater)` | Escreve o dado (valor ou função do atual). |
+| `fetchQuery({ queryKey, queryFn, ...})` | Busca (deduplicando chamadas simultâneas) e devolve o dado; serve do cache se estiver fresco. |
+| `prefetchQuery(options)` | Igual, mas nunca lança. |
+| `refetch(key)` | Roda de novo o `queryFn` guardado, ignorando frescor. |
+| `isStale(key, staleTime?)` | Se o dado está velho ou invalidado. |
+| `invalidateQueries(filters?)` | Marca como velho e busca de novo as chaves com um `useQuery` ativo. |
+| `cancelQueries(filters?)` | Aborta as buscas em andamento; o estado fica como estava. |
+| `removeQueries(filters?)` | Tira as chaves do cache, sem buscar de novo. |
+| `clear()` | `removeQueries()` em tudo — para o logout. |
+
+Os `filters` (`QueryFilters`) são `{ queryKey?, exact? }`: sem `exact`, `queryKey` casa
+por prefixo.
+
+!!! warning "`clear()` e `removeQueries()` não buscam de novo"
+    Uma tela montada que lia a chave volta para `pending` e fica assim até remontar, mudar
+    de chave ou alguém chamar `invalidateQueries`/`refetch`. É de propósito: buscar
+    sozinho logo após o logout dispararia requisições sem token (e um laço
+    401 → `onUnauthorized` → logout → `clear()`) ou traria de volta os dados do usuário
+    anterior.
+
+!!! info "Diferença do web: sem refetch ao voltar para o app"
+    `refetchOnWindowFocus` é aceito por paridade e ignorado. O cliente nativo também não
+    escuta o `AppState`: voltar do background não rebusca nada. Use `refetchInterval` ou
+    chame `invalidateQueries` num listener do `AppState` quando a tela precisar disso.
+
+## Presets de tempo
+
+| Constante | Chaves | Uso |
+| --- | --- | --- |
+| `STALE_TIME` | `SHORT` (30 s), `DEFAULT` (5 min), `LONG` (30 min), `INFINITE` | Quanto tempo o dado conta como fresco. |
+| `CACHE_TIME` | `SHORT` (5 min), `DEFAULT` (30 min), `LONG` (1 h) | `gcTime`: quanto tempo um dado sem leitor fica no cache. |
+| `REFETCH_TIME` | `REALTIME` (5 s), `FAST` (30 s), `DEFAULT` (1 min), `SLOW` (5 min) | `refetchInterval`. |
+
+## Query keys tipadas: `createQueryKeys`
+
+Uma fábrica de chaves por recurso. Toda chave começa com o escopo, então
+`invalidateQueries({ queryKey: keys.all })` acerta tudo do recurso de uma vez:
+
+```tsx
+import { createQueryKeys } from 'tempest-react-native-sdk/query';
+
+export const productKeys = createQueryKeys('products', {
+  list: (filters: { q?: string }) => ['list', filters],
+  detail: (id: number) => ['detail', id],
+  featured: ['featured'],
+});
+```
+
+`productKeys.all` é `['products']`, `productKeys.detail(7)` é `['products', 'detail', 7]` e
+`productKeys.featured` é `['products', 'featured']`.
+
+!!! note "`hashKey` e `matchesKey`"
+    `hashKey(key)` é o hash estável da chave: JSON com as chaves dos objetos ordenadas, então
+    `[{ a: 1, b: 2 }]` e `[{ b: 2, a: 1 }]` caem na mesma entrada. `matchesKey(key, prefix,
+    exact?)` é o casamento por prefixo que `invalidateQueries`, `cancelQueries` e
+    `removeQueries` usam. Os dois estão exportados para quem escreve integração própria.
+
+## `useQuery`
+
+Lê uma chave do cache, busca quando falta ou está velha, e re-renderiza a cada mudança:
+
+```tsx
+import { Text } from 'react-native';
+
+import { createApiClient } from 'tempest-react-native-sdk/http';
+import { createQueryKeys, REFETCH_TIME, STALE_TIME, useQuery } from 'tempest-react-native-sdk/query';
+
+const api = createApiClient({ baseURL: 'https://api.exemplo.com', prefix: '/api' });
+
+type Product = { id: number; name: string; price: number };
+
+const productKeys = createQueryKeys('products', { detail: (id: number) => ['detail', id] });
+
+export function ProductScreen({ id }: { id: number }) {
+  const product = useQuery({
+    queryKey: productKeys.detail(id),
+    queryFn: ({ signal }) => api.get<Product>(`/products/${id}`, { signal }),
+    staleTime: STALE_TIME.SHORT,
+    refetchInterval: REFETCH_TIME.FAST,
+    select: (data) => data.name,
+  });
+
+  if (product.isPending) return <Text>Carregando...</Text>;
+  if (product.isError) return <Text>{product.error?.message}</Text>;
+  return <Text>{product.data}</Text>;
+}
+```
+
+| Opção | Tipo | Padrão | Descrição |
+| --- | --- | --- | --- |
+| `queryKey` | `QueryKey` | — (obrigatório) | A chave (um array). |
+| `queryFn` | `(context) => Promise<TData> \| TData` | — (obrigatório) | Busca o dado. Recebe `{ queryKey, signal }`. |
+| `enabled` | `boolean` | `true` | `false` não busca (nem pelo `invalidateQueries`). |
+| `select` | `(data) => TSelected` | — | Deriva o que a tela recebe; o cache guarda o dado inteiro. |
+| `initialData` | `TData` | — | Escrito no cache se a chave estiver vazia. |
+| `placeholderData` | `TData \| (previous) => TData` | — | Mostrado enquanto a chave não tem dado, sem ir para o cache. |
+| `refetchInterval` | `number \| false` | — | Rebusca a cada N ms enquanto montado. |
+| `staleTime` | `number` | do client | Janela de frescor. |
+| `gcTime` | `number` | do client | Tempo no cache sem leitor. |
+| `retry` | `RetryValue` | do client | `boolean`, número de repetições ou `(failureCount, error) => boolean`. |
+| `retryDelay` | `number \| (attempt) => number` | exponencial, até 30 s | Espera entre tentativas. |
+
+O resultado (`UseQueryResult`) traz `data`, `error`, `status` (`'pending' | 'success' |
+'error'`), `fetchStatus` (`'idle' | 'fetching'`), `isPending`, `isLoading` (pendente **e**
+buscando), `isFetching`, `isSuccess`, `isError`, `isPlaceholderData`, `dataUpdatedAt` e
+`refetch()`.
+
+!!! tip "Repasse o `signal`"
+    O `signal` do `queryFn` aborta quando a busca é cancelada (`cancelQueries`,
+    `removeQueries`, `clear`). Passado ao `api.get`, ele também cancela a requisição HTTP.
+
+!!! note "`keepPreviousData`"
+    `placeholderData: keepPreviousData` mantém o dado da chave anterior na tela enquanto a
+    nova carrega — o padrão de paginação. O `usePaginatedQuery` já faz isso.
+
+### `shouldRetryQuery`
+
+O `retry` padrão das queries: `shouldRetryQuery(failureCount, error)` repete **uma vez**,
+e só erro que pode dar certo na segunda: um que não tem formato de `ApiError` (falha de
+transporte) ou um `ApiError` com status de `isRetriableStatus` (`0`, `408`, `425`, `429`,
+`5xx`). Um 403 ou um 404 falham de primeira. Para voltar ao comportamento antigo de repetir
+qualquer erro, passe `defaultOptions={{ queries: { retry: 1 } }}`.
+
+## `useMutation`
+
+Para escrever. O ciclo é `onMutate` → `mutationFn` → `onSuccess` ou `onError` →
+`onSettled`, o mesmo do TanStack Query. O valor que `onMutate` devolve chega como `context`
+nos outros callbacks — o lugar de guardar o estado para desfazer uma atualização otimista:
+
+```tsx
+import { Button } from 'react-native';
+
+import { createApiClient } from 'tempest-react-native-sdk/http';
+import { createQueryKeys, useMutation, useQueryClient } from 'tempest-react-native-sdk/query';
+
+const api = createApiClient({ baseURL: 'https://api.exemplo.com', prefix: '/api' });
+
+type Product = { id: number; name: string; price: number };
+
+const productKeys = createQueryKeys('products', { detail: (id: number) => ['detail', id] });
+
+export function RenameProduct({ id }: { id: number }) {
+  const client = useQueryClient();
+  const rename = useMutation({
+    mutationFn: (name: string) => api.patch<Product>(`/products/${id}`, { body: { name } }),
+    onMutate: async (name) => {
+      await client.cancelQueries({ queryKey: productKeys.detail(id) });
+      const previous = client.getQueryData<Product>(productKeys.detail(id));
+      client.setQueryData<Product>(productKeys.detail(id), (current) =>
+        current ? { ...current, name } : current
+      );
+      return { previous };
+    },
+    onError: (_error, _name, context) => {
+      client.setQueryData(productKeys.detail(id), context?.previous);
+    },
+    onSettled: () => client.invalidateQueries({ queryKey: productKeys.all }),
+  });
+
+  return (
+    <Button
+      title={rename.isPending ? 'Salvando...' : 'Renomear'}
+      onPress={() => rename.mutate('Novo nome', { onSuccess: () => console.log('ok') })}
+    />
+  );
+}
+```
+
+| Opção | Tipo | Descrição |
+| --- | --- | --- |
+| `mutationFn` | `(variables) => Promise<TData> \| TData` | A escrita. Obrigatório. |
+| `onMutate` | `(variables) => TContext` | Roda antes; o retorno vira `context`. |
+| `onSuccess` | `(data, variables, context) => unknown` | Depois do sucesso (aguardado). |
+| `onError` | `(error, variables, context) => unknown` | Depois da falha (aguardado). |
+| `onSettled` | `(data, error, variables, context) => unknown` | Sempre, por último. |
+| `retry` | `RetryValue` | Padrão: o `defaultOptions.mutations.retry` do client (`0`). |
+| `retryDelay` | `number \| (attempt) => number` | Espera entre tentativas. |
+
+O resultado (`UseMutationResult`) tem `mutate(variables, callbacks?)`,
+`mutateAsync(variables)`, `reset()`, `data`, `error`, `variables`, `status` (`'idle' |
+'pending' | 'success' | 'error'`) e os booleanos `isIdle`, `isPending`, `isSuccess`,
+`isError`.
+
+!!! tip "`mutate` ou `mutateAsync`?"
+    `mutate` nunca rejeita: o erro vai para os callbacks (os do hook e os por chamada,
+    `MutateOptions`). `mutateAsync` devolve a promise e rejeita com o erro — use dentro de
+    `try/catch`.
+
+!!! warning "`mutate` muda de identidade a cada render"
+    Não coloque `mutate`/`mutateAsync` na lista de dependências de um `useEffect` ou
+    `useCallback`: eles são recriados a cada render.
+
+### Atualização otimista em listas: `upsertById` e `removeById`
+
+Dois construtores de atualizador para `setQueryData` sobre um array em cache.
+`upsertById(idField?)` insere o item ou mescla sobre o que tem o mesmo id;
+`removeById(idField?)` tira o que tem o id. `idField` é `'id'` por padrão.
+
+```tsx
+import { createApiClient } from 'tempest-react-native-sdk/http';
+import {
+  createQueryKeys,
+  removeById,
+  upsertById,
+  useMutation,
+  useQueryClient,
+} from 'tempest-react-native-sdk/query';
+
+const api = createApiClient({ baseURL: 'https://api.exemplo.com', prefix: '/api' });
+
+type Product = { id: number; name: string; price: number };
+
+const productKeys = createQueryKeys('products', { featured: ['featured'] });
+
+export function useSaveProduct() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (product: Product) => api.put<Product>(`/products/${product.id}`, { body: product }),
+    onSuccess: (saved) => {
+      client.setQueryData(productKeys.featured, (current: Product[] | undefined) =>
+        upsertById<Product>()(current, saved)
+      );
+    },
+  });
+}
+
+export function useRemoveProduct() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => api.delete<void>(`/products/${id}`),
+    onSuccess: (_void, id) => {
+      client.setQueryData(productKeys.featured, (current: Product[] | undefined) =>
+        removeById<Product, Pick<Product, 'id'>>()(current, { id })
+      );
+    },
+  });
+}
+```
+
+## Paginação
+
+Os dois formatos de envelope que o `tempest-fastapi-sdk` (e o `fastapi-pagination`) devolvem:
+
+| Tipo | Campos |
+| --- | --- |
+| `OffsetPage<T>` | `items`, `total`, `page`, `pages`, `size?`, `page_size?` |
+| `CursorPage<T>` | `items`, `next_cursor`, `has_more`, `limit` |
+| `OffsetParams` | `page?`, `size?`, `page_size?`, `order_by?`, `ascending?` |
+| `CursorParams` | `cursor?`, `limit?`, `order_by?`, `ascending?` |
+
+### `usePaginatedQuery`
+
+Paginação por offset, com o dado da página anterior na tela enquanto a próxima carrega.
+Trocar a `queryKey` volta para a página 1.
+
+```tsx
+import { Button, Text, View } from 'react-native';
+
+import { createApiClient } from 'tempest-react-native-sdk/http';
+import { usePaginatedQuery, type OffsetPage } from 'tempest-react-native-sdk/query';
+
+const api = createApiClient({ baseURL: 'https://api.exemplo.com', prefix: '/api' });
+
+type Product = { id: number; name: string; price: number };
+
+export function ProductPages() {
+  const products = usePaginatedQuery<Product>({
+    queryKey: ['products', 'list'],
+    queryFn: (params) => api.get<OffsetPage<Product>>('/products', { params }),
+    pageSize: 10,
+    orderBy: 'name',
+    ascending: true,
+  });
+
+  return (
+    <View>
+      {products.items.map((p) => (
+        <Text key={p.id}>{p.name}</Text>
+      ))}
+      <Text>{`Página ${products.pageNumber} de ${products.pageCount} (${products.total})`}</Text>
+      <Button title="Anterior" onPress={products.prev} disabled={!products.hasPrev} />
+      <Button title="Próxima" onPress={products.next} disabled={!products.hasNext} />
+    </View>
+  );
+}
+```
+
+| Opção | Tipo | Padrão | Descrição |
+| --- | --- | --- | --- |
+| `queryKey` | `QueryKey` | — (obrigatório) | Prefixo; a página e o tamanho são acrescentados. |
+| `queryFn` | `(params: OffsetParams) => Promise<OffsetPage<T>>` | — (obrigatório) | Recebe `page`, o tamanho e, com `orderBy`, `order_by`/`ascending`. |
+| `initialPage` | `number` | `1` | Página inicial quando não controlado. |
+| `page` / `onPageChange` | `number` / `(page) => void` | — | Modo controlado. |
+| `pageSize` | `number` | `20` | Tamanho da página. |
+| `sizeParam` | `'size' \| 'page_size'` | `'size'` | Nome do parâmetro de tamanho. |
+| `orderBy` | `string` | — | Campo de ordenação. |
+| `ascending` | `boolean` | `false` | Direção. |
+
+Além disso aceita as opções do `useQuery` (exceto `select` e `placeholderData`). O
+resultado tem `page` (o envelope), `items`, `pageNumber`, `pageCount`, `total`, `hasNext`,
+`hasPrev`, `isLoading`, `isFetching`, `error`, `setPage`, `next`, `prev` e `refetch`.
+
+### `useCursorQuery`
+
+Lista infinita por cursor: carrega o primeiro lote e `fetchNextPage` acrescenta o próximo
+enquanto `has_more` for verdadeiro. Combina com o `onEndReached` da `FlatList`:
+
+```tsx
+import { FlatList, Text } from 'react-native';
+
+import { createApiClient } from 'tempest-react-native-sdk/http';
+import { useCursorQuery, type CursorPage } from 'tempest-react-native-sdk/query';
+
+const api = createApiClient({ baseURL: 'https://api.exemplo.com', prefix: '/api' });
+
+type Product = { id: number; name: string };
+
+export function Feed() {
+  const feed = useCursorQuery<Product>({
+    queryKey: ['feed'],
+    queryFn: (params) => api.get<CursorPage<Product>>('/feed', { params }),
+    limit: 30,
+  });
+
+  return (
+    <FlatList
+      data={feed.items}
+      keyExtractor={(item) => String(item.id)}
+      renderItem={({ item }) => <Text>{item.name}</Text>}
+      onEndReached={feed.fetchNextPage}
+      onEndReachedThreshold={0.5}
+      refreshing={feed.isLoading}
+      onRefresh={feed.refetch}
+    />
+  );
+}
+```
+
+Opções: `queryKey`, `queryFn` (recebe `CursorParams`), `limit` (padrão `20`), `orderBy`,
+`ascending` (padrão `false`), mais as do `useQuery` exceto `select`, `placeholderData` e
+`initialData`. O resultado tem `items` (todos os lotes achatados), `pages`, `hasNextPage`,
+`isLoading`, `isFetchingNextPage`, `error`, `fetchNextPage` e `refetch`.
+
+!!! warning "Recarregar volta para o primeiro lote"
+    Os lotes vivem no cache sob a chave. `refetch` e `invalidateQueries` buscam só o
+    primeiro lote e substituem a lista inteira.
+
+!!! info "Os `queryFn` de paginação não recebem `signal`"
+    Diferente do `useQuery`, o `queryFn` do `usePaginatedQuery` e do `useCursorQuery`
+    recebe só os parâmetros de página, sem `signal`. Cancelar a query não aborta a
+    requisição HTTP.
+
+### Utilitários de envelope
+
+```tsx
+import { emptyOffsetPage, isCursorPage, isOffsetPage } from 'tempest-react-native-sdk/query';
+
+type Product = { id: number; name: string };
+
+export const placeholder = emptyOffsetPage<Product>(10);
+
+export function guards(body: unknown) {
+  if (isOffsetPage<Product>(body)) return body.items;
+  if (isCursorPage<Product>(body)) return body.items;
+  return [];
+}
+```
+
+`emptyOffsetPage(pageSize?)` é uma página vazia (bom para `initialData`); `isOffsetPage` e
+`isCursorPage` são type guards para um corpo desconhecido.
+
+## Recapitulando
+
+- O `QueryClient` nativo é do SDK, sem `@tanstack/react-query`; os nomes e o contrato das
+  opções desta página são os mesmos do web.
+- `QueryProvider` (já dentro do `AppProviders`) aplica os padrões: 5 min de `staleTime`,
+  30 min de `gcTime`, uma repetição só para erro recuperável, nenhuma em mutation.
+- `createQueryKeys` organiza as chaves; `useQuery` lê, `useMutation` escreve,
+  `invalidateQueries`/`setQueryData` atualizam.
+- `usePaginatedQuery` para páginas numeradas, `useCursorQuery` para lista infinita.
+- `clear()` no logout; nada rebusca sozinho depois dele, nem ao voltar do background.
+
+Próximo: o CRUD pronto sobre esse cache, no [Data Provider](data-provider.md).
