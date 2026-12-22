@@ -7,19 +7,34 @@
  * `OrtRuntimeUnavailableError`, which is not a subclass: it is shared with
  * `/tabular` and means the binary lacks the runtime, not that a model failed.
  * `FusionError` is not ported because `DetectClassify` is not.
+ *
+ * Every class sets `name` to a **literal** string, like `/tabular` and
+ * `/imaging`, instead of the web's `new.target.name`: a release build's
+ * minifier renames the classes, so the derived form would ship as
+ * `error.name === "t"`.
  */
 export class OrtVisionError extends Error {
   constructor(message: string, options?: ErrorOptions) {
     super(message, options);
-    this.name = new.target.name;
+    this.name = 'OrtVisionError';
   }
 }
 
 /** Raised when an ONNX model cannot be loaded into an inference session. */
-export class ModelLoadError extends OrtVisionError {}
+export class ModelLoadError extends OrtVisionError {
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = 'ModelLoadError';
+  }
+}
 
 /** Raised when ONNX Runtime fails while executing a model. */
-export class InferenceError extends OrtVisionError {}
+export class InferenceError extends OrtVisionError {
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = 'InferenceError';
+  }
+}
 
 /**
  * Raised when a requested execution provider is not available.
@@ -28,13 +43,28 @@ export class InferenceError extends OrtVisionError {}
  * providers when the session is created and reports an unsupported one as a
  * {@link ModelLoadError}.
  */
-export class ProviderNotAvailableError extends OrtVisionError {}
+export class ProviderNotAvailableError extends OrtVisionError {
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = 'ProviderNotAvailableError';
+  }
+}
 
 /** Raised when an input image cannot be turned into the canonical format. */
-export class ImageLoadError extends OrtVisionError {}
+export class ImageLoadError extends OrtVisionError {
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = 'ImageLoadError';
+  }
+}
 
 /** Raised when class labels cannot be resolved from the supplied spec. */
-export class LabelMapError extends OrtVisionError {}
+export class LabelMapError extends OrtVisionError {
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = 'LabelMapError';
+  }
+}
 
 /**
  * Raised when a detection task finds nothing and was asked to treat that as an error.
@@ -45,4 +75,9 @@ export class LabelMapError extends OrtVisionError {}
  * precondition is that something is there, where an empty result means the
  * caller should stop rather than carry on with zero rows.
  */
-export class NoDetectionsError extends OrtVisionError {}
+export class NoDetectionsError extends OrtVisionError {
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = 'NoDetectionsError';
+  }
+}

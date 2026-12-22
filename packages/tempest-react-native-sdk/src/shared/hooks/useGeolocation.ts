@@ -77,6 +77,7 @@ function withTimeout<T>(promise: Promise<T>, timeout: number | undefined): Promi
 class GeolocationTimeout extends Error {
   constructor() {
     super('Timed out while reading the position.');
+    this.name = 'GeolocationTimeout';
   }
 }
 
