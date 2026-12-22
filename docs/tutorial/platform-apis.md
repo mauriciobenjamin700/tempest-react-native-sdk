@@ -333,8 +333,9 @@ import { LiveRouteMap, LiveRouteMapLegend } from 'tempest-react-native-sdk/geo';
 
 !!! tip "Arrastar e modo seguir"
     Arrastar o mapa com `follow` ligado pausa o acompanhamento automático e exibe o botão
-    **Recentralizar**. Quando `roads` é informado, o veículo e a trilha sofrem snap HMM no
-    grafo viário sem rede externa.
+    **Recentralizar**. Dentro de um `ScrollView` vertical, passe `panEnabled={false}` para
+    evitar disputa de gesto com a rolagem. Quando `roads` é informado, o veículo e a trilha
+    sofrem snap HMM no grafo viário sem rede externa.
 
 ## Recap
 

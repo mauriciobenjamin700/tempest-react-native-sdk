@@ -72,62 +72,64 @@ export function LiveRouteMapLegend({
             role="listitem"
             testID={`live-route-legend-${item.symbol}`}
             style={styles.legendItem}>
-            <Svg
-              width={size}
-              height={size}
-              viewBox={`${-half} ${-half} ${half * 2} ${half * 2}`}
+            <View
               accessibilityElementsHidden
               importantForAccessibility="no-hide-descendants">
-              <G>
-                {item.symbol === 'vehicle' ? (
-                  <VehicleShape
-                    heading={0}
-                    color={item.stale ? colors.stale : colors.vehicle}
-                    surface={colors.surface}
-                    stale={item.stale}
-                  />
-                ) : item.symbol === 'badge' ? (
-                  <BadgeShape
-                    count={item.badge ?? DEFAULT_BADGE_COUNT}
-                    fill={colors.badge}
-                    stroke={colors.surface}
-                    textColor={colors.onSolid}
-                  />
-                ) : item.symbol === 'route' || item.symbol === 'trail' ? (
-                  <>
-                    <Line
-                      x1={-LINE_HALF_LENGTH + 4}
-                      x2={LINE_HALF_LENGTH - 4}
-                      y1={0}
-                      y2={0}
+              <Svg
+                width={size}
+                height={size}
+                viewBox={`${-half} ${-half} ${half * 2} ${half * 2}`}>
+                <G>
+                  {item.symbol === 'vehicle' ? (
+                    <VehicleShape
+                      heading={0}
+                      color={item.stale ? colors.stale : colors.vehicle}
+                      surface={colors.surface}
+                      stale={item.stale}
+                    />
+                  ) : item.symbol === 'badge' ? (
+                    <BadgeShape
+                      count={item.badge ?? DEFAULT_BADGE_COUNT}
+                      fill={colors.badge}
                       stroke={colors.surface}
-                      strokeWidth={5}
-                      strokeLinecap="round"
+                      textColor={colors.onSolid}
                     />
-                    <Line
-                      x1={-LINE_HALF_LENGTH + 4}
-                      x2={LINE_HALF_LENGTH - 4}
-                      y1={0}
-                      y2={0}
-                      stroke={item.symbol === 'route' ? colors.route : colors.trail}
-                      strokeWidth={3}
-                      strokeDasharray={item.symbol === 'route' ? '5 4' : undefined}
-                      strokeLinecap="round"
+                  ) : item.symbol === 'route' || item.symbol === 'trail' ? (
+                    <>
+                      <Line
+                        x1={-LINE_HALF_LENGTH + 4}
+                        x2={LINE_HALF_LENGTH - 4}
+                        y1={0}
+                        y2={0}
+                        stroke={colors.surface}
+                        strokeWidth={5}
+                        strokeLinecap="round"
+                      />
+                      <Line
+                        x1={-LINE_HALF_LENGTH + 4}
+                        x2={LINE_HALF_LENGTH - 4}
+                        y1={0}
+                        y2={0}
+                        stroke={item.symbol === 'route' ? colors.route : colors.trail}
+                        strokeWidth={3}
+                        strokeDasharray={item.symbol === 'route' ? '5 4' : undefined}
+                        strokeLinecap="round"
+                      />
+                    </>
+                  ) : (
+                    <MarkerShape
+                      kind={item.symbol}
+                      color={markerColor}
+                      surface={colors.surface}
+                      onSolid={colors.onSolid}
+                      emphasis={item.emphasis}
+                      glyphText={item.glyphText}
+                      icon={item.icon}
                     />
-                  </>
-                ) : (
-                  <MarkerShape
-                    kind={item.symbol}
-                    color={markerColor}
-                    surface={colors.surface}
-                    onSolid={colors.onSolid}
-                    emphasis={item.emphasis}
-                    glyphText={item.glyphText}
-                    icon={item.icon}
-                  />
-                )}
-              </G>
-            </Svg>
+                  )}
+                </G>
+              </Svg>
+            </View>
             <Text style={styles.legendText}>{item.label}</Text>
           </View>
         );

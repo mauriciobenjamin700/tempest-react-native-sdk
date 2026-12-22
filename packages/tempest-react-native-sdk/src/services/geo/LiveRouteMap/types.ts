@@ -57,6 +57,8 @@ export interface LiveRouteMapProps<E extends RoadEdge = RoadEdge>
   markers?: readonly LiveRouteMarker[];
   /** Keep the vehicle in sight by panning only when it nears an edge. Default `false`. */
   follow?: boolean;
+  /** Enable drag-to-pan on the map. Set `false` inside a vertical `ScrollView` when dragging conflicts with scrolling. Default `true`. */
+  panEnabled?: boolean;
   /** Polite screen-reader announcement text (e.g. ETA). */
   etaLabel?: string;
   /** Viewport height in pixels. Default `360`. */

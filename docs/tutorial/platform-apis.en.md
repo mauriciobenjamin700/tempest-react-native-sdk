@@ -335,8 +335,9 @@ import { LiveRouteMap, LiveRouteMapLegend } from 'tempest-react-native-sdk/geo';
 
 !!! tip "Dragging and follow mode"
     Dragging the map while `follow` is active pauses auto-panning and shows the
-    **Recenter** button. When `roads` is provided, both vehicle and trail snap to the
-    road graph offline via HMM matching.
+    **Recenter** button. Inside a vertical `ScrollView`, pass `panEnabled={false}` so
+    dragging does not fight scrolling. When `roads` is provided, both vehicle and trail
+    snap to the road graph offline via HMM matching.
 
 ## Recap
 

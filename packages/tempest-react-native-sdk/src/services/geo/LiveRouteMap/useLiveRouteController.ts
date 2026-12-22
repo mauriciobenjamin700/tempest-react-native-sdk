@@ -25,6 +25,7 @@ type ControllerInput<E extends RoadEdge> = {
   vehicle?: LiveVehicle | null;
   markers: readonly LiveRouteMarker[];
   follow: boolean;
+  panEnabled: boolean;
   viewport: LiveMapViewport;
   padding: number;
   tileUrl?: string;
@@ -40,6 +41,7 @@ export function useLiveRouteController<E extends RoadEdge>({
   vehicle,
   markers,
   follow,
+  panEnabled,
   viewport,
   padding,
   tileUrl,
@@ -75,7 +77,7 @@ export function useLiveRouteController<E extends RoadEdge>({
 
   const pan = usePanGesture({
     runOnJS: true,
-    enabled: Boolean(view),
+    enabled: Boolean(view) && panEnabled,
     minDistance: 8,
     shouldCancelWhenOutside: false,
     testID: 'live-route-pan',

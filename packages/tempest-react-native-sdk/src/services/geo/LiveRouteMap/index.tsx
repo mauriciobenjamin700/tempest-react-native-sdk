@@ -50,6 +50,7 @@ export function LiveRouteMap<E extends RoadEdge = RoadEdge>({
   vehicle,
   markers = [],
   follow = false,
+  panEnabled = true,
   etaLabel,
   height = 360,
   padding = 32,
@@ -75,7 +76,7 @@ export function LiveRouteMap<E extends RoadEdge = RoadEdge>({
   const [width, setWidth] = useState(600);
   const [openId, setOpenId] = useState<string | null>(null);
   const viewport = useMemo(() => ({ width, height }), [width, height]);
-  const ctrl = useLiveRouteController({ route, trail, vehicle, markers, follow, viewport, padding, tileUrl, tileMaxZoom, roads, onMatch });
+  const ctrl = useLiveRouteController({ route, trail, vehicle, markers, follow, panEnabled, viewport, padding, tileUrl, tileMaxZoom, roads, onMatch });
   const setOpen = (id: string | null) => {
     setOpenId(id);
     onMarkerOpenChange?.(id);
