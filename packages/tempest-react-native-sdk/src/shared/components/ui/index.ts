@@ -10,7 +10,7 @@ export {
   type AlertVariant,
 } from './Alert';
 export { AspectRatio, type AspectRatioProps } from './AspectRatio';
-export { Avatar, type AvatarProps, type AvatarSize } from './Avatar';
+export { Avatar, type AvatarProps, type AvatarSize, type AvatarStatus } from './Avatar';
 export {
   AvatarGroup,
   type AvatarGroupItem,

@@ -13,7 +13,7 @@ export {
   type AlertVariant,
 } from '../shared/components/ui/Alert';
 export { AspectRatio, type AspectRatioProps } from '../shared/components/ui/AspectRatio';
-export { Avatar, type AvatarProps, type AvatarSize } from '../shared/components/ui/Avatar';
+export { Avatar, type AvatarProps, type AvatarSize, type AvatarStatus } from '../shared/components/ui/Avatar';
 export {
   AvatarGroup,
   type AvatarGroupItem,
