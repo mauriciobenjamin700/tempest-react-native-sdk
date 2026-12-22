@@ -18,6 +18,7 @@ describe('createExpoStorage', () => {
     });
 
     const storage = createExpoStorage();
+    expect(storage.persistent).toBe(false);
 
     expect(warnSpy).toHaveBeenCalledWith(
       expect.stringContaining('in-memory storage'),
@@ -57,6 +58,7 @@ describe('createExpoStorage', () => {
     });
 
     const storage = createExpoStorage();
+    expect(storage.persistent).toBe(true);
     await storage.setItem('@test/key', 'native');
 
     expect(backing.get('@test/key')).toBe('native');

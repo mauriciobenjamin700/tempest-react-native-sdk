@@ -8,6 +8,7 @@ export function createMemoryStorage(
   );
 
   return {
+    persistent: false,
     async getItem(key: string): Promise<string | null> {
       return store.has(key) ? (store.get(key) ?? null) : null;
     },
