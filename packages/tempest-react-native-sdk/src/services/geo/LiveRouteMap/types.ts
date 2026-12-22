@@ -77,7 +77,7 @@ export interface LiveRouteMapProps<E extends RoadEdge = RoadEdge>
   visitedLabel?: string;
   /** Size multiplier for marker glyphs (hit target stays at least 44 px). Default `1`. */
   markerScale?: number;
-  /** Duration of the vehicle glide between positions in ms. `0` jumps. Default `600`. */
+  /** Duration of the vehicle glide between positions in ms. `0` jumps, and so does the OS reduce-motion setting. Default `600`. */
   animationMs?: number;
   /** Draw a distance scale bar. Default `true`. */
   showScale?: boolean;

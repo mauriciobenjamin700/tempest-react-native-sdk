@@ -130,7 +130,7 @@ export default function OrdersScreen() {
   const { state, set, reset } = useUrlState({
     busca: '',
     pagina: 1,
-    arquivados: false as boolean,
+    arquivados: false,
   });
 
   return (
@@ -154,7 +154,7 @@ export default function OrdersScreen() {
 
 | Retorno | Tipo | Descrição |
 | --- | --- | --- |
-| `state` | `T` | Valores lidos, com os defaults preenchidos. Estável até os parâmetros mudarem. |
+| `state` | `UrlState<T>` | Valores lidos, com os defaults preenchidos. Estável até os parâmetros mudarem. |
 | `set` | `(patch: UrlStatePatch<T>, options?) => void` | Mescla um patch. `null`, ou o valor igual ao default, remove o parâmetro. |
 | `reset` | `(keys?: (keyof T)[], options?) => void` | Remove as chaves dadas (todas, sem argumento). |
 
@@ -166,10 +166,12 @@ Regras, iguais às do web:
 - Parâmetros que você não declarou ficam intocados.
 - Várias chamadas de `set` no mesmo tick viram **uma** atualização.
 
-!!! warning "Default booleano: anote `as boolean`"
-    O TypeScript infere `arquivados: false` como o literal `false`, e aí
-    `set({ arquivados: true })` não compila. Escreva o default como `false as boolean`
-    (como no exemplo) ou passe o tipo explícito: `useUrlState<{ arquivados: boolean }>(...)`.
+!!! tip "Default booleano sem `as boolean`"
+    O estado é do tipo `UrlState<T>`, que alarga um default booleano para `boolean`: com
+    `arquivados: false`, `set({ arquivados: true })` compila sem cast, como no exemplo.
+    Literais de string e número já saem alargados, e uma união explícita
+    (`'asc' | 'desc'`) é mantida. Um `false as boolean` antigo continua valendo, só não é
+    mais necessário.
 
 !!! info "Diferença do web: sempre no lugar"
     Toda escrita atualiza a tela atual com `setParams`, porque empilhar a mesma tela de
@@ -181,8 +183,8 @@ Regras, iguais às do web:
     aba de fundo edita os próprios parâmetros. Num `_layout.tsx`, são os parâmetros do
     layout, não os da tela filha.
 
-Os tipos `UrlStateValue`, `UrlStateDefaults`, `UrlStatePatch<T>`, `UrlStateWriteOptions` e
-`UseUrlStateResult<T>` também são exportados.
+Os tipos `UrlState<T>`, `UrlStateValue`, `UrlStateDefaults`, `UrlStatePatch<T>`,
+`UrlStateWriteOptions` e `UseUrlStateResult<T>` também são exportados.
 
 ## Item ativo do menu pela rota
 
@@ -202,6 +204,6 @@ Para acender o item da `Sidebar` ou do `NavigationRail` a partir de `usePathname
 - `RouteGuard` protege um grupo no `_layout.tsx`; use `'pending'` enquanto a sessão carrega.
 - `preserveFrom` + `useReturnTo` devolvem o usuário à tela de antes, com o destino
   validado contra open redirect.
-- `useUrlState` guarda o estado da tela nos parâmetros da rota, tipado pelos defaults e
-  sempre atualizado no lugar.
+- `useUrlState` guarda o estado da tela nos parâmetros da rota, tipado pelos defaults
+  (booleano alargado para `boolean`, sem `as boolean`) e sempre atualizado no lugar.
 - O resto do roteamento é o próprio Expo Router.

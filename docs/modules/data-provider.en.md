@@ -153,8 +153,8 @@ export function Providers({ children }: { children: ReactNode }) {
 | `useOne<T>` | `(resource, id, options?)` → `UseQueryResult<T>` | — |
 | `useCreate<T>` | `(resource, options?)` → mutation with `variables: unknown` | resource lists |
 | `useUpdate<T>` | `(resource, options?)` → mutation with `variables: { id, data }` | lists + the record |
-| `useDelete<T>` | `(resource, options?)` → mutation with `variables: id` | resource lists |
-| `useDeleteMany<T>` | `(resource, options?)` → mutation with `variables: id[]` | resource lists |
+| `useDelete<T>` | `(resource, options?)` → mutation with `variables: id` | resource lists; **removes** the record from the cache |
+| `useDeleteMany<T>` | `(resource, options?)` → mutation with `variables: id[]` | resource lists; **removes** each deleted record from the cache |
 
 `useList`/`useOne` options are [`useQuery`](query.md#usequery)'s (without `queryKey` and
 `queryFn`); the mutations take [`useMutation`](query.md#usemutation)'s (without
@@ -235,10 +235,42 @@ export function PostEditor({ id }: { id: number | null }) {
 }
 ```
 
-!!! warning "Deleting does not clear the detail cache"
-    `useDelete` and `useDeleteMany` only invalidate the lists. A detail screen for the
-    deleted record that is still cached keeps showing the old data until
-    `oneQueryKey(resource, id)` is invalidated or removed.
+### Deleting drops the record from the cache
+
+On success, `useDelete` removes the `oneQueryKey(resource, id)` key from the cache (besides
+invalidating the lists), and `useDeleteMany` does the same for every id in `deleted`. The
+ids in `failed` stay cached as they were. No screen reads a deleted record back as if it
+still existed.
+
+!!! warning "A mounted `useOne` of the deleted record stays `pending`"
+    If the detail screen for that id is still mounted, its `useOne` goes back to the empty
+    state — `data` `undefined`, `status: 'pending'`, `isPending: true` — and does **not**
+    refetch (it is `removeQueries`, as in TanStack Query). Left alone, the screen shows
+    "Loading..." forever. With `refetchInterval`, the next tick fetches the deleted id and
+    lands on the server's error (typically a `404`). Leave the screen in `onSuccess`:
+
+```tsx
+import { router } from 'expo-router';
+import { Button, Text, View } from 'react-native';
+
+import { useDelete, useOne } from 'tempest-react-native-sdk/data';
+
+type Post = { id: number; title: string };
+
+export function PostDetail({ id }: { id: number }) {
+  const post = useOne<Post>('posts', id);
+  const remove = useDelete<Post>('posts', { onSuccess: () => router.back() });
+
+  if (post.isPending) return <Text>Loading...</Text>;
+
+  return (
+    <View>
+      <Text>{post.data?.title}</Text>
+      <Button title="Delete" onPress={() => remove.mutate(id)} disabled={remove.isPending} />
+    </View>
+  );
+}
+```
 
 ### Deleting a selection: `useDeleteMany`
 
@@ -294,4 +326,6 @@ export function useRefreshPosts() {
 - `TempestDataProvider` goes inside `QueryProvider`.
 - `useList`/`useOne` read; `useCreate`/`useUpdate`/`useDelete`/`useDeleteMany` write and
   invalidate the lists (and the record, for `useUpdate`).
+- `useDelete`/`useDeleteMany` drop the `oneQueryKey` of each deleted record from the cache;
+  leave the detail screen in `onSuccess`, since its `useOne` stays `pending`.
 - `listQueryKey`/`oneQueryKey` to work with the cache by hand.

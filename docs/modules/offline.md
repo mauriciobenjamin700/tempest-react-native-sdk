@@ -147,13 +147,28 @@ mesclado. O total aparece em `summary.coalesced`.
 !!! warning "Sem AsyncStorage, a fila é só memória"
     Se o módulo nativo do AsyncStorage não estiver disponível (build antigo, runtime sem
     ele), `createExpoStorage()` cai para storage em memória com um `console.warn`, e a fila
-    some quando o app fecha. Hoje `state.persisted` continua `true` nesse caso, então
-    confira o aviso no console ao testar um build novo.
+    some quando o app fecha. Nesse caso `state.persisted` é `false`: mostre um aviso na tela
+    quando ele for `false` em vez de caçar o `console.warn`.
 
 !!! warning "Storage que falha ao ler"
     Se o storage falhar ao ler a fila, ela **não** é apagada: o estado vai para
     `phase: "error"` com `lastError`, `enqueue`/`pendingCount`/`listPending` rejeitam e o
     próximo uso tenta ler de novo. Só uma fila que não é JSON válido é descartada.
+
+### `state.persisted` e `StorageAdapter.persistent`
+
+`state.persisted` diz se a fila sobrevive a um restart do app. Ele vem da flag opcional
+`persistent` do `StorageAdapter` que você passou em `storage`:
+
+| Adapter | `persistent` | `state.persisted` |
+| --- | --- | --- |
+| `createExpoStorage()` com AsyncStorage | `true` | `true` |
+| `createExpoStorage()` sem o módulo nativo (fallback em memória) | `false` | `false` |
+| `createMemoryStorage()` | `false` | `false` |
+| Adapter próprio sem a flag | omitida | `true` (omitida = persistente) |
+
+Num adapter próprio que guarda só em memória, declare `persistent: false` para o estado não
+mentir.
 
 ## Na tela: `useOfflineSync`
 
@@ -313,7 +328,8 @@ ressuscita a fila depois do logout.
 
 ## Testes: storage em memória
 
-Passe `storage` e `isOnline` para isolar o motor em teste:
+Passe `storage` e `isOnline` para isolar o motor em teste (com `createMemoryStorage()`,
+`state.persisted` é `false`):
 
 ```tsx
 import { createMemoryStorage } from 'tempest-react-native-sdk';
@@ -453,6 +469,8 @@ Aceita também as demais `ViewProps` (`testID`, por exemplo).
 - Um `createOfflineSync` por coleção, criado fora de componente; `deliver` lança para
   manter a entrada na fila.
 - `useOfflineSync` dirige a sincronização; `useSyncStatus` só exibe.
+- `state.persisted` vem de `StorageAdapter.persistent`: `false` quando a fila vive só em
+  memória (`createMemoryStorage()` ou o fallback do `createExpoStorage()`).
 - Conflito: `higherVersionWins` quando há versão, `lastWriteWins` com timestamp do servidor.
 - `StorageFullError` em `enqueue`; `isQuotaExceededError` para as suas gravações.
 - `useOnline` / `watchNetwork` para conectividade e `OfflineIndicator` na raiz da tela.

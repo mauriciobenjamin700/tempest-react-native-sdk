@@ -1374,7 +1374,10 @@ em [Chat e IA](../components/chat.md#com-useaichatstream).
 ### Caixa de notificações — `useNotificationInbox`
 
 Estado local das notificações recebidas (mais nova primeiro, sem duplicar, com limite).
-Referência completa em [Push](push.md#usenotificationinbox).
+O `onChange` (onde você persiste a lista) é lido por ref: passar uma arrow inline mantém
+`add`, `markRead`, `remove` e cia. estáveis, sem loop de *Maximum update depth exceeded*
+num `useEffect` que depende deles. Referência completa em
+[Push](push.md#usenotificationinbox).
 
 ## Hooks do web que não existem aqui
 

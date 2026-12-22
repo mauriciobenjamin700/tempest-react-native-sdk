@@ -133,10 +133,7 @@ export function useSettingsHydrated(): boolean {
   const persist = useSettings.persist;
   const [hydrated, setHydrated] = useState(persist?.hasHydrated() ?? true);
   useEffect(() => {
-    if (!persist || persist.hasHydrated()) {
-      setHydrated(true);
-      return;
-    }
+    if (!persist) return;
     return persist.onFinishHydration(() => setHydrated(true));
   }, [persist]);
   return hydrated;
@@ -169,8 +166,8 @@ Com `persist`, o hook ganha `useStore.persist` (`StorePersistApi`):
 | Membro | Descrição |
 | --- | --- |
 | `hasHydrated()` | `true` depois que o valor gravado foi lido. |
-| `onFinishHydration(listener)` | Chamado quando uma hidratação termina. Devolve a função de cancelar. |
-| `rehydrate()` | Lê o armazenamento de novo. |
+| `onFinishHydration(listener)` | Chamado quando uma hidratação termina — na hora, se ela já terminou. Devolve a função de cancelar. |
+| `rehydrate()` | Lê o armazenamento de novo. Chamadas enquanto uma hidratação está em andamento dividem a mesma leitura (mesma promise). |
 | `clearStorage()` | Apaga a chave gravada (o estado em memória fica). |
 
 !!! warning "O estado gravado chega depois do primeiro render"
@@ -178,11 +175,18 @@ Com `persist`, o hook ganha `useStore.persist` (`StorePersistApi`):
     iniciais. Espere `hasHydrated()` antes de renderizar o que depende deles, como no
     `useSettingsHydrated` acima.
 
-!!! warning "Dois cuidados com `onFinishHydration`"
-    - Ele **não** dispara para quem se inscreve depois que a hidratação terminou — cheque
-      `hasHydrated()` antes, como no exemplo.
-    - Um `set` feito **antes** da hidratação terminar é sobrescrito pelos campos
-      gravados (merge raso). Não grave estado no boot antes de `hasHydrated()`.
+O que acontece quando o app mexe no store enquanto a hidratação ainda está lendo:
+
+- Um `setState` feito **antes** da hidratação terminar é mantido. Os campos que ele mudou
+  ficam fora do merge, e os outros campos gravados entram normalmente.
+- Nada é gravado até o merge rodar — gravar antes apagaria o valor guardado com o estado
+  inicial antes de ele ser lido. Quando a hidratação termina e o app mudou algo no meio,
+  o estado mesclado é gravado uma vez.
+- `onFinishHydration` registrado **depois** que a hidratação terminou chama o listener na
+  hora (e continua inscrito para um `rehydrate()` futuro). Por isso o
+  `useSettingsHydrated` acima não precisa checar `hasHydrated()` antes de se inscrever.
+- Dois `rehydrate()` simultâneos dividem uma hidratação só: o segundo não recomeça a
+  leitura nem deixa o merge sobrescrever o que o app mudou no meio.
 
 !!! tip
     `persist` é opcional no tipo (`useSettings.persist?`), porque só existe quando você
@@ -271,7 +275,8 @@ export function emptyCart(): void {
 - `createStore` tem a forma do Zustand, sem depender dele.
 - Selectors devolvem um valor estável; para vários campos, `createSelectors`.
 - `persist` grava em AsyncStorage (ou no adapter que você passar) e hidrata depois do
-  primeiro render — espere `hasHydrated()`.
+  primeiro render — espere `hasHydrated()` ou `onFinishHydration` (que dispara na hora se
+  já terminou). Um `setState` feito antes disso não é perdido.
 - `partialize`, `version` e `migrate` controlam o formato gravado.
 - `getState`/`setState`/`subscribe` funcionam fora do React.
 

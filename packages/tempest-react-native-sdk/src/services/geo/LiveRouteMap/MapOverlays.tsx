@@ -10,10 +10,11 @@ import {
   type PlacedTile,
 } from '../live-route-view';
 import { formatScale } from '../scale';
-import { BadgeShape, type LiveRouteColors, MarkerShape, VehicleShape } from './glyphs';
+import { BadgeShape, type LiveRouteColors, MarkerShape } from './glyphs';
 import { createStyles } from './styles.module';
 import { formatBadge, hasInnerMark, MARKER_HIT_RADIUS, markerGeometry } from './symbols';
 import type { LiveRouteMarker, LiveRouteMarkerKind, LiveVehicle } from './types';
+import { VehicleGlyph } from './VehicleGlyph';
 
 const PANEL_MAX_WIDTH = 240;
 
@@ -30,6 +31,7 @@ export type MapOverlaysProps = {
   markers: readonly LiveRouteMarker[];
   vehicle: LiveVehicle | null;
   vehicleRoadMatch?: 'snapped' | 'raw';
+  animationMs: number;
   scale: { km: number; pixels: number } | null;
   openId: string | null;
   closeLabel: string;
@@ -56,6 +58,7 @@ export function MapOverlays({
   markers,
   vehicle,
   vehicleRoadMatch,
+  animationMs,
   scale,
   openId,
   closeLabel,
@@ -76,11 +79,6 @@ export function MapOverlays({
     if (marker.visited) parts.push(visitedLabel);
     if (marker.badge !== undefined && marker.badge > 0) parts.push(formatBadge(marker.badge));
     return parts.join(', ');
-  };
-
-  const vehicleName = (item: LiveVehicle): string => {
-    const base = item.label ?? 'Veículo';
-    return item.stale ? `${base}, ${item.staleLabel ?? 'posição desatualizada'}` : base;
   };
 
   return (
@@ -180,23 +178,16 @@ export function MapOverlays({
             </G>
           );
         })}
-        {vehicle ? (() => {
-          const vp = projectLive(view, viewport, vehicle.position);
-          return (
-            <G
-              testID="live-route-vehicle"
-              accessibilityLabel={vehicleName(vehicle)}
-              transform={`translate(${vp.x}, ${vp.y})`}>
-              <VehicleShape
-                heading={vehicle.heading}
-                color={vehicle.stale ? colors.stale : colors.vehicle}
-                surface={colors.surface}
-                stale={vehicle.stale}
-                unmatched={vehicleRoadMatch === 'raw'}
-              />
-            </G>
-          );
-        })() : null}
+        {vehicle ? (
+          <VehicleGlyph
+            vehicle={vehicle}
+            view={view}
+            viewport={viewport}
+            colors={colors}
+            animationMs={animationMs}
+            roadMatch={vehicleRoadMatch}
+          />
+        ) : null}
         {scale ? (
           <G transform={`translate(16, ${viewport.height - 16})`}>
             <Line x1={0} y1={0} x2={scale.pixels} y2={0} stroke={colors.axis} strokeWidth={1.5} />

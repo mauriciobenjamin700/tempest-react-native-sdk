@@ -20,8 +20,9 @@ empacotados. Roda no Expo Go, em development build e na web, sem `npx expo insta
 !!! tip "CPF, CNPJ e CEP não moram aqui"
     Validação e máscara de documento ficam em `tempest-react-native-sdk/forms`
     (`validateCPF`, `validateCNPJ`, `formatCNPJ`, `formatCEP`, `unmask` e os campos
-    `CPFInput`, `CNPJInput`, `CEPInput`, `PhoneInput`) e em
-    `tempest-react-native-sdk/utils` (`formatCPF`). Veja o
+    `CPFInput`, `CNPJInput`, `CEPInput`, `PhoneInput`, além de `formatCPF` e
+    `formatPhone`, também exportados por `tempest-react-native-sdk/utils`). O CNPJ pode ser
+    numérico ou alfanumérico. Veja o
     [tutorial de formulários](../tutorial/forms.md).
 
 ## Quando usar
@@ -229,7 +230,7 @@ export function WhereAmI({ latitude, longitude }: { latitude: number; longitude:
 
 | Função | Retorno | O que faz |
 | --- | --- | --- |
-| `reverseGeocode(coord, { uf? })` | `Promise<ReverseGeocodeResult \| null>` | Município cujo contorno (~2 km de simplificação) contém o ponto. Fora de qualquer polígono, cai no centroide mais próximo. Passe `uf` para pular a escolha do estado. |
+| `reverseGeocode(coord, { uf? })` | `Promise<ReverseGeocodeResult \| null>` | Município cujo contorno (~2 km de simplificação) contém o ponto. Fora de qualquer polígono, cai no centroide mais próximo. Passe `uf` para pular a escolha do estado; aí o fallback é o município mais próximo **daquela** `uf`, nunca um de outro estado. |
 | `nearestMunicipality(coord, { point? })` | `Promise<NearestMunicipality \| null>` | Município mais próximo, com `distanceKm`. Rápido, sem geometria. |
 | `geocodeMunicipality(name, uf?, { point? })` | `Promise<MunicipalityPoint[]>` | Nome exato (sem acento). Vários estados têm "Bonito", por isso é lista. |
 | `searchMunicipalities(query, { uf?, limit?, point? })` | `Promise<MunicipalityPoint[]>` | Busca por trecho para autocomplete; prefixo primeiro. `limit` padrão `20`. |
@@ -444,6 +445,12 @@ export function PixKeyPreview({ raw }: { raw: string }) {
 - `pixKeyType(key)` → `PixKeyType | null` (`'cpf' | 'cnpj' | 'email' | 'phone' | 'evp'`). Nunca lança.
 - `normalizePixKey(key)` → `{ type, value }`: tira a máscara de CPF/CNPJ, põe telefone em
   E.164 (`+55...`) e deixa e-mail e EVP em minúsculas. Lança `PixError` para chave inválida.
+
+!!! info "Chave CNPJ alfanumérica"
+    `pixKeyType` e `normalizePixKey` reconhecem o CNPJ alfanumérico (IN RFB 2.229/2024)
+    com as mesmas regras do `validateCNPJ` de `/forms`: `pixKeyType('12.abc.345/01de-35')`
+    é `'cnpj'`, e `normalizePixKey` devolve `{ type: 'cnpj', value: '12ABC34501DE35' }`,
+    sem máscara e em maiúscula.
 
 !!! warning "CPF e celular têm 11 dígitos"
     `"11987654321"` pode ser um celular ou um CPF. O dígito verificador desempata: se o DV

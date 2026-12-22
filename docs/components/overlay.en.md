@@ -540,6 +540,7 @@ saved.".
 | `children` | `ReactNode` | — | The app. |
 | `defaultDuration` | `number` | `4000` | Default time before hiding, in ms. |
 | `position` | `'top-right' \| 'top-left' \| 'top-center' \| 'bottom-right' \| 'bottom-left' \| 'bottom-center'` | `'top-right'` | Where the stack appears, respecting the safe area. |
+| `showAccentBorder` | `boolean` | `true` | 4px colored left stripe in the variant color. With `false`, the left border matches the other sides (1px, `colors.border`). Native only. |
 
 `useToast()` returns a `ToastApi`:
 
@@ -561,6 +562,7 @@ saved.".
 | `icon` | `ReactNode` | — | Decorative icon, clipped to 32 × 32. |
 | `iconLabel` | `string` | — | Makes the icon `role="img"` with this name. |
 | `align` | `'start' \| 'center'` | `'start'` | Text alignment; `center` for the short celebratory toast. |
+| `showAccentBorder` | `boolean` | the provider's | Turns the colored stripe on or off for this toast only, over the `ToastProvider`'s `showAccentBorder`. |
 
 ```tsx
 import { Text } from 'react-native';
@@ -588,6 +590,16 @@ is still returned).
     `ToastProvider` at `bottom-center` and `useToast` works on every screen. With only
     `TempestProvider`, mount your own. Outside a provider, `useToast()` throws
     `Error('useToast must be used inside a <ToastProvider>')`.
+
+    The mounted `ToastProvider` takes its props from the `toast` prop of `AppProviders`
+    (`position` stays `bottom-center` unless you pass another). To drop the colored
+    stripe from every toast in the app:
+
+    ```tsx
+    <AppProviders toast={{ showAccentBorder: false }}>
+      <Stack />
+    </AppProviders>
+    ```
 
 !!! warning "Toast behind a `Modal` (Android and iOS)"
     React Native's `Modal` is a separate native window; toasts shown while a

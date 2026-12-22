@@ -150,13 +150,28 @@ folded. The count shows up in `summary.coalesced`.
 !!! warning "Without AsyncStorage the queue is memory only"
     If the AsyncStorage native module is not available (an old build, a runtime without
     it), `createExpoStorage()` falls back to in-memory storage with a `console.warn`, and
-    the queue is gone when the app closes. Today `state.persisted` stays `true` in that
-    case, so watch for the console warning when testing a new build.
+    the queue is gone when the app closes. In that case `state.persisted` is `false`: show
+    a warning on screen when it is `false` instead of hunting for the `console.warn`.
 
 !!! warning "Storage that fails to read"
     If storage fails to read the queue, it is **not** wiped: the state goes to
     `phase: "error"` with `lastError`, `enqueue`/`pendingCount`/`listPending` reject, and
     the next call retries the read. Only a queue that is not valid JSON is discarded.
+
+### `state.persisted` and `StorageAdapter.persistent`
+
+`state.persisted` tells whether the queue survives an app restart. It comes from the
+optional `persistent` flag of the `StorageAdapter` you passed as `storage`:
+
+| Adapter | `persistent` | `state.persisted` |
+| --- | --- | --- |
+| `createExpoStorage()` with AsyncStorage | `true` | `true` |
+| `createExpoStorage()` without the native module (in-memory fallback) | `false` | `false` |
+| `createMemoryStorage()` | `false` | `false` |
+| Your own adapter without the flag | omitted | `true` (omitted = persistent) |
+
+In your own adapter that only keeps data in memory, declare `persistent: false` so the state
+does not lie.
 
 ## On screen: `useOfflineSync`
 
@@ -316,7 +331,8 @@ cannot bring the queue back after logout.
 
 ## Tests: in-memory storage
 
-Pass `storage` and `isOnline` to isolate the engine in a test:
+Pass `storage` and `isOnline` to isolate the engine in a test (with
+`createMemoryStorage()`, `state.persisted` is `false`):
 
 ```tsx
 import { createMemoryStorage } from 'tempest-react-native-sdk';
@@ -458,6 +474,8 @@ It also takes the remaining `ViewProps` (`testID`, for example).
 - One `createOfflineSync` per collection, created outside components; `deliver` throws to
   keep the entry queued.
 - `useOfflineSync` drives sync; `useSyncStatus` only displays it.
+- `state.persisted` comes from `StorageAdapter.persistent`: `false` when the queue only
+  lives in memory (`createMemoryStorage()` or the `createExpoStorage()` fallback).
 - Conflicts: `higherVersionWins` when there is a version, `lastWriteWins` with a server
   timestamp.
 - `StorageFullError` from `enqueue`; `isQuotaExceededError` for your own writes.

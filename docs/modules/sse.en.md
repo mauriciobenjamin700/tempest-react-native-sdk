@@ -280,16 +280,24 @@ export function startAlertStream(userId: () => string | null) {
 refusal does not get better with backoff. In that case the stream stops at `"error"`
 and `onUrlError` is called. Pass your own `shouldRetryUrl` for another policy.
 
+"Network failure" includes the raw `fetch` `TypeError` (`Network request failed`) that
+`createApiClient` rethrows when the phone has no signal: the stream goes to `"closed"` and
+asks for a fresh ticket on the next backoff instead of stopping. A `createApiClient`
+timeout (a `TempestApiError` with `status: 0`) reconnects too. Either way `onUrlError` is
+called on every failure, including the ones that reconnect.
+
 !!! info "Difference from web"
     On web the stream follows the session of a `createTempestAuth` client on its own.
     On native that automatic binding does not exist: pass `sessionKey` (the signed-in
     user id) to every stream that carries one user's data, so an account switch drops
     the frames of the previous session.
 
-!!! warning "`TypeError` from the ticket"
-    If `POST <prefix>/ticket` answers without a string `ticket` field, the URL
-    function throws a `TypeError` and the flow goes through
-    `onUrlError`/`shouldRetryUrl`.
+!!! warning "A response without `ticket` stops the stream"
+    If `POST <prefix>/ticket` answers without a string `ticket` field (or with an empty
+    string), the URL function throws a `TypeError` named `TicketResponseError`. It goes
+    through `onUrlError`, but `isRetriableTicketError` tells it apart from the network
+    `TypeError` and returns `false`: it is a backend contract problem no backoff fixes,
+    and the stream stops at `status: "error"`.
 
 ## Non-JSON frames and validation with `schema`
 
@@ -329,7 +337,8 @@ values as the web SDK. `"closed"` shows between reconnect attempts and after
 - `useEventStream` (from `/hooks`) does the same tied to the component lifecycle.
 - Send `Authorization` straight in `headers`: native has no `EventSource` limitation.
 - Against `tempest-fastapi-sdk`, use `createTicketEventStream`/`useTicketEventStream`,
-  which request a fresh ticket per connection.
+  which request a fresh ticket per connection and reconnect when the ticket request fails
+  on the network; `401`/`403` or a response without `ticket` stop at `"error"`.
 - Pass `sessionKey` on streams carrying user data.
 - Need to send messages too? Go with [WebSocket](websocket.md); with the app closed, with
   [push](push.md).

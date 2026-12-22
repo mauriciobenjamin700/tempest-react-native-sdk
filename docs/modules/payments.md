@@ -99,12 +99,12 @@ e nunca deixa um estado final voltar atrás. Para push em vez de polling, passe
 - **Qualquer outro estado**: um `Alert` com o tom do estado (`paid` → sucesso, `failed` →
   perigo, `expired` → aviso...) e sem QR.
 
-!!! info "Diferença do web"
-    O QR aparece a partir de `qr_code_base64` (o Mercado Pago preenche). Quando só vem o
-    `br_code` (OpenPix), o web desenha o QR localmente; o `PixCheckout` nativo mostra **só
-    a linha copia-e-cola**, que é o que um pagador no mesmo celular usa. Se você precisa do
-    QR nesse caso, desenhe com o `QRCode` de `tempest-react-native-sdk/ui` usando
-    `charge.br_code`. `qr_code_image_url` não é usado.
+!!! info "De onde vem o QR"
+    Quando `qr_code_base64` é um PNG em Base64 bem formado (o Mercado Pago preenche), o QR
+    é essa imagem. Senão (a OpenPix manda uma URL ali, ou nada), o `PixCheckout` desenha o
+    QR no próprio aparelho a partir do `br_code`, com o `QRCode` de
+    `tempest-react-native-sdk/ui`, como o web SDK. Nos dois casos a linha copia-e-cola
+    aparece embaixo. `qr_code_image_url` nunca é carregado.
 
 !!! tip "Acessibilidade"
     O estado pendente é uma região `role="status"` com `accessibilityLiveRegion="polite"`, e a
@@ -260,7 +260,8 @@ export function describeInEnglish(charge: CardCharge): string {
 
 - Tipos `snake_case` iguais ao backend; dinheiro em centavos.
 - `PixCheckout` + `usePixCharge` (de `/hooks`) = tela de Pix completa e controlada.
-- Sem `qr_code_base64`, o `PixCheckout` nativo mostra só o copia-e-cola.
+- Sem `qr_code_base64` bem formado (OpenPix), o `PixCheckout` desenha o QR do `br_code`
+  no aparelho; o copia-e-cola aparece sempre.
 - `isFinalPaymentStatus` diz quando parar de acompanhar.
 - `describeCardCharge` transforma recusa em texto; recusa é dado, não erro.
 - Dados de Pix sem backend (QR estático, ler copia-e-cola): [/br](br.md).

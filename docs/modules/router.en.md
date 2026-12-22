@@ -129,7 +129,7 @@ export default function OrdersScreen() {
   const { state, set, reset } = useUrlState({
     search: '',
     page: 1,
-    archived: false as boolean,
+    archived: false,
   });
 
   return (
@@ -153,7 +153,7 @@ export default function OrdersScreen() {
 
 | Return | Type | Description |
 | --- | --- | --- |
-| `state` | `T` | Parsed values, defaults filled in. Stable until the params change. |
+| `state` | `UrlState<T>` | Parsed values, defaults filled in. Stable until the params change. |
 | `set` | `(patch: UrlStatePatch<T>, options?) => void` | Merges a patch. `null`, or a value equal to the default, removes the param. |
 | `reset` | `(keys?: (keyof T)[], options?) => void` | Removes the given keys (all of them without an argument). |
 
@@ -165,11 +165,12 @@ Rules, the same as on the web:
 - Params you did not declare are left untouched.
 - Several `set` calls in the same tick become **one** update.
 
-!!! warning "Boolean default: annotate `as boolean`"
-    TypeScript infers `archived: false` as the literal `false`, and then
-    `set({ archived: true })` does not compile. Write the default as `false as boolean`
-    (as in the example) or pass the type explicitly:
-    `useUrlState<{ archived: boolean }>(...)`.
+!!! tip "Boolean default without `as boolean`"
+    The state has type `UrlState<T>`, which widens a boolean default to `boolean`: with
+    `archived: false`, `set({ archived: true })` compiles without a cast, as in the
+    example. String and number literals are already widened, and an explicit union
+    (`'asc' | 'desc'`) is kept. An old `false as boolean` still works, it is just no
+    longer needed.
 
 !!! info "Difference from web: always in place"
     Every write updates the current screen with `setParams`, because pushing the same
@@ -181,8 +182,8 @@ Rules, the same as on the web:
     background tab edits its own params. In a `_layout.tsx`, they are the layout's params,
     not the child screen's.
 
-The types `UrlStateValue`, `UrlStateDefaults`, `UrlStatePatch<T>`, `UrlStateWriteOptions`
-and `UseUrlStateResult<T>` are exported too.
+The types `UrlState<T>`, `UrlStateValue`, `UrlStateDefaults`, `UrlStatePatch<T>`,
+`UrlStateWriteOptions` and `UseUrlStateResult<T>` are exported too.
 
 ## Active menu item from the route
 
@@ -202,6 +203,6 @@ from `/ui`. It is in [Navigation](../components/navigation.md#active-item-from-t
 - `RouteGuard` protects a group in `_layout.tsx`; use `'pending'` while the session loads.
 - `preserveFrom` + `useReturnTo` send the user back to the previous screen, with the target
   validated against open redirects.
-- `useUrlState` keeps screen state in the route params, typed by its defaults and always
-  updated in place.
+- `useUrlState` keeps screen state in the route params, typed by its defaults (a boolean
+  widened to `boolean`, no `as boolean`) and always updated in place.
 - The rest of routing is Expo Router itself.

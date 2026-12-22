@@ -101,12 +101,12 @@ never lets a final state move back. For push instead of polling, pass
 - **Any other state**: an `Alert` with the state's tone (`paid` → success, `failed` →
   danger, `expired` → warning...) and no QR.
 
-!!! info "Difference from web"
-    The QR is shown from `qr_code_base64` (Mercado Pago fills it). When only `br_code`
-    comes (OpenPix), the web draws the QR locally; the native `PixCheckout` shows **only
-    the copy-and-paste line**, which is what a payer on the same phone uses. If you need
-    the QR in that case, draw it with the `QRCode` of `tempest-react-native-sdk/ui` from
-    `charge.br_code`. `qr_code_image_url` is not used.
+!!! info "Where the QR comes from"
+    When `qr_code_base64` is a well-formed Base64 PNG (Mercado Pago fills it), the QR is
+    that image. Otherwise (OpenPix sends a URL there, or nothing), `PixCheckout` draws the
+    QR on the device from `br_code`, with the `QRCode` of `tempest-react-native-sdk/ui`,
+    like the web SDK. Either way the copy-and-paste line shows below it.
+    `qr_code_image_url` is never loaded.
 
 !!! tip "Accessibility"
     The pending state is a `role="status"` region with `accessibilityLiveRegion="polite"`,
@@ -263,7 +263,8 @@ export function describeInEnglish(charge: CardCharge): string {
 
 - `snake_case` types identical to the backend; money in cents.
 - `PixCheckout` + `usePixCharge` (from `/hooks`) = a complete, controlled Pix screen.
-- Without `qr_code_base64`, the native `PixCheckout` shows only the copy-and-paste line.
+- Without a well-formed `qr_code_base64` (OpenPix), `PixCheckout` draws the QR from
+  `br_code` on the device; the copy-and-paste line always shows.
 - `isFinalPaymentStatus` says when to stop following.
 - `describeCardCharge` turns a decline into text; a decline is data, not an error.
 - Pix data without a backend (static QR, reading a pasted code): [/br](br.md).

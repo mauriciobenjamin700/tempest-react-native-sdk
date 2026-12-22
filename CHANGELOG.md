@@ -6,6 +6,8 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 
 ### Added
 
+- `CameraPreview` photo capture: a `ref` exposing `CameraPreviewHandle.takePicture(options?)` (`CameraTakePictureOptions` → `CameraPicture` with `uri`, `width`, `height`, `base64?`, `exif?`), a `flash` prop (`'off' | 'on' | 'auto'`) applied at capture, separate from `enableTorch`, and `CameraCaptureError` with `code` (`not-ready`, `unavailable`, `permission`, `capture-failed`) in `tempest-react-native-sdk/camera`. (#101)
+- `CameraPreview` light meter: `onLightLevel` + `lightMeter` (`intervalMs`, `lowLightLux`, `discardCapture`, `onError`) and `CameraPreviewHandle.measureLight()`, estimating EV100 and approximate lux from the EXIF of silent metering captures (`expo-camera` has no frame access), plus the pure `estimateSceneLight`, `DEFAULT_LOW_LIGHT_LUX` and the `CameraLightReading` / `CameraLightSource` / `CameraLightMeterOptions` types in `tempest-react-native-sdk/camera`. (#102)
 - `formatDurationMs(value, { locale, maxUnit, decimals, fallback })` with `DurationMaxUnit` and `FormatDurationMsOptions` in `tempest-react-native-sdk/perf`, using cached `Intl.NumberFormat` and unit promotion on the printed value, plus `formatPercent(value, { locale })` in `tempest-react-native-sdk/utils`. (#88)
 - `StatusPage`, `StatusPageProps` and `StatusPageTone` in `tempest-react-native-sdk/screens` as the shared shell for `NotFoundPage`, `ErrorPage`, `ForceUpdatePage` and `MaintenancePage`. (#85)
 - `xAxisFormatter`, `tooltipLabelFormatter`, `referenceLines` (extending the Y domain) and `seriesStyle` on cartesian charts (`AreaChart`, `BarChart`, `LineChart`), plus `loading` and `emptyState` states across all five charts (`Area`, `Bar`, `Line`, `Pie`, `Radar`) in `tempest-react-native-sdk/charts`, with `tempest.charts.*` i18n keys. (#89)
@@ -20,6 +22,8 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `UrlState<T>` in `tempest-react-native-sdk/router`, the state type of `useUrlState` with boolean defaults widened to `boolean`. (#94)
 - `FilterRouteParams`, `FiltersToSearchParamsOptions` and the `{ format: 'object' }` option of `filtersToSearchParams` in `tempest-react-native-sdk/ui`, for the Expo Router params object. (#94)
 - `StorageAdapter.persistent` (optional): `false` on `createMemoryStorage()` and on the in-memory fallback of `createExpoStorage()`, `true` on AsyncStorage, omitted means persistent. (#93)
+
+- `showAccentBorder` on `ToastProvider` and `ToastOptions` in `tempest-react-native-sdk/ui` to hide the 4px colored left accent of toasts (default `true`), and a `toast` prop on `AppProviders` that forwards `ToastProvider` props (e.g. `toast={{ showAccentBorder: false }}`). (#103)
 
 ### Changed
 
@@ -66,6 +70,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `MediaStreamView` with `stream={null}` and no `fallback` renders nothing without loading `react-native-webrtc`, so it no longer throws in Expo Go before a call starts. (#95)
 - A `Chat` quote without `senderName` shows (and announces) the neutral "Em resposta a uma mensagem" / "Replying to a message" instead of the internal message id. (#95)
 - `createOSRMBackend` checks `response.ok` and rejects with the new `RoutingError` (exported from `tempest-react-native-sdk/geo`, with `status`, OSRM `code` and `cause`) for HTTP errors, missing routes and network failures, instead of a generic `Error` or a JSON parse error on an HTML error page. (#95)
+- `LiveRouteMap` honors `animationMs` (default `600`): the vehicle glides between fixes with a cubic ease-out in geographic space and jumps with `animationMs={0}` or the OS reduce-motion setting, like the web SDK; the prop is no longer forwarded to the root `View`. (#95)
 
 ## [0.2.0] — 2026-12-20
 

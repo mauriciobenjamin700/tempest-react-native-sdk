@@ -15,6 +15,8 @@ const ENTER_DISTANCE = 12;
 
 type ToastItemProps = {
   toast: ToastEntry;
+  /** Whether to draw the variant's 4px left accent, already resolved against the provider. */
+  showAccentBorder: boolean;
   onDismiss: (id: string) => void;
   /** Whether the stack sits at the top, so the toast drops in from above. */
   fromTop: boolean;
@@ -22,6 +24,8 @@ type ToastItemProps = {
 
 /**
  * One toast: optional leading icon, title, description and close button.
+ * The left border carries the variant color at 4px unless `showAccentBorder`
+ * is off, then it is a plain 1px `colors.border` like the other sides.
  *
  * Auto-dismisses after `duration` ms (`0` keeps it); showing it again with
  * the same `id` restarts the countdown with the new content. It fades and slides in
@@ -29,7 +33,7 @@ type ToastItemProps = {
  * it through the stack's polite live region; iOS has no live regions, so the
  * text is announced once with `AccessibilityInfo.announceForAccessibility`.
  */
-export function ToastItem({ toast, onDismiss, fromTop }: ToastItemProps) {
+export function ToastItem({ toast, showAccentBorder, onDismiss, fromTop }: ToastItemProps) {
   const theme = useTheme();
   const styles = useStyles(createStyles);
   const { progress } = useEnterTransition(true);
@@ -62,7 +66,9 @@ export function ToastItem({ toast, onDismiss, fromTop }: ToastItemProps) {
       style={[
         styles.toast,
         icon !== null && styles.withIcon,
-        { borderLeftColor: toastToneColor(theme, toast.variant) },
+        showAccentBorder
+          ? { borderLeftColor: toastToneColor(theme, toast.variant) }
+          : styles.withoutAccent,
         {
           opacity: progress,
           transform: [

@@ -186,10 +186,35 @@ export function TermsLink() {
 
 It takes the props of Expo Router's `Link`, with a required string `href`.
 
-!!! warning "Your own `onPress` is ignored"
-    The component sets its own `onPress` to open the browser, over whatever you pass. To
-    track the press, wrap the link in your own `Pressable` or call `openBrowserAsync` from
-    `expo-web-browser` directly.
+Your `onPress` runs **first**, with the press event — a good place to track the press.
+Calling `event.preventDefault()` there cancels the default action: on native the in-app
+browser does not open, and on web the link does not navigate.
+
+```tsx
+import { Linking } from 'react-native';
+import { ExternalLink, ThemedText } from 'tempest-react-native-sdk/ui';
+
+export function TrackedTermsLink({ onOpen }: { onOpen: (url: string) => void }) {
+  return (
+    <ExternalLink href="https://example.com/terms" onPress={() => onOpen('https://example.com/terms')}>
+      <ThemedText type="link">Terms of use</ThemedText>
+    </ExternalLink>
+  );
+}
+
+export function SystemBrowserLink() {
+  return (
+    <ExternalLink
+      href="https://example.com/help"
+      onPress={(event) => {
+        event.preventDefault();
+        void Linking.openURL('https://example.com/help');
+      }}>
+      <ThemedText type="link">Open in the system browser</ThemedText>
+    </ExternalLink>
+  );
+}
+```
 
 ### `Image`
 
@@ -410,10 +435,11 @@ screen with a form at the bottom, use React Native's `KeyboardAvoidingView`.
 ## Recap
 
 - `CopyButton`, `RelativeTime`, `Money` and `TruncateText` format and display; pin the
-  `locale` of `CopyButton` and `CodeBlock`.
+  `locale` of `CopyButton` and `CodeBlock` (the `CodeBlock` one also drives its copy
+  button).
 - `RelativeTime` only updates with `updateEvery` or `now`.
 - `Image` needs a size; `QRCode` is black on white and throws `QRCapacityError` when the
   payload does not fit.
 - `For`, `ConditionalWrapper` and `ErrorText` are logical and impose no look.
 - `Collapsible` opens and closes a section; `ExternalLink` opens URLs in the in-app
-  browser.
+  browser, after your `onPress` (which can cancel it with `event.preventDefault()`).
