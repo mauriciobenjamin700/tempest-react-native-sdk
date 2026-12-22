@@ -22,6 +22,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `zodResolver` files a schema-level issue (empty path) under `errors.root`, the key `setError('root', ...)` writes, instead of `errors._root`; `validateForm` keeps `_root` (web SDK parity). (#94)
 - `useViaCEP` clears `data` when `lookup` rejects an invalid CEP, instead of keeping the previous address next to the error. (#94)
 - `tempest-react-native-sdk/forms` also exports `formatCPF`, `formatPhone` and `FormatPhoneOptions` (the same functions as `/utils`), so every form mask is importable from one entry. (#94)
+- `reverseGeocode(coord, { uf })` in `tempest-react-native-sdk/br` falls back to the nearest municipality of that `uf` when the point is inside none of its polygons, instead of a nationwide search that could answer with another state. (#94)
 
 ### Deprecated
 

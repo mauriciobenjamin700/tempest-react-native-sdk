@@ -24,6 +24,13 @@ describe('br geocode', () => {
     expect(await reverseGeocode({ latitude: -25, longitude: -35 })).not.toBeNull();
   });
 
+  test('reverseGeocode with uf never answers with a municipality of another state', async () => {
+    const outside = await reverseGeocode({ latitude: -23.5505, longitude: -46.6333 }, { uf: 'RJ' });
+    expect(outside?.uf).toBe('RJ');
+    const offshore = await reverseGeocode({ latitude: -25, longitude: -35 }, { uf: 'MG' });
+    expect(offshore?.uf).toBe('MG');
+  });
+
   test('geocodeMunicipality matches accent-insensitively across states', async () => {
     expect((await geocodeMunicipality('sao paulo')).some((m) => m.id === '3550308')).toBe(true);
     const bonito = await geocodeMunicipality('Bonito');
