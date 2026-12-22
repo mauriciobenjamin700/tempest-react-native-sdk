@@ -24,6 +24,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `GoogleSignIn` routes an `onSuccess` that throws (or a prompt that throws) to `onError` instead of leaving an unhandled rejection. (#95)
 - `ExternalLink` no longer drops the app `onPress`: it runs first, and `event.preventDefault()` there skips opening the in-app browser. (#95)
 - `useCan` denies (with the error message as `reason`) when `control.can` throws synchronously, instead of the exception escaping the effect; the `allowed` JSDoc now says it is `false` while loading. (#95)
+- `MediaStreamView` with `stream={null}` and no `fallback` renders nothing without loading `react-native-webrtc`, so it no longer throws in Expo Go before a call starts. (#95)
 
 ## [0.2.0] — 2026-12-20
 
