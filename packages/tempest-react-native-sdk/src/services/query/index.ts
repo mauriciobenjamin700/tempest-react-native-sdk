@@ -31,6 +31,7 @@ export {
   type CursorParams,
   type OffsetPage,
   type OffsetParams,
+  type PageFetchContext,
 } from './pagination';
 export { QueryProvider, type QueryProviderProps } from './QueryProvider';
 export { shouldRetryQuery } from './retryPolicy';
