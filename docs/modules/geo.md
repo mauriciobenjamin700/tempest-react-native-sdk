@@ -283,10 +283,39 @@ export function RouteEstimate({ origin, destination }: { origin: Coordinate; des
 }
 ```
 
-!!! warning "Falha vira `Error` genérico"
-    Erro de rede lança `Error('OSRM request failed: …')` (com `cause`) e resposta sem rota
-    lança `Error('OSRM returned no route (code: …)')`. Não há classe própria para
-    `instanceof`; o exemplo acima cai para a estimativa offline em qualquer falha.
+### Erros — `RoutingError`
+
+Toda falha de `route()` rejeita com `RoutingError`, então você distingue os casos com
+`instanceof` e lê os campos em vez de interpretar a mensagem:
+
+| Situação | `status` | `code` | `cause` |
+| --- | --- | --- | --- |
+| Falha de rede (sem resposta) | `undefined` | — | erro original do `fetch` |
+| Resposta não-2xx (o `NoRoute` do OSRM vem como 400; inclui página HTML de um proxy) | HTTP | `code` do OSRM, se o corpo tiver | — |
+| Corpo que não é JSON | HTTP | — | erro do parse |
+| 2xx sem rota (`code` diferente de `Ok`) | HTTP | `code` do OSRM | — |
+
+```tsx
+import { createOSRMBackend, estimateTravel, RoutingError, type Coordinate } from 'tempest-react-native-sdk/geo';
+
+const backend = createOSRMBackend({ baseUrl: 'https://osrm.minha-empresa.com.br' });
+
+export async function routeOrEstimate(origin: Coordinate, destination: Coordinate) {
+  try {
+    return await backend.route(origin, destination, { mode: 'car' });
+  } catch (error) {
+    if (error instanceof RoutingError && error.code === 'NoRoute') {
+      return null;
+    }
+    return estimateTravel(origin, destination, 'car');
+  }
+}
+```
+
+!!! tip "Sem rota não é o mesmo que servidor fora"
+    `code === 'NoRoute'` diz que os pontos não se ligam pelas ruas: estimar em linha reta
+    engana o usuário. Já `status === undefined` (rede) ou `status >= 500` são passageiros, e
+    cair para `estimateTravel` mantém a tela útil.
 
 ## Posição atual — `useGeolocation`
 
@@ -577,7 +606,7 @@ A latitude é limitada a ±85,05° antes de projetar (o limite dos mapas de tile
 ## Viagem ao vivo — `LiveRouteMap`
 
 Mapa de acompanhamento de viagem: rota planejada tracejada, trajeto percorrido sólido,
-veículo animado com direção, pontos de embarque que abrem um painel ao toque, modo
+veículo com direção que desliza entre as posições, pontos de embarque que abrem um painel ao toque, modo
 "seguir" e botão **Recentralizar**. Desenhado com `react-native-svg` e
 `react-native-gesture-handler`.
 
@@ -594,13 +623,14 @@ veículo animado com direção, pontos de embarque que abrem um painel ao toque,
 | `padding` | `number` | `32` | Margem do enquadramento inicial |
 | `label` | `string` | `'Mapa da viagem'` | Nome acessível da região |
 | `recenterLabel` | `string` | `'Recentralizar'` | Texto do botão que volta a seguir após arrastar |
-| `closeLabel` | `string` | `'Fechar'` | Botão de fechar do painel do marcador |
+| `closeLabel` | `string` | `'Fechar'` | Botão de fechar do painel do marcador. No Android, o voltar do sistema também fecha |
 | `kindLabels` | `Partial<Record<LiveRouteMarkerKind, string>>` | `origem`, `parada`, `destino` | Nome falado de cada tipo |
 | `visitedLabel` | `string` | `'visita concluída'` | Sufixo acessível de marcador `visited` |
 | `markerScale` | `number` | `1` | Multiplicador do tamanho dos glifos (alvo de toque fica ≥ 44 px) |
+| `animationMs` | `number` | `600` | Duração do deslize do veículo entre duas posições. `0` pula |
 | `showScale` | `boolean` | `true` | Barra de escala |
 | `tileUrl` / `tileAttribution` / `tileMaxZoom` | `string` / `string` / `number` | — / — / `19` | Tiles de um servidor seu |
-| `onMarkerOpenChange` | `(id: string \| null) => void` | — | Painel de marcador abriu (`id`) ou fechou (`null`) |
+| `onMarkerOpenChange` | `(id: string \| null) => void` | — | Painel de marcador abriu (`id`) ou fechou (`null`, inclusive pelo voltar do Android) |
 | `roads` | `RoadGraph<E>` | — | Grafo viário: desenha as ruas e encaixa veículo e trajeto nelas |
 | `onMatch` | `(match: MatchedFix<E> \| null) => void` | — | Cada nova posição do veículo encaixada (só com `roads`) |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner |
@@ -697,9 +727,16 @@ export function TripScreen({ position, heading, updatedAt }: { position: Coordin
     anúncio do VoiceOver no iOS. Sem rota, marcadores nem veículo, o mapa mostra "Sem rota
     para mostrar ainda.".
 
-!!! warning "`animationMs` ainda não tem efeito"
-    A prop `animationMs` existe no tipo `LiveRouteMapProps`, mas a versão atual não a lê.
-    Não conte com ela para ajustar a animação do veículo.
+!!! info "O veículo desliza"
+    A cada nova posição, o veículo desliza por `animationMs` (600 ms por padrão) até ela,
+    com a direção girando pelo menor arco. Com "Reduzir movimento" ligado no sistema
+    (iOS/Android) ele pula direto, sem você fazer nada; `animationMs={0}` desliga para todo
+    mundo. A animação roda no thread JS e não exige `react-native-reanimated`.
+
+!!! tip "Voltar do Android fecha o painel"
+    Com o painel de um marcador aberto, o botão/gesto de voltar do Android fecha o painel
+    (e chama `onMarkerOpenChange(null)`) em vez de sair da tela. Com o painel fechado, o
+    voltar segue para o navegador normalmente.
 
 ### Legenda — `LiveRouteMapLegend`
 
