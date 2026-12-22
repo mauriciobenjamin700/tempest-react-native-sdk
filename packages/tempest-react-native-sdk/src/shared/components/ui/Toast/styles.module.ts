@@ -6,7 +6,7 @@ import type { ToastVariant } from './context';
 
 /**
  * Accent color of a toast variant. `info` maps to the theme accent because
- * the palette has no info token; `error` maps to `danger`.
+ * the palette has no info token; `error` and its alias `danger` map to `danger`.
  */
 export function toastToneColor(theme: AppTheme, variant: ToastVariant): string {
   switch (variant) {
@@ -15,6 +15,7 @@ export function toastToneColor(theme: AppTheme, variant: ToastVariant): string {
     case 'warning':
       return theme.colors.warning;
     case 'error':
+    case 'danger':
       return theme.colors.danger;
     case 'info':
       return theme.colors.accent;

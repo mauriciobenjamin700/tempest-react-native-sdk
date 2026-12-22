@@ -372,14 +372,16 @@ export function ExtendedFab() {
 | `variant` | `'primary' \| 'surface'` | `'primary'` | `primary` é o fundo `accent` com `accentText`; `surface`, o fundo de superfície com `text`. |
 | `disabled` | `boolean` | `false` | Desabilita o botão. |
 | `onPress` | `PressableProps['onPress']` | — | Ação do toque. |
-| `accessibilityLabel` | `string` | texto do `label` | Nome para o TalkBack. |
+| `aria-label` / `accessibilityLabel` | `string` | texto do `label` | Nome para o TalkBack (`aria-label` vence, como no web). |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do botão. |
 
 Aceita também os outros `PressableProps` (`onLongPress`, `testID`, ...). O ripple e a
 elevação seguem o Material 3.
 
-!!! warning "FAB só com ícone precisa de `accessibilityLabel`"
-    Sem `label`, o TalkBack não tem o que ler. O ícone fica escondido da acessibilidade.
+!!! warning "FAB só com ícone precisa de nome"
+    Sem `label`, o TalkBack não tem o que ler: o ícone fica escondido da acessibilidade.
+    Passe `aria-label` (ou `accessibilityLabel`); sem nenhum deles, o FAB avisa no console
+    em desenvolvimento.
 
 !!! tip "Cores do ícone"
     Só ícones de texto (`string`/`number`) recebem a cor certa (`accentText` em `primary`,

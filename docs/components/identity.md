@@ -16,8 +16,8 @@ Nenhum deles pede peer opcional: `react-native-svg` e `@solar-icons/react-native
 
 ## `Avatar`
 
-Foto redonda do usuário com fallback para as iniciais. Quando `uri` falta ou a imagem
-falha ao carregar, as iniciais aparecem no lugar; trocar o `uri` zera a falha e tenta de
+Foto redonda do usuário com fallback para as iniciais. Quando `src` falta ou a imagem
+falha ao carregar, as iniciais aparecem no lugar; trocar o `src` zera a falha e tenta de
 novo.
 
 ```tsx
@@ -28,10 +28,10 @@ const user = { name: 'Ana Souza', photo: 'https://example.com/ana.jpg' };
 export function Identidades() {
   return (
     <Stack direction="horizontal" gap={3} align="center">
-      <Avatar uri={user.photo} name={user.name} size="lg" />
-      <Avatar name="João da Silva" />
-      <Avatar name="Bia" size="sm" />
-      <Avatar />
+      <Avatar src={user.photo} name={user.name} size="xl" status="online" />
+      <Avatar name="João da Silva" onPress={() => console.log('perfil')} />
+      <Avatar name="Bia" size="sm" status="busy" />
+      <Avatar size="xs" />
     </Stack>
   );
 }
@@ -39,23 +39,27 @@ export function Identidades() {
 
 | Prop | Tipo | Default | Descrição |
 | --- | --- | --- | --- |
-| `uri` | `string` | — | URL da foto. Vazia ou com falha mostra as iniciais. |
+| `src` | `string` | — | URL da foto. Vazia ou com falha mostra as iniciais. |
+| `uri` | `string` | — | **Obsoleto**: nome antigo de `src`, ainda aceito; `src` vence. |
 | `name` | `string` | — | Nome da pessoa: gera as iniciais e o nome acessível. |
-| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Tamanho do avatar. |
+| `alt` | `string` | — | Nome acessível; vence `name`. |
+| `size` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Diâmetro: 24, 32, 44, 64 ou 80dp. |
+| `status` | `'online' \| 'offline' \| 'busy'` | — | Ponto de presença no canto (sucesso, apagado, perigo). |
+| `onPress` | `() => void` | — | Torna o avatar um botão. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. |
-| `testID` | `string` | — | ID do contêiner; a imagem recebe `<testID>-image`. |
+| `testID` | `string` | — | ID do contêiner; a imagem recebe `<testID>-image` e o ponto `<testID>-status`. |
 
 As iniciais vêm da primeira letra do primeiro e do último termo de `name`
 (`"João da Silva"` → `JS`; `"Bia"` → `B`). Sem `name`, o avatar mostra `?`.
 
 !!! info "Diferença do web"
-    A foto vai em `uri`, não em `src`, e não existe `alt`: o nome acessível é sempre
-    `name` (ou `"Avatar"` quando vazio). Os tamanhos são só `sm`, `md` e `lg` (sem `xs` e
-    `xl`), e ainda não há `status` (online/ocupado) nem `onClick`. Para um avatar tocável,
-    envolva-o num `Pressable` com `accessibilityRole="button"`.
+    Mesma API do web (`src`, `alt`, `name`, `size`, `status`), com `onClick` → `onPress`.
+    `md` e `lg` mantêm os 44/64dp do nativo (no web, 40/56). O ponto de `status` fica
+    escondido do leitor de tela, como no web: se a presença importa, diga em `alt`.
 
 !!! tip "Um elemento só para o leitor de tela"
-    O contêiner é um único elemento `accessible` com papel de imagem, nomeado por `name`.
+    O contêiner é um único elemento `accessible` com papel de imagem (de botão, com
+    `onPress`), nomeado por `alt` ou `name`.
     O leitor de tela foca o avatar inteiro em vez de soletrar as iniciais.
 
 ## `AvatarGroup`
@@ -92,16 +96,14 @@ export function Participantes({ abrirLista }: { abrirLista: () => void }) {
 | --- | --- | --- | --- |
 | `items` | `AvatarGroupItem[]` | — | Participantes (`{ name: string; src?: string }`). |
 | `max` | `number` | `4` | Quantos avatares aparecem antes do `+N`. |
-| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Tamanho de cada avatar. |
+| `size` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Tamanho de cada avatar. |
 | `label` | `string` | — | Nome acessível do grupo. |
 | `onOverflowClick` | `() => void` | — | Torna o `+N` um botão ("ver todos"). |
 | `overflowLabel` | `(count: number) => string` | `` count => `Mais ${count}` `` | Nome acessível do chip `+N`. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo da fileira. |
 | `testID` | `string` | — | ID para testes. |
 
-!!! warning "`src` aqui, `uri` no `Avatar`"
-    Cada item de `AvatarGroup` usa `src` (como no web), enquanto o `Avatar` avulso usa
-    `uri`. Ao converter uma lista de usuários, mapeie para o nome certo.
+Cada item usa `src`, o mesmo nome do `Avatar` avulso e do web.
 
 A fileira é um único `role="group"` nomeado por `label`, e cada avatar expõe o próprio
 nome: o leitor de tela ouve um grupo relacionado, não imagens soltas. O chip `+N` carrega
@@ -130,14 +132,35 @@ export function ResumoDoPedido() {
 | --- | --- | --- | --- |
 | `variant` | `'elevated' \| 'subtle' \| 'outlined'` | `'elevated'` | Com sombra, com fundo suave ou só com borda. |
 | `padding` | `'none' \| 'sm' \| 'md' \| 'lg'` | `'md'` | Espaçamento interno pelos tokens do tema. |
+| `title` | `ReactNode` | — | Título do cabeçalho; texto vira um `Text` com papel `header`. |
+| `actions` | `ReactNode` | — | Ações na linha do título, à direita; descem quando o título é longo. |
+| `footer` | `ReactNode` | — | Linha de ações no rodapé, alinhada ao fim. |
 | `children` | `ReactNode` | — | Conteúdo. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. As demais `ViewProps` passam. |
 
+Com `title`, `actions` ou `footer`, o cartão ganha cabeçalho e/ou rodapé separados por
+linhas, e o `padding` passa para cada seção (cabeçalho, corpo, rodapé), para as linhas
+irem de borda a borda, como no web.
+
+```tsx
+import { Button, Card, ThemedText } from 'tempest-react-native-sdk/ui';
+
+export function PedidosRecentes() {
+  return (
+    <Card
+      title="Pedidos recentes"
+      actions={<Button label="Ver todos" variant="ghost" size="sm" />}
+      footer={<Button label="Novo pedido" size="sm" />}>
+      <ThemedText>3 pedidos aguardando envio.</ThemedText>
+    </Card>
+  );
+}
+```
+
 !!! info "Diferença do web"
-    O `Card` nativo é um `View` com estilo. Ainda não há `title` nem `actions` (monte o
-    cabeçalho com `ThemedText` e `Stack direction="horizontal"`), `elevation` vira
-    `variant`, `flush` vira `padding="none"`, e não existem `interactive`/`onClick`: para
-    um cartão tocável, envolva-o num `Pressable`.
+    `title`, `actions` e `footer` seguem o web. `elevation` vira `variant`, `flush` vira
+    `padding="none"`, e não existem `interactive`/`onClick`: para um cartão tocável,
+    envolva-o num `Pressable`.
 
 ## `Tag`
 

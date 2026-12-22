@@ -138,6 +138,7 @@ export function FiltersDrawer() {
 | `closeOnBackdrop` | `boolean` | `true` | Fecha ao tocar no fundo. |
 | `closeOnEsc` | `boolean` | `true` | Fecha com `Escape` (web) e voltar do Android. |
 | `hideCloseButton` | `boolean` | `false` | Esconde o X. |
+| `aria-label` | `string` | — | Nome acessível do painel quando não há `title` em texto. |
 | `closeLabel` | `string` | `tempest.common.close` | Nome acessível do fechar; vence o catálogo. |
 | `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos rótulos embutidos. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do painel. |
@@ -197,9 +198,9 @@ export function DeleteOrderButton() {
 | `confirmLabel` | `string` | `tempest.confirmDialog.confirm` ("Confirmar") | Rótulo do botão de confirmar; vence o catálogo. |
 | `cancelLabel` | `string` | `tempest.confirmDialog.cancel` ("Cancelar") | Rótulo do botão de cancelar; vence o catálogo. |
 | `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos rótulos embutidos (repassado ao `Modal`). |
-| `variant` | `'primary' \| 'danger'` | `'primary'` | `'danger'` pinta o confirmar com o token de perigo. |
+| `variant` | `'primary' \| 'danger'` | `'primary'` | Variante do botão de confirmar (`'danger'` é o `Button` `variant="danger"`). |
 | `confirmIcon` | `ReactNode` | — | Ícone antes do rótulo de confirmar. |
-| `loading` | `boolean` | `false` | Confirmação em andamento: spinner, Cancelar desabilitado e **nenhuma** saída chama `onCancel`. |
+| `loading` | `boolean` | `false` | Confirmação em andamento: o confirmar fica em `loading` (spinner no lugar do texto), Cancelar desabilitado e **nenhuma** saída chama `onCancel`. |
 | `hideCancel` | `boolean` | `false` | Só um botão, para um aviso de "OK". |
 | `onConfirm` | `() => void \| Promise<void>` | — | Chamado no confirmar. |
 | `onCancel` | `() => void` | — | Chamado no cancelar, fundo, voltar ou `Escape`. |
@@ -558,7 +559,7 @@ reinicia o timer) em vez de empilhar outro — é assim que o "Salvando…" acim
 | `id` | `string` | gerado | Reusar um `id` visível substitui o toast. |
 | `title` | `string` | — | Título. |
 | `description` | `string` | — | Texto. |
-| `variant` | `'success' \| 'warning' \| 'error' \| 'info'` | `'info'` | Tom. Note que aqui é `error`, não `danger`. |
+| `variant` | `'success' \| 'warning' \| 'error' \| 'danger' \| 'info'` | `'info'` | Tom. `error` é o nome canônico (o do web); `danger`, o nome dos outros componentes, é aceito como sinônimo. |
 | `duration` | `number` | `defaultDuration` | Em ms. `0` mantém até `dismiss`. |
 | `icon` | `ReactNode` | — | Ícone decorativo, recortado em 32 × 32. |
 | `iconLabel` | `string` | — | Torna o ícone `role="img"` com esse nome. |
@@ -676,14 +677,14 @@ import { BottomSheet } from 'tempest-react-native-sdk/animated';
 import { Button, ListTile } from 'tempest-react-native-sdk/ui';
 
 export function ShareSheet() {
-  const [visible, setVisible] = useState(false);
-  const close = () => setVisible(false);
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
 
   return (
     <>
-      <Button label="Compartilhar" onPress={() => setVisible(true)} />
+      <Button label="Compartilhar" onPress={() => setOpen(true)} />
       <BottomSheet
-        visible={visible}
+        open={open}
         onClose={close}
         title="Compartilhar"
         subtitle="Escolha um destino"
@@ -699,7 +700,8 @@ export function ShareSheet() {
 
 | Prop | Tipo | Default | Descrição |
 | --- | --- | --- | --- |
-| `visible` | `boolean` | — | Visível ou não. |
+| `open` | `boolean` | — | Visível ou não (mesmo nome de `Modal` e `Drawer`). |
+| `visible` | `boolean` | — | **Obsoleto**: nome antigo de `open`, ainda aceito; `open` vence quando os dois vêm. |
 | `onClose` | `() => void` | — | Chamado no arraste para baixo, no fundo, no X e no voltar do Android. |
 | `title` / `subtitle` | `string` | — | Cabeçalho. |
 | `children` | `ReactNode` | — | Conteúdo. |
@@ -710,16 +712,23 @@ export function ShareSheet() {
 | `maxHeight` | `number \| \`${number}%\`` | — | Altura máxima da folha. |
 | `closeLabel` | `string` | `tempest.common.close` | Nome acessível do X; vence o catálogo. |
 | `backdropLabel` | `string` | `tempest.bottomSheet.backdrop` ("Fechar modal") | Nome acessível do fundo que fecha a folha. |
+| `aria-label` | `string` | — | Nome acessível da folha quando não há `title`. |
 | `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos rótulos embutidos. |
+| `testID` | `string` | — | ID de teste da folha. |
+
+No iOS e no Android a folha é um `role="dialog"` com `aria-modal` (no iOS,
+`accessibilityViewIsModal`), nomeado pelo `title` ou pelo `aria-label`; no web o host do
+`Modal` do react-native-web assume o papel de diálogo e recebe o nome.
 
 !!! warning "Peers do `/animated`"
     Importar de `/animated` exige `react-native-reanimated` e `react-native-worklets`
     instalados (e o plugin do Babel do Reanimated, que o `babel-preset-expo` já liga). Sem
     elas, o import quebra no bundle. O `/ui` não depende delas.
 
-!!! info "Repare no nome da prop"
-    O `BottomSheet` usa `visible`, não `open` como `Modal` e `Drawer`. Os rótulos do
-    fechar saem do catálogo ou de `closeLabel` / `backdropLabel`; veja
+!!! info "`open`, não `visible`"
+    O `BottomSheet` abre com `open`, como `Modal` e `Drawer`. O antigo `visible` continua
+    funcionando, marcado `@deprecated`. Os rótulos do fechar saem do catálogo ou de
+    `closeLabel` / `backdropLabel`; veja
     [i18n](../modules/i18n.md#como-os-componentes-do-sdk-escolhem-o-idioma).
 
 ## `NativeSheet` (iOS)

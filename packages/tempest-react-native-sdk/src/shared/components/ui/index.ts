@@ -10,13 +10,21 @@ export {
   type AlertVariant,
 } from './Alert';
 export { AspectRatio, type AspectRatioProps } from './AspectRatio';
-export { Avatar, type AvatarProps, type AvatarSize } from './Avatar';
+export { Avatar, type AvatarProps, type AvatarSize, type AvatarStatus } from './Avatar';
 export {
   AvatarGroup,
   type AvatarGroupItem,
   type AvatarGroupProps,
 } from './AvatarGroup';
-export { Badge, type BadgeProps, type BadgeTone } from './Badge';
+export {
+  Badge,
+  type BadgeAppearance,
+  type BadgeProps,
+  type BadgeShape,
+  type BadgeSize,
+  type BadgeTone,
+  type BadgeVariant,
+} from './Badge';
 export { Banner, type BannerProps, type BannerVariant } from './Banner';
 export {
   Button,
@@ -33,7 +41,14 @@ export {
 export { Center, type CenterAxis, type CenterProps } from './Center';
 export { Checkbox, type CheckboxProps } from './Checkbox';
 export { Collapsible, type CollapsibleProps } from './Collapsible';
-export { Divider, type DividerProps, type DividerSpacing } from './Divider';
+export {
+  Divider,
+  type DividerAlign,
+  type DividerOrientation,
+  type DividerProps,
+  type DividerSpacing,
+  type DividerVariant,
+} from './Divider';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { ErrorState, type ErrorStateProps } from './ErrorState';
 export { ErrorText, type ErrorTextProps } from './ErrorText';

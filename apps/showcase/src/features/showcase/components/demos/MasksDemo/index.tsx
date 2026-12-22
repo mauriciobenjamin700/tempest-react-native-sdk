@@ -61,8 +61,8 @@ export function MasksDemo() {
         />
 
         <View style={styles.metaRow}>
-          <Badge label={`CPF: ${onlyDigits(cpf).length}/11`} tone="accent" />
-          <Badge label={`Tel: ${onlyDigits(phone).length}/11`} tone="neutral" />
+          <Badge label={`CPF: ${onlyDigits(cpf).length}/11`} variant="primary" />
+          <Badge label={`Tel: ${onlyDigits(phone).length}/11`} variant="neutral" />
         </View>
       </View>
     </PlaygroundFrame>

@@ -85,7 +85,7 @@ export function IOSStage() {
               },
             },
           ]}>
-          <Badge label="Pressione e segure" tone="accent" />
+          <Badge label="Pressione e segure" variant="primary" />
         </ContextMenu>
         <ThemedText type="caption" themeColor="textMuted">
           Última ação: {lastAction}

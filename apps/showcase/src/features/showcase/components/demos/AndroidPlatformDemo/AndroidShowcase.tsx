@@ -49,7 +49,7 @@ function AndroidShowcaseBody() {
     <View style={styles.stack}>
       <View style={styles.section}>
         <ThemedText type="smallBold">Material You</ThemedText>
-        <Badge label={isDynamic ? 'Cores do papel de parede' : 'Paleta base Material 3'} tone="accent" />
+        <Badge label={isDynamic ? 'Cores do papel de parede' : 'Paleta base Material 3'} variant="primary" />
         <View style={styles.row}>
           {SWATCH_ROLES.map((role) => (
             <View

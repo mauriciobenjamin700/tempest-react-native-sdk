@@ -13,13 +13,21 @@ export {
   type AlertVariant,
 } from '../shared/components/ui/Alert';
 export { AspectRatio, type AspectRatioProps } from '../shared/components/ui/AspectRatio';
-export { Avatar, type AvatarProps, type AvatarSize } from '../shared/components/ui/Avatar';
+export { Avatar, type AvatarProps, type AvatarSize, type AvatarStatus } from '../shared/components/ui/Avatar';
 export {
   AvatarGroup,
   type AvatarGroupItem,
   type AvatarGroupProps,
 } from '../shared/components/ui/AvatarGroup';
-export { Badge, type BadgeProps, type BadgeTone } from '../shared/components/ui/Badge';
+export {
+  Badge,
+  type BadgeAppearance,
+  type BadgeProps,
+  type BadgeShape,
+  type BadgeSize,
+  type BadgeTone,
+  type BadgeVariant,
+} from '../shared/components/ui/Badge';
 export { Banner, type BannerProps, type BannerVariant } from '../shared/components/ui/Banner';
 export {
   Button,
@@ -36,7 +44,14 @@ export {
 export { Center, type CenterAxis, type CenterProps } from '../shared/components/ui/Center';
 export { Checkbox, type CheckboxProps } from '../shared/components/ui/Checkbox';
 export { Collapsible, type CollapsibleProps } from '../shared/components/ui/Collapsible';
-export { Divider, type DividerProps, type DividerSpacing } from '../shared/components/ui/Divider';
+export {
+  Divider,
+  type DividerAlign,
+  type DividerOrientation,
+  type DividerProps,
+  type DividerSpacing,
+  type DividerVariant,
+} from '../shared/components/ui/Divider';
 export { EmptyState, type EmptyStateProps } from '../shared/components/ui/EmptyState';
 export { ErrorState, type ErrorStateProps } from '../shared/components/ui/ErrorState';
 export { ErrorText, type ErrorTextProps } from '../shared/components/ui/ErrorText';

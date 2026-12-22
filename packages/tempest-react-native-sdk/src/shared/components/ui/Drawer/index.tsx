@@ -44,6 +44,8 @@ export type DrawerProps = {
   mobilePlacement?: DrawerPlacement;
   /** Drag-handle pill on top/bottom placements (bottom-sheet affordance). */
   showHandle?: boolean;
+  /** Accessible name when there is no text `title`. */
+  'aria-label'?: string;
   /** Accessible name of the close button; wins over the catalog. Default: `tempest.common.close`. */
   closeLabel?: string;
   /** Language of the built-in labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
@@ -80,6 +82,7 @@ export function Drawer({
   style,
   mobilePlacement,
   showHandle = false,
+  'aria-label': ariaLabel,
   closeLabel,
   locale,
   testID,
@@ -97,13 +100,12 @@ export function Drawer({
     showHandle && (effective === 'top' || effective === 'bottom') ? (
       <View aria-hidden style={styles.handle} />
     ) : null;
-
   const isWeb = Platform.OS === 'web';
 
   return (
     <OverlayWindow
       open={open}
-      label={textOf(title)}
+      label={textOf(title) ?? ariaLabel}
       onRequestClose={closeOnEsc ? onClose : undefined}>
       <View style={styles.root}>
         <Animated.View style={[styles.backdrop, { opacity: progress }]}>

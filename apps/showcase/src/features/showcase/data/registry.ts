@@ -29,7 +29,7 @@ const custom = createTheme('light', { colors: { accent: '#4F6EF7' } });`,
     snippet: `import { Button, Badge } from 'tempest-react-native-sdk/ui';
 
 <Button label="Continuar" variant="primary" size="md" onPress={handleSave} />
-<Badge label="Ativo" tone="success" />`,
+<Badge label="Ativo" variant="success" />`,
     tags: ['button', 'badge', 'actions', 'status', 'cta'],
   },
   {

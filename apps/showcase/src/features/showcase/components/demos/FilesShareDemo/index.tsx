@@ -51,7 +51,7 @@ export function FilesShareDemo() {
             onChange={setFiles}
             onReject={(list) => setRejected(list.length)}
           />
-          {rejected > 0 ? <Badge label={`${rejected} arquivo(s) recusado(s)`} tone="warning" /> : null}
+          {rejected > 0 ? <Badge label={`${rejected} arquivo(s) recusado(s)`} variant="warning" /> : null}
         </View>
 
         <View style={styles.section}>
@@ -68,7 +68,7 @@ export function FilesShareDemo() {
         <View style={styles.section}>
           <ThemedText type="smallBold">SignaturePad</ThemedText>
           <SignaturePad ref={pad} height={140} onEmptyChange={(empty) => setSigned(!empty)} />
-          <Badge label={signed ? 'Assinado' : 'Aguardando assinatura'} tone={signed ? 'success' : 'neutral'} />
+          <Badge label={signed ? 'Assinado' : 'Aguardando assinatura'} variant={signed ? 'success' : 'neutral'} />
         </View>
 
         <View style={styles.section}>

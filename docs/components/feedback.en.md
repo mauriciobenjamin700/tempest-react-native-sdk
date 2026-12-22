@@ -147,11 +147,12 @@ import { Badge, Stack } from 'tempest-react-native-sdk/ui';
 export function Badges() {
   return (
     <Stack direction="horizontal" gap={2} wrap>
-      <Badge label="Draft" />
-      <Badge label="Paid" tone="success" />
-      <Badge label="New" tone="accent" />
-      <Badge label="Pending" tone="warning" />
-      <Badge label="Overdue" tone="danger" />
+      <Badge>Draft</Badge>
+      <Badge variant="success" dot>Paid</Badge>
+      <Badge variant="primary">New</Badge>
+      <Badge variant="warning" appearance="outline">Pending</Badge>
+      <Badge variant="danger" appearance="solid">Overdue</Badge>
+      <Badge variant="info" shape="square" size="sm">Beta</Badge>
     </Stack>
   );
 }
@@ -159,14 +160,21 @@ export function Badges() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `label` | `string` | — | Badge text (required). |
-| `tone` | `'neutral' \| 'accent' \| 'success' \| 'warning' \| 'danger'` | `'neutral'` | Color. |
+| `children` | `ReactNode` | — | Badge content; text is wrapped in a `Text`. |
+| `label` | `string` | — | Same as `children` (original native name); `children` wins. |
+| `variant` | `'neutral' \| 'primary' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `'neutral'` | Tone. |
+| `appearance` | `'soft' \| 'solid' \| 'outline'` | `'soft'` | Tinted fill, solid fill or border only. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Padding and text size. |
+| `shape` | `'pill' \| 'square'` | `'pill'` | Fully or slightly rounded corners. |
+| `dot` | `boolean` | `false` | Status dot before the text, in the tone color (hidden from screen readers). |
+| `tone` | `BadgeTone` | — | **Deprecated**: use `variant`. Takes the same tones plus `'accent'` (= `'primary'`). |
 | `style` | `StyleProp<ViewStyle>` | — | Container style. |
+| `testID` | `string` | — | Test ID. |
 
-!!! info "Web difference"
-    The native `Badge` is leaner: the text goes in `label` (not `children`) and the color
-    in `tone` (not `variant`). There is no `appearance`, `shape`, `size` or `dot` yet. The
-    highlight tone is called `accent`, not `primary`.
+!!! info "Web names"
+    Same API as the web `Badge` (`children`, `variant`, `appearance`, `size`, `shape`,
+    `dot`). `label` and `tone` are the old native names and keep working; the `accent`
+    tone is now `primary`, as in `Tag` and `Progress`.
 
 ## `Stat`
 
@@ -380,7 +388,7 @@ The query **worked** and there is nothing: no orders yet, a search with no resul
 a way out (create the first item, clear filters).
 
 ```tsx
-import { EmptyState, Icon } from 'tempest-react-native-sdk/ui';
+import { Button, EmptyState, Icon } from 'tempest-react-native-sdk/ui';
 
 export function NoOrders({ onCreate }: { onCreate: () => void }) {
   return (
@@ -388,8 +396,7 @@ export function NoOrders({ onCreate }: { onCreate: () => void }) {
       icon={<Icon name="inbox" size={32} />}
       title="No orders"
       description="When your customers place orders, they show up here."
-      actionLabel="New order"
-      onAction={onCreate}
+      action={<Button label="New order" onPress={onCreate} />}
     />
   );
 }
@@ -397,17 +404,17 @@ export function NoOrders({ onCreate }: { onCreate: () => void }) {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `title` | `string` | — | Title (required). |
-| `description` | `string` | — | Supporting text. |
+| `title` | `ReactNode` | — | Title (required); text becomes the heading. |
+| `description` | `ReactNode` | — | Supporting text. |
 | `icon` | `ReactNode` | — | Illustration or icon above the title. |
-| `actionLabel` | `string` | — | Action button label. |
-| `onAction` | `() => void` | — | Action button handler. |
+| `action` | `ReactNode` | — | Call to action, as on the web (a `Button`, a link...). Wins over the pair below. |
+| `actionLabel` | `string` | — | Native shortcut: label of a primary `Button` built for you. |
+| `onAction` | `() => void` | — | Handler of that button; it shows only with `actionLabel` **and** `onAction`. |
 | `style` | `StyleProp<ViewStyle>` | — | Container style. |
 
 !!! info "Web difference"
-    On the web, `action` takes any node. On native the button is built for you from
-    `actionLabel` + `onAction` (a primary `Button`) and only shows when **both** are
-    passed.
+    `action` takes any node, as on the web. The `actionLabel` + `onAction` pair is a
+    native shortcut that builds the primary `Button`.
 
 !!! tip "Empty state is not an error state"
     `EmptyState` means "it worked and there is nothing" — the action creates the first

@@ -1,6 +1,12 @@
 import { createContext, type ReactNode, useContext } from 'react';
 
-export type ToastVariant = 'success' | 'warning' | 'error' | 'info';
+/**
+ * Tone of a toast. `'error'` is the canonical name (the web SDK
+ * `ToastVariant`); `'danger'` is accepted as an alias so the tone name used
+ * by `Alert`, `Banner`, `Tag`, `Badge` and `Progress` also works here. Both
+ * paint the same; a `'danger'` toast is stored as `'error'`.
+ */
+export type ToastVariant = 'success' | 'warning' | 'error' | 'danger' | 'info';
 
 /**
  * Horizontal alignment of a toast's title and description. `"start"` is the

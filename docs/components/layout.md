@@ -138,7 +138,7 @@ export function TeamHeader() {
   return (
     <SectionHeader
       level={2}
-      eyebrow={<Badge label="Beta" tone="accent" />}
+      eyebrow={<Badge label="Beta" variant="primary" />}
       title="Equipe"
       description="Quem tem acesso a este projeto"
       actions={<Button label="Convidar" size="sm" variant="secondary" />}
@@ -273,9 +273,11 @@ export function StatsGrid() {
 
 ## `Divider`
 
-Linha horizontal de separação, com espaçamento vertical pelo `spacing`.
+Linha de separação: horizontal entre blocos (com espaçamento vertical pelo `spacing`) ou
+vertical entre itens de uma linha. Com `label`, a linha se divide em volta do texto.
 
 ```tsx
+import { View } from 'react-native';
 import { Divider, ThemedText } from 'tempest-react-native-sdk/ui';
 
 export function Sections() {
@@ -284,6 +286,13 @@ export function Sections() {
       <ThemedText>Dados pessoais</ThemedText>
       <Divider spacing="lg" />
       <ThemedText>Endereço</ThemedText>
+      <Divider label="ou" />
+      <Divider variant="dashed" label="Opcional" align="start" />
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <ThemedText>Editar</ThemedText>
+        <Divider orientation="vertical" spacing="sm" />
+        <ThemedText>Excluir</ThemedText>
+      </View>
     </>
   );
 }
@@ -291,13 +300,20 @@ export function Sections() {
 
 | Prop | Tipo | Default | Descrição |
 | --- | --- | --- | --- |
-| `spacing` | `'none' \| 'sm' \| 'md' \| 'lg'` | `'md'` | Margem vertical. |
-| `style` | `StyleProp<ViewStyle>` | — | Estilo da linha. |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Direção. A vertical estica na altura da linha. |
+| `variant` | `'solid' \| 'dashed'` | `'solid'` | Estilo da linha; `dashed` usa `borderStrong`. |
+| `label` | `ReactNode` | — | Texto ou nó entre duas linhas (só horizontal). |
+| `align` | `'start' \| 'center' \| 'end'` | `'center'` | Posição do `label`. |
+| `spacing` | `'none' \| 'sm' \| 'md' \| 'lg'` | `'md'` | Margem dos dois lados da linha (vertical quando horizontal, e vice-versa). |
+| `style` | `StyleProp<ViewStyle>` | — | Estilo da linha (do contêiner, com `label`). |
+| `testID` | `string` | — | ID de teste. |
+
+Acessibilidade: `role="separator"` com `aria-orientation`, que o react-native-web vira um
+separador de verdade. No iOS e no Android a linha não recebe foco, então o leitor de tela a
+pula; um `label` é lido como texto.
 
 !!! info "Diferença do web"
-    O `Divider` nativo é só horizontal e sólido: `orientation`, `variant`
-    (`dashed`/`dotted`), `label` e `align` do web não existem. Para um separador vertical,
-    use uma `View` com `width: StyleSheet.hairlineWidth`.
+    Mesma API do web, com `spacing` a mais. Não há `dotted`.
 
 ## `Spacer`
 
