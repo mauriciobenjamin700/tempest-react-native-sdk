@@ -2,16 +2,17 @@ import { useCallback, useContext, useSyncExternalStore } from 'react';
 
 import { FeatureFlagsContext } from '../../services/feature-flags/FeatureFlagsProvider';
 import { type FeatureFlagsAdapter } from '../../services/feature-flags/types';
+import { MissingProviderError } from '../utils/missingProviderError';
 
 /**
  * Read the adapter of the nearest `FeatureFlagsProvider`.
  *
  * @returns The adapter.
- * @throws Error When no provider is mounted above.
+ * @throws {MissingProviderError} When no provider is mounted above.
  */
 export function useFeatureFlagsAdapter(): FeatureFlagsAdapter {
   const adapter = useContext(FeatureFlagsContext);
-  if (!adapter) throw new Error('useFeatureFlag requires <FeatureFlagsProvider>');
+  if (!adapter) throw new MissingProviderError('useFeatureFlag', 'FeatureFlagsProvider', 'useFeatureFlag requires <FeatureFlagsProvider>');
   return adapter;
 }
 

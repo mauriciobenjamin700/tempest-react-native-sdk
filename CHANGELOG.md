@@ -69,6 +69,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `POSITION_TIMEOUT` and the `GeolocationErrorCode` type (`1 | 2 | 3`) in `tempest-react-native-sdk/geo`, shared by `GeolocationError.code` and `PositionTrackerError.code`. (#98)
 - `permission-blocked` in `CameraCaptureErrorCode` (`tempest-react-native-sdk/camera`), for a permission only the system settings can grant. (#98)
 - `check:sdk-boundary` fails on a top-level value import of `onnxruntime-react-native`, `react-native-webrtc`, `expo-location` or `expo-network`. (#98)
+- `MissingProviderError` exported from `tempest-react-native-sdk`, `/android`, `/data`, `/feature-flags`, `/hooks`, `/i18n` and `/query` (besides `/ui`), and an optional third `message` argument on its constructor. (#108)
 
 ### Changed
 
@@ -104,6 +105,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `compressToTarget` encodes a PNG once (`attempts: 1`) instead of running the quality search, which PNG ignores. (#98)
 - Exported types that duplicated another are now aliases of it, with the same shape: `ChatMessageAction` (`/ui`) of `ContextMenuItem`, `SyncStatusBadgeTone` (`/ui`) of `SyncTone` (`/offline`), and the `ShareOutcome` of `/media` and `/ui` is the one of `/share`. (#99)
 - `/share` and `/media` export the same `shareText` function, `isNativeShareAvailable` (`/media`) is the same function as `isShareSupported` (`/share`), and `formatDuration` of `/audio` is the one of `/media`; the rules did not change. (#99)
+- **Breaking:** `useModals`, `useI18n`, `useDataProvider`, `useUserPreferences`, `useFeatureFlag` / `useFlagValue`, `useQueryClient`, `useMaterialSnackbar` and a `ToggleGroupItem` outside a `ToggleGroup` throw `MissingProviderError` (with `hook` and `provider`) instead of a plain `Error`, keeping each message; it is still an `Error`. (#108)
 - `useMaterialYouColors` in `tempest-react-native-sdk/android` no longer throws off Android in development: it returns `{ colors: null, isDynamic: false }` on every platform but Android, like `useMaterialYouThemeOverrides` returns `undefined`. (#108)
 
 ### Deprecated

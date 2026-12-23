@@ -1,5 +1,7 @@
 import { createContext, useContext, type ReactNode } from 'react';
 
+import { MissingProviderError } from '../../shared/utils/missingProviderError';
+
 import type { DataProvider } from './createDataProvider';
 
 const DataProviderContext = createContext<DataProvider | null>(null);
@@ -25,10 +27,16 @@ export function TempestDataProvider({ provider, children }: TempestDataProviderP
  * Reads the nearest `DataProvider`.
  *
  * @returns The provider.
- * @throws {Error} Outside a `TempestDataProvider`.
+ * @throws {MissingProviderError} Outside a `TempestDataProvider`.
  */
 export function useDataProvider(): DataProvider {
   const provider = useContext(DataProviderContext);
-  if (!provider) throw new Error('useDataProvider must be used within a <TempestDataProvider>');
+  if (!provider) {
+    throw new MissingProviderError(
+      'useDataProvider',
+      'TempestDataProvider',
+      'useDataProvider must be used within a <TempestDataProvider>'
+    );
+  }
   return provider;
 }

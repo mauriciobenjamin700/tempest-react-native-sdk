@@ -9,6 +9,7 @@ import {
   useState,
 } from 'react';
 
+import { MissingProviderError } from '../shared/utils/missingProviderError';
 import { createExpoStorage } from '../storage/expoStorage';
 import { createStorageKey, STORAGE_KEYS } from '../storage/keys';
 import { type StorageAdapter } from '../storage/types';
@@ -327,7 +328,9 @@ export function UserPreferencesProvider({
 export function useUserPreferences(): UserPreferencesContextValue {
   const context = useContext(UserPreferencesContext);
   if (!context) {
-    throw new Error(
+    throw new MissingProviderError(
+      'useUserPreferences',
+      'UserPreferencesProvider',
       'useUserPreferences must be used within a UserPreferencesProvider'
     );
   }

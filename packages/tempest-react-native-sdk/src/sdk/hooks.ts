@@ -137,3 +137,4 @@ export {
 } from '../shared/hooks/useNotificationInbox';
 
 export { usePrefersReducedMotion } from '../shared/hooks/usePrefersReducedMotion';
+export { MissingProviderError } from '../shared/utils/missingProviderError';

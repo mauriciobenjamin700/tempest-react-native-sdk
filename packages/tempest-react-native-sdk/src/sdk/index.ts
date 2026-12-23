@@ -49,6 +49,7 @@ export {
   type UserPreferencesProviderProps,
   type UserProfile,
 } from '../store/preferences';
+export { MissingProviderError } from '../shared/utils/missingProviderError';
 
 export { createExpoStorage } from '../storage/expoStorage';
 export { createMemoryStorage } from '../storage/memoryStorage';

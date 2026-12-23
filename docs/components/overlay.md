@@ -308,8 +308,9 @@ catálogo, "Confirmar"), `cancelLabel` ("Cancelar"), `danger`, `hideCancel`, `on
 `onConfirm` devolve uma promessa, o diálogo fica em `loading` até ela resolver.
 
 !!! warning "`useModals` fora do provider lança erro"
-    `useModals()` sem um `ModalsProvider` acima lança
-    `Error('useModals must be used within a <ModalsProvider>')`. O provider **não** é
+    `useModals()` sem um `ModalsProvider` acima lança `MissingProviderError` (um `Error`, com
+    `hook: 'useModals'`, `provider: 'ModalsProvider'` e a mensagem
+    `useModals must be used within a <ModalsProvider>`). O provider **não** é
     montado pelo `TempestProvider` nem pelo `AppProviders`: monte você.
 
 !!! info "Pilha aninhada"
@@ -608,6 +609,14 @@ devolvido mesmo assim).
     `MissingProviderError` (de `tempest-react-native-sdk/ui`), com `hook: 'useToast'`,
     `provider: 'ToastProvider'` e a mensagem `useToast must be used inside a <ToastProvider>`.
     No web é um `Error` comum com a mesma mensagem.
+
+    A mesma classe sai de todo hook que depende de provider, cada um com a mensagem que já
+    tinha: `useModals`, `useI18n`, `useDataProvider`, `useUserPreferences`,
+    `useFeatureFlag`/`useFlagValue`, `useQueryClient`, `useMaterialSnackbar` e um
+    `ToggleGroupItem` fora do `ToggleGroup`. Ela é exportada pelo subpath de cada um
+    (`tempest-react-native-sdk`, `/ui`, `/i18n`, `/data`, `/feature-flags`, `/hooks`,
+    `/query`, `/android`), então um error boundary pode testar
+    `error instanceof MissingProviderError` e ler `error.provider`.
 
     As props do `ToastProvider` montado chegam pela prop `toast` do `AppProviders`
     (`position` continua `bottom-center` se você não passar outra). Para tirar a faixa

@@ -1,5 +1,7 @@
 import { createContext, useContext } from 'react';
 
+import { MissingProviderError } from '../../../utils/missingProviderError';
+
 /** Selection mode of a ToggleGroup. */
 export type ToggleGroupType = 'single' | 'multiple';
 
@@ -18,12 +20,13 @@ export const ToggleGroupContext =
  * Reads the enclosing ToggleGroup state.
  *
  * @returns The group context.
- * @throws Error when used outside a ToggleGroup, like the web SDK.
+ * @throws {MissingProviderError} When used outside a ToggleGroup; the web SDK
+ * throws a plain `Error` with the same message.
  */
 export function useToggleGroupContext(): ToggleGroupContextValue {
   const ctx = useContext(ToggleGroupContext);
   if (!ctx) {
-    throw new Error('ToggleGroupItem must be used within a ToggleGroup');
+    throw new MissingProviderError('ToggleGroupItem', 'ToggleGroup', 'ToggleGroupItem must be used within a ToggleGroup');
   }
   return ctx;
 }

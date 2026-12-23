@@ -312,8 +312,9 @@ default, "Confirmar"), `cancelLabel` ("Cancelar"), `danger`, `hideCancel`, `onCo
 `onConfirm` returns a promise, the dialog stays `loading` until it settles.
 
 !!! warning "`useModals` outside the provider throws"
-    `useModals()` without a `ModalsProvider` above throws
-    `Error('useModals must be used within a <ModalsProvider>')`. The provider is **not**
+    `useModals()` without a `ModalsProvider` above throws `MissingProviderError` (an `Error`,
+    with `hook: 'useModals'`, `provider: 'ModalsProvider'` and the message
+    `useModals must be used within a <ModalsProvider>`). The provider is **not**
     mounted by `TempestProvider` or `AppProviders`: mount it yourself.
 
 !!! info "Nested stack"
@@ -611,6 +612,14 @@ is still returned).
     `MissingProviderError` (from `tempest-react-native-sdk/ui`), with `hook: 'useToast'`,
     `provider: 'ToastProvider'` and the message `useToast must be used inside a <ToastProvider>`.
     On the web it is a plain `Error` with the same message.
+
+    Every hook that needs a provider throws the same class, each with the message it already
+    had: `useModals`, `useI18n`, `useDataProvider`, `useUserPreferences`,
+    `useFeatureFlag`/`useFlagValue`, `useQueryClient`, `useMaterialSnackbar` and a
+    `ToggleGroupItem` outside a `ToggleGroup`. Each of their subpaths exports it
+    (`tempest-react-native-sdk`, `/ui`, `/i18n`, `/data`, `/feature-flags`, `/hooks`,
+    `/query`, `/android`), so an error boundary can test
+    `error instanceof MissingProviderError` and read `error.provider`.
 
     The mounted `ToastProvider` takes its props from the `toast` prop of `AppProviders`
     (`position` stays `bottom-center` unless you pass another). To drop the colored
