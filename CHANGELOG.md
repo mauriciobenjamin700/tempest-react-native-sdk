@@ -6,6 +6,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 
 ### Added
 
+- `useIdle` needs no `onTouchStart={notifyUserActivity}` on Android and iOS: `TempestProvider`'s root view reports every touch, and `IdleActivityBoundary` / `IdleActivityBoundaryProps` in `tempest-react-native-sdk/hooks` cover a `Modal`'s own window or an app without the provider; `notifyUserActivity()` keeps working. (#100)
 - `ThemeScope` and `ThemeScopeProps` in `tempest-react-native-sdk`: `<ThemeScope mode="dark">` forces a scheme on a subtree built with the app's `TempestProvider` `themeOverrides`, replacing the hand-written `ThemeModeContext.Provider` + `createTheme` recipe. (#100)
 - `KeyboardAwareScreen` and `KeyboardAwareScreenProps` in `tempest-react-native-sdk/layouts`: a `flex: 1` `KeyboardAvoidingView` with `behavior="padding"` on iOS and Android (Expo apps are edge-to-edge) and a plain view on the web, to wrap a `ScreenLayout`, `AuthPage` or `Chat` instead of writing the platform check by hand. (#100)
 - `BottomNavigation`, `BottomNavigationItem` and `BottomNavigationProps` in `tempest-react-native-sdk/ui`: the web bottom tab bar (`items` with `icon`/`label`/`badge`/`disabled`/`href`, `value`, `match: 'key' | 'route'`, `onChange`, `showLabels`, `locale`) as a `tablist` of selected `tab`s, padding the bottom safe-area inset itself except inside the `AppShell` `bottomNav` slot, which already does; its label moves to the `tempest.bottomNavigation.label` component table. (#100)

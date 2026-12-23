@@ -933,6 +933,7 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.useDocumentVisibility).toBe('function');
     expect(typeof TempestSDK.useGeolocation).toBe('function');
     expect(typeof TempestSDK.useIdle).toBe('function');
+    expect(typeof Entry_hooks.IdleActivityBoundary).toBe('function');
     expect(typeof TempestSDK.useLocalStorage).toBe('function');
     expect(typeof TempestSDK.useMediaQuery).toBe('function');
     expect(typeof TempestSDK.useOnline).toBe('function');
