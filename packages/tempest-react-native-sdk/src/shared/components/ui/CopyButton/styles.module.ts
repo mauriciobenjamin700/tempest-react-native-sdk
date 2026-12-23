@@ -21,8 +21,8 @@ export function createStyles(theme: AppTheme) {
       backgroundColor: theme.colors.surfaceSubtle,
     },
     copied: {
-      backgroundColor: theme.colors.accent,
-      borderColor: theme.colors.accent,
+      backgroundColor: theme.colors.primarySolid,
+      borderColor: theme.colors.primarySolid,
     },
     disabled: {
       opacity: 0.5,
@@ -34,7 +34,7 @@ export function createStyles(theme: AppTheme) {
       fontWeight: '500',
     },
     labelCopied: {
-      color: theme.colors.accentText,
+      color: theme.colors.primaryOnSolid,
     },
   });
 }

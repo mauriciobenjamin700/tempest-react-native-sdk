@@ -41,15 +41,15 @@ export function createStyles(theme: AppTheme) {
       backgroundColor: theme.colors.background,
     },
     presetChipActive: {
-      borderColor: theme.colors.accent,
-      backgroundColor: theme.colors.accent,
+      borderColor: theme.colors.primarySolid,
+      backgroundColor: theme.colors.primarySolid,
     },
     presetLabel: {
       ...theme.typography.caption,
       color: theme.colors.text,
     },
     presetLabelActive: {
-      color: theme.colors.accentText,
+      color: theme.colors.primaryOnSolid,
       fontWeight: '600',
     },
     times: {

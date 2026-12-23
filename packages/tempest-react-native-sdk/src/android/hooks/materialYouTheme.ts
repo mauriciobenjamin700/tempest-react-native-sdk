@@ -29,6 +29,8 @@ const MATERIAL_ROLE_BY_TOKEN: Partial<Record<keyof ThemeColors, keyof MaterialCo
   primarySoft: 'primaryContainer',
   primarySoftHover: 'primaryContainer',
   primaryOnSoft: 'onPrimaryContainer',
+  primarySolid: 'primary',
+  primaryOnSolid: 'onPrimary',
   focusRingColor: 'primary',
   selectedIndicator: 'primary',
   danger: 'error',

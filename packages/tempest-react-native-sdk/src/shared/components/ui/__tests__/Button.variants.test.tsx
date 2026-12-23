@@ -55,12 +55,12 @@ describe('Button variants', () => {
     expect(labelColor('Saiba mais')).toBe(lightTheme.colors.primary);
   });
 
-  it('keeps the existing variants as they were', async () => {
+  it('paints filled variants with their solid tokens', async () => {
     const cases: [ButtonVariant, string][] = [
-      ['primary', lightTheme.colors.accent],
+      ['primary', lightTheme.colors.primarySolid],
       ['secondary', lightTheme.colors.surfaceSubtle],
       ['ghost', 'transparent'],
-      ['danger', lightTheme.colors.danger],
+      ['danger', lightTheme.colors.dangerSolid],
     ];
     for (const [variant, background] of cases) {
       await render(<Button label="X" variant={variant} />);

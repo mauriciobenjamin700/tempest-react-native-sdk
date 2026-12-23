@@ -78,13 +78,13 @@ export function createStyles(theme: AppTheme) {
       borderRadius: theme.radius.md,
     },
     primary: {
-      backgroundColor: theme.colors.accent,
+      backgroundColor: theme.colors.primarySolid,
     },
     secondary: {
       backgroundColor: theme.colors.surfaceSubtle,
     },
     primaryText: {
-      color: theme.colors.accentText,
+      color: theme.colors.primaryOnSolid,
       fontWeight: '600',
     },
     secondaryText: {

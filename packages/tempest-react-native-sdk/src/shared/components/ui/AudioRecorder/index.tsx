@@ -98,7 +98,7 @@ export function AudioRecorder({
             disabled={blocked}
             onPress={() => void rec.begin()}
             style={pressableStyle(null, blocked)}>
-            <MediaIcon name={rec.result ? 'retake' : 'mic'} color={theme.colors.accentText} size={16} />
+            <MediaIcon name={rec.result ? 'retake' : 'mic'} color={theme.colors.primaryOnSolid} size={16} />
             <Text style={styles.buttonText}>{startLabel}</Text>
           </Pressable>
         ) : (
@@ -108,8 +108,8 @@ export function AudioRecorder({
               accessibilityLabel={strings.stop}
               onPress={() => void rec.stop()}
               style={pressableStyle(styles.stop)}>
-              <MediaIcon name="stop" color={theme.colors.accentText} size={14} />
-              <Text style={styles.buttonText}>{strings.stop}</Text>
+              <MediaIcon name="stop" color={theme.colors.dangerOnSolid} size={14} />
+              <Text style={[styles.buttonText, styles.stopText]}>{strings.stop}</Text>
             </Pressable>
             <Pressable
               accessibilityRole="button"

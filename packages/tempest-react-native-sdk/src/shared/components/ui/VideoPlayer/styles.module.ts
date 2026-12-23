@@ -37,7 +37,7 @@ export function createStyles(theme: AppTheme) {
       paddingHorizontal: theme.spacing.xs,
     },
     primary: {
-      backgroundColor: theme.colors.accent,
+      backgroundColor: theme.colors.primarySolid,
     },
     pressed: {
       opacity: 0.85,

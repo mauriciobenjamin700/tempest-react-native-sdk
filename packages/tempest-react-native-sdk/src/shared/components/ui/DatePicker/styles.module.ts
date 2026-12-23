@@ -91,7 +91,7 @@ export function createStyles(theme: AppTheme) {
       alignItems: 'center',
     },
     monthCellActive: {
-      backgroundColor: theme.colors.accent,
+      backgroundColor: theme.colors.primarySolid,
     },
     monthCellDisabled: {
       opacity: 0.35,
@@ -102,7 +102,7 @@ export function createStyles(theme: AppTheme) {
       textTransform: 'capitalize',
     },
     monthTextActive: {
-      color: theme.colors.accentText,
+      color: theme.colors.primaryOnSolid,
       fontWeight: '600',
     },
   });

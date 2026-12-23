@@ -68,7 +68,7 @@ export function VideoControls(props: VideoControlsProps) {
   return (
     <View style={styles.bar}>
       <Pressable {...button(props.playing ? strings.pause : strings.play, props.onToggle, styles.primary)}>
-        <MediaIcon name={props.playing ? 'pause' : 'play'} color={theme.colors.accentText} size={16} />
+        <MediaIcon name={props.playing ? 'pause' : 'play'} color={theme.colors.primaryOnSolid} size={16} />
       </Pressable>
       <MediaSeekBar
         value={Math.min(props.currentMs, seekable ? props.totalMs : 0)}

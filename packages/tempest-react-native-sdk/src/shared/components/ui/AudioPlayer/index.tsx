@@ -119,7 +119,7 @@ export function AudioPlayer({
         disabled={blocked}
         onPress={toggle}
         style={({ pressed }) => [styles.transport, pressed && styles.pressed, blocked && styles.disabled]}>
-        <MediaIcon name={status.playing ? 'pause' : 'play'} color={theme.colors.accentText} size={16} />
+        <MediaIcon name={status.playing ? 'pause' : 'play'} color={theme.colors.primaryOnSolid} size={16} />
       </Pressable>
       <MediaSeekBar
         value={Math.min(currentMs, seekable ? totalMs : 0)}

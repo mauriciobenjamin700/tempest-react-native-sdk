@@ -22,10 +22,11 @@ describe('Button', () => {
     expect(screen.queryByTestId('tempest-button-spinner', { includeHiddenElements: true })).toBeNull();
   });
 
-  it('paints the danger variant with the danger token', async () => {
+  it('paints the danger variant with the danger solid pair', async () => {
     await render(<Button label="Excluir" variant="danger" />);
     const style = StyleSheet.flatten(screen.getByRole('button').props.style);
-    expect(style.backgroundColor).toBe(lightTheme.colors.danger);
+    expect(style.backgroundColor).toBe(lightTheme.colors.dangerSolid);
+    expect(StyleSheet.flatten(screen.getByText('Excluir').props.style).color).toBe(lightTheme.colors.dangerOnSolid);
   });
 
   it('renders the right icon after the label', async () => {
