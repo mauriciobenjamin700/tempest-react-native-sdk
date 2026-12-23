@@ -560,7 +560,7 @@ reinicia o timer) em vez de empilhar outro — é assim que o "Salvando…" acim
 | `children` | `ReactNode` | — | O app. |
 | `defaultDuration` | `number` | `4000` | Tempo padrão até sumir, em ms. |
 | `position` | `'top-right' \| 'top-left' \| 'top-center' \| 'bottom-right' \| 'bottom-left' \| 'bottom-center'` | `'top-right'` | Onde a pilha aparece, respeitando a área segura. |
-| `showAccentBorder` | `boolean` | `true` | Faixa colorida de 4 px à esquerda, na cor da variante. Com `false`, a borda esquerda fica igual às outras (1 px, `colors.border`). Só no nativo. |
+| `showAccentBorder` | `boolean` | `true` | Faixa colorida de 4 px à esquerda, na cor da variante (`<status>Solid`, como o web; 3:1 ou mais sobre `surface`). Com `false`, a borda esquerda fica igual às outras (1 px, `colors.border`). Só no nativo. |
 
 `useToast()` devolve um `ToastApi`:
 

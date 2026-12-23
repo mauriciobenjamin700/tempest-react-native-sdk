@@ -53,6 +53,7 @@ export type TempestColorTokens = {
   primaryOnSolid: string;
   focusRingColor: string;
   selectedIndicator: string;
+  neutralSolid: string;
   neutralOnSolid: string;
   dangerHover: string;
   info: string;
@@ -177,6 +178,17 @@ export const DEFAULT_NEUTRAL_EXTRAS: Readonly<
   light: { surface3: '#e4e7ec', borderStrong: '#d0d5dd' },
   dark: { surface3: '#262d3f', borderStrong: '#3a4258' },
 };
+
+/**
+ * Default neutral fill that carries `neutralOnSolid` (white): the solid
+ * `neutral` `Badge` and `Alert`, the `LiveRouteMap` count badge. The web SDK
+ * paints them from `--tempest-gray-700`, whose ramp does not flip between
+ * schemes, so the value is the same in light and dark (white measures 10.4:1
+ * over it). The native palette has no gray ramp, so the step is a token here.
+ *
+ * Ported from tempest-react-sdk's `--tempest-gray-700` (`src/styles/colors.css`).
+ */
+export const DEFAULT_NEUTRAL_SOLID = '#344054';
 
 /**
  * Web token keys that are pure aliases of a native key, as `[alias, native]`.
@@ -366,6 +378,7 @@ export function deriveTempestColors(
     target[alias] = base[native];
   }
   target.infoBg = target.infoTint;
+  target.neutralSolid = DEFAULT_NEUTRAL_SOLID;
   target.neutralOnSolid = '#ffffff';
   writeChartTokens(target, DEFAULT_CHART_COLORS[mode]);
   const surfaces = [base.background, base.surface, base.surfaceSubtle, target.surface3];

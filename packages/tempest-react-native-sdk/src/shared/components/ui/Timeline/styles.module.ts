@@ -4,6 +4,16 @@ import type { AppTheme } from '../../../../styles/theme';
 
 const MARKER_SIZE = 20;
 
+/**
+ * Styles of `Timeline`. Each marker tone pairs a fill with the ink of the
+ * icon inside it (`markerIcon_<tone>`), measured like the web SDK pairs:
+ * `primarySolid` / `primaryOnSolid`, `<status>Solid` / `<status>OnSolid`, and
+ * `textSecondary` (the web `--tempest-text-muted` role) carrying `surface`
+ * for `neutral`. A single white ink fell to 1.67:1 on the dark `warning` fill.
+ *
+ * @param theme Active app theme.
+ * @returns The component style sheet.
+ */
 export function createStyles(theme: AppTheme) {
   return StyleSheet.create({
     timeline: {
@@ -25,24 +35,38 @@ export function createStyles(theme: AppTheme) {
       justifyContent: 'center',
     },
     marker_primary: {
-      backgroundColor: theme.colors.accent,
+      backgroundColor: theme.colors.primarySolid,
     },
     marker_success: {
-      backgroundColor: theme.colors.success,
+      backgroundColor: theme.colors.successSolid,
     },
     marker_warning: {
-      backgroundColor: theme.colors.warning,
+      backgroundColor: theme.colors.warningSolid,
     },
     marker_danger: {
-      backgroundColor: theme.colors.danger,
+      backgroundColor: theme.colors.dangerSolid,
     },
     marker_neutral: {
-      backgroundColor: theme.colors.textMuted,
+      backgroundColor: theme.colors.textSecondary,
     },
     markerIcon: {
-      color: theme.colors.accentText,
       fontSize: theme.typography.caption.fontSize,
       lineHeight: theme.typography.caption.lineHeight,
+    },
+    markerIcon_primary: {
+      color: theme.colors.primaryOnSolid,
+    },
+    markerIcon_success: {
+      color: theme.colors.successOnSolid,
+    },
+    markerIcon_warning: {
+      color: theme.colors.warningOnSolid,
+    },
+    markerIcon_danger: {
+      color: theme.colors.dangerOnSolid,
+    },
+    markerIcon_neutral: {
+      color: theme.colors.surface,
     },
     line: {
       flex: 1,

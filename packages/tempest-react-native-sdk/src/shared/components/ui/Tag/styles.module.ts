@@ -10,6 +10,10 @@ import type { AppTheme } from '../../../../styles/theme';
  * CSS; the `sm` label `11`/`14` stands in for the web `--tempest-text-2xs`
  * step, which the native typography scale (smallest: `caption`) lacks.
  *
+ * Colors follow the web `Tag`: each tone's tint carries its readable ink
+ * (`primaryOnSoft`, `<status>Fg`), not the base color, which measured under
+ * 4.5:1 on its own tint (`accent` 3.83:1, `danger` 4.41:1 in light).
+ *
  * @param theme Active app theme.
  * @returns The component style sheet.
  */
@@ -51,7 +55,7 @@ export function createStyles(theme: AppTheme) {
       backgroundColor: theme.colors.dangerTint,
     },
     variant_info: {
-      backgroundColor: theme.colors.accentTint,
+      backgroundColor: theme.colors.infoTint,
     },
     label: {
       flexShrink: 1,
@@ -73,19 +77,19 @@ export function createStyles(theme: AppTheme) {
       color: theme.colors.text,
     },
     text_primary: {
-      color: theme.colors.accent,
+      color: theme.colors.primaryOnSoft,
     },
     text_success: {
-      color: theme.colors.success,
+      color: theme.colors.successFg,
     },
     text_warning: {
-      color: theme.colors.warning,
+      color: theme.colors.warningFg,
     },
     text_danger: {
-      color: theme.colors.danger,
+      color: theme.colors.dangerFg,
     },
     text_info: {
-      color: theme.colors.accent,
+      color: theme.colors.infoFg,
     },
     remove: {
       width: 16,

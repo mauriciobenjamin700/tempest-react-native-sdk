@@ -39,7 +39,7 @@ describe('Layout & Display primitives', () => {
       expect(style.backgroundColor).toBe(lightTheme.colors.dangerTint);
       expect(style.paddingHorizontal).toBe(lightTheme.spacing.md);
       expect(StyleSheet.flatten(getByText('Erro').props.style).color).toBe(
-        lightTheme.colors.danger
+        lightTheme.colors.dangerFg
       );
     });
 
@@ -60,7 +60,7 @@ describe('Layout & Display primitives', () => {
       const { getByText } = await render(<Tag variant="danger">Filtros ({count})</Tag>);
 
       expect(StyleSheet.flatten(getByText('Filtros (3)').props.style).color).toBe(
-        lightTheme.colors.danger
+        lightTheme.colors.dangerFg
       );
     });
 

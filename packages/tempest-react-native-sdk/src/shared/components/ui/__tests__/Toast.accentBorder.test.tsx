@@ -18,11 +18,11 @@ jest.mock('react-native-safe-area-context', () => ({
 jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
 
 const VARIANTS: [ToastVariant, string][] = [
-  ['info', lightTheme.colors.accent],
-  ['success', lightTheme.colors.success],
-  ['warning', lightTheme.colors.warning],
-  ['error', lightTheme.colors.danger],
-  ['danger', lightTheme.colors.danger],
+  ['info', lightTheme.colors.infoSolid],
+  ['success', lightTheme.colors.successSolid],
+  ['warning', lightTheme.colors.warningSolid],
+  ['error', lightTheme.colors.dangerSolid],
+  ['danger', lightTheme.colors.dangerSolid],
 ];
 
 async function renderToast(props: Omit<ToastProviderProps, 'children'> = {}): Promise<ToastApi> {
@@ -67,7 +67,7 @@ describe('ToastProvider showAccentBorder', () => {
     });
     expect(toastStyle('on')).toMatchObject({
       borderLeftWidth: 4,
-      borderLeftColor: lightTheme.colors.danger,
+      borderLeftColor: lightTheme.colors.dangerSolid,
     });
     expect(toastStyle('off')).toMatchObject({
       borderLeftWidth: 1,

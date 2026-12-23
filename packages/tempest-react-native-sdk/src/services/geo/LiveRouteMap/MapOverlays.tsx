@@ -162,7 +162,7 @@ export function MapOverlays({
                 kind={kind}
                 color={color}
                 surface={colors.surface}
-                onSolid={colors.onSolid}
+                ink={marker.visited ? colors.ink.visited : colors.ink[kind]}
                 emphasis={marker.emphasis}
                 glyphText={marker.glyphText}
                 icon={marker.icon}
@@ -172,7 +172,7 @@ export function MapOverlays({
                   count={marker.badge}
                   fill={colors.badge}
                   stroke={colors.surface}
-                  textColor={colors.onSolid}
+                  textColor={colors.badgeInk}
                   offsetX={half * 0.85}
                   offsetY={-half * 0.85}
                 />

@@ -430,6 +430,13 @@ export function OrderTracking() {
     from assistive technology. Write the state in the `title` or `description` — the
     marker color alone is not read.
 
+!!! info "Icon color per tone"
+    Each marker paints a measured pair: `primarySolid` / `primaryOnSolid`,
+    `<status>Solid` / `<status>OnSolid` and, for `neutral`, `textSecondary` with the icon
+    in `surface`. A text `icon` (`"✓"`, `"!"`) takes that color and clears 3:1 (the icon
+    minimum) in both themes; it used to be always white and fell to 1.67:1 on the dark
+    `warning` marker.
+
 ## `TreeView`
 
 Accessible tree for hierarchical data: categories, permissions, folders. A node with

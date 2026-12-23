@@ -122,9 +122,9 @@ describe('Timeline', () => {
         getByTestId(`timeline-marker-${id}`, { includeHiddenElements: true }).props.style
       ).backgroundColor;
 
-    expect(color('1')).toBe(lightTheme.colors.accent);
-    expect(color('2')).toBe(lightTheme.colors.success);
-    expect(color('3')).toBe(lightTheme.colors.danger);
+    expect(color('1')).toBe(lightTheme.colors.primarySolid);
+    expect(color('2')).toBe(lightTheme.colors.successSolid);
+    expect(color('3')).toBe(lightTheme.colors.dangerSolid);
     expect(queryByTestId('timeline-line-1', { includeHiddenElements: true })).toBeNull();
   });
 

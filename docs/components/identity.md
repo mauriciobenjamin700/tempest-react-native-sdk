@@ -207,7 +207,9 @@ export function FiltrosAplicados() {
     o que cada botão faz. Passe `removeLabel` com o nome do item, como no exemplo.
 
 Texto longo quebra dentro do chip em vez de empurrar o botão de remover para fora do pai.
-A variante `info` usa as cores de destaque do tema, porque o tema não tem uma cor `info`.
+Como no web, cada tom escreve com a tinta legível do tom sobre o próprio tint
+(`primaryOnSoft` no `primary`, `<status>Fg` nos status, inclusive `info`), o que passa
+4,5:1 em todos os temas.
 
 ## `Icon`
 

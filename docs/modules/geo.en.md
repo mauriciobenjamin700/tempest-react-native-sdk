@@ -764,6 +764,13 @@ export function TripScreen({ position, heading, updatedAt }: { position: Coordin
     VoiceOver announcement on iOS. With no route, markers or vehicle, the map shows the
     PT-BR text "Sem rota para mostrar ainda.".
 
+!!! info "Glyph colors"
+    Each fill has its own ink, as on the web: origin `successFg` with the glyph in
+    `surface`, stop `infoSolid` / `infoOnSolid`, destination `dangerSolid` /
+    `dangerOnSolid`, visited `textSecondary` with the glyph in `surface`, and the count
+    badge `neutralSolid` / `neutralOnSolid`. `glyphText` clears 4.5:1 over all of them in
+    both themes. The stale vehicle uses `textSecondary` too.
+
 !!! info "The vehicle glides"
     On each new position the vehicle glides there for `animationMs` (600 ms by default),
     turning its heading along the shortest arc. With "Reduce motion" on in the system

@@ -66,7 +66,7 @@ describe('Feedback display primitives', () => {
         <Alert testID="alert" variant="success" appearance="solid" title="Ok" />
       );
       expect(flat(getByTestId('alert')).backgroundColor).toBe(
-        lightTheme.colors.success
+        lightTheme.colors.successSolid
       );
 
       await rerender(
@@ -92,9 +92,9 @@ describe('Feedback display primitives', () => {
       }
     );
 
-    test('solid appearance uses dark ink on the light dark-theme tones', () => {
+    test('solid appearance uses the on-solid ink of the light dark-theme tones', () => {
       const tone = getAlertToneStyles(darkTheme, 'warning', 'solid');
-      expect(tone.foreground).toBe(darkTheme.colors.background);
+      expect(tone.foreground).toBe(darkTheme.colors.warningOnSolid);
     });
 
     test('shows a close button only with onClose and calls it on press', async () => {
@@ -135,7 +135,7 @@ describe('Feedback display primitives', () => {
 
     test('wraps a text icon in a toned Text', async () => {
       const { getByText } = await render(<Alert variant="danger" title="Falha" icon="⚠️" />);
-      expect(flat(getByText('⚠️')).color).toBe(lightTheme.colors.danger);
+      expect(flat(getByText('⚠️')).color).toBe(lightTheme.colors.dangerFg);
     });
   });
 

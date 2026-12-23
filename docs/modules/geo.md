@@ -743,6 +743,13 @@ export function TripScreen({ position, heading, updatedAt }: { position: Coordin
     anúncio do VoiceOver no iOS. Sem rota, marcadores nem veículo, o mapa mostra "Sem rota
     para mostrar ainda.".
 
+!!! info "Cores dos glifos"
+    Cada preenchimento tem a sua tinta, como no web: origem `successFg` com glifo em
+    `surface`, parada `infoSolid` / `infoOnSolid`, destino `dangerSolid` / `dangerOnSolid`,
+    visitado `textSecondary` com glifo em `surface` e contador `neutralSolid` /
+    `neutralOnSolid`. O `glyphText` passa 4,5:1 sobre todos eles nos dois temas. O veículo
+    parado (`stale`) também usa `textSecondary`.
+
 !!! info "O veículo desliza"
     A cada nova posição, o veículo desliza por `animationMs` (600 ms por padrão) até ela,
     com a direção girando pelo menor arco. Com "Reduzir movimento" ligado no sistema
