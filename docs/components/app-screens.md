@@ -54,18 +54,16 @@ cadastro:
 
 ```tsx title="src/app/login.tsx"
 import { router } from 'expo-router';
-import { KeyboardAvoidingView, Platform } from 'react-native';
 
 import { createApiClient } from 'tempest-react-native-sdk/http';
+import { KeyboardAwareScreen } from 'tempest-react-native-sdk/layouts';
 import { AuthPage, LoginForm } from 'tempest-react-native-sdk/ui';
 
 const api = createApiClient({ baseURL: 'https://api.exemplo.com' });
 
 export default function LoginScreen() {
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAwareScreen>
       <AuthPage brand="Acme" back="/" title="Bem-vindo!" subtitle="Entre com sua conta para continuar">
         <LoginForm
           onSubmit={async (values) => {
@@ -75,7 +73,7 @@ export default function LoginScreen() {
           links={{ forgotPassword: '/recuperar-senha', signUp: '/cadastro' }}
         />
       </AuthPage>
-    </KeyboardAvoidingView>
+    </KeyboardAwareScreen>
   );
 }
 ```
@@ -96,9 +94,9 @@ Pedaço por pedaço:
   `busy` para leitores de tela.
 
 !!! tip "Teclado"
-    O `AuthPage` acompanha rotação e redimensionamento (`useWindowDimensions`), mas não
-    sobe o conteúdo quando o teclado abre. Envolva a tela em `KeyboardAvoidingView`,
-    como no exemplo, quando o formulário fica na parte de baixo.
+    O `AuthPage` acompanha rotação e redimensionamento (`useWindowDimensions`); o
+    [`KeyboardAwareScreen`](layout.md#keyboardawarescreen) em volta, como no exemplo, sobe o
+    formulário quando o teclado abre.
 
 ## `AuthPage`: a casca
 

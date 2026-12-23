@@ -7,7 +7,7 @@ screen with safe area and scrolling) come from `tempest-react-native-sdk/layouts
 
 ```tsx
 import { AppShell, Page, Stack } from 'tempest-react-native-sdk/ui';
-import { AppTabs, ScreenLayout } from 'tempest-react-native-sdk/layouts';
+import { AppTabs, KeyboardAwareScreen, ScreenLayout } from 'tempest-react-native-sdk/layouts';
 ```
 
 Neither needs a peer beyond the required ones. The step-by-step with `AppTabs` and
@@ -510,7 +510,8 @@ export default function TabsLayout() {
 ## `ScreenLayout`
 
 The standard screen from `/layouts`: a `SafeAreaView` with the chosen edges, optional
-scrolling (with `keyboardShouldPersistTaps="handled"`) and inner padding.
+scrolling (with `keyboardShouldPersistTaps="handled"`) and inner padding. To lift the form
+with the keyboard, wrap it in [`KeyboardAwareScreen`](#keyboardawarescreen).
 
 ```tsx title="src/app/(tabs)/settings.tsx"
 import { ScreenLayout } from 'tempest-react-native-sdk/layouts';
@@ -537,6 +538,48 @@ export default function SettingsScreen() {
 !!! tip "Inside `AppTabs`, drop `bottom`"
     The native tab bar already applies the bottom inset. In a tab, pass
     `edges={['top', 'left', 'right']}` so the space is not added twice.
+
+## `KeyboardAwareScreen`
+
+Keeps a form above the virtual keyboard: a `flex: 1` `KeyboardAvoidingView` with
+`behavior="padding"` on iOS **and** Android, as the Expo keyboard guide recommends (on iOS
+the keyboard covers the app; on Android Expo apps are edge-to-edge, so the window no
+longer shrinks on its own). On the web it is a `flex: 1` `View`: the browser already
+resizes.
+
+```tsx title="src/app/sign-up.tsx"
+import { KeyboardAwareScreen, ScreenLayout } from 'tempest-react-native-sdk/layouts';
+import { Button, Input } from 'tempest-react-native-sdk/ui';
+
+export default function SignUpScreen() {
+  return (
+    <KeyboardAwareScreen>
+      <ScreenLayout>
+        <Input label="Name" />
+        <Input label="E-mail" keyboardType="email-address" autoCapitalize="none" />
+        <Input label="Notes" multiline />
+        <Button label="Send" />
+      </ScreenLayout>
+    </KeyboardAwareScreen>
+  );
+}
+```
+
+With the keyboard open, the screen shrinks and the `ScreenLayout` `ScrollView` scrolls to
+the last field. It works the same around an `AuthPage` or a `Chat`.
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `behavior` | `'padding' \| 'height' \| 'position'` | `'padding'` | How the screen makes room for the keyboard. |
+| `keyboardVerticalOffset` | `number` | `0` | Height of what sits above the screen, such as the navigation header (`useHeaderHeight()`). |
+| `enabled` | `boolean` | `true` | Turns the adjustment off without unmounting. |
+| `style` | `StyleProp<ViewStyle>` | — | Added to `flex: 1`. |
+
+It also accepts `ViewProps`.
+
+!!! warning "Do not combine it with `softwareKeyboardLayoutMode: "pan"`"
+    With `pan` in `app.json`, Android moves the window and `padding` lifts the content
+    again: the field moves up twice.
 
 ## `BootScreen`
 

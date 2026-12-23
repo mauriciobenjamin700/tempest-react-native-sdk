@@ -7,7 +7,7 @@ de abas e a tela com safe area e rolagem) vêm de `tempest-react-native-sdk/layo
 
 ```tsx
 import { AppShell, Page, Stack } from 'tempest-react-native-sdk/ui';
-import { AppTabs, ScreenLayout } from 'tempest-react-native-sdk/layouts';
+import { AppTabs, KeyboardAwareScreen, ScreenLayout } from 'tempest-react-native-sdk/layouts';
 ```
 
 Nenhum dos dois pede peer além das obrigatórias. O passo a passo com `AppTabs` e
@@ -513,7 +513,8 @@ export default function TabsLayout() {
 ## `ScreenLayout`
 
 A tela padrão de `/layouts`: `SafeAreaView` com as bordas escolhidas, rolagem opcional
-(com `keyboardShouldPersistTaps="handled"`) e padding interno.
+(com `keyboardShouldPersistTaps="handled"`) e padding interno. Para o formulário subir com
+o teclado, envolva-a no [`KeyboardAwareScreen`](#keyboardawarescreen).
 
 ```tsx title="src/app/(tabs)/settings.tsx"
 import { ScreenLayout } from 'tempest-react-native-sdk/layouts';
@@ -540,6 +541,47 @@ export default function SettingsScreen() {
 !!! tip "Dentro do `AppTabs`, tire o `bottom`"
     A barra de abas nativa já aplica o inset de baixo. Numa aba, passe
     `edges={['top', 'left', 'right']}` para não somar o espaço duas vezes.
+
+## `KeyboardAwareScreen`
+
+Mantém um formulário acima do teclado virtual: um `KeyboardAvoidingView` com `flex: 1` e
+`behavior="padding"` no iOS **e** no Android, como recomenda o guia de teclado do Expo (no
+iOS o teclado cobre o app; no Android os apps Expo são edge-to-edge, então a janela não
+encolhe mais sozinha). Na web é uma `View` com `flex: 1`: o navegador já redimensiona.
+
+```tsx title="src/app/cadastro.tsx"
+import { KeyboardAwareScreen, ScreenLayout } from 'tempest-react-native-sdk/layouts';
+import { Button, Input } from 'tempest-react-native-sdk/ui';
+
+export default function SignUpScreen() {
+  return (
+    <KeyboardAwareScreen>
+      <ScreenLayout>
+        <Input label="Nome" />
+        <Input label="E-mail" keyboardType="email-address" autoCapitalize="none" />
+        <Input label="Observações" multiline />
+        <Button label="Enviar" />
+      </ScreenLayout>
+    </KeyboardAwareScreen>
+  );
+}
+```
+
+Com o teclado aberto, a tela encolhe e o `ScrollView` do `ScreenLayout` rola até o último
+campo. Serve igual em volta de um `AuthPage` ou de um `Chat`.
+
+| Prop | Tipo | Default | Descrição |
+| --- | --- | --- | --- |
+| `behavior` | `'padding' \| 'height' \| 'position'` | `'padding'` | Como a tela abre espaço para o teclado. |
+| `keyboardVerticalOffset` | `number` | `0` | Altura do que fica acima da tela, como o header da navegação (`useHeaderHeight()`). |
+| `enabled` | `boolean` | `true` | Desliga o ajuste sem desmontar. |
+| `style` | `StyleProp<ViewStyle>` | — | Somado ao `flex: 1`. |
+
+Além disso, aceita as `ViewProps`.
+
+!!! warning "Não combine com `softwareKeyboardLayoutMode: "pan"`"
+    Com `pan` no `app.json`, o Android desloca a janela e o `padding` sobe o conteúdo de
+    novo: o campo sobe duas vezes.
 
 ## `BootScreen`
 

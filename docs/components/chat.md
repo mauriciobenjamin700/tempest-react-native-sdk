@@ -46,7 +46,8 @@ servidor confirmar e vira `"sent"` ou `"failed"` depois.
 
 ```tsx
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform } from 'react-native';
+
+import { KeyboardAwareScreen } from 'tempest-react-native-sdk/layouts';
 import {
   Avatar,
   Chat,
@@ -79,9 +80,7 @@ export function SupportScreen({ me }: { me: { id: string } }) {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAwareScreen>
       <Chat
         style={{ flex: 1 }}
         messages={messages}
@@ -94,14 +93,14 @@ export function SupportScreen({ me }: { me: { id: string } }) {
         renderAvatar={(message) => <Avatar name={message.authorName ?? message.authorId} size="sm" />}
         groupWindowMs={DEFAULT_GROUP_WINDOW_MS}
       />
-    </KeyboardAvoidingView>
+    </KeyboardAwareScreen>
   );
 }
 ```
 
-!!! warning "Envolva a tela em `KeyboardAvoidingView`"
-    O `Chat` não sobe sozinho quando o teclado abre. Sem `KeyboardAvoidingView` (com
-    `behavior="padding"` no iOS), o composer fica escondido atrás do teclado.
+!!! tip "Composer acima do teclado"
+    O [`KeyboardAwareScreen`](layout.md#keyboardawarescreen) de `/layouts` encolhe a tela
+    quando o teclado abre, no iOS e no Android, e o composer continua visível.
 
 !!! tip "O campo só limpa quando `onSend` resolve"
     Se `onSend` rejeitar, o rascunho fica no campo e o erro vai para `onSendError` — o
@@ -814,7 +813,7 @@ export function TranscriptSummary({ messages }: { messages: AIChatMessage[] }) {
 
 - `Chat` é para pessoas; `AIChat` é para um modelo. Tipos de mensagem diferentes, os dois
   controlados: você guarda a lista e reage às intenções.
-- Envolva a tela em `KeyboardAvoidingView`. O composer só limpa quando `onSend` resolve;
+- Envolva a tela em `KeyboardAwareScreen`. O composer só limpa quando `onSend` resolve;
   erros vão para `onSendError`/`onError`.
 - No nativo, ações de mensagem abrem por toque longo ou `⋮`, e `Enter` só envia no web.
 - `ChatMessage` carrega anexos, citação, reações, recibo, edição e exclusão;
