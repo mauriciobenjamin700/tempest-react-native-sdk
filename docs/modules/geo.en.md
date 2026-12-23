@@ -1016,6 +1016,15 @@ export function LiveOnRoads({ vehicle }: { vehicle: TrackPoint }) {
     From your backend: an OpenStreetMap excerpt (or vector tiles) serialized as
     `{ nodes, edges }` for the trip's region. The SDK downloads nothing on its own.
 
+## Location soft ask
+
+`useGeolocation({ prompt: true })` and `usePositionTracker({ prompt: true })` (with a
+`ModalsProvider`), or `createPositionTracker({ prompt: ask })` with the `ask` of
+`usePermissionPrompt`, show the SDK's styled modal before the system dialog. "Not now"
+does not call the system and arrives as `POSITION_PERMISSION_DENIED`. An object instead
+of `true` takes the prompt options (`title`, `rationale`, `presentation`...). Without
+`prompt`, nothing changes. Details in [Asking permission with context](../tutorial/permission-prompt.md).
+
 ## Recap
 
 - `expo-location` is only loaded when you read the position; the pure helpers work without

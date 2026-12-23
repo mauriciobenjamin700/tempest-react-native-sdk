@@ -443,6 +443,14 @@ browsers), a field with the link appears for a long-press copy.
     Android does not report whether the user gave up, so `onShare` gets `'shared'` anyway.
     Details in [`/share`](share.md).
 
+## `AudioRecorder` with a soft ask
+
+`<AudioRecorder permissionPrompt />` (with a `ModalsProvider`) shows the SDK's styled
+modal on the first press of Record, before the system dialog. "Not now" does not call the
+system and the recorder goes back to its initial state; an object takes the prompt
+options. Without the prop, nothing changes. Details in
+[Asking permission with context](../tutorial/permission-prompt.md).
+
 ## Recap
 
 - Install only the peer of each component you use; the module is loaded on render.

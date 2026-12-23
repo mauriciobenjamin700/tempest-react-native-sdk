@@ -48,6 +48,7 @@ export type ShowcaseSlug =
   | 'android-platform'
   | 'ios-native'
   | 'screens-pages'
+  | 'permission-prompt'
   | 'live-route-map';
 
 export type ShowcaseItem = {

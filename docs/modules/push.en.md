@@ -341,6 +341,16 @@ four classes' messages are PT-BR; each has a stable `code` (`PushErrorCode`:
 whose sentence, in pt-BR and English, is at `tempest.push.<code>` in the catalog. To show
 it in the app's language, use `` t(`tempest.push.${error.code}`) ``.
 
+## Soft ask before the system dialog
+
+`subscribe({ prompt: true })` (in the hook, with a `ModalsProvider`) or
+`client.subscribe({ prompt: ask })` (in the class, with the `ask` of
+`usePermissionPrompt`) shows the SDK's styled modal before the system dialog. "Not now"
+does not call the system: the hook exposes a `PushPermissionDeniedError` on `error` and
+`permission` stays `'default'`. The Android channel is created before the dialog, as
+always. Without `prompt`, nothing changes. Details in
+[Asking permission with context](../tutorial/permission-prompt.md).
+
 ## Recap
 
 - Install `expo-notifications`; remote push needs a development build and a physical
