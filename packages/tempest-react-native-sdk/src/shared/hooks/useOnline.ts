@@ -1,8 +1,13 @@
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
-import * as Network from 'expo-network';
+import type * as Network from 'expo-network';
 
+import { loadExpoNetwork } from '../../services/utils/expoNetworkPeer';
 import { useLatestRef } from './useLatestRef';
+
+const HOOK_MISSING_NETWORK_WARNING =
+  '[hooks] useOnline needs the optional peer expo-network (`npx expo install expo-network`); ' +
+  'without it the device counts as connected and only pingUrl probes can report offline.';
 
 /** Options for {@link useOnline}. Same shape as the web SDK's. */
 export interface UseOnlineOptions {
@@ -40,6 +45,10 @@ function isOnline(state: Network.NetworkState | null | undefined): boolean {
  * recent probe may set the result, so a slow stale probe (e.g. one hanging
  * until its timeout across a network flap) never overwrites a newer success.
  *
+ * `expo-network` is an optional peer loaded on mount. Without it the device
+ * counts as connected (a `pingUrl` probe still runs on its interval and on
+ * foreground) and a development build warns once.
+ *
  * @param options Optional reachability-probe configuration.
  * @returns `true` when the device is online (and reachable, when probing).
  */
@@ -51,6 +60,8 @@ export function useOnline(options: UseOnlineOptions = {}): boolean {
   const optionsRef = useLatestRef({ pingUrl, timeoutMs });
 
   useEffect(() => {
+    const Network = loadExpoNetwork(HOOK_MISSING_NETWORK_WARNING);
+    if (Network === null) return;
     let cancelled = false;
     const update = (state: Network.NetworkState | null | undefined) => {
       if (!cancelled) setConnected(isOnline(state));
@@ -103,7 +114,7 @@ export function useOnline(options: UseOnlineOptions = {}): boolean {
 
     void probe();
     const id = setInterval(() => void probe(), intervalMs);
-    const network = Network.addNetworkStateListener((state) => void probe(state));
+    const network = loadExpoNetwork()?.addNetworkStateListener((state) => void probe(state));
     const appState = AppState.addEventListener('change', (state) => {
       if (state === 'active') void probe();
     });

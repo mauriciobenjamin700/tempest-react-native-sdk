@@ -31,14 +31,7 @@ const LAZY_PEERS = [
   { name: 'onnxruntime-react-native', allow: [] },
   { name: 'react-native-webrtc', allow: [] },
   { name: 'expo-location', allow: [] },
-  {
-    name: 'expo-network',
-    allow: [
-      'shared/hooks/useOnline.ts',
-      'shared/components/ui/internal/useNetworkOnline.ts',
-      'services/offline/network.ts',
-    ],
-  },
+  { name: 'expo-network', allow: [] },
 ];
 
 /**

@@ -28,6 +28,13 @@ SDK's default `StorageAdapter`, AsyncStorage
 (`@react-native-async-storage/async-storage`), which is already a required peer of the
 package.
 
+!!! info "`expo-network` is optional"
+    `/offline` does not import `expo-network` at module top level: it is loaded on the first
+    network read (`watchNetwork`, `useOnline`, the engine's default `isOnline`). Without it
+    the device always counts as online, nothing fires when the network returns, and a
+    development build warns once. To do without the peer, pass `isOnline` to
+    `createOfflineSync` and `flushOnOnline: false` to `useOfflineSync`.
+
 !!! note "Expo Go or development build"
     `expo-network` is an Expo SDK module and needs no config plugin. If the Expo Go of your
     version does not ship it, make a *development build*

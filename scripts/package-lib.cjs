@@ -117,7 +117,8 @@ function subpathPackages(packageDir) {
  * A few optional peers are reached by the root or `/ui` only through a lazy
  * `require` inside `try` and stay optional: `react-dom` (web only),
  * `expo-navigation-bar`/`expo-system-ui` (system bars) and `expo-network`
- * (the query client's `refetchOnReconnect`, off by default).
+ * (the query client's `refetchOnReconnect`, off by default, and
+ * `OfflineIndicator`, which reads as online without it).
  *
  * @param {{ exports: Record<string, unknown>, peerDependencies?: Record<string, string>, peerDependenciesMeta?: Record<string, { optional?: boolean }> }} manifest SDK `package.json`.
  * @param {string[]} requiredFrom Subpaths whose packages must be required peers.
