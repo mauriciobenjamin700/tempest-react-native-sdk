@@ -26,7 +26,7 @@ export const createStyles = (theme: AppTheme) =>
     fabIcon: {
       fontSize: theme.typography.heading.fontSize,
       lineHeight: theme.typography.heading.lineHeight,
-      color: theme.colors.accentText,
+      color: theme.colors.primaryOnSolid,
     },
     notice: {
       gap: theme.spacing.sm,

@@ -34,9 +34,9 @@ const ITEM = findShowcaseItem('button-badge')!;
 function iconColor(theme: AppTheme, variant: ButtonVariant): string {
   const { colors } = theme;
   const table: Record<ButtonVariant, string> = {
-    primary: colors.accentText,
+    primary: colors.primaryOnSolid,
     secondary: colors.text,
-    danger: colors.accentText,
+    danger: colors.dangerOnSolid,
     success: colors.successOnSolid,
     ghost: colors.accent,
     soft: colors.primaryOnSoft,
