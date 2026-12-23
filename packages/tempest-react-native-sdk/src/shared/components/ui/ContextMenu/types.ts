@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
+import type { TempestLocale } from '../../../../services/i18n/useTempestText';
+
 import type { DropdownMenuEntry } from '../DropdownMenu/types';
 
 /** One entry of the web-SDK shape: a selectable item or a separator. */
@@ -46,5 +48,18 @@ export type ContextMenuProps = {
   longPressDelay?: number;
   /** Gap, in px, kept between the menu and the window edge. Default `8`. */
   viewportMargin?: number;
+  /**
+   * Label of the `longpress` accessibility action that opens the menu.
+   * Default: `tempest.contextMenu.open` (`"Abrir menu"` / `"Open menu"`).
+   * Native addition.
+   */
+  openLabel?: string;
+  /**
+   * Accessible name of the open menu. Default: `tempest.contextMenu.label`
+   * (`"Menu de contexto"` / `"Context menu"`). Native addition.
+   */
+  menuLabel?: string;
+  /** Language of the built-in labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   testID?: string;
 };

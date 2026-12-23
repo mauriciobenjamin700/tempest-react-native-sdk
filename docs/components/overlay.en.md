@@ -478,6 +478,9 @@ export function MessageBubble({ text }: { text: string }) {
 | `trigger` | `'contextmenu' \| 'click' \| 'both'` | `'contextmenu'` | Pointer gesture. Touch always gets the long press. |
 | `longPressDelay` | `number` | `500` | Long-press hold (ms); `0` turns it off. |
 | `viewportMargin` | `number` | `8` | Minimum gap to the window edge. |
+| `openLabel` | `string` | `tempest.contextMenu.open` (`'Abrir menu'`) | Label of the `longpress` accessibility action that opens the menu. |
+| `menuLabel` | `string` | `tempest.contextMenu.label` (`'Menu de contexto'`) | Accessible name of the open menu. |
+| `locale` | `TempestLocale` | the `I18nProvider` locale, else `'pt-BR'` | Language of the two labels above. |
 | `style` | `StyleProp<ViewStyle>` | — | Menu panel style. |
 | `testID` | `string` | — | Test ID. |
 

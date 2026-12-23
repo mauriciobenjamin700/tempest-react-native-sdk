@@ -475,6 +475,9 @@ export function MessageBubble({ text }: { text: string }) {
 | `trigger` | `'contextmenu' \| 'click' \| 'both'` | `'contextmenu'` | Gesto de ponteiro. Toque sempre tem o toque longo. |
 | `longPressDelay` | `number` | `500` | Tempo (ms) do toque longo; `0` desliga. |
 | `viewportMargin` | `number` | `8` | Distância mínima da borda da janela. |
+| `openLabel` | `string` | `tempest.contextMenu.open` (`'Abrir menu'`) | Rótulo da ação de acessibilidade `longpress` que abre o menu. |
+| `menuLabel` | `string` | `tempest.contextMenu.label` (`'Menu de contexto'`) | Nome acessível do menu aberto. |
+| `locale` | `TempestLocale` | locale do `I18nProvider`, senão `'pt-BR'` | Idioma dos dois rótulos acima. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do painel do menu. |
 | `testID` | `string` | — | ID de teste. |
 
