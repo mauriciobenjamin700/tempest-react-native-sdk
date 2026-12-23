@@ -116,6 +116,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 
 ### Fixed
 
+- `AuthForm` (and its presets) no longer shows the error alert when `onSubmit` rejects with `SessionSupersededError` or `ResumableUploadSupersededError`; it stays quiet as for an `AbortError`, like the web SDK. `onError` still receives the error. (#99)
 - Close an open `LiveRouteMap` marker panel on Android hardware/gesture back (`BackHandler`) via `onMarkerOpenChange(null)` before letting back navigate away. (#91)
 - `createTempestAuth` no longer ends the session when a request gets `401` and the refresh fails transiently (network error, timeout/abort, `408`, `429` or 5xx); any other refresh failure (`400`, `401`, `403`, `404`, `422`, `InvalidAuthResponseError`, …) signs out, and the request surfaces its original `401`. A `401` on the replay with a fresh token still ends the session even when a concurrent refresh failed transiently. (#93)
 - `TempestApiError` now keeps `retryAfter` from the `Retry-After` header, so `respectRetryAfter` applies to 429/503 retries in `createApiClient`. (#93)

@@ -23,10 +23,9 @@ import { useAuthFormState } from './useAuthFormState';
  * `fields` map (a `TempestApiError` from `createApiClient` or an `HttpError`
  * from `createHttpClient`) marks the declared
  * fields it names; anything else shows an `Alert` above the fields. An
- * `AbortError` or a cancelled `HttpError` (`isCancelledError`) shows nothing;
- * unlike the web SDK, a `SessionSupersededError` or
- * `ResumableUploadSupersededError` still shows the alert. `onError` receives
- * every error.
+ * `AbortError`, `SessionSupersededError`, `ResumableUploadSupersededError` or
+ * cancelled `HttpError` (`isCancelledError`) shows nothing, as on the web SDK.
+ * `onError` receives every error.
  *
  * Divergences from the web SDK: no react-hook-form/zod dependency (validation
  * runs on submit, then on every change), no `describeApiError` wording, and a
