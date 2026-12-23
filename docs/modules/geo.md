@@ -892,7 +892,8 @@ O mesmo modelo, uma leitura por vez. `push(fix)` devolve `{ index, current, comm
 `committed` traz as leituras que ficaram definitivas. Uma leitura vira definitiva depois
 que `lag` leituras mais novas "votaram" nela (padrão `ROAD_MATCHER_DEFAULT_LAG = 5`; `0`
 confirma na hora). `flush()` confirma o que estiver pendente e começa uma nova cadeia;
-`breaks` e `dropped` são contadores ao vivo.
+`breaks`, `dropped` e `unmatched` (leituras sem rua dentro de `radiusM`, como no
+`matchToRoads`) são contadores ao vivo.
 
 ```tsx
 import { useEffect, useRef, useState } from 'react';

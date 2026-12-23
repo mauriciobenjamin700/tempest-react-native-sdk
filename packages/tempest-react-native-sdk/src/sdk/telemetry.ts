@@ -1,6 +1,7 @@
 /**
  * `tempest-react-native-sdk/telemetry` entry.
  */
+export { combineTelemetryAdapters } from '../services/telemetry/combineAdapters';
 export { consoleTelemetryAdapter } from '../services/telemetry/consoleAdapter';
 export {
   createAppErrorReporter,

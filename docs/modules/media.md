@@ -273,7 +273,27 @@ só no web).
 
 `createUploadFormData(files, fieldName = 'file', fields = {})` anexa os campos de texto e
 depois cada arquivo: no Android/iOS como `{ uri, name, type }`, no web como o `File` real.
-O tipo padrão é `application/octet-stream`.
+
+Cada item é um `UploadFileInput` (`{ uri, name?, mimeType?, file? }`), então além dos
+arquivos do `FileUpload` ele aceita direto uma gravação (`AudioRecording`), uma foto
+(`CameraPicture`) ou um asset do `expo-image-picker`:
+
+```tsx
+import type { AudioRecording } from 'tempest-react-native-sdk/audio';
+import type { CameraPicture } from 'tempest-react-native-sdk/camera';
+import { createUploadFormData } from 'tempest-react-native-sdk/media';
+
+export async function sendEvidence(recording: AudioRecording, photo: CameraPicture) {
+  const body = createUploadFormData([recording, photo], 'files', { ticketId: '42' });
+  await fetch('https://api.example.com/uploads', { method: 'POST', body });
+}
+```
+
+Sem `name`, o nome sai do último trecho da `uri` (`rec-123.m4a`, `ABC.jpg`), com a
+extensão do tipo quando a `uri` não tem uma (`content://…/42` + `image/png` → `42.png`);
+`blob:` e `data:` viram `upload-<n>.<ext>`. Sem `mimeType`, o tipo vem da extensão
+(`.jpg` → `image/jpeg`, `.m4a` → `audio/mp4`, …) e, sem extensão conhecida,
+`application/octet-stream`.
 
 !!! warning "`accept` é conferido depois da escolha"
     O seletor nativo só entende tipos MIME, e a opção "procurar" do Android/iOS deixa

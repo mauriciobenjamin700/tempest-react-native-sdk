@@ -281,9 +281,9 @@ If `stream` goes back to `null` (you called `mic.stop()`) during a recording, it
 !!! info "Difference from the web"
     The recording is a **file** (`uri`), not a `Blob`: `.m4a` (`audio/mp4`) on Android and
     iOS, `audio/webm` on the web. The `mimeType` option, `timesliceMs` and `onChunk` do not
-    exist, because `expo-audio` writes a single file and cannot stream chunks. To upload,
-    use `FormData` with `{ uri, name, type: mimeType }` or `createUploadFormData` from
-    [`/media`](media.md).
+    exist, because `expo-audio` writes a single file and cannot stream chunks. To upload, pass
+    the recording straight to `createUploadFormData([recording])` from
+    [`/media`](media.md): the name comes from the `uri`.
 
 ### `requestMicrophoneAccess` and `isMediaCaptureSupported`
 

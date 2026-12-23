@@ -10,6 +10,7 @@ export {
 } from '../shared/components/ui/AudioRecorder';
 
 export { createUploadFormData } from '../shared/components/ui/FileUpload/files';
+export { type UploadFileInput } from '../services/media/uploadPart';
 
 export {
   DEFAULT_PLAYBACK_RATES,

@@ -15,7 +15,9 @@ export {
   addPushNotificationListener,
   addPushResponseListener,
   configureForegroundNotifications,
+  getInitialPushResponse,
   type ForegroundNotificationBehavior,
+  type InitialPushResponseOptions,
   type PushNotification,
   type PushNotificationResponse,
 } from './listeners';

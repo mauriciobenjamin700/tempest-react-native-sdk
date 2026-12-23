@@ -400,6 +400,7 @@ export {
   type FileUploadFile,
   type FileUploadProps,
   type FileUploadRejection,
+  type UploadFileInput,
 } from './FileUpload';
 
 export {

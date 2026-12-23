@@ -168,7 +168,6 @@ with the device facts of that moment, fitted to the backend's column limits and 
 before it touches the network.
 
 ```tsx title="src/lib/appErrors.ts"
-import { createExpoStorage } from 'tempest-react-native-sdk';
 import {
   createAppErrorReporter,
   createAppErrorTelemetryAdapter,
@@ -178,14 +177,11 @@ import {
 declare function currentAccessToken(): string | null;
 declare function currentUserId(): string | null;
 
-const storage = createExpoStorage();
-
 export const reporter = createAppErrorReporter({
   endpoint: `${process.env.EXPO_PUBLIC_API_URL}/api/app-errors`,
   getToken: () => currentAccessToken(),
   getPrincipal: () => currentUserId(),
-  device: createDeviceFacts({ appVersion: '1.4.0', storage }),
-  storage,
+  device: createDeviceFacts({ appVersion: '1.4.0' }),
 });
 
 export const appErrorAdapter = createAppErrorTelemetryAdapter({ reporter });
@@ -193,11 +189,14 @@ export const appErrorAdapter = createAppErrorTelemetryAdapter({ reporter });
 reporter.report(new Error('crop failed'), { step: 'crop', size: 0 });
 ```
 
-!!! warning "Web difference: the queue is memory-only by default"
-    On the web the queue goes to `localStorage`. Android and iOS have no `localStorage`,
-    so without `storage` the queue survives an offline stretch but **not an app restart**.
-    Pass `storage: createExpoStorage()` (package root) to persist it: the queue is read in
-    the background and what the previous launch left is sent once the read finishes.
+!!! info "Where the queue lives"
+    On the web the queue goes to `localStorage`. On Android and iOS, without `storage`, it
+    goes to AsyncStorage: it is read in the background and what the previous launch left
+    is sent once the read finishes. If AsyncStorage's native module is not in the build,
+    the queue stays in memory (it survives an offline stretch, **not an app restart**) and
+    a `console.warn` says so once in development. `storage: null` forces memory without a
+    warning; any `StorageAdapter` (`createExpoStorage()` from the package root, an
+    encrypted store) replaces the default.
 
 !!! warning "`endpoint` is the full URL"
     Native has no implicit origin: `'/api/app-errors'` alone does not work. Use
@@ -212,7 +211,7 @@ reporter.report(new Error('crop failed'), { step: 'crop', size: 0 });
 | `getPrincipal` | `() => string \| number \| null \| undefined` | none | Stable id of who is signed in, read at report time |
 | `foreignReports` | `'anonymous' \| 'drop'` | `'anonymous'` | What to do with a report that cannot go out with the current token |
 | `device` | `() => AppErrorDeviceSchema` | none | Device facts, read at report time |
-| `storage` | `AppErrorQueueStorage \| StorageAdapter \| null` | memory on native | Where the queue persists; `null` forces memory |
+| `storage` | `AppErrorQueueStorage \| StorageAdapter \| null` | `localStorage` on web, AsyncStorage on native | Where the queue persists; `null` forces memory |
 | `storageKey` | `string` | `'tempest:app-errors'` | Queue key |
 | `maxEntries` | `number` | `50` | Maximum distinct reports; the oldest is evicted |
 | `fetch` | `typeof fetch` | global `fetch` | For tests or a custom client |
@@ -263,7 +262,7 @@ Builds the `device` getter with platform, OS, model, app version and an anonymou
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | `appVersion` | `string` | none | Sent as `app_version` |
-| `storage` | `StorageAdapter \| null` | none | Native addition. Keeps the `device_id` across launches (e.g. `createExpoStorage()`) |
+| `storage` | `StorageAdapter \| null` | AsyncStorage on native | Native addition. Where the `device_id` lives across launches; `null` forces memory |
 | `storageKey` | `string` | `'tempest:device-id'` | `device_id` key |
 | `platform` | `AppErrorPlatform` | `Platform.OS` | `'ios'`, `'android'`, `'web'` or `'unknown'` |
 | `clientHints` | `boolean` | ignored | Only for parity with the web |
@@ -274,10 +273,12 @@ Builds the `device` getter with platform, OS, model, app version and an anonymou
 | iOS | `iOS <version>` or `iPadOS <version>` | `expo-device` (`"iPhone 15 Pro"`), else `iPhone`/`iPad` |
 | Web | from the user agent | from the user agent |
 
-!!! warning "Without `storage`, one `device_id` per launch"
-    On native, without `storage` the id lives only in memory: each launch looks like a new
-    device. With an async `storage`, the saved id is adopted as soon as it is read; reports
-    from the first instants may carry the freshly minted id.
+!!! info "Where the `device_id` lives"
+    On native, without `storage` the id goes to AsyncStorage. Without AsyncStorage's native
+    module (or with `storage: null`) it lives only in memory and each launch looks like a
+    new device; in the first case a `console.warn` says so once in development. Since the
+    store is async, the saved id is adopted as soon as it is read; reports from the first
+    instants may carry the freshly minted id.
 
 With a `getToken`, `device_id` only travels with a report sent **with** `Authorization`: an
 anonymous report leaves without it, so the backend cannot join it to the same device's
@@ -310,27 +311,43 @@ no `user_id`, which the backend takes from the token.
 `identify` and `track` do nothing: the backend takes the user from the token and the route
 stores errors, not product events.
 
-!!! tip "Errors to the backend and events to PostHog"
-    The provider takes a single adapter. To send to both, merge them in your own adapter:
+### More than one destination: `combineTelemetryAdapters`
+
+The provider takes a single adapter. To send errors to the backend **and** events to
+PostHog, join the adapters with `combineTelemetryAdapters`:
 
 ```tsx
-import type { TelemetryAdapter } from 'tempest-react-native-sdk/telemetry';
+import type { ReactNode } from 'react';
 
-export function combineAdapters(...adapters: TelemetryAdapter[]): TelemetryAdapter {
-  return {
-    init: async () => {
-      await Promise.all(adapters.map((adapter) => adapter.init?.()));
-    },
-    identify: (user) => adapters.forEach((adapter) => adapter.identify(user)),
-    track: (event) => adapters.forEach((adapter) => adapter.track(event)),
-    captureException: (error, context) =>
-      adapters.forEach((adapter) => adapter.captureException(error, context)),
-    flush: async () => {
-      await Promise.all(adapters.map((adapter) => adapter.flush?.()));
-    },
-  };
+import PostHog from 'posthog-react-native';
+
+import {
+  combineTelemetryAdapters,
+  createAppErrorReporter,
+  createAppErrorTelemetryAdapter,
+  createPostHogTelemetryAdapter,
+  TelemetryProvider,
+} from 'tempest-react-native-sdk/telemetry';
+
+const posthog = new PostHog(process.env.EXPO_PUBLIC_POSTHOG_KEY ?? '');
+const reporter = createAppErrorReporter({
+  endpoint: `${process.env.EXPO_PUBLIC_API_URL}/api/app-errors`,
+});
+
+const adapter = combineTelemetryAdapters(
+  createAppErrorTelemetryAdapter({ reporter }),
+  createPostHogTelemetryAdapter({ posthog })
+);
+
+export function Telemetry({ children }: { children: ReactNode }) {
+  return <TelemetryProvider adapter={adapter}>{children}</TelemetryProvider>;
 }
 ```
+
+Every call goes to every adapter, in the order given. An adapter that throws (or whose
+`init`/`flush` rejects) does not stop the others and does not reach the caller; in
+development the failure shows up in a `console.warn`. `init` and `flush` run in
+parallel and resolve once all of them settle.
 
 ## Wiring it to `ErrorBoundary`
 
@@ -364,9 +381,10 @@ Mount `ReportedBoundary` **inside** `TelemetryProvider`. See
   unmount.
 - `useTelemetry()` returns `null` without a provider; use `telemetry?.`.
 - Sentry and PostHog take the instance the app created; on native PostHog needs no `init`.
-- `createAppErrorReporter` queues errors for `/api/app-errors`; on native pass
-  `storage: createExpoStorage()` so the queue survives a restart.
+- `createAppErrorReporter` queues errors for `/api/app-errors`; on native the queue and
+  the `createDeviceFacts` `device_id` live in AsyncStorage by default (memory, with a
+  development warning, without the native module).
 - The token only travels with a report raised under it; `foreignReports: 'drop'` needs
   `getPrincipal`; call `clear()` on logout.
-- `createDeviceFacts` with `storage` keeps the `device_id` across launches.
+- Several destinations in one provider: `combineTelemetryAdapters(...adapters)`.
 - For technical logs, use the [logger](logger.md).

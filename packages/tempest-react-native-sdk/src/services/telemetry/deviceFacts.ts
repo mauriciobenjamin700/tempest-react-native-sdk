@@ -2,6 +2,7 @@ import type * as ExpoCrypto from 'expo-crypto';
 import type * as ExpoDevice from 'expo-device';
 import { Platform } from 'react-native';
 
+import { defaultPersistentStorage } from '../../storage/persistentDefault';
 import type { StorageAdapter } from '../../storage/types';
 
 import type { AppErrorDeviceSchema, AppErrorPlatform } from './appErrorSchema';
@@ -34,8 +35,10 @@ export interface CreateDeviceFactsOptions {
   clientHints?: boolean;
   /**
    * Native-only extension. Async store that keeps the device id across app
-   * launches (e.g. `createExpoStorage()`). Without it the id lives in
-   * `localStorage` on web and in memory on native (one id per launch).
+   * launches. Omitted, the id lives in `localStorage` on web and in
+   * AsyncStorage on native; when AsyncStorage's native module is missing it
+   * lives in memory (one id per launch), with a one-time `console.warn` in
+   * development. `null` on native keeps it in memory, without the warning.
    */
   storage?: StorageAdapter | null;
 }
@@ -180,7 +183,7 @@ function webStorage(): Storage | null {
  * @example
  * const reporter = createAppErrorReporter({
  *   endpoint: `${API_URL}/api/app-errors`,
- *   device: createDeviceFacts({ appVersion: '1.4.0', storage: createExpoStorage() }),
+ *   device: createDeviceFacts({ appVersion: '1.4.0' }),
  * });
  */
 export function createDeviceFacts(
@@ -199,7 +202,10 @@ export function createDeviceFacts(
     deviceId = randomDeviceId();
     if (deviceId && syncStore) persistSync(syncStore, storageKey, deviceId);
   }
-  const asyncStore = options.storage;
+  const asyncStore =
+    options.storage === undefined && syncStore === null
+      ? defaultPersistentStorage('createDeviceFacts', 'the device_id')
+      : options.storage;
   if (asyncStore) {
     const minted = deviceId;
     void asyncStore

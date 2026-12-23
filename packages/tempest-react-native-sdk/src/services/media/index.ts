@@ -20,6 +20,7 @@ export {
   parseAcceptTokens,
 } from './fileAccept';
 export { formatDuration } from './formatDuration';
+export { resolveUploadPart, UPLOAD_FALLBACK_MIME_TYPE, type UploadFileInput } from './uploadPart';
 export { shareText, whatsAppShareUrl } from './shareText';
 export {
   copyLinkToClipboard,

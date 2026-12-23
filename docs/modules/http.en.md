@@ -30,9 +30,9 @@ npx expo install @react-native-async-storage/async-storage
 ```
 
 !!! warning "Without AsyncStorage, resuming does not survive the app closing"
-    When AsyncStorage's native module is not installed, the default storage silently falls
-    back to an in-memory `Map`. Uploads still work, but an app closed mid-upload starts
-    over.
+    When AsyncStorage's native module is not in the build, the default storage falls back
+    to an in-memory `Map` and a `console.warn` says so once in development. Uploads still
+    work, but an app closed mid-upload starts over.
 
 !!! tip "First time here?"
     The [Data with /http and /query](../tutorial/data.md) tutorial builds a full screen with
@@ -177,27 +177,22 @@ How the response is read:
 
 ### Uploading a file picked on the device
 
-On Android/iOS a file goes into `FormData` as `{ uri, name, type }` — the shape
-`expo-image-picker` and `expo-document-picker` return:
+On Android/iOS a file goes into `FormData` as `{ uri, name, type }`, and on the web as
+the `File`. `createUploadFormData` from [`/media`](media.md) builds that for you from any
+`{ uri }` (name and type come from the `uri` when missing):
 
 ```tsx
 import { createApiClient } from 'tempest-react-native-sdk/http';
+import { createUploadFormData } from 'tempest-react-native-sdk/media';
 
 const api = createApiClient({ baseURL: 'https://api.example.com' });
 
 type User = { id: number; name: string };
 
 export async function uploadAvatar(uri: string): Promise<User> {
-  const form = new FormData();
-  form.append('file', { uri, name: 'avatar.jpg', type: 'image/jpeg' } as unknown as Blob);
-  return api.upload<User>('/users/me/avatar', form, 'PUT');
+  return api.upload<User>('/users/me/avatar', createUploadFormData([{ uri }]), 'PUT');
 }
 ```
-
-!!! tip "Why `as unknown as Blob`?"
-    `FormData.append`'s type comes from the DOM and only accepts `string | Blob`. React
-    Native accepts the `{ uri, name, type }` object at runtime, but TypeScript does not
-    know that. The cast is the standard way to tell it.
 
 ### Session refresh
 
@@ -531,6 +526,7 @@ import { Button, Text, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 
 import { uploadWithProgress, type UploadProgressEvent } from 'tempest-react-native-sdk/http';
+import { createUploadFormData } from 'tempest-react-native-sdk/media';
 
 const session = { token: null as string | null, epoch: 0 };
 
@@ -541,12 +537,9 @@ export function UploadPhoto() {
     const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'] });
     if (picked.canceled) return;
     const asset = picked.assets[0];
-    const form = new FormData();
-    form.append('file', {
-      uri: asset.uri,
-      name: asset.fileName ?? 'photo.jpg',
-      type: asset.mimeType ?? 'image/jpeg',
-    } as unknown as Blob);
+    const form = createUploadFormData([
+      { uri: asset.uri, name: asset.fileName ?? undefined, mimeType: asset.mimeType },
+    ]);
     await uploadWithProgress<{ id: string }>({
       url: 'https://api.example.com/api/files',
       body: form,

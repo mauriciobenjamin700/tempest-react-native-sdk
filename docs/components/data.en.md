@@ -730,7 +730,22 @@ export function WhatsNewScreen() {
 | `style` | `StyleProp<ViewStyle>` | — | Container style. |
 
 The `MarkdownBlock`, `MarkdownInline` and `MarkdownAlign` types describe the parsed
-tree.
+tree. The same parser ships in `/ui`:
+`parseMarkdown(source)` returns the document's `MarkdownBlock[]` and `parseInline(text)`
+one line's `MarkdownInline[]`, to pull a table of contents out of the headings or render
+the tree your own way:
+
+```tsx
+import { parseMarkdown } from 'tempest-react-native-sdk/ui';
+
+export function headingsOf(source: string): string[] {
+  return parseMarkdown(source).flatMap((block) =>
+    block.type === 'heading'
+      ? [block.children.map((node) => (node.type === 'text' ? node.value : '')).join('')]
+      : []
+  );
+}
+```
 
 !!! warning "Links go through a scheme allowlist"
     Only `http`, `https`, `mailto`, `tel`, `sms` and relative URLs become links; images
