@@ -32,6 +32,7 @@ export {
   type NavigationTheme,
   type TempestProviderProps,
 } from '../core/providers/TempestProvider';
+export { ThemeScope, type ThemeScopeProps } from '../core/providers/ThemeScope';
 
 export {
   AppProviders,

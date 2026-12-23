@@ -170,6 +170,7 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
 
   it('exports Providers, Preferences State, and Storage helpers', () => {
     expect(typeof TempestSDK.TempestProvider).toBe('function');
+    expect(typeof Core.ThemeScope).toBe('function');
     expect(typeof TempestSDK.createNavigationTheme).toBe('function');
     expect(typeof TempestSDK.UserPreferencesProvider).toBe('function');
     expect(typeof TempestSDK.useUserPreferences).toBe('function');

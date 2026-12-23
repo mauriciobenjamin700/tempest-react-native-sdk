@@ -18,10 +18,9 @@ import {
   createTheme,
   type AppTheme,
   type ThemeMode,
-  type ThemeOverrides,
   type ThemePreference,
 } from '../../styles/theme';
-import { type CreateThemeOptions } from '../../styles/generateTheme';
+import { ThemeOverridesContext, type ThemeOverridesByMode } from './themeOverridesContext';
 
 type NavigationFontStyle = {
   fontFamily: string;
@@ -61,10 +60,7 @@ export type TempestProviderProps = PropsWithChildren<{
   storage?: StorageAdapter;
   camera?: CameraAdapter;
   initialThemePreference?: ThemePreference;
-  themeOverrides?: {
-    light?: ThemeOverrides | CreateThemeOptions;
-    dark?: ThemeOverrides | CreateThemeOptions;
-  };
+  themeOverrides?: ThemeOverridesByMode;
   defaultProfile?: UserProfile;
   /**
    * Frame and insets the safe-area provider starts with, forwarded to
@@ -184,11 +180,13 @@ function ThemeModeBridge({
   );
 
   return (
-    <ThemeModeContext.Provider value={contextValue}>
-      <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
-        {children}
-      </View>
-    </ThemeModeContext.Provider>
+    <ThemeOverridesContext.Provider value={themeOverrides}>
+      <ThemeModeContext.Provider value={contextValue}>
+        <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
+          {children}
+        </View>
+      </ThemeModeContext.Provider>
+    </ThemeOverridesContext.Provider>
   );
 }
 

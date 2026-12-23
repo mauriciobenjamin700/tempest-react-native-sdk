@@ -11,7 +11,7 @@ export const SHOWCASE_REGISTRY: readonly ShowcaseItem[] = [
     name: 'Tokens & Theme',
     category: 'Foundations',
     description:
-      'Paleta semântica Light/Dark, escala de espaçamento, raios de borda e tipografia consumidos via useTheme e useStyles.',
+      'Paleta semântica Light/Dark, escala de espaçamento, raios de borda e tipografia consumidos via useTheme e useStyles, e ThemeScope para forçar um esquema numa seção.',
     importPath: 'tempest-react-native-sdk',
     snippet: `import { createTheme, useStyles, useTheme } from 'tempest-react-native-sdk';
 
