@@ -133,6 +133,7 @@ export function FiltersDrawer() {
 | `placement` | `'right' \| 'left' \| 'top' \| 'bottom'` | `'right'` | Borda de onde o painel sai. |
 | `mobilePlacement` | `DrawerPlacement` | — | Borda usada abaixo de 768dp (`'bottom'` no telefone). |
 | `showHandle` | `boolean` | `false` | Pílula de arraste em `top`/`bottom` (só visual). |
+| `fitContent` | `boolean` | `false` | Em `top`/`bottom`, o painel fica da altura do conteúdo (teto `min(70vh, 480px)`, rola acima disso) em vez da altura fixa. Adição do nativo. |
 | `title` | `ReactNode` | — | Cabeçalho. |
 | `footer` | `ReactNode` | — | Rodapé fixo. |
 | `closeOnBackdrop` | `boolean` | `true` | Fecha ao tocar no fundo. |

@@ -15,6 +15,15 @@ const EDGE_RATIO = 0.7;
 
 type Insets = { top: number; right: number; bottom: number; left: number };
 
+/** Options of {@link getDrawerFrame}. */
+export type DrawerFrameOptions = {
+  /**
+   * Top/bottom panels take the height of their content instead of the fixed
+   * `min(70vh, 480px)`; that value becomes the `maxHeight`. Side panels ignore it.
+   */
+  fitContent?: boolean;
+};
+
 /** Geometry of a drawer panel for one placement. */
 export type DrawerFrame = {
   /** Absolute position, size and safe-area padding of the panel. */
@@ -37,12 +46,14 @@ export type DrawerFrame = {
  * @param placement - Edge the panel is anchored to.
  * @param window - Current window size.
  * @param insets - Safe-area insets.
+ * @param options - `fitContent` sizes top/bottom panels to their content.
  * @returns The panel frame, entrance offset and axis.
  */
 export function getDrawerFrame(
   placement: DrawerPlacement,
   window: { width: number; height: number },
-  insets: Insets
+  insets: Insets,
+  options: DrawerFrameOptions = {}
 ): DrawerFrame {
   const width = Math.min(SIDE_MAX_WIDTH, window.width * SIDE_RATIO);
   const height = Math.min(EDGE_MAX_HEIGHT, window.height * EDGE_RATIO);
@@ -50,8 +61,7 @@ export function getDrawerFrame(
   const horizontal: ViewStyle = {
     left: 0,
     right: 0,
-    height,
-    maxHeight: '100%',
+    ...(options.fitContent ? { maxHeight: height } : { height, maxHeight: '100%' }),
     paddingLeft: insets.left,
     paddingRight: insets.right,
   };

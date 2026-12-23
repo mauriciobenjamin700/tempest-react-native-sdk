@@ -134,6 +134,7 @@ export function FiltersDrawer() {
 | `placement` | `'right' \| 'left' \| 'top' \| 'bottom'` | `'right'` | Edge the panel slides from. |
 | `mobilePlacement` | `DrawerPlacement` | — | Edge used below 768dp (`'bottom'` on phones). |
 | `showHandle` | `boolean` | `false` | Drag pill on `top`/`bottom` (visual only). |
+| `fitContent` | `boolean` | `false` | On `top`/`bottom`, the panel takes the height of its content (capped at `min(70vh, 480px)`, scrolling past it) instead of the fixed height. Native addition. |
 | `title` | `ReactNode` | — | Header. |
 | `footer` | `ReactNode` | — | Pinned footer. |
 | `closeOnBackdrop` | `boolean` | `true` | Closes on a backdrop press. |

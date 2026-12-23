@@ -118,6 +118,7 @@ export function PromptSurface({
       onClose={handleClose}
       placement="bottom"
       showHandle
+      fitContent
       aria-label={heading}
       hideCloseButton
       closeOnBackdrop={!requesting}
