@@ -19,10 +19,10 @@ export function createStyles(theme: AppTheme) {
       paddingVertical: theme.spacing.sm,
       paddingHorizontal: theme.spacing.lg,
       borderRadius: theme.radius.full,
-      backgroundColor: theme.colors.accent,
+      backgroundColor: theme.colors.primarySolid,
     },
     stop: {
-      backgroundColor: theme.colors.danger,
+      backgroundColor: theme.colors.dangerSolid,
     },
     secondary: {
       backgroundColor: theme.colors.surfaceSubtle,
@@ -37,10 +37,13 @@ export function createStyles(theme: AppTheme) {
       opacity: 0.5,
     },
     buttonText: {
-      color: theme.colors.accentText,
+      color: theme.colors.primaryOnSolid,
       fontWeight: '600',
       fontSize: theme.typography.small.fontSize,
       lineHeight: theme.typography.small.lineHeight,
+    },
+    stopText: {
+      color: theme.colors.dangerOnSolid,
     },
     meter: {
       flex: 1,

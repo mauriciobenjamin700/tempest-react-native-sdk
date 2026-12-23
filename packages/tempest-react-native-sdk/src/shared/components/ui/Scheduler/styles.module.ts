@@ -53,15 +53,15 @@ export function createStyles(theme: AppTheme) {
     allDayEvent: {
       paddingHorizontal: theme.spacing.sm,
       borderRadius: theme.radius.sm,
-      backgroundColor: theme.colors.accent,
+      backgroundColor: theme.colors.primarySolid,
     },
     eventText: {
-      color: theme.colors.accentText,
+      color: theme.colors.primaryOnSolid,
       fontSize: theme.typography.caption.fontSize,
       lineHeight: 18,
     },
     eventTime: {
-      color: theme.colors.accentText,
+      color: theme.colors.primaryOnSolid,
       fontSize: 10,
       opacity: 0.85,
     },
@@ -98,7 +98,7 @@ export function createStyles(theme: AppTheme) {
       borderWidth: 1,
       borderColor: theme.colors.background,
       borderRadius: theme.radius.sm,
-      backgroundColor: theme.colors.accent,
+      backgroundColor: theme.colors.primarySolid,
     },
     nowLine: {
       position: 'absolute',

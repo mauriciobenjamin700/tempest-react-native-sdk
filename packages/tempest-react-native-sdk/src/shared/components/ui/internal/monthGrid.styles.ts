@@ -70,7 +70,7 @@ export function createMonthGridStyles(theme: AppTheme) {
       borderBottomLeftRadius: 0,
     },
     daySelected: {
-      backgroundColor: theme.colors.accent,
+      backgroundColor: theme.colors.primarySolid,
     },
     dayToday: {
       borderWidth: 1,
@@ -88,7 +88,7 @@ export function createMonthGridStyles(theme: AppTheme) {
       color: theme.colors.textMuted,
     },
     dayTextSelected: {
-      color: theme.colors.accentText,
+      color: theme.colors.primaryOnSolid,
       fontWeight: '600',
     },
   });

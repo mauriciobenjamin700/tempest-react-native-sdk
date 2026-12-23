@@ -115,7 +115,7 @@ export function BarcodeScanner({
         accessibilityState={{ checked: torchOn }}
         onPress={() => setTorchOn((value) => !value)}
         style={({ pressed }) => [styles.torch, torchOn && styles.torchOn, pressed && styles.pressed]}>
-        <MediaIcon name="torch" color={torchOn ? theme.colors.accentText : theme.colors.text} />
+        <MediaIcon name="torch" color={torchOn ? theme.colors.primaryOnSolid : theme.colors.text} />
       </Pressable>
     </View>
   ) : null;

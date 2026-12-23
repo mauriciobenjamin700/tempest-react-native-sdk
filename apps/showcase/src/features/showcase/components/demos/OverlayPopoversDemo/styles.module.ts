@@ -22,7 +22,7 @@ export const createStyles = (theme: AppTheme) =>
       backgroundColor: theme.colors.surfaceSubtle,
     },
     plus: {
-      color: theme.colors.accentText,
+      color: theme.colors.primaryOnSolid,
       fontSize: 22,
       lineHeight: 24,
       fontWeight: '600',

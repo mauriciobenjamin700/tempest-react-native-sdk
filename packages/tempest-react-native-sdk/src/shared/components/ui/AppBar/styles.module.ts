@@ -12,7 +12,7 @@ export type AppBarToneColors = { background: string; ink: string };
 export function getAppBarToneColors(theme: AppTheme): Record<string, AppBarToneColors> {
   return {
     surface: { background: theme.colors.surface, ink: theme.colors.text },
-    primary: { background: theme.colors.accent, ink: theme.colors.accentText },
+    primary: { background: theme.colors.primarySolid, ink: theme.colors.primaryOnSolid },
     inverse: { background: theme.colors.text, ink: theme.colors.background },
     transparent: { background: 'transparent', ink: theme.colors.text },
   };

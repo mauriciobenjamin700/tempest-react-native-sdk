@@ -150,7 +150,7 @@ describe('MaterialFloatingActionButton', () => {
     const { getByText, rerender } = await render(
       <MaterialFloatingActionButton icon={<Text>+</Text>} label="Novo" />
     );
-    expect(getByText('Novo')).toHaveStyle({ color: theme.colors.accentText });
+    expect(getByText('Novo')).toHaveStyle({ color: theme.colors.primaryOnSolid });
 
     await rerender(<MaterialFloatingActionButton icon={<Text>+</Text>} label="Novo" variant="surface" />);
     expect(getByText('Novo')).toHaveStyle({ color: theme.colors.text });
@@ -161,7 +161,7 @@ describe('MaterialFloatingActionButton', () => {
     const { getByText } = await render(
       <MaterialFloatingActionButton icon="+" accessibilityLabel="Adicionar" />
     );
-    expect(getByText('+', { includeHiddenElements: true })).toHaveStyle({ color: theme.colors.accentText });
+    expect(getByText('+', { includeHiddenElements: true })).toHaveStyle({ color: theme.colors.primaryOnSolid });
   });
 
   test('renders nothing on iOS in production', async () => {

@@ -32,8 +32,8 @@ export type MaterialFloatingActionButtonProps = Omit<PressableProps, 'style' | '
    */
   size?: MaterialFloatingActionButtonSize;
   /**
-   * `primary` is the accent fill with `accentText` (Material 3 `primary` /
-   * `onPrimary`, the web `--tempest-primary` pair); `surface` is the surface
+   * `primary` is the `primarySolid` fill with `primaryOnSolid` (Material 3
+   * `primary` / `onPrimary`, the web `--tempest-primary` pair); `surface` is the surface
    * fill with `text`. Default `'primary'`.
    */
   variant?: MaterialFloatingActionButtonVariant;
@@ -72,7 +72,7 @@ function FabImpl({
       accessibilityRole="button"
       accessibilityLabel={name}
       accessibilityState={{ disabled: Boolean(disabled) }}
-      android_ripple={{ color: primary ? theme.colors.accentText : theme.colors.accent, foreground: true }}
+      android_ripple={{ color: primary ? theme.colors.primaryOnSolid : theme.colors.accent, foreground: true }}
       disabled={disabled}
       onPress={disabled ? undefined : onPress}
       style={({ pressed }) => [
@@ -105,7 +105,7 @@ function FabImpl({
  *
  * Extended whenever `label` is not `undefined` (`label={null}` included), as
  * on the web. Only text `icon` values (string/number) are wrapped in `Text`
- * and receive `accentText` (`primary`) or `text` (`surface`); element icons are
+ * and receive `primaryOnSolid` (`primary`) or `text` (`surface`); element icons are
  * not recolored, so give them a contrasting color.
  *
  * Divergences: `position` places the FAB `absolute` inside its parent (React

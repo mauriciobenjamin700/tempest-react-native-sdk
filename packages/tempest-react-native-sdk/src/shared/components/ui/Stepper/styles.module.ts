@@ -37,8 +37,8 @@ export function createStyles(theme: AppTheme) {
       backgroundColor: theme.colors.accentTint,
     },
     dotCompleted: {
-      borderColor: theme.colors.accent,
-      backgroundColor: theme.colors.accent,
+      borderColor: theme.colors.primarySolid,
+      backgroundColor: theme.colors.primarySolid,
     },
     dotText: {
       ...theme.typography.caption,
@@ -49,7 +49,7 @@ export function createStyles(theme: AppTheme) {
       color: theme.colors.accent,
     },
     dotTextCompleted: {
-      color: theme.colors.accentText,
+      color: theme.colors.primaryOnSolid,
     },
     labelGroup: {
       flexShrink: 1,

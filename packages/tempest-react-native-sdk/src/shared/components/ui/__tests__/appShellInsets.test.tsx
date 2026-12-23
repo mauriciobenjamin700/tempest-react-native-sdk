@@ -32,7 +32,7 @@ describe('AppShell, AppBar, and Page insets and layout', () => {
       <AppBar title="Detalhes" showBack onBack={jest.fn()} backIcon="←" tone="primary" />
     );
     const icon = getByText('←');
-    expect(StyleSheet.flatten(icon.props.style).color).toBe(lightTheme.colors.accentText);
+    expect(StyleSheet.flatten(icon.props.style).color).toBe(lightTheme.colors.primaryOnSolid);
   });
 
   test('AppBar centered title shrinks and balances side padding from inner onLayout measurements', async () => {

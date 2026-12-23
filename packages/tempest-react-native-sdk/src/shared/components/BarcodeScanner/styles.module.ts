@@ -27,8 +27,8 @@ export function createStyles(theme: AppTheme) {
       borderColor: theme.colors.border,
     },
     torchOn: {
-      backgroundColor: theme.colors.accent,
-      borderColor: theme.colors.accent,
+      backgroundColor: theme.colors.primarySolid,
+      borderColor: theme.colors.primarySolid,
     },
     pressed: {
       opacity: 0.85,

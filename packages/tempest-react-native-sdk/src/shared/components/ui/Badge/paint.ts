@@ -9,8 +9,8 @@ type ToneColors = { fg: string; tint: string; solid: string; onSolid: string };
 /**
  * Theme colors of one badge tone. `neutral` reads in `textSecondary` on
  * `surfaceSubtle` (the original native look); `primary` uses the accent
- * family; the four statuses use their web-aligned `*Solid` / `*OnSolid`
- * tokens for the solid appearance.
+ * family, with `primarySolid` / `primaryOnSolid` for the solid appearance;
+ * the four statuses use their web-aligned `*Solid` / `*OnSolid` tokens.
  *
  * @param theme Active app theme.
  * @param variant Badge tone.
@@ -22,7 +22,7 @@ function toneColors(theme: AppTheme, variant: BadgeVariant): ToneColors {
     case 'neutral':
       return { fg: c.textSecondary, tint: c.surfaceSubtle, solid: c.textSecondary, onSolid: c.neutralOnSolid };
     case 'primary':
-      return { fg: c.accent, tint: c.accentTint, solid: c.accent, onSolid: c.accentText };
+      return { fg: c.accent, tint: c.accentTint, solid: c.primarySolid, onSolid: c.primaryOnSolid };
     case 'success':
       return { fg: c.success, tint: c.successTint, solid: c.successSolid, onSolid: c.successOnSolid };
     case 'warning':

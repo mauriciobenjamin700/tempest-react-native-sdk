@@ -68,12 +68,12 @@ describe('ConfirmDialog', () => {
     expect(screen.getByRole('button', { name: 'Entendi' })).toBeOnTheScreen();
   });
 
-  it('paints the confirm button with the danger token and renders confirmIcon', async () => {
+  it('paints the confirm button with the danger solid token and renders confirmIcon', async () => {
     await renderDialog({ variant: 'danger', confirmIcon: <Text>icone</Text> });
     const style = StyleSheet.flatten(
       screen.getByRole('button', { name: /Confirmar/ }).props.style
     );
-    expect(style.backgroundColor).toBe(lightTheme.colors.danger);
+    expect(style.backgroundColor).toBe(lightTheme.colors.dangerSolid);
     expect(screen.getByText('icone')).toBeOnTheScreen();
   });
 });

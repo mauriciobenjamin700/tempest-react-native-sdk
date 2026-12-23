@@ -378,7 +378,7 @@ export function ExtendedFab() {
 | `label` | `ReactNode` | — | With it, the FAB becomes extended (icon + text). |
 | `position` | `'bottom-right' \| 'bottom-left' \| 'none'` | `'bottom-right'` | Corner (absolute, relative to the parent) or `'none'` for inline. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 40, 56 or 72 dp, as on the web. Material 3's large FAB is 96 dp: use `style`. |
-| `variant` | `'primary' \| 'surface'` | `'primary'` | `primary` is the `accent` fill with `accentText`; `surface`, the surface fill with `text`. |
+| `variant` | `'primary' \| 'surface'` | `'primary'` | `primary` is the `primarySolid` fill with `primaryOnSolid`; `surface`, the surface fill with `text`. |
 | `disabled` | `boolean` | `false` | Disables the button. |
 | `onPress` | `PressableProps['onPress']` | — | Tap action. |
 | `aria-label` / `accessibilityLabel` | `string` | the `label` text | TalkBack name (`aria-label` wins, as on the web). |
@@ -393,7 +393,7 @@ elevation follow Material 3.
     in development.
 
 !!! tip "Icon colors"
-    Only text icons (`string`/`number`) get the right color (`accentText` in `primary`, `text`
+    Only text icons (`string`/`number`) get the right color (`primaryOnSolid` in `primary`, `text`
     in `surface`). An element (an SVG, for example) is not recolored: give it a contrasting
     color.
 

@@ -21,7 +21,7 @@ export function createStyles(theme: AppTheme) {
       borderRadius: theme.radius.full,
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: theme.colors.accent,
+      backgroundColor: theme.colors.primarySolid,
     },
     pressed: {
       opacity: 0.85,

@@ -46,6 +46,14 @@ The eight web variants and five sizes are here. `success`, `soft`, `outline` and
 complete `primary`, `secondary`, `ghost` and `danger`; `xs` and `xl` extend `sm`, `md` and
 `lg` downwards and upwards:
 
+!!! note "Contrast of the filled variants"
+    `primary`, `danger` and `success` paint their fill with the theme's solid pair
+    (`primarySolid` / `primaryOnSolid`, `dangerSolid` / `dangerOnSolid`,
+    `successSolid` / `successOnSolid`), which clears 4.5:1 (WCAG AA) in light and dark, in
+    the `themePresets` and in `createTheme(mode, { primary })`. In the dark theme the label
+    of these buttons is the near-black `#1f0606`, as on the web. See
+    [Theme and tokens](../modules/theme-tokens.md#solid-fill-with-text-on-top).
+
 ```tsx
 import { View } from 'react-native';
 import { useTheme } from 'tempest-react-native-sdk';

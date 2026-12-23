@@ -86,7 +86,7 @@ São as chaves de `Palette.light` / `Palette.dark`:
 | `textMuted` | `#8A94A6` | `#6E7787` | Placeholder, legenda. |
 | `accent` | `#4F6EF7` | `#6E89FF` | Cor da marca. |
 | `accentTint` | `#EEF2FF` | `#1D2540` | Fundo suave da marca. |
-| `accentText` | `#FFFFFF` | `#FFFFFF` | Texto sobre `accent`. |
+| `accentText` | `#FFFFFF` | `#FFFFFF` | Tinta clara da marca. Texto sobre um preenchimento cheio usa `primaryOnSolid` sobre `primarySolid` (ver abaixo). |
 | `success` / `successTint` | `#15803D` / `#ECFDF3` | `#4ADE80` / `#132A1E` | Sucesso. |
 | `warning` / `warningTint` | `#B45309` / `#FEF7EC` | `#FBBF24` / `#2B2112` | Aviso. |
 | `danger` / `dangerTint` | `#DC2626` / `#FEF2F2` | `#F87171` / `#2D1719` | Erro, destrutivo. |
@@ -114,12 +114,43 @@ Os demais são derivados:
 | Família | Tokens |
 | --- | --- |
 | Neutros | `surface3`, `borderStrong`, `neutralOnSolid` |
-| Marca | `primaryHover`, `primaryActive`, `primarySoftHover`, `primaryOnSoft`, `focusRingColor`, `selectedIndicator` |
+| Marca | `primaryHover`, `primaryActive`, `primarySoftHover`, `primaryOnSoft`, `primarySolid`, `primaryOnSolid`, `focusRingColor`, `selectedIndicator` |
 | Status (`success`, `warning`, `danger`, `info`) | `<status>Fg`, `<status>Bg`, `<status>Border`, `<status>Solid`, `<status>OnSolid`, mais `info`, `infoTint` e `dangerHover` |
 | Gráficos | `chart1` … `chart8`, `chartGrid`, `chartAxis` |
 
 `ThemeColor` é a união de todas essas chaves (`keyof ThemeColors`) — útil para uma prop que
 recebe o nome de um token.
+
+### Preenchimento sólido com texto em cima
+
+Quando um componente pinta texto ou ícone **sobre** uma cor cheia, ele usa um par
+sólido/texto, nunca `accent` + `accentText` ou `danger` + branco:
+
+| Par | Onde aparece | Claro | Escuro |
+| --- | --- | --- | --- |
+| `primarySolid` / `primaryOnSolid` | `Button` `primary`, `FloatingActionButton`, `Badge` `primary` sólido, página atual da `Pagination`, dia selecionado dos calendários, `Checkbox` marcado, `AppBar` `primary` | `#3951d5` / branco (6,34:1) | `#6e89ff` / `#1f0606` (6,15:1) |
+| `dangerSolid` / `dangerOnSolid` | `Button` `danger`, `Badge` `danger` sólido, badges da `BottomNavigation` e `NavigationRail`, botão de parar do `AudioRecorder` | `#b31418` / branco (6,93:1) | `#f87171` / `#1f0606` (6,98:1) |
+
+O `primarySolid` vem da rampa da marca: começa no passo 600 (claro) ou 500 (escuro), como
+os `<status>Solid`, e anda pela rampa até a tinta legível passar 4,5:1 (WCAG AA). A tinta
+(`primaryOnSolid`) é branco ou o quase-preto `#1f0606` (`ON_SOLID_INK`), o que medir mais
+contraste. `createTheme(mode, { primary })` e os `themePresets` derivam o par do mesmo
+jeito, então uma marca clara (amarelo, ciano) ganha tinta escura sozinha.
+
+`accent`, `accentText` e `danger` **não mudaram**: continuam sendo a cor da marca e do
+erro para texto, borda e ícone soltos.
+
+!!! info "Diferença do web"
+    O web pinta o botão primário em `--tempest-primary` e troca o
+    `--tempest-primary-foreground` para tinta escura no tema escuro. O `accent` nativo
+    padrão (`#4F6EF7`) só dá 4,28:1 com branco no claro, por isso o par sólido é um token
+    à parte (`primarySolid` / `primaryOnSolid`). O `dangerSolid` / `dangerOnSolid` tem o
+    mesmo nome e papel do `--tempest-danger-solid` / `--tempest-danger-on-solid`.
+
+!!! warning "Override nativo de `accent`"
+    `createTheme(mode, { colors: { accent } })` não recalcula `primarySolid` /
+    `primaryOnSolid` (como não recalcula `primaryHover`). Para uma marca nova, passe
+    `{ primary }`, que deriva a família inteira; ou sobrescreva o par junto.
 
 !!! warning "`textMuted` não é o `--tempest-text-muted`"
     O `textMuted` nativo é anterior ao alinhamento com o web e corresponde ao
@@ -149,7 +180,7 @@ primeiro e os tokens nativos vencem.
 
 | Opção | Tipo | O que gera |
 | --- | --- | --- |
-| `primary` | `string` (hex) | A família inteira da marca (`primary*`, `focusRingColor`, `selectedIndicator`) com contraste medido contra as superfícies. |
+| `primary` | `string` (hex) | A família inteira da marca (`primary*`, `primarySolid` / `primaryOnSolid`, `focusRingColor`, `selectedIndicator`) com contraste medido contra as superfícies. |
 | `gray` | `string` (hex) | A rampa de neutros: fundo, superfícies, bordas e textos. |
 | `success` / `warning` / `danger` / `info` | `string` (hex) | A família do status (`Fg`, `Bg`, `Border`, `Solid`, `OnSolid`). |
 | `chart` | `string[]` | `theme.chart` e `chart1`…`chart8` (repete em ciclo se tiver menos de 8). |

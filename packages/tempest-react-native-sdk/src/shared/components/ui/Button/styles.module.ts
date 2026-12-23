@@ -61,6 +61,11 @@ export function iconOnlyHitSlop(theme: AppTheme, size: ButtonSize): Insets | und
  * Color of the label, the spinner and of an icon that should match them, for
  * a variant in its resting state.
  *
+ * Filled variants read their `*Solid` / `*OnSolid` pair (`primary`, `danger`,
+ * `success`), so the label clears WCAG AA (4.5:1) over the fill in both
+ * schemes; in the dark scheme that ink is near-black, like the web SDK's
+ * `--tempest-primary-foreground` and `--tempest-danger-on-solid`.
+ *
  * @param theme Active app theme.
  * @param variant Button variant.
  * @returns A color string.
@@ -68,9 +73,9 @@ export function iconOnlyHitSlop(theme: AppTheme, size: ButtonSize): Insets | und
 export function buttonForegroundColor(theme: AppTheme, variant: ButtonVariant): string {
   const { colors } = theme;
   const table: Record<ButtonVariant, string> = {
-    primary: colors.accentText,
+    primary: colors.primaryOnSolid,
     secondary: colors.text,
-    danger: colors.accentText,
+    danger: colors.dangerOnSolid,
     success: colors.successOnSolid,
     ghost: colors.accent,
     soft: colors.primaryOnSoft,
@@ -140,10 +145,10 @@ export function createStyles(theme: AppTheme) {
     labelSize_md: sizes.md.label,
     labelSize_lg: sizes.lg.label,
     labelSize_xl: sizes.xl.label,
-    variant_primary: { backgroundColor: colors.accent, ...theme.shadows.sm },
+    variant_primary: { backgroundColor: colors.primarySolid, ...theme.shadows.sm },
     variant_secondary: { backgroundColor: colors.surfaceSubtle, borderColor: colors.border },
     variant_ghost: { backgroundColor: 'transparent' },
-    variant_danger: { backgroundColor: colors.danger, borderColor: colors.danger, ...theme.shadows.sm },
+    variant_danger: { backgroundColor: colors.dangerSolid, borderColor: colors.dangerSolid, ...theme.shadows.sm },
     variant_success: { backgroundColor: colors.successSolid, borderColor: colors.successSolid, ...theme.shadows.sm },
     variant_soft: { backgroundColor: colors.primarySoft },
     variant_outline: { backgroundColor: 'transparent', borderColor: colors.primary },

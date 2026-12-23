@@ -36,8 +36,8 @@ export function createStyles(theme: AppTheme) {
       justifyContent: 'center',
     },
     pageActive: {
-      backgroundColor: theme.colors.accent,
-      borderColor: theme.colors.accent,
+      backgroundColor: theme.colors.primarySolid,
+      borderColor: theme.colors.primarySolid,
     },
     pagePressed: {
       opacity: 0.7,
@@ -51,7 +51,7 @@ export function createStyles(theme: AppTheme) {
       fontVariant: ['tabular-nums'],
     },
     pageTextActive: {
-      color: theme.colors.accentText,
+      color: theme.colors.primaryOnSolid,
       fontWeight: '600',
     },
     ellipsis: {

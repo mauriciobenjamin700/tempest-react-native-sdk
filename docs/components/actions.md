@@ -47,6 +47,14 @@ As oito variantes e os cinco tamanhos do web estão aqui. `success`, `soft`, `ou
 `link` completam `primary`, `secondary`, `ghost` e `danger`; `xs` e `xl` estendem `sm`,
 `md` e `lg` para baixo e para cima:
 
+!!! note "Contraste das variantes cheias"
+    `primary`, `danger` e `success` pintam o fundo com o par sólido do tema
+    (`primarySolid` / `primaryOnSolid`, `dangerSolid` / `dangerOnSolid`,
+    `successSolid` / `successOnSolid`), que passa 4,5:1 (WCAG AA) no claro e no escuro, nos
+    `themePresets` e em `createTheme(mode, { primary })`. No tema escuro o texto desses
+    botões é o quase-preto `#1f0606`, como no web. Veja
+    [Tema e tokens](../modules/theme-tokens.md#preenchimento-solido-com-texto-em-cima).
+
 ```tsx
 import { View } from 'react-native';
 import { useTheme } from 'tempest-react-native-sdk';
