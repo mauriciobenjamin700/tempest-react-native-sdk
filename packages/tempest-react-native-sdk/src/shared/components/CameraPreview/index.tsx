@@ -55,6 +55,7 @@ export function CameraPreview({
   unavailableDescription,
   labels,
   locale,
+  permissionPrompt,
   style,
   onLightLevel,
   lightMeter,
@@ -75,6 +76,7 @@ export function CameraPreview({
     enableBarcodeScanner,
     barcodeTypes,
     onBarcodeScanned,
+    permissionPrompt,
   });
   const { setCameraRef, isReady, measureLight, handleCameraReady, handleMountError } =
     useCameraCapture({

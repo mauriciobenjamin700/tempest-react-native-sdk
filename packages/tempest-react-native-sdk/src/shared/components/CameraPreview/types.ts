@@ -1,6 +1,7 @@
 import type { ReactNode, Ref } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
+import type { PermissionPromptSetting } from '../../../services/permissions/promptTypes';
 import type { TempestLocale } from '../../../services/i18n/tempestLocale';
 
 import type {
@@ -65,6 +66,12 @@ export type CameraPreviewProps = {
   labels?: Partial<CameraPreviewLabels>;
   /** Language of the built-in texts. Default: the `I18nProvider` locale, else `'pt-BR'`. */
   locale?: TempestLocale;
+  /**
+   * Open the styled pre-permission prompt when the gate's "Permitir" is
+   * pressed, instead of the system dialog directly (`true` or prompt
+   * options; needs a `ModalsProvider`). "Agora não" keeps the gate as is.
+   */
+  permissionPrompt?: PermissionPromptSetting;
   /** Style of the container; give it a size, the preview fills it. */
   style?: StyleProp<ViewStyle>;
   /**

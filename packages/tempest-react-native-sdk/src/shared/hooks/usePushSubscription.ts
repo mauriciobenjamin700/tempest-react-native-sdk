@@ -15,6 +15,19 @@ import {
   type PushToken,
 } from '../../services/push/push-client';
 import { isPushSupported } from '../../services/push/utils';
+import { gateFromSetting } from '../../services/permissions/gate';
+import type { PermissionPromptSetting } from '../../services/permissions/promptTypes';
+import { useOptionalPermissionAsk } from '../components/PermissionPrompt/useOptionalPermissionAsk';
+
+/** Options of {@link UsePushSubscriptionResult.subscribe}. */
+export interface PushSubscribeOptions {
+  /**
+   * Native addition: show the styled pre-permission prompt before the system
+   * dialog (`true` or prompt options). Needs a `ModalsProvider`; "Agora não"
+   * lands on `error` as a `PushPermissionDeniedError` without asking the system.
+   */
+  prompt?: PermissionPromptSetting;
+}
 
 /** What {@link usePushSubscription} returns. */
 export interface UsePushSubscriptionResult {
@@ -33,9 +46,10 @@ export interface UsePushSubscriptionResult {
   /**
    * Ask permission, register the device and call `onSubscribe`. Never
    * rejects: a failure lands on `error` (and `subscribed` stays `false`), so
-   * `onPress={() => void push.subscribe()}` is safe.
+   * `onPress={() => void push.subscribe()}` is safe. Pass `{ prompt: true }`
+   * to show the pre-permission prompt first.
    */
-  subscribe: () => Promise<void>;
+  subscribe: (options?: PushSubscribeOptions) => Promise<void>;
   /**
    * Call `onUnsubscribe` and release the device. Never rejects: a failure
    * lands on `error`; `subscribed` turns `false` whenever the device was
@@ -69,6 +83,7 @@ function toError(error: unknown): Error {
  * @returns Push state and actions.
  */
 export function usePushSubscription(config: PushClientConfig): UsePushSubscriptionResult {
+  const ask = useOptionalPermissionAsk();
   const configRef = useRef<PushClientConfig>(config);
   useEffect(() => {
     configRef.current = config;
@@ -130,20 +145,21 @@ export function usePushSubscription(config: PushClientConfig): UsePushSubscripti
     };
   }, [getClient, supported]);
 
-  const subscribe = useCallback(async () => {
+  const subscribe = useCallback(async (options: PushSubscribeOptions = {}) => {
     if (!supported) return;
     const client = getClient();
     setLoading(true);
     setError(null);
     try {
-      setToken(await client.subscribe());
+      const prompt = gateFromSetting(options.prompt, ask, 'usePushSubscription') ?? undefined;
+      setToken(await client.subscribe({ prompt }));
     } catch (err) {
       setError(toError(err));
     } finally {
       setPermission(await client.getPermission().catch(() => 'denied' as const));
       setLoading(false);
     }
-  }, [getClient, supported]);
+  }, [ask, getClient, supported]);
 
   const unsubscribe = useCallback(async () => {
     if (!supported) return;
