@@ -61,6 +61,7 @@ export {
 export {
   usePushNotificationListeners,
   usePushSubscription,
+  type PushSubscribeOptions,
   type UsePushNotificationListenersOptions,
   type UsePushSubscriptionResult,
 } from './usePushSubscription';

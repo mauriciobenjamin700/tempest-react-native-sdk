@@ -88,6 +88,7 @@ plugins:
                     Formulários: Forms
                     Preferências e storage: Preferences and storage
                     Páginas prontas: Ready-made pages
+                    Pedir permissão com contexto: Asking permission with context
                     APIs de plataforma: Platform APIs
                     Guia avançado: Advanced guide
                     Subpaths e peer dependencies: Subpaths and peer dependencies
@@ -191,6 +192,7 @@ nav:
           - Formulários: tutorial/forms.md
           - Preferências e storage: tutorial/preferences.md
           - Páginas prontas: tutorial/pages.md
+          - Pedir permissão com contexto: tutorial/permission-prompt.md
           - APIs de plataforma: tutorial/platform-apis.md
     - Guia avançado:
           - Subpaths e peer dependencies: advanced/subpaths.md

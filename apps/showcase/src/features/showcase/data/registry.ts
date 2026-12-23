@@ -692,6 +692,21 @@ triggerHaptic('success');`,
     tags: ['screens', 'pages', 'not-found', 'error', 'permission', 'force-update', 'maintenance', 'profile'],
   },
   {
+    slug: 'permission-prompt',
+    name: 'Permission prompt',
+    category: 'Foundations',
+    description:
+      'Pré-pedido estilizado antes do diálogo do sistema: "Agora não" não chama o sistema, concedida resolve sem modal e bloqueada leva aos ajustes. A demo usa um driver simulado.',
+    importPath: 'tempest-react-native-sdk/screens',
+    snippet: `import { PermissionPrompt, usePermissionPrompt } from 'tempest-react-native-sdk/screens';
+
+const { ask } = usePermissionPrompt();
+const status = await ask('camera', { title: 'Escanear o QR', cooldownDays: 7 });
+
+<PermissionPrompt permission="location" presentation="dialog" open={open} onClose={close} onResult={onResult} />`,
+    tags: ['permission', 'prompt', 'soft-ask', 'camera', 'location', 'notifications', 'modal', 'sheet'],
+  },
+  {
     slug: 'live-route-map',
     name: 'Live Route Map',
     category: 'Utils',

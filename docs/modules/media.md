@@ -441,6 +441,13 @@ alguns browsers), aparece um campo com o link para copiar segurando.
     O Android não informa se o usuário desistiu, então `onShare` recebe `'shared'` mesmo
     assim. Detalhes em [`/share`](share.md).
 
+## `AudioRecorder` com pré-pedido
+
+`<AudioRecorder permissionPrompt />` (com um `ModalsProvider`) mostra o modal estilizado
+do SDK no primeiro toque em Gravar, antes do diálogo do sistema. "Agora não" não chama o
+sistema e o gravador volta ao estado inicial; um objeto aceita as opções do prompt. Sem a
+prop, nada muda. Detalhes em [Pedir permissão com contexto](../tutorial/permission-prompt.md).
+
 ## Recapitulando
 
 - Instale só a peer de cada componente que usar; o módulo é carregado na renderização.

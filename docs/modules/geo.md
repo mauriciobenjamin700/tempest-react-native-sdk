@@ -999,6 +999,15 @@ export function LiveOnRoads({ vehicle }: { vehicle: TrackPoint }) {
     Do seu backend: um recorte do OpenStreetMap (ou de tiles vetoriais) serializado como
     `{ nodes, edges }` da região da viagem. O SDK não baixa nada sozinho.
 
+## Pré-pedido de localização
+
+`useGeolocation({ prompt: true })` e `usePositionTracker({ prompt: true })` (com um
+`ModalsProvider`), ou `createPositionTracker({ prompt: ask })` com o `ask` do
+`usePermissionPrompt`, mostram o modal estilizado do SDK antes do diálogo do sistema.
+"Agora não" não chama o sistema e chega como `POSITION_PERMISSION_DENIED`. Um objeto no
+lugar de `true` aceita as opções do prompt (`title`, `rationale`, `presentation`...).
+Sem `prompt`, nada muda. Detalhes em [Pedir permissão com contexto](../tutorial/permission-prompt.md).
+
 ## Recapitulando
 
 - `expo-location` só é carregada quando você lê a posição; as funções puras funcionam sem

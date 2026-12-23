@@ -1,6 +1,10 @@
 import type * as ExpoImagePicker from 'expo-image-picker';
 import { Linking } from 'react-native';
 
+import { askThroughGate } from '../permissions/gate';
+import type { PermissionPromptGate } from '../permissions/promptTypes';
+import type { PermissionKind } from '../permissions/types';
+
 import { CameraCaptureError } from './errors';
 
 import type {
@@ -117,15 +121,39 @@ function buildPickerOptions(
  * `permission-blocked`; a cancelled picker resolves `null`. Only images are
  * picked. `openSettings` uses `Linking.openSettings`.
  *
+ * With `options.prompt` (the `ask` of `usePermissionPrompt`, alone or with
+ * prompt options), every system request (`requestPermission`, and the one a
+ * capture or pick makes) shows the styled pre-permission prompt first; the
+ * system dialog runs only after "Permitir", and "Agora não" leaves the
+ * status as it was (a capture then throws `permission`).
+ *
  * @param loadModule - Returns the `expo-image-picker` module, or `null`. Default: a guarded `require`.
+ * @param options - `prompt`: the pre-permission prompt gate.
  * @returns The adapter.
  *
  * @example
  * const camera = useCamera(createExpoImagePickerAdapter());
+ * const { ask } = usePermissionPrompt();
+ * const prompted = useMemo(() => createExpoImagePickerAdapter(undefined, { prompt: ask }), [ask]);
  */
 export function createExpoImagePickerAdapter(
-  loadModule: () => ImagePickerModule | null = loadImagePicker
+  loadModule: () => ImagePickerModule | null = loadImagePicker,
+  options: { prompt?: PermissionPromptGate } = {}
 ): CameraAdapter {
+  const { prompt } = options;
+
+  async function requestSystem(
+    kind: PermissionKind,
+    get: () => Promise<PermissionLike>,
+    request: () => Promise<PermissionLike>
+  ): Promise<PermissionLike> {
+    if (!prompt) {
+      return request();
+    }
+    await askThroughGate(prompt, kind, { get, request });
+    return get();
+  }
+
   function safeLoad(): ImagePickerModule | null {
     try {
       return loadModule();
@@ -167,7 +195,11 @@ export function createExpoImagePickerAdapter(
         if (!picker) {
           return 'denied';
         }
-        const response = await picker.requestCameraPermissionsAsync();
+        const response = await requestSystem(
+          'camera',
+          () => picker.getCameraPermissionsAsync(),
+          () => picker.requestCameraPermissionsAsync()
+        );
         return mapExpoPermissionStatus(response);
       } catch {
         return 'denied';
@@ -196,7 +228,11 @@ export function createExpoImagePickerAdapter(
             'Camera permission is blocked. Open settings to enable access.'
           );
         }
-        const requested = await picker.requestCameraPermissionsAsync();
+        const requested = await requestSystem(
+          'camera',
+          () => picker.getCameraPermissionsAsync(),
+          () => picker.requestCameraPermissionsAsync()
+        );
         mappedStatus = mapExpoPermissionStatus(requested);
         if (mappedStatus !== 'granted') {
           throw mappedStatus === 'blocked'
@@ -239,8 +275,11 @@ export function createExpoImagePickerAdapter(
             );
           }
           if (typeof picker.requestMediaLibraryPermissionsAsync === 'function') {
-            const requested =
-              await picker.requestMediaLibraryPermissionsAsync();
+            const requested = await requestSystem(
+              'mediaLibrary',
+              () => picker.getMediaLibraryPermissionsAsync(),
+              () => picker.requestMediaLibraryPermissionsAsync()
+            );
             mappedStatus = mapExpoPermissionStatus(requested);
             if (mappedStatus !== 'granted') {
               throw mappedStatus === 'blocked'

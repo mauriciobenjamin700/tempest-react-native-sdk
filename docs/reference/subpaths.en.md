@@ -37,10 +37,10 @@ Each section is one entry point of the package. Import only from the subpath you
 | [`tempest-react-native-sdk/offline`](#tempest-react-native-sdkoffline) | Offline sync and network monitoring. | 31 |
 | [`tempest-react-native-sdk/payments`](#tempest-react-native-sdkpayments) | Payment helpers (card status, Pix countdown). | 14 |
 | [`tempest-react-native-sdk/perf`](#tempest-react-native-sdkperf) | Performance monitor and device profile. | 26 |
-| [`tempest-react-native-sdk/push`](#tempest-react-native-sdkpush) | Push notifications with Expo. | 25 |
+| [`tempest-react-native-sdk/push`](#tempest-react-native-sdkpush) | Push notifications with Expo. | 27 |
 | [`tempest-react-native-sdk/query`](#tempest-react-native-sdkquery) | Built-in query client: `useQuery`, `useMutation`, pagination, keys. | 56 |
 | [`tempest-react-native-sdk/router`](#tempest-react-native-sdkrouter) | Expo Router helpers: `RouteGuard`, `useReturnTo`, `useUrlState`. | 11 |
-| [`tempest-react-native-sdk/screens`](#tempest-react-native-sdkscreens) | Ready-made screens: onboarding, home, settings, profile. | 46 |
+| [`tempest-react-native-sdk/screens`](#tempest-react-native-sdkscreens) | Ready-made screens: onboarding, home, settings, profile. | 60 |
 | [`tempest-react-native-sdk/share`](#tempest-react-native-sdkshare) | Native sharing and clipboard. | 15 |
 | [`tempest-react-native-sdk/speech`](#tempest-react-native-sdkspeech) | Speech synthesis (text-to-speech). | 12 |
 | [`tempest-react-native-sdk/sse`](#tempest-react-native-sdksse) | Server-Sent Events with reconnection. | 15 |
@@ -512,7 +512,7 @@ Push notifications with Expo.
 
 **Functions** (7): `addPushNotificationListener`, `addPushResponseListener`, `configureForegroundNotifications`, `getInitialPushResponse`, `isPushSupported`, `mapPushPermission`, `urlBase64ToUint8Array`
 
-**Types** (11): `ForegroundNotificationBehavior`, `InitialPushResponseOptions`, `PushAndroidChannel`, `PushClientConfig`, `PushErrorCode`, `PushNotification`, `PushNotificationResponse`, `PushPermission`, `PushToken`, `UsePushNotificationListenersOptions`, `UsePushSubscriptionResult`
+**Types** (13): `ForegroundNotificationBehavior`, `InitialPushResponseOptions`, `PushAndroidChannel`, `PushClientConfig`, `PushErrorCode`, `PushNotification`, `PushNotificationResponse`, `PushPermission`, `PushPermissionRequestOptions`, `PushSubscribeOptions`, `PushToken`, `UsePushNotificationListenersOptions`, `UsePushSubscriptionResult`
 
 ## `tempest-react-native-sdk/query`
 
@@ -554,13 +554,15 @@ Ready-made screens: onboarding, home, settings, profile.
 
 **Optional peers needed:** `expo-application`, `expo-audio`, `expo-camera`, `expo-constants`, `expo-location`, `expo-notifications`, `expo-updates`, `react-native-reanimated`, `react-native-worklets`
 
-**Components and classes** (17): `EditProfileModal`, `ErrorPage`, `ForceUpdatePage`, `HomeShellScreen`, `MaintenancePage`, `NotFoundPage`, `OnboardingScreen`, `OnboardingSlide`, `PermissionModuleUnavailableError`, `PermissionPage`, `ProfilePage`, `QuickActionCard`, `SettingsScreen`, `SettingsShellScreen`, `StatusPage`, `StepIndicator`, `UserProfileCard`
+**Components and classes** (18): `EditProfileModal`, `ErrorPage`, `ForceUpdatePage`, `HomeShellScreen`, `MaintenancePage`, `NotFoundPage`, `OnboardingScreen`, `OnboardingSlide`, `PermissionModuleUnavailableError`, `PermissionPage`, `PermissionPrompt`, `ProfilePage`, `QuickActionCard`, `SettingsScreen`, `SettingsShellScreen`, `StatusPage`, `StepIndicator`, `UserProfileCard`
 
-**Hooks** (1): `usePermissionStatus`
+**Hooks** (2): `usePermissionPrompt`, `usePermissionStatus`
 
 **Functions** (1): `compareVersions`
 
-**Types** (27): `EditProfileLabels`, `EditProfileModalProps`, `ErrorPageProps`, `ForceUpdatePageProps`, `HomeQuickAction`, `HomeShellScreenProps`, `MaintenancePageProps`, `NotFoundPageProps`, `OnboardingScreenProps`, `OnboardingSlideProps`, `OnboardingStep`, `PermissionKind`, `PermissionPageProps`, `PermissionState`, `PermissionStatus`, `ProfilePageProps`, `ProfileSection`, `ProfileSectionItem`, `ProfileUser`, `QuickActionCardProps`, `SettingsShellLabels`, `SettingsShellScreenProps`, `StatusPageProps`, `StatusPageTone`, `StepIndicatorProps`, `StoreUrls`, `UserProfileCardProps`
+**Constants** (1): `PERMISSION_PROMPT_DISMISSED_KEY`
+
+**Types** (38): `EditProfileLabels`, `EditProfileModalProps`, `ErrorPageProps`, `ForceUpdatePageProps`, `HomeQuickAction`, `HomeShellScreenProps`, `MaintenancePageProps`, `NotFoundPageProps`, `OnboardingScreenProps`, `OnboardingSlideProps`, `OnboardingStep`, `PermissionAsk`, `PermissionDriver`, `PermissionKind`, `PermissionPageProps`, `PermissionPromptContent`, `PermissionPromptGate`, `PermissionPromptLabels`, `PermissionPromptOptions`, `PermissionPromptOutcome`, `PermissionPromptProps`, `PermissionPromptSetting`, `PermissionState`, `PermissionStatus`, `ProfilePageProps`, `ProfileSection`, `ProfileSectionItem`, `ProfileUser`, `QuickActionCardProps`, `RawPermissionResponse`, `SettingsShellLabels`, `SettingsShellScreenProps`, `StatusPageProps`, `StatusPageTone`, `StepIndicatorProps`, `StoreUrls`, `UsePermissionPromptResult`, `UserProfileCardProps`
 
 ## `tempest-react-native-sdk/share`
 

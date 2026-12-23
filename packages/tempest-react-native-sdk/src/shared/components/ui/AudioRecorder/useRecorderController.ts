@@ -1,6 +1,9 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import { requireExpoAudio } from '../../../../services/media/expoModules';
+import { askThroughGate, gateFromSetting } from '../../../../services/permissions/gate';
+import type { PermissionPromptSetting } from '../../../../services/permissions/promptTypes';
+import { useOptionalPermissionAsk } from '../../PermissionPrompt/useOptionalPermissionAsk';
 
 import { type AudioRecording, meteringToMeterLevel, recordingMimeType } from './recording';
 
@@ -12,13 +15,16 @@ type Options = {
   audioBitsPerSecond?: number;
   onRecorded?: (recording: AudioRecording) => void;
   onError?: (error: unknown) => void;
+  permissionPrompt?: PermissionPromptSetting;
 };
 
 /**
  * Drives `AudioRecorder` on top of `expo-audio`. The microphone permission is
  * asked on the first press of Record, never on mount (a prompt the user did
  * not provoke earns a permanent block); on mount it is only read, so a
- * blocked permission is explained before the user presses anything.
+ * blocked permission is explained before the user presses anything. With
+ * `permissionPrompt`, Record shows the styled pre-permission prompt first;
+ * "Agora não" returns to `idle` (not `denied`) while the OS can still ask.
  *
  * Unmounting mid-recording stops the recorder and switches
  * `allowsRecording` back off; otherwise iOS keeps the session in
@@ -35,8 +41,15 @@ type Options = {
  * calls made synchronously during cleanup. A failing `pause`/`resume` keeps the
  * phase and is reported through `onError`.
  */
-export function useRecorderController({ maxDurationMs, audioBitsPerSecond, onRecorded, onError }: Options) {
+export function useRecorderController({
+  maxDurationMs,
+  audioBitsPerSecond,
+  onRecorded,
+  onError,
+  permissionPrompt,
+}: Options) {
   const audio = requireExpoAudio();
+  const ask = useOptionalPermissionAsk();
   const recorder = audio.useAudioRecorder({
     ...audio.RecordingPresets.HIGH_QUALITY,
     ...(audioBitsPerSecond ? { bitRate: audioBitsPerSecond } : {}),
@@ -69,16 +82,29 @@ export function useRecorderController({ maxDurationMs, audioBitsPerSecond, onRec
       .catch(() => undefined);
   }, [audio]);
 
+  const requestPermission = async (): Promise<boolean> => {
+    const gate = gateFromSetting(permissionPrompt, ask, 'AudioRecorder');
+    if (!gate) {
+      return (await audio.requestRecordingPermissionsAsync()).granted;
+    }
+    const status = await askThroughGate(gate, 'microphone', {
+      get: () => audio.getRecordingPermissionsAsync(),
+      request: () => audio.requestRecordingPermissionsAsync(),
+    });
+    return status === 'granted';
+  };
+
   const begin = async (): Promise<void> => {
     setResult(null);
     setPhase('requesting');
     try {
-      const permission = await audio.requestRecordingPermissionsAsync();
+      const granted = await requestPermission();
       if (unmounted.current) {
         return;
       }
-      if (!permission.granted) {
-        setPhase('denied');
+      if (!granted) {
+        const current = permissionPrompt ? await audio.getRecordingPermissionsAsync() : null;
+        setPhase(current && current.canAskAgain ? 'idle' : 'denied');
         return;
       }
       await audio.setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });

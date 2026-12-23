@@ -632,6 +632,16 @@ turns an empty `bounds` into `boundingBox: null` and an unknown format (or one o
     A Pix QR arrives in `rawValue`; pass it to `parsePixPayload` from `/br` to extract the
     key, amount and payee.
 
+## Camera and photos soft ask
+
+- `<CameraPreview permissionPrompt />` (with a `ModalsProvider`): the gate's button opens
+  the SDK's styled modal instead of the system dialog directly; "Not now" keeps the gate.
+- `createExpoImagePickerAdapter(undefined, { prompt: ask })`, with the `ask` of
+  `usePermissionPrompt`: `requestPermission` and the request a capture or library pick
+  makes go through the modal (`camera` and `mediaLibrary`).
+
+Without the option, nothing changes. Details in [Asking permission with context](../tutorial/permission-prompt.md).
+
 ## Recap
 
 - `expo-camera` for `CameraPreview`, `BarcodeScanner` and `useMediaPermission`;

@@ -1,6 +1,9 @@
 import type * as Location from 'expo-location';
 
+import type { PermissionPromptGate } from '../permissions/promptTypes';
+
 import { haversineKm } from './distance';
+import { requestLocationPermission } from './location-permission';
 import { locationModule } from './location-runtime';
 import {
   type GeolocationErrorCode,
@@ -71,6 +74,13 @@ export interface CreatePositionTrackerOptions {
   onPoint?: (point: TrackPoint) => void;
   /** Called on every error, including a refused permission. */
   onError?: (error: PositionTrackerError) => void;
+  /**
+   * Native addition: show the styled pre-permission prompt before the system
+   * dialog (the `ask` of `usePermissionPrompt`, alone or with prompt options).
+   * "Agora não" is a refused permission ({@link POSITION_PERMISSION_DENIED})
+   * and the system is not asked. Omitted: the system dialog directly.
+   */
+  prompt?: PermissionPromptGate;
   /** Called whenever the status changes. */
   onStatusChange?: (status: TrackerStatus) => void;
 }
@@ -116,6 +126,7 @@ export function createPositionTracker(options: CreatePositionTrackerOptions = {}
     onPoint,
     onError,
     onStatusChange,
+    prompt,
   } = options;
 
   let points: TrackPoint[] = [];
@@ -170,9 +181,9 @@ export function createPositionTracker(options: CreatePositionTrackerOptions = {}
   async function begin(current: number): Promise<void> {
     try {
       const expoLocation = locationModule();
-      const permission = await expoLocation.requestForegroundPermissionsAsync();
+      const granted = await requestLocationPermission(expoLocation, prompt);
       if (current !== session) return;
-      if (!permission.granted) {
+      if (!granted) {
         release();
         fail({ code: POSITION_PERMISSION_DENIED, message: 'Location permission denied.' });
         return;

@@ -9,6 +9,10 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import { askThroughGate, gateFromSetting } from '../../../services/permissions/gate';
+import type { PermissionPromptSetting } from '../../../services/permissions/promptTypes';
+import { useOptionalPermissionAsk } from '../PermissionPrompt/useOptionalPermissionAsk';
+
 import type { CameraFlashMode, NativeCameraViewInstance } from './cameraCapture';
 
 /**
@@ -142,6 +146,7 @@ type UseCameraLifecycleParams = {
   enableBarcodeScanner: boolean;
   barcodeTypes?: string[];
   onBarcodeScanned?: (result: CameraBarcodeResult) => void;
+  permissionPrompt?: PermissionPromptSetting;
 };
 
 type PermissionCheck =
@@ -198,6 +203,8 @@ function canUseCameraModule(mod: ExpoCameraModule | null): boolean {
 
 /**
  * Drives `CameraPreview` availability, permission and AppState lifecycle.
+ * With `permissionPrompt`, `requestPermission` goes through the styled
+ * pre-permission prompt and re-reads the status once it closes.
  *
  * Availability starts from the module shape (`canUseCameraModule`), and
  * `refreshPermission` splits the async read (`checkPermission`) from the
@@ -213,7 +220,9 @@ export function useCameraLifecycle({
   enableBarcodeScanner,
   barcodeTypes,
   onBarcodeScanned,
+  permissionPrompt,
 }: UseCameraLifecycleParams) {
+  const ask = useOptionalPermissionAsk();
   const [cameraModule] = useState<ExpoCameraModule | null>(() => loadExpoCamera());
   const [isAvailable, setIsAvailable] = useState<boolean>(() =>
     canUseCameraModule(cameraModule)
@@ -293,6 +302,18 @@ export function useCameraLifecycle({
       return;
     }
 
+    if (permissionPrompt && methods.getAsync) {
+      const { getAsync, requestAsync } = methods;
+      try {
+        const gate = gateFromSetting(permissionPrompt, ask, 'CameraPreview');
+        if (gate) await askThroughGate(gate, 'camera', { get: getAsync, request: requestAsync });
+      } catch (error) {
+        if (__DEV__) console.warn('[CameraPreview] The permission prompt failed.', error);
+      }
+      await refreshPermission();
+      return;
+    }
+
     try {
       const response = await methods.requestAsync();
       if (mountedRef.current) {
@@ -303,7 +324,7 @@ export function useCameraLifecycle({
         setPermissionStatus('denied');
       }
     }
-  }, [cameraModule]);
+  }, [ask, cameraModule, permissionPrompt, refreshPermission]);
 
   const openSettings = useCallback(async () => {
     try {

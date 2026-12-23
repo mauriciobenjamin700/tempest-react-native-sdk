@@ -8,7 +8,8 @@ theme and safe area. You only wire your domain actions and data. 🧩
 | `StatusPage` | Shared shell for custom status screens (offline, suspended account) | — |
 | `NotFoundPage` | Unmatched route (`src/app/+not-found.tsx`) | — |
 | `ErrorPage` | `ErrorBoundary` fallback or HTTP error (`500`/`503`) | `expo-clipboard` (required at root) |
-| `PermissionPage` / `usePermissionStatus` | Camera, microphone, location and notifications | `expo-camera`, `expo-audio`, `expo-location`, `expo-notifications` (only the one you use) |
+| `PermissionPage` / `usePermissionStatus` | Camera, microphone, location, notifications and photos (`mediaLibrary`) | `expo-camera`, `expo-audio`, `expo-location`, `expo-notifications`, `expo-image-picker` (only the one you use) |
+| `PermissionPrompt` / `usePermissionPrompt` | Styled soft ask before the system dialog; see [Asking permission with context](permission-prompt.md) | the same as `PermissionPage` |
 | `ForceUpdatePage` | Outdated binary or OTA update | `expo-application`, `expo-updates` |
 | `MaintenancePage` | Maintenance window with ETA | — |
 | `ProfilePage` | User profile with avatar, sections and sign-out | — |
@@ -63,6 +64,10 @@ export default function ScannerScreen() {
 When a permission is permanently denied (`canAskAgain: false`), the button switches to
 "Open settings" (`Linking.openSettings()`). Returning to the app (`AppState` `active`)
 automatically refreshes `usePermissionStatus`.
+
+!!! tip "Ask in a modal, without replacing the screen"
+    To ask in the middle of a flow (a "Scan" button, turning on alerts), use the soft ask:
+    [Asking permission with context](permission-prompt.md).
 
 ## 4. Force update and maintenance
 

@@ -631,6 +631,17 @@ transforma um `bounds` vazio em `boundingBox: null` e um formato desconhecido (o
     Um QR Pix chega em `rawValue`; passe-o para o `parsePixPayload` de `/br` para extrair
     chave, valor e beneficiário.
 
+## Pré-pedido de câmera e fotos
+
+- `<CameraPreview permissionPrompt />` (com um `ModalsProvider`): o botão do portão abre
+  o modal estilizado do SDK em vez do diálogo do sistema direto; "Agora não" mantém o
+  portão.
+- `createExpoImagePickerAdapter(undefined, { prompt: ask })`, com o `ask` do
+  `usePermissionPrompt`: `requestPermission` e o pedido que uma captura ou escolha na
+  galeria fazem passam pelo modal (`camera` e `mediaLibrary`).
+
+Sem a opção, nada muda. Detalhes em [Pedir permissão com contexto](../tutorial/permission-prompt.md).
+
 ## Recapitulando
 
 - `expo-camera` para `CameraPreview`, `BarcodeScanner` e `useMediaPermission`;

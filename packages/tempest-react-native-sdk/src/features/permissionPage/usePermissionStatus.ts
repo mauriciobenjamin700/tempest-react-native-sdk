@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
-import { loadPermissionDriver, normalizePermissionResponse } from './runtime';
+import { loadPermissionDriver, normalizePermissionResponse } from '../../services/permissions/runtime';
 import type { PermissionKind, PermissionState, PermissionStatus } from './types';
 
 /**
- * Tracks and requests a system permission (`camera`, `microphone`, `location`
- * or `notifications`), re-checking whenever the app returns to the foreground.
+ * Tracks and requests a system permission (`camera`, `microphone`, `location`,
+ * `notifications` or `mediaLibrary`), re-checking whenever the app returns to the foreground.
  *
  * The underlying Expo module is loaded lazily so apps only need the peer for
  * the permission they actually use.

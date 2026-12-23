@@ -8,7 +8,8 @@ O subpath `tempest-react-native-sdk/screens` reúne telas completas que seguem o
 | `StatusPage` | Casca compartilhada para telas de estado próprias (ex.: offline, conta suspensa) | — |
 | `NotFoundPage` | Rota inexistente (`src/app/+not-found.tsx`) | — |
 | `ErrorPage` | Fallback de `ErrorBoundary` ou erro HTTP (`500`/`503`) | `expo-clipboard` (já obrigatório na raiz) |
-| `PermissionPage` / `usePermissionStatus` | Câmera, microfone, localização e notificações | `expo-camera`, `expo-audio`, `expo-location`, `expo-notifications` (só o da permissão usada) |
+| `PermissionPage` / `usePermissionStatus` | Câmera, microfone, localização, notificações e fotos (`mediaLibrary`) | `expo-camera`, `expo-audio`, `expo-location`, `expo-notifications`, `expo-image-picker` (só o da permissão usada) |
+| `PermissionPrompt` / `usePermissionPrompt` | Pré-pedido estilizado antes do diálogo do sistema; veja [Pedir permissão com contexto](permission-prompt.md) | as mesmas do `PermissionPage` |
 | `ForceUpdatePage` | Binário antigo ou atualização OTA | `expo-application`, `expo-updates` |
 | `MaintenancePage` | Serviço em manutenção com previsão de volta | — |
 | `ProfilePage` | Perfil do usuário com avatar, seções e sair | — |
@@ -63,6 +64,10 @@ export default function ScannerScreen() {
 Quando a permissão é negada de forma permanente (`canAskAgain: false`), o botão muda para
 "Abrir ajustes" (`Linking.openSettings()`). Ao voltar para o app (`AppState` `active`), o
 hook `usePermissionStatus` revalida automaticamente.
+
+!!! tip "Pedir num modal, sem trocar a tela"
+    Para pedir a permissão no meio de um fluxo (um botão "Escanear", ativar avisos), use o
+    pré-pedido: [Pedir permissão com contexto](permission-prompt.md).
 
 ## 4. Atualização obrigatória e manutenção
 
