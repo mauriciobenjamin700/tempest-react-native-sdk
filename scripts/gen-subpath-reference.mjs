@@ -115,7 +115,7 @@ const DESCRIPTIONS = {
   icons: ['Registro de ícones sob demanda e mapeamento de Material Symbols.', 'On-demand icon registry and Material Symbols mapping.'],
   imaging: ['Redimensionar, recortar, girar e comprimir imagens.', 'Resize, crop, rotate and compress images.'],
   ios: ['APIs só do iOS: controles SwiftUI, sheet nativo com detents, Liquid Glass, SF Symbols, haptics.', 'iOS-only APIs: SwiftUI controls, native sheet with detents, Liquid Glass, SF Symbols, haptics.'],
-  layouts: ['Layouts de app: `AppTabs`, `ScreenLayout`, `BootScreen`.', 'App layouts: `AppTabs`, `ScreenLayout`, `BootScreen`.'],
+  layouts: ['Layouts de app: `AppTabs`, `ScreenLayout`, `KeyboardAwareScreen`, `BootScreen`.', 'App layouts: `AppTabs`, `ScreenLayout`, `KeyboardAwareScreen`, `BootScreen`.'],
   logger: ['Logger estruturado com sinks.', 'Structured logger with sinks.'],
   oauth: ['Callback de OAuth (leitura e troca de código).', 'OAuth callback (read params and exchange the code).'],
   offline: ['Sincronização offline e monitoramento de rede.', 'Offline sync and network monitoring.'],
