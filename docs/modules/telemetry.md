@@ -310,27 +310,43 @@ const { code, message } = describeAppError(
 `track` não fazem nada: o backend tira o usuário do token e a rota guarda erros, não
 eventos de produto.
 
-!!! tip "Erros para o backend e eventos para o PostHog"
-    O provider aceita um adapter só. Para mandar os dois, junte-os num adapter seu:
+### Mais de um destino: `combineTelemetryAdapters`
+
+O provider aceita um adapter só. Para mandar erros ao backend **e** eventos ao PostHog,
+junte os adapters com `combineTelemetryAdapters`:
 
 ```tsx
-import type { TelemetryAdapter } from 'tempest-react-native-sdk/telemetry';
+import type { ReactNode } from 'react';
 
-export function combineAdapters(...adapters: TelemetryAdapter[]): TelemetryAdapter {
-  return {
-    init: async () => {
-      await Promise.all(adapters.map((adapter) => adapter.init?.()));
-    },
-    identify: (user) => adapters.forEach((adapter) => adapter.identify(user)),
-    track: (event) => adapters.forEach((adapter) => adapter.track(event)),
-    captureException: (error, context) =>
-      adapters.forEach((adapter) => adapter.captureException(error, context)),
-    flush: async () => {
-      await Promise.all(adapters.map((adapter) => adapter.flush?.()));
-    },
-  };
+import PostHog from 'posthog-react-native';
+
+import {
+  combineTelemetryAdapters,
+  createAppErrorReporter,
+  createAppErrorTelemetryAdapter,
+  createPostHogTelemetryAdapter,
+  TelemetryProvider,
+} from 'tempest-react-native-sdk/telemetry';
+
+const posthog = new PostHog(process.env.EXPO_PUBLIC_POSTHOG_KEY ?? '');
+const reporter = createAppErrorReporter({
+  endpoint: `${process.env.EXPO_PUBLIC_API_URL}/api/app-errors`,
+});
+
+const adapter = combineTelemetryAdapters(
+  createAppErrorTelemetryAdapter({ reporter }),
+  createPostHogTelemetryAdapter({ posthog })
+);
+
+export function Telemetry({ children }: { children: ReactNode }) {
+  return <TelemetryProvider adapter={adapter}>{children}</TelemetryProvider>;
 }
 ```
+
+Cada chamada vai para todos os adapters, na ordem dada. Um adapter que lança (ou cujo
+`init`/`flush` rejeita) não impede os outros nem chega a quem chamou; em
+desenvolvimento a falha aparece num `console.warn`. `init` e `flush` rodam em paralelo e
+resolvem quando todos terminam.
 
 ## Ligando ao `ErrorBoundary`
 
@@ -369,4 +385,5 @@ Monte o `ReportedBoundary` **dentro** do `TelemetryProvider`. Veja
 - O token só acompanha o relato criado sob ele; `foreignReports: 'drop'` exige
   `getPrincipal`; `clear()` no logout.
 - `createDeviceFacts` com `storage` mantém o `device_id` entre aberturas.
+- Vários destinos num provider só: `combineTelemetryAdapters(...adapters)`.
 - Para logs técnicos, use o [logger](logger.md).

@@ -310,27 +310,43 @@ no `user_id`, which the backend takes from the token.
 `identify` and `track` do nothing: the backend takes the user from the token and the route
 stores errors, not product events.
 
-!!! tip "Errors to the backend and events to PostHog"
-    The provider takes a single adapter. To send to both, merge them in your own adapter:
+### More than one destination: `combineTelemetryAdapters`
+
+The provider takes a single adapter. To send errors to the backend **and** events to
+PostHog, join the adapters with `combineTelemetryAdapters`:
 
 ```tsx
-import type { TelemetryAdapter } from 'tempest-react-native-sdk/telemetry';
+import type { ReactNode } from 'react';
 
-export function combineAdapters(...adapters: TelemetryAdapter[]): TelemetryAdapter {
-  return {
-    init: async () => {
-      await Promise.all(adapters.map((adapter) => adapter.init?.()));
-    },
-    identify: (user) => adapters.forEach((adapter) => adapter.identify(user)),
-    track: (event) => adapters.forEach((adapter) => adapter.track(event)),
-    captureException: (error, context) =>
-      adapters.forEach((adapter) => adapter.captureException(error, context)),
-    flush: async () => {
-      await Promise.all(adapters.map((adapter) => adapter.flush?.()));
-    },
-  };
+import PostHog from 'posthog-react-native';
+
+import {
+  combineTelemetryAdapters,
+  createAppErrorReporter,
+  createAppErrorTelemetryAdapter,
+  createPostHogTelemetryAdapter,
+  TelemetryProvider,
+} from 'tempest-react-native-sdk/telemetry';
+
+const posthog = new PostHog(process.env.EXPO_PUBLIC_POSTHOG_KEY ?? '');
+const reporter = createAppErrorReporter({
+  endpoint: `${process.env.EXPO_PUBLIC_API_URL}/api/app-errors`,
+});
+
+const adapter = combineTelemetryAdapters(
+  createAppErrorTelemetryAdapter({ reporter }),
+  createPostHogTelemetryAdapter({ posthog })
+);
+
+export function Telemetry({ children }: { children: ReactNode }) {
+  return <TelemetryProvider adapter={adapter}>{children}</TelemetryProvider>;
 }
 ```
+
+Every call goes to every adapter, in the order given. An adapter that throws (or whose
+`init`/`flush` rejects) does not stop the others and does not reach the caller; in
+development the failure shows up in a `console.warn`. `init` and `flush` run in
+parallel and resolve once all of them settle.
 
 ## Wiring it to `ErrorBoundary`
 
@@ -369,4 +385,5 @@ Mount `ReportedBoundary` **inside** `TelemetryProvider`. See
 - The token only travels with a report raised under it; `foreignReports: 'drop'` needs
   `getPrincipal`; call `clear()` on logout.
 - `createDeviceFacts` with `storage` keeps the `device_id` across launches.
+- Several destinations in one provider: `combineTelemetryAdapters(...adapters)`.
 - For technical logs, use the [logger](logger.md).
