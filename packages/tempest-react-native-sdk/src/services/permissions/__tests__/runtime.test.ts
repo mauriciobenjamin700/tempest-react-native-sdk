@@ -22,6 +22,15 @@ describe('permission runtime', () => {
     expect(() => loadPermissionDriver('location')).toThrow(/expo-location/);
   });
 
+  it('counts iOS provisional notification authorization as granted, like the push client', () => {
+    expect(
+      normalizePermissionResponse({ status: 'undetermined', granted: false, canAskAgain: true, ios: { status: 3 } })
+    ).toEqual({ status: 'granted', canAskAgain: true });
+    expect(
+      normalizePermissionResponse({ status: 'undetermined', granted: false, canAskAgain: true, ios: { status: 0 } })
+    ).toEqual({ status: 'undetermined', canAskAgain: true });
+  });
+
   it('normalizes a permanent denial', () => {
     expect(normalizePermissionResponse({ status: 'denied', canAskAgain: false })).toEqual({
       status: 'denied',

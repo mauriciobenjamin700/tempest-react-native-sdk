@@ -14,6 +14,8 @@ export type RawPermissionResponse = {
   status?: string;
   granted?: boolean;
   canAskAgain?: boolean;
+  /** iOS detail of the module; for `expo-notifications` its `status` is the `IosAuthorizationStatus`. */
+  ios?: object;
 };
 
 /**

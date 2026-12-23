@@ -193,6 +193,10 @@ const position = useGeolocation({ prompt: true });
     `ExpoPushClient` creates the notification channel **before** the system dialog, also
     with the soft ask on: on Android 13+ the dialog does not show without a channel.
 
+!!! note "Provisional push on iOS"
+    iOS provisional notification authorization (quiet delivery to Notification Center, no
+    dialog) counts as granted, as in `ExpoPushClient`: the soft ask does not show.
+
 ## Custom driver
 
 `driver` replaces the system read and request. Use it to run a step before the dialog, for
