@@ -408,9 +408,9 @@ export function RideShare() {
 | `text` | `string` | — | Message; `url` is appended unless the text contains it. |
 | `labels` | `Partial<{ native, whatsapp }>` | "Compartilhar" / "Compartilhar no WhatsApp" (`tempest.share.*`) | Texts. |
 | `locale` | `TempestLocale` | the `I18nProvider` language, else `'pt-BR'` | Language of the default texts. English for `en`/`en-*`, pt-BR otherwise; skips the catalog keys. |
-| `variant` | `'primary' \| 'secondary' \| 'ghost'` | `'secondary'` | Button variant. |
-| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Size. |
-| `iconOnly` | `boolean` | `false` | Icon only; the label becomes the accessible name. |
+| `variant` | `ButtonVariant` | `'secondary'` | `Button` variant (all eight, `primary` to `link`). |
+| `size` | `ButtonSize` | `'md'` | `Button` size (`xs` to `xl`). |
+| `iconOnly` | `boolean` | `false` | Icon only, in the `Button` `iconOnly` square (touch target of at least 44×44); the label becomes the accessible name. |
 | `fullWidth` | `boolean` | `false` | Takes the full width. |
 | `onShare` | `(outcome: ShareOutcome) => void` | — | Sheet outcome (never on the `wa.me` path). |
 | `style` | `StyleProp<ViewStyle>` | — | Style. |
@@ -436,8 +436,8 @@ browsers), a field with the link appears for a long-press copy.
 !!! info "Difference from the web"
     `imageUrl` and `imageFileName` do not exist: React Native's `Share` only carries text,
     and attaching a remote image would need a file-system module. WhatsApp builds the
-    preview card from the link's Open Graph tags. `variant` uses the native `Button`
-    variants (`'secondary'` stands in for the web `'outline'`).
+    preview card from the link's Open Graph tags. The default `variant` is `'secondary'`,
+    where the web uses `'outline'`.
 
 !!! warning "On Android, `'shared'` means: the sheet opened"
     Android does not report whether the user gave up, so `onShare` gets `'shared'` anyway.

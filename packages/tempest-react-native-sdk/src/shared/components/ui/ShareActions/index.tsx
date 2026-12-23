@@ -6,8 +6,9 @@ import { useTheme } from '../../../hooks/useTheme';
 
 import { Button, type ButtonSize, type ButtonVariant } from '../Button';
 import { MediaIcon } from '../internal/MediaIcon';
+import { buttonForegroundColor } from '../Button/styles.module';
 import type { TempestLocale } from '../../../../services/i18n/tempestLocale';
-import { shareIconColor, type ShareTexts, useShareTexts } from '../ShareButton/shareLabels';
+import { type ShareTexts, useShareTexts } from '../ShareButton/shareLabels';
 import { createStyles } from './styles.module';
 import { useCopyState } from './useCopyState';
 
@@ -79,7 +80,7 @@ export function ShareActions({
   const theme = useTheme();
   const label = useShareTexts(locale, labels);
   const copy = useCopyState(url, onCopy);
-  const color = shareIconColor(theme, variant);
+  const color = buttonForegroundColor(theme, variant);
   const common = { variant, size } as const;
 
   const buttons = actions.map((action) => {

@@ -69,6 +69,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `POSITION_TIMEOUT` and the `GeolocationErrorCode` type (`1 | 2 | 3`) in `tempest-react-native-sdk/geo`, shared by `GeolocationError.code` and `PositionTrackerError.code`. (#98)
 - `permission-blocked` in `CameraCaptureErrorCode` (`tempest-react-native-sdk/camera`), for a permission only the system settings can grant. (#98)
 - `check:sdk-boundary` fails on a top-level value import of `onnxruntime-react-native`, `react-native-webrtc`, `expo-location` or `expo-network`. (#98)
+- `Button` in `tempest-react-native-sdk/ui` reaches the web SDK's surface: variants `success`, `soft`, `outline` and `link` (`ButtonVariant` widens to the web's eight), sizes `xs` and `xl` (`ButtonSize` widens to five), `pill`, `iconOnly` (a square showing only the icons, named by `aria-label`, `accessibilityLabel` or `label`, with a `hitSlop` bringing `xs`/`sm` to a 44×44 touch target) and `href` (`accessibilityRole="link"`; an app route goes through Expo Router's `router.push`, an `http:`/`https:`/`mailto:`/`tel:`/`sms:` URL through `Linking.openURL`, `onPress` runs first and can cancel with `event.preventDefault()`, and any other scheme renders a disabled link). `primary`, `secondary`, `ghost`, `danger` and `sm`/`md`/`lg` look as before. (#108)
 
 ### Changed
 
@@ -104,6 +105,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `compressToTarget` encodes a PNG once (`attempts: 1`) instead of running the quality search, which PNG ignores. (#98)
 - Exported types that duplicated another are now aliases of it, with the same shape: `ChatMessageAction` (`/ui`) of `ContextMenuItem`, `SyncStatusBadgeTone` (`/ui`) of `SyncTone` (`/offline`), and the `ShareOutcome` of `/media` and `/ui` is the one of `/share`. (#99)
 - `/share` and `/media` export the same `shareText` function, `isNativeShareAvailable` (`/media`) is the same function as `isShareSupported` (`/share`), and `formatDuration` of `/audio` is the one of `/media`; the rules did not change. (#99)
+- `ShareButton` with `iconOnly` renders the `Button` `iconOnly` square, so it takes every `Button` variant and size and its side matches a text `Button` of the same size (38/46/54 points for `sm`/`md`/`lg`, was 32/40/48), with `sm` getting a 44×44 touch target. (#108)
 
 ### Deprecated
 
