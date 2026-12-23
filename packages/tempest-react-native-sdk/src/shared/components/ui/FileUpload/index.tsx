@@ -13,6 +13,7 @@ import { createStyles } from './styles.module';
 
 export { createUploadFormData } from './files';
 export type { FileUploadFile, FileUploadRejection };
+export type { UploadFileInput } from '../../../../services/media/uploadPart';
 
 /**
  * Props of {@link FileUpload}. Mirrors the web SDK `FileUploadProps`.

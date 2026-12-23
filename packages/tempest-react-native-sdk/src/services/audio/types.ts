@@ -18,8 +18,8 @@ export interface MicrophoneStream {
 export interface AudioRecording {
   /**
    * Local file URI of the audio (`file://…` on native, a `blob:` URL on web).
-   * Native divergence: the web SDK hands back a `Blob`; upload this URI with
-   * `FormData` (`{ uri, name, type: mimeType }`) instead.
+   * Native divergence: the web SDK hands back a `Blob`; upload the recording
+   * with `createUploadFormData([recording])` from `/media` instead.
    */
   uri: string;
   /** Container produced: `audio/mp4` (`.m4a`) on native, `audio/webm` on web. */

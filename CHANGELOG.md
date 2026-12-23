@@ -6,6 +6,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 
 ### Added
 
+- `createUploadFormData` in `tempest-react-native-sdk/media` takes any `UploadFileInput` (`{ uri, name?, mimeType?, file? }`), so recordings (`AudioRecording`), photos (`CameraPicture`) and image-picker assets go as is: a missing `name` comes from the `uri` (plus the type's extension, `upload-<n>.<ext>` for `blob:`/`data:`) and a missing `mimeType` from the extension. New `UploadFileInput` type. (#100)
 - `combineTelemetryAdapters(...adapters)` in `tempest-react-native-sdk/telemetry`: one `TelemetryAdapter` that fans every call out to several, where a throwing or rejecting adapter does not stop the others (logged with `console.warn` in development). (#100)
 - `getInitialPushResponse({ clear? })` (with `InitialPushResponseOptions`) in `tempest-react-native-sdk/push`, resolving the notification tap that opened the app, and `includeInitialResponse` on `usePushNotificationListeners`, which hands that tap to `onResponse` once on mount. (#100)
 - `PeerMesh.sendData(peerId, data)`, `PeerMesh.broadcast(data)` and `PeerMesh.onData(listener)` in `tempest-react-native-sdk/webrtc`, over one shared data channel per link (the bootstrap channel the offerer already opens, adopted by the answerer), queuing up to `MESH_DATA_QUEUE_LIMIT` messages until it opens; `removePeer` and `stop()` now close every data channel of the link. New `MeshData` and `MeshDataListener` types. (#100)

@@ -96,6 +96,24 @@ describe('createUploadFormData', () => {
     append.mockRestore();
   });
 
+  test('names recordings and photos that come without a name', () => {
+    const append = jest.spyOn(FormData.prototype, 'append');
+    const recording = { uri: 'file:///cache/rec-1.m4a', mimeType: 'audio/mp4', durationMs: 1200 };
+    const photo = { uri: 'file:///cache/Camera/photo.jpg', width: 10, height: 10 };
+    createUploadFormData([recording, photo]);
+    expect(append).toHaveBeenNthCalledWith(1, 'file', {
+      uri: 'file:///cache/rec-1.m4a',
+      name: 'rec-1.m4a',
+      type: 'audio/mp4',
+    });
+    expect(append).toHaveBeenNthCalledWith(2, 'file', {
+      uri: 'file:///cache/Camera/photo.jpg',
+      name: 'photo.jpg',
+      type: 'image/jpeg',
+    });
+    append.mockRestore();
+  });
+
   test('appends the browser File on web', () => {
     const original = Platform.OS;
     Object.defineProperty(Platform, 'OS', { value: 'web', configurable: true });
