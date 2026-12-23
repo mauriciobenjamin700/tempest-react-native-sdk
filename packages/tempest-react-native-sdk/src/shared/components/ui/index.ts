@@ -219,6 +219,7 @@ export {
 export {
   AuthForm,
   authEmail,
+  authObject,
   authPassword,
   createAuthFields,
   createAuthSchemas,

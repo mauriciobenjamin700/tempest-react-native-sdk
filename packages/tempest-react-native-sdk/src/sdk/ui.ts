@@ -198,6 +198,7 @@ export { type AIChatProps } from '../shared/components/ui/AIChat/types';
 export { AuthForm } from '../shared/components/ui/AuthForm/AuthForm';
 export {
   authEmail,
+  authObject,
   authPassword,
   createAuthSchemas,
   forgotPasswordSchema,

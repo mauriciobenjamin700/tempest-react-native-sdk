@@ -136,7 +136,18 @@ export async function examples(id: number): Promise<void> {
 }
 ```
 
-Per-request options:
+Per-request options (`RequestOptions`, exported by `/http` along with `RetryOptions`, so
+a helper of yours is typed without copying the shape):
+
+```tsx
+import { createApiClient, type RequestOptions } from 'tempest-react-native-sdk/http';
+
+const api = createApiClient({ baseURL: 'https://api.example.com' });
+
+export function getWithTenant<T>(path: string, tenant: string, options: RequestOptions = {}): Promise<T> {
+  return api.get<T>(path, { ...options, headers: { ...options.headers, 'X-Tenant': tenant } });
+}
+```
 
 | Option | Type | Description |
 | --- | --- | --- |

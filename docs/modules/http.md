@@ -136,7 +136,18 @@ export async function examples(id: number): Promise<void> {
 }
 ```
 
-As opções por requisição:
+As opções por requisição (`RequestOptions`, exportado pelo `/http` junto com o
+`RetryOptions`, para tipar um helper seu sem copiar o formato):
+
+```tsx
+import { createApiClient, type RequestOptions } from 'tempest-react-native-sdk/http';
+
+const api = createApiClient({ baseURL: 'https://api.exemplo.com' });
+
+export function getWithTenant<T>(path: string, tenant: string, options: RequestOptions = {}): Promise<T> {
+  return api.get<T>(path, { ...options, headers: { ...options.headers, 'X-Tenant': tenant } });
+}
+```
 
 | Opção | Tipo | Descrição |
 | --- | --- | --- |

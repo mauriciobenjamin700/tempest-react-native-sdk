@@ -20,13 +20,14 @@ export {
   TempestApiError,
 } from '../services/http/errors';
 export { parseResponse } from '../services/http/parseResponse';
-export { retry } from '../services/http/retry';
+export { retry, type RetryOptions } from '../services/http/retry';
 export {
   type ApiClient,
   type ApiClientConfig,
   type ApiClientLogger,
   type ApiError,
   type RequestAuthContext,
+  type RequestOptions,
 } from '../services/http/types';
 export {
   createLocalUploadStorage,
