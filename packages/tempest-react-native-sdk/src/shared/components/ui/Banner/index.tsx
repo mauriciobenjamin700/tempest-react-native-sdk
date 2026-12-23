@@ -17,7 +17,10 @@ import { type TempestLocale, useTempestText } from '../../../../services/i18n/us
 import { getAlertToneStyles } from '../Alert/styles.module';
 import { createStyles } from './styles.module';
 
-export type BannerVariant = 'info' | 'success' | 'warning' | 'danger';
+/**
+ * Tone of a {@link Banner}. `'error'` is an alias of `'danger'`, the canonical name, and paints the same.
+ */
+export type BannerVariant = 'info' | 'success' | 'warning' | 'danger' | 'error';
 
 /**
  * Props of {@link Banner}. Mirrors the web SDK `BannerProps`.
@@ -27,7 +30,7 @@ export type BannerVariant = 'info' | 'success' | 'warning' | 'danger';
  * web SDK names the dismiss button only from the catalog).
  */
 export type BannerProps = Omit<ViewProps, 'style' | 'children'> & {
-  /** Visual variant. Default `"info"`. */
+  /** Visual variant. Default `"info"`; `'error'` is an alias of `'danger'`. */
   variant?: BannerVariant;
   /** Optional leading icon. Text content (including interpolation) is wrapped in a themed `Text`. */
   icon?: ReactNode;

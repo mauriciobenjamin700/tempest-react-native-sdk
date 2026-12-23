@@ -70,6 +70,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `permission-blocked` in `CameraCaptureErrorCode` (`tempest-react-native-sdk/camera`), for a permission only the system settings can grant. (#98)
 - `check:sdk-boundary` fails on a top-level value import of `onnxruntime-react-native`, `react-native-webrtc`, `expo-location` or `expo-network`. (#98)
 - `MissingProviderError` exported from `tempest-react-native-sdk`, `/android`, `/data`, `/feature-flags`, `/hooks`, `/i18n` and `/query` (besides `/ui`), and an optional third `message` argument on its constructor. (#108)
+- **Breaking:** `'error'` accepted as an alias of `'danger'` (the canonical name), with the same paint, by the `variant` of `Alert`, `Banner`, `Tag` and `Progress` in `tempest-react-native-sdk/ui` (`AlertVariant`, `BannerVariant`, `TagVariant` and `ProgressVariant` gain `'error'`), mirroring `ToastVariant`, which accepts `'danger'` for `'error'`. Type-level only: an exhaustive `Record<BannerVariant, …>` (or of the other three) in an app needs an `error` entry. (#108)
 
 ### Changed
 

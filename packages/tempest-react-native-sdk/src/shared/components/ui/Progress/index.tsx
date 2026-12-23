@@ -8,7 +8,10 @@ import { accessibleRange } from './accessibleRange';
 import { createStyles } from './styles.module';
 import { useIndeterminateLoop } from './useIndeterminateLoop';
 
-export type ProgressVariant = 'primary' | 'success' | 'warning' | 'danger';
+/**
+ * Fill color of a {@link Progress}. `'error'` is an alias of `'danger'`, the canonical name, and paints the same.
+ */
+export type ProgressVariant = 'primary' | 'success' | 'warning' | 'danger' | 'error';
 
 /**
  * Props of {@link Progress}. Mirrors the web SDK `ProgressProps`.
@@ -22,7 +25,7 @@ export type ProgressProps = {
   value?: number;
   /** Upper bound of `value`. Default `100`. A non-positive `max` renders an empty bar. */
   max?: number;
-  /** Fill color. Default `"primary"`. */
+  /** Fill color. Default `"primary"`; `'error'` is an alias of `'danger'`. */
   variant?: ProgressVariant;
   /** Show an animated indeterminate bar. Default `false`. */
   indeterminate?: boolean;
@@ -108,7 +111,7 @@ export function Progress({
         onLayout={loop.onTrackLayout}
         style={styles.bar}>
         <Animated.View
-          style={[styles.fill, styles[`fill_${variant}`], fillStyle]}
+          style={[styles.fill, styles[`fill_${variant === 'error' ? 'danger' : variant}`], fillStyle]}
         />
       </View>
     </View>
