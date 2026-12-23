@@ -3,11 +3,9 @@ import type { StyleProp, ViewStyle } from 'react-native';
 
 import type { TempestLocale } from '../../services/i18n/tempestLocale';
 
-/** System permissions supported by {@link PermissionPage} and {@link usePermissionStatus}. */
-export type PermissionKind = 'camera' | 'microphone' | 'location' | 'notifications';
+import type { PermissionKind, PermissionStatus } from '../../services/permissions/types';
 
-/** Normalized permission status across Expo modules. */
-export type PermissionStatus = 'undetermined' | 'granted' | 'denied';
+export type { PermissionKind, PermissionStatus } from '../../services/permissions/types';
 
 /** Full state returned by {@link usePermissionStatus}. */
 export interface PermissionState {
