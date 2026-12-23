@@ -6,9 +6,9 @@ import {
   writeToClipboard,
   type ShareResult,
 } from '../../services/share/share';
+import type { ShareOutcome } from '../../services/share/shareCore';
 
-/** How a {@link UseShareResult.share} call ended. */
-export type ShareOutcome = 'shared' | 'cancelled' | 'unsupported' | 'failed';
+export type { ShareOutcome };
 
 /** What to share through {@link UseShareResult.share}. */
 export interface ShareContent {

@@ -1,10 +1,11 @@
-import { Linking, Platform, Share } from 'react-native';
+import { Linking, Share } from 'react-native';
+
+import { isShareSupported, shareText, type ShareOutcome } from '../share/shareCore';
 
 import { requireExpoClipboard } from './expoModules';
-import { shareText, whatsAppShareUrl } from './shareText';
+import { whatsAppShareUrl } from './shareText';
 
-/** Result of a share attempt. Same union as the web SDK `ShareOutcome`. */
-export type ShareOutcome = 'shared' | 'cancelled' | 'unsupported' | 'failed';
+export type { ShareOutcome };
 
 /** What {@link shareNatively} sends to the system share sheet. */
 export type NativeShareContent = {
@@ -14,24 +15,20 @@ export type NativeShareContent = {
 };
 
 /**
- * Whether the system share sheet exists. Always on Android and iOS; on web
- * only where the browser has `navigator.share`, which is what React Native
- * Web's `Share` calls. The choice is by capability, like the web SDK.
+ * Whether the system share sheet exists. The same function as
+ * `isShareSupported` of `/share`, under the name `/media` has always exported.
  *
  * @returns `true` when {@link shareNatively} can open a sheet.
  */
-export function isNativeShareAvailable(): boolean {
-  if (Platform.OS !== 'web') {
-    return true;
-  }
-  return typeof navigator !== 'undefined' && typeof navigator.share === 'function';
-}
+export const isNativeShareAvailable: () => boolean = isShareSupported;
 
 /**
  * Opens the system share sheet through React Native's `Share`. Never
  * rejects. The link is folded into the message because Android ignores the
  * separate `url` field; iOS reports a dismissal as `"cancelled"`, while
- * Android cannot tell, so it always reports `"shared"`.
+ * Android cannot tell, so it always reports `"shared"`. Kept apart from
+ * `share` of `/share`, which keeps `url` separate on iOS and shares files (see
+ * there).
  *
  * @param content - Title, text and link.
  * @returns The outcome.
