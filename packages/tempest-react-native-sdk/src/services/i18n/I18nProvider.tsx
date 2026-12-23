@@ -1,5 +1,6 @@
 import { type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
+import { MissingProviderError } from '../../shared/utils/missingProviderError';
 import { createExpoStorage } from '../../storage/expoStorage';
 import { type StorageAdapter } from '../../storage/types';
 
@@ -102,13 +103,16 @@ export function I18nProvider({
 }
 
 /**
- * Reads the i18n helpers. Throws outside an {@link I18nProvider}.
+ * Reads the i18n helpers.
  *
  * @returns The context value.
+ * @throws {MissingProviderError} Outside an {@link I18nProvider}.
  */
 export function useI18n(): I18nContextValue {
   const context = useContext(I18nContext);
-  if (!context) throw new Error('useI18n must be used inside an <I18nProvider>');
+  if (!context) {
+    throw new MissingProviderError('useI18n', 'I18nProvider', 'useI18n must be used inside an <I18nProvider>');
+  }
   return context;
 }
 

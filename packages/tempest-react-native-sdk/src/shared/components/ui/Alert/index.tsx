@@ -16,7 +16,10 @@ import { type TempestLocale, useTempestText } from '../../../../services/i18n/us
 
 import { createStyles, getAlertToneStyles } from './styles.module';
 
-export type AlertVariant = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
+/**
+ * Tone of an {@link Alert}. `'error'` is an alias of `'danger'`, the canonical name, and paints the same.
+ */
+export type AlertVariant = 'neutral' | 'info' | 'success' | 'warning' | 'danger' | 'error';
 export type AlertAppearance = 'soft' | 'solid' | 'outline';
 
 /**
@@ -26,7 +29,7 @@ export type AlertAppearance = 'soft' | 'solid' | 'outline';
  * become `ViewProps`; `closeLabel` and `locale` are native additions.
  */
 export type AlertProps = Omit<ViewProps, 'style' | 'children'> & {
-  /** Tone of the notice. Default `"info"`. */
+  /** Tone of the notice. Default `"info"`; `'error'` is an alias of `'danger'`. */
   variant?: AlertVariant;
   /** Visual style: soft (tinted bg, default), solid (filled), outline (bordered). */
   appearance?: AlertAppearance;

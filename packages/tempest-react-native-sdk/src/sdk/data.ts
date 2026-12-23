@@ -32,3 +32,4 @@ export {
   useDataProvider,
   type TempestDataProviderProps,
 } from '../services/data/TempestDataProvider';
+export { MissingProviderError } from '../shared/utils/missingProviderError';

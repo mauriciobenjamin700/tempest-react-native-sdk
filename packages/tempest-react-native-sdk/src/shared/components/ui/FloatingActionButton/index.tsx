@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect } from 'react';
 import { Pressable, type PressableProps, type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
@@ -38,8 +38,10 @@ export type FloatingActionButtonProps = Omit<PressableProps, 'style' | 'children
  * with a `label`. Pinned to the bottom-right corner by default; set
  * `position="none"` to place it inline.
  *
- * Always pass an `aria-label` when there is no `label`: an icon-only FAB has
- * no accessible name otherwise. A text `label` names it automatically.
+ * The accessible name is `aria-label`, else `accessibilityLabel`, else the
+ * text of `label`. An icon-only FAB with none of them has no name for screen
+ * readers, so it logs a `console.warn` once per mount in development, like
+ * `MaterialFloatingActionButton`.
  *
  * @example
  * <FloatingActionButton icon={<PlusIcon />} aria-label="Adicionar" onPress={create} />
@@ -52,15 +54,28 @@ export function FloatingActionButton({
   variant = 'primary',
   disabled,
   style,
+  accessibilityLabel,
+  'aria-label': ariaLabel,
   ...rest
 }: FloatingActionButtonProps) {
   const styles = useStyles(createStyles);
   const extended = label !== undefined;
+  const name = ariaLabel ?? accessibilityLabel ?? textOf(label);
+  const unnamed = !name;
+  useEffect(() => {
+    if (__DEV__ && unnamed) {
+      console.warn(
+        '[tempest-react-native-sdk] <FloatingActionButton> has no accessible name: ' +
+          'pass `aria-label` (or `accessibilityLabel`) to an icon-only FAB, or a text `label`.'
+      );
+    }
+  }, [unnamed]);
 
   return (
     <Pressable
       role="button"
-      aria-label={textOf(label)}
+      aria-label={name}
+      accessibilityLabel={name}
       accessibilityState={{ disabled: Boolean(disabled) }}
       disabled={disabled}
       {...rest}

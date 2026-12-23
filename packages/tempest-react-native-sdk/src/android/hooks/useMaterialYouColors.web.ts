@@ -1,4 +1,3 @@
-import { assertAndroidPlatform } from '../platform';
 import type {
   MaterialYouColorsOptions,
   MaterialYouColorsResult,
@@ -15,15 +14,14 @@ const INERT_COLORS: MaterialYouColorsResult = { colors: null, isDynamic: false }
 
 /**
  * Web build of `useMaterialYouColors`. `@expo/ui/jetpack-compose` has no web
- * build, so this variant never imports it: it throws the Android-only error
- * in development and returns `{ colors: null, isDynamic: false }` in
- * production.
+ * build, so this variant never imports it: it returns `{ colors: null,
+ * isDynamic: false }` in development and production alike, like the native
+ * build does off Android.
  *
  * @param _options - Accepted for API parity; ignored on the web.
  * @returns The inert result.
  */
 export function useMaterialYouColors(_options: MaterialYouColorsOptions = {}): MaterialYouColorsResult {
-  assertAndroidPlatform('useMaterialYouColors');
   return INERT_COLORS;
 }
 

@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect, type ReactNode } from 'react';
 
+import { MissingProviderError } from '../../../shared/utils/missingProviderError';
+
 import type { QueryClient } from './QueryClient';
 
 const QueryClientContext = createContext<QueryClient | null>(null);
@@ -31,10 +33,16 @@ export function QueryClientProvider({ client, children }: QueryClientProviderPro
  * Reads the nearest `QueryClient`.
  *
  * @returns The client.
- * @throws {Error} Outside a `QueryProvider`/`QueryClientProvider`.
+ * @throws {MissingProviderError} Outside a `QueryProvider`/`QueryClientProvider`.
  */
 export function useQueryClient(): QueryClient {
   const client = useContext(QueryClientContext);
-  if (!client) throw new Error('No QueryClient set: wrap the tree in <QueryProvider>.');
+  if (!client) {
+    throw new MissingProviderError(
+      'useQueryClient',
+      'QueryProvider',
+      'No QueryClient set: wrap the tree in <QueryProvider>.'
+    );
+  }
   return client;
 }

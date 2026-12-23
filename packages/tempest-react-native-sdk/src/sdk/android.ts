@@ -41,3 +41,4 @@ export {
   type MaterialYouColorsResult,
   type MaterialYouThemeOverrides,
 } from '../android/hooks/useMaterialYouColors';
+export { MissingProviderError } from '../shared/utils/missingProviderError';

@@ -190,7 +190,7 @@ export function AppliedFilters() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `'neutral' \| 'primary' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `'neutral'` | Chip color. |
+| `variant` | `'neutral' \| 'primary' \| 'success' \| 'warning' \| 'danger' \| 'error' \| 'info'` | `'neutral'` | Chip color. `'error'` is an alias of `'danger'` (the canonical name) and paints the same. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Size. |
 | `onRemove` | `() => void` | — | Shows the remove button and is called when it is pressed. |
 | `removeLabel` | `string` | `tempest.tag.remove` ("Remove") | Accessible name of the remove button; wins over the catalog. |

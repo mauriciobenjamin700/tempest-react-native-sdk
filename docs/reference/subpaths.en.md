@@ -9,9 +9,9 @@ Each section is one entry point of the package. Import only from the subpath you
 
 | Subpath | What for | Exports |
 | --- | --- | ---: |
-| [`tempest-react-native-sdk`](#tempest-react-native-sdk) | Core: theme, tokens, `TempestProvider`, `AppProviders`, user preferences and storage. | 76 |
+| [`tempest-react-native-sdk`](#tempest-react-native-sdk) | Core: theme, tokens, `TempestProvider`, `AppProviders`, user preferences and storage. | 77 |
 | [`tempest-react-native-sdk/access`](#tempest-react-native-sdkaccess) | Role and permission based access control (`Can`, `useCan`). | 14 |
-| [`tempest-react-native-sdk/android`](#tempest-react-native-sdkandroid) | Android-only APIs: Jetpack Compose controls, Material You, back handler, native toast. | 31 |
+| [`tempest-react-native-sdk/android`](#tempest-react-native-sdkandroid) | Android-only APIs: Jetpack Compose controls, Material You, back handler, native toast. | 32 |
 | [`tempest-react-native-sdk/animated`](#tempest-react-native-sdkanimated) | Reanimated-powered components (`BottomSheet`, `Reveal`). | 6 |
 | [`tempest-react-native-sdk/audio`](#tempest-react-native-sdkaudio) | Audio playback and recording on top of `expo-audio`. | 24 |
 | [`tempest-react-native-sdk/auth`](#tempest-react-native-sdkauth) | Session, JWT, refresh queue, secure storage and `AuthGuard`. | 30 |
@@ -19,14 +19,14 @@ Each section is one entry point of the package. Import only from the subpath you
 | [`tempest-react-native-sdk/camera`](#tempest-react-native-sdkcamera) | Embedded camera, barcode scanner and capture adapters. | 33 |
 | [`tempest-react-native-sdk/capture`](#tempest-react-native-sdkcapture) | Barcode format normalization between the web and `expo-camera`. | 9 |
 | [`tempest-react-native-sdk/charts`](#tempest-react-native-sdkcharts) | Theme-aware SVG charts (line, area, bar, pie). | 25 |
-| [`tempest-react-native-sdk/data`](#tempest-react-native-sdkdata) | CRUD-style data provider on top of the query client (`useList`, `useOne`...). | 25 |
+| [`tempest-react-native-sdk/data`](#tempest-react-native-sdkdata) | CRUD-style data provider on top of the query client (`useList`, `useOne`...). | 26 |
 | [`tempest-react-native-sdk/error-boundary`](#tempest-react-native-sdkerror-boundary) | `ErrorBoundary` and `useErrorHandler`. | 4 |
-| [`tempest-react-native-sdk/feature-flags`](#tempest-react-native-sdkfeature-flags) | Feature flags with in-memory, GrowthBook and LaunchDarkly adapters. | 14 |
+| [`tempest-react-native-sdk/feature-flags`](#tempest-react-native-sdkfeature-flags) | Feature flags with in-memory, GrowthBook and LaunchDarkly adapters. | 15 |
 | [`tempest-react-native-sdk/forms`](#tempest-react-native-sdkforms) | Forms: `useForm`, `FormField`, validation, Zod and masked inputs. | 83 |
 | [`tempest-react-native-sdk/geo`](#tempest-react-native-sdkgeo) | Geolocation, routing math and trajectory map. | 81 |
-| [`tempest-react-native-sdk/hooks`](#tempest-react-native-sdkhooks) | Utility and native capability hooks (camera, network, clipboard, notifications...). | 118 |
+| [`tempest-react-native-sdk/hooks`](#tempest-react-native-sdkhooks) | Utility and native capability hooks (camera, network, clipboard, notifications...). | 119 |
 | [`tempest-react-native-sdk/http`](#tempest-react-native-sdkhttp) | Typed HTTP client, errors, retry, uploads and resumable uploads. | 51 |
-| [`tempest-react-native-sdk/i18n`](#tempest-react-native-sdki18n) | Internationalization: `I18nProvider`, `useTranslate`, device locale. | 19 |
+| [`tempest-react-native-sdk/i18n`](#tempest-react-native-sdki18n) | Internationalization: `I18nProvider`, `useTranslate`, device locale. | 20 |
 | [`tempest-react-native-sdk/icons`](#tempest-react-native-sdkicons) | On-demand icon registry and Material Symbols mapping. | 29 |
 | [`tempest-react-native-sdk/imaging`](#tempest-react-native-sdkimaging) | Resize, crop, rotate and compress images. | 40 |
 | [`tempest-react-native-sdk/ios`](#tempest-react-native-sdkios) | iOS-only APIs: SwiftUI controls, native sheet with detents, Liquid Glass, SF Symbols, haptics. | 30 |
@@ -38,7 +38,7 @@ Each section is one entry point of the package. Import only from the subpath you
 | [`tempest-react-native-sdk/payments`](#tempest-react-native-sdkpayments) | Payment helpers (card status, Pix countdown). | 14 |
 | [`tempest-react-native-sdk/perf`](#tempest-react-native-sdkperf) | Performance monitor and device profile. | 26 |
 | [`tempest-react-native-sdk/push`](#tempest-react-native-sdkpush) | Push notifications with Expo. | 25 |
-| [`tempest-react-native-sdk/query`](#tempest-react-native-sdkquery) | Built-in query client: `useQuery`, `useMutation`, pagination, keys. | 55 |
+| [`tempest-react-native-sdk/query`](#tempest-react-native-sdkquery) | Built-in query client: `useQuery`, `useMutation`, pagination, keys. | 56 |
 | [`tempest-react-native-sdk/router`](#tempest-react-native-sdkrouter) | Expo Router helpers: `RouteGuard`, `useReturnTo`, `useUrlState`. | 11 |
 | [`tempest-react-native-sdk/screens`](#tempest-react-native-sdkscreens) | Ready-made screens: onboarding, home, settings, profile. | 46 |
 | [`tempest-react-native-sdk/share`](#tempest-react-native-sdkshare) | Native sharing and clipboard. | 15 |
@@ -62,7 +62,7 @@ Core: theme, tokens, `TempestProvider`, `AppProviders`, user preferences and sto
 
 **Optional peers needed:** `expo-navigation-bar`, `expo-network`, `expo-system-ui`
 
-**Components and classes** (17): `AppProviders`, `Breakpoints`, `FocusRing`, `Fonts`, `Motion`, `Palette`, `Radius`, `Shadows`, `SpaceScale`, `Spacing`, `TempestProvider`, `ThemeModeContext`, `ThemeScope`, `TypographyScale`, `UserPreferencesContext`, `UserPreferencesProvider`, `ZIndex`
+**Components and classes** (18): `AppProviders`, `Breakpoints`, `FocusRing`, `Fonts`, `MissingProviderError`, `Motion`, `Palette`, `Radius`, `Shadows`, `SpaceScale`, `Spacing`, `TempestProvider`, `ThemeModeContext`, `ThemeScope`, `TypographyScale`, `UserPreferencesContext`, `UserPreferencesProvider`, `ZIndex`
 
 **Hooks** (5): `useColorScheme`, `useStyles`, `useTheme`, `useThemeMode`, `useUserPreferences`
 
@@ -96,7 +96,7 @@ Android-only APIs: Jetpack Compose controls, Material You, back handler, native 
 
 **Optional peers needed:** `@expo/ui`
 
-**Components and classes** (4): `MaterialChipGroup`, `MaterialDatePicker`, `MaterialFloatingActionButton`, `MaterialSnackbarProvider`
+**Components and classes** (5): `MaterialChipGroup`, `MaterialDatePicker`, `MaterialFloatingActionButton`, `MaterialSnackbarProvider`, `MissingProviderError`
 
 **Hooks** (5): `useAndroidBackHandler`, `useAndroidDoubleBackToExit`, `useMaterialSnackbar`, `useMaterialYouColors`, `useMaterialYouThemeOverrides`
 
@@ -218,7 +218,7 @@ CRUD-style data provider on top of the query client (`useList`, `useOne`...).
 
 **Optional peers needed:** `expo-network`
 
-**Components and classes** (1): `TempestDataProvider`
+**Components and classes** (2): `MissingProviderError`, `TempestDataProvider`
 
 **Hooks** (7): `useCreate`, `useDataProvider`, `useDelete`, `useDeleteMany`, `useList`, `useOne`, `useUpdate`
 
@@ -248,7 +248,7 @@ Feature flags with in-memory, GrowthBook and LaunchDarkly adapters.
 
 **Optional peers needed:** none besides the required ones.
 
-**Components and classes** (1): `FeatureFlagsProvider`
+**Components and classes** (2): `FeatureFlagsProvider`, `MissingProviderError`
 
 **Hooks** (2): `useFeatureFlag`, `useFlagValue`
 
@@ -300,7 +300,7 @@ Utility and native capability hooks (camera, network, clipboard, notifications..
 
 **Optional peers needed:** `expo`
 
-**Components and classes** (2): `CameraContext`, `IdleActivityBoundary`
+**Components and classes** (3): `CameraContext`, `IdleActivityBoundary`, `MissingProviderError`
 
 **Hooks** (47): `useAIChatStream`, `useAnnounce`, `useAsync`, `useBreakpoint`, `useCamera`, `useClientFilter`, `useCountdown`, `useCounter`, `useDebounce`, `useDeepMemo`, `useDescribeApiError`, `useDisclosure`, `useDocumentVisibility`, `useDraftFilters`, `useEventStream`, `useFeatureFlag`, `useFlagValue`, `useIdle`, `useInterval`, `useIsFirstRender`, `useLatestRef`, `useLinkStats`, `useListState`, `useLocalStorage`, `useLongPress`, `useLongPressHandlers`, `useMap`, `useMediaDevices`, `useMediaQuery`, `useNotificationInbox`, `usePagination`, `usePixCharge`, `usePoll`, `usePrefersReducedMotion`, `usePrevious`, `usePushToTalk`, `useQueue`, `useSet`, `useSortable`, `useStableCallback`, `useThrottle`, `useTicketEventStream`, `useTimeout`, `useToggle`, `useTorch`, `useTypewriter`, `useWindowSize`
 
@@ -334,7 +334,7 @@ Internationalization: `I18nProvider`, `useTranslate`, device locale.
 
 **Optional peers needed:** none besides the required ones.
 
-**Components and classes** (1): `I18nProvider`
+**Components and classes** (2): `I18nProvider`, `MissingProviderError`
 
 **Hooks** (3): `useI18n`, `useOptionalI18n`, `useTranslate`
 
@@ -522,7 +522,7 @@ Built-in query client: `useQuery`, `useMutation`, pagination, keys.
 
 **Optional peers needed:** `expo-network`
 
-**Components and classes** (3): `QueryClient`, `QueryClientProvider`, `QueryProvider`
+**Components and classes** (4): `MissingProviderError`, `QueryClient`, `QueryClientProvider`, `QueryProvider`
 
 **Hooks** (5): `useCursorQuery`, `useMutation`, `usePaginatedQuery`, `useQuery`, `useQueryClient`
 

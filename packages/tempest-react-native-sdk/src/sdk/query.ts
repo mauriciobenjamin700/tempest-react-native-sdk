@@ -65,3 +65,4 @@ export {
   type RefetchTrigger,
   type RetryValue,
 } from '../services/query/client/types';
+export { MissingProviderError } from '../shared/utils/missingProviderError';

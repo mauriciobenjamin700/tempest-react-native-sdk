@@ -74,7 +74,7 @@ export function Avisos() {
 
 | Prop | Tipo | Default | Descrição |
 | --- | --- | --- | --- |
-| `variant` | `'neutral' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'info'` | Tom do aviso. |
+| `variant` | `'neutral' \| 'info' \| 'success' \| 'warning' \| 'danger' \| 'error'` | `'info'` | Tom do aviso. `'error'` é sinônimo de `'danger'` (o nome canônico) e pinta igual. |
 | `appearance` | `'soft' \| 'solid' \| 'outline'` | `'soft'` | Fundo tingido, preenchido ou só com borda. |
 | `title` | `ReactNode` | — | Título. Texto vira um `Text` com o tema. |
 | `description` | `ReactNode` | — | Corpo do aviso. |
@@ -117,7 +117,7 @@ export function AvisoDeAssinatura() {
 
 | Prop | Tipo | Default | Descrição |
 | --- | --- | --- | --- |
-| `variant` | `'info' \| 'success' \| 'warning' \| 'danger'` | `'info'` | Tom do banner (não há `neutral`). |
+| `variant` | `'info' \| 'success' \| 'warning' \| 'danger' \| 'error'` | `'info'` | Tom do banner (não há `neutral`). `'error'` é sinônimo de `'danger'` (o nome canônico) e pinta igual. |
 | `title` | `ReactNode` | — | Título antes da descrição. |
 | `children` | `ReactNode` | — | Descrição. |
 | `icon` | `ReactNode` | — | Ícone à esquerda. |
@@ -248,7 +248,7 @@ export function Barras({ uploadProgress }: { uploadProgress: number }) {
 | --- | --- | --- | --- |
 | `value` | `number` | `0` | Valor entre `0` e `max`. Ignorado com `indeterminate`. |
 | `max` | `number` | `100` | Limite superior. `max` ≤ 0 desenha a barra vazia. |
-| `variant` | `'primary' \| 'success' \| 'warning' \| 'danger'` | `'primary'` | Cor do preenchimento. |
+| `variant` | `'primary' \| 'success' \| 'warning' \| 'danger' \| 'error'` | `'primary'` | Cor do preenchimento. `'error'` é sinônimo de `'danger'` (o nome canônico) e pinta igual. |
 | `indeterminate` | `boolean` | `false` | Barra animada sem valor. |
 | `showLabel` | `boolean` | `false` | Mostra a porcentagem arredondada acima da barra. |
 | `label` | `string` | — | Descrição à esquerda, acima da barra. |
