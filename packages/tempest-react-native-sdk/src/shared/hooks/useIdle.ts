@@ -8,14 +8,12 @@ const activityListeners = new Set<() => void>();
 /**
  * Reports user activity to every mounted `useIdle`, resetting their timers.
  *
- * Android and iOS have no global input event a hook can listen to, so the
- * app forwards touches itself, typically from its root view:
- *
- * `<View style={{ flex: 1 }} onTouchStart={notifyUserActivity}>`
- *
- * (`onTouchStart` on a parent fires for touches on any descendant without
- * stealing the responder). Not needed on the web, where the hook listens to
- * `window` like the web SDK.
+ * Android and iOS have no global input event a hook can listen to, so touches
+ * are forwarded from a view: `TempestProvider`'s root view already does it,
+ * and `IdleActivityBoundary` covers what lies outside it (a `Modal`'s own
+ * window, an app without the provider). Call it yourself for activity that is
+ * not a touch, such as a hardware key or a sensor. Not needed on the web,
+ * where the hook listens to `window` like the web SDK.
  */
 export function notifyUserActivity(): void {
   activityListeners.forEach((listener) => listener());
@@ -26,8 +24,9 @@ export function notifyUserActivity(): void {
  *
  * Returns `true` once the threshold elapses and `false` again on activity.
  * On the web, activity is the same set of `window` events as the web SDK. On
- * Android and iOS it is {@link notifyUserActivity}, the keyboard opening, and
- * the app returning to the foreground. Same API as the web SDK's `useIdle`.
+ * Android and iOS it is any touch inside `TempestProvider` (or an
+ * `IdleActivityBoundary`), {@link notifyUserActivity}, the keyboard opening,
+ * and the app returning to the foreground. Same API as the web SDK's `useIdle`.
  *
  * @param timeout Idle threshold in ms, `60000` by default.
  * @returns Whether the user is idle.

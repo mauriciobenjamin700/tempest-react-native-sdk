@@ -431,7 +431,7 @@ It accepts `TextProps`. `null`, `undefined`, `false` and `''` render nothing.
 To show or hide by window width, use `Show` and `Hide`, in
 [Layout](layout.md#show-and-hide). For the software keyboard, `Modal` and `Drawer` already
 sit above it on iOS and `ScreenLayout` uses `keyboardShouldPersistTaps="handled"`; on a
-screen with a form at the bottom, use React Native's `KeyboardAvoidingView`.
+screen with a form at the bottom, wrap it in [`KeyboardAwareScreen`](layout.md#keyboardawarescreen).
 
 ## Recap
 

@@ -50,6 +50,10 @@ export {
 } from '../shared/hooks/useBreakpoint';
 export { notifyUserActivity, useIdle } from '../shared/hooks/useIdle';
 export {
+  IdleActivityBoundary,
+  type IdleActivityBoundaryProps,
+} from '../shared/hooks/IdleActivityBoundary';
+export {
   useDocumentVisibility,
   type DocumentVisibility,
 } from '../shared/hooks/useDocumentVisibility';

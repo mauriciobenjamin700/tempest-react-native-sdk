@@ -85,7 +85,7 @@ npx expo install @react-native-async-storage/async-storage expo-image-picker
 | `useMediaQuery(query)` | CSS media query evaluated on native |
 | `usePrefersReducedMotion()` | the OS "reduce motion" setting |
 | `useDocumentVisibility()` | `'visible'` / `'hidden'` from `AppState` |
-| `useIdle(timeout?)` / `notifyUserActivity()` | idle user |
+| `useIdle(timeout?)` / `notifyUserActivity()` / `IdleActivityBoundary` | idle user |
 | `useLocalStorage(key, default, options?)` | state persisted on the device |
 
 ### Accessibility, gestures and input
@@ -956,33 +956,48 @@ export default function UnreadBadge() {
 }
 ```
 
-### Idle user — `useIdle` / `notifyUserActivity`
+### Idle user — `useIdle` / `IdleActivityBoundary`
 
 `true` after `timeout` ms without activity (default `60000`), `false` again on the next
 activity. On the web, activity is the same set of `window` events as the web SDK. Android
-and iOS have **no global touch event**, so activity comes from `notifyUserActivity()`,
-the keyboard opening and the app returning to the foreground.
+and iOS have **no global touch event**: the root view of `TempestProvider` (mounted by
+`AppProviders`) forwards every touch to the hook, and the keyboard opening and the app
+returning to the foreground count too. Inside the provider there is nothing to wire:
 
 ```tsx
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
 
-import { notifyUserActivity, useIdle } from 'tempest-react-native-sdk/hooks';
+import { useIdle } from 'tempest-react-native-sdk/hooks';
 
 export default function KioskScreen() {
   const idle = useIdle(30_000);
 
+  return <Text>{idle ? 'Tap to continue' : 'Welcome'}</Text>;
+}
+```
+
+A React Native `Modal` opens in its own window on Android and iOS, and touches inside it
+do not pass through the app root. Wrap its content in `IdleActivityBoundary`, a `View` that
+forwards the touches (your own `onTouchStart` still runs); it also serves an app that does
+not mount `TempestProvider`:
+
+```tsx
+import type { ReactNode } from 'react';
+import { Modal } from 'react-native';
+
+import { IdleActivityBoundary } from 'tempest-react-native-sdk/hooks';
+
+export function KioskModal({ open, children }: { open: boolean; children: ReactNode }) {
   return (
-    <View style={{ flex: 1 }} onTouchStart={notifyUserActivity}>
-      <Text>{idle ? 'Tap to continue' : 'Welcome'}</Text>
-    </View>
+    <Modal visible={open}>
+      <IdleActivityBoundary style={{ flex: 1 }}>{children}</IdleActivityBoundary>
+    </Modal>
   );
 }
 ```
 
-!!! warning "Difference from the web"
-    Without `onTouchStart={notifyUserActivity}` on the root view, the hook on native only
-    "wakes up" on the keyboard or a return from the background. `onTouchStart` on a parent
-    fires for touches on any descendant without stealing the responder.
+Activity that is not a touch (a barcode reader, a hardware key) goes in through
+`notifyUserActivity()`, which resets every mounted `useIdle`.
 
 ### Persisted state — `useLocalStorage`
 
@@ -1413,7 +1428,8 @@ in `/geo`, `useAudio` in `/audio`.
 - Time: `useAsync`, `usePoll`, `useDebounce`, `useThrottle`, `useInterval`,
   `useTimeout`, `useCountdown`, `useTypewriter`.
 - Where native has no global event, the hook returns props to spread (`useLongPress`,
-  `usePushToTalk`) or asks for help (`notifyUserActivity` for `useIdle`).
+  `usePushToTalk`) or the SDK wires it for you (`useIdle` touches come from
+  `TempestProvider` and `IdleActivityBoundary`).
 - `useLocalStorage` is asynchronous: wait for `hydrated` before deciding what to show.
 - The integration hooks (`useEventStream`, `usePixCharge`, `useCamera`,
   `useAIChatStream`, `useNotificationInbox`…) tie the SDK modules to the component

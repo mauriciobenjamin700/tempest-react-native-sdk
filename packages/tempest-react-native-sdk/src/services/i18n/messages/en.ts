@@ -5,7 +5,6 @@ import type { TEMPEST_MESSAGES_PT_BR } from './ptBR';
  * {@link TEMPEST_MESSAGES_PT_BR}.
  */
 export const TEMPEST_MESSAGES_EN: Record<keyof typeof TEMPEST_MESSAGES_PT_BR, string> = {
-  'tempest.bottomNavigation.label': 'Main navigation',
   'tempest.bottomSheet.handle': 'Drag to close',
   'tempest.chipInput.placeholder': 'Add and press Enter…',
   'tempest.chipInput.remove': 'Remove {chip}',

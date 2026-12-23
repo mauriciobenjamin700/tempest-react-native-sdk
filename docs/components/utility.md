@@ -426,7 +426,7 @@ do `BottomSheet`. A referência está em [Overlays](overlay.md#reveal).
 Para mostrar ou esconder por largura de janela, use `Show` e `Hide`, em
 [Layout](layout.md#show-e-hide). Para teclado virtual, `Modal` e `Drawer` já se posicionam
 acima dele no iOS, e o `ScreenLayout` usa `keyboardShouldPersistTaps="handled"`; numa tela
-com formulário no rodapé, use o `KeyboardAvoidingView` do React Native.
+com formulário no rodapé, envolva-a no [`KeyboardAwareScreen`](layout.md#keyboardawarescreen).
 
 ## Recapitulando
 

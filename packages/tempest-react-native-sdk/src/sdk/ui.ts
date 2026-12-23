@@ -401,6 +401,11 @@ export { activeNavKey } from '../shared/components/ui/Sidebar/activeNavKey';
 export { AppBar, type AppBarProps, type AppBarTone } from '../shared/components/ui/AppBar';
 export { AppShell, type AppShellProps } from '../shared/components/ui/AppShell';
 export {
+  BottomNavigation,
+  type BottomNavigationItem,
+  type BottomNavigationProps,
+} from '../shared/components/ui/BottomNavigation';
+export {
   ConditionalWrapper,
   type ConditionalWrapperProps,
 } from '../shared/components/ui/ConditionalWrapper';

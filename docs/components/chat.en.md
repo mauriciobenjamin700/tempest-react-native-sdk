@@ -46,7 +46,8 @@ server confirms and becomes `"sent"` or `"failed"` afterwards.
 
 ```tsx
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform } from 'react-native';
+
+import { KeyboardAwareScreen } from 'tempest-react-native-sdk/layouts';
 import {
   Avatar,
   Chat,
@@ -79,9 +80,7 @@ export function SupportScreen({ me }: { me: { id: string } }) {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAwareScreen>
       <Chat
         style={{ flex: 1 }}
         messages={messages}
@@ -94,15 +93,14 @@ export function SupportScreen({ me }: { me: { id: string } }) {
         renderAvatar={(message) => <Avatar name={message.authorName ?? message.authorId} size="sm" />}
         groupWindowMs={DEFAULT_GROUP_WINDOW_MS}
       />
-    </KeyboardAvoidingView>
+    </KeyboardAwareScreen>
   );
 }
 ```
 
-!!! warning "Wrap the screen in `KeyboardAvoidingView`"
-    `Chat` does not move up on its own when the keyboard opens. Without
-    `KeyboardAvoidingView` (with `behavior="padding"` on iOS), the composer ends up hidden
-    behind the keyboard.
+!!! tip "Composer above the keyboard"
+    [`KeyboardAwareScreen`](layout.md#keyboardawarescreen) from `/layouts` shrinks the
+    screen when the keyboard opens, on iOS and Android, so the composer stays visible.
 
 !!! tip "The field clears only when `onSend` resolves"
     If `onSend` rejects, the draft stays in the field and the error goes to `onSendError` —
@@ -818,7 +816,7 @@ export function TranscriptSummary({ messages }: { messages: AIChatMessage[] }) {
 
 - `Chat` is for people; `AIChat` is for a model. Different message types, both
   controlled: you keep the list and react to intent.
-- Wrap the screen in `KeyboardAvoidingView`. The composer clears only when `onSend`
+- Wrap the screen in `KeyboardAwareScreen`. The composer clears only when `onSend`
   resolves; errors go to `onSendError`/`onError`.
 - On native, message actions open on long press or `⋮`, and `Enter` sends only on web.
 - `ChatMessage` carries attachments, a quote, reactions, a receipt, edit and delete

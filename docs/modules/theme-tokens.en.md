@@ -31,7 +31,7 @@ npx expo install expo-navigation-bar expo-system-ui
 | Scales | `SpaceScale`, `ZIndex`, `Breakpoints`, `FocusRing`, `Motion` |
 | Color | `createColorScale`, `contrastRatio`, `readableForeground`, `relativeLuminance`, `hexToRgb`, `rgbToHex`, `hexToOklch`, `oklchToHex`, `hexToRgbaString` |
 | Hooks | `useTheme`, `useThemeMode`, `useStyles`, `useColorScheme`, `ThemeModeContext` |
-| Providers | `AppProviders`, `TempestProvider`, `createNavigationTheme` |
+| Providers | `AppProviders`, `TempestProvider`, `ThemeScope`, `createNavigationTheme` |
 | Preferences | `UserPreferencesProvider`, `useUserPreferences`, `UserPreferencesContext`, `DEFAULT_USER_PROFILE` |
 | Storage | `createExpoStorage`, `createMemoryStorage`, `createStorageKey`, `STORAGE_KEYS`, `StorageAdapter`, `StorageKey` |
 
@@ -461,30 +461,38 @@ const createPickerStyles = (theme: AppTheme) =>
   });
 ```
 
-### An always-dark section with `ThemeModeContext`
+### An always-dark section with `ThemeScope`
 
-`ThemeModeContext` is the context `useTheme` reads. Providing a different value to a
-subtree forces a theme there — a dark banner inside a light app, for example:
+`ThemeScope` forces a scheme on a subtree — a dark banner inside a light app, for
+example. It builds that scheme with the same `themeOverrides` the app passed to
+`TempestProvider`, so the brand survives:
 
 ```tsx
-import type { ReactNode } from 'react';
+import { ThemeScope } from 'tempest-react-native-sdk';
+import { Button, ThemedText, ThemedView } from 'tempest-react-native-sdk/ui';
 
-import { darkTheme, ThemeModeContext, useThemeMode } from 'tempest-react-native-sdk';
-
-export function DarkSection({ children }: { children: ReactNode }) {
-  const parent = useThemeMode();
+export function PromoBanner() {
   return (
-    <ThemeModeContext.Provider value={{ ...parent, mode: 'dark', theme: darkTheme }}>
-      {children}
-    </ThemeModeContext.Provider>
+    <ThemeScope mode="dark">
+      <ThemedView style={{ padding: 16, gap: 8 }}>
+        <ThemedText type="subtitle">Annual plan</ThemedText>
+        <Button label="Subscribe" />
+      </ThemedView>
+    </ThemeScope>
   );
 }
 ```
 
-!!! warning "Use your customized theme"
-    `darkTheme` is the **base** theme. If the app passes `themeOverrides`, build the
-    section's theme with `createTheme('dark', sameOverrides)` (outside render) so you keep
-    the brand.
+| Prop | Type | Description |
+| --- | --- | --- |
+| `mode` | `ThemeMode` | The scheme forced on the subtree. |
+| `children` | `ReactNode` | The section. |
+
+Inside the scope, `useTheme()` and `useThemeMode().mode` answer with the forced scheme;
+`preference` and the setters (`setMode`, `toggleMode`…) still drive the app's preference,
+which the scope ignores. Without a `TempestProvider`, it uses the base theme of that
+scheme. `ThemeScope` paints nothing: the background comes from what you put inside it
+(`ThemedView`, `Card`).
 
 ## Providers
 
@@ -630,7 +638,8 @@ export function createPrefixedStorage(prefix: string, inner: StorageAdapter): St
 - `themePresets` / `getThemePreset` give ready brands; `themeContrast` audits contrast.
 - Tokens (`Spacing`, `Radius`, `TypographyScale`, `Shadows`…) and scales (`ZIndex`,
   `Breakpoints`, `Motion`…) are constants; inside React prefer `theme.*`.
-- `useThemeMode` controls the mode; `ThemeModeContext` forces a theme on a subtree.
+- `useThemeMode` controls the mode; `ThemeScope` forces a scheme on a subtree, keeping
+  the app's `themeOverrides`.
 - Preferences persist through the `StorageAdapter`; `useUserPreferences` setters reject when
   storage fails.
 

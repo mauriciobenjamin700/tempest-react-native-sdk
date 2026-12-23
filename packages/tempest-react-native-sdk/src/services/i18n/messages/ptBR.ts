@@ -3,7 +3,6 @@
  * key from the web SDK tables so a catalog written for one SDK works in the other.
  */
 export const TEMPEST_MESSAGES_PT_BR = {
-  'tempest.bottomNavigation.label': 'Navegação principal',
   'tempest.bottomSheet.handle': 'Arrastar para fechar',
   'tempest.chipInput.placeholder': 'Adicionar e pressionar Enter…',
   'tempest.chipInput.remove': 'Remover {chip}',

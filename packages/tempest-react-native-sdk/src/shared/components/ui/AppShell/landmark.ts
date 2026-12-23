@@ -6,3 +6,10 @@ import { createContext } from 'react';
  * a single main landmark (web SDK #856).
  */
 export const MainLandmarkContext = createContext<boolean>(false);
+
+/**
+ * `true` inside the `bottomNav` slot of an `AppShell`, which already pads the
+ * bottom and side safe-area insets, so a `BottomNavigation` there does not
+ * pad them a second time.
+ */
+export const BottomNavSlotContext = createContext<boolean>(false);

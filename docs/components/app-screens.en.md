@@ -52,18 +52,16 @@ sign-up link:
 
 ```tsx title="src/app/login.tsx"
 import { router } from 'expo-router';
-import { KeyboardAvoidingView, Platform } from 'react-native';
 
 import { createApiClient } from 'tempest-react-native-sdk/http';
+import { KeyboardAwareScreen } from 'tempest-react-native-sdk/layouts';
 import { AuthPage, LoginForm } from 'tempest-react-native-sdk/ui';
 
 const api = createApiClient({ baseURL: 'https://api.example.com' });
 
 export default function LoginScreen() {
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAwareScreen>
       <AuthPage brand="Acme" back="/" title="Welcome!" subtitle="Sign in to your account to continue">
         <LoginForm
           locale="en"
@@ -74,7 +72,7 @@ export default function LoginScreen() {
           links={{ forgotPassword: '/forgot-password', signUp: '/sign-up' }}
         />
       </AuthPage>
-    </KeyboardAvoidingView>
+    </KeyboardAwareScreen>
   );
 }
 ```
@@ -95,9 +93,9 @@ Piece by piece:
   to screen readers.
 
 !!! tip "Keyboard"
-    `AuthPage` follows rotation and resizes (`useWindowDimensions`), but does not lift the
-    content when the keyboard opens. Wrap the screen in `KeyboardAvoidingView`, as in the
-    example, when the form sits low.
+    `AuthPage` follows rotation and resizes (`useWindowDimensions`); the
+    [`KeyboardAwareScreen`](layout.md#keyboardawarescreen) around it, as in the example,
+    lifts the form when the keyboard opens.
 
 ## `AuthPage`: the shell
 

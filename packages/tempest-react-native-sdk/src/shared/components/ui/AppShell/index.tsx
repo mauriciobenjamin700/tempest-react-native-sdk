@@ -7,7 +7,7 @@ import { renderTextChildren } from '../../../utils/renderTextChildren';
 
 import { useViewportBreakpoint } from '../internal/breakpoints';
 import { themedTextWrap } from '../internal/themedTextWrap';
-import { MainLandmarkContext } from './landmark';
+import { BottomNavSlotContext, MainLandmarkContext } from './landmark';
 import { createStyles } from './styles.module';
 
 /**
@@ -21,9 +21,9 @@ import { createStyles } from './styles.module';
  * `left`, `right`) by the safe-area insets itself. `className` and the HTML
  * attributes become `ViewProps`. The shell is a visual frame only: it does
  * not read or drive Expo Router, so pass the active key and handlers to the
- * navigation you put in the slots. `bottomNav` is a horizontal bar: the web
- * `BottomNavigation` is not ported yet, so use a `SegmentedControl` or your
- * own row of tabs there, never the vertical `NavigationRail`.
+ * navigation you put in the slots. `bottomNav` is a horizontal bar: put a
+ * `BottomNavigation` there (it skips its own inset padding inside the slot),
+ * never the vertical `NavigationRail`.
  */
 export type AppShellProps = Omit<ViewProps, 'children'> & {
   /** Top bar (`AppBar` or custom). Renders on every breakpoint. */
@@ -51,7 +51,7 @@ export type AppShellProps = Omit<ViewProps, 'children'> & {
  * <AppShell
  *   navbar={<AppBar title="Painel" />}
  *   sidebar={<Sidebar items={items} value={tab} onChange={setTab} />}
- *   bottomNav={<SegmentedControl options={tabs} value={tab} onChange={setTab} />}>
+ *   bottomNav={<BottomNavigation items={items} value={tab} onChange={setTab} />}>
  *   <Page title="Painel">{content}</Page>
  * </AppShell>
  */
@@ -97,7 +97,9 @@ export function AppShell({
       ) : null}
       {hasBottomNav ? (
         <SafeAreaView edges={['bottom', 'left', 'right']} style={styles.bottomNav}>
-          {renderTextChildren(bottomNav, themedTextWrap)}
+          <BottomNavSlotContext.Provider value={true}>
+            {renderTextChildren(bottomNav, themedTextWrap)}
+          </BottomNavSlotContext.Provider>
         </SafeAreaView>
       ) : null}
     </View>
