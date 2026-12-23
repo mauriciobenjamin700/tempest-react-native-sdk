@@ -131,6 +131,7 @@ function writeNeutralTokens(
   target.textSubtle = target.textMuted;
   target.chartGrid = target.border;
   target.chartAxis = target.textSubtle;
+  target.neutralSolid = scale[700];
   target.neutralOnSolid = readableForeground(scale[700], '#ffffff', ON_SOLID_INK);
 }
 

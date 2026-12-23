@@ -432,6 +432,12 @@ export function RastreioPedido() {
     tecnologia assistiva. Escreva o estado no `title` ou na `description` — a cor do
     marcador sozinha não é lida.
 
+!!! info "Cor do ícone por tom"
+    Cada marcador pinta um par medido: `primarySolid` / `primaryOnSolid`,
+    `<status>Solid` / `<status>OnSolid` e, no `neutral`, `textSecondary` com ícone em
+    `surface`. Um `icon` em texto (`"✓"`, `"!"`) herda essa cor e passa 3:1 (o mínimo de
+    ícone) nos dois temas; antes era sempre branco e caía a 1,67:1 no `warning` escuro.
+
 ## `TreeView`
 
 Árvore acessível para dados hierárquicos: categorias, permissões, pastas. Um nó com

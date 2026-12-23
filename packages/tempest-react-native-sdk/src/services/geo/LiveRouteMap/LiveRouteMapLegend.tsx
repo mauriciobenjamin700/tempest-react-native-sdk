@@ -6,7 +6,13 @@ import { useTempestText } from '../../i18n/useTempestText';
 import { useStyles } from '../../../shared/hooks/useStyles';
 import { useTheme } from '../../../shared/hooks/useTheme';
 
-import { BadgeShape, MarkerShape, resolveLiveRouteColors, VehicleShape } from './glyphs';
+import {
+  BadgeShape,
+  type LiveRouteInkFill,
+  MarkerShape,
+  resolveLiveRouteColors,
+  VehicleShape,
+} from './glyphs';
 import { createStyles } from './styles.module';
 import { badgeHalfWidth, hasInnerMark, markerGeometry, resolveMarkerScale } from './symbols';
 import type { LiveRouteLegendItem, LiveRouteMapLegendProps } from './types';
@@ -58,12 +64,12 @@ export function LiveRouteMapLegend({
             ? 1
             : scale;
         const size = Math.ceil(half * 2 * factor);
-        const markerColor =
+        const markerFill: LiveRouteInkFill =
           item.symbol === 'origin' || item.symbol === 'stop' || item.symbol === 'destination'
             ? item.visited
-              ? colors.visited
-              : colors[item.symbol]
-            : colors.stop;
+              ? 'visited'
+              : item.symbol
+            : 'stop';
 
         return (
           <View
@@ -91,7 +97,7 @@ export function LiveRouteMapLegend({
                       count={item.badge ?? DEFAULT_BADGE_COUNT}
                       fill={colors.badge}
                       stroke={colors.surface}
-                      textColor={colors.onSolid}
+                      textColor={colors.badgeInk}
                     />
                   ) : item.symbol === 'route' || item.symbol === 'trail' ? (
                     <>
@@ -118,9 +124,9 @@ export function LiveRouteMapLegend({
                   ) : (
                     <MarkerShape
                       kind={item.symbol}
-                      color={markerColor}
+                      color={colors[markerFill]}
                       surface={colors.surface}
-                      onSolid={colors.onSolid}
+                      ink={colors.ink[markerFill]}
                       emphasis={item.emphasis}
                       glyphText={item.glyphText}
                       icon={item.icon}

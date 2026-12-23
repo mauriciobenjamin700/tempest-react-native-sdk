@@ -5,20 +5,23 @@ import type { AppTheme } from '../../../../styles/theme';
 import type { ToastVariant } from './context';
 
 /**
- * Accent color of a toast variant. `info` maps to the theme accent because
- * the palette has no info token; `error` and its alias `danger` map to `danger`.
+ * Accent border color of a toast variant: the `<status>Solid` token, like the
+ * web SDK `Toast` (`--tempest-<status>-solid`). `error` is the alias of
+ * `danger`. The border is a non-text indicator, measured at 3:1 or more
+ * against `surface`; the old `info` value (`accent`) fell to 2.37:1 on the
+ * `slate` preset in dark.
  */
 export function toastToneColor(theme: AppTheme, variant: ToastVariant): string {
   switch (variant) {
     case 'success':
-      return theme.colors.success;
+      return theme.colors.successSolid;
     case 'warning':
-      return theme.colors.warning;
+      return theme.colors.warningSolid;
     case 'error':
     case 'danger':
-      return theme.colors.danger;
+      return theme.colors.dangerSolid;
     case 'info':
-      return theme.colors.accent;
+      return theme.colors.infoSolid;
   }
 }
 

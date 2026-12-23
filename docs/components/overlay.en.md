@@ -563,7 +563,7 @@ saved.".
 | `children` | `ReactNode` | — | The app. |
 | `defaultDuration` | `number` | `4000` | Default time before hiding, in ms. |
 | `position` | `'top-right' \| 'top-left' \| 'top-center' \| 'bottom-right' \| 'bottom-left' \| 'bottom-center'` | `'top-right'` | Where the stack appears, respecting the safe area. |
-| `showAccentBorder` | `boolean` | `true` | 4px colored left stripe in the variant color. With `false`, the left border matches the other sides (1px, `colors.border`). Native only. |
+| `showAccentBorder` | `boolean` | `true` | 4px colored left stripe in the variant color (`<status>Solid`, as on the web; 3:1 or more on `surface`). With `false`, the left border matches the other sides (1px, `colors.border`). Native only. |
 
 `useToast()` returns a `ToastApi`:
 

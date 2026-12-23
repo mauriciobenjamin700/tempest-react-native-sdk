@@ -64,7 +64,7 @@ describe('ToastProvider / useToast', () => {
     expect(screen.getByText('Pronto')).toBeOnTheScreen();
     expect(screen.getByText('Salvo com sucesso')).toBeOnTheScreen();
     expect(StyleSheet.flatten(screen.getByTestId('toast-toast-1').props.style).borderLeftColor).toBe(
-      lightTheme.colors.success
+      lightTheme.colors.successSolid
     );
 
     await act(async () => jest.advanceTimersByTime(1000));

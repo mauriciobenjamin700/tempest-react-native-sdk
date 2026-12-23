@@ -113,7 +113,7 @@ Os demais são derivados:
 
 | Família | Tokens |
 | --- | --- |
-| Neutros | `surface3`, `borderStrong`, `neutralOnSolid` |
+| Neutros | `surface3`, `borderStrong`, `neutralSolid`, `neutralOnSolid` |
 | Marca | `primaryHover`, `primaryActive`, `primarySoftHover`, `primaryOnSoft`, `primarySolid`, `primaryOnSolid`, `focusRingColor`, `selectedIndicator` |
 | Status (`success`, `warning`, `danger`, `info`) | `<status>Fg`, `<status>Bg`, `<status>Border`, `<status>Solid`, `<status>OnSolid`, mais `info`, `infoTint` e `dangerHover` |
 | Gráficos | `chart1` … `chart8`, `chartGrid`, `chartAxis` |
@@ -129,7 +129,9 @@ sólido/texto, nunca `accent` + `accentText` ou `danger` + branco:
 | Par | Onde aparece | Claro | Escuro |
 | --- | --- | --- | --- |
 | `primarySolid` / `primaryOnSolid` | `Button` `primary`, `FloatingActionButton`, `Badge` `primary` sólido, página atual da `Pagination`, dia selecionado dos calendários, `Checkbox` marcado, `AppBar` `primary` | `#3951d5` / branco (6,34:1) | `#6e89ff` / `#1f0606` (6,15:1) |
-| `dangerSolid` / `dangerOnSolid` | `Button` `danger`, `Badge` `danger` sólido, badges da `BottomNavigation` e `NavigationRail`, botão de parar do `AudioRecorder` | `#b31418` / branco (6,93:1) | `#f87171` / `#1f0606` (6,98:1) |
+| `dangerSolid` / `dangerOnSolid` | `Button` `danger`, `Badge` e `Alert` `danger` sólidos, badges da `BottomNavigation` e `NavigationRail`, botão de parar do `AudioRecorder`, marcador `danger` da `Timeline`, destino do `LiveRouteMap` | `#b31418` / branco (6,93:1) | `#f87171` / `#1f0606` (6,98:1) |
+| `<status>Solid` / `<status>OnSolid` | `Badge` e `Alert` sólidos, marcadores da `Timeline`, parada do `LiveRouteMap` (`info`), faixa do `Toast` | `success` `#09682f` / branco (6,92:1) | `success` `#4ade80` / `#1f0606` (11,09:1) |
+| `neutralSolid` / `neutralOnSolid` | `Badge` e `Alert` `neutral` sólidos, contador do `LiveRouteMap` | `#344054` / branco (10,46:1) | `#344054` / branco (10,46:1) |
 
 O `primarySolid` vem da rampa da marca: começa no passo 600 (claro) ou 500 (escuro), como
 os `<status>Solid`, e anda pela rampa até a tinta legível passar 4,5:1 (WCAG AA). A tinta
@@ -151,6 +153,26 @@ erro para texto, borda e ícone soltos.
     `createTheme(mode, { colors: { accent } })` não recalcula `primarySolid` /
     `primaryOnSolid` (como não recalcula `primaryHover`). Para uma marca nova, passe
     `{ primary }`, que deriva a família inteira; ou sobrescreva o par junto.
+
+O `neutralSolid` é o `--tempest-gray-700` do web: a rampa cinza do web não inverte no
+escuro, então o valor padrão é o mesmo nos dois esquemas. `createTheme(mode, { gray })`
+troca o par pelo passo 700 da rampa nova, com a tinta medida.
+
+### Texto sobre tint e contorno
+
+Texto na cor de um tom sobre o próprio tint (ou sobre a página, no `outline`) também mede
+4,5:1. A cor base nem sempre chega lá (`accent` sobre `accentTint` dá 3,83:1 no claro,
+`danger` sobre `dangerTint` 4,41:1), então `Badge`, `Tag`, `Alert` e `Banner` pintam o
+texto com a tinta legível do tom, como o web:
+
+| Tom | Texto (`soft` e `outline`) | Claro | Escuro |
+| --- | --- | --- | --- |
+| `primary` | `primaryOnSoft` sobre `accentTint` | `#3951d5` (5,67:1) | `#a9bcfb` (8,11:1) |
+| `success` / `warning` / `danger` / `info` | `<status>Fg` sobre `<status>Tint` | `danger` `#680508` (11,90:1) | `danger` `#feada9` (9,43:1) |
+| `neutral` | `textSecondary` sobre `surfaceSubtle` | 5,09:1 | 6,21:1 |
+
+A borda do `outline` continua na cor base do tom (`accent`, `danger`…). O tom `info` usa a
+família `info*` (antes, `accent`).
 
 !!! warning "`textMuted` não é o `--tempest-text-muted`"
     O `textMuted` nativo é anterior ao alinhamento com o web e corresponde ao

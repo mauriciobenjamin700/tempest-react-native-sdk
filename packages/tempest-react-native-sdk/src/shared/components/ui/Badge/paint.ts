@@ -4,41 +4,59 @@ import type { AppTheme } from '../../../../styles/theme';
 
 import type { BadgeAppearance, BadgeVariant } from './index';
 
-type ToneColors = { fg: string; tint: string; solid: string; onSolid: string };
+type ToneColors = { ink: string; border: string; tint: string; solid: string; onSolid: string };
 
 /**
- * Theme colors of one badge tone. `neutral` reads in `textSecondary` on
- * `surfaceSubtle` (the original native look); `primary` uses the accent
- * family, with `primarySolid` / `primaryOnSolid` for the solid appearance;
- * the four statuses use their web-aligned `*Solid` / `*OnSolid` tokens.
+ * Theme colors of one badge tone, following the web SDK `Badge` matrix.
+ * `ink` is the text of `soft` and `outline`: `primaryOnSoft` for `primary`
+ * and the `<status>Fg` step for the statuses, because the base color on its
+ * own tint (or on the page, for `outline`) falls under 4.5:1 (`accent` on
+ * `accentTint` measures 3.83:1, `danger` on `dangerTint` 4.41:1). `border` is
+ * the `outline` border and keeps the tone's base color. `neutral` reads in
+ * `textSecondary` on `surfaceSubtle`, and its solid fill is `neutralSolid`
+ * (`textSecondary` carried white at 2.51:1 in the dark scheme). `primary`
+ * solid is `primarySolid` / `primaryOnSolid`, the statuses their
+ * `<status>Solid` / `<status>OnSolid`.
  *
  * @param theme Active app theme.
  * @param variant Badge tone.
- * @returns Foreground, tint, solid fill and on-solid text colors.
+ * @returns Text ink, outline border, tint, solid fill and on-solid text colors.
  */
 function toneColors(theme: AppTheme, variant: BadgeVariant): ToneColors {
   const c = theme.colors;
   switch (variant) {
     case 'neutral':
-      return { fg: c.textSecondary, tint: c.surfaceSubtle, solid: c.textSecondary, onSolid: c.neutralOnSolid };
+      return {
+        ink: c.textSecondary,
+        border: c.textSecondary,
+        tint: c.surfaceSubtle,
+        solid: c.neutralSolid,
+        onSolid: c.neutralOnSolid,
+      };
     case 'primary':
-      return { fg: c.accent, tint: c.accentTint, solid: c.primarySolid, onSolid: c.primaryOnSolid };
+      return {
+        ink: c.primaryOnSoft,
+        border: c.accent,
+        tint: c.accentTint,
+        solid: c.primarySolid,
+        onSolid: c.primaryOnSolid,
+      };
     case 'success':
-      return { fg: c.success, tint: c.successTint, solid: c.successSolid, onSolid: c.successOnSolid };
+      return { ink: c.successFg, border: c.success, tint: c.successTint, solid: c.successSolid, onSolid: c.successOnSolid };
     case 'warning':
-      return { fg: c.warning, tint: c.warningTint, solid: c.warningSolid, onSolid: c.warningOnSolid };
+      return { ink: c.warningFg, border: c.warning, tint: c.warningTint, solid: c.warningSolid, onSolid: c.warningOnSolid };
     case 'danger':
-      return { fg: c.danger, tint: c.dangerTint, solid: c.dangerSolid, onSolid: c.dangerOnSolid };
+      return { ink: c.dangerFg, border: c.danger, tint: c.dangerTint, solid: c.dangerSolid, onSolid: c.dangerOnSolid };
     case 'info':
-      return { fg: c.info, tint: c.infoTint, solid: c.infoSolid, onSolid: c.infoOnSolid };
+      return { ink: c.infoFg, border: c.info, tint: c.infoTint, solid: c.infoSolid, onSolid: c.infoOnSolid };
   }
 }
 
 /**
  * Box and text paint of a badge for a tone and appearance: `soft` is the
- * tint with the tone color as text, `solid` the filled tone with its
+ * tint with the tone's readable ink as text, `solid` the filled tone with its
  * on-solid text, `outline` a 1px border in the tone color on a transparent
- * fill.
+ * fill with the same ink as `soft`.
  *
  * @param theme Active app theme.
  * @param variant Badge tone.
@@ -56,9 +74,9 @@ export function badgePaint(
   }
   if (appearance === 'outline') {
     return {
-      box: { backgroundColor: 'transparent', borderWidth: 1, borderColor: tone.fg },
-      text: { color: tone.fg },
+      box: { backgroundColor: 'transparent', borderWidth: 1, borderColor: tone.border },
+      text: { color: tone.ink },
     };
   }
-  return { box: { backgroundColor: tone.tint }, text: { color: tone.fg } };
+  return { box: { backgroundColor: tone.tint }, text: { color: tone.ink } };
 }

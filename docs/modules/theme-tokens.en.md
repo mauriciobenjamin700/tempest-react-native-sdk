@@ -113,7 +113,7 @@ The rest are derived:
 
 | Family | Tokens |
 | --- | --- |
-| Neutrals | `surface3`, `borderStrong`, `neutralOnSolid` |
+| Neutrals | `surface3`, `borderStrong`, `neutralSolid`, `neutralOnSolid` |
 | Brand | `primaryHover`, `primaryActive`, `primarySoftHover`, `primaryOnSoft`, `primarySolid`, `primaryOnSolid`, `focusRingColor`, `selectedIndicator` |
 | Status (`success`, `warning`, `danger`, `info`) | `<status>Fg`, `<status>Bg`, `<status>Border`, `<status>Solid`, `<status>OnSolid`, plus `info`, `infoTint` and `dangerHover` |
 | Charts | `chart1` … `chart8`, `chartGrid`, `chartAxis` |
@@ -129,7 +129,9 @@ pair, never `accent` + `accentText` or `danger` + white:
 | Pair | Where | Light | Dark |
 | --- | --- | --- | --- |
 | `primarySolid` / `primaryOnSolid` | `Button` `primary`, `FloatingActionButton`, solid `primary` `Badge`, current `Pagination` page, selected calendar day, checked `Checkbox`, `AppBar` `primary` | `#3951d5` / white (6.34:1) | `#6e89ff` / `#1f0606` (6.15:1) |
-| `dangerSolid` / `dangerOnSolid` | `Button` `danger`, solid `danger` `Badge`, `BottomNavigation` and `NavigationRail` badges, `AudioRecorder` stop button | `#b31418` / white (6.93:1) | `#f87171` / `#1f0606` (6.98:1) |
+| `dangerSolid` / `dangerOnSolid` | `Button` `danger`, solid `danger` `Badge` and `Alert`, `BottomNavigation` and `NavigationRail` badges, `AudioRecorder` stop button, `Timeline` `danger` marker, `LiveRouteMap` destination | `#b31418` / white (6.93:1) | `#f87171` / `#1f0606` (6.98:1) |
+| `<status>Solid` / `<status>OnSolid` | solid `Badge` and `Alert`, `Timeline` markers, `LiveRouteMap` stop (`info`), `Toast` stripe | `success` `#09682f` / white (6.92:1) | `success` `#4ade80` / `#1f0606` (11.09:1) |
+| `neutralSolid` / `neutralOnSolid` | solid `neutral` `Badge` and `Alert`, `LiveRouteMap` count badge | `#344054` / white (10.46:1) | `#344054` / white (10.46:1) |
 
 `primarySolid` comes from the brand ramp: it starts at step 600 (light) or 500 (dark), like
 `<status>Solid`, and walks the ramp until the readable ink clears 4.5:1 (WCAG AA). The ink
@@ -151,6 +153,26 @@ colors for standalone text, borders and icons.
     `createTheme(mode, { colors: { accent } })` does not recompute `primarySolid` /
     `primaryOnSolid` (just as it does not recompute `primaryHover`). For a new brand, pass
     `{ primary }`, which derives the whole family, or override the pair alongside.
+
+`neutralSolid` is the web `--tempest-gray-700`: the web gray ramp does not flip in dark,
+so the default value is the same in both schemes. `createTheme(mode, { gray })` moves the
+pair to step 700 of the new ramp, with the ink measured.
+
+### Text on tints and outlines
+
+Text in a tone's color over its own tint (or over the page, for `outline`) is measured at
+4.5:1 too. The base color does not always get there (`accent` on `accentTint` is 3.83:1 in
+light, `danger` on `dangerTint` 4.41:1), so `Badge`, `Tag`, `Alert` and `Banner` paint the
+text with the tone's readable ink, as the web does:
+
+| Tone | Text (`soft` and `outline`) | Light | Dark |
+| --- | --- | --- | --- |
+| `primary` | `primaryOnSoft` on `accentTint` | `#3951d5` (5.67:1) | `#a9bcfb` (8.11:1) |
+| `success` / `warning` / `danger` / `info` | `<status>Fg` on `<status>Tint` | `danger` `#680508` (11.90:1) | `danger` `#feada9` (9.43:1) |
+| `neutral` | `textSecondary` on `surfaceSubtle` | 5.09:1 | 6.21:1 |
+
+The `outline` border keeps the tone's base color (`accent`, `danger`…). The `info` tone
+uses the `info*` family (it used `accent` before).
 
 !!! warning "`textMuted` is not `--tempest-text-muted`"
     The native `textMuted` predates the alignment with the web and matches
