@@ -24,9 +24,9 @@ import { createStyles } from './styles.module';
 const ITEM = findShowcaseItem('navigation-shell')!;
 
 const SECTIONS = [
-  { key: 'home', label: 'Início', badge: 2 },
-  { key: 'orders', label: 'Pedidos' },
-  { key: 'reports', label: 'Relatórios' },
+  { key: 'home', label: 'Início', badge: 2, icon: '🏠' },
+  { key: 'orders', label: 'Pedidos', icon: '📦' },
+  { key: 'reports', label: 'Relatórios', icon: '📊' },
 ];
 
 const SIDEBAR_ITEMS: SidebarEntry[] = [
