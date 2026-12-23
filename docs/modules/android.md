@@ -42,9 +42,10 @@ Toda API deste subpath segue a regra do
 - em **outra plataforma, em produção**, componentes renderizam `null`, hooks devolvem
   valores inertes e funções não fazem nada.
 
-A exceção é o `useMaterialYouThemeOverrides`: fora do Android ele devolve `undefined` ("sem
-overrides") **também em desenvolvimento**, para caber num `_layout.tsx` comum a todas as
-plataformas.
+As exceções são os dois hooks do Material You: fora do Android, `useMaterialYouThemeOverrides`
+devolve `undefined` ("sem overrides") e `useMaterialYouColors` devolve `{ colors: null,
+isDynamic: false }` **também em desenvolvimento**, para caberem num `_layout.tsx` ou numa
+tela comum a todas as plataformas.
 
 Como **hooks não podem ser chamados condicionalmente**, a forma certa de usar os hooks
 daqui é um arquivo por plataforma: `_layout.android.tsx` ao lado de `_layout.tsx`,
@@ -177,7 +178,7 @@ export function WallpaperSwatches() {
 
 | Retorno | Tipo | Descrição |
 | --- | --- | --- |
-| `colors` | `MaterialColors \| null` | Paleta Material 3 (`#RRGGBBAA`), ou `null` fora do Android em produção. |
+| `colors` | `MaterialColors \| null` | Paleta Material 3 (`#RRGGBBAA`), ou `null` fora do Android (em desenvolvimento também: o hook não lança). |
 | `isDynamic` | `boolean` | `true` quando a paleta vem do papel de parede (Android 12+ e sem `seedColor`). `false` é a paleta da semente ou a base do Material 3. |
 
 !!! warning "Não é ao vivo"

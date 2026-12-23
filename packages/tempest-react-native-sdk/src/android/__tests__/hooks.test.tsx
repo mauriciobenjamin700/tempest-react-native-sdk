@@ -106,12 +106,10 @@ describe('Material You', () => {
     expect(overrides.result.current).toBeUndefined();
   });
 
-  test('throws on iOS in development', async () => {
+  test('useMaterialYouColors returns the fallback off Android, even in development', async () => {
     setOS('ios');
-    jest.spyOn(console, 'error').mockImplementation(() => undefined);
-    await expect(renderHook(() => useMaterialYouColors())).rejects.toThrow(
-      'useMaterialYouColors is Android-only'
-    );
+    const colors = await renderHook(() => useMaterialYouColors({ colorScheme: 'dark' }));
+    expect(colors.result.current).toEqual({ colors: null, isDynamic: false });
   });
 });
 
