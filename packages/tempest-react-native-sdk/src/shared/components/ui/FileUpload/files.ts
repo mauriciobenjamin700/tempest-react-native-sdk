@@ -1,6 +1,7 @@
 import { Platform } from 'react-native';
 
 import { matchesAccept } from '../../../../services/media/fileAccept';
+import { resolveUploadPart, type UploadFileInput } from '../../../../services/media/uploadPart';
 
 /**
  * One picked file. Stands in for the DOM `File` of the web SDK: on Android and
@@ -72,7 +73,13 @@ export function partitionFiles(
  * the running platform understands — the step a consumer would otherwise get
  * wrong on one of the two.
  *
- * @param files - Files from `FileUpload`.
+ * Takes more than `FileUpload` files: a recording (`AudioRecording`), a photo
+ * (`CameraPicture`) or any `{ uri }` goes as is. A missing `name` is derived
+ * from the `uri` (with the extension of the type when the `uri` has none,
+ * `upload-<n>.<ext>` for `blob:`/`data:` URIs) and a missing `mimeType` from
+ * the extension, falling back to `application/octet-stream`.
+ *
+ * @param files - Files from `FileUpload`, recordings, photos or `{ uri }`.
  * @param fieldName - Form field of every file part. Default `"file"`.
  * @param fields - Extra text fields.
  * @returns The populated `FormData`.
@@ -81,7 +88,7 @@ export function partitionFiles(
  * await http.post('/uploads', createUploadFormData(files, 'files'));
  */
 export function createUploadFormData(
-  files: readonly FileUploadFile[],
+  files: readonly UploadFileInput[],
   fieldName = 'file',
   fields: Record<string, string> = {}
 ): FormData {
@@ -89,13 +96,13 @@ export function createUploadFormData(
   for (const [key, value] of Object.entries(fields)) {
     form.append(key, value);
   }
-  for (const file of files) {
+  files.forEach((file, index) => {
+    const { name, type } = resolveUploadPart(file, index);
     if (Platform.OS === 'web' && file.file) {
-      form.append(fieldName, file.file, file.name);
+      form.append(fieldName, file.file, name);
     } else {
-      const part = { uri: file.uri, name: file.name, type: file.mimeType ?? 'application/octet-stream' };
-      form.append(fieldName, part as unknown as Blob);
+      form.append(fieldName, { uri: file.uri, name, type } as unknown as Blob);
     }
-  }
+  });
   return form;
 }

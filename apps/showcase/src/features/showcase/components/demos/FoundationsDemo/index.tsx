@@ -1,11 +1,19 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { useStyles, useTheme, Radius, Spacing, type ThemeColor } from 'tempest-react-native-sdk';
+import {
+  useStyles,
+  useTheme,
+  Radius,
+  Spacing,
+  ThemeScope,
+  type ThemeColor,
+} from 'tempest-react-native-sdk';
 import { SegmentedControl, ThemedText, type ThemedTextType } from 'tempest-react-native-sdk/ui';
 
 import { findShowcaseItem } from '../../../data/registry';
 import { PlaygroundFrame } from '../../PlaygroundFrame';
+import { ScopedCard } from './ScopedCard';
 import { createStyles } from './styles.module';
 
 type FoundationTab = 'all' | 'colors' | 'layout' | 'type';
@@ -77,6 +85,12 @@ export function FoundationsDemo() {
               </View>
             ))}
           </View>
+          <ThemedText type="caption" themeColor="textMuted" style={styles.sectionHeading}>
+            ThemeScope
+          </ThemedText>
+          <ThemeScope mode={theme.mode === 'dark' ? 'light' : 'dark'}>
+            <ScopedCard />
+          </ThemeScope>
         </View>
       ) : null}
 

@@ -31,7 +31,7 @@ npx expo install expo-navigation-bar expo-system-ui
 | Escalas | `SpaceScale`, `ZIndex`, `Breakpoints`, `FocusRing`, `Motion` |
 | Cor | `createColorScale`, `contrastRatio`, `readableForeground`, `relativeLuminance`, `hexToRgb`, `rgbToHex`, `hexToOklch`, `oklchToHex`, `hexToRgbaString` |
 | Hooks | `useTheme`, `useThemeMode`, `useStyles`, `useColorScheme`, `ThemeModeContext` |
-| Providers | `AppProviders`, `TempestProvider`, `createNavigationTheme` |
+| Providers | `AppProviders`, `TempestProvider`, `ThemeScope`, `createNavigationTheme` |
 | Preferências | `UserPreferencesProvider`, `useUserPreferences`, `UserPreferencesContext`, `DEFAULT_USER_PROFILE` |
 | Storage | `createExpoStorage`, `createMemoryStorage`, `createStorageKey`, `STORAGE_KEYS`, `StorageAdapter`, `StorageKey` |
 
@@ -462,29 +462,37 @@ const createPickerStyles = (theme: AppTheme) =>
   });
 ```
 
-### Seção sempre escura com `ThemeModeContext`
+### Seção sempre escura com `ThemeScope`
 
-`ThemeModeContext` é o contexto que `useTheme` lê. Fornecer outro valor a uma subárvore
-força um tema ali — um banner escuro num app claro, por exemplo:
+O `ThemeScope` força um esquema numa subárvore — um banner escuro num app claro, por
+exemplo. Ele monta esse esquema com os mesmos `themeOverrides` que o app passou ao
+`TempestProvider`, então a marca continua:
 
 ```tsx
-import type { ReactNode } from 'react';
+import { ThemeScope } from 'tempest-react-native-sdk';
+import { Button, ThemedText, ThemedView } from 'tempest-react-native-sdk/ui';
 
-import { darkTheme, ThemeModeContext, useThemeMode } from 'tempest-react-native-sdk';
-
-export function DarkSection({ children }: { children: ReactNode }) {
-  const parent = useThemeMode();
+export function PromoBanner() {
   return (
-    <ThemeModeContext.Provider value={{ ...parent, mode: 'dark', theme: darkTheme }}>
-      {children}
-    </ThemeModeContext.Provider>
+    <ThemeScope mode="dark">
+      <ThemedView style={{ padding: 16, gap: 8 }}>
+        <ThemedText type="subtitle">Plano anual</ThemedText>
+        <Button label="Assinar" />
+      </ThemedView>
+    </ThemeScope>
   );
 }
 ```
 
-!!! warning "Use o tema já customizado"
-    `darkTheme` é o tema **base**. Se o app passa `themeOverrides`, gere o tema da seção
-    com `createTheme('dark', mesmosOverrides)` (fora do render) para não perder a marca.
+| Prop | Tipo | Descrição |
+| --- | --- | --- |
+| `mode` | `ThemeMode` | O esquema forçado na subárvore. |
+| `children` | `ReactNode` | A seção. |
+
+Dentro do escopo, `useTheme()` e `useThemeMode().mode` respondem com o esquema forçado;
+`preference` e os setters (`setMode`, `toggleMode`…) continuam mudando a preferência do
+app, que o escopo ignora. Sem `TempestProvider`, ele usa o tema base daquele esquema. O
+`ThemeScope` não pinta nada: o fundo vem do que você põe dentro (`ThemedView`, `Card`).
 
 ## Providers
 
@@ -628,7 +636,8 @@ export function createPrefixedStorage(prefix: string, inner: StorageAdapter): St
 - `themePresets` / `getThemePreset` dão marcas prontas; `themeContrast` audita o contraste.
 - Tokens (`Spacing`, `Radius`, `TypographyScale`, `Shadows`…) e escalas (`ZIndex`,
   `Breakpoints`, `Motion`…) são constantes; dentro do React prefira `theme.*`.
-- `useThemeMode` controla o modo; `ThemeModeContext` força um tema numa subárvore.
+- `useThemeMode` controla o modo; `ThemeScope` força um esquema numa subárvore, mantendo
+  os `themeOverrides` do app.
 - As preferências persistem pelo `StorageAdapter`; setters de `useUserPreferences`
   rejeitam quando o storage falha.
 

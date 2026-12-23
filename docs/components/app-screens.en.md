@@ -52,18 +52,16 @@ sign-up link:
 
 ```tsx title="src/app/login.tsx"
 import { router } from 'expo-router';
-import { KeyboardAvoidingView, Platform } from 'react-native';
 
 import { createApiClient } from 'tempest-react-native-sdk/http';
+import { KeyboardAwareScreen } from 'tempest-react-native-sdk/layouts';
 import { AuthPage, LoginForm } from 'tempest-react-native-sdk/ui';
 
 const api = createApiClient({ baseURL: 'https://api.example.com' });
 
 export default function LoginScreen() {
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAwareScreen>
       <AuthPage brand="Acme" back="/" title="Welcome!" subtitle="Sign in to your account to continue">
         <LoginForm
           locale="en"
@@ -74,7 +72,7 @@ export default function LoginScreen() {
           links={{ forgotPassword: '/forgot-password', signUp: '/sign-up' }}
         />
       </AuthPage>
-    </KeyboardAvoidingView>
+    </KeyboardAwareScreen>
   );
 }
 ```
@@ -95,9 +93,9 @@ Piece by piece:
   to screen readers.
 
 !!! tip "Keyboard"
-    `AuthPage` follows rotation and resizes (`useWindowDimensions`), but does not lift the
-    content when the keyboard opens. Wrap the screen in `KeyboardAvoidingView`, as in the
-    example, when the form sits low.
+    `AuthPage` follows rotation and resizes (`useWindowDimensions`); the
+    [`KeyboardAwareScreen`](layout.md#keyboardawarescreen) around it, as in the example,
+    lifts the form when the keyboard opens.
 
 ## `AuthPage`: the shell
 
@@ -204,21 +202,12 @@ fits, use `AuthForm` directly. A magic-link sign-in, e-mail only:
 
 ```tsx
 import { createApiClient } from 'tempest-react-native-sdk/http';
-import { AuthForm, authEmail, type AuthSchema } from 'tempest-react-native-sdk/ui';
+import { AuthForm, authEmail, authObject } from 'tempest-react-native-sdk/ui';
 
 const api = createApiClient({ baseURL: 'https://api.example.com' });
-const emailOnly = authEmail({ emailRequired: 'Enter your email', emailInvalid: 'Enter a valid email' });
-
-const magicLinkSchema: AuthSchema<{ email: string }> = {
-  safeParse: (input) => {
-    const result = emailOnly.safeParse((input as { email?: unknown }).email);
-    if (result.success) return { success: true, data: { email: result.data } };
-    return {
-      success: false,
-      error: { issues: result.error.issues.map((issue) => ({ ...issue, path: ['email'] })) },
-    };
-  },
-};
+const magicLinkSchema = authObject({
+  email: authEmail({ emailRequired: 'Enter your email', emailInvalid: 'Enter a valid email' }),
+});
 
 export function MagicLinkForm() {
   return (
@@ -243,8 +232,15 @@ unchanged; the SDK does not depend on zod and ships its own validators with the 
 contract.
 
 The form uses the **first item of each issue's `path`** as the name of the field that
-gets the message. That is why, in the example above, the `authEmail` message (which
-validates a bare value, with `path: []`) is moved to `['email']`.
+gets the message. `authObject(shape, refine?)` builds the schema of the whole form from one
+schema per field and puts each issue under the field's key: the `authEmail` message
+(which validates a bare value, with `path: []`) lands at `['email']`. It is the same
+helper the presets are made of.
+
+| `authObject` parameter | Type | Description |
+| --- | --- | --- |
+| `shape` | `{ [field]: AuthSchema }` | One schema per field; each reads `input[field]`. |
+| `refine` | `(values) => AuthSchemaIssue \| null` | Cross-field rule (a confirmation that must match). Runs only once every field passed; the issue carries its own `path`. |
 
 !!! info "Difference from web"
     On the web `AuthForm` uses react-hook-form + zod. On native the validation is the
@@ -308,31 +304,27 @@ import { createApiClient } from 'tempest-react-native-sdk/http';
 import {
   AuthForm,
   authEmail,
+  authObject,
   SegmentedControl,
   type AuthField,
   type AuthSchema,
-  type AuthSchemaIssue,
 } from 'tempest-react-native-sdk/ui';
 
 const api = createApiClient({ baseURL: 'https://api.example.com' });
-const emailOnly = authEmail({ emailRequired: 'Enter your email', emailInvalid: 'Enter a valid email' });
 
 type Account = { email: string; kind: string };
 
-const accountSchema: AuthSchema<Account> = {
-  safeParse: (input) => {
-    const values = (input ?? {}) as { email?: unknown; kind?: unknown };
-    const email = emailOnly.safeParse(values.email);
-    const issues: AuthSchemaIssue[] = email.success
-      ? []
-      : email.error.issues.map((issue) => ({ ...issue, path: ['email'] }));
-    if (values.kind !== 'personal' && values.kind !== 'business') {
-      issues.push({ path: ['kind'], message: 'Choose an account type' });
-    }
-    if (!email.success || issues.length > 0) return { success: false, error: { issues } };
-    return { success: true, data: { email: email.data, kind: String(values.kind) } };
-  },
+const accountKind: AuthSchema<string> = {
+  safeParse: (input) =>
+    input === 'personal' || input === 'business'
+      ? { success: true, data: input }
+      : { success: false, error: { issues: [{ path: [], message: 'Choose an account type' }] } },
 };
+
+const accountSchema = authObject<Account>({
+  email: authEmail({ emailRequired: 'Enter your email', emailInvalid: 'Enter a valid email' }),
+  kind: accountKind,
+});
 
 const accountFields: AuthField<keyof Account>[] = [
   {
@@ -560,6 +552,7 @@ export default function ResetPasswordScreen() {
 | `resetPasswordSchema` | `{ password, confirmPassword }`: confirmation required and equal to the password. |
 | `authEmail(messages?)` | Validator of a bare e-mail (`AuthSchema<string>`). |
 | `authPassword(message?)` | Validator of a password of 8+ characters (`AuthSchema<string>`). |
+| `authObject(shape, refine?)` | Builds a form's schema from one schema per field. |
 | `createAuthSchemas(messages?)` | The four schemas above with the sentences you pass. |
 | `LOGIN_FIELDS`, `SIGN_UP_FIELDS`, `FORGOT_PASSWORD_FIELDS`, `RESET_PASSWORD_FIELDS` | The presets' field lists, to spread (`...`) and extend. |
 | `DEFAULT_AUTH_FORM_LABELS` | Default `{ divider, error }` of `AuthForm`. |

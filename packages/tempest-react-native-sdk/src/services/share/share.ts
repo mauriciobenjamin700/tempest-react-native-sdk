@@ -2,6 +2,10 @@ import * as Clipboard from 'expo-clipboard';
 import * as Sharing from 'expo-sharing';
 import { Platform, Share } from 'react-native';
 
+import { isShareSupported, shareText } from './shareCore';
+
+export { isShareSupported, shareText };
+
 /**
  * A local file to share. Native divergence: the web SDK takes browser `File`
  * objects; here a file is a local URI (`file://…`, e.g. from the camera, an
@@ -42,31 +46,6 @@ export interface ShareResult {
 const UNSUPPORTED: ShareResult = { shared: false, unsupported: true, cancelled: false };
 
 /**
- * Fold a link into the message text, once — Android's share intent has no
- * separate URL field, and most targets keep only the text.
- *
- * @param text - The message, possibly empty.
- * @param url - The link, possibly empty.
- * @returns `text` and `url` joined by a line break, or whichever exists.
- */
-export function shareText(text: string | undefined, url: string | undefined): string {
-  if (!url) return text ?? '';
-  if (!text) return url;
-  return text.includes(url) ? text : `${text}\n${url}`;
-}
-
-/**
- * Whether the system share sheet is available: always on Android/iOS, and on
- * web only where the Web Share API exists.
- *
- * @returns Whether {@link share} can open a sheet.
- */
-export function isShareSupported(): boolean {
-  if (Platform.OS !== 'web') return true;
-  return typeof navigator !== 'undefined' && typeof navigator.share === 'function';
-}
-
-/**
  * Share one local file through `expo-sharing`.
  *
  * @param file - The file.
@@ -90,6 +69,12 @@ async function shareFile(file: ShareFile, title: string | undefined): Promise<Sh
  *
  * Native caveat: Android does not report a dismissed sheet, so `shared: true`
  * there means "the sheet opened", and `expo-sharing` reports no cancel either.
+ *
+ * Not merged with `shareNatively` (`/media`, behind `ShareButton` and
+ * `ShareActions`): that one always folds the link into the message, iOS
+ * included, sends the title even when empty, takes no files and loads no
+ * `expo-sharing`; this one keeps `url` apart on iOS. Merging would change
+ * what one of them sends.
  *
  * @param payload - Title, text, url or files.
  * @returns The outcome. Never rejects.

@@ -273,6 +273,11 @@ export {
 } from './useIdle';
 
 export {
+  IdleActivityBoundary,
+  type IdleActivityBoundaryProps,
+} from './IdleActivityBoundary';
+
+export {
   useLocalStorage,
   type LocalStorageOptions,
   type LocalStorageResult,

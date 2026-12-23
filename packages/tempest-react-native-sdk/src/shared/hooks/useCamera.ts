@@ -15,22 +15,45 @@ import {
   type CapturedMedia,
 } from '../../services/camera/types';
 
+/**
+ * Supplies the {@link CameraAdapter} every `useCamera` below it uses when no
+ * adapter is passed to the hook. Default `null` (the `expo-image-picker` adapter).
+ */
 export const CameraContext = createContext<CameraAdapter | null>(null);
 
+/** Return value of {@link useCamera}. */
 export type UseCameraResult = {
+  /** The adapter in use. */
   adapter: CameraAdapter;
+  /** Last known camera permission. `'undetermined'` until the first check settles. */
   status: CameraPermissionStatus;
+  /** Whether a camera can be used. `false` until the first check settles. */
   isAvailable: boolean;
+  /** `true` while `capturePhoto` or `pickFromLibrary` runs. */
   isCapturing: boolean;
+  /** Message of the last failure, or `null`. Cleared when the next action starts. */
   error: string | null;
+  /** The last photo taken or picked (a cancel keeps the previous one). */
   lastCapture: CapturedMedia | null;
+  /** Re-reads availability and permission (e.g. after returning from settings). */
   refreshStatus: () => Promise<CameraPermissionStatus>;
+  /** Prompts for the permission; resolves `'denied'` and sets `error` when the prompt fails. */
   requestPermission: () => Promise<CameraPermissionStatus>;
+  /** Opens the system settings; a failure sets `error`. */
   openSettings: () => Promise<void>;
+  /**
+   * Takes a photo. Never rejects: a failure resolves `null`, sets `error` and
+   * refreshes `status`; a cancel resolves `null` without an error.
+   */
   capturePhoto: (options?: CameraCaptureOptions) => Promise<CapturedMedia | null>;
+  /**
+   * Picks an image from the library. Never rejects: resolves `null` and sets
+   * `error` on failure or when the adapter has no `pickFromLibrary`.
+   */
   pickFromLibrary: (
     options?: CameraCaptureOptions
   ) => Promise<CapturedMedia | null>;
+  /** Forgets `lastCapture` and `error`. */
   clearCapture: () => void;
 };
 
@@ -41,6 +64,21 @@ function toErrorMessage(error: unknown, fallback: string): string {
   return fallback;
 }
 
+/**
+ * Take a photo or pick one from the library through a {@link CameraAdapter},
+ * with the permission status, a busy flag, the last error and the last
+ * capture as state. Availability and permission are read on mount and when
+ * the adapter changes. Error messages are fixed English text from the
+ * adapter or the hook. Native-only: the web SDK has no counterpart.
+ *
+ * @param overrideAdapter - Adapter for this call. Default: the `CameraContext`
+ *   value, else `createExpoImagePickerAdapter()`.
+ * @returns State and actions, see {@link UseCameraResult}.
+ *
+ * @example
+ * const { status, capturePhoto, lastCapture, error } = useCamera();
+ * <Button label="Tirar foto" onPress={() => capturePhoto({ quality: 0.7 })} />
+ */
 export function useCamera(overrideAdapter?: CameraAdapter): UseCameraResult {
   const contextAdapter = useContext(CameraContext);
 

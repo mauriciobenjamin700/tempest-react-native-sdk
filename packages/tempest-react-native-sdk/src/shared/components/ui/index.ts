@@ -219,6 +219,7 @@ export {
 export {
   AuthForm,
   authEmail,
+  authObject,
   authPassword,
   createAuthFields,
   createAuthSchemas,
@@ -399,6 +400,7 @@ export {
   type FileUploadFile,
   type FileUploadProps,
   type FileUploadRejection,
+  type UploadFileInput,
 } from './FileUpload';
 
 export {
@@ -675,6 +677,12 @@ export {
   type SafeAreaEdge,
   type SafeAreaProps,
 } from './SafeArea';
+
+export {
+  BottomNavigation,
+  type BottomNavigationItem,
+  type BottomNavigationProps,
+} from './BottomNavigation';
 
 export {
   NavigationRail,

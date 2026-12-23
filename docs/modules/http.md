@@ -30,9 +30,9 @@ npx expo install @react-native-async-storage/async-storage
 ```
 
 !!! warning "Sem AsyncStorage, a retomada não sobrevive ao app fechar"
-    Quando o módulo nativo do AsyncStorage não está instalado, o armazenamento padrão cai
-    para um `Map` em memória, sem aviso. O upload continua funcionando, mas um app fechado
-    no meio recomeça do zero.
+    Quando o módulo nativo do AsyncStorage não está no build, o armazenamento padrão cai
+    para um `Map` em memória e um `console.warn` avisa uma vez em desenvolvimento. O upload
+    continua funcionando, mas um app fechado no meio recomeça do zero.
 
 !!! tip "Primeiro contato?"
     O tutorial [Dados com /http e /query](../tutorial/data.md) monta uma tela completa com
@@ -136,7 +136,18 @@ export async function examples(id: number): Promise<void> {
 }
 ```
 
-As opções por requisição:
+As opções por requisição (`RequestOptions`, exportado pelo `/http` junto com o
+`RetryOptions`, para tipar um helper seu sem copiar o formato):
+
+```tsx
+import { createApiClient, type RequestOptions } from 'tempest-react-native-sdk/http';
+
+const api = createApiClient({ baseURL: 'https://api.exemplo.com' });
+
+export function getWithTenant<T>(path: string, tenant: string, options: RequestOptions = {}): Promise<T> {
+  return api.get<T>(path, { ...options, headers: { ...options.headers, 'X-Tenant': tenant } });
+}
+```
 
 | Opção | Tipo | Descrição |
 | --- | --- | --- |
@@ -166,27 +177,22 @@ Como a resposta é lida:
 
 ### Upload de um arquivo escolhido no aparelho
 
-No Android/iOS, um arquivo entra no `FormData` como `{ uri, name, type }` — o formato que
-`expo-image-picker` e `expo-document-picker` devolvem:
+No Android/iOS, um arquivo entra no `FormData` como `{ uri, name, type }`, e no web como
+o `File`. O `createUploadFormData` de [`/media`](media.md) monta isso para você, a partir
+de qualquer `{ uri }` (o nome e o tipo saem da `uri` quando faltam):
 
 ```tsx
 import { createApiClient } from 'tempest-react-native-sdk/http';
+import { createUploadFormData } from 'tempest-react-native-sdk/media';
 
 const api = createApiClient({ baseURL: 'https://api.exemplo.com' });
 
 type User = { id: number; name: string };
 
 export async function uploadAvatar(uri: string): Promise<User> {
-  const form = new FormData();
-  form.append('file', { uri, name: 'avatar.jpg', type: 'image/jpeg' } as unknown as Blob);
-  return api.upload<User>('/users/me/avatar', form, 'PUT');
+  return api.upload<User>('/users/me/avatar', createUploadFormData([{ uri }]), 'PUT');
 }
 ```
-
-!!! tip "Por que o `as unknown as Blob`?"
-    O tipo de `FormData.append` vem do DOM e só aceita `string | Blob`. O React Native
-    aceita o objeto `{ uri, name, type }` em tempo de execução, mas o TypeScript não sabe
-    disso. O cast é o jeito padrão de dizer isso a ele.
 
 ### Refresh de sessão
 
@@ -518,6 +524,7 @@ import { Button, Text, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 
 import { uploadWithProgress, type UploadProgressEvent } from 'tempest-react-native-sdk/http';
+import { createUploadFormData } from 'tempest-react-native-sdk/media';
 
 const session = { token: null as string | null, epoch: 0 };
 
@@ -528,12 +535,9 @@ export function UploadPhoto() {
     const picked = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'] });
     if (picked.canceled) return;
     const asset = picked.assets[0];
-    const form = new FormData();
-    form.append('file', {
-      uri: asset.uri,
-      name: asset.fileName ?? 'foto.jpg',
-      type: asset.mimeType ?? 'image/jpeg',
-    } as unknown as Blob);
+    const form = createUploadFormData([
+      { uri: asset.uri, name: asset.fileName ?? undefined, mimeType: asset.mimeType },
+    ]);
     await uploadWithProgress<{ id: string }>({
       url: 'https://api.exemplo.com/api/files',
       body: form,

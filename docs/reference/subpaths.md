@@ -9,36 +9,36 @@ Cada seção é um ponto de entrada do pacote. Importe só do subpath que você 
 
 | Subpath | Para quê | Exports |
 | --- | --- | ---: |
-| [`tempest-react-native-sdk`](#tempest-react-native-sdk) | Núcleo: tema, tokens, `TempestProvider`, `AppProviders`, preferências do usuário e storage. | 74 |
+| [`tempest-react-native-sdk`](#tempest-react-native-sdk) | Núcleo: tema, tokens, `TempestProvider`, `AppProviders`, preferências do usuário e storage. | 76 |
 | [`tempest-react-native-sdk/access`](#tempest-react-native-sdkaccess) | Controle de acesso por papel e permissão (`Can`, `useCan`). | 14 |
 | [`tempest-react-native-sdk/android`](#tempest-react-native-sdkandroid) | APIs só do Android: controles Jetpack Compose, Material You, back handler, toast nativo. | 31 |
 | [`tempest-react-native-sdk/animated`](#tempest-react-native-sdkanimated) | Componentes animados com Reanimated (`BottomSheet`, `Reveal`). | 6 |
 | [`tempest-react-native-sdk/audio`](#tempest-react-native-sdkaudio) | Reprodução e gravação de áudio sobre o `expo-audio`. | 24 |
-| [`tempest-react-native-sdk/auth`](#tempest-react-native-sdkauth) | Sessão, JWT, fila de refresh, storage seguro e `AuthGuard`. | 29 |
+| [`tempest-react-native-sdk/auth`](#tempest-react-native-sdkauth) | Sessão, JWT, fila de refresh, storage seguro e `AuthGuard`. | 30 |
 | [`tempest-react-native-sdk/br`](#tempest-react-native-sdkbr) | Utilitários brasileiros: Pix, boleto, chave NF-e, feriados, UFs e municípios. | 105 |
 | [`tempest-react-native-sdk/camera`](#tempest-react-native-sdkcamera) | Câmera embutida, leitor de código de barras e adapters de captura. | 33 |
 | [`tempest-react-native-sdk/capture`](#tempest-react-native-sdkcapture) | Normalização de formatos de código de barras entre web e `expo-camera`. | 9 |
 | [`tempest-react-native-sdk/charts`](#tempest-react-native-sdkcharts) | Gráficos SVG (linha, área, barra, pizza) que seguem o tema. | 25 |
 | [`tempest-react-native-sdk/data`](#tempest-react-native-sdkdata) | Data provider estilo CRUD em cima do query client (`useList`, `useOne`...). | 25 |
 | [`tempest-react-native-sdk/error-boundary`](#tempest-react-native-sdkerror-boundary) | `ErrorBoundary` e `useErrorHandler`. | 4 |
-| [`tempest-react-native-sdk/feature-flags`](#tempest-react-native-sdkfeature-flags) | Feature flags com adapters em memória, GrowthBook e LaunchDarkly. | 12 |
+| [`tempest-react-native-sdk/feature-flags`](#tempest-react-native-sdkfeature-flags) | Feature flags com adapters em memória, GrowthBook e LaunchDarkly. | 14 |
 | [`tempest-react-native-sdk/forms`](#tempest-react-native-sdkforms) | Formulários: `useForm`, `FormField`, validação, Zod e inputs com máscara. | 83 |
 | [`tempest-react-native-sdk/geo`](#tempest-react-native-sdkgeo) | Geolocalização, cálculo de rotas e mapa de trajetória. | 81 |
-| [`tempest-react-native-sdk/hooks`](#tempest-react-native-sdkhooks) | Hooks utilitários e de recursos nativos (câmera, rede, clipboard, notificações...). | 116 |
-| [`tempest-react-native-sdk/http`](#tempest-react-native-sdkhttp) | Cliente HTTP tipado, erros, retry, uploads e uploads retomáveis. | 49 |
+| [`tempest-react-native-sdk/hooks`](#tempest-react-native-sdkhooks) | Hooks utilitários e de recursos nativos (câmera, rede, clipboard, notificações...). | 118 |
+| [`tempest-react-native-sdk/http`](#tempest-react-native-sdkhttp) | Cliente HTTP tipado, erros, retry, uploads e uploads retomáveis. | 51 |
 | [`tempest-react-native-sdk/i18n`](#tempest-react-native-sdki18n) | Internacionalização: `I18nProvider`, `useTranslate`, locale do aparelho. | 19 |
 | [`tempest-react-native-sdk/icons`](#tempest-react-native-sdkicons) | Registro de ícones sob demanda e mapeamento de Material Symbols. | 29 |
 | [`tempest-react-native-sdk/imaging`](#tempest-react-native-sdkimaging) | Redimensionar, recortar, girar e comprimir imagens. | 40 |
 | [`tempest-react-native-sdk/ios`](#tempest-react-native-sdkios) | APIs só do iOS: controles SwiftUI, sheet nativo com detents, Liquid Glass, SF Symbols, haptics. | 30 |
-| [`tempest-react-native-sdk/layouts`](#tempest-react-native-sdklayouts) | Layouts de app: `AppTabs`, `ScreenLayout`, `BootScreen`. | 7 |
+| [`tempest-react-native-sdk/layouts`](#tempest-react-native-sdklayouts) | Layouts de app: `AppTabs`, `ScreenLayout`, `KeyboardAwareScreen`, `BootScreen`. | 9 |
 | [`tempest-react-native-sdk/logger`](#tempest-react-native-sdklogger) | Logger estruturado com sinks. | 7 |
-| [`tempest-react-native-sdk/media`](#tempest-react-native-sdkmedia) | — | 27 |
-| [`tempest-react-native-sdk/oauth`](#tempest-react-native-sdkoauth) | Callback de OAuth (leitura e troca de código). | 19 |
+| [`tempest-react-native-sdk/media`](#tempest-react-native-sdkmedia) | — | 28 |
+| [`tempest-react-native-sdk/oauth`](#tempest-react-native-sdkoauth) | Callback de OAuth (leitura e troca de código). | 21 |
 | [`tempest-react-native-sdk/offline`](#tempest-react-native-sdkoffline) | Sincronização offline e monitoramento de rede. | 31 |
 | [`tempest-react-native-sdk/payments`](#tempest-react-native-sdkpayments) | Helpers de pagamento (status de cartão, contagem do Pix). | 14 |
 | [`tempest-react-native-sdk/perf`](#tempest-react-native-sdkperf) | Monitor de performance e perfil do aparelho. | 26 |
-| [`tempest-react-native-sdk/push`](#tempest-react-native-sdkpush) | Notificações push com Expo. | 23 |
-| [`tempest-react-native-sdk/query`](#tempest-react-native-sdkquery) | Query client próprio: `useQuery`, `useMutation`, paginação, chaves. | 49 |
+| [`tempest-react-native-sdk/push`](#tempest-react-native-sdkpush) | Notificações push com Expo. | 25 |
+| [`tempest-react-native-sdk/query`](#tempest-react-native-sdkquery) | Query client próprio: `useQuery`, `useMutation`, paginação, chaves. | 55 |
 | [`tempest-react-native-sdk/router`](#tempest-react-native-sdkrouter) | Helpers do Expo Router: `RouteGuard`, `useReturnTo`, `useUrlState`. | 11 |
 | [`tempest-react-native-sdk/screens`](#tempest-react-native-sdkscreens) | Telas prontas: onboarding, home, configurações, perfil. | 46 |
 | [`tempest-react-native-sdk/share`](#tempest-react-native-sdkshare) | Compartilhamento nativo e área de transferência. | 15 |
@@ -46,12 +46,12 @@ Cada seção é um ponto de entrada do pacote. Importe só do subpath que você 
 | [`tempest-react-native-sdk/sse`](#tempest-react-native-sdksse) | Server-Sent Events com reconexão. | 15 |
 | [`tempest-react-native-sdk/store`](#tempest-react-native-sdkstore) | Store reativo mínimo com seletores. | 10 |
 | [`tempest-react-native-sdk/tabular`](#tempest-react-native-sdktabular) | Inferência de modelos tabulares compactos. | 49 |
-| [`tempest-react-native-sdk/telemetry`](#tempest-react-native-sdktelemetry) | Telemetria e relatório de erros (PostHog, Sentry, console). | 28 |
+| [`tempest-react-native-sdk/telemetry`](#tempest-react-native-sdktelemetry) | Telemetria e relatório de erros (PostHog, Sentry, console). | 29 |
 | [`tempest-react-native-sdk/testing`](#tempest-react-native-sdktesting) | Helpers de teste: render com providers e handlers de mock. | 9 |
-| [`tempest-react-native-sdk/ui`](#tempest-react-native-sdkui) | O design system: todos os componentes visuais e o `useToast`. | 501 |
+| [`tempest-react-native-sdk/ui`](#tempest-react-native-sdkui) | O design system: todos os componentes visuais e o `useToast`. | 507 |
 | [`tempest-react-native-sdk/utils`](#tempest-react-native-sdkutils) | Utilitários gerais: strings, números, datas, máscaras, `HttpClient`. | 92 |
 | [`tempest-react-native-sdk/vision`](#tempest-react-native-sdkvision) | Pós-processamento de visão computacional (YOLO, NMS, labels). | 118 |
-| [`tempest-react-native-sdk/webrtc`](#tempest-react-native-sdkwebrtc) | Ajustes e métricas de WebRTC (bitrate, Opus, qualidade do link). | 70 |
+| [`tempest-react-native-sdk/webrtc`](#tempest-react-native-sdkwebrtc) | Ajustes e métricas de WebRTC (bitrate, Opus, qualidade do link). | 73 |
 | [`tempest-react-native-sdk/ws`](#tempest-react-native-sdkws) | WebSocket com heartbeat e reconexão. | 12 |
 
 ## `tempest-react-native-sdk`
@@ -60,9 +60,9 @@ Núcleo: tema, tokens, `TempestProvider`, `AppProviders`, preferências do usuá
 
 **Importação:** `import { ... } from 'tempest-react-native-sdk';`
 
-**Peers opcionais necessários:** `expo-navigation-bar`, `expo-system-ui`
+**Peers opcionais necessários:** `expo-navigation-bar`, `expo-network`, `expo-system-ui`
 
-**Componentes e classes** (16): `AppProviders`, `Breakpoints`, `FocusRing`, `Fonts`, `Motion`, `Palette`, `Radius`, `Shadows`, `SpaceScale`, `Spacing`, `TempestProvider`, `ThemeModeContext`, `TypographyScale`, `UserPreferencesContext`, `UserPreferencesProvider`, `ZIndex`
+**Componentes e classes** (17): `AppProviders`, `Breakpoints`, `FocusRing`, `Fonts`, `Motion`, `Palette`, `Radius`, `Shadows`, `SpaceScale`, `Spacing`, `TempestProvider`, `ThemeModeContext`, `ThemeScope`, `TypographyScale`, `UserPreferencesContext`, `UserPreferencesProvider`, `ZIndex`
 
 **Hooks** (5): `useColorScheme`, `useStyles`, `useTheme`, `useThemeMode`, `useUserPreferences`
 
@@ -70,7 +70,7 @@ Núcleo: tema, tokens, `TempestProvider`, `AppProviders`, preferências do usuá
 
 **Constantes** (4): `DEFAULT_USER_PROFILE`, `RADIUS_PRESETS`, `STORAGE_KEYS`, `THEME_STATUSES`
 
-**Tipos** (29): `AppProvidersProps`, `AppProvidersThemeOptions`, `AppTheme`, `ColorScaleOptions`, `CreateThemeOptions`, `GeneratedTheme`, `NavigationTheme`, `Oklch`, `ResolvedTheme`, `ScaleStep`, `StorageAdapter`, `StorageKey`, `TempestColorTokens`, `TempestProviderProps`, `ThemeColor`, `ThemeColors`, `ThemeContextValue`, `ThemeMode`, `ThemeOverrides`, `ThemePreference`, `ThemePresetName`, `ThemeRadius`, `ThemeRadiusPreset`, `ThemeRadiusStep`, `ThemeSpacing`, `ThemeStatus`, `UserPreferencesContextValue`, `UserPreferencesProviderProps`, `UserProfile`
+**Tipos** (30): `AppProvidersProps`, `AppProvidersThemeOptions`, `AppTheme`, `ColorScaleOptions`, `CreateThemeOptions`, `GeneratedTheme`, `NavigationTheme`, `Oklch`, `ResolvedTheme`, `ScaleStep`, `StorageAdapter`, `StorageKey`, `TempestColorTokens`, `TempestProviderProps`, `ThemeColor`, `ThemeColors`, `ThemeContextValue`, `ThemeMode`, `ThemeOverrides`, `ThemePreference`, `ThemePresetName`, `ThemeRadius`, `ThemeRadiusPreset`, `ThemeRadiusStep`, `ThemeScopeProps`, `ThemeSpacing`, `ThemeStatus`, `UserPreferencesContextValue`, `UserPreferencesProviderProps`, `UserProfile`
 
 ## `tempest-react-native-sdk/access`
 
@@ -142,7 +142,7 @@ Sessão, JWT, fila de refresh, storage seguro e `AuthGuard`.
 
 **Funções** (10): `createAuthStore`, `createRefreshQueue`, `createSecureStorage`, `createTempestAuth`, `decodeJWT`, `defaultParseTokens`, `isJWTExpired`, `lazyWithRetry`, `toSecureStoreKey`, `withSession`
 
-**Tipos** (16): `AuthGuardProps`, `AuthState`, `AuthStoreHook`, `AuthStorePersistApi`, `CreateAuthStoreOptions`, `CreateRefreshQueueOptions`, `CreateTempestAuthOptions`, `DecodedJWT`, `LazyWithRetryOptions`, `PreloadableLazy`, `RefreshQueueContext`, `SecureStorageOptions`, `SessionScope`, `TempestAuth`, `TempestSessionEnd`, `TempestTokenResponse`
+**Tipos** (17): `AuthGuardProps`, `AuthState`, `AuthStoreHook`, `AuthStorePersistApi`, `CreateAuthStoreOptions`, `CreateRefreshQueueOptions`, `CreateTempestAuthOptions`, `DecodedJWT`, `LazyWithRetryOptions`, `PreloadableLazy`, `RefreshQueueContext`, `SecureStorageOptions`, `SessionScope`, `TempestAuth`, `TempestSessionEnd`, `TempestSessionInput`, `TempestTokenResponse`
 
 ## `tempest-react-native-sdk/br`
 
@@ -216,7 +216,7 @@ Data provider estilo CRUD em cima do query client (`useList`, `useOne`...).
 
 **Importação:** `import { ... } from 'tempest-react-native-sdk/data';`
 
-**Peers opcionais necessários:** nenhum além dos obrigatórios.
+**Peers opcionais necessários:** `expo-network`
 
 **Componentes e classes** (1): `TempestDataProvider`
 
@@ -249,6 +249,8 @@ Feature flags com adapters em memória, GrowthBook e LaunchDarkly.
 **Peers opcionais necessários:** nenhum além dos obrigatórios.
 
 **Componentes e classes** (1): `FeatureFlagsProvider`
+
+**Hooks** (2): `useFeatureFlag`, `useFlagValue`
 
 **Funções** (3): `createGrowthBookFeatureFlagsAdapter`, `createInMemoryFlags`, `createLaunchDarklyFeatureFlagsAdapter`
 
@@ -298,7 +300,7 @@ Hooks utilitários e de recursos nativos (câmera, rede, clipboard, notificaçõ
 
 **Peers opcionais necessários:** `expo`
 
-**Componentes e classes** (1): `CameraContext`
+**Componentes e classes** (2): `CameraContext`, `IdleActivityBoundary`
 
 **Hooks** (47): `useAIChatStream`, `useAnnounce`, `useAsync`, `useBreakpoint`, `useCamera`, `useClientFilter`, `useCountdown`, `useCounter`, `useDebounce`, `useDeepMemo`, `useDescribeApiError`, `useDisclosure`, `useDocumentVisibility`, `useDraftFilters`, `useEventStream`, `useFeatureFlag`, `useFlagValue`, `useIdle`, `useInterval`, `useIsFirstRender`, `useLatestRef`, `useLinkStats`, `useListState`, `useLocalStorage`, `useLongPress`, `useLongPressHandlers`, `useMap`, `useMediaDevices`, `useMediaQuery`, `useNotificationInbox`, `usePagination`, `usePixCharge`, `usePoll`, `usePrefersReducedMotion`, `usePrevious`, `usePushToTalk`, `useQueue`, `useSet`, `useSortable`, `useStableCallback`, `useThrottle`, `useTicketEventStream`, `useTimeout`, `useToggle`, `useTorch`, `useTypewriter`, `useWindowSize`
 
@@ -306,7 +308,7 @@ Hooks utilitários e de recursos nativos (câmera, rede, clipboard, notificaçõ
 
 **Constantes** (3): `BREAKPOINTS`, `DEFAULT_PUSH_TO_TALK_KEY`, `PUSH_TO_TALK_KEYS`
 
-**Tipos** (59): `AIChatStreamChunk`, `AIChatStreamRequest`, `AIChatStreamSource`, `AnnouncePoliteness`, `AsyncStatus`, `Breakpoint`, `BreakpointHelpers`, `CounterHandlers`, `DisclosureHandlers`, `DocumentVisibility`, `DraftFiltersPatch`, `FilterPredicate`, `ListStateHandlers`, `LocalStorageOptions`, `LocalStorageResult`, `LongPressHandlers`, `LongPressTouchProps`, `MediaDeviceKindName`, `MediaDeviceOption`, `NotificationItem`, `PushToTalkKey`, `PushToTalkPressHandlers`, `ReorderPayload`, `SortableDropTarget`, `SortableItemProps`, `ToggleHelpers`, `UseAIChatStreamOptions`, `UseAIChatStreamResult`, `UseAsyncResult`, `UseCameraResult`, `UseCountdownOptions`, `UseCounterOptions`, `UseDraftFiltersOptions`, `UseDraftFiltersResult`, `UseEventStreamOptions`, `UseEventStreamResult`, `UseLinkStatsOptions`, `UseLongPressHandlersOptions`, `UseLongPressHandlersResult`, `UseLongPressOptions`, `UseMapResult`, `UseMediaDevicesResult`, `UseNotificationInboxOptions`, `UseNotificationInboxResult`, `UsePaginationResult`, `UsePixChargeOptions`, `UsePixChargeResult`, `UsePollOptions`, `UsePollResult`, `UsePushToTalkOptions`, `UseQueueOptions`, `UseQueueResult`, `UseSetResult`, `UseSortableOptions`, `UseSortableResult`, `UseTicketEventStreamOptions`, `UseTorchResult`, `UseTypewriterResult`, `WindowSize`
+**Tipos** (60): `AIChatStreamChunk`, `AIChatStreamRequest`, `AIChatStreamSource`, `AnnouncePoliteness`, `AsyncStatus`, `Breakpoint`, `BreakpointHelpers`, `CounterHandlers`, `DisclosureHandlers`, `DocumentVisibility`, `DraftFiltersPatch`, `FilterPredicate`, `IdleActivityBoundaryProps`, `ListStateHandlers`, `LocalStorageOptions`, `LocalStorageResult`, `LongPressHandlers`, `LongPressTouchProps`, `MediaDeviceKindName`, `MediaDeviceOption`, `NotificationItem`, `PushToTalkKey`, `PushToTalkPressHandlers`, `ReorderPayload`, `SortableDropTarget`, `SortableItemProps`, `ToggleHelpers`, `UseAIChatStreamOptions`, `UseAIChatStreamResult`, `UseAsyncResult`, `UseCameraResult`, `UseCountdownOptions`, `UseCounterOptions`, `UseDraftFiltersOptions`, `UseDraftFiltersResult`, `UseEventStreamOptions`, `UseEventStreamResult`, `UseLinkStatsOptions`, `UseLongPressHandlersOptions`, `UseLongPressHandlersResult`, `UseLongPressOptions`, `UseMapResult`, `UseMediaDevicesResult`, `UseNotificationInboxOptions`, `UseNotificationInboxResult`, `UsePaginationResult`, `UsePixChargeOptions`, `UsePixChargeResult`, `UsePollOptions`, `UsePollResult`, `UsePushToTalkOptions`, `UseQueueOptions`, `UseQueueResult`, `UseSetResult`, `UseSortableOptions`, `UseSortableResult`, `UseTicketEventStreamOptions`, `UseTorchResult`, `UseTypewriterResult`, `WindowSize`
 
 ## `tempest-react-native-sdk/http`
 
@@ -322,7 +324,7 @@ Cliente HTTP tipado, erros, retry, uploads e uploads retomáveis.
 
 **Constantes** (7): `API_ERROR_MESSAGES`, `API_ERROR_OFFLINE_KEY`, `API_ERROR_VALIDATION_KEY`, `DEFAULT_API_ERROR_STRINGS`, `DEFAULT_CHUNK_SIZE`, `DEFAULT_CSRF_COOKIE_NAME`, `DEFAULT_CSRF_HEADER_NAME`
 
-**Tipos** (24): `ApiClient`, `ApiClientConfig`, `ApiClientLogger`, `ApiError`, `ApiErrorStrings`, `BuildApiUrlOptions`, `CsrfHeadersInput`, `CsrfOptions`, `DescribeApiErrorOptions`, `LocalUploadStorage`, `NativeUploadFile`, `PresignedPost`, `RequestAuthContext`, `ResumableUpload`, `ResumableUploadOptions`, `ResumableUploadProgress`, `ResumableUploadRecord`, `ResumableUploadResult`, `ResumableUploadState`, `ResumableUploadStorage`, `UploadKeyValueStore`, `UploadPresignedPostOptions`, `UploadProgressEvent`, `UploadWithProgressOptions`
+**Tipos** (26): `ApiClient`, `ApiClientConfig`, `ApiClientLogger`, `ApiError`, `ApiErrorStrings`, `BuildApiUrlOptions`, `CsrfHeadersInput`, `CsrfOptions`, `DescribeApiErrorOptions`, `LocalUploadStorage`, `NativeUploadFile`, `PresignedPost`, `RequestAuthContext`, `RequestOptions`, `ResumableUpload`, `ResumableUploadOptions`, `ResumableUploadProgress`, `ResumableUploadRecord`, `ResumableUploadResult`, `ResumableUploadState`, `ResumableUploadStorage`, `RetryOptions`, `UploadKeyValueStore`, `UploadPresignedPostOptions`, `UploadProgressEvent`, `UploadWithProgressOptions`
 
 ## `tempest-react-native-sdk/i18n`
 
@@ -398,15 +400,15 @@ APIs só do iOS: controles SwiftUI, sheet nativo com detents, Liquid Glass, SF S
 
 ## `tempest-react-native-sdk/layouts`
 
-Layouts de app: `AppTabs`, `ScreenLayout`, `BootScreen`.
+Layouts de app: `AppTabs`, `ScreenLayout`, `KeyboardAwareScreen`, `BootScreen`.
 
 **Importação:** `import { ... } from 'tempest-react-native-sdk/layouts';`
 
 **Peers opcionais necessários:** nenhum além dos obrigatórios.
 
-**Componentes e classes** (3): `AppTabs`, `BootScreen`, `ScreenLayout`
+**Componentes e classes** (4): `AppTabs`, `BootScreen`, `KeyboardAwareScreen`, `ScreenLayout`
 
-**Tipos** (4): `AppTabItem`, `AppTabsProps`, `BootScreenProps`, `ScreenLayoutProps`
+**Tipos** (5): `AppTabItem`, `AppTabsProps`, `BootScreenProps`, `KeyboardAwareScreenProps`, `ScreenLayoutProps`
 
 ## `tempest-react-native-sdk/logger`
 
@@ -432,7 +434,7 @@ Logger estruturado com sinks.
 
 **Constantes** (1): `DEFAULT_PLAYBACK_RATES`
 
-**Tipos** (18): `AudioPlayerLabels`, `AudioPlayerProps`, `AudioRecorderLabels`, `AudioRecorderProps`, `CropOffset`, `FileUploadFile`, `FileUploadProps`, `FileUploadRejection`, `ImageCropResult`, `ImageCropperHandle`, `ImageCropperProps`, `ShareAction`, `ShareActionsLabels`, `ShareActionsProps`, `ShareButtonLabels`, `ShareButtonProps`, `VideoPlayerLabels`, `VideoPlayerProps`
+**Tipos** (19): `AudioPlayerLabels`, `AudioPlayerProps`, `AudioRecorderLabels`, `AudioRecorderProps`, `CropOffset`, `FileUploadFile`, `FileUploadProps`, `FileUploadRejection`, `ImageCropResult`, `ImageCropperHandle`, `ImageCropperProps`, `ShareAction`, `ShareActionsLabels`, `ShareActionsProps`, `ShareButtonLabels`, `ShareButtonProps`, `UploadFileInput`, `VideoPlayerLabels`, `VideoPlayerProps`
 
 ## `tempest-react-native-sdk/oauth`
 
@@ -448,7 +450,7 @@ Callback de OAuth (leitura e troca de código).
 
 **Funções** (2): `exchangeOAuthCallback`, `readOAuthCallbackParams`
 
-**Tipos** (14): `ExchangeOAuthCallbackOptions`, `GoogleClientId`, `GoogleSignInProps`, `GoogleSignInShape`, `GoogleSignInSize`, `GoogleSignInText`, `GoogleSignInTheme`, `OAuthCallbackErrorReason`, `OAuthCallbackParams`, `OAuthCredential`, `OAuthError`, `ReadOAuthCallbackOptions`, `UseOAuthCallbackOptions`, `UseOAuthCallbackResult`
+**Tipos** (16): `ExchangeOAuthCallbackOptions`, `GoogleClientId`, `GoogleSignInProps`, `GoogleSignInShape`, `GoogleSignInSize`, `GoogleSignInText`, `GoogleSignInTheme`, `OAuthCallbackErrorReason`, `OAuthCallbackParams`, `OAuthCredential`, `OAuthError`, `OAuthExchangeClient`, `OAuthExchangeRequest`, `ReadOAuthCallbackOptions`, `UseOAuthCallbackOptions`, `UseOAuthCallbackResult`
 
 ## `tempest-react-native-sdk/offline`
 
@@ -508,9 +510,9 @@ Notificações push com Expo.
 
 **Hooks** (2): `usePushNotificationListeners`, `usePushSubscription`
 
-**Funções** (6): `addPushNotificationListener`, `addPushResponseListener`, `configureForegroundNotifications`, `isPushSupported`, `mapPushPermission`, `urlBase64ToUint8Array`
+**Funções** (7): `addPushNotificationListener`, `addPushResponseListener`, `configureForegroundNotifications`, `getInitialPushResponse`, `isPushSupported`, `mapPushPermission`, `urlBase64ToUint8Array`
 
-**Tipos** (10): `ForegroundNotificationBehavior`, `PushAndroidChannel`, `PushClientConfig`, `PushErrorCode`, `PushNotification`, `PushNotificationResponse`, `PushPermission`, `PushToken`, `UsePushNotificationListenersOptions`, `UsePushSubscriptionResult`
+**Tipos** (11): `ForegroundNotificationBehavior`, `InitialPushResponseOptions`, `PushAndroidChannel`, `PushClientConfig`, `PushErrorCode`, `PushNotification`, `PushNotificationResponse`, `PushPermission`, `PushToken`, `UsePushNotificationListenersOptions`, `UsePushSubscriptionResult`
 
 ## `tempest-react-native-sdk/query`
 
@@ -518,17 +520,17 @@ Query client próprio: `useQuery`, `useMutation`, paginação, chaves.
 
 **Importação:** `import { ... } from 'tempest-react-native-sdk/query';`
 
-**Peers opcionais necessários:** nenhum além dos obrigatórios.
+**Peers opcionais necessários:** `expo-network`
 
 **Componentes e classes** (3): `QueryClient`, `QueryClientProvider`, `QueryProvider`
 
 **Hooks** (5): `useCursorQuery`, `useMutation`, `usePaginatedQuery`, `useQuery`, `useQueryClient`
 
-**Funções** (11): `createQueryClient`, `createQueryKeys`, `emptyOffsetPage`, `hashKey`, `isCursorPage`, `isOffsetPage`, `keepPreviousData`, `matchesKey`, `removeById`, `shouldRetryQuery`, `upsertById`
+**Funções** (13): `createQueryClient`, `createQueryKeys`, `emptyOffsetPage`, `focusManager`, `hashKey`, `isCursorPage`, `isOffsetPage`, `keepPreviousData`, `matchesKey`, `onlineManager`, `removeById`, `shouldRetryQuery`, `upsertById`
 
 **Constantes** (3): `CACHE_TIME`, `REFETCH_TIME`, `STALE_TIME`
 
-**Tipos** (27): `CursorPage`, `CursorParams`, `DefaultOptions`, `FetchQueryOptions`, `MutateOptions`, `MutationDefaults`, `OffsetPage`, `OffsetParams`, `PageFetchContext`, `QueryClientProviderProps`, `QueryDefaults`, `QueryFilters`, `QueryFunction`, `QueryFunctionContext`, `QueryKey`, `QueryKeys`, `QueryProviderProps`, `QueryState`, `RetryValue`, `UseCursorQueryOptions`, `UseCursorQueryResult`, `UseMutationOptions`, `UseMutationResult`, `UsePaginatedQueryOptions`, `UsePaginatedQueryResult`, `UseQueryOptions`, `UseQueryResult`
+**Tipos** (31): `CursorPage`, `CursorParams`, `DefaultOptions`, `FetchQueryOptions`, `FocusManager`, `ManagerEventSetup`, `MutateOptions`, `MutationDefaults`, `OffsetPage`, `OffsetParams`, `OnlineManager`, `PageFetchContext`, `QueryClientProviderProps`, `QueryDefaults`, `QueryFilters`, `QueryFunction`, `QueryFunctionContext`, `QueryKey`, `QueryKeys`, `QueryProviderProps`, `QueryState`, `RefetchTrigger`, `RetryValue`, `UseCursorQueryOptions`, `UseCursorQueryResult`, `UseMutationOptions`, `UseMutationResult`, `UsePaginatedQueryOptions`, `UsePaginatedQueryResult`, `UseQueryOptions`, `UseQueryResult`
 
 ## `tempest-react-native-sdk/router`
 
@@ -642,7 +644,7 @@ Telemetria e relatório de erros (PostHog, Sentry, console).
 
 **Hooks** (1): `useTelemetry`
 
-**Funções** (7): `consoleTelemetryAdapter`, `createAppErrorReporter`, `createAppErrorTelemetryAdapter`, `createDeviceFacts`, `createPostHogTelemetryAdapter`, `createSentryTelemetryAdapter`, `describeAppError`
+**Funções** (8): `combineTelemetryAdapters`, `consoleTelemetryAdapter`, `createAppErrorReporter`, `createAppErrorTelemetryAdapter`, `createDeviceFacts`, `createPostHogTelemetryAdapter`, `createSentryTelemetryAdapter`, `describeAppError`
 
 **Tipos** (19): `AppErrorDescription`, `AppErrorDeviceSchema`, `AppErrorFlushResult`, `AppErrorPlatform`, `AppErrorQueueEntry`, `AppErrorQueueStorage`, `AppErrorReportSchema`, `AppErrorReporter`, `CreateAppErrorReporterOptions`, `CreateAppErrorTelemetryAdapterOptions`, `CreateDeviceFactsOptions`, `CreatePostHogTelemetryAdapterOptions`, `CreateSentryTelemetryAdapterOptions`, `PostHogLike`, `SentryLike`, `TelemetryAdapter`, `TelemetryEvent`, `TelemetryProviderProps`, `TelemetryUser`
 
@@ -668,15 +670,15 @@ O design system: todos os componentes visuais e o `useToast`.
 
 **Peers opcionais necessários:** nenhum além dos obrigatórios.
 
-**Componentes e classes** (129): `AIChat`, `AIChatComposer`, `AIChatTurn`, `Accordion`, `Alert`, `AppBar`, `AppShell`, `AspectRatio`, `AuthForm`, `AuthPage`, `Avatar`, `AvatarGroup`, `Badge`, `Banner`, `BarList`, `Button`, `Calendar`, `Card`, `Carousel`, `Center`, `Chat`, `ChatBubble`, `ChatComposer`, `Checkbox`, `ChipInput`, `CodeBlock`, `Collapsible`, `Combobox`, `ConditionalWrapper`, `ConfirmDialog`, `Container`, `ContextMenu`, `CopyButton`, `DataList`, `DatePicker`, `DateRangePicker`, `DescriptionList`, `Divider`, `Drawer`, `DropdownMenu`, `EmptyState`, `ErrorState`, `ErrorText`, `ExternalLink`, `FilterBar`, `FilterPanel`, `FloatingActionButton`, `For`, `ForgotPasswordForm`, `Form`, `FormActions`, `FormRow`, `FormSection`, `Grid`, `Hide`, `Icon`, `IconPicker`, `Image`, `Input`, `Kanban`, `Label`, `Lightbox`, `ListSection`, `ListTile`, `LoginForm`, `Markdown`, `Masonry`, `MissingProviderError`, `Modal`, `ModalsProvider`, `Money`, `MultiSelect`, `NavigationRail`, `NotificationCenter`, `Page`, `Pagination`, `PasswordInput`, `PinInput`, `Popover`, `Progress`, `QRCapacityError`, `QRCode`, `Radio`, `RadioGroup`, `RangeSlider`, `RatingStars`, `RefreshIndicator`, `RelativeTime`, `ResetPasswordForm`, `SafeArea`, `Scheduler`, `SearchBar`, `SectionHeader`, `SegmentedControl`, `Select`, `Show`, `Sidebar`, `SignUpForm`, `SignaturePad`, `Skeleton`, `Slider`, `Spacer`, `Sparkline`, `Spinner`, `Stack`, `Stat`, `Stepper`, `StepperInput`, `Switch`, `SyncStatusBadge`, `Tabs`, `Tag`, `Textarea`, `ThemedText`, `ThemedView`, `TimePicker`, `Timeline`, `ToastProvider`, `Toggle`, `ToggleGroup`, `ToggleGroupItem`, `Tooltip`, `Tour`, `TourTarget`, `Transfer`, `TreeView`, `TruncateText`, `VirtualList`, `Wizard`
+**Componentes e classes** (130): `AIChat`, `AIChatComposer`, `AIChatTurn`, `Accordion`, `Alert`, `AppBar`, `AppShell`, `AspectRatio`, `AuthForm`, `AuthPage`, `Avatar`, `AvatarGroup`, `Badge`, `Banner`, `BarList`, `BottomNavigation`, `Button`, `Calendar`, `Card`, `Carousel`, `Center`, `Chat`, `ChatBubble`, `ChatComposer`, `Checkbox`, `ChipInput`, `CodeBlock`, `Collapsible`, `Combobox`, `ConditionalWrapper`, `ConfirmDialog`, `Container`, `ContextMenu`, `CopyButton`, `DataList`, `DatePicker`, `DateRangePicker`, `DescriptionList`, `Divider`, `Drawer`, `DropdownMenu`, `EmptyState`, `ErrorState`, `ErrorText`, `ExternalLink`, `FilterBar`, `FilterPanel`, `FloatingActionButton`, `For`, `ForgotPasswordForm`, `Form`, `FormActions`, `FormRow`, `FormSection`, `Grid`, `Hide`, `Icon`, `IconPicker`, `Image`, `Input`, `Kanban`, `Label`, `Lightbox`, `ListSection`, `ListTile`, `LoginForm`, `Markdown`, `Masonry`, `MissingProviderError`, `Modal`, `ModalsProvider`, `Money`, `MultiSelect`, `NavigationRail`, `NotificationCenter`, `Page`, `Pagination`, `PasswordInput`, `PinInput`, `Popover`, `Progress`, `QRCapacityError`, `QRCode`, `Radio`, `RadioGroup`, `RangeSlider`, `RatingStars`, `RefreshIndicator`, `RelativeTime`, `ResetPasswordForm`, `SafeArea`, `Scheduler`, `SearchBar`, `SectionHeader`, `SegmentedControl`, `Select`, `Show`, `Sidebar`, `SignUpForm`, `SignaturePad`, `Skeleton`, `Slider`, `Spacer`, `Sparkline`, `Spinner`, `Stack`, `Stat`, `Stepper`, `StepperInput`, `Switch`, `SyncStatusBadge`, `Tabs`, `Tag`, `Textarea`, `ThemedText`, `ThemedView`, `TimePicker`, `Timeline`, `ToastProvider`, `Toggle`, `ToggleGroup`, `ToggleGroupItem`, `Tooltip`, `Tour`, `TourTarget`, `Transfer`, `TreeView`, `TruncateText`, `VirtualList`, `Wizard`
 
 **Hooks** (3): `useModals`, `useOptionLabels`, `useToast`
 
-**Funções** (34): `activeNavKey`, `aiChatStrings`, `applyFilters`, `applyKanbanMove`, `authEmail`, `authPassword`, `buildBarListRows`, `createAuthFields`, `createAuthSchemas`, `describeFilter`, `encodeQR`, `estimatePasswordStrength`, `filtersFromSearchParams`, `filtersToQueryParams`, `filtersToSearchParams`, `forgotPasswordSchema`, `formatCell`, `isGenerating`, `lastAssistantId`, `loginSchema`, `matrixToPath`, `operatorsFor`, `receiptLabel`, `resetPasswordSchema`, `resolveDateRangePreset`, `resolveReceiptState`, `roleLabel`, `signUpSchema`, `tailSignature`, `toOptions`, `turnTime`, `visibleTurns`, `withAllOption`, `withEmptyOption`
+**Funções** (37): `activeNavKey`, `aiChatStrings`, `applyFilters`, `applyKanbanMove`, `authEmail`, `authObject`, `authPassword`, `buildBarListRows`, `createAuthFields`, `createAuthSchemas`, `describeFilter`, `encodeQR`, `estimatePasswordStrength`, `filtersFromSearchParams`, `filtersToQueryParams`, `filtersToSearchParams`, `forgotPasswordSchema`, `formatCell`, `isGenerating`, `lastAssistantId`, `loginSchema`, `matrixToPath`, `operatorsFor`, `parseInline`, `parseMarkdown`, `receiptLabel`, `resetPasswordSchema`, `resolveDateRangePreset`, `resolveReceiptState`, `roleLabel`, `signUpSchema`, `tailSignature`, `toOptions`, `turnTime`, `visibleTurns`, `withAllOption`, `withEmptyOption`
 
 **Constantes** (9): `ALL_OPTION_VALUE`, `DEFAULT_AUTH_FORM_LABELS`, `DEFAULT_GROUP_WINDOW_MS`, `FORGOT_PASSWORD_FIELDS`, `LOGIN_FIELDS`, `PRESET_LABEL_KEYS`, `RELATIVE_RANGE_PRESETS`, `RESET_PASSWORD_FIELDS`, `SIGN_UP_FIELDS`
 
-**Tipos** (326): `AIChatAttachment`, `AIChatComposerHandle`, `AIChatComposerProps`, `AIChatMessage`, `AIChatProps`, `AIChatRole`, `AIChatStrings`, `AIChatTurnProps`, `AIChatVote`, `AccordionItem`, `AccordionProps`, `AlertAppearance`, `AlertProps`, `AlertVariant`, `AppBarProps`, `AppBarTone`, `AppShellProps`, `AspectRatioProps`, `AuthField`, `AuthFieldLists`, `AuthFieldName`, `AuthFieldRenderProps`, `AuthFieldType`, `AuthFormLabels`, `AuthFormProps`, `AuthFormValues`, `AuthLocale`, `AuthPageAside`, `AuthPageBackAction`, `AuthPageHeadingLevel`, `AuthPageProps`, `AuthPageVariant`, `AuthPresetProps`, `AuthSchema`, `AuthSchemaIssue`, `AuthSchemaMessages`, `AuthSchemaResult`, `AuthSchemas`, `AvatarGroupItem`, `AvatarGroupProps`, `AvatarProps`, `AvatarSize`, `AvatarStatus`, `BadgeAppearance`, `BadgeProps`, `BadgeShape`, `BadgeSize`, `BadgeTone`, `BadgeVariant`, `BannerProps`, `BannerVariant`, `BarListItem`, `BarListProps`, `BarListRow`, `BarListSort`, `Breakpoint`, `BuildBarListRowsOptions`, `ButtonProps`, `ButtonSize`, `ButtonVariant`, `CalendarProps`, `CardPadding`, `CardProps`, `CardVariant`, `CarouselProps`, `CenterAxis`, `CenterProps`, `ChatAttachment`, `ChatAttachmentKind`, `ChatBubbleProps`, `ChatComposerHandle`, `ChatComposerProps`, `ChatDay`, `ChatLocale`, `ChatMessage`, `ChatMessageAction`, `ChatProps`, `ChatQuote`, `ChatReaction`, `ChatReceipt`, `ChatReceiptState`, `ChatRun`, `ChatSection`, `CheckboxProps`, `ChipInputProps`, `CodeBlockProps`, `CodeLanguage`, `CollapsibleProps`, `ComboboxOption`, `ComboboxProps`, `ConditionalWrapperProps`, `ConfirmDialogProps`, `ConfirmModalOptions`, `ContainerProps`, `ContainerSize`, `ContextMenuEntry`, `ContextMenuItem`, `ContextMenuProps`, `ContextMenuTrigger`, `CopyButtonProps`, `DataListCellFormat`, `DataListExpandProps`, `DataListKey`, `DataListNumericFormat`, `DataListProps`, `DatePickerMode`, `DatePickerProps`, `DateRange`, `DateRangeChangeDetail`, `DateRangePickerProps`, `DateRangePreset`, `DayWindow`, `DescriptionListItem`, `DescriptionListProps`, `DividerAlign`, `DividerOrientation`, `DividerProps`, `DividerSpacing`, `DividerVariant`, `DrawerPlacement`, `DrawerProps`, `DropdownMenuEntry`, `DropdownMenuPlacement`, `DropdownMenuProps`, `EmptyStateProps`, `ErrorStateProps`, `ErrorTextProps`, `ExternalLinkProps`, `Filter`, `FilterBarProps`, `FilterField`, `FilterFieldType`, `FilterOperator`, `FilterPanelLabels`, `FilterPanelProps`, `FilterRouteParams`, `FilterWords`, `FiltersToQueryParamsOptions`, `FiltersToSearchParamsOptions`, `FloatingActionButtonPosition`, `FloatingActionButtonProps`, `FloatingActionButtonSize`, `FloatingActionButtonVariant`, `ForProps`, `ForgotPasswordFormLabels`, `ForgotPasswordFormLinks`, `ForgotPasswordFormProps`, `FormActionsAlign`, `FormActionsProps`, `FormLayout`, `FormProps`, `FormRowProps`, `FormSectionProps`, `GridProps`, `HideProps`, `IconPickerProps`, `IconProps`, `ImageProps`, `InputProps`, `InputSize`, `KanbanCard`, `KanbanColumn`, `KanbanLocale`, `KanbanMove`, `KanbanProps`, `LabelProps`, `LabelTone`, `LightboxItem`, `LightboxProps`, `ListSectionProps`, `ListTileProps`, `LoginFormLabels`, `LoginFormLinks`, `LoginFormProps`, `MarkdownAlign`, `MarkdownBlock`, `MarkdownInline`, `MarkdownProps`, `MasonryProps`, `MediaLocale`, `ModalProps`, `ModalSize`, `ModalsApi`, `ModalsProviderProps`, `MoneyProps`, `MultiSelectOption`, `MultiSelectProps`, `NavigationRailItem`, `NavigationRailLabelVisibility`, `NavigationRailProps`, `NotificationCenterProps`, `OpenModalOptions`, `OptionEntry`, `OptionLabels`, `PageProps`, `PaginationProps`, `PasswordInputProps`, `PasswordStrength`, `PinInputProps`, `PinInputSize`, `PinInputType`, `PlacedEvent`, `PopoverPlacement`, `PopoverProps`, `ProgressProps`, `ProgressVariant`, `QRCodeProps`, `QREncodeOptions`, `QRErrorCorrection`, `QRMatrix`, `QRMode`, `RadioGroupProps`, `RadioProps`, `RangeSliderProps`, `RangeValue`, `RatingSize`, `RatingStarsProps`, `RefreshIndicatorProps`, `RelativeRangePresetId`, `RelativeTimeLocale`, `RelativeTimeProps`, `ResetPasswordFormLabels`, `ResetPasswordFormLinks`, `ResetPasswordFormProps`, `ResolvedDateRange`, `ResponsiveValue`, `SafeAreaEdge`, `SafeAreaProps`, `SchedulerEvent`, `SchedulerProps`, `SearchBarProps`, `SectionHeaderAlign`, `SectionHeaderLevel`, `SectionHeaderProps`, `SegmentedControlOption`, `SegmentedControlProps`, `SelectBareProps`, `SelectBaseProps`, `SelectChipProps`, `SelectFieldProps`, `SelectOption`, `SelectProps`, `ShowProps`, `SidebarEntry`, `SidebarItem`, `SidebarProps`, `SidebarSection`, `SidebarSeparator`, `SignUpFormLabels`, `SignUpFormLinks`, `SignUpFormProps`, `SignaturePadHandle`, `SignaturePadProps`, `SkeletonProps`, `SkeletonVariant`, `SliderProps`, `SpacerAxis`, `SpacerProps`, `SparklineLocale`, `SparklineProps`, `SparklineVariant`, `SpinnerProps`, `SpinnerSize`, `StackAlign`, `StackDirection`, `StackJustify`, `StackProps`, `StatProps`, `StatTone`, `StatTrend`, `StepItem`, `StepperInputProps`, `StepperInputSize`, `StepperProps`, `SwitchProps`, `SyncStatusBadgeProps`, `SyncStatusBadgeSource`, `SyncStatusBadgeState`, `SyncStatusBadgeTone`, `TabItem`, `TabsProps`, `TagProps`, `TagSize`, `TagVariant`, `TempestLocale`, `TextareaProps`, `ThemedTextProps`, `ThemedTextType`, `ThemedViewProps`, `TimePickerProps`, `TimelineItem`, `TimelineMarker`, `TimelineProps`, `ToastAlign`, `ToastApi`, `ToastOptions`, `ToastPosition`, `ToastProviderProps`, `ToastVariant`, `ToggleGroupItemProps`, `ToggleGroupProps`, `ToggleGroupType`, `ToggleProps`, `ToggleSize`, `ToggleVariant`, `Token`, `TokenKind`, `TooltipPlacement`, `TooltipProps`, `TourLabels`, `TourPlacement`, `TourProps`, `TourStep`, `TourTargetProps`, `TransferItem`, `TransferProps`, `TransferSide`, `TreeActionLabels`, `TreeNode`, `TreeViewProps`, `TruncateTextProps`, `VirtualListProps`, `WeekStart`, `WizardControls`, `WizardProps`, `WizardStep`
+**Tipos** (328): `AIChatAttachment`, `AIChatComposerHandle`, `AIChatComposerProps`, `AIChatMessage`, `AIChatProps`, `AIChatRole`, `AIChatStrings`, `AIChatTurnProps`, `AIChatVote`, `AccordionItem`, `AccordionProps`, `AlertAppearance`, `AlertProps`, `AlertVariant`, `AppBarProps`, `AppBarTone`, `AppShellProps`, `AspectRatioProps`, `AuthField`, `AuthFieldLists`, `AuthFieldName`, `AuthFieldRenderProps`, `AuthFieldType`, `AuthFormLabels`, `AuthFormProps`, `AuthFormValues`, `AuthLocale`, `AuthPageAside`, `AuthPageBackAction`, `AuthPageHeadingLevel`, `AuthPageProps`, `AuthPageVariant`, `AuthPresetProps`, `AuthSchema`, `AuthSchemaIssue`, `AuthSchemaMessages`, `AuthSchemaResult`, `AuthSchemas`, `AvatarGroupItem`, `AvatarGroupProps`, `AvatarProps`, `AvatarSize`, `AvatarStatus`, `BadgeAppearance`, `BadgeProps`, `BadgeShape`, `BadgeSize`, `BadgeTone`, `BadgeVariant`, `BannerProps`, `BannerVariant`, `BarListItem`, `BarListProps`, `BarListRow`, `BarListSort`, `BottomNavigationItem`, `BottomNavigationProps`, `Breakpoint`, `BuildBarListRowsOptions`, `ButtonProps`, `ButtonSize`, `ButtonVariant`, `CalendarProps`, `CardPadding`, `CardProps`, `CardVariant`, `CarouselProps`, `CenterAxis`, `CenterProps`, `ChatAttachment`, `ChatAttachmentKind`, `ChatBubbleProps`, `ChatComposerHandle`, `ChatComposerProps`, `ChatDay`, `ChatLocale`, `ChatMessage`, `ChatMessageAction`, `ChatProps`, `ChatQuote`, `ChatReaction`, `ChatReceipt`, `ChatReceiptState`, `ChatRun`, `ChatSection`, `CheckboxProps`, `ChipInputProps`, `CodeBlockProps`, `CodeLanguage`, `CollapsibleProps`, `ComboboxOption`, `ComboboxProps`, `ConditionalWrapperProps`, `ConfirmDialogProps`, `ConfirmModalOptions`, `ContainerProps`, `ContainerSize`, `ContextMenuEntry`, `ContextMenuItem`, `ContextMenuProps`, `ContextMenuTrigger`, `CopyButtonProps`, `DataListCellFormat`, `DataListExpandProps`, `DataListKey`, `DataListNumericFormat`, `DataListProps`, `DatePickerMode`, `DatePickerProps`, `DateRange`, `DateRangeChangeDetail`, `DateRangePickerProps`, `DateRangePreset`, `DayWindow`, `DescriptionListItem`, `DescriptionListProps`, `DividerAlign`, `DividerOrientation`, `DividerProps`, `DividerSpacing`, `DividerVariant`, `DrawerPlacement`, `DrawerProps`, `DropdownMenuEntry`, `DropdownMenuPlacement`, `DropdownMenuProps`, `EmptyStateProps`, `ErrorStateProps`, `ErrorTextProps`, `ExternalLinkProps`, `Filter`, `FilterBarProps`, `FilterField`, `FilterFieldType`, `FilterOperator`, `FilterPanelLabels`, `FilterPanelProps`, `FilterRouteParams`, `FilterWords`, `FiltersToQueryParamsOptions`, `FiltersToSearchParamsOptions`, `FloatingActionButtonPosition`, `FloatingActionButtonProps`, `FloatingActionButtonSize`, `FloatingActionButtonVariant`, `ForProps`, `ForgotPasswordFormLabels`, `ForgotPasswordFormLinks`, `ForgotPasswordFormProps`, `FormActionsAlign`, `FormActionsProps`, `FormLayout`, `FormProps`, `FormRowProps`, `FormSectionProps`, `GridProps`, `HideProps`, `IconPickerProps`, `IconProps`, `ImageProps`, `InputProps`, `InputSize`, `KanbanCard`, `KanbanColumn`, `KanbanLocale`, `KanbanMove`, `KanbanProps`, `LabelProps`, `LabelTone`, `LightboxItem`, `LightboxProps`, `ListSectionProps`, `ListTileProps`, `LoginFormLabels`, `LoginFormLinks`, `LoginFormProps`, `MarkdownAlign`, `MarkdownBlock`, `MarkdownInline`, `MarkdownProps`, `MasonryProps`, `MediaLocale`, `ModalProps`, `ModalSize`, `ModalsApi`, `ModalsProviderProps`, `MoneyProps`, `MultiSelectOption`, `MultiSelectProps`, `NavigationRailItem`, `NavigationRailLabelVisibility`, `NavigationRailProps`, `NotificationCenterProps`, `OpenModalOptions`, `OptionEntry`, `OptionLabels`, `PageProps`, `PaginationProps`, `PasswordInputProps`, `PasswordStrength`, `PinInputProps`, `PinInputSize`, `PinInputType`, `PlacedEvent`, `PopoverPlacement`, `PopoverProps`, `ProgressProps`, `ProgressVariant`, `QRCodeProps`, `QREncodeOptions`, `QRErrorCorrection`, `QRMatrix`, `QRMode`, `RadioGroupProps`, `RadioProps`, `RangeSliderProps`, `RangeValue`, `RatingSize`, `RatingStarsProps`, `RefreshIndicatorProps`, `RelativeRangePresetId`, `RelativeTimeLocale`, `RelativeTimeProps`, `ResetPasswordFormLabels`, `ResetPasswordFormLinks`, `ResetPasswordFormProps`, `ResolvedDateRange`, `ResponsiveValue`, `SafeAreaEdge`, `SafeAreaProps`, `SchedulerEvent`, `SchedulerProps`, `SearchBarProps`, `SectionHeaderAlign`, `SectionHeaderLevel`, `SectionHeaderProps`, `SegmentedControlOption`, `SegmentedControlProps`, `SelectBareProps`, `SelectBaseProps`, `SelectChipProps`, `SelectFieldProps`, `SelectOption`, `SelectProps`, `ShowProps`, `SidebarEntry`, `SidebarItem`, `SidebarProps`, `SidebarSection`, `SidebarSeparator`, `SignUpFormLabels`, `SignUpFormLinks`, `SignUpFormProps`, `SignaturePadHandle`, `SignaturePadProps`, `SkeletonProps`, `SkeletonVariant`, `SliderProps`, `SpacerAxis`, `SpacerProps`, `SparklineLocale`, `SparklineProps`, `SparklineVariant`, `SpinnerProps`, `SpinnerSize`, `StackAlign`, `StackDirection`, `StackJustify`, `StackProps`, `StatProps`, `StatTone`, `StatTrend`, `StepItem`, `StepperInputProps`, `StepperInputSize`, `StepperProps`, `SwitchProps`, `SyncStatusBadgeProps`, `SyncStatusBadgeSource`, `SyncStatusBadgeState`, `SyncStatusBadgeTone`, `TabItem`, `TabsProps`, `TagProps`, `TagSize`, `TagVariant`, `TempestLocale`, `TextareaProps`, `ThemedTextProps`, `ThemedTextType`, `ThemedViewProps`, `TimePickerProps`, `TimelineItem`, `TimelineMarker`, `TimelineProps`, `ToastAlign`, `ToastApi`, `ToastOptions`, `ToastPosition`, `ToastProviderProps`, `ToastVariant`, `ToggleGroupItemProps`, `ToggleGroupProps`, `ToggleGroupType`, `ToggleProps`, `ToggleSize`, `ToggleVariant`, `Token`, `TokenKind`, `TooltipPlacement`, `TooltipProps`, `TourLabels`, `TourPlacement`, `TourProps`, `TourStep`, `TourTargetProps`, `TransferItem`, `TransferProps`, `TransferSide`, `TreeActionLabels`, `TreeNode`, `TreeViewProps`, `TruncateTextProps`, `VirtualListProps`, `WeekStart`, `WizardControls`, `WizardProps`, `WizardStep`
 
 ## `tempest-react-native-sdk/utils`
 
@@ -724,9 +726,9 @@ Ajustes e métricas de WebRTC (bitrate, Opus, qualidade do link).
 
 **Funções** (16): `classifyMediaError`, `createLinkStatsSampler`, `createPeerMesh`, `enumerateMediaDevices`, `getUserMedia`, `isWebRtcAvailable`, `readAvailableOutgoingKbps`, `readQualityLimitation`, `readRelayed`, `readRoundTripMs`, `resolveDegradation`, `scaleForRoom`, `setSenderBitrate`, `setTunedLocalDescription`, `stopMediaStream`, `tuneOpus`
 
-**Constantes** (3): `BOOTSTRAP_DATA_CHANNEL_LABEL`, `WEBRTC_CONFIG_PLUGIN`, `WEBRTC_PACKAGE`
+**Constantes** (4): `BOOTSTRAP_DATA_CHANNEL_LABEL`, `MESH_DATA_QUEUE_LIMIT`, `WEBRTC_CONFIG_PLUGIN`, `WEBRTC_PACKAGE`
 
-**Tipos** (47): `LinkStats`, `LinkStatsKind`, `LinkStatsSampler`, `LinkStatsSamplerOptions`, `MediaAccessError`, `MediaAccessErrorKind`, `MediaDeviceKindLabel`, `MediaStreamViewProps`, `MeshMessage`, `MeshPeer`, `MeshQuality`, `MeshSlot`, `MeshSlotKind`, `MeshState`, `MeshStatsOptions`, `OpusProfile`, `OpusProfileMap`, `PeerMesh`, `PeerMeshOptions`, `TunedDescriptionResult`, `UseLinkStatsOptions`, `UseUserMediaApi`, `UseUserMediaOptions`, `UserMediaStatus`, `WebRtcConfiguration`, `WebRtcDataChannelEventLike`, `WebRtcDataChannelInit`, `WebRtcDataChannelLike`, `WebRtcDescriptionTarget`, `WebRtcEncodingLike`, `WebRtcEventHandler`, `WebRtcIceCandidateEventLike`, `WebRtcMediaConstraints`, `WebRtcMediaDeviceInfo`, `WebRtcMediaStreamLike`, `WebRtcMediaStreamTrackLike`, `WebRtcPeerConnectionLike`, `WebRtcRtpSenderLike`, `WebRtcSendParametersLike`, `WebRtcSenderLike`, `WebRtcSessionDescriptionInit`, `WebRtcSessionDescriptionLike`, `WebRtcStatsReportLike`, `WebRtcStatsSource`, `WebRtcTrackConstraints`, `WebRtcTrackEventLike`, `WebRtcTransceiverLike`
+**Tipos** (49): `LinkStats`, `LinkStatsKind`, `LinkStatsSampler`, `LinkStatsSamplerOptions`, `MediaAccessError`, `MediaAccessErrorKind`, `MediaDeviceKindLabel`, `MediaStreamViewProps`, `MeshData`, `MeshDataListener`, `MeshMessage`, `MeshPeer`, `MeshQuality`, `MeshSlot`, `MeshSlotKind`, `MeshState`, `MeshStatsOptions`, `OpusProfile`, `OpusProfileMap`, `PeerMesh`, `PeerMeshOptions`, `TunedDescriptionResult`, `UseLinkStatsOptions`, `UseUserMediaApi`, `UseUserMediaOptions`, `UserMediaStatus`, `WebRtcConfiguration`, `WebRtcDataChannelEventLike`, `WebRtcDataChannelInit`, `WebRtcDataChannelLike`, `WebRtcDescriptionTarget`, `WebRtcEncodingLike`, `WebRtcEventHandler`, `WebRtcIceCandidateEventLike`, `WebRtcMediaConstraints`, `WebRtcMediaDeviceInfo`, `WebRtcMediaStreamLike`, `WebRtcMediaStreamTrackLike`, `WebRtcPeerConnectionLike`, `WebRtcRtpSenderLike`, `WebRtcSendParametersLike`, `WebRtcSenderLike`, `WebRtcSessionDescriptionInit`, `WebRtcSessionDescriptionLike`, `WebRtcStatsReportLike`, `WebRtcStatsSource`, `WebRtcTrackConstraints`, `WebRtcTrackEventLike`, `WebRtcTransceiverLike`
 
 ## `tempest-react-native-sdk/ws`
 

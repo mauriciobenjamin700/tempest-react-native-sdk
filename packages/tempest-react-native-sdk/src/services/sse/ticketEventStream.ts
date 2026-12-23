@@ -26,7 +26,11 @@ export interface TicketEventStreamClient {
  * `baseURL` is accepted to build the stream URL when the client lacks one.
  */
 export interface TicketEventStreamSource {
-  /** Authenticated client the ticket is requested through (e.g. `createHttpClient(...)`). */
+  /**
+   * Authenticated client the ticket is requested through: the `api` of
+   * `createApiClient` (`/http`) or of `createTempestAuth` (`/auth`), or a
+   * `createHttpClient` (`/utils`).
+   */
   client: TicketEventStreamClient;
   /** Base URL used to build the stream URL when `client.url` is absent. */
   baseURL?: string;
@@ -57,11 +61,12 @@ class TicketResponseError extends TypeError {
  * failure, a timeout, `408`, `425`, `429` or a `5xx`. A `401` or `403` is a
  * session decision no backoff fixes.
  *
- * Reads the native `HttpError` shape (`status`, `isNetworkError`,
- * `isTimeoutError`) instead of the web SDK `ApiError`. A raw `TypeError` also
- * counts as a network failure: `createApiClient` rethrows the original `fetch`
- * error (`TypeError: Network request failed`) instead of an `HttpError`, the
- * same classification the native transport applies. A ticket response without
+ * Reads `status` (set by `TempestApiError` from `createApiClient` and by the
+ * `HttpError` of `createHttpClient`) plus the `HttpError` flags
+ * `isNetworkError`/`isTimeoutError`. A raw `TypeError` also counts as a
+ * network failure: `createApiClient` rethrows the original `fetch` error
+ * (`TypeError: Network request failed`), the same classification the
+ * `createHttpClient` transport applies. A ticket response without
  * a `ticket` string is the exception and stops the stream.
  *
  * @param error - What the ticket request threw.
@@ -112,7 +117,8 @@ export function ticketStreamUrl(source: TicketEventStreamSource): () => Promise<
  *
  * Platform divergence: the web SDK follows the session of a
  * `createTempestAuth` client automatically; the native port binds only
- * through `sessionKey`, because that auth preset is not ported here.
+ * through `sessionKey` — pass `auth.sessionKey` from the native
+ * `createTempestAuth`, or any function returning the signed-in user's id.
  *
  * @param options - Ticket source plus every `createEventStream` option.
  * @returns The stream controller.

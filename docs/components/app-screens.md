@@ -54,18 +54,16 @@ cadastro:
 
 ```tsx title="src/app/login.tsx"
 import { router } from 'expo-router';
-import { KeyboardAvoidingView, Platform } from 'react-native';
 
 import { createApiClient } from 'tempest-react-native-sdk/http';
+import { KeyboardAwareScreen } from 'tempest-react-native-sdk/layouts';
 import { AuthPage, LoginForm } from 'tempest-react-native-sdk/ui';
 
 const api = createApiClient({ baseURL: 'https://api.exemplo.com' });
 
 export default function LoginScreen() {
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAwareScreen>
       <AuthPage brand="Acme" back="/" title="Bem-vindo!" subtitle="Entre com sua conta para continuar">
         <LoginForm
           onSubmit={async (values) => {
@@ -75,7 +73,7 @@ export default function LoginScreen() {
           links={{ forgotPassword: '/recuperar-senha', signUp: '/cadastro' }}
         />
       </AuthPage>
-    </KeyboardAvoidingView>
+    </KeyboardAwareScreen>
   );
 }
 ```
@@ -96,9 +94,9 @@ Pedaço por pedaço:
   `busy` para leitores de tela.
 
 !!! tip "Teclado"
-    O `AuthPage` acompanha rotação e redimensionamento (`useWindowDimensions`), mas não
-    sobe o conteúdo quando o teclado abre. Envolva a tela em `KeyboardAvoidingView`,
-    como no exemplo, quando o formulário fica na parte de baixo.
+    O `AuthPage` acompanha rotação e redimensionamento (`useWindowDimensions`); o
+    [`KeyboardAwareScreen`](layout.md#keyboardawarescreen) em volta, como no exemplo, sobe o
+    formulário quando o teclado abre.
 
 ## `AuthPage`: a casca
 
@@ -202,21 +200,10 @@ serve, use o `AuthForm` direto. Um login por link mágico, só com e-mail:
 
 ```tsx
 import { createApiClient } from 'tempest-react-native-sdk/http';
-import { AuthForm, authEmail, type AuthSchema } from 'tempest-react-native-sdk/ui';
+import { AuthForm, authEmail, authObject } from 'tempest-react-native-sdk/ui';
 
 const api = createApiClient({ baseURL: 'https://api.exemplo.com' });
-const emailOnly = authEmail();
-
-const magicLinkSchema: AuthSchema<{ email: string }> = {
-  safeParse: (input) => {
-    const result = emailOnly.safeParse((input as { email?: unknown }).email);
-    if (result.success) return { success: true, data: { email: result.data } };
-    return {
-      success: false,
-      error: { issues: result.error.issues.map((issue) => ({ ...issue, path: ['email'] })) },
-    };
-  },
-};
+const magicLinkSchema = authObject({ email: authEmail() });
 
 export function MagicLinkForm() {
   return (
@@ -240,8 +227,15 @@ serve sem mudança; o SDK não depende do zod e traz validadores próprios com o
 contrato.
 
 O formulário usa o **primeiro item de `path`** de cada `issue` como nome do campo que
-recebe a mensagem. Por isso, no exemplo acima, a mensagem do `authEmail` (que valida um
-valor solto, com `path: []`) é reposicionada em `['email']`.
+recebe a mensagem. `authObject(shape, refine?)` monta o schema do formulário inteiro a
+partir de um schema por campo e já põe cada `issue` sob a chave do campo: a mensagem do
+`authEmail` (que valida um valor solto, com `path: []`) chega em `['email']`. É o mesmo
+helper com que os presets são feitos.
+
+| Parâmetro de `authObject` | Tipo | Descrição |
+| --- | --- | --- |
+| `shape` | `{ [campo]: AuthSchema }` | Um schema por campo; cada um lê `input[campo]`. |
+| `refine` | `(values) => AuthSchemaIssue \| null` | Regra entre campos (uma confirmação que precisa bater). Roda só quando todos os campos passaram; o `issue` traz o próprio `path`. |
 
 !!! info "Diferença do web"
     No web o `AuthForm` usa react-hook-form + zod. No nativo a validação é do próprio SDK:
@@ -305,31 +299,24 @@ import { createApiClient } from 'tempest-react-native-sdk/http';
 import {
   AuthForm,
   authEmail,
+  authObject,
   SegmentedControl,
   type AuthField,
   type AuthSchema,
-  type AuthSchemaIssue,
 } from 'tempest-react-native-sdk/ui';
 
 const api = createApiClient({ baseURL: 'https://api.exemplo.com' });
-const emailOnly = authEmail();
 
 type Account = { email: string; kind: string };
 
-const accountSchema: AuthSchema<Account> = {
-  safeParse: (input) => {
-    const values = (input ?? {}) as { email?: unknown; kind?: unknown };
-    const email = emailOnly.safeParse(values.email);
-    const issues: AuthSchemaIssue[] = email.success
-      ? []
-      : email.error.issues.map((issue) => ({ ...issue, path: ['email'] }));
-    if (values.kind !== 'pf' && values.kind !== 'pj') {
-      issues.push({ path: ['kind'], message: 'Escolha o tipo de conta' });
-    }
-    if (!email.success || issues.length > 0) return { success: false, error: { issues } };
-    return { success: true, data: { email: email.data, kind: String(values.kind) } };
-  },
+const accountKind: AuthSchema<string> = {
+  safeParse: (input) =>
+    input === 'pf' || input === 'pj'
+      ? { success: true, data: input }
+      : { success: false, error: { issues: [{ path: [], message: 'Escolha o tipo de conta' }] } },
 };
+
+const accountSchema = authObject<Account>({ email: authEmail(), kind: accountKind });
 
 const accountFields: AuthField<keyof Account>[] = [
   {
@@ -546,6 +533,7 @@ export default function ResetPasswordScreen() {
 | `resetPasswordSchema` | `{ password, confirmPassword }`: confirmação obrigatória e igual à senha. |
 | `authEmail(messages?)` | Validador de um e-mail solto (`AuthSchema<string>`). |
 | `authPassword(message?)` | Validador de uma senha de 8+ caracteres (`AuthSchema<string>`). |
+| `authObject(shape, refine?)` | Monta o schema de um formulário a partir de um schema por campo. |
 | `createAuthSchemas(messages?)` | Os quatro schemas acima com as frases que você passar. |
 | `LOGIN_FIELDS`, `SIGN_UP_FIELDS`, `FORGOT_PASSWORD_FIELDS`, `RESET_PASSWORD_FIELDS` | As listas de campos dos presets, para espalhar (`...`) e estender. |
 | `DEFAULT_AUTH_FORM_LABELS` | `{ divider, error }` padrão do `AuthForm`. |

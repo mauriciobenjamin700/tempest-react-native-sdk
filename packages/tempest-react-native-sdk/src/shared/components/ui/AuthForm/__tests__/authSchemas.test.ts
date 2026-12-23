@@ -1,4 +1,4 @@
-import { authEmail, createAuthSchemas, loginSchema, resetPasswordSchema, signUpSchema } from '../authSchemas';
+import { authEmail, authObject, authPassword, createAuthSchemas, loginSchema, resetPasswordSchema, signUpSchema } from '../authSchemas';
 import { createAuthFields, LOGIN_FIELDS } from '../authDefaults';
 import { builtInAuthText } from '../authMessages';
 
@@ -43,5 +43,29 @@ describe('auth schemas and fields by locale', () => {
     expect(createAuthFields('en').login[1].label).toBe('Password');
     expect(createAuthFields().login[1].label).toBe('Senha');
     expect(LOGIN_FIELDS[1].label).toBe('Senha');
+  });
+
+  test('authObject builds an object schema from field schemas, moving each issue under its key', () => {
+    const magicLink = authObject({ email: authEmail() });
+    expect(magicLink.safeParse({ email: ' Ana@X.com ' })).toEqual({ success: true, data: { email: 'ana@x.com' } });
+    expect(magicLink.safeParse({ email: '' })).toEqual({
+      success: false,
+      error: { issues: [{ path: ['email'], message: 'Informe seu e-mail' }] },
+    });
+    expect(magicLink.safeParse(undefined).success).toBe(false);
+  });
+
+  test('authObject runs refine only once every field passes', () => {
+    const refine = jest.fn((values: { password: string; again: string }) =>
+      values.password === values.again ? null : { path: ['again'], message: 'differs' }
+    );
+    const schema = authObject({ password: authPassword(), again: authPassword() }, refine);
+    expect(schema.safeParse({ password: '1', again: '1' }).success).toBe(false);
+    expect(refine).not.toHaveBeenCalled();
+    expect(schema.safeParse({ password: '12345678', again: '12345679' })).toEqual({
+      success: false,
+      error: { issues: [{ path: ['again'], message: 'differs' }] },
+    });
+    expect(schema.safeParse({ password: '12345678', again: '12345678' }).success).toBe(true);
   });
 });

@@ -21,7 +21,8 @@ export type {
  * panel and form on wide windows (tablets, web), or one centered card.
  *
  * The switch reads `useWindowDimensions`, so it follows rotation and window
- * resizes. Wrap the screen in `KeyboardAvoidingView` when the form sits low.
+ * resizes. Wrap the screen in `KeyboardAwareScreen` (`/layouts`) when the
+ * form sits low.
  *
  * @example
  * <AuthPage brand={<Logo />} back="/" title="Bem-vindo!">

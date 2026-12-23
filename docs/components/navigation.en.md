@@ -1,8 +1,8 @@
 # Navigation
 
 Components that show **where the user is** and **where they can go**: the top bar, the
-tablet side navigation, content tabs, a step indicator, a multi-step flow and pagination.
-They all come from `tempest-react-native-sdk/ui`:
+tablet side navigation, the phone bottom bar, content tabs, a step indicator, a multi-step
+flow and pagination. They all come from `tempest-react-native-sdk/ui`:
 
 ```tsx
 import { AppBar, Sidebar, Tabs } from 'tempest-react-native-sdk/ui';
@@ -213,8 +213,62 @@ export function AppRail() {
     `<Icon name="inbox" color={active ? theme.colors.primary : undefined} />`.
 
 !!! info "`NavigationRail` is not a bottom bar"
-    It is vertical. On a phone, the main navigation is `AppTabs` (`/layouts`); for a
-    horizontal options bar inside a screen, use [`SegmentedControl`](actions.md#segmentedcontrol).
+    It is vertical. On a phone, the bottom bar is [`BottomNavigation`](#bottomnavigation)
+    (or the `AppTabs` navigator from `/layouts`); for a horizontal options bar inside a
+    screen, use [`SegmentedControl`](actions.md#segmentedcontrol).
+
+## `BottomNavigation`
+
+Bottom tab bar for phones, made for the `bottomNav` slot of
+[`AppShell`](layout.md#appshell). Each item stacks an icon over its label; the active one
+gets the accent color. Use 3 to 5 items.
+
+```tsx
+import { router, usePathname } from 'expo-router';
+
+import { BottomNavigation, Icon } from 'tempest-react-native-sdk/ui';
+
+export function AppBottomNav() {
+  const pathname = usePathname();
+
+  return (
+    <BottomNavigation
+      match="route"
+      value={pathname}
+      onChange={(key) => router.push(key)}
+      items={[
+        { key: '/', label: 'Home', icon: <Icon name="house" /> },
+        { key: '/inbox', label: 'Inbox', icon: <Icon name="inbox" />, badge: 4 },
+        { key: '/settings', label: 'Settings', icon: <Icon name="settings" /> },
+      ]}
+    />
+  );
+}
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `items` | `BottomNavigationItem<K>[]` | — | `key`, `label`, `icon?`, `badge?`, `disabled?`, `href?`. Same contract as `Sidebar`. |
+| `value` | `string` | — | Key of the active item, or the current route with `match="route"`. |
+| `match` | `'key' \| 'route'` | `'key'` | With `'route'`, lights the item whose `href` (or `key`) is the longest path covering `value`. |
+| `onChange` | `(key: K) => void` | — | Called when an enabled item is pressed. |
+| `showLabels` | `boolean` | `true` | Shows the label under the icon. Without it, the label is still the accessible name. |
+| `accessibilityLabel` | `string` | `tempest.bottomNavigation.label` ("Main navigation") | Name of the tab list; wins over the catalog. |
+| `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the built-in labels. |
+
+It also accepts `ViewProps`. Outside `AppShell`, the bar applies the bottom and side
+safe-area insets itself; inside the `bottomNav` slot it leaves that to the shell.
+
+!!! info "Difference from web"
+    The web renders a `nav` of links with `aria-current="page"`. On native the bar is a
+    `tablist` whose items are `tab`s with `selected` on the active one, which VoiceOver and
+    TalkBack announce as "tab, selected, 1 of 3". `href` does not become a link: it only
+    feeds `match="route"`, and navigation is yours, in `onChange`. On the web, the arrow
+    keys, `Home` and `End` move the focus between tabs.
+
+!!! warning "Icons do not inherit color"
+    As with `NavigationRail`, tint the active item's icon yourself if it should follow the
+    accent color.
 
 ## `Tabs`
 
@@ -446,7 +500,6 @@ With a single page and no `onPageSizeChange`, the component renders nothing.
 | Web | On native |
 | --- | --- |
 | `Navbar` | Use `AppBar`. |
-| `BottomNavigation` | Use `AppTabs` from `/layouts` (Expo Router tab navigator). |
 | `Breadcrumbs` | Not applicable: mobile navigation is a stack with a back button. |
 | `NavigationMenu` / `Menubar` | Not applicable: use Expo Router (`AppTabs`, stack) and `DropdownMenu`. |
 
@@ -455,6 +508,8 @@ With a single page and no `onPageSizeChange`, the component renders nothing.
 - `AppBar` is the top bar; pass `onBack={router.back}` to get the back button.
 - `Sidebar` and `NavigationRail` are for wide windows; combine them with `Show`/`AppShell`
   and light the item with `match="route"` or `activeNavKey(usePathname(), keys)`.
+- `BottomNavigation` is the phone's bottom bar, in the `bottomNav` slot of `AppShell`,
+  with the same item list as `Sidebar`.
 - `Tabs` and `SegmentedControl` swap content inside a screen; route tabs are `AppTabs`.
 - `Stepper` only shows progress; `Wizard` drives the flow with per-step validation.
 - `Pagination` has the summary, numbers and page size, compact on phones by default.

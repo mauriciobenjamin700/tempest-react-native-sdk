@@ -11,6 +11,7 @@ export {
 export type { AuthLocale } from './authMessages';
 export {
   authEmail,
+  authObject,
   authPassword,
   createAuthSchemas,
   forgotPasswordSchema,

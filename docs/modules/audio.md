@@ -280,9 +280,9 @@ Se `stream` volta a `null` (você chamou `mic.stop()`) durante uma gravação, e
 !!! info "Diferença do web"
     A gravação é um **arquivo** (`uri`), não um `Blob`: `.m4a` (`audio/mp4`) no Android e
     no iOS, `audio/webm` no web. `mimeType` (opção), `timesliceMs` e `onChunk` não existem,
-    porque o `expo-audio` grava um arquivo único e não entrega pedaços. Para enviar, use
-    `FormData` com `{ uri, name, type: mimeType }` ou o `createUploadFormData` de
-    [`/media`](media.md).
+    porque o `expo-audio` grava um arquivo único e não entrega pedaços. Para enviar, passe a
+    gravação direto ao `createUploadFormData([recording])` de [`/media`](media.md): o
+    nome sai da `uri`.
 
 ### `requestMicrophoneAccess` e `isMediaCaptureSupported`
 

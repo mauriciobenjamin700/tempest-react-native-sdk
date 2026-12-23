@@ -38,7 +38,12 @@ export interface DetectorOptions extends OrtSessionOptions {
    * YOLOv8/v9/v10/v11/v12/v26.
    */
   readonly head?: DetectorHead;
-  /** Class label spec — see {@link resolveLabels}. Defaults to the COCO 80-class preset. */
+  /**
+   * Class label spec — see {@link resolveLabels}. Default: the names the
+   * export baked into the model metadata; without them, the COCO preset when
+   * the model has 80 classes (or the output shape does not say), else
+   * generated `class_<id>` names.
+   */
   readonly labels?: LabelSpec;
   /** Number of classes — used to validate the supplied labels. */
   readonly numClasses?: number;
@@ -129,7 +134,7 @@ export class Detector extends VisionTask {
    * while a loading indicator is still up moves that cost somewhere the user is
    * already waiting.
    *
-   * @param runs How many warm-up inferences to run.
+   * @param runs How many warm-up inferences to run. Default `1`.
    */
   async warmup(runs: number = 1): Promise<void> {
     const [tw, th] = this._inputSize;
@@ -142,6 +147,9 @@ export class Detector extends VisionTask {
   /**
    * Load the model and resolve labels.
    *
+   * @param model The model source — an `http(s)` URL (downloaded), a local
+   *   file path, or the bytes; see {@link ModelSource}.
+   * @param options Labels, thresholds, input size and session options.
    * @throws {ModelLoadError} When `head` is not supported, the model cannot
    *   be loaded, or `onnxruntime-react-native` is missing.
    */

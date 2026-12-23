@@ -20,3 +20,5 @@ export {
   type FeatureFlagsProviderProps,
 } from '../services/feature-flags/FeatureFlagsProvider';
 export { type FeatureFlagsAdapter, type FlagValue } from '../services/feature-flags/types';
+export { useFeatureFlag } from '../shared/hooks/useFeatureFlag';
+export { useFlagValue } from '../shared/hooks/useFlagValue';

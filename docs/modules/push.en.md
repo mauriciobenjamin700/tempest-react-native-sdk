@@ -195,6 +195,7 @@ export function InboxScreen() {
       const url = response.notification.request.content.data?.url;
       if (typeof url === 'string') router.push(url);
     },
+    includeInitialResponse: true,
   });
 
   return (
@@ -208,16 +209,36 @@ Imperative version: `addPushNotificationListener(listener)` and
 Android/iOS they are no-ops. `PushNotification` and `PushNotificationResponse` are the
 `Notification` and `NotificationResponse` types of `expo-notifications`.
 
-!!! warning "The tap that opened the app"
-    `onResponse` only receives taps while the component is mounted. The tap that
-    **launched** the app from scratch may arrive before that; for that case call
-    `Notifications.getLastNotificationResponseAsync()` from `expo-notifications` at
-    startup.
-
 !!! info "Difference from web"
     On web, messages are handled in the service worker. The listeners are a native
     addition. The native `useNotificationInbox` does not listen to a service worker on
     Android/iOS: feed it with `add`, as above.
+
+### The tap that opened the app
+
+Listeners only receive taps while they are registered. The tap that **launched** the app
+from scratch may arrive before that. With `includeInitialResponse: true` (as above) the
+hook reads that tap on mount and hands it to the same `onResponse`, once: the stored
+response is cleared (a remount does not navigate again) and, if the listener also
+reports the same tap, it is not delivered twice.
+
+Outside a component, at boot for example, use `getInitialPushResponse`:
+
+```tsx
+import { router } from 'expo-router';
+
+import { getInitialPushResponse } from 'tempest-react-native-sdk/push';
+
+export async function routeFromOpeningPush(): Promise<void> {
+  const response = await getInitialPushResponse({ clear: true });
+  const url = response?.notification.request.content.data?.url;
+  if (typeof url === 'string') router.push(url);
+}
+```
+
+`getInitialPushResponse({ clear })` resolves the most recent tap kept by
+`expo-notifications` (`getLastNotificationResponse`), or `null` with no tap and off
+Android/iOS. `clear: true` deletes the response after reading it, so it is handled once.
 
 ### `useNotificationInbox`
 
@@ -333,6 +354,7 @@ it in the app's language, use `` t(`tempest.push.${error.code}`) ``.
   subscribed one, it is kept.
 - `configureForegroundNotifications` once, or Android hides the notification.
 - `usePushNotificationListeners` + `useNotificationInbox` + `NotificationCenter` = an
-  in-app inbox.
+  in-app inbox; `includeInitialResponse: true` (or `getInitialPushResponse`) handles the
+  tap that opened the app.
 - `unsubscribe` always releases the device; `PushUnsubscribeError` tells what was left on
   the backend.

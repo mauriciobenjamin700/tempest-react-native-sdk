@@ -7,7 +7,7 @@ de abas e a tela com safe area e rolagem) vêm de `tempest-react-native-sdk/layo
 
 ```tsx
 import { AppShell, Page, Stack } from 'tempest-react-native-sdk/ui';
-import { AppTabs, ScreenLayout } from 'tempest-react-native-sdk/layouts';
+import { AppTabs, KeyboardAwareScreen, ScreenLayout } from 'tempest-react-native-sdk/layouts';
 ```
 
 Nenhum dos dois pede peer além das obrigatórias. O passo a passo com `AppTabs` e
@@ -29,11 +29,18 @@ rodapé. No telefone a lateral some e a barra inferior aparece; a partir de
 ```tsx
 import { useState } from 'react';
 
-import { AppBar, AppShell, Page, SegmentedControl, Sidebar, ThemedText } from 'tempest-react-native-sdk/ui';
+import {
+  AppBar,
+  AppShell,
+  BottomNavigation,
+  Page,
+  Sidebar,
+  ThemedText,
+} from 'tempest-react-native-sdk/ui';
 
 const SECTIONS = [
-  { value: 'home', label: 'Início' },
-  { value: 'orders', label: 'Pedidos' },
+  { key: 'home', label: 'Início' },
+  { key: 'orders', label: 'Pedidos' },
 ];
 
 export default function DashboardScreen() {
@@ -42,14 +49,8 @@ export default function DashboardScreen() {
   return (
     <AppShell
       navbar={<AppBar title="Painel" />}
-      sidebar={
-        <Sidebar
-          items={SECTIONS.map((item) => ({ key: item.value, label: item.label }))}
-          value={section}
-          onChange={setSection}
-        />
-      }
-      bottomNav={<SegmentedControl options={SECTIONS} value={section} onChange={setSection} />}>
+      sidebar={<Sidebar items={SECTIONS} value={section} onChange={setSection} />}
+      bottomNav={<BottomNavigation items={SECTIONS} value={section} onChange={setSection} />}>
       <Page title={section === 'home' ? 'Início' : 'Pedidos'}>
         <ThemedText>Conteúdo da seção.</ThemedText>
       </Page>
@@ -62,7 +63,7 @@ export default function DashboardScreen() {
 | --- | --- | --- | --- |
 | `navbar` | `ReactNode` | — | Barra do topo (`AppBar`). Aparece sempre. |
 | `sidebar` | `ReactNode` | — | Navegação lateral (`Sidebar`, `NavigationRail`). Só a partir de `sidebarBreakpoint`. |
-| `bottomNav` | `ReactNode` | — | Barra inferior. Só abaixo de `sidebarBreakpoint`. |
+| `bottomNav` | `ReactNode` | — | Barra inferior (`BottomNavigation`). Só abaixo de `sidebarBreakpoint`. |
 | `footer` | `ReactNode` | — | Rodapé depois do conteúdo, com papel `contentinfo`. |
 | `sidebarBreakpoint` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Largura em que a lateral substitui a barra inferior. |
 | `children` | `ReactNode` | — | O conteúdo, com papel `main`. |
@@ -75,11 +76,10 @@ Além disso, aceita as `ViewProps`.
     inferior. O shell **não lê nem dirige o Expo Router**: passe o item ativo e os handlers
     para a navegação que você colocar nos slots.
 
-!!! warning "`bottomNav` é horizontal"
-    O `BottomNavigation` do web ainda não tem um componente equivalente de itens/valor.
-    No slot `bottomNav`, use um `SegmentedControl` ou uma fileira sua; nunca o
-    `NavigationRail`, que é vertical. Para a barra principal de abas por rota, use o
-    [`AppTabs`](#apptabs) no `_layout.tsx` do grupo.
+O `Sidebar` e o [`BottomNavigation`](navigation.md#bottomnavigation) recebem a mesma
+lista de itens (`key`, `label`, `icon`, `badge`, `href`), então uma lista só alimenta os
+dois. Dentro do slot, o `BottomNavigation` não repete o inset do rodapé, que o shell já
+aplica.
 
 ## `Page`
 
@@ -503,15 +503,18 @@ export default function TabsLayout() {
     mostrava `'Tempest SDK'`). No Android e no iOS as duas props web são ignoradas, então o
     mesmo `_layout.tsx` serve todas as plataformas.
 
-!!! info "Equivalente do `BottomNavigation`"
-    `AppTabs` é o equivalente nativo do `BottomNavigation` do web, mas é um **navegador**
-    (rotas + layout), não um componente de itens e valor. O ícone é desenhado só na barra
-    nativa; a web mostra apenas os rótulos.
+!!! info "`AppTabs` ou `BottomNavigation`?"
+    `AppTabs` é um **navegador** do Expo Router (rotas + layout): cada aba é uma rota do
+    grupo. O [`BottomNavigation`](navigation.md#bottomnavigation) é o componente de itens
+    e valor do web, para o slot `bottomNav` do `AppShell` ou qualquer barra que você
+    controla. O ícone do `AppTabs` é desenhado só na barra nativa; a web mostra apenas os
+    rótulos.
 
 ## `ScreenLayout`
 
 A tela padrão de `/layouts`: `SafeAreaView` com as bordas escolhidas, rolagem opcional
-(com `keyboardShouldPersistTaps="handled"`) e padding interno.
+(com `keyboardShouldPersistTaps="handled"`) e padding interno. Para o formulário subir com
+o teclado, envolva-a no [`KeyboardAwareScreen`](#keyboardawarescreen).
 
 ```tsx title="src/app/(tabs)/settings.tsx"
 import { ScreenLayout } from 'tempest-react-native-sdk/layouts';
@@ -538,6 +541,47 @@ export default function SettingsScreen() {
 !!! tip "Dentro do `AppTabs`, tire o `bottom`"
     A barra de abas nativa já aplica o inset de baixo. Numa aba, passe
     `edges={['top', 'left', 'right']}` para não somar o espaço duas vezes.
+
+## `KeyboardAwareScreen`
+
+Mantém um formulário acima do teclado virtual: um `KeyboardAvoidingView` com `flex: 1` e
+`behavior="padding"` no iOS **e** no Android, como recomenda o guia de teclado do Expo (no
+iOS o teclado cobre o app; no Android os apps Expo são edge-to-edge, então a janela não
+encolhe mais sozinha). Na web é uma `View` com `flex: 1`: o navegador já redimensiona.
+
+```tsx title="src/app/cadastro.tsx"
+import { KeyboardAwareScreen, ScreenLayout } from 'tempest-react-native-sdk/layouts';
+import { Button, Input } from 'tempest-react-native-sdk/ui';
+
+export default function SignUpScreen() {
+  return (
+    <KeyboardAwareScreen>
+      <ScreenLayout>
+        <Input label="Nome" />
+        <Input label="E-mail" keyboardType="email-address" autoCapitalize="none" />
+        <Input label="Observações" multiline />
+        <Button label="Enviar" />
+      </ScreenLayout>
+    </KeyboardAwareScreen>
+  );
+}
+```
+
+Com o teclado aberto, a tela encolhe e o `ScrollView` do `ScreenLayout` rola até o último
+campo. Serve igual em volta de um `AuthPage` ou de um `Chat`.
+
+| Prop | Tipo | Default | Descrição |
+| --- | --- | --- | --- |
+| `behavior` | `'padding' \| 'height' \| 'position'` | `'padding'` | Como a tela abre espaço para o teclado. |
+| `keyboardVerticalOffset` | `number` | `0` | Altura do que fica acima da tela, como o header da navegação (`useHeaderHeight()`). |
+| `enabled` | `boolean` | `true` | Desliga o ajuste sem desmontar. |
+| `style` | `StyleProp<ViewStyle>` | — | Somado ao `flex: 1`. |
+
+Além disso, aceita as `ViewProps`.
+
+!!! warning "Não combine com `softwareKeyboardLayoutMode: "pan"`"
+    Com `pan` no `app.json`, o Android desloca a janela e o `padding` sobe o conteúdo de
+    novo: o campo sobe duas vezes.
 
 ## `BootScreen`
 

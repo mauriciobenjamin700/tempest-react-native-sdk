@@ -46,7 +46,8 @@ servidor confirmar e vira `"sent"` ou `"failed"` depois.
 
 ```tsx
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform } from 'react-native';
+
+import { KeyboardAwareScreen } from 'tempest-react-native-sdk/layouts';
 import {
   Avatar,
   Chat,
@@ -79,9 +80,7 @@ export function SupportScreen({ me }: { me: { id: string } }) {
   };
 
   return (
-    <KeyboardAvoidingView
-      style={{ flex: 1 }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAwareScreen>
       <Chat
         style={{ flex: 1 }}
         messages={messages}
@@ -94,14 +93,14 @@ export function SupportScreen({ me }: { me: { id: string } }) {
         renderAvatar={(message) => <Avatar name={message.authorName ?? message.authorId} size="sm" />}
         groupWindowMs={DEFAULT_GROUP_WINDOW_MS}
       />
-    </KeyboardAvoidingView>
+    </KeyboardAwareScreen>
   );
 }
 ```
 
-!!! warning "Envolva a tela em `KeyboardAvoidingView`"
-    O `Chat` não sobe sozinho quando o teclado abre. Sem `KeyboardAvoidingView` (com
-    `behavior="padding"` no iOS), o composer fica escondido atrás do teclado.
+!!! tip "Composer acima do teclado"
+    O [`KeyboardAwareScreen`](layout.md#keyboardawarescreen) de `/layouts` encolhe a tela
+    quando o teclado abre, no iOS e no Android, e o composer continua visível.
 
 !!! tip "O campo só limpa quando `onSend` resolve"
     Se `onSend` rejeitar, o rascunho fica no campo e o erro vai para `onSendError` — o
@@ -247,7 +246,8 @@ O que cada campo faz na bolha:
 !!! info "Diferença do web"
     No web, áudio e vídeo tocam dentro da bolha (`AudioPlayer`, `VideoPlayer`) e a foto
     abre num `Lightbox`. No nativo, só a imagem é inline; os outros anexos abrem a URL no
-    app do sistema. O `ChatMessageAction` tem o mesmo formato do `ContextMenuItem` do web.
+    app do sistema. O `ChatMessageAction` é um alias do `ContextMenuItem` do `/ui`, o mesmo
+    formato do web.
 
 !!! tip "Acessibilidade"
     A thread tem `role="log"` e anuncia mensagens novas de forma educada. Os ticks têm a
@@ -295,7 +295,7 @@ citação mostra (e anuncia ao leitor de tela) o neutro "Em resposta a uma mensa
 "Replying to a message" no lugar do autor — o `messageId` é só para `onQuoteClick` achar a
 original e nunca aparece na tela.
 
-`ChatMessageAction`: `{ label, onSelect?, disabled?, danger? }` ou `{ separator: true }`.
+`ChatMessageAction` (alias de `ContextMenuItem`): `{ label, onSelect?, disabled?, danger? }` ou `{ separator: true }`.
 
 `ChatLocale`: `'pt-BR' | 'en'` (obsoleto: as props `locale` aceitam qualquer `TempestLocale`).
 
@@ -814,7 +814,7 @@ export function TranscriptSummary({ messages }: { messages: AIChatMessage[] }) {
 
 - `Chat` é para pessoas; `AIChat` é para um modelo. Tipos de mensagem diferentes, os dois
   controlados: você guarda a lista e reage às intenções.
-- Envolva a tela em `KeyboardAvoidingView`. O composer só limpa quando `onSend` resolve;
+- Envolva a tela em `KeyboardAwareScreen`. O composer só limpa quando `onSend` resolve;
   erros vão para `onSendError`/`onError`.
 - No nativo, ações de mensagem abrem por toque longo ou `⋮`, e `Enter` só envia no web.
 - `ChatMessage` carrega anexos, citação, reações, recibo, edição e exclusão;

@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react';
 
+import { isAbortLikeError } from '../../../../services/http/errors';
+
 import type { AuthSchema } from './authSchemas';
 import type { AuthField } from './types';
 
@@ -21,10 +23,18 @@ function firstErrors(schema: AuthSchema<unknown>, values: Record<string, unknown
   return { result, errors };
 }
 
+/**
+ * Whether a submit failure is a cancellation the form keeps quiet about: the
+ * `/http` abort-like names (`AbortError`, `SessionSupersededError`,
+ * `ResumableUploadSupersededError`, as on the web SDK) or a cancelled
+ * `HttpError`, whose name is `RequestCancelledError`.
+ *
+ * @param error - The value thrown by `onSubmit`.
+ * @returns `true` when no alert should be shown.
+ */
 function isAbortLike(error: unknown): boolean {
-  if (typeof error !== 'object' || error === null) return false;
-  const candidate = error as { name?: unknown; isCancelledError?: unknown };
-  return candidate.name === 'AbortError' || candidate.isCancelledError === true;
+  if (isAbortLikeError(error)) return true;
+  return typeof error === 'object' && error !== null && (error as { isCancelledError?: unknown }).isCancelledError === true;
 }
 
 function serverFields(error: unknown): Record<string, string> {

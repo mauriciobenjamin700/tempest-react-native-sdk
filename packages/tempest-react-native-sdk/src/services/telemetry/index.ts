@@ -1,4 +1,5 @@
 export { TelemetryProvider, useTelemetry, type TelemetryProviderProps } from './TelemetryProvider';
+export { combineTelemetryAdapters } from './combineAdapters';
 export { consoleTelemetryAdapter } from './consoleAdapter';
 export {
   createSentryTelemetryAdapter,

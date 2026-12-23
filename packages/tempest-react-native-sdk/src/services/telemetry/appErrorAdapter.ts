@@ -26,9 +26,11 @@ export interface CreateAppErrorTelemetryAdapterOptions {
  *     createAppErrorReporter,
  *     createAppErrorTelemetryAdapter,
  *     TelemetryProvider,
- * } from "tempest-react-sdk";
+ * } from "tempest-react-native-sdk/telemetry";
  *
- * const reporter = createAppErrorReporter({ endpoint: "/api/app-errors" });
+ * const reporter = createAppErrorReporter({
+ *     endpoint: `${process.env.EXPO_PUBLIC_API_URL}/api/app-errors`,
+ * });
  * const adapter = createAppErrorTelemetryAdapter({ reporter });
  *
  * <TelemetryProvider adapter={adapter}><App /></TelemetryProvider>;

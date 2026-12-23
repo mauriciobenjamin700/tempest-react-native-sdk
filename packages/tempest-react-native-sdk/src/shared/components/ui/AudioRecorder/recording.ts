@@ -41,10 +41,16 @@ export function recordingMimeType(uri: string): string {
  * bottom 60 dB are folded to zero: below that is room noise, and a linear
  * scale over the full range would keep the meter almost empty for speech.
  *
+ * Deliberately not `meteringToLevel` of `/audio` (what `useAudioRecorder`
+ * reports): that one converts dBFS to linear amplitude (`10^(dB/20)`), the
+ * scale of the web SDK's level meter, which reads `0.1` at `-20 dB` where this
+ * one reads `0.67`. This one only drives the bar of `AudioRecorder`; using the
+ * other would empty the bar for normal speech.
+ *
  * @param metering - `RecorderState.metering`, `undefined` when unavailable.
  * @returns The level for the meter.
  */
-export function meteringToLevel(metering: number | undefined): number {
+export function meteringToMeterLevel(metering: number | undefined): number {
   if (metering === undefined || !Number.isFinite(metering)) {
     return 0;
   }

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   addPushNotificationListener,
   addPushResponseListener,
+  getInitialPushResponse,
   type PushNotification,
   type PushNotificationResponse,
 } from '../../services/push/listeners';
@@ -179,6 +180,24 @@ export interface UsePushNotificationListenersOptions {
   onNotification?: (notification: PushNotification) => void;
   /** Called when the user taps a notification. */
   onResponse?: (response: PushNotificationResponse) => void;
+  /**
+   * Also hand `onResponse` the tap that opened the app (read with
+   * `getInitialPushResponse({ clear: true })` on mount), so a cold start
+   * routes like a tap with the app open. Read once at mount; the stored
+   * response is cleared so a remount does not deliver it again, and a
+   * listener event for the same tap is not delivered twice. Default `false`.
+   */
+  includeInitialResponse?: boolean;
+}
+
+/**
+ * Identity of a tap: the notification plus the action chosen on it.
+ *
+ * @param response - The response.
+ * @returns A key two deliveries of the same tap share.
+ */
+function responseKey(response: PushNotificationResponse): string {
+  return `${response.notification.request.identifier}|${response.actionIdentifier}`;
 }
 
 /**
@@ -194,11 +213,32 @@ export function usePushNotificationListeners(options: UsePushNotificationListene
     ref.current = options;
   });
   useEffect(() => {
+    let active = true;
+    let initialPending = ref.current.includeInitialResponse === true;
+    let initialKey: string | null = null;
+    const heardWhilePending = new Set<string>();
     const removeReceived = addPushNotificationListener((notification) =>
       ref.current.onNotification?.(notification)
     );
-    const removeResponse = addPushResponseListener((response) => ref.current.onResponse?.(response));
+    const removeResponse = addPushResponseListener((response) => {
+      if (initialPending || initialKey !== null) {
+        const key = responseKey(response);
+        if (key === initialKey) return;
+        if (initialPending) heardWhilePending.add(key);
+      }
+      ref.current.onResponse?.(response);
+    });
+    if (initialPending) {
+      void getInitialPushResponse({ clear: true }).then((response) => {
+        initialPending = false;
+        if (!active || response === null) return;
+        initialKey = responseKey(response);
+        if (heardWhilePending.has(initialKey)) return;
+        ref.current.onResponse?.(response);
+      });
+    }
     return () => {
+      active = false;
       removeReceived();
       removeResponse();
     };

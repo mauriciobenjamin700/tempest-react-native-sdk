@@ -1,6 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 
 import { watchNetwork } from '../../services/offline/network';
+import { type SyncTone, syncToneFromState } from '../../services/offline/syncTone';
 import {
   type OfflineSync,
   type OutboxOp,
@@ -73,8 +74,7 @@ export function useOfflineSync<TPayload>(
   return { ...state, syncing: state.phase === 'syncing', enqueue: sync.enqueue, flush: sync.flush };
 }
 
-/** Dominant tone for a sync status indicator. */
-export type SyncTone = 'idle' | 'syncing' | 'pending' | 'offline' | 'error';
+export type { SyncTone };
 
 /** Display-only status snapshot. */
 export interface SyncStatus {
@@ -89,14 +89,6 @@ export interface SyncStatus {
 /** The read-only slice of an engine a status display needs. */
 export type SyncStatusSource = Pick<OfflineSync<unknown>, 'getState' | 'subscribe'>;
 
-function toneFromState(state: SyncState): SyncTone {
-  if (state.phase === 'syncing') return 'syncing';
-  if (state.phase === 'offline') return 'offline';
-  if (state.phase === 'error') return 'error';
-  if (state.pending > 0) return 'pending';
-  return 'idle';
-}
-
 /**
  * Display-only companion of {@link useOfflineSync}: collapses the engine state
  * into one tone (syncing → offline → error → pending → idle).
@@ -107,7 +99,7 @@ function toneFromState(state: SyncState): SyncTone {
 export function useSyncStatus(sync: SyncStatusSource): SyncStatus {
   const state = useSyncExternalStore(sync.subscribe, sync.getState, sync.getState);
   return {
-    tone: toneFromState(state),
+    tone: syncToneFromState(state),
     pending: state.pending,
     held: state.held,
     syncing: state.phase === 'syncing',

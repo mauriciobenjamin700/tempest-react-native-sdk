@@ -75,8 +75,8 @@ export interface LocalUploadStorage extends ResumableUploadStorage {
  * Options of `createResumableUpload`. Same fields as the web SDK. Native
  * notes: `file` is a `Blob` (on Android/iOS read a picked file with
  * `await (await fetch(asset.uri)).blob()`); `storage` defaults to AsyncStorage;
- * there is no `createTempestAuth` on native, so pass `getPrincipal` to bind
- * the record to the signed-in user.
+ * the native `createTempestAuth` does not bind it on its own, so pass
+ * `getPrincipal` to bind the record to the signed-in user.
  */
 export interface ResumableUploadOptions {
   endpoint: string;

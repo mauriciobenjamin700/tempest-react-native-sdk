@@ -5,6 +5,7 @@ import { type Metrics, SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { CameraContext } from '../../shared/hooks/useCamera';
 import { ThemeModeContext } from '../../shared/hooks/useTheme';
+import { notifyUserActivity } from '../../shared/hooks/useIdle';
 import { useColorScheme } from '../../shared/hooks/useColorScheme';
 import { createExpoImagePickerAdapter } from '../../services/camera/expoImagePickerAdapter';
 import { type CameraAdapter } from '../../services/camera/types';
@@ -18,10 +19,9 @@ import {
   createTheme,
   type AppTheme,
   type ThemeMode,
-  type ThemeOverrides,
   type ThemePreference,
 } from '../../styles/theme';
-import { type CreateThemeOptions } from '../../styles/generateTheme';
+import { ThemeOverridesContext, type ThemeOverridesByMode } from './themeOverridesContext';
 
 type NavigationFontStyle = {
   fontFamily: string;
@@ -61,10 +61,7 @@ export type TempestProviderProps = PropsWithChildren<{
   storage?: StorageAdapter;
   camera?: CameraAdapter;
   initialThemePreference?: ThemePreference;
-  themeOverrides?: {
-    light?: ThemeOverrides | CreateThemeOptions;
-    dark?: ThemeOverrides | CreateThemeOptions;
-  };
+  themeOverrides?: ThemeOverridesByMode;
   defaultProfile?: UserProfile;
   /**
    * Frame and insets the safe-area provider starts with, forwarded to
@@ -100,6 +97,19 @@ const DEFAULT_NAVIGATION_FONTS: NavigationTheme['fonts'] = Platform.select({
   },
 });
 
+/**
+ * Map an {@link AppTheme} to a React Navigation theme, for the
+ * `ThemeProvider` that `expo-router` re-exports from React Navigation:
+ * `primary` and `notification` take the accent, `background` and `card` the
+ * background, borders are transparent, and fonts are the platform system font.
+ *
+ * @param appTheme - Usually `useTheme()`.
+ * @returns The navigation theme.
+ *
+ * @example
+ * const theme = useTheme();
+ * <ThemeProvider value={createNavigationTheme(theme)}><Stack /></ThemeProvider>
+ */
 export function createNavigationTheme(appTheme: AppTheme): NavigationTheme {
   return {
     dark: appTheme.mode === 'dark',
@@ -184,18 +194,24 @@ function ThemeModeBridge({
   );
 
   return (
-    <ThemeModeContext.Provider value={contextValue}>
-      <View style={[styles.root, { backgroundColor: theme.colors.background }]}>
-        {children}
-      </View>
-    </ThemeModeContext.Provider>
+    <ThemeOverridesContext.Provider value={themeOverrides}>
+      <ThemeModeContext.Provider value={contextValue}>
+        <View
+          onTouchStart={notifyUserActivity}
+          style={[styles.root, { backgroundColor: theme.colors.background }]}>
+          {children}
+        </View>
+      </ThemeModeContext.Provider>
+    </ThemeOverridesContext.Provider>
   );
 }
 
 /**
  * Root provider of the SDK: gesture handler root, safe-area context, camera
  * adapter, persisted user preferences and the theme (light/dark/system with
- * overrides). Mount it once, around the app's navigator.
+ * overrides). Mount it once, around the app's navigator. Its root view
+ * reports every touch to `useIdle` (`notifyUserActivity`), so idle detection
+ * needs no wiring on Android and iOS.
  *
  * @param props See {@link TempestProviderProps}.
  * @returns The provider tree around `children`.

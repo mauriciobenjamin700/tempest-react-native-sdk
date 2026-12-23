@@ -36,6 +36,14 @@ function loadImagePicker(): ImagePickerModule | null {
   }
 }
 
+/**
+ * Map an `expo-image-picker` permission response to a {@link CameraPermissionStatus}:
+ * granted wins, then `canAskAgain: false` is `blocked`, then `undetermined`,
+ * and anything else (including no response) is `denied`.
+ *
+ * @param response - What a `get*PermissionsAsync`/`request*PermissionsAsync` call returned.
+ * @returns The SDK status.
+ */
 export function mapExpoPermissionStatus(
   response: PermissionLike | null | undefined
 ): CameraPermissionStatus {
@@ -98,6 +106,23 @@ function buildPickerOptions(
   return pickerOptions;
 }
 
+/**
+ * The default {@link CameraAdapter}, on top of the optional peer
+ * `expo-image-picker` (loaded lazily, so the app runs without it).
+ *
+ * Without the module, `isAvailable` is `false`, the status getters answer
+ * `denied` and `capturePhoto`/`pickFromLibrary` throw a `CameraCaptureError`
+ * with code `unavailable`. A capture or pick checks its permission first,
+ * prompts when it can, and throws `permission` (denied) or
+ * `permission-blocked`; a cancelled picker resolves `null`. Only images are
+ * picked. `openSettings` uses `Linking.openSettings`.
+ *
+ * @param loadModule - Returns the `expo-image-picker` module, or `null`. Default: a guarded `require`.
+ * @returns The adapter.
+ *
+ * @example
+ * const camera = useCamera(createExpoImagePickerAdapter());
+ */
 export function createExpoImagePickerAdapter(
   loadModule: () => ImagePickerModule | null = loadImagePicker
 ): CameraAdapter {

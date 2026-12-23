@@ -20,9 +20,12 @@ import { useAuthFormState } from './useAuthFormState';
  * `onSubmit` runs, and server field errors mapped back onto the fields.
  *
  * Errors thrown by `onSubmit` are shown, never re-thrown: an error with a
- * `fields` map (an `HttpError` from `createHttpClient`) marks the declared
- * fields it names; anything else shows an `Alert` above the fields. Aborts
- * show nothing. `onError` receives every error.
+ * `fields` map (a `TempestApiError` from `createApiClient` or an `HttpError`
+ * from `createHttpClient`) marks the declared
+ * fields it names; anything else shows an `Alert` above the fields. An
+ * `AbortError`, `SessionSupersededError`, `ResumableUploadSupersededError` or
+ * cancelled `HttpError` (`isCancelledError`) shows nothing, as on the web SDK.
+ * `onError` receives every error.
  *
  * Divergences from the web SDK: no react-hook-form/zod dependency (validation
  * runs on submit, then on every change), no `describeApiError` wording, and a

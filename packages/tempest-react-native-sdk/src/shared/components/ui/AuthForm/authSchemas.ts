@@ -76,7 +76,26 @@ function minText(min: number, message: string, trim: boolean): AuthSchema<string
   };
 }
 
-function objectSchema<T>(
+/**
+ * Builds the schema of a whole form from one schema per field — the same
+ * helper the presets are made of, so a custom `AuthForm` (a magic link, an
+ * account-type step) needs no hand-written `safeParse`.
+ *
+ * Each field schema reads `input[key]`; its issues are moved under `key`
+ * (an `authEmail()` issue at `[]` lands at `['email']`), which is the field
+ * `AuthForm` shows the message on. `refine` runs only once every field
+ * passed, with the parsed values, for rules across fields (a confirmation
+ * that must match); its issue carries its own `path`.
+ *
+ * Native addition: the web SDK builds these with zod's `z.object`; zod is not
+ * a dependency here, so this is the dependency-free equivalent. A zod schema
+ * still works as `schema` unchanged.
+ *
+ * @param shape - One schema per field, keyed by field name.
+ * @param refine - Optional cross-field rule; return an issue or `null`.
+ * @returns The object schema.
+ */
+export function authObject<T>(
   shape: { [K in keyof T]: AuthSchema<T[K]> },
   refine?: (values: T) => AuthSchemaIssue | null
 ): AuthSchema<T> {
@@ -113,17 +132,17 @@ function objectSchema<T>(
 export function createAuthSchemas(source: AuthSchemaMessages | TempestLocale = PT_BR) {
   const messages: AuthSchemaMessages = typeof source === 'string' ? builtInAuthText(source) : source;
   return {
-    login: objectSchema<{ email: string; password: string }>({
+    login: authObject<{ email: string; password: string }>({
       email: authEmail(messages),
       password: authPassword(messages.passwordMin),
     }),
-    signUp: objectSchema<{ name: string; email: string; password: string }>({
+    signUp: authObject<{ name: string; email: string; password: string }>({
       name: minText(3, messages.nameRequired, true),
       email: authEmail(messages),
       password: authPassword(messages.passwordMin),
     }),
-    forgotPassword: objectSchema<{ email: string }>({ email: authEmail(messages) }),
-    resetPassword: objectSchema<{ password: string; confirmPassword: string }>(
+    forgotPassword: authObject<{ email: string }>({ email: authEmail(messages) }),
+    resetPassword: authObject<{ password: string; confirmPassword: string }>(
       {
         password: authPassword(messages.passwordMin),
         confirmPassword: minText(1, messages.confirmPassword, false),

@@ -17,6 +17,7 @@ export {
   type LinkStatsSamplerOptions,
 } from './linkStats';
 export { applyQualityToLink, resolveDegradation, scaleForRoom } from './meshQuality';
+export { MESH_DATA_QUEUE_LIMIT, type MeshData, type MeshDataListener } from './meshData';
 export type {
   MeshMessage,
   MeshPeer,

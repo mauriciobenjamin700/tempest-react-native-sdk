@@ -915,8 +915,9 @@ The same model, one reading at a time. `push(fix)` returns `{ index, current, co
 `current` is the best guess right now (good for drawing the vehicle, it may change) and
 `committed` holds the readings that became final. A reading becomes final once `lag`
 newer readings have "voted" on it (default `ROAD_MATCHER_DEFAULT_LAG = 5`; `0` commits at
-once). `flush()` commits whatever is pending and starts a new chain; `breaks` and
-`dropped` are live counters.
+once). `flush()` commits whatever is pending and starts a new chain; `breaks`, `dropped`
+and `unmatched` (readings with no street within `radiusM`, as in `matchToRoads`) are live
+counters.
 
 ```tsx
 import { useEffect, useRef, useState } from 'react';

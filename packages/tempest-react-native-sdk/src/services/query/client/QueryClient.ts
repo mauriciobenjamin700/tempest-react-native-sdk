@@ -1,10 +1,13 @@
 import { hashKey, matchesKey, type QueryKey } from './hashKey';
+import { focusManager, onlineManager } from './managers';
 import type {
   DefaultOptions,
   FetchQueryOptions,
+  QueryDefaults,
   QueryFilters,
   QueryFunction,
   QueryState,
+  RefetchTrigger,
   RetryValue,
 } from './types';
 
@@ -93,6 +96,23 @@ export async function runWithRetry<T>(
   }
 }
 
+/** The automatic refetches a `QueryClient` reacts to. */
+type RefetchEvent = 'focus' | 'reconnect';
+
+/**
+ * The trigger one level of options (a query's, or the client defaults) sets
+ * for an event, `undefined` when that level is silent about it.
+ *
+ * @param options - One level of options.
+ * @param event - The event.
+ * @returns The trigger at that level.
+ */
+function triggerAt(options: QueryDefaults | undefined, event: RefetchEvent): RefetchTrigger | undefined {
+  if (!options) return undefined;
+  if (event === 'reconnect') return options.refetchOnReconnect;
+  return options.refetchOnAppFocus ?? options.refetchOnWindowFocus;
+}
+
 /**
  * In-memory query cache with the TanStack Query `QueryClient` surface the SDK
  * uses (`getQueryData`, `setQueryData`, `fetchQuery`, `invalidateQueries`,
@@ -109,12 +129,75 @@ export class QueryClient {
    */
   private readonly replacements = new WeakMap<AbortController, Promise<unknown>>();
   readonly defaultOptions: DefaultOptions;
+  private mountCount = 0;
+  private unsubscribeFocus: (() => void) | undefined;
+  private unsubscribeOnline: (() => void) | undefined;
 
   /**
    * @param config - `{ defaultOptions }`, as in TanStack Query.
    */
   constructor(config: { defaultOptions?: DefaultOptions } = {}) {
     this.defaultOptions = config.defaultOptions ?? {};
+  }
+
+  /**
+   * Starts listening to `focusManager` (and, once some query asks for
+   * `refetchOnReconnect`, `onlineManager`). `QueryProvider` and
+   * `QueryClientProvider` call it on mount; call it yourself only for a
+   * client used outside them. Counted, like TanStack Query's: each `mount()`
+   * needs its `unmount()`.
+   */
+  mount(): void {
+    this.mountCount += 1;
+    if (this.mountCount !== 1) return;
+    this.unsubscribeFocus = focusManager.subscribe((focused) => {
+      if (focused) this.refetchOn('focus');
+    });
+    if (triggerAt(this.defaultOptions.queries, 'reconnect')) this.listenOnline();
+  }
+
+  /** Stops the listeners of {@link QueryClient.mount} after the last `unmount()`. */
+  unmount(): void {
+    if (this.mountCount === 0) return;
+    this.mountCount -= 1;
+    if (this.mountCount !== 0) return;
+    this.unsubscribeFocus?.();
+    this.unsubscribeOnline?.();
+    this.unsubscribeFocus = undefined;
+    this.unsubscribeOnline = undefined;
+  }
+
+  /**
+   * Subscribes to `onlineManager` while mounted. Deferred until a query
+   * asks for it, because the default source loads `expo-network`, an
+   * optional peer, and warns when it is missing.
+   */
+  private listenOnline(): void {
+    if (this.mountCount === 0 || this.unsubscribeOnline) return;
+    this.unsubscribeOnline = onlineManager.subscribe((online) => {
+      if (online) this.refetchOn('reconnect');
+    });
+  }
+
+  /**
+   * Refetches the active queries whose trigger for `event` fires: stale ones
+   * for `true`, all of them for `'always'`. A focus while offline refetches
+   * nothing. A fetch already in flight is joined, not restarted.
+   *
+   * @param event - What happened.
+   */
+  private refetchOn(event: RefetchEvent): void {
+    if (event === 'focus' && !onlineManager.isOnline()) return;
+    const defaults = this.defaultOptions.queries;
+    for (const entry of this.cache.values()) {
+      if (!entry.queryFn || !this.hasEnabledObserver(entry)) continue;
+      const trigger = triggerAt(entry.options, event) ?? triggerAt(defaults, event) ?? false;
+      if (trigger === false) continue;
+      const staleTime = entry.options?.staleTime ?? defaults?.staleTime ?? 0;
+      if (trigger === 'always' || this.isStale(entry.key, staleTime)) {
+        this.run(entry).catch(() => undefined);
+      }
+    }
   }
 
   private entry(key: QueryKey): QueryEntry {
@@ -230,6 +313,7 @@ export class QueryClient {
     const entry = this.entry(options.queryKey);
     entry.queryFn = options.queryFn as QueryFunction<unknown>;
     entry.options = options as FetchQueryOptions<unknown>;
+    if (triggerAt(options, 'reconnect')) this.listenOnline();
     if (!this.isStale(options.queryKey, options.staleTime ?? this.defaultOptions.queries?.staleTime ?? 0)) {
       return entry.state.data as TData;
     }

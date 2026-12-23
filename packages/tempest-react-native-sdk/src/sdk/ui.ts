@@ -198,6 +198,7 @@ export { type AIChatProps } from '../shared/components/ui/AIChat/types';
 export { AuthForm } from '../shared/components/ui/AuthForm/AuthForm';
 export {
   authEmail,
+  authObject,
   authPassword,
   createAuthSchemas,
   forgotPasswordSchema,
@@ -296,6 +297,8 @@ export {
   type MarkdownBlock,
   type MarkdownInline,
   type MarkdownProps,
+  parseInline,
+  parseMarkdown,
 } from '../shared/components/ui/Markdown';
 export {
   applyKanbanMove,
@@ -397,6 +400,11 @@ export {
 export { activeNavKey } from '../shared/components/ui/Sidebar/activeNavKey';
 export { AppBar, type AppBarProps, type AppBarTone } from '../shared/components/ui/AppBar';
 export { AppShell, type AppShellProps } from '../shared/components/ui/AppShell';
+export {
+  BottomNavigation,
+  type BottomNavigationItem,
+  type BottomNavigationProps,
+} from '../shared/components/ui/BottomNavigation';
 export {
   ConditionalWrapper,
   type ConditionalWrapperProps,

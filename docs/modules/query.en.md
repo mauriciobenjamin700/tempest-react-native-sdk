@@ -8,7 +8,8 @@ retrying and re-renders whoever reads a key when it changes.
 import { QueryProvider, useMutation, useQuery } from 'tempest-react-native-sdk/query';
 ```
 
-`/query` has **no peer dependency**: the `QueryClient` belongs to the SDK.
+`/query` **requires no peer dependency**: the `QueryClient` belongs to the SDK. Only
+`refetchOnReconnect` uses the optional peer `expo-network`.
 
 !!! info "Web difference: this is not TanStack Query"
     The web uses `@tanstack/react-query`. The native package implements its own
@@ -111,6 +112,7 @@ SDK defaults: without `staleTime` everything is born stale, and the default `ret
 | `cancelQueries(filters?)` | Aborts in-flight fetches; the state stays as it was. |
 | `removeQueries(filters?)` | Drops the keys from the cache, without refetching. |
 | `clear()` | `removeQueries()` over everything — for sign-out. |
+| `mount()` / `unmount()` | Wires and unwires `refetchOnAppFocus`/`refetchOnReconnect`. The providers call them for you. |
 
 `filters` (`QueryFilters`) are `{ queryKey?, exact? }`: without `exact`, `queryKey`
 matches by prefix.
@@ -130,11 +132,100 @@ matches by prefix.
     a 401 → `onUnauthorized` → sign-out → `clear()` loop) or bring back the previous user's
     data.
 
-!!! info "Web difference: no refetch when returning to the app"
-    `refetchOnWindowFocus` is accepted for parity and ignored. The native client does not
-    listen to `AppState` either: coming back from the background refetches nothing. Use
-    `refetchInterval`, or call `invalidateQueries` from an `AppState` listener when a
-    screen needs it.
+### Refetch when returning to the app or reconnecting
+
+Two options refetch the **active** queries (with a mounted, `enabled` `useQuery`) whose
+data is stale, on their own:
+
+- `refetchOnAppFocus`: when the app comes back to the foreground (`AppState` turns
+  `active`).
+- `refetchOnReconnect`: when the device gets its network back. It uses `expo-network`, an
+  optional peer loaded only once some query asks for the option:
+
+```bash
+npx expo install expo-network
+```
+
+Turn them on for the whole client or for a single query:
+
+```tsx
+import type { ReactNode } from 'react';
+import { Text } from 'react-native';
+
+import { QueryProvider, useQuery } from 'tempest-react-native-sdk/query';
+
+export function Root({ children }: { children: ReactNode }) {
+  return (
+    <QueryProvider defaultOptions={{ queries: { refetchOnAppFocus: true, refetchOnReconnect: true } }}>
+      {children}
+    </QueryProvider>
+  );
+}
+
+export function Balance({ load }: { load: () => Promise<number> }) {
+  const balance = useQuery({
+    queryKey: ['balance'],
+    queryFn: load,
+    staleTime: 0,
+    refetchOnAppFocus: 'always',
+  });
+  return <Text>{balance.data ?? '...'}</Text>;
+}
+```
+
+| Value (`RefetchTrigger`) | What it does |
+| --- | --- |
+| `true` | Refetches the active query when its data is stale (`staleTime` elapsed or invalidated). |
+| `'always'` | Refetches the active query even when its data is fresh. |
+| `false` (default) | Does not refetch. |
+
+- The query's option wins over the client's. `refetchOnWindowFocus`, the web name, works as
+  an alias of `refetchOnAppFocus` (code copied from the web behaves the same).
+- Returning to the app **offline** refetches nothing; reconnecting takes care of it when
+  `refetchOnReconnect` is on.
+- A fetch already in flight is joined, not restarted.
+- The provider wires the events: `QueryProvider` and `QueryClientProvider` call
+  `client.mount()` on mount and `client.unmount()` on unmount. A `QueryClient` used outside
+  them only listens after you call `mount()`.
+
+The event sources are `focusManager` and `onlineManager`, named as in TanStack Query.
+Replace a source with `setEventListener(setup)` or report the state by hand — handy in
+tests or with a network probe of your own:
+
+```tsx
+import { focusManager, onlineManager } from 'tempest-react-native-sdk/query';
+
+onlineManager.setEventListener((setOnline) => {
+  const timer = setInterval(() => {
+    fetch('https://api.example.com/health', { method: 'HEAD' }).then(
+      () => setOnline(true),
+      () => setOnline(false),
+    );
+  }, 15_000);
+  return () => clearInterval(timer);
+});
+
+export function simulateReturnToApp(): void {
+  focusManager.setFocused(false);
+  focusManager.setFocused(true);
+}
+```
+
+| Member | `focusManager` | `onlineManager` |
+| --- | --- | --- |
+| Read | `isFocused()` | `isOnline()` |
+| Report | `setFocused(boolean)` | `setOnline(boolean)` |
+| Replace the source | `setEventListener(setup)` | `setEventListener(setup)` |
+| Listen | `subscribe(listener)` | `subscribe(listener)` |
+| Default source | `AppState` | `expo-network` (on web, the `online`/`offline` events) |
+
+`setup` (`ManagerEventSetup`) receives the setter and returns the cleanup function. The
+source is attached only while someone listens.
+
+!!! info "Web difference"
+    In TanStack Query `refetchOnReconnect` is on by default. Here both are **off**: the
+    network one depends on a peer the app may not have. Without `expo-network`, turning
+    `refetchOnReconnect` on only warns once in development and refetches nothing.
 
 ## Time presets
 
@@ -213,6 +304,8 @@ export function ProductScreen({ id }: { id: number }) {
 | `gcTime` | `number` | client's | Time in cache without readers. |
 | `retry` | `RetryValue` | client's | `boolean`, number of retries, or `(failureCount, error) => boolean`. |
 | `retryDelay` | `number \| (attempt) => number` | exponential, up to 30 s | Wait between attempts. |
+| `refetchOnAppFocus` | `boolean \| 'always'` | the client's (`false`) | Refetches when returning to the app. See [Refetch when returning to the app](#refetch-when-returning-to-the-app-or-reconnecting). |
+| `refetchOnReconnect` | `boolean \| 'always'` | the client's (`false`) | Refetches when the network comes back (needs `expo-network`). |
 
 The result (`UseQueryResult`) has `data`, `error`, `status` (`'pending' | 'success' |
 'error'`), `fetchStatus` (`'idle' | 'fetching'`), `isPending`, `isLoading` (pending **and**
@@ -542,7 +635,9 @@ export function guards(body: unknown) {
   `onError` and becomes the `error` that rejects `mutateAsync`.
 - `usePaginatedQuery` for numbered pages, `useCursorQuery` for infinite lists; both pass
   `{ signal }` (`PageFetchContext`) as the second argument of `queryFn`.
-- `clear()` at sign-out; nothing refetches on its own after it, nor when coming back from
-  the background.
+- `clear()` at sign-out; nothing refetches on its own after it.
+- `refetchOnAppFocus` and `refetchOnReconnect` (off by default) refetch the active, stale
+  queries when returning to the app and when the network comes back; `focusManager` and
+  `onlineManager` are the sources of those events.
 
 Next: ready-made CRUD over this cache, in [Data Provider](data-provider.md).

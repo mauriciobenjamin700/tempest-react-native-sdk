@@ -46,7 +46,9 @@ export interface UseQueryResult<TSelected> {
 /**
  * Reads a key from the `QueryClient`, fetching it when missing or stale, and
  * re-rendering on every cache change. TanStack Query contract for the options
- * listed in `UseQueryOptions`; window-focus refetch does not exist on native.
+ * listed in `UseQueryOptions`. `refetchOnAppFocus` (alias
+ * `refetchOnWindowFocus`) and `refetchOnReconnect` refetch it while mounted
+ * and enabled, once its `QueryClient` is mounted (`QueryProvider` does it).
  *
  * @param options - Key, function and options.
  * @returns The query state.

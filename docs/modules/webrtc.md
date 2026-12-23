@@ -379,7 +379,7 @@ O fluxo:
 | Membro | Descrição |
 | --- | --- |
 | `addPeer(peerId, { offerer })` | Abre um link. O primeiro carrega o nativo e pode lançar `WebRtcUnavailableError`. |
-| `removePeer(peerId)` | Fecha um link e devolve a fatia de uplink aos outros. |
+| `removePeer(peerId)` | Fecha um link (e os canais de dados dele) e devolve a fatia de uplink aos outros. |
 | `accept(message)` | Entrega à mesh um `offer`, `answer` ou `ice` vindo de `message.from`. |
 | `setLocalTrack(slot, track)` | Publica (ou retrai, com `null`) uma faixa em todos os links. Chamadas sobrepostas no mesmo slot: a última vence. |
 | `applyQuality(quality)` | Aplica limites do encoder, divididos pelo tamanho da sala. |
@@ -387,7 +387,10 @@ O fluxo:
 | `stop()` | Fecha tudo e reporta `closed`, **para sempre**. As faixas não são paradas: são suas (`stopMediaStream`). Para entrar de novo, crie outra mesh. |
 | `peers` | Os peers como a mesh os vê agora. |
 | `getConnection(peerId)` | A conexão de um link (`WebRtcPeerConnectionLike`) ou `null`. Escape para o que a mesh não modela. |
-| `openDataChannel(peerId, label, init?)` | Abre um canal de dados (veja abaixo). |
+| `openDataChannel(peerId, label, init?)` | Abre um canal de dados próprio (veja abaixo). |
+| `sendData(peerId, data)` | Manda uma mensagem pelo canal compartilhado do link; enfileira até ele abrir. |
+| `broadcast(data)` | `sendData` para todos os peers; devolve para quantos foi. |
+| `onData(listener)` | Escuta o que os peers mandam por `sendData`/`broadcast`; devolve o cancelamento. |
 
 Cada `MeshPeer` traz `peerId`, `connection` (o `RTCPeerConnectionState`), `streams`
 (stream recebido por nome de slot, `null` quando o peer não envia aquele slot) e
@@ -411,41 +414,66 @@ Cada `MeshPeer` traz `peerId`, `connection` (o `RTCPeerConnectionState`), `strea
 ## Canais de dados
 
 Além de mídia, um link carrega mensagens arbitrárias (chat da chamada, cursor
-compartilhado, reações) por `RTCDataChannel`.
+compartilhado, reações) por `RTCDataChannel`. Para o caso comum, a mesh já tem um canal
+por link e manda por ele:
 
 ```tsx
-import {
-  createPeerMesh,
-  type MeshMessage,
-  type WebRtcDataChannelLike,
-} from 'tempest-react-native-sdk/webrtc';
+import { createPeerMesh, type MeshMessage } from 'tempest-react-native-sdk/webrtc';
 
 export function createChatMesh(send: (message: MeshMessage) => void) {
-  const channels = new Map<string, WebRtcDataChannelLike>();
+  const mesh = createPeerMesh({ slots: [{ name: 'mic', kind: 'audio' }], send });
 
+  const stopListening = mesh.onData((peerId, data) => {
+    if (typeof data === 'string') console.log(`${peerId}: ${data}`);
+  });
+
+  return {
+    mesh,
+    say: (text: string) => mesh.broadcast(text),
+    whisper: (peerId: string, text: string) => mesh.sendData(peerId, text),
+    leave: () => {
+      stopListening();
+      mesh.stop();
+    },
+  };
+}
+```
+
+- `sendData(peerId, data)` manda uma mensagem pelo canal compartilhado do link — o
+  mesmo para todas as mensagens, criado pelo lado que oferece dentro do `addPeer` e
+  adotado pelo lado que responde. Antes de o canal abrir (ou, de quem responde, antes de
+  ele chegar), a mensagem espera numa fila de até `MESH_DATA_QUEUE_LIMIT` (256) e sai em
+  ordem quando ele abre. Devolve `true` se mandou ou enfileirou; `false` se não há link
+  para `peerId`, a mesh parou, o canal fechou ou a fila encheu.
+- `broadcast(data)` faz o mesmo para todos os peers e devolve para quantos foi.
+- `onData((peerId, data) => ...)` recebe o que os outros mandaram por `sendData` e
+  `broadcast`, e devolve a função que cancela a inscrição. `data` é `MeshData`
+  (`string | ArrayBuffer | ArrayBufferView`).
+- `removePeer` e `stop()` fecham todos os canais do link — o compartilhado e os abertos
+  por `openDataChannel` ou aceitos em `onDataChannel` — e descartam a fila.
+
+### Canais próprios
+
+Quando precisa de outras garantias de entrega (um canal sem ordem para o cursor, por
+exemplo), abra um canal com rótulo seu:
+
+```tsx
+import { createPeerMesh, type MeshMessage } from 'tempest-react-native-sdk/webrtc';
+
+export function createCursorMesh(send: (message: MeshMessage) => void) {
   const mesh = createPeerMesh({
     slots: [{ name: 'mic', kind: 'audio' }],
     send,
-    onDataChannel: (peerId, channel) => {
-      if (channel.label === 'chat') channels.set(peerId, channel);
-    },
     onDataMessage: (peerId, label, data) => {
-      if (label === 'chat' && typeof data === 'string') console.log(`${peerId}: ${data}`);
+      if (label === 'cursor' && typeof data === 'string') console.log(peerId, data);
     },
   });
 
-  function openChat(peerId: string) {
-    const channel = mesh.openDataChannel(peerId, 'chat', { ordered: true });
-    if (channel) channels.set(peerId, channel);
+  function openCursor(peerId: string) {
+    return mesh.openDataChannel(peerId, 'cursor', { ordered: false, maxRetransmits: 0 });
   }
 
-  function broadcast(text: string) {
-    for (const channel of channels.values()) {
-      if (channel.readyState === 'open') channel.send(text);
-    }
-  }
-
-  return { mesh, openChat, broadcast };
+  return { mesh, openCursor };
 }
 ```
 
@@ -455,12 +483,12 @@ export function createChatMesh(send: (message: MeshMessage) => void) {
   `maxPacketLifeTime`, `maxRetransmits`, `protocol`, `negotiated` e `id`.
 - `onDataChannel(peerId, channel)` avisa quando o **outro lado** abriu um canal.
 - `onDataMessage(peerId, label, data)` recebe as mensagens de todo canal aberto por
-  `openDataChannel` ou aceito em `onDataChannel`; `data` é
-  `string | ArrayBuffer | ArrayBufferView`.
+  `openDataChannel` ou aceito em `onDataChannel`.
 
 !!! tip "Espere o `open`"
-    O canal volta em `readyState: "connecting"`. Envie só depois do `open` (use
-    `channel.onopen` ou confira `readyState === "open"`, como no `broadcast`).
+    Um canal próprio volta em `readyState: "connecting"`. Envie só depois do `open` (use
+    `channel.onopen` ou confira `readyState === "open"`). `sendData` não precisa disso:
+    ele enfileira.
 
 ### `BOOTSTRAP_DATA_CHANNEL_LABEL`: por que o peer web precisa filtrar
 
@@ -471,10 +499,11 @@ oferece cria, dentro do `addPeer`, um canal escondido com o rótulo
 `BOOTSTRAP_DATA_CHANNEL_LABEL` (`"__tempest_bootstrap__"`). Assim a seção SCTP já vai na
 primeira oferta e qualquer lado pode abrir canais depois, sem renegociar.
 
-A mesh nativa ignora esse canal: ele nunca chega no `onDataChannel`. Mas um peer
-**web** que responde a uma oferta deste SDK com o próprio código (um
-`RTCPeerConnection` cru, por exemplo) vai recebê-lo no `ondatachannel`, e precisa
-filtrá-lo para não tratá-lo como um canal da aplicação:
+Esse é também o canal compartilhado de `sendData`/`broadcast`/`onData`. Ele nunca chega
+no `onDataChannel`. Um peer **web** que responde a uma oferta deste SDK com o próprio
+código (um `RTCPeerConnection` cru, por exemplo) vai recebê-lo no `ondatachannel`: ou o
+filtra, para não tratá-lo como um canal da aplicação, ou escuta nele o que a mesh manda
+por `sendData`:
 
 ```ts
 const BOOTSTRAP_DATA_CHANNEL_LABEL = '__tempest_bootstrap__';
@@ -717,7 +746,8 @@ usa no `applyQuality`; chame à mão só sobre um sender que você gerencia.
   depois oferece, e `setLocalTrack(slot, null)` muta sem renegociar.
 - `onState` passa por `reconnecting` (`"ice_disconnected"`) e `failed` (o `peerId`);
   `onNotice("link_failed")` avisa cada link que caiu.
-- Canais de dados com `openDataChannel`/`onDataChannel`/`onDataMessage`; um peer web
-  precisa ignorar `BOOTSTRAP_DATA_CHANNEL_LABEL`.
+- Mensagens com `sendData`/`broadcast`/`onData` no canal compartilhado; canais próprios
+  com `openDataChannel`/`onDataChannel`/`onDataMessage`; um peer web filtra (ou escuta)
+  `BOOTSTRAP_DATA_CHANNEL_LABEL`.
 - `useLinkStats` ou a opção `stats` medem; `applyQuality` divide o uplink com piso.
 - Sinalização por [WebSocket](websocket.md); áudio fora de chamada em [Áudio](audio.md).

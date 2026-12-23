@@ -9,7 +9,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 
 | Categoria | Total | ✅ | 🔁 | 🍎 | 🤖 | ⛔ | ⏳ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Componentes | 147 | 118 | 8 | 0 | 0 | 21 | 0 |
+| Componentes | 147 | 119 | 7 | 0 | 0 | 21 | 0 |
 | Hooks | 57 | 39 | 0 | 0 | 0 | 18 | 0 |
 | Módulos | 42 | 34 | 3 | 0 | 0 | 5 | 0 |
 
@@ -33,7 +33,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Banner | ✅ portado | exportado por `src/sdk` |
 | BarcodeScanner | ✅ portado | exportado por `src/sdk` |
 | BarList | ✅ portado | exportado por `src/sdk` |
-| BottomNavigation | 🔁 equivalente nativo | `AppTabs` — AppTabs é o navegador de abas do Expo Router (rotas + layout), não um componente de itens/valor; por isso não leva o nome BottomNavigation. |
+| BottomNavigation | ✅ portado | exportado por `src/sdk` |
 | BottomSheet | ✅ portado | exportado por `src/sdk` |
 | Breadcrumbs | ⛔ não se aplica | Padrão web; no mobile a navegação é por stack com botão voltar. |
 | Button | ✅ portado | exportado por `src/sdk` |
@@ -256,7 +256,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | payments | ✅ portado |  |
 | perf | ✅ portado | Mesma API. No Android/iOS os long frames vêm de um amostrador de gaps de requestAnimationFrame (thread JS, gaps que atravessam background são descartados) e deviceMemoryGb vem do expo-device; hardwareConcurrency e jsHeapUsedMb ficam null fora do web. |
 | push | ✅ portado |  |
-| query | ✅ portado |  |
+| query | ✅ portado | Subconjunto: o QueryClient é do próprio SDK (sem @tanstack/react-query), com useQuery, useMutation, QueryClient, QueryClientProvider e as opções documentadas no /query. Não existem useInfiniteQuery (use useCursorQuery), useQueries, useSuspenseQuery, devtools, networkMode, useOfflineMutation e persistQueryClientOffline; fila de escrita offline fica no /offline. |
 | router | 🔁 equivalente nativo | `expo-router + RouteGuard / useReturnTo / useUrlState` — Roteamento por arquivos do Expo Router substitui AppRouter/defineRoutes e as reexportações do react-router; RouteGuard, useReturnTo e useUrlState mantêm a API (from viaja como search param, escrita sempre in-place). |
 | share | ✅ portado | exportado por `src/sdk` |
 | speech | ✅ portado |  |

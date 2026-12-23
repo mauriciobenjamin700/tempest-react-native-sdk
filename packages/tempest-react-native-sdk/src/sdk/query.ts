@@ -23,6 +23,13 @@ export {
 } from '../services/query/client/useQuery';
 export { QueryClient } from '../services/query/client/QueryClient';
 export {
+  focusManager,
+  onlineManager,
+  type FocusManager,
+  type ManagerEventSetup,
+  type OnlineManager,
+} from '../services/query/client/managers';
+export {
   QueryClientProvider,
   useQueryClient,
   type QueryClientProviderProps,
@@ -55,5 +62,6 @@ export {
   type QueryFunction,
   type QueryFunctionContext,
   type QueryState,
+  type RefetchTrigger,
   type RetryValue,
 } from '../services/query/client/types';

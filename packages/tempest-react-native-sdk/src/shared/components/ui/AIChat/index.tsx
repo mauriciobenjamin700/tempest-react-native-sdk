@@ -41,7 +41,8 @@ export {
  * "jump to latest" button otherwise. The start and end of a generation are
  * announced with `AccessibilityInfo.announceForAccessibility` (the native
  * counterpart of the web `useAnnounce` live region). Divergences: assistant
- * text is plain (no Markdown yet), and `showLineNumbers` is ignored. A tapped
+ * text is plain (render Markdown through `renderContent` with the `/ui`
+ * `Markdown`), and `showLineNumbers` is ignored. A tapped
  * suggestion goes through the composer's send path, so its failure reaches
  * `onSendError` too.
  */

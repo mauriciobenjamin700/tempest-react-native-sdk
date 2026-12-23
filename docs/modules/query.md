@@ -8,7 +8,8 @@ a pena repetir e re-renderiza quem lê a chave quando ela muda.
 import { QueryProvider, useMutation, useQuery } from 'tempest-react-native-sdk/query';
 ```
 
-O `/query` **não tem peer dependency**: o `QueryClient` é do próprio SDK.
+O `/query` **não exige peer dependency**: o `QueryClient` é do próprio SDK. Só o
+`refetchOnReconnect` usa a peer opcional `expo-network`.
 
 !!! info "Diferença do web: não é o TanStack Query"
     O web usa o `@tanstack/react-query`. O pacote nativo implementa o próprio
@@ -111,6 +112,7 @@ Métodos do `QueryClient`:
 | `cancelQueries(filters?)` | Aborta as buscas em andamento; o estado fica como estava. |
 | `removeQueries(filters?)` | Tira as chaves do cache, sem buscar de novo. |
 | `clear()` | `removeQueries()` em tudo — para o logout. |
+| `mount()` / `unmount()` | Liga e desliga `refetchOnAppFocus`/`refetchOnReconnect`. Os providers chamam sozinhos. |
 
 Os `filters` (`QueryFilters`) são `{ queryKey?, exact? }`: sem `exact`, `queryKey` casa
 por prefixo.
@@ -130,10 +132,100 @@ por prefixo.
     401 → `onUnauthorized` → logout → `clear()`) ou traria de volta os dados do usuário
     anterior.
 
-!!! info "Diferença do web: sem refetch ao voltar para o app"
-    `refetchOnWindowFocus` é aceito por paridade e ignorado. O cliente nativo também não
-    escuta o `AppState`: voltar do background não rebusca nada. Use `refetchInterval` ou
-    chame `invalidateQueries` num listener do `AppState` quando a tela precisar disso.
+### Rebuscar ao voltar para o app ou reconectar
+
+Duas opções rebuscam sozinhas as queries **ativas** (com um `useQuery` montado e
+`enabled`) cujo dado está velho:
+
+- `refetchOnAppFocus`: quando o app volta para o primeiro plano (o `AppState` vira
+  `active`).
+- `refetchOnReconnect`: quando o aparelho recupera a rede. Usa o `expo-network`, uma peer
+  opcional carregada só quando alguma query pede a opção:
+
+```bash
+npx expo install expo-network
+```
+
+Ligue no client inteiro ou só numa query:
+
+```tsx
+import type { ReactNode } from 'react';
+import { Text } from 'react-native';
+
+import { QueryProvider, useQuery } from 'tempest-react-native-sdk/query';
+
+export function Root({ children }: { children: ReactNode }) {
+  return (
+    <QueryProvider defaultOptions={{ queries: { refetchOnAppFocus: true, refetchOnReconnect: true } }}>
+      {children}
+    </QueryProvider>
+  );
+}
+
+export function Balance({ load }: { load: () => Promise<number> }) {
+  const balance = useQuery({
+    queryKey: ['balance'],
+    queryFn: load,
+    staleTime: 0,
+    refetchOnAppFocus: 'always',
+  });
+  return <Text>{balance.data ?? '...'}</Text>;
+}
+```
+
+| Valor (`RefetchTrigger`) | O que faz |
+| --- | --- |
+| `true` | Rebusca a query ativa quando o dado está velho (`staleTime` passou ou foi invalidado). |
+| `'always'` | Rebusca a query ativa mesmo com o dado fresco. |
+| `false` (padrão) | Não rebusca. |
+
+- A opção da query vence a do client. `refetchOnWindowFocus`, o nome do web, vale como
+  sinônimo de `refetchOnAppFocus` (código copiado do web funciona igual).
+- Voltar para o app **sem rede** não rebusca nada; a reconexão cuida disso quando
+  `refetchOnReconnect` está ligado.
+- Uma busca já em voo é aproveitada, não recomeçada.
+- Quem liga os eventos é o provider: `QueryProvider` e `QueryClientProvider` chamam
+  `client.mount()` ao montar e `client.unmount()` ao desmontar. Um `QueryClient` usado
+  fora deles só escuta depois de você chamar `mount()`.
+
+As fontes dos eventos são o `focusManager` e o `onlineManager`, com os nomes do TanStack
+Query. Troque a fonte com `setEventListener(setup)` ou informe o estado à mão — útil em
+teste ou com uma sonda de rede própria:
+
+```tsx
+import { focusManager, onlineManager } from 'tempest-react-native-sdk/query';
+
+onlineManager.setEventListener((setOnline) => {
+  const timer = setInterval(() => {
+    fetch('https://api.exemplo.com/health', { method: 'HEAD' }).then(
+      () => setOnline(true),
+      () => setOnline(false),
+    );
+  }, 15_000);
+  return () => clearInterval(timer);
+});
+
+export function simulateReturnToApp(): void {
+  focusManager.setFocused(false);
+  focusManager.setFocused(true);
+}
+```
+
+| Membro | `focusManager` | `onlineManager` |
+| --- | --- | --- |
+| Ler | `isFocused()` | `isOnline()` |
+| Informar | `setFocused(boolean)` | `setOnline(boolean)` |
+| Trocar a fonte | `setEventListener(setup)` | `setEventListener(setup)` |
+| Ouvir | `subscribe(listener)` | `subscribe(listener)` |
+| Fonte padrão | `AppState` | `expo-network` (no web, eventos `online`/`offline`) |
+
+`setup` (`ManagerEventSetup`) recebe o setter e devolve a função de limpeza. A fonte só é
+ligada enquanto alguém escuta.
+
+!!! info "Diferença do web"
+    No TanStack Query `refetchOnReconnect` vem ligado. Aqui os dois vêm **desligados**: o
+    da rede depende de uma peer que o app pode não ter. Sem o `expo-network`, ligar
+    `refetchOnReconnect` só avisa uma vez em desenvolvimento e não rebusca nada.
 
 ## Presets de tempo
 
@@ -211,6 +303,8 @@ export function ProductScreen({ id }: { id: number }) {
 | `gcTime` | `number` | do client | Tempo no cache sem leitor. |
 | `retry` | `RetryValue` | do client | `boolean`, número de repetições ou `(failureCount, error) => boolean`. |
 | `retryDelay` | `number \| (attempt) => number` | exponencial, até 30 s | Espera entre tentativas. |
+| `refetchOnAppFocus` | `boolean \| 'always'` | do client (`false`) | Rebusca ao voltar para o app. Veja [Rebuscar ao voltar para o app](#rebuscar-ao-voltar-para-o-app-ou-reconectar). |
+| `refetchOnReconnect` | `boolean \| 'always'` | do client (`false`) | Rebusca ao recuperar a rede (precisa do `expo-network`). |
 
 O resultado (`UseQueryResult`) traz `data`, `error`, `status` (`'pending' | 'success' |
 'error'`), `fetchStatus` (`'idle' | 'fetching'`), `isPending`, `isLoading` (pendente **e**
@@ -540,6 +634,9 @@ export function guards(body: unknown) {
   `onError` e vira o `error` que rejeita o `mutateAsync`.
 - `usePaginatedQuery` para páginas numeradas, `useCursorQuery` para lista infinita; os dois
   passam `{ signal }` (`PageFetchContext`) como segundo argumento do `queryFn`.
-- `clear()` no logout; nada rebusca sozinho depois dele, nem ao voltar do background.
+- `clear()` no logout; nada rebusca sozinho depois dele.
+- `refetchOnAppFocus` e `refetchOnReconnect` (desligados por padrão) rebuscam as queries
+  ativas e velhas ao voltar para o app e ao recuperar a rede; `focusManager` e
+  `onlineManager` são as fontes desses eventos.
 
 Próximo: o CRUD pronto sobre esse cache, no [Data Provider](data-provider.md).

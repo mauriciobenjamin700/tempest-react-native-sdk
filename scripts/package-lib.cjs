@@ -114,6 +114,11 @@ function subpathPackages(packageDir) {
  * Only condition-object exports are code entries; plain-string exports
  * (`./package.json`, `./jest-preset`) are files and are skipped.
  *
+ * A few optional peers are reached by the root or `/ui` only through a lazy
+ * `require` inside `try` and stay optional: `react-dom` (web only),
+ * `expo-navigation-bar`/`expo-system-ui` (system bars) and `expo-network`
+ * (the query client's `refetchOnReconnect`, off by default).
+ *
  * @param {{ exports: Record<string, unknown>, peerDependencies?: Record<string, string>, peerDependenciesMeta?: Record<string, { optional?: boolean }> }} manifest SDK `package.json`.
  * @param {string[]} requiredFrom Subpaths whose packages must be required peers.
  * @returns {string[]} One message per problem.
@@ -137,7 +142,7 @@ function checkManifest(graph, manifest, requiredFrom) {
       if (!(name in peers)) problems.push(`${subpath} reaches ${name}, which is not a peer dependency`);
     }
   }
-  const optionalAllowedInRoot = new Set(['react-dom', 'expo-navigation-bar', 'expo-system-ui']);
+  const optionalAllowedInRoot = new Set(['react-dom', 'expo-navigation-bar', 'expo-system-ui', 'expo-network']);
   for (const name of Object.keys(peers)) {
     const optional = Boolean(meta[name] && meta[name].optional);
     if (required.has(name) && optional && !optionalAllowedInRoot.has(name)) {

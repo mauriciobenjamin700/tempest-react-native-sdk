@@ -1,164 +1,36 @@
 {
   "components": {
-    "AIChat": {
-      "status": "pending"
-    },
-    "Accordion": {
-      "status": "pending"
-    },
-    "Alert": {
-      "status": "pending"
-    },
-    "AppBar": {
-      "status": "pending"
-    },
-    "AppShell": {
-      "status": "pending"
-    },
-    "AspectRatio": {
-      "status": "pending"
-    },
-    "AudioPlayer": {
-      "status": "pending"
-    },
-    "AudioRecorder": {
-      "status": "pending"
-    },
-    "AuthForm": {
-      "status": "pending"
-    },
-    "AuthPage": {
-      "status": "pending"
-    },
-    "AvatarGroup": {
-      "status": "pending"
-    },
-    "Banner": {
-      "status": "pending"
-    },
-    "BarList": {
-      "status": "pending"
-    },
-    "BarcodeScanner": {
-      "status": "pending"
-    },
     "BottomNavigation": {
-      "status": "native-equivalent",
-      "as": "AppTabs",
-      "note": "AppTabs é o navegador de abas do Expo Router (rotas + layout), não um componente de itens/valor; por isso não leva o nome BottomNavigation."
+      "status": "pending"
     },
     "Breadcrumbs": {
       "status": "not-applicable",
       "reason": "Padrão web; no mobile a navegação é por stack com botão voltar."
     },
-    "Calendar": {
-      "status": "pending"
-    },
-    "Carousel": {
-      "status": "pending"
-    },
-    "Center": {
-      "status": "pending"
-    },
-    "Chat": {
-      "status": "pending"
-    },
-    "Checkbox": {
-      "status": "pending"
-    },
-    "ChipInput": {
-      "status": "pending"
-    },
     "ClickOutside": {
       "status": "not-applicable",
       "reason": "Conceito de DOM; no toque use Pressable/Modal com onRequestClose."
     },
-    "CodeBlock": {
-      "status": "pending"
-    },
-    "Combobox": {
-      "status": "pending"
-    },
     "Command": {
       "status": "not-applicable",
       "reason": "Paleta de comandos guiada por teclado."
-    },
-    "ConditionalWrapper": {
-      "status": "pending"
-    },
-    "ConfirmDialog": {
-      "status": "pending"
-    },
-    "ContextMenu": {
-      "status": "pending"
-    },
-    "CopyButton": {
-      "status": "pending"
-    },
-    "DataList": {
-      "status": "pending"
     },
     "DataTable": {
       "status": "native-equivalent",
       "as": "DataList",
       "note": "Tabela com colunas não cabe no celular; cada linha vira um item da DataList (use applyFilters/FilterBar para filtrar). Suporta renderExpanded (controlado/não controlado) e helper formatCell(value, format, locale) (assinatura mais simples que o web formatCell(format, value, row, locale), pois não há conceito de coluna/linha tabular)."
     },
-    "DatePicker": {
-      "status": "pending"
-    },
-    "DateRangePicker": {
-      "status": "pending"
-    },
-    "DescriptionList": {
-      "status": "pending"
-    },
-    "Drawer": {
-      "status": "pending"
-    },
-    "DropdownMenu": {
-      "status": "pending"
-    },
     "Dropzone": {
       "status": "not-applicable",
       "reason": "Arrastar e soltar arquivos; no mobile use FileUpload/seletor de arquivos."
-    },
-    "ErrorState": {
-      "status": "pending"
-    },
-    "ErrorText": {
-      "status": "pending"
-    },
-    "FileUpload": {
-      "status": "pending"
-    },
-    "FilterBar": {
-      "status": "pending"
-    },
-    "FilterPanel": {
-      "status": "pending"
-    },
-    "FloatingActionButton": {
-      "status": "pending"
     },
     "Footer": {
       "status": "not-applicable",
       "reason": "Rodapé de site; no app use AppTabs ou ações na tela."
     },
-    "For": {
-      "status": "pending"
-    },
-    "Form": {
-      "status": "pending"
-    },
     "HoverCard": {
       "status": "not-applicable",
       "reason": "Não há hover em telas de toque."
-    },
-    "Image": {
-      "status": "pending"
-    },
-    "ImageCropper": {
-      "status": "pending"
     },
     "InstallBanner": {
       "status": "not-applicable",
@@ -167,9 +39,6 @@
     "InstallButton": {
       "status": "not-applicable",
       "reason": "Instalação de PWA; o app nativo vem da loja."
-    },
-    "Kanban": {
-      "status": "pending"
     },
     "Kbd": {
       "status": "not-applicable",
@@ -180,32 +49,14 @@
       "as": "Container / Stack / Grid",
       "note": "Mesmos nomes do web: a pasta Layout exporta Container, Stack e Grid. Grid usa linhas flex com peso por coluna (sem CSS grid no nativo)."
     },
-    "Lightbox": {
-      "status": "pending"
-    },
-    "Markdown": {
-      "status": "pending"
-    },
-    "Masonry": {
-      "status": "pending"
-    },
     "Menubar": {
       "status": "not-applicable",
       "reason": "Barra de menus de desktop; sem equivalente mobile."
-    },
-    "Modal": {
-      "status": "pending"
     },
     "ModalsManager": {
       "status": "native-equivalent",
       "as": "ModalsProvider / useModals",
       "note": "A pasta web exporta ModalsProvider e useModals; mesmos nomes e mesma API aqui, cada entrada é um Modal nativo."
-    },
-    "Money": {
-      "status": "pending"
-    },
-    "MultiSelect": {
-      "status": "pending"
     },
     "NProgress": {
       "status": "not-applicable",
@@ -219,33 +70,9 @@
       "status": "not-applicable",
       "reason": "Navegação de site; no app use Expo Router (AppTabs/stack)."
     },
-    "NavigationRail": {
-      "status": "pending"
-    },
-    "NotificationCenter": {
-      "status": "pending"
-    },
-    "OfflineIndicator": {
-      "status": "pending"
-    },
-    "Page": {
-      "status": "pending"
-    },
-    "Pagination": {
-      "status": "pending"
-    },
-    "PasswordInput": {
-      "status": "pending"
-    },
     "PerfHud": {
       "status": "not-applicable",
       "reason": "Métricas de navegador; use as ferramentas de dev do React Native."
-    },
-    "PinInput": {
-      "status": "pending"
-    },
-    "Popover": {
-      "status": "pending"
     },
     "Portal": {
       "status": "not-applicable",
@@ -254,27 +81,6 @@
     "PostInstallPrompt": {
       "status": "not-applicable",
       "reason": "Instalação de PWA; o app nativo vem da loja."
-    },
-    "Progress": {
-      "status": "pending"
-    },
-    "QRCode": {
-      "status": "pending"
-    },
-    "Radio": {
-      "status": "pending"
-    },
-    "RangeSlider": {
-      "status": "pending"
-    },
-    "RatingStars": {
-      "status": "pending"
-    },
-    "RefreshIndicator": {
-      "status": "pending"
-    },
-    "RelativeTime": {
-      "status": "pending"
     },
     "Resizable": {
       "status": "not-applicable",
@@ -285,129 +91,27 @@
       "as": "Show / Hide",
       "note": "Mesmos nomes do web: a pasta Responsive exporta Show e Hide, lidos de useWindowDimensions."
     },
-    "Reveal": {
-      "status": "pending"
-    },
-    "SafeArea": {
-      "status": "pending"
-    },
-    "Scheduler": {
-      "status": "pending"
-    },
     "ScrollArea": {
       "status": "not-applicable",
       "reason": "ScrollView/FlatList já fazem a rolagem nativa."
     },
-    "SearchBar": {
-      "status": "pending"
-    },
-    "SectionHeader": {
-      "status": "pending"
-    },
-    "Select": {
-      "status": "pending"
-    },
-    "ShareActions": {
-      "status": "pending"
-    },
-    "ShareButton": {
-      "status": "pending"
-    },
-    "Sidebar": {
-      "status": "pending"
-    },
-    "SignaturePad": {
-      "status": "pending"
-    },
-    "Skeleton": {
-      "status": "pending"
-    },
-    "Slider": {
-      "status": "pending"
-    },
-    "Spacer": {
-      "status": "pending"
-    },
-    "Sparkline": {
-      "status": "pending"
-    },
-    "Spinner": {
-      "status": "pending"
-    },
-    "Stat": {
-      "status": "pending"
-    },
-    "Stepper": {
-      "status": "pending"
-    },
-    "StepperInput": {
-      "status": "pending"
-    },
     "StorageUsage": {
       "status": "not-applicable",
       "reason": "Depende da Storage API do navegador."
-    },
-    "Switch": {
-      "status": "pending"
-    },
-    "SyncStatusBadge": {
-      "status": "pending"
     },
     "Table": {
       "status": "native-equivalent",
       "as": "DataList",
       "note": "Tabela vira lista: cada linha é um item renderizado por renderItem."
     },
-    "Tabs": {
-      "status": "pending"
-    },
-    "Tag": {
-      "status": "pending"
-    },
-    "Textarea": {
-      "status": "pending"
-    },
-    "TimePicker": {
-      "status": "pending"
-    },
-    "Timeline": {
-      "status": "pending"
-    },
     "Toast": {
       "status": "native-equivalent",
       "as": "ToastProvider / useToast",
       "note": "A pasta web exporta ToastProvider e useToast; mesmos nomes e mesma API aqui, pilha sem portal. A mais: showAccentBorder (provider e por toast) esconde a faixa colorida da esquerda."
     },
-    "Toggle": {
-      "status": "pending"
-    },
-    "ToggleGroup": {
-      "status": "pending"
-    },
-    "Tooltip": {
-      "status": "pending"
-    },
-    "Tour": {
-      "status": "pending"
-    },
-    "Transfer": {
-      "status": "pending"
-    },
-    "TreeView": {
-      "status": "pending"
-    },
-    "TruncateText": {
-      "status": "pending"
-    },
     "UpdatePrompt": {
       "status": "not-applicable",
       "reason": "Atualização de service worker; no nativo use expo-updates."
-    },
-    "VideoPlayer": {
-      "status": "pending"
-    },
-    "VirtualList": {
-      "status": "pending"
     },
     "VirtualTable": {
       "status": "native-equivalent",
@@ -417,59 +121,20 @@
     "VisuallyHidden": {
       "status": "not-applicable",
       "reason": "Use accessibilityLabel/accessibilityHint."
-    },
-    "Wizard": {
-      "status": "pending"
     }
   },
   "hooks": {
-    "useAnnounce": {
-      "status": "pending"
-    },
-    "useAsync": {
-      "status": "pending"
-    },
     "useBeforeInstallPrompt": {
       "status": "not-applicable",
       "reason": "Instalação de PWA."
-    },
-    "useBreakpoint": {
-      "status": "pending"
     },
     "useClickOutside": {
       "status": "not-applicable",
       "reason": "Conceito de DOM; use Pressable/Modal."
     },
-    "useClientFilter": {
-      "status": "pending"
-    },
-    "useClipboard": {
-      "status": "pending"
-    },
-    "useCountdown": {
-      "status": "pending"
-    },
-    "useCounter": {
-      "status": "pending"
-    },
-    "useDebounce": {
-      "status": "pending"
-    },
-    "useDeepMemo": {
-      "status": "pending"
-    },
-    "useDisclosure": {
-      "status": "pending"
-    },
     "useDocumentTitle": {
       "status": "not-applicable",
       "reason": "Não há título de documento; o título vem do header do Expo Router."
-    },
-    "useDocumentVisibility": {
-      "status": "pending"
-    },
-    "useDraftFilters": {
-      "status": "pending"
     },
     "useEventListener": {
       "status": "not-applicable",
@@ -491,15 +156,9 @@
       "status": "not-applicable",
       "reason": "Depende da Fullscreen API do navegador (document.fullscreenElement); no app nativo a tela já é cheia e o modo imersivo é configurado pelo app/StatusBar."
     },
-    "useGeolocation": {
-      "status": "pending"
-    },
     "useHover": {
       "status": "not-applicable",
       "reason": "Não há hover em telas de toque."
-    },
-    "useIdle": {
-      "status": "pending"
     },
     "useInstallPrompt": {
       "status": "not-applicable",
@@ -509,61 +168,13 @@
       "status": "not-applicable",
       "reason": "Use onViewableItemsChanged do FlatList."
     },
-    "useInterval": {
-      "status": "pending"
-    },
-    "useIsFirstRender": {
-      "status": "pending"
-    },
     "useKeyboardShortcut": {
       "status": "not-applicable",
       "reason": "Atalhos de teclado físico não se aplicam ao mobile."
     },
-    "useLatestRef": {
-      "status": "pending"
-    },
-    "useListState": {
-      "status": "pending"
-    },
-    "useLocalStorage": {
-      "status": "pending"
-    },
-    "useLongPress": {
-      "status": "pending"
-    },
-    "useLongPressHandlers": {
-      "status": "pending"
-    },
-    "useMap": {
-      "status": "pending"
-    },
-    "useMediaDevices": {
-      "status": "pending"
-    },
-    "useMediaPermission": {
-      "status": "pending"
-    },
-    "useMediaQuery": {
-      "status": "pending"
-    },
     "useObjectUrl": {
       "status": "not-applicable",
       "reason": "Blob URLs do navegador; no nativo use URIs de arquivo."
-    },
-    "useOnline": {
-      "status": "pending"
-    },
-    "usePagination": {
-      "status": "pending"
-    },
-    "usePrevious": {
-      "status": "pending"
-    },
-    "usePushToTalk": {
-      "status": "pending"
-    },
-    "useQueue": {
-      "status": "pending"
     },
     "useResizeObserver": {
       "status": "not-applicable",
@@ -581,33 +192,9 @@
       "status": "not-applicable",
       "reason": "Service worker não existe no nativo; use expo-updates."
     },
-    "useSet": {
-      "status": "pending"
-    },
-    "useSortable": {
-      "status": "pending"
-    },
-    "useStableCallback": {
-      "status": "pending"
-    },
     "useStorageEstimate": {
       "status": "not-applicable",
       "reason": "Depende da Storage API do navegador."
-    },
-    "useThrottle": {
-      "status": "pending"
-    },
-    "useTimeout": {
-      "status": "pending"
-    },
-    "useToggle": {
-      "status": "pending"
-    },
-    "useTypewriter": {
-      "status": "pending"
-    },
-    "useWindowSize": {
-      "status": "pending"
     }
   },
   "modules": {
@@ -698,7 +285,8 @@
       "status": "ported"
     },
     "query": {
-      "status": "ported"
+      "status": "ported",
+      "note": "Subconjunto: o QueryClient é do próprio SDK (sem @tanstack/react-query), com useQuery, useMutation, QueryClient, QueryClientProvider e as opções documentadas no /query. Não existem useInfiniteQuery (use useCursorQuery), useQueries, useSuspenseQuery, devtools, networkMode, useOfflineMutation e persistQueryClientOffline; fila de escrita offline fica no /offline."
     },
     "router": {
       "status": "native-equivalent",

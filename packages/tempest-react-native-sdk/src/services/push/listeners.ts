@@ -51,6 +51,41 @@ export function addPushResponseListener(
   return () => subscription.remove();
 }
 
+/** Options of {@link getInitialPushResponse}. */
+export interface InitialPushResponseOptions {
+  /**
+   * Clear the stored response after reading it, so a later call (a remount,
+   * a second screen) does not route the same tap again. Default `false`.
+   */
+  clear?: boolean;
+}
+
+/**
+ * The tap on a notification that opened the app, read once at startup.
+ *
+ * A tap that launches the app from scratch can arrive before any listener is
+ * mounted, so `addPushResponseListener` / `usePushNotificationListeners` may
+ * never see it. `expo-notifications` keeps the most recent response; this
+ * reads it (`getLastNotificationResponse`). Resolves `null` off Android/iOS
+ * and when there was no tap.
+ *
+ * @param options - See {@link InitialPushResponseOptions}.
+ * @returns The response, or `null`.
+ *
+ * @example
+ * const response = await getInitialPushResponse({ clear: true });
+ * const url = response?.notification.request.content.data?.url;
+ * if (typeof url === 'string') router.push(url);
+ */
+export async function getInitialPushResponse(
+  options: InitialPushResponseOptions = {}
+): Promise<PushNotificationResponse | null> {
+  if (!isPushSupported()) return null;
+  const response = Notifications.getLastNotificationResponse();
+  if (response !== null && options.clear === true) Notifications.clearLastNotificationResponse();
+  return response;
+}
+
 /**
  * Decide how notifications are shown while the app is in the foreground —
  * without a handler Android hides them. Call once at startup.
