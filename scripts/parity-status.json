@@ -43,9 +43,7 @@
       "status": "pending"
     },
     "BottomNavigation": {
-      "status": "native-equivalent",
-      "as": "AppTabs",
-      "note": "AppTabs é o navegador de abas do Expo Router (rotas + layout), não um componente de itens/valor; por isso não leva o nome BottomNavigation."
+      "status": "pending"
     },
     "Breadcrumbs": {
       "status": "not-applicable",

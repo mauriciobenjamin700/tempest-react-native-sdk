@@ -6,6 +6,7 @@ import { AUDIO_RECORDER_MESSAGES } from './messages/audioRecorder';
 import { AUTH_MESSAGES } from './messages/auth';
 import { BARCODE_SCANNER_MESSAGES } from './messages/barcodeScanner';
 import { BOOT_SCREEN_MESSAGES } from './messages/bootScreen';
+import { BOTTOM_NAVIGATION_MESSAGES } from './messages/bottomNavigation';
 import { BOTTOM_SHEET_MESSAGES } from './messages/bottomSheet';
 import { CALENDAR_MESSAGES } from './messages/calendar';
 import { CAMERA_PREVIEW_MESSAGES } from './messages/cameraPreview';
@@ -87,6 +88,7 @@ export const COMPONENT_TABLES = [
   AUTH_MESSAGES,
   BARCODE_SCANNER_MESSAGES,
   BOOT_SCREEN_MESSAGES,
+  BOTTOM_NAVIGATION_MESSAGES,
   BOTTOM_SHEET_MESSAGES,
   CALENDAR_MESSAGES,
   CAMERA_PREVIEW_MESSAGES,

@@ -677,6 +677,12 @@ export {
 } from './SafeArea';
 
 export {
+  BottomNavigation,
+  type BottomNavigationItem,
+  type BottomNavigationProps,
+} from './BottomNavigation';
+
+export {
   NavigationRail,
   type NavigationRailItem,
   type NavigationRailLabelVisibility,

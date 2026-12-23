@@ -1,8 +1,8 @@
 # Navegação
 
 Componentes que mostram **onde o usuário está** e **para onde ele pode ir**: a barra do
-topo, a navegação lateral de tablet, abas de conteúdo, indicador de etapas, fluxo em
-etapas e paginação. Todos vêm de `tempest-react-native-sdk/ui`:
+topo, a navegação lateral de tablet, a barra inferior do telefone, abas de conteúdo,
+indicador de etapas, fluxo em etapas e paginação. Todos vêm de `tempest-react-native-sdk/ui`:
 
 ```tsx
 import { AppBar, Sidebar, Tabs } from 'tempest-react-native-sdk/ui';
@@ -210,8 +210,62 @@ export function AppRail() {
     `<Icon name="inbox" color={active ? theme.colors.primary : undefined} />`.
 
 !!! info "`NavigationRail` não é barra inferior"
-    Ele é vertical. No telefone, a navegação principal é o `AppTabs` (`/layouts`); para uma
-    barra de opções horizontal dentro da tela, use o [`SegmentedControl`](actions.md#segmentedcontrol).
+    Ele é vertical. No telefone, a barra inferior é o [`BottomNavigation`](#bottomnavigation)
+    (ou o navegador `AppTabs` de `/layouts`); para uma barra de opções horizontal dentro da
+    tela, use o [`SegmentedControl`](actions.md#segmentedcontrol).
+
+## `BottomNavigation`
+
+Barra de abas inferior para o telefone, feita para o slot `bottomNav` do
+[`AppShell`](layout.md#appshell). Cada item empilha ícone e rótulo; o ativo ganha a cor
+de destaque. Use de 3 a 5 itens.
+
+```tsx
+import { router, usePathname } from 'expo-router';
+
+import { BottomNavigation, Icon } from 'tempest-react-native-sdk/ui';
+
+export function AppBottomNav() {
+  const pathname = usePathname();
+
+  return (
+    <BottomNavigation
+      match="route"
+      value={pathname}
+      onChange={(key) => router.push(key)}
+      items={[
+        { key: '/', label: 'Início', icon: <Icon name="house" /> },
+        { key: '/inbox', label: 'Entrada', icon: <Icon name="inbox" />, badge: 4 },
+        { key: '/settings', label: 'Ajustes', icon: <Icon name="settings" /> },
+      ]}
+    />
+  );
+}
+```
+
+| Prop | Tipo | Default | Descrição |
+| --- | --- | --- | --- |
+| `items` | `BottomNavigationItem<K>[]` | — | `key`, `label`, `icon?`, `badge?`, `disabled?`, `href?`. O mesmo contrato do `Sidebar`. |
+| `value` | `string` | — | Chave do item ativo, ou a rota atual com `match="route"`. |
+| `match` | `'key' \| 'route'` | `'key'` | Com `'route'`, acende o item cujo `href` (ou `key`) é o caminho mais longo que cobre `value`. |
+| `onChange` | `(key: K) => void` | — | Chamado ao tocar um item habilitado. |
+| `showLabels` | `boolean` | `true` | Mostra o rótulo embaixo do ícone. Sem ele, o rótulo continua sendo o nome acessível. |
+| `accessibilityLabel` | `string` | `tempest.bottomNavigation.label` ("Navegação principal") | Nome da lista de abas; vence o catálogo. |
+| `locale` | `TempestLocale` | provider, senão `'pt-BR'` | Idioma dos rótulos embutidos. |
+
+Além disso, aceita as `ViewProps`. Fora do `AppShell`, a barra aplica sozinha os insets de
+safe area de baixo e das laterais; dentro do slot `bottomNav`, deixa isso para o shell.
+
+!!! info "Diferença do web"
+    O web desenha um `nav` de links com `aria-current="page"`. No nativo a barra é uma
+    lista de abas (`tablist`) com cada item `tab` e `selected` no ativo, o que o VoiceOver
+    e o TalkBack anunciam como "aba, selecionada, 1 de 3". `href` não vira link: ele só
+    alimenta `match="route"`, e a navegação é sua, no `onChange`. Na web, as setas,
+    `Home` e `End` movem o foco entre as abas.
+
+!!! warning "Ícone não herda cor"
+    Como no `NavigationRail`, pinte você o ícone do item ativo se quiser que ele acompanhe
+    a cor de destaque.
 
 ## `Tabs`
 
@@ -441,7 +495,6 @@ Com uma página só e sem `onPageSizeChange`, o componente não renderiza nada.
 | Web | No nativo |
 | --- | --- |
 | `Navbar` | Use `AppBar`. |
-| `BottomNavigation` | Use `AppTabs` de `/layouts` (navegador de abas do Expo Router). |
 | `Breadcrumbs` | Não se aplica: no mobile a navegação é por pilha com botão voltar. |
 | `NavigationMenu` / `Menubar` | Não se aplica: use Expo Router (`AppTabs`, stack) e `DropdownMenu`. |
 
@@ -450,6 +503,8 @@ Com uma página só e sem `onPageSizeChange`, o componente não renderiza nada.
 - `AppBar` é a barra do topo; passe `onBack={router.back}` para ter o voltar.
 - `Sidebar` e `NavigationRail` são para janelas largas; combine com `Show`/`AppShell` e
   acenda o item com `match="route"` ou `activeNavKey(usePathname(), keys)`.
+- `BottomNavigation` é a barra inferior do telefone, no slot `bottomNav` do `AppShell`,
+  com a mesma lista de itens do `Sidebar`.
 - `Tabs` e `SegmentedControl` trocam conteúdo dentro da tela; abas de rota são o `AppTabs`.
 - `Stepper` só mostra o progresso; `Wizard` conduz o fluxo com validação por etapa.
 - `Pagination` traz resumo, números e tamanho de página, compacta no telefone por padrão.

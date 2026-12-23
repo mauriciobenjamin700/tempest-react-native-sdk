@@ -499,18 +499,19 @@ const visible = applyFilters(orders, filters);
     name: 'Navigation Shell',
     category: 'UI Primitives',
     description:
-      'AppShell responsivo com AppBar, Sidebar com seções, Page, Tabs de conteúdo roláveis e NavigationRail, sem acoplar ao Expo Router.',
+      'AppShell responsivo com AppBar, Sidebar com seções, BottomNavigation, Page, Tabs de conteúdo roláveis e NavigationRail, sem acoplar ao Expo Router.',
     importPath: 'tempest-react-native-sdk/ui',
-    snippet: `import { AppBar, AppShell, Page, Sidebar, Tabs } from 'tempest-react-native-sdk/ui';
+    snippet: `import { AppBar, AppShell, BottomNavigation, Page, Sidebar, Tabs } from 'tempest-react-native-sdk/ui';
 
 <AppShell
   navbar={<AppBar title="Painel" showBack onBack={router.back} />}
-  sidebar={<Sidebar items={items} value={tab} onChange={setTab} />}>
+  sidebar={<Sidebar items={items} value={tab} onChange={setTab} />}
+  bottomNav={<BottomNavigation items={items} value={tab} onChange={setTab} />}>
   <Page title="Pedidos">
     <Tabs items={[{ id: 'a', label: 'Resumo', content: <Summary /> }]} />
   </Page>
 </AppShell>`,
-    tags: ['app-shell', 'app-bar', 'page', 'sidebar', 'navigation-rail', 'tabs', 'safe-area', 'navigation'],
+    tags: ['app-shell', 'app-bar', 'page', 'sidebar', 'bottom-navigation', 'navigation-rail', 'tabs', 'safe-area', 'navigation'],
   },
   {
     slug: 'layout-helpers',

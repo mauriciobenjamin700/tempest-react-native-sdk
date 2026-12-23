@@ -9,7 +9,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 
 | Categoria | Total | ✅ | 🔁 | 🍎 | 🤖 | ⛔ | ⏳ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Componentes | 147 | 118 | 8 | 0 | 0 | 21 | 0 |
+| Componentes | 147 | 119 | 7 | 0 | 0 | 21 | 0 |
 | Hooks | 57 | 39 | 0 | 0 | 0 | 18 | 0 |
 | Módulos | 42 | 34 | 3 | 0 | 0 | 5 | 0 |
 
@@ -33,7 +33,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Banner | ✅ portado | exportado por `src/sdk` |
 | BarcodeScanner | ✅ portado | exportado por `src/sdk` |
 | BarList | ✅ portado | exportado por `src/sdk` |
-| BottomNavigation | 🔁 equivalente nativo | `AppTabs` — AppTabs é o navegador de abas do Expo Router (rotas + layout), não um componente de itens/valor; por isso não leva o nome BottomNavigation. |
+| BottomNavigation | ✅ portado | exportado por `src/sdk` |
 | BottomSheet | ✅ portado | exportado por `src/sdk` |
 | Breadcrumbs | ⛔ não se aplica | Padrão web; no mobile a navegação é por stack com botão voltar. |
 | Button | ✅ portado | exportado por `src/sdk` |

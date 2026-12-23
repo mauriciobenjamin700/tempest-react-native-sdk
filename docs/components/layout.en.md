@@ -29,11 +29,18 @@ the other way round.
 ```tsx
 import { useState } from 'react';
 
-import { AppBar, AppShell, Page, SegmentedControl, Sidebar, ThemedText } from 'tempest-react-native-sdk/ui';
+import {
+  AppBar,
+  AppShell,
+  BottomNavigation,
+  Page,
+  Sidebar,
+  ThemedText,
+} from 'tempest-react-native-sdk/ui';
 
 const SECTIONS = [
-  { value: 'home', label: 'Home' },
-  { value: 'orders', label: 'Orders' },
+  { key: 'home', label: 'Home' },
+  { key: 'orders', label: 'Orders' },
 ];
 
 export default function DashboardScreen() {
@@ -42,14 +49,8 @@ export default function DashboardScreen() {
   return (
     <AppShell
       navbar={<AppBar title="Dashboard" />}
-      sidebar={
-        <Sidebar
-          items={SECTIONS.map((item) => ({ key: item.value, label: item.label }))}
-          value={section}
-          onChange={setSection}
-        />
-      }
-      bottomNav={<SegmentedControl options={SECTIONS} value={section} onChange={setSection} />}>
+      sidebar={<Sidebar items={SECTIONS} value={section} onChange={setSection} />}
+      bottomNav={<BottomNavigation items={SECTIONS} value={section} onChange={setSection} />}>
       <Page title={section === 'home' ? 'Home' : 'Orders'}>
         <ThemedText>Section content.</ThemedText>
       </Page>
@@ -62,7 +63,7 @@ export default function DashboardScreen() {
 | --- | --- | --- | --- |
 | `navbar` | `ReactNode` | — | Top bar (`AppBar`). Always shown. |
 | `sidebar` | `ReactNode` | — | Side navigation (`Sidebar`, `NavigationRail`). Only from `sidebarBreakpoint` up. |
-| `bottomNav` | `ReactNode` | — | Bottom bar. Only below `sidebarBreakpoint`. |
+| `bottomNav` | `ReactNode` | — | Bottom bar (`BottomNavigation`). Only below `sidebarBreakpoint`. |
 | `footer` | `ReactNode` | — | Footer after the content, with the `contentinfo` role. |
 | `sidebarBreakpoint` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Width at which the sidebar replaces the bottom bar. |
 | `children` | `ReactNode` | — | The content, with the `main` role. |
@@ -75,10 +76,9 @@ It also accepts `ViewProps`.
     The shell **neither reads nor drives Expo Router**: pass the active item and the
     handlers to the navigation you put in the slots.
 
-!!! warning "`bottomNav` is horizontal"
-    The web `BottomNavigation` has no items/value counterpart yet. In the `bottomNav` slot,
-    use a `SegmentedControl` or your own row; never the vertical `NavigationRail`. For the
-    main route tab bar, use [`AppTabs`](#apptabs) in the group's `_layout.tsx`.
+`Sidebar` and [`BottomNavigation`](navigation.md#bottomnavigation) take the same item
+list (`key`, `label`, `icon`, `badge`, `href`), so one list feeds both. Inside the slot,
+`BottomNavigation` does not repeat the bottom inset the shell already applies.
 
 ## `Page`
 
@@ -501,10 +501,11 @@ export default function TabsLayout() {
     previous release it showed `'Tempest SDK'`). On Android and iOS both web props are
     ignored, so the same `_layout.tsx` serves every platform.
 
-!!! info "The `BottomNavigation` equivalent"
-    `AppTabs` is the native equivalent of the web `BottomNavigation`, but it is a
-    **navigator** (routes + layout), not an items/value component. The icon is drawn only
-    in the native bar; the web shows the labels only.
+!!! info "`AppTabs` or `BottomNavigation`?"
+    `AppTabs` is an Expo Router **navigator** (routes + layout): each tab is a route of the
+    group. [`BottomNavigation`](navigation.md#bottomnavigation) is the web's items/value
+    component, for the `bottomNav` slot of `AppShell` or any bar you control. The `AppTabs`
+    icon is drawn only in the native bar; the web shows the labels only.
 
 ## `ScreenLayout`
 

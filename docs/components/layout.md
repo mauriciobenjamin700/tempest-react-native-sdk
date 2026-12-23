@@ -29,11 +29,18 @@ rodapé. No telefone a lateral some e a barra inferior aparece; a partir de
 ```tsx
 import { useState } from 'react';
 
-import { AppBar, AppShell, Page, SegmentedControl, Sidebar, ThemedText } from 'tempest-react-native-sdk/ui';
+import {
+  AppBar,
+  AppShell,
+  BottomNavigation,
+  Page,
+  Sidebar,
+  ThemedText,
+} from 'tempest-react-native-sdk/ui';
 
 const SECTIONS = [
-  { value: 'home', label: 'Início' },
-  { value: 'orders', label: 'Pedidos' },
+  { key: 'home', label: 'Início' },
+  { key: 'orders', label: 'Pedidos' },
 ];
 
 export default function DashboardScreen() {
@@ -42,14 +49,8 @@ export default function DashboardScreen() {
   return (
     <AppShell
       navbar={<AppBar title="Painel" />}
-      sidebar={
-        <Sidebar
-          items={SECTIONS.map((item) => ({ key: item.value, label: item.label }))}
-          value={section}
-          onChange={setSection}
-        />
-      }
-      bottomNav={<SegmentedControl options={SECTIONS} value={section} onChange={setSection} />}>
+      sidebar={<Sidebar items={SECTIONS} value={section} onChange={setSection} />}
+      bottomNav={<BottomNavigation items={SECTIONS} value={section} onChange={setSection} />}>
       <Page title={section === 'home' ? 'Início' : 'Pedidos'}>
         <ThemedText>Conteúdo da seção.</ThemedText>
       </Page>
@@ -62,7 +63,7 @@ export default function DashboardScreen() {
 | --- | --- | --- | --- |
 | `navbar` | `ReactNode` | — | Barra do topo (`AppBar`). Aparece sempre. |
 | `sidebar` | `ReactNode` | — | Navegação lateral (`Sidebar`, `NavigationRail`). Só a partir de `sidebarBreakpoint`. |
-| `bottomNav` | `ReactNode` | — | Barra inferior. Só abaixo de `sidebarBreakpoint`. |
+| `bottomNav` | `ReactNode` | — | Barra inferior (`BottomNavigation`). Só abaixo de `sidebarBreakpoint`. |
 | `footer` | `ReactNode` | — | Rodapé depois do conteúdo, com papel `contentinfo`. |
 | `sidebarBreakpoint` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Largura em que a lateral substitui a barra inferior. |
 | `children` | `ReactNode` | — | O conteúdo, com papel `main`. |
@@ -75,11 +76,10 @@ Além disso, aceita as `ViewProps`.
     inferior. O shell **não lê nem dirige o Expo Router**: passe o item ativo e os handlers
     para a navegação que você colocar nos slots.
 
-!!! warning "`bottomNav` é horizontal"
-    O `BottomNavigation` do web ainda não tem um componente equivalente de itens/valor.
-    No slot `bottomNav`, use um `SegmentedControl` ou uma fileira sua; nunca o
-    `NavigationRail`, que é vertical. Para a barra principal de abas por rota, use o
-    [`AppTabs`](#apptabs) no `_layout.tsx` do grupo.
+O `Sidebar` e o [`BottomNavigation`](navigation.md#bottomnavigation) recebem a mesma
+lista de itens (`key`, `label`, `icon`, `badge`, `href`), então uma lista só alimenta os
+dois. Dentro do slot, o `BottomNavigation` não repete o inset do rodapé, que o shell já
+aplica.
 
 ## `Page`
 
@@ -503,10 +503,12 @@ export default function TabsLayout() {
     mostrava `'Tempest SDK'`). No Android e no iOS as duas props web são ignoradas, então o
     mesmo `_layout.tsx` serve todas as plataformas.
 
-!!! info "Equivalente do `BottomNavigation`"
-    `AppTabs` é o equivalente nativo do `BottomNavigation` do web, mas é um **navegador**
-    (rotas + layout), não um componente de itens e valor. O ícone é desenhado só na barra
-    nativa; a web mostra apenas os rótulos.
+!!! info "`AppTabs` ou `BottomNavigation`?"
+    `AppTabs` é um **navegador** do Expo Router (rotas + layout): cada aba é uma rota do
+    grupo. O [`BottomNavigation`](navigation.md#bottomnavigation) é o componente de itens
+    e valor do web, para o slot `bottomNav` do `AppShell` ou qualquer barra que você
+    controla. O ícone do `AppTabs` é desenhado só na barra nativa; a web mostra apenas os
+    rótulos.
 
 ## `ScreenLayout`
 

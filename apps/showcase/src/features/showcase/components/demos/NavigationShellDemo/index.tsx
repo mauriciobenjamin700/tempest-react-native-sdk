@@ -6,6 +6,7 @@ import {
   AppBar,
   type AppBarTone,
   AppShell,
+  BottomNavigation,
   Button,
   NavigationRail,
   Page,
@@ -45,7 +46,7 @@ const TAB_ITEMS = [
   { id: 'history', label: 'Histórico', content: 'Sem ocorrências.' },
 ];
 
-/** Showcase demo for AppShell, AppBar, Page, Tabs, NavigationRail and Sidebar. */
+/** Showcase demo for AppShell, AppBar, Page, Tabs, BottomNavigation, NavigationRail and Sidebar. */
 export function NavigationShellDemo() {
   const styles = useStyles(createStyles);
   const [section, setSection] = useState('home');
@@ -98,11 +99,7 @@ export function NavigationShellDemo() {
             }
             sidebar={<Sidebar items={SIDEBAR_ITEMS} value={section} onChange={setSection} />}
             bottomNav={
-              <SegmentedControl
-                value={section}
-                onChange={setSection}
-                options={SECTIONS.map(({ key, label }) => ({ value: key, label }))}
-              />
+              <BottomNavigation items={SECTIONS} value={section} onChange={setSection} />
             }>
             <Page title="Pedidos" description={`Voltar pressionado: ${backPresses}`}>
               <Tabs items={TAB_ITEMS} variant={variant} />
