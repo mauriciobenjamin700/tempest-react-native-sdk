@@ -31,6 +31,11 @@ export {
 } from '../services/webrtc/linkStats';
 export { resolveDegradation, scaleForRoom } from '../services/webrtc/meshQuality';
 export {
+  MESH_DATA_QUEUE_LIMIT,
+  type MeshData,
+  type MeshDataListener,
+} from '../services/webrtc/meshData';
+export {
   type MeshMessage,
   type MeshPeer,
   type MeshSlot,
