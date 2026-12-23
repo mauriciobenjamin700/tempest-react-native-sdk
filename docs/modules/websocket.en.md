@@ -88,13 +88,18 @@ When it never opens, `opened` rejects with `WebSocketOpenError`, an `Error` whos
 `'websocket_rejected'` (a `4400`–`4499` code) or `'websocket_exhausted'` (retries spent):
 
 ```tsx
-import { WebSocketOpenError } from 'tempest-react-native-sdk/ws';
+import { createWebSocket, WebSocketOpenError } from 'tempest-react-native-sdk/ws';
 
-try {
-  await socket.opened;
-} catch (error) {
-  if (error instanceof WebSocketOpenError && error.code === 'websocket_rejected') {
-    console.warn('Access denied');
+export async function connect(url: string): Promise<boolean> {
+  const socket = createWebSocket(url);
+  try {
+    await socket.opened;
+    return true;
+  } catch (error) {
+    if (error instanceof WebSocketOpenError && error.code === 'websocket_rejected') {
+      console.warn('Access denied');
+    }
+    return false;
   }
 }
 ```

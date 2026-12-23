@@ -89,13 +89,18 @@ Quando nunca chega a abrir, o `opened` rejeita com `WebSocketOpenError`, um `Err
 esgotadas):
 
 ```tsx
-import { WebSocketOpenError } from 'tempest-react-native-sdk/ws';
+import { createWebSocket, WebSocketOpenError } from 'tempest-react-native-sdk/ws';
 
-try {
-  await socket.opened;
-} catch (error) {
-  if (error instanceof WebSocketOpenError && error.code === 'websocket_rejected') {
-    console.warn('Acesso negado');
+export async function connect(url: string): Promise<boolean> {
+  const socket = createWebSocket(url);
+  try {
+    await socket.opened;
+    return true;
+  } catch (error) {
+    if (error instanceof WebSocketOpenError && error.code === 'websocket_rejected') {
+      console.warn('Acesso negado');
+    }
+    return false;
   }
 }
 ```
