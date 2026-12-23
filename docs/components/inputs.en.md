@@ -23,7 +23,9 @@ part of the [required peers](../installation.md). The Brazilian masked fields (`
 - `helperText` — help text below the field; hidden while there is an `error`.
 - `error` — error message; paints the border red and replaces `helperText`.
 - `required` — adds the asterisk to the label. It is visual only: you validate (or
-  [`/forms`](../modules/forms.md) does).
+  [`/forms`](../modules/forms.md) does). Screen readers announce the asterisk as
+  "obrigatório" / "required", in the app's language (key `tempest.label.required`; on a
+  standalone `Label`, the `requiredLabel` prop replaces the text).
 - `size` — `'sm' | 'md' | 'lg'` on the text fields, `PinInput` and `StepperInput`.
 
 !!! info "Difference from the web"

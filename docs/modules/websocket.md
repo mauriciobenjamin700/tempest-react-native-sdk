@@ -80,8 +80,30 @@ O controlador (`WebSocketController`):
 | `close(code?, reason?)` | `(code?: number, reason?: string) => void` | Fecha e para de reconectar. Descarta a fila. |
 | `reconnect()` | `() => void` | Reconecta na hora, zerando o contador de tentativas. |
 | `setSilenceTimeout(ms)` | `(ms: number) => void` | Muda o watchdog de silêncio em tempo de execução; `0` desliga. |
-| `opened` | `Promise<void>` | Resolve na primeira abertura; rejeita se a conexão for perdida (ou fechada) antes de abrir. |
+| `opened` | `Promise<void>` | Resolve na primeira abertura; rejeita com `WebSocketOpenError` se a conexão for perdida (ou fechada) antes de abrir. |
 | `status` | `WebSocketStatus` | Status atual (somente leitura). |
+
+Quando nunca chega a abrir, o `opened` rejeita com `WebSocketOpenError`, um `Error` cujo
+`code` (igual à `message`) diz o motivo: `'websocket_closed'` (`close()` antes de abrir),
+`'websocket_rejected'` (código `4400`–`4499`) ou `'websocket_exhausted'` (tentativas
+esgotadas):
+
+```tsx
+import { createWebSocket, WebSocketOpenError } from 'tempest-react-native-sdk/ws';
+
+export async function connect(url: string): Promise<boolean> {
+  const socket = createWebSocket(url);
+  try {
+    await socket.opened;
+    return true;
+  } catch (error) {
+    if (error instanceof WebSocketOpenError && error.code === 'websocket_rejected') {
+      console.warn('Acesso negado');
+    }
+    return false;
+  }
+}
+```
 
 ### Opções
 

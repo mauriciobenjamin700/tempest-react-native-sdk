@@ -1,4 +1,12 @@
-import * as Network from 'expo-network';
+import type * as Network from 'expo-network';
+
+import { loadExpoNetwork } from '../utils/expoNetworkPeer';
+
+const OFFLINE_MISSING_NETWORK_WARNING =
+  '[offline] watching connectivity needs the optional peer expo-network (`npx expo install ' +
+  'expo-network`); without it the device counts as always online and nothing flushes on ' +
+  'reconnect. Install it, or pass isOnline to createOfflineSync and flushOnOnline: false to ' +
+  'useOfflineSync.';
 
 /**
  * Whether an `expo-network` state means "worth trying the server": connected,
@@ -25,10 +33,16 @@ export interface NetworkWatcher {
  * `onOnline` on every offline → online transition — the native counterpart of
  * the browser's `online` event.
  *
+ * `expo-network` is an optional peer loaded on first call. Without it the
+ * device is treated as always online (`onOnline` never fires) and a
+ * development build warns once.
+ *
  * @param onOnline - Called when connectivity comes back.
  * @returns The watcher.
  */
 export function watchNetwork(onOnline?: () => void): NetworkWatcher {
+  const Network = loadExpoNetwork(OFFLINE_MISSING_NETWORK_WARNING);
+  if (Network === null) return { isOnline: () => true, dispose: () => undefined };
   let online = true;
   let disposed = false;
   const update = (state: Network.NetworkState): void => {

@@ -42,8 +42,10 @@ Every API in this subpath follows the rule of the
 - on **another platform, in production**, components render `null`, hooks return inert
   values and functions do nothing.
 
-The exception is `useMaterialYouThemeOverrides`: off Android it returns `undefined` ("no
-overrides") **in development too**, so it fits a `_layout.tsx` shared by every platform.
+The exceptions are the two Material You hooks: off Android, `useMaterialYouThemeOverrides`
+returns `undefined` ("no overrides") and `useMaterialYouColors` returns `{ colors: null,
+isDynamic: false }` **in development too**, so they fit a `_layout.tsx` or a screen shared
+by every platform.
 
 Since **hooks cannot be called conditionally**, the right way to use the hooks here is a
 per-platform file: `_layout.android.tsx` next to `_layout.tsx`, `HomeScreen.android.tsx`
@@ -176,7 +178,7 @@ export function WallpaperSwatches() {
 
 | Return | Type | Description |
 | --- | --- | --- |
-| `colors` | `MaterialColors \| null` | Material 3 palette (`#RRGGBBAA`), or `null` off Android in production. |
+| `colors` | `MaterialColors \| null` | Material 3 palette (`#RRGGBBAA`), or `null` off Android (in development too: the hook does not throw). |
 | `isDynamic` | `boolean` | `true` when the palette comes from the wallpaper (Android 12+ and no `seedColor`). `false` is the seed palette or the Material 3 baseline. |
 
 !!! warning "Not live"

@@ -23,7 +23,9 @@ fazem parte das [peers obrigatórias](../installation.md). Os campos com máscar
 - `helperText` — texto de ajuda abaixo do campo; some quando há `error`.
 - `error` — mensagem de erro; pinta a borda de vermelho e substitui o `helperText`.
 - `required` — acrescenta o asterisco ao rótulo. É só visual: quem valida é você (ou o
-  [`/forms`](../modules/forms.md)).
+  [`/forms`](../modules/forms.md)). O leitor de tela anuncia o asterisco como
+  "obrigatório" / "required", no idioma do app (chave `tempest.label.required`; no `Label`
+  avulso, a prop `requiredLabel` troca o texto).
 - `size` — `'sm' | 'md' | 'lg'` nos campos de texto, `PinInput` e `StepperInput`.
 
 !!! info "Diferença do web"

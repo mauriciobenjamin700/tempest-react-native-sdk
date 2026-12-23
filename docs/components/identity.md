@@ -194,7 +194,7 @@ export function FiltrosAplicados() {
 
 | Prop | Tipo | Default | Descrição |
 | --- | --- | --- | --- |
-| `variant` | `'neutral' \| 'primary' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `'neutral'` | Cor do chip. |
+| `variant` | `'neutral' \| 'primary' \| 'success' \| 'warning' \| 'danger' \| 'error' \| 'info'` | `'neutral'` | Cor do chip. `'error'` é sinônimo de `'danger'` (o nome canônico) e pinta igual. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Tamanho. |
 | `onRemove` | `() => void` | — | Mostra o botão de remover e é chamado ao tocar nele. |
 | `removeLabel` | `string` | `tempest.tag.remove` ("Remover") | Nome acessível do botão de remover; vence o catálogo. |

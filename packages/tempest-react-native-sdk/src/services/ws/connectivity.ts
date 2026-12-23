@@ -1,33 +1,12 @@
 import type * as ExpoNetwork from 'expo-network';
 import { Platform } from 'react-native';
 
-import { isDevBuild } from '../utils/devMode';
-
-const warnedMissingNetwork = new Set<string>();
+import { loadExpoNetwork } from '../utils/expoNetworkPeer';
 
 const WS_MISSING_NETWORK_WARNING =
   '[ws] waitForOnline needs the optional peer expo-network (`npx expo install ' +
   'expo-network`); without it the socket retries on its backoff schedule as if online. ' +
   'Pass waitForOnline: false to silence this.';
-
-/**
- * Load `expo-network`, an optional peer, on first use.
- *
- * Never imported statically, so `/ws` bundles and runs without it: an app
- * that passes `waitForOnline: false`, or only runs on web, does not need it.
- * The `require` sits directly inside a `try` so Metro treats it as an
- * optional dependency (see `/webrtc`'s runtime).
- *
- * @returns The module, or `null` when it is not installed.
- */
-function loadNetwork(): typeof ExpoNetwork | null {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    return require('expo-network') as typeof ExpoNetwork;
-  } catch {
-    return null;
-  }
-}
 
 /** Live view of whether the device has a network, for the reconnect schedule. */
 export interface ConnectivityWatch {
@@ -75,14 +54,8 @@ export function watchConnectivity(
 ): ConnectivityWatch {
   const { onOffline, missingPeerWarning = WS_MISSING_NETWORK_WARNING } = options;
   if (Platform.OS === 'web') return watchBrowser(onOnline, onOffline);
-  const Network = loadNetwork();
-  if (Network === null) {
-    if (isDevBuild() && !warnedMissingNetwork.has(missingPeerWarning)) {
-      warnedMissingNetwork.add(missingPeerWarning);
-      console.warn(missingPeerWarning);
-    }
-    return { isOffline: () => false, dispose: () => undefined };
-  }
+  const Network = loadExpoNetwork(missingPeerWarning);
+  if (Network === null) return { isOffline: () => false, dispose: () => undefined };
   let offline = false;
   let disposed = false;
   const apply = (state: ExpoNetwork.NetworkState): void => {

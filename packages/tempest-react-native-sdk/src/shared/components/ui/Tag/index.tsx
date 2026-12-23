@@ -15,7 +15,10 @@ import { type TempestLocale, useTempestText } from '../../../../services/i18n/us
 
 import { createStyles } from './styles.module';
 
-export type TagVariant = 'neutral' | 'primary' | 'success' | 'warning' | 'danger' | 'info';
+/**
+ * Tone of a {@link Tag}. `'error'` is an alias of `'danger'`, the canonical name, and paints the same.
+ */
+export type TagVariant = 'neutral' | 'primary' | 'success' | 'warning' | 'danger' | 'error' | 'info';
 export type TagSize = 'sm' | 'md' | 'lg';
 
 /**
@@ -23,7 +26,7 @@ export type TagSize = 'sm' | 'md' | 'lg';
  * HTML span attributes are replaced by `style` plus the React Native `View` props.
  */
 export type TagProps = Omit<ViewProps, 'style' | 'children'> & {
-  /** Visual variant. Default `'neutral'`. */
+  /** Visual variant. Default `'neutral'`; `'error'` is an alias of `'danger'`. */
   variant?: TagVariant;
   /** Visual size. Default `'md'`. */
   size?: TagSize;
@@ -66,12 +69,13 @@ export function Tag({
 }: TagProps) {
   const styles = useStyles(createStyles);
   const text = useTempestText(TAG_MESSAGES, locale);
-  const textStyle = [styles.label, styles[`label_${size}`], styles[`text_${variant}`]];
+  const tone = variant === 'error' ? 'danger' : variant;
+  const textStyle = [styles.label, styles[`label_${size}`], styles[`text_${tone}`]];
   const content = renderTextChildren(children, textStyle);
 
   return (
     <View
-      style={[styles.base, styles[`size_${size}`], styles[`variant_${variant}`], style]}
+      style={[styles.base, styles[`size_${size}`], styles[`variant_${tone}`], style]}
       {...rest}>
       {content}
       {onRemove ? (
@@ -81,7 +85,7 @@ export function Tag({
           hitSlop={8}
           onPress={onRemove}
           style={({ pressed }) => [styles.remove, pressed && styles.removePressed]}>
-          <Text style={[styles.removeIcon, styles[`text_${variant}`]]}>×</Text>
+          <Text style={[styles.removeIcon, styles[`text_${tone}`]]}>×</Text>
         </Pressable>
       ) : null}
     </View>

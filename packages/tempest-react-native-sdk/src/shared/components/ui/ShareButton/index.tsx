@@ -1,4 +1,4 @@
-import { Pressable, type StyleProp, type ViewStyle } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
 
 import {
   isNativeShareAvailable,
@@ -6,14 +6,13 @@ import {
   shareNatively,
   type ShareOutcome,
 } from '../../../../services/media/nativeShare';
-import { useStyles } from '../../../hooks/useStyles';
 import { useTheme } from '../../../hooks/useTheme';
 
 import { Button, type ButtonSize, type ButtonVariant } from '../Button';
 import { MediaIcon } from '../internal/MediaIcon';
 import type { TempestLocale } from '../../../../services/i18n/tempestLocale';
-import { shareIconColor, useShareTexts } from './shareLabels';
-import { createStyles } from './styles.module';
+import { useShareTexts } from './shareLabels';
+import { buttonForegroundColor } from '../Button/styles.module';
 
 export type { ShareOutcome };
 
@@ -31,8 +30,8 @@ export type ShareButtonLabels = {
  * Platform divergences: `imageUrl` / `imageFileName` are dropped — React
  * Native's `Share` only carries text, and attaching a remote image would need
  * a file download module that is not a dependency; WhatsApp still builds the
- * preview card from the link's Open Graph tags. `variant` uses the native
- * `ButtonVariant` (`"secondary"` stands in for the web `"outline"`).
+ * preview card from the link's Open Graph tags. The default `variant` is
+ * `"secondary"`, where the web defaults to `"outline"`.
  * `className` becomes `style`; `locale` is a native addition.
  */
 export type ShareButtonProps = {
@@ -80,12 +79,11 @@ export function ShareButton({
   onShare,
   style,
 }: ShareButtonProps) {
-  const styles = useStyles(createStyles);
   const theme = useTheme();
   const canShare = isNativeShareAvailable();
   const texts = useShareTexts(locale, labels);
   const label = canShare ? texts.native : texts.whatsapp;
-  const icon = <MediaIcon name={canShare ? 'share' : 'message'} color={shareIconColor(theme, variant)} size={16} />;
+  const icon = <MediaIcon name={canShare ? 'share' : 'message'} color={buttonForegroundColor(theme, variant)} size={16} />;
 
   const handlePress = async (): Promise<void> => {
     if (!canShare) {
@@ -95,32 +93,16 @@ export function ShareButton({
     onShare?.(await shareNatively({ title, text, url }));
   };
 
-  if (iconOnly) {
-    return (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        onPress={() => void handlePress()}
-        style={({ pressed }) => [
-          styles.iconOnly,
-          styles[`size_${size}`],
-          styles[`variant_${variant}`],
-          pressed && styles.pressed,
-          style,
-        ]}>
-        {icon}
-      </Pressable>
-    );
-  }
-
   return (
     <Button
       label={label}
       variant={variant}
       size={size}
+      iconOnly={iconOnly}
+      fullWidth={fullWidth}
       leftIcon={icon}
       onPress={() => void handlePress()}
-      style={[fullWidth && styles.fullWidth, style]}
+      style={style}
     />
   );
 }

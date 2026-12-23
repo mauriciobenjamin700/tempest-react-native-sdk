@@ -10,7 +10,8 @@ type ToneColors = { fg: string; tint: string };
  * Resolves the foreground and tinted background tokens for a tone.
  *
  * `info` maps to the theme accent because the palette has no dedicated info
- * token; `neutral` uses the secondary text over the subtle surface.
+ * token; `neutral` uses the secondary text over the subtle surface; `error`
+ * is the alias of `danger`.
  */
 function toneColors(theme: AppTheme, variant: AlertVariant): ToneColors {
   const { colors } = theme;
@@ -24,6 +25,7 @@ function toneColors(theme: AppTheme, variant: AlertVariant): ToneColors {
     case 'warning':
       return { fg: colors.warning, tint: colors.warningTint };
     case 'danger':
+    case 'error':
       return { fg: colors.danger, tint: colors.dangerTint };
   }
 }

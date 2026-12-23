@@ -43,23 +43,56 @@ export function ButtonVariants() {
 }
 ```
 
+As oito variantes e os cinco tamanhos do web estão aqui. `success`, `soft`, `outline` e
+`link` completam `primary`, `secondary`, `ghost` e `danger`; `xs` e `xl` estendem `sm`,
+`md` e `lg` para baixo e para cima:
+
+```tsx
+import { View } from 'react-native';
+import { useTheme } from 'tempest-react-native-sdk';
+import { Button, Icon } from 'tempest-react-native-sdk/ui';
+
+export function MoreButtons() {
+  const theme = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+      <Button label="Confirmar" variant="success" size="xs" />
+      <Button label="Filtrar" variant="soft" pill />
+      <Button label="Editar" variant="outline" size="xl" />
+      <Button label="Ver perfil" variant="link" href="/perfil" />
+      <Button
+        label="Fechar"
+        variant="ghost"
+        iconOnly
+        leftIcon={<Icon name="x" size={16} color={theme.colors.accent} />}
+        onPress={() => console.log('fechar')}
+      />
+      <Button label="Abrir site" variant="secondary" href="https://expo.dev" />
+    </View>
+  );
+}
+```
+
 | Prop | Tipo | Default | Descrição |
 | --- | --- | --- | --- |
 | `label` | `string` | — | Texto do botão e nome acessível (obrigatório). |
-| `variant` | `'primary' \| 'secondary' \| 'ghost' \| 'danger'` | `'primary'` | Peso visual; `danger` para ações destrutivas. |
-| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Altura e padding. |
+| `variant` | `'primary' \| 'secondary' \| 'danger' \| 'success' \| 'ghost' \| 'soft' \| 'outline' \| 'link'` | `'primary'` | Peso visual; `danger` para ações destrutivas, `link` só texto e sem padding horizontal. |
+| `size` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Altura e padding; `xs` usa o texto `caption`, `xl` o texto padrão. |
 | `loading` | `boolean` | `false` | Spinner por cima do conteúdo, bloqueia o toque e anuncia `busy`; a largura e o nome acessível não mudam. |
 | `disabled` | `boolean` | `false` | Bloqueia e esmaece; anuncia como indisponível. |
 | `fullWidth` | `boolean` | `false` | Estica no eixo cruzado do pai (`alignSelf: 'stretch'`). |
-| `leftIcon` | `ReactNode` | — | Nó antes do texto. |
+| `iconOnly` | `boolean` | `false` | Quadrado só com os ícones. O `label` não aparece, mas vira o nome acessível (`aria-label`/`accessibilityLabel` têm prioridade). Em `xs` e `sm` o `hitSlop` leva o alvo de toque a 44×44 sem aumentar o desenho. |
+| `pill` | `boolean` | `false` | Cantos totalmente arredondados. |
+| `href` | `string` | — | Vira link (`accessibilityRole="link"`): rota do app (`/perfil`) vai por `router.push` do Expo Router; `http:`, `https:`, `mailto:`, `tel:` e `sms:` vão por `Linking.openURL`. O `onPress` roda antes e cancela com `event.preventDefault()`. Outro esquema (`javascript:`, deep link) ou URL `//host` deixa o link desabilitado. |
+| `leftIcon` | `ReactNode` | — | Nó antes do texto. No React Native o ícone não herda a cor do texto: passe a cor da variante. |
 | `rightIcon` | `ReactNode` | — | Nó depois do texto. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do botão. |
 | ... | `PressableProps` | — | `onPress`, `onLongPress`, `testID`, `aria-*`... |
 
 !!! info "Diferença do web"
-    O texto vai em `label`, não em `children`. Ainda não existem `iconOnly`, `pill`, `href`,
-    os tamanhos `xs`/`xl` nem as variantes `success`/`soft`/`outline`/`link`. Para navegar,
-    chame `router.push` no `onPress`.
+    O texto vai em `label`, não em `children`. Com `href` não há `<a>`: o toque chama o
+    Expo Router ou o `Linking`, então `target` e `rel` não existem. Deep link de outro app
+    (`whatsapp:`) vai num `onPress` com `Linking.openURL`.
 
 ### Envio assíncrono sem duplo toque
 
@@ -138,7 +171,9 @@ export function ExtendedFab() {
 
 !!! warning "FAB só com ícone precisa de nome"
     Sem `label`, o botão não tem texto para o leitor de tela. Passe sempre `aria-label`
-    (ou `accessibilityLabel`) descrevendo a ação.
+    (ou `accessibilityLabel`) descrevendo a ação. O nome é o `aria-label`, senão o
+    `accessibilityLabel`, senão o texto do `label`; sem nenhum deles, o FAB avisa com um
+    `console.warn` (uma vez por montagem, só em desenvolvimento).
 
 !!! tip "Variante Material no Android"
     `tempest-react-native-sdk/android` tem o `MaterialFloatingActionButton` (Material 3 via
@@ -361,7 +396,8 @@ referência completa de cada um:
 
 Pontos-chave:
 
-- `Button` não tem `loading`: desabilite durante o envio para evitar pedido duplicado.
+- `loading` no `Button` bloqueia o toque durante o envio e evita pedido duplicado.
+- `Button` só com ícone (`iconOnly`) usa o `label` como nome acessível.
 - FAB e `Toggle` só com ícone precisam de `aria-label`.
 - Ação destrutiva passa por `ConfirmDialog` com `variant="danger"`.
 - Tooltip não carrega informação crítica.

@@ -977,7 +977,11 @@ export default function KioskScreen() {
 ```
 
 A React Native `Modal` opens in its own window on Android and iOS, and touches inside it
-do not pass through the app root. Wrap its content in `IdleActivityBoundary`, a `View` that
+do not pass through the app root. The SDK overlays that open such a window (`Modal`,
+`Drawer`, `ConfirmDialog`, `BottomSheet`, `Popover`, `DropdownMenu`, `ContextMenu`,
+`Lightbox`, `Tour`, the pickers and `DatePicker`) already forward their touches. Only a
+React Native `Modal` your app opens itself needs help: wrap its content in
+`IdleActivityBoundary`, a `View` that
 forwards the touches (your own `onTouchStart` still runs); it also serves an app that does
 not mount `TempestProvider`:
 

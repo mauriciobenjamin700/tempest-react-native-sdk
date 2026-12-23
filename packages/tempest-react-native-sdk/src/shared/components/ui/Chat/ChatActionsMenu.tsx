@@ -1,5 +1,6 @@
-import { Modal, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
+import { ActivityModal } from '../internal/ActivityModal';
 import { useStyles } from '../../../hooks/useStyles';
 import { renderTextChildren, textOf } from '../../../utils/renderTextChildren';
 
@@ -32,7 +33,7 @@ export function ChatActionsMenu({
 }) {
   const styles = useStyles(createStyles);
   return (
-    <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
+    <ActivityModal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
       <Pressable style={styles.menuBackdrop} onPress={onClose} accessibilityLabel={title}>
         <View style={styles.menu} role="menu" accessibilityLabel={title} onStartShouldSetResponder={() => true}>
           {items.map((item, index) => {
@@ -61,6 +62,6 @@ export function ChatActionsMenu({
           })}
         </View>
       </Pressable>
-    </Modal>
+    </ActivityModal>
   );
 }

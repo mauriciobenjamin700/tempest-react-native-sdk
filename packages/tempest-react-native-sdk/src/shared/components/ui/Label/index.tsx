@@ -7,6 +7,8 @@ import {
 } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
+import { LABEL_MESSAGES } from '../../../../services/i18n/messages/label';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { ThemedText } from '../ThemedText';
 import { createStyles } from './styles.module';
@@ -28,6 +30,14 @@ export type LabelProps = {
   children: ReactNode;
   /** Appends a danger-colored asterisk marking the field as required. */
   required?: boolean;
+  /**
+   * Accessible name of the required asterisk. Default: `tempest.label.required`
+   * (`"obrigatório"` / `"required"`). Native addition: the web SDK hides the
+   * asterisk from assistive tech instead.
+   */
+  requiredLabel?: string;
+  /** Language of the built-in labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   /** Dims the label and exposes `accessibilityState.disabled`. */
   disabled?: boolean;
   /** Text color tone. Default `'default'`. */
@@ -59,6 +69,8 @@ export type LabelProps = {
 export function Label({
   children,
   required = false,
+  requiredLabel,
+  locale,
   disabled = false,
   tone = 'default',
   helperText,
@@ -73,6 +85,7 @@ export function Label({
   const styles = useStyles(createStyles);
   const effectiveTone: LabelTone = error ? 'error' : tone;
   const helper = helperText ?? hint;
+  const text = useTempestText(LABEL_MESSAGES, locale);
 
   return (
     <View
@@ -91,7 +104,7 @@ export function Label({
           <ThemedText
             type="smallBold"
             style={styles.required}
-            accessibilityLabel="obrigatório">
+            accessibilityLabel={requiredLabel ?? text.t('tempest.label.required')}>
             *
           </ThemedText>
         ) : null}

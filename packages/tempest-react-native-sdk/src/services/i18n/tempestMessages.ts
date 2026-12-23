@@ -16,6 +16,7 @@ import { CHAT_MESSAGES } from './messages/chat';
 import { CODE_BLOCK_MESSAGES } from './messages/codeBlock';
 import { COMMON_MESSAGES } from './messages/common';
 import { CONFIRM_DIALOG_MESSAGES } from './messages/confirmDialog';
+import { CONTEXT_MENU_MESSAGES } from './messages/contextMenu';
 import { COPY_BUTTON_MESSAGES } from './messages/copyButton';
 import { DATE_PICKER_MESSAGES } from './messages/datePicker';
 import { DATE_RANGE_MESSAGES } from './messages/dateRange';
@@ -29,6 +30,7 @@ import { GOOGLE_SIGN_IN_MESSAGES } from './messages/googleSignIn';
 import { HOME_SHELL_MESSAGES } from './messages/homeShell';
 import { IMAGE_CROPPER_MESSAGES } from './messages/imageCropper';
 import { KANBAN_MESSAGES } from './messages/kanban';
+import { LABEL_MESSAGES } from './messages/label';
 import { LIGHTBOX_MESSAGES } from './messages/lightbox';
 import { MAINTENANCE_PAGE_MESSAGES } from './messages/maintenancePage';
 import { MARKDOWN_MESSAGES } from './messages/markdown';
@@ -98,6 +100,7 @@ export const COMPONENT_TABLES = [
   CODE_BLOCK_MESSAGES,
   COMMON_MESSAGES,
   CONFIRM_DIALOG_MESSAGES,
+  CONTEXT_MENU_MESSAGES,
   COPY_BUTTON_MESSAGES,
   DATE_PICKER_MESSAGES,
   DATE_RANGE_MESSAGES,
@@ -110,6 +113,7 @@ export const COMPONENT_TABLES = [
   HOME_SHELL_MESSAGES,
   IMAGE_CROPPER_MESSAGES,
   KANBAN_MESSAGES,
+  LABEL_MESSAGES,
   LIGHTBOX_MESSAGES,
   LIVE_ROUTE_MAP_MESSAGES,
   MAINTENANCE_PAGE_MESSAGES,

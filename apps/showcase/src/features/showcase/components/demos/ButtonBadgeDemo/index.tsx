@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { useStyles, useTheme } from 'tempest-react-native-sdk';
+import { type AppTheme, useStyles, useTheme } from 'tempest-react-native-sdk';
 import {
   type BadgeAppearance,
   Badge,
@@ -12,6 +12,7 @@ import {
   Divider,
   Icon,
   SegmentedControl,
+  Switch,
   ThemedText,
 } from 'tempest-react-native-sdk/ui';
 
@@ -21,38 +22,42 @@ import { createStyles } from './styles.module';
 
 const BADGE_VARIANTS: BadgeVariant[] = ['neutral', 'primary', 'success', 'warning', 'danger', 'info'];
 const BADGE_APPEARANCES: BadgeAppearance[] = ['soft', 'solid', 'outline'];
+const BUTTON_VARIANTS: ButtonVariant[] = ['primary', 'secondary', 'danger', 'success', 'ghost', 'soft', 'outline', 'link'];
+const BUTTON_SIZES: ButtonSize[] = ['xs', 'sm', 'md', 'lg', 'xl'];
 
 const ITEM = findShowcaseItem('button-badge')!;
 
+/**
+ * Icon color that matches the label of each variant: React Native does not
+ * inherit text color, so an icon inside a button gets it explicitly.
+ */
+function iconColor(theme: AppTheme, variant: ButtonVariant): string {
+  const { colors } = theme;
+  const table: Record<ButtonVariant, string> = {
+    primary: colors.accentText,
+    secondary: colors.text,
+    danger: colors.accentText,
+    success: colors.successOnSolid,
+    ghost: colors.accent,
+    soft: colors.primaryOnSoft,
+    outline: colors.primary,
+    link: colors.primary,
+  };
+  return table[variant];
+}
+
 export function ButtonBadgeDemo() {
-  const [variant, setVariant] = useState<ButtonVariant>('primary');
   const [size, setSize] = useState<ButtonSize>('md');
+  const [pill, setPill] = useState(false);
+  const [iconOnly, setIconOnly] = useState(false);
   const [disabled, setDisabled] = useState(false);
   const [loading, setLoading] = useState(false);
   const [clicks, setClicks] = useState(0);
   const styles = useStyles(createStyles);
   const theme = useTheme();
-  const iconColor =
-    variant === 'secondary' ? theme.colors.text : variant === 'ghost' ? theme.colors.accent : theme.colors.accentText;
 
   const controls = (
     <>
-      <View style={styles.controlGroup}>
-        <ThemedText type="caption" themeColor="textMuted">
-          Variante
-        </ThemedText>
-        <SegmentedControl
-          value={variant}
-          onChange={setVariant}
-          options={[
-            { value: 'primary', label: 'Primary' },
-            { value: 'secondary', label: 'Secondary' },
-            { value: 'ghost', label: 'Ghost' },
-            { value: 'danger', label: 'Danger' },
-          ]}
-        />
-      </View>
-
       <View style={styles.controlGroup}>
         <ThemedText type="caption" themeColor="textMuted">
           Tamanho
@@ -60,55 +65,36 @@ export function ButtonBadgeDemo() {
         <SegmentedControl
           value={size}
           onChange={setSize}
-          options={[
-            { value: 'sm', label: 'SM' },
-            { value: 'md', label: 'MD' },
-            { value: 'lg', label: 'LG' },
-          ]}
+          options={BUTTON_SIZES.map((value) => ({ value, label: value.toUpperCase() }))}
         />
       </View>
-
-      <View style={styles.toggleRow}>
-        <ThemedText type="small" themeColor="textSecondary">
-          Estado desabilitado: {disabled ? 'Sim' : 'Não'}
-        </ThemedText>
-        <Button
-          size="sm"
-          variant="secondary"
-          label={disabled ? 'Habilitar' : 'Desabilitar'}
-          onPress={() => setDisabled((prev) => !prev)}
-        />
-      </View>
-
-      <View style={styles.toggleRow}>
-        <ThemedText type="small" themeColor="textSecondary">
-          Carregando: {loading ? 'Sim' : 'Não'}
-        </ThemedText>
-        <Button
-          size="sm"
-          variant="secondary"
-          label={loading ? 'Parar' : 'Carregar'}
-          onPress={() => setLoading((prev) => !prev)}
-        />
-      </View>
+      <Switch label="Pílula (pill)" checked={pill} onChange={setPill} />
+      <Switch label="Só ícone (iconOnly)" checked={iconOnly} onChange={setIconOnly} />
+      <Switch label="Desabilitado" checked={disabled} onChange={setDisabled} />
+      <Switch label="Carregando" checked={loading} onChange={setLoading} />
     </>
   );
 
   return (
     <PlaygroundFrame item={ITEM} controls={controls}>
       <View style={styles.stageRow}>
-        <Button
-          label="Executar ação"
-          variant={variant}
-          size={size}
-          disabled={disabled}
-          loading={loading}
-          rightIcon={<Icon name="arrow-right" size={16} color={iconColor} />}
-          onPress={() => setClicks((c) => c + 1)}
-        />
-        <Badge variant="primary" dot>{`Cliques: ${clicks}`}</Badge>
+        {BUTTON_VARIANTS.map((variant) => (
+          <Button
+            key={variant}
+            label={variant}
+            variant={variant}
+            size={size}
+            pill={pill}
+            iconOnly={iconOnly}
+            disabled={disabled}
+            loading={loading}
+            rightIcon={<Icon name="arrow-right" size={16} color={iconColor(theme, variant)} />}
+            onPress={() => setClicks((c) => c + 1)}
+          />
+        ))}
       </View>
-      <Button label="Largura total" variant="secondary" fullWidth />
+      <Badge variant="primary" dot>{`Cliques: ${clicks}`}</Badge>
+      <Button label="Largura total" variant="secondary" size={size} pill={pill} fullWidth />
 
       <Divider spacing="sm" />
 

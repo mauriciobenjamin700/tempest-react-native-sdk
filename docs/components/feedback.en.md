@@ -9,7 +9,9 @@ import { Alert, Badge, Progress, Spinner, useToast } from 'tempest-react-native-
 ```
 
 The `/ui` subpath needs no optional peer beyond the package's required ones (see
-[Installation](../installation.md)). `OfflineIndicator` uses `expo-network`:
+[Installation](../installation.md)). `OfflineIndicator` uses `expo-network`, loaded on
+demand: without it the device always counts as online (the indicator never shows) and a
+development build warns once.
 
 ```bash
 npx expo install expo-network
@@ -73,7 +75,7 @@ export function Notices() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `'neutral' \| 'info' \| 'success' \| 'warning' \| 'danger'` | `'info'` | Tone of the notice. |
+| `variant` | `'neutral' \| 'info' \| 'success' \| 'warning' \| 'danger' \| 'error'` | `'info'` | Tone of the notice. `'error'` is an alias of `'danger'` (the canonical name) and paints the same. |
 | `appearance` | `'soft' \| 'solid' \| 'outline'` | `'soft'` | Tinted, filled or bordered. |
 | `title` | `ReactNode` | — | Heading. Text is wrapped in a themed `Text`. |
 | `description` | `ReactNode` | — | Body. |
@@ -116,7 +118,7 @@ export function SubscriptionNotice() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `variant` | `'info' \| 'success' \| 'warning' \| 'danger'` | `'info'` | Tone (there is no `neutral`). |
+| `variant` | `'info' \| 'success' \| 'warning' \| 'danger' \| 'error'` | `'info'` | Tone (there is no `neutral`). `'error'` is an alias of `'danger'` (the canonical name) and paints the same. |
 | `title` | `ReactNode` | — | Title before the description. |
 | `children` | `ReactNode` | — | Description. |
 | `icon` | `ReactNode` | — | Leading icon. |
@@ -246,7 +248,7 @@ export function Bars({ uploadProgress }: { uploadProgress: number }) {
 | --- | --- | --- | --- |
 | `value` | `number` | `0` | Value between `0` and `max`. Ignored with `indeterminate`. |
 | `max` | `number` | `100` | Upper bound. `max` ≤ 0 draws an empty bar. |
-| `variant` | `'primary' \| 'success' \| 'warning' \| 'danger'` | `'primary'` | Fill color. |
+| `variant` | `'primary' \| 'success' \| 'warning' \| 'danger' \| 'error'` | `'primary'` | Fill color. `'error'` is an alias of `'danger'` (the canonical name) and paints the same. |
 | `indeterminate` | `boolean` | `false` | Animated bar without a value. |
 | `showLabel` | `boolean` | `false` | Shows the rounded percentage above the bar. |
 | `label` | `string` | — | Left-aligned descriptor above the bar. |

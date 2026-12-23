@@ -24,3 +24,4 @@ export {
   type TempestLocale,
   type TempestTableLocale,
 } from '../services/i18n/tempestLocale';
+export { MissingProviderError } from '../shared/utils/missingProviderError';

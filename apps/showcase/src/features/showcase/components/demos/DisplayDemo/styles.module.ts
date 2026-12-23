@@ -38,4 +38,8 @@ export const createStyles = (theme: AppTheme) =>
     controlGroup: {
       gap: theme.spacing.xs,
     },
+    emptyAction: {
+      alignItems: 'center',
+      gap: theme.spacing.sm,
+    },
   });

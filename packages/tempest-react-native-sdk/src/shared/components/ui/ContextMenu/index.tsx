@@ -7,6 +7,9 @@ import {
   type View,
 } from 'react-native';
 
+import { CONTEXT_MENU_MESSAGES } from '../../../../services/i18n/messages/contextMenu';
+import { useTempestText } from '../../../../services/i18n/useTempestText';
+
 import { toMenuRow } from '../DropdownMenu/types';
 import { FloatingLayer } from '../internal/FloatingLayer';
 import { MenuList, type MenuRow } from '../internal/MenuList';
@@ -42,8 +45,12 @@ export function ContextMenu({
   trigger = 'contextmenu',
   longPressDelay = 500,
   viewportMargin = 8,
+  openLabel,
+  menuLabel,
+  locale,
   testID,
 }: ContextMenuProps) {
+  const text = useTempestText(CONTEXT_MENU_MESSAGES, locale);
   const [point, setPoint] = useState<AnchorRect | null>(null);
   const [activeIndex, setActiveIndex] = useState(-1);
   const triggerRef = useRef<ComponentRef<typeof View>>(null);
@@ -95,7 +102,7 @@ export function ContextMenu({
       <Pressable
         ref={triggerRef}
         testID={testID}
-        accessibilityActions={[{ name: 'longpress', label: 'Abrir menu' }]}
+        accessibilityActions={[{ name: 'longpress', label: openLabel ?? text.t('tempest.contextMenu.open') }]}
         onAccessibilityAction={onAccessibilityAction}
         delayLongPress={longPressDelay > 0 ? longPressDelay : undefined}
         onLongPress={longPressDelay > 0 ? onLongPress : undefined}
@@ -106,7 +113,7 @@ export function ContextMenu({
       {point ? (
         <FloatingLayer
           visible
-          label="Menu de contexto"
+          label={menuLabel ?? text.t('tempest.contextMenu.label')}
           anchor={point}
           side="bottom"
           align="start"

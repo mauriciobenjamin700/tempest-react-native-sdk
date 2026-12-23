@@ -1,6 +1,7 @@
 import { isValidElement, type ReactNode, useState } from 'react';
-import { type KeyDownEvent, Modal, View } from 'react-native';
+import { type KeyDownEvent, View } from 'react-native';
 
+import { ActivityModal } from '../internal/ActivityModal';
 import { useStyles } from '../../../hooks/useStyles';
 import { TOUR_MESSAGES } from '../../../../services/i18n/messages/tour';
 import { useTempestText } from '../../../../services/i18n/useTempestText';
@@ -93,7 +94,7 @@ export function Tour({
   const stepLabel = plainTextOf(step.title) ?? strings.progress;
 
   return (
-    <Modal
+    <ActivityModal
       visible
       transparent
       animationType="fade"
@@ -139,6 +140,6 @@ export function Tour({
         onNext={next}
         onKeyDown={onKeyDown}
       />
-    </Modal>
+    </ActivityModal>
   );
 }

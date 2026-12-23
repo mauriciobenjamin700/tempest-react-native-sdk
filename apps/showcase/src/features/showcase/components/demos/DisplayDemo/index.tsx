@@ -10,6 +10,7 @@ import {
   Divider,
   EmptyState,
   ExternalLink,
+  Icon,
   SegmentedControl,
   ThemedText,
   ThemedView,
@@ -107,10 +108,15 @@ export function DisplayDemo() {
         <Divider variant="dashed" label="EmptyState" align="start" spacing="none" />
 
         <EmptyState
-          icon={<Badge label={`Ações: ${emptyActions}`} variant="primary" />}
+          icon={<Icon name="inbox" size={28} />}
           title="Nenhum registro encontrado"
           description="Use EmptyState para orientar o próximo passo em listas vazias."
-          action={<Button label="Criar primeiro item" onPress={() => setEmptyActions((c) => c + 1)} />}
+          action={
+            <View style={styles.emptyAction}>
+              <Button label="Criar primeiro item" onPress={() => setEmptyActions((c) => c + 1)} />
+              <Badge label={`Ações: ${emptyActions}`} variant="primary" />
+            </View>
+          }
         />
       </View>
     </PlaygroundFrame>

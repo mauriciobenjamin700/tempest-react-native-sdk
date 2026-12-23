@@ -33,6 +33,31 @@ describe('FloatingActionButton', () => {
     expect(onPress).not.toHaveBeenCalled();
     expect(button.props.accessibilityState.disabled).toBe(true);
   });
+
+  test('icon-only takes its name from accessibilityLabel too', async () => {
+    await render(<FloatingActionButton icon="+" accessibilityLabel="Adicionar" />);
+    const button = screen.getByRole('button', { name: 'Adicionar' });
+    expect(button.props.accessibilityLabel).toBe('Adicionar');
+  });
+
+  test('aria-label wins over accessibilityLabel and the label text', async () => {
+    await render(<FloatingActionButton icon="+" label="Novo" accessibilityLabel="Outro" aria-label="Criar item" />);
+    expect(screen.getByRole('button', { name: 'Criar item' })).toBeTruthy();
+  });
+
+  test('warns once in development when an icon-only FAB has no accessible name', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const view = await render(<FloatingActionButton icon="+" />);
+    await view.rerender(<FloatingActionButton icon="+" size="lg" />);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('<FloatingActionButton> has no accessible name'));
+    warn.mockClear();
+    await render(<FloatingActionButton icon="+" label="Novo" />);
+    await render(<FloatingActionButton icon="+" accessibilityLabel="Adicionar" />);
+    await render(<FloatingActionButton icon="+" aria-label="Adicionar" />);
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
 });
 
 describe('RefreshIndicator', () => {

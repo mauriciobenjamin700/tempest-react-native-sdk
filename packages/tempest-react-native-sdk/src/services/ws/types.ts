@@ -107,7 +107,11 @@ export interface WebSocketController {
   reconnect: () => void;
   /** Change the silence watchdog at runtime, in ms. `0` disables it. */
   setSilenceTimeout: (ms: number) => void;
-  /** Resolves on the first successful open, rejects when lost before ever opening. */
+  /**
+   * Resolves on the first successful open; rejects with a `WebSocketOpenError`
+   * (`code` `websocket_closed`, `websocket_rejected` or `websocket_exhausted`)
+   * when closed or lost before ever opening.
+   */
   opened: Promise<void>;
   /** Current connection status. */
   readonly status: WebSocketStatus;
