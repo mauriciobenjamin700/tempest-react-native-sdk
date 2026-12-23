@@ -376,7 +376,7 @@ export function ExtendedFab() {
 | `label` | `ReactNode` | — | Com ele, o FAB vira estendido (ícone + texto). |
 | `position` | `'bottom-right' \| 'bottom-left' \| 'none'` | `'bottom-right'` | Canto (absoluto, relativo ao pai) ou `'none'` para inline. |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | 40, 56 ou 72 dp, como no web. O FAB grande do Material 3 tem 96 dp: use `style`. |
-| `variant` | `'primary' \| 'surface'` | `'primary'` | `primary` é o fundo `accent` com `accentText`; `surface`, o fundo de superfície com `text`. |
+| `variant` | `'primary' \| 'surface'` | `'primary'` | `primary` é o fundo `primarySolid` com `primaryOnSolid`; `surface`, o fundo de superfície com `text`. |
 | `disabled` | `boolean` | `false` | Desabilita o botão. |
 | `onPress` | `PressableProps['onPress']` | — | Ação do toque. |
 | `aria-label` / `accessibilityLabel` | `string` | texto do `label` | Nome para o TalkBack (`aria-label` vence, como no web). |
@@ -391,7 +391,7 @@ elevação seguem o Material 3.
     em desenvolvimento.
 
 !!! tip "Cores do ícone"
-    Só ícones de texto (`string`/`number`) recebem a cor certa (`accentText` em `primary`,
+    Só ícones de texto (`string`/`number`) recebem a cor certa (`primaryOnSolid` em `primary`,
     `text` em `surface`). Um elemento (um SVG, por exemplo) não é recolorido: passe uma cor
     com contraste.
 

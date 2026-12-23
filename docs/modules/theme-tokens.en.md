@@ -86,7 +86,7 @@ These are the keys of `Palette.light` / `Palette.dark`:
 | `textMuted` | `#8A94A6` | `#6E7787` | Placeholder, caption. |
 | `accent` | `#4F6EF7` | `#6E89FF` | Brand color. |
 | `accentTint` | `#EEF2FF` | `#1D2540` | Soft brand background. |
-| `accentText` | `#FFFFFF` | `#FFFFFF` | Text on `accent`. |
+| `accentText` | `#FFFFFF` | `#FFFFFF` | Light brand ink. Text on a filled control uses `primaryOnSolid` over `primarySolid` (see below). |
 | `success` / `successTint` | `#15803D` / `#ECFDF3` | `#4ADE80` / `#132A1E` | Success. |
 | `warning` / `warningTint` | `#B45309` / `#FEF7EC` | `#FBBF24` / `#2B2112` | Warning. |
 | `danger` / `dangerTint` | `#DC2626` / `#FEF2F2` | `#F87171` / `#2D1719` | Error, destructive. |
@@ -114,12 +114,43 @@ The rest are derived:
 | Family | Tokens |
 | --- | --- |
 | Neutrals | `surface3`, `borderStrong`, `neutralOnSolid` |
-| Brand | `primaryHover`, `primaryActive`, `primarySoftHover`, `primaryOnSoft`, `focusRingColor`, `selectedIndicator` |
+| Brand | `primaryHover`, `primaryActive`, `primarySoftHover`, `primaryOnSoft`, `primarySolid`, `primaryOnSolid`, `focusRingColor`, `selectedIndicator` |
 | Status (`success`, `warning`, `danger`, `info`) | `<status>Fg`, `<status>Bg`, `<status>Border`, `<status>Solid`, `<status>OnSolid`, plus `info`, `infoTint` and `dangerHover` |
 | Charts | `chart1` … `chart8`, `chartGrid`, `chartAxis` |
 
 `ThemeColor` is the union of all these keys (`keyof ThemeColors`) — handy for a prop that
 takes a token name.
+
+### Solid fill with text on top
+
+When a component paints text or an icon **on** a filled color, it uses a solid/on-solid
+pair, never `accent` + `accentText` or `danger` + white:
+
+| Pair | Where | Light | Dark |
+| --- | --- | --- | --- |
+| `primarySolid` / `primaryOnSolid` | `Button` `primary`, `FloatingActionButton`, solid `primary` `Badge`, current `Pagination` page, selected calendar day, checked `Checkbox`, `AppBar` `primary` | `#3951d5` / white (6.34:1) | `#6e89ff` / `#1f0606` (6.15:1) |
+| `dangerSolid` / `dangerOnSolid` | `Button` `danger`, solid `danger` `Badge`, `BottomNavigation` and `NavigationRail` badges, `AudioRecorder` stop button | `#b31418` / white (6.93:1) | `#f87171` / `#1f0606` (6.98:1) |
+
+`primarySolid` comes from the brand ramp: it starts at step 600 (light) or 500 (dark), like
+`<status>Solid`, and walks the ramp until the readable ink clears 4.5:1 (WCAG AA). The ink
+(`primaryOnSolid`) is white or the near-black `#1f0606` (`ON_SOLID_INK`), whichever
+measures higher. `createTheme(mode, { primary })` and `themePresets` derive the pair the
+same way, so a light brand (yellow, cyan) gets dark ink on its own.
+
+`accent`, `accentText` and `danger` **did not change**: they are still the brand and error
+colors for standalone text, borders and icons.
+
+!!! info "Difference from the web"
+    The web paints the primary button on `--tempest-primary` and flips
+    `--tempest-primary-foreground` to dark ink in the dark theme. The native default
+    `accent` (`#4F6EF7`) only reaches 4.28:1 with white in light, so the solid pair is a
+    separate token (`primarySolid` / `primaryOnSolid`). `dangerSolid` / `dangerOnSolid`
+    share the name and role of `--tempest-danger-solid` / `--tempest-danger-on-solid`.
+
+!!! warning "Native `accent` override"
+    `createTheme(mode, { colors: { accent } })` does not recompute `primarySolid` /
+    `primaryOnSolid` (just as it does not recompute `primaryHover`). For a new brand, pass
+    `{ primary }`, which derives the whole family, or override the pair alongside.
 
 !!! warning "`textMuted` is not `--tempest-text-muted`"
     The native `textMuted` predates the alignment with the web and matches
@@ -149,7 +180,7 @@ tokens win.
 
 | Option | Type | What it generates |
 | --- | --- | --- |
-| `primary` | `string` (hex) | The whole brand family (`primary*`, `focusRingColor`, `selectedIndicator`) with contrast measured against the surfaces. |
+| `primary` | `string` (hex) | The whole brand family (`primary*`, `primarySolid` / `primaryOnSolid`, `focusRingColor`, `selectedIndicator`) with contrast measured against the surfaces. |
 | `gray` | `string` (hex) | The neutral ramp: background, surfaces, borders and text. |
 | `success` / `warning` / `danger` / `info` | `string` (hex) | The status family (`Fg`, `Bg`, `Border`, `Solid`, `OnSolid`). |
 | `chart` | `string[]` | `theme.chart` and `chart1`…`chart8` (cycled when shorter than 8). |
