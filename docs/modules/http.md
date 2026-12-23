@@ -30,9 +30,9 @@ npx expo install @react-native-async-storage/async-storage
 ```
 
 !!! warning "Sem AsyncStorage, a retomada não sobrevive ao app fechar"
-    Quando o módulo nativo do AsyncStorage não está instalado, o armazenamento padrão cai
-    para um `Map` em memória, sem aviso. O upload continua funcionando, mas um app fechado
-    no meio recomeça do zero.
+    Quando o módulo nativo do AsyncStorage não está no build, o armazenamento padrão cai
+    para um `Map` em memória e um `console.warn` avisa uma vez em desenvolvimento. O upload
+    continua funcionando, mas um app fechado no meio recomeça do zero.
 
 !!! tip "Primeiro contato?"
     O tutorial [Dados com /http e /query](../tutorial/data.md) monta uma tela completa com

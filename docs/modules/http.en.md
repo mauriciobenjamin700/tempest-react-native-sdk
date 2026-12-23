@@ -30,9 +30,9 @@ npx expo install @react-native-async-storage/async-storage
 ```
 
 !!! warning "Without AsyncStorage, resuming does not survive the app closing"
-    When AsyncStorage's native module is not installed, the default storage silently falls
-    back to an in-memory `Map`. Uploads still work, but an app closed mid-upload starts
-    over.
+    When AsyncStorage's native module is not in the build, the default storage falls back
+    to an in-memory `Map` and a `console.warn` says so once in development. Uploads still
+    work, but an app closed mid-upload starts over.
 
 !!! tip "First time here?"
     The [Data with /http and /query](../tutorial/data.md) tutorial builds a full screen with

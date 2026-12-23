@@ -168,7 +168,6 @@ offline**, que é quando erro de campo acontece. Cada erro é descrito
 limites das colunas do backend e posto numa fila antes de ir para a rede.
 
 ```tsx title="src/lib/appErrors.ts"
-import { createExpoStorage } from 'tempest-react-native-sdk';
 import {
   createAppErrorReporter,
   createAppErrorTelemetryAdapter,
@@ -178,14 +177,11 @@ import {
 declare function currentAccessToken(): string | null;
 declare function currentUserId(): string | null;
 
-const storage = createExpoStorage();
-
 export const reporter = createAppErrorReporter({
   endpoint: `${process.env.EXPO_PUBLIC_API_URL}/api/app-errors`,
   getToken: () => currentAccessToken(),
   getPrincipal: () => currentUserId(),
-  device: createDeviceFacts({ appVersion: '1.4.0', storage }),
-  storage,
+  device: createDeviceFacts({ appVersion: '1.4.0' }),
 });
 
 export const appErrorAdapter = createAppErrorTelemetryAdapter({ reporter });
@@ -193,12 +189,14 @@ export const appErrorAdapter = createAppErrorTelemetryAdapter({ reporter });
 reporter.report(new Error('crop failed'), { step: 'crop', size: 0 });
 ```
 
-!!! warning "Diferença do web: a fila fica só em memória por padrão"
-    No web a fila vai para o `localStorage`. No Android e no iOS não existe
-    `localStorage`, então sem `storage` a fila sobrevive a um período offline mas **não a
-    reiniciar o app**. Passe `storage: createExpoStorage()` (raiz do pacote) para
-    persistir: a fila é lida em segundo plano e o que ficou do último uso é enviado assim
-    que a leitura termina.
+!!! info "Onde a fila fica"
+    No web a fila vai para o `localStorage`. No Android e no iOS, sem `storage`, ela vai
+    para o AsyncStorage: é lida em segundo plano e o que ficou do último uso é enviado
+    assim que a leitura termina. Se o módulo nativo do AsyncStorage não estiver no build,
+    a fila fica em memória (sobrevive a um período offline, **não a reiniciar o app**) e
+    um `console.warn` avisa uma vez em desenvolvimento. `storage: null` força memória sem
+    aviso; qualquer `StorageAdapter` (o `createExpoStorage()` da raiz do pacote, um
+    armazenamento criptografado) substitui o padrão.
 
 !!! warning "`endpoint` é a URL completa"
     No nativo não há origem implícita: `'/api/app-errors'` sozinho não funciona. Use
@@ -213,7 +211,7 @@ reporter.report(new Error('crop failed'), { step: 'crop', size: 0 });
 | `getPrincipal` | `() => string \| number \| null \| undefined` | nenhum | Id estável de quem está logado, lido no momento do relato |
 | `foreignReports` | `'anonymous' \| 'drop'` | `'anonymous'` | O que fazer com relato que não pode sair com o token atual |
 | `device` | `() => AppErrorDeviceSchema` | nenhum | Dados do aparelho, lidos no momento do relato |
-| `storage` | `AppErrorQueueStorage \| StorageAdapter \| null` | memória no nativo | Onde a fila persiste; `null` força memória |
+| `storage` | `AppErrorQueueStorage \| StorageAdapter \| null` | `localStorage` no web, AsyncStorage no nativo | Onde a fila persiste; `null` força memória |
 | `storageKey` | `string` | `'tempest:app-errors'` | Chave da fila |
 | `maxEntries` | `number` | `50` | Máximo de relatos distintos; o mais antigo sai |
 | `fetch` | `typeof fetch` | o `fetch` global | Para testes ou um cliente próprio |
@@ -263,7 +261,7 @@ anônimo (UUID v4 aleatório; um valor salvo que não seja UUID v4 é trocado).
 | Opção | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
 | `appVersion` | `string` | nenhum | Vai como `app_version` |
-| `storage` | `StorageAdapter \| null` | nenhum | Adição nativa. Guarda o `device_id` entre aberturas do app (ex.: `createExpoStorage()`) |
+| `storage` | `StorageAdapter \| null` | AsyncStorage no nativo | Adição nativa. Onde o `device_id` fica entre aberturas do app; `null` força memória |
 | `storageKey` | `string` | `'tempest:device-id'` | Chave do `device_id` |
 | `platform` | `AppErrorPlatform` | `Platform.OS` | `'ios'`, `'android'`, `'web'` ou `'unknown'` |
 | `clientHints` | `boolean` | ignorado | Só para paridade com o web |
@@ -274,10 +272,12 @@ anônimo (UUID v4 aleatório; um valor salvo que não seja UUID v4 é trocado).
 | iOS | `iOS <versão>` ou `iPadOS <versão>` | `expo-device` (`"iPhone 15 Pro"`), senão `iPhone`/`iPad` |
 | Web | do user agent | do user agent |
 
-!!! warning "Sem `storage`, um `device_id` por abertura"
-    No nativo, sem `storage` o id vive só em memória: cada abertura do app vira um aparelho
-    novo. Com um `storage` assíncrono, o id salvo é adotado assim que é lido; relatos dos
-    primeiros instantes podem sair com o id recém-criado.
+!!! info "Onde o `device_id` fica"
+    No nativo, sem `storage` o id vai para o AsyncStorage. Sem o módulo nativo do
+    AsyncStorage (ou com `storage: null`) ele vive só em memória e cada abertura do app
+    vira um aparelho novo; no primeiro caso um `console.warn` avisa uma vez em
+    desenvolvimento. Como o armazenamento é assíncrono, o id salvo é adotado assim que é
+    lido; relatos dos primeiros instantes podem sair com o id recém-criado.
 
 O `device_id` só acompanha um relato enviado **com** `Authorization` quando há
 `getToken`: um relato anônimo sai sem ele, para que o backend não o junte aos relatos
@@ -380,10 +380,10 @@ Monte o `ReportedBoundary` **dentro** do `TelemetryProvider`. Veja
   desmontar.
 - `useTelemetry()` devolve `null` sem provider; use `telemetry?.`.
 - Sentry e PostHog recebem a instância que o app criou; no nativo o PostHog dispensa `init`.
-- `createAppErrorReporter` enfileira erros para `/api/app-errors`; no nativo passe
-  `storage: createExpoStorage()` para a fila sobreviver a reinício.
+- `createAppErrorReporter` enfileira erros para `/api/app-errors`; no nativo a fila e o
+  `device_id` do `createDeviceFacts` ficam no AsyncStorage por padrão (memória, com aviso
+  em desenvolvimento, sem o módulo nativo).
 - O token só acompanha o relato criado sob ele; `foreignReports: 'drop'` exige
   `getPrincipal`; `clear()` no logout.
-- `createDeviceFacts` com `storage` mantém o `device_id` entre aberturas.
 - Vários destinos num provider só: `combineTelemetryAdapters(...adapters)`.
 - Para logs técnicos, use o [logger](logger.md).

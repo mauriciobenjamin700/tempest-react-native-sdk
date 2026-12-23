@@ -61,6 +61,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 
 ### Changed
 
+- On Android and iOS, `createAppErrorReporter` (queue) and `createDeviceFacts` (`device_id`) default to AsyncStorage when no `storage` is passed, instead of memory; `storage: null` still forces memory. When AsyncStorage's native module is missing, they and the resumable-upload default storage (`createLocalUploadStorage`) stay in memory and warn once with `console.warn` in development instead of falling back silently. (#100)
 - `Calendar`, `FilterBar`, `FilterPanel`, `Transfer`, `NotificationCenter`, `Sparkline`, `CodeBlock` and `Markdown` follow the `I18nProvider` locale when no `locale` prop is given (they used to default to pt-BR regardless), and their `locale` props widen to `TempestLocale` (`NotificationCenter` still takes `'pt'`); output with no provider is unchanged. `CodeBlock`, `Markdown`, `DatePicker` and `DateRangePicker` pass their raw `locale` to the nested `CopyButton`, `CodeBlock`, `Calendar` and `TimePicker`, so the app catalog reaches them. (#96)
 - **Breaking:** `usePushSubscription().subscribe` / `unsubscribe` no longer reject after setting `error`: they resolve once settled and expose the failure on `error` only, so `void push.subscribe()` no longer raises an unhandled rejection. (#95)
 - **Breaking:** `ExpoPushClient.subscribe` rejects with `PushTokenUnavailableError` (original failure on `cause`) when the OS cannot hand out a push token, instead of the raw error. (#93)
