@@ -9,7 +9,9 @@ import { Alert, Badge, Progress, Spinner, useToast } from 'tempest-react-native-
 ```
 
 The `/ui` subpath needs no optional peer beyond the package's required ones (see
-[Installation](../installation.md)). `OfflineIndicator` uses `expo-network`:
+[Installation](../installation.md)). `OfflineIndicator` uses `expo-network`, loaded on
+demand: without it the device always counts as online (the indicator never shows) and a
+development build warns once.
 
 ```bash
 npx expo install expo-network

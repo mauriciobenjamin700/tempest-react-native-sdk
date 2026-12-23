@@ -26,6 +26,13 @@ A conectividade vem do `expo-network` (Android, iOS e web). A fila é gravada pe
 `StorageAdapter` padrão do SDK, o AsyncStorage (`@react-native-async-storage/async-storage`),
 que já é peer obrigatória do pacote.
 
+!!! info "O `expo-network` é opcional"
+    O `/offline` não importa o `expo-network` no topo do módulo: ele é carregado na primeira
+    leitura da rede (`watchNetwork`, `useOnline`, o `isOnline` padrão do motor). Sem ele, o
+    aparelho conta como sempre online, nada dispara ao voltar a rede, e o build de
+    desenvolvimento avisa uma vez. Para dispensar a peer, passe `isOnline` ao
+    `createOfflineSync` e `flushOnOnline: false` ao `useOfflineSync`.
+
 !!! note "Expo Go ou development build"
     O `expo-network` é um módulo do Expo SDK e não pede config plugin. Se o Expo Go da sua
     versão não o trouxer, gere um *development build*

@@ -1,8 +1,9 @@
-import { Modal, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ActivityModal } from '../ui/internal/ActivityModal';
 import { useStyles } from '../../hooks/useStyles';
 import { useTheme } from '../../hooks/useTheme';
 import { BOTTOM_SHEET_MESSAGES } from '../../../services/i18n/messages/bottomSheet';
@@ -70,7 +71,7 @@ export function BottomSheet({
   const isWeb = Platform.OS === 'web';
 
   return (
-    <Modal
+    <ActivityModal
       transparent
       visible={mounted}
       animationType="none"
@@ -135,6 +136,6 @@ export function BottomSheet({
           </Animated.View>
         </View>
       </GestureHandlerRootView>
-    </Modal>
+    </ActivityModal>
   );
 }

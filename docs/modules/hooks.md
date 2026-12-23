@@ -983,7 +983,11 @@ export default function KioskScreen() {
 ```
 
 O `Modal` do React Native abre numa janela própria no Android e no iOS, e os toques lá
-dentro não passam pela raiz do app. Envolva o conteúdo dele no `IdleActivityBoundary`, uma
+dentro não passam pela raiz do app. Os overlays do SDK que abrem essa janela (`Modal`,
+`Drawer`, `ConfirmDialog`, `BottomSheet`, `Popover`, `DropdownMenu`, `ContextMenu`,
+`Lightbox`, `Tour`, os pickers e o `DatePicker`) já repassam os toques sozinhos. Só o
+`Modal` do React Native que o seu app abre precisa de ajuda: envolva o conteúdo dele no
+`IdleActivityBoundary`, uma
 `View` que repassa os toques (o seu `onTouchStart` continua rodando); ele serve também
 para um app que não monta o `TempestProvider`:
 

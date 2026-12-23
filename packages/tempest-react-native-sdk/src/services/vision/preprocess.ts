@@ -18,6 +18,7 @@
 
 import { ortRuntime } from '../onnx/runtime';
 import type { OrtTensor } from '../onnx/types';
+import { ImageLoadError } from './exceptions';
 import { RGBImage } from './types';
 
 const INV_255 = 1 / 255;
@@ -131,11 +132,11 @@ function lerp2(
  * @param targetWidth Output width in pixels.
  * @param targetHeight Output height in pixels.
  * @returns The resized image, or `image` itself when the size already matches.
- * @throws {Error} For a non-positive target size.
+ * @throws {ImageLoadError} For a non-positive target size.
  */
 export function resize(image: RGBImage, targetWidth: number, targetHeight: number): RGBImage {
   if (targetWidth <= 0 || targetHeight <= 0) {
-    throw new Error(`Invalid resize target ${targetWidth}x${targetHeight}.`);
+    throw new ImageLoadError(`Invalid resize target ${targetWidth}x${targetHeight}.`);
   }
   if (targetWidth === image.width && targetHeight === image.height) return image;
   const out = new Uint8Array(targetWidth * targetHeight * 3);
@@ -197,7 +198,7 @@ export function toFloat32(image: RGBImage, scale: number = INV_255): Float32Arra
  * @param height Height in pixels.
  * @param channels Channels per pixel. Defaults to 3.
  * @returns The planar copy.
- * @throws {Error} When the length does not match the size.
+ * @throws {ImageLoadError} When the length does not match the size.
  */
 export function toCHW(
   hwc: Float32Array,
@@ -207,7 +208,7 @@ export function toCHW(
 ): Float32Array {
   const expected = width * height * channels;
   if (hwc.length !== expected) {
-    throw new Error(
+    throw new ImageLoadError(
       `toCHW: expected length ${expected} for ${width}x${height}x${channels}, got ${hwc.length}.`,
     );
   }
@@ -251,11 +252,11 @@ export function toTensor(image: RGBImage): Float32Array {
  * @param width Width in pixels.
  * @param height Height in pixels.
  * @returns The RGB image.
- * @throws {Error} When the length does not match the size.
+ * @throws {ImageLoadError} When the length does not match the size.
  */
 export function fromCv2(bgr: Uint8Array, width: number, height: number): RGBImage {
   if (bgr.length !== width * height * 3) {
-    throw new Error(
+    throw new ImageLoadError(
       `fromCv2: data length ${bgr.length} does not match width * height * 3 = ${width * height * 3}.`,
     );
   }

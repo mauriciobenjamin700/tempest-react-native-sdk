@@ -1,53 +1,21 @@
-import { Modal, Platform, Pressable, type StyleProp, Text, View, type ViewStyle } from 'react-native';
+import { Platform, Pressable, Text, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
 import { useTheme } from '../../../hooks/useTheme';
 import { COMMON_MESSAGES } from '../../../../services/i18n/messages/common';
 import { LIGHTBOX_MESSAGES } from '../../../../services/i18n/messages/lightbox';
-import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
+import { useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { Image } from '../Image';
+import { ActivityModal } from '../internal/ActivityModal';
 import { LINE_ICONS, LineIcon } from '../internal/LineIcon';
 import { useOverlayInsets } from '../internal/useOverlayInsets';
 import { LightboxThumbnails } from './LightboxThumbnails';
 import { createStyles } from './styles.module';
-import type { LightboxItem } from './types';
+import type { LightboxProps } from './types';
 import { useLightboxNavigation } from './useLightboxNavigation';
 
-export type { LightboxItem } from './types';
-
-/**
- * Props of {@link Lightbox}. Mirrors the web SDK `LightboxProps`.
- *
- * Platform divergences: `className` becomes `style`; the label props and
- * `locale` are native additions; focus trap and scroll lock come from the
- * full-screen `Modal`, and Escape (web) / back (Android) call `onClose`.
- */
-export type LightboxProps = {
-  items: LightboxItem[];
-  /** Whether the overlay is open. */
-  open: boolean;
-  /** Index shown while open. Default `0`. */
-  index?: number;
-  /** Makes the index controlled when passed. */
-  onIndexChange?: (index: number) => void;
-  onClose: () => void;
-  /** Renders the thumbnail strip. Default `true` when there is more than one item. */
-  showThumbnails?: boolean;
-  /** Renders the `3 / 12` counter. Default `true`. */
-  showCounter?: boolean;
-  /** Wrap around at the ends. Default `true`. */
-  loop?: boolean;
-  /** Close button; wins over the catalog. Default: `tempest.common.close`. */
-  closeLabel?: string;
-  /** Previous-image button. Default: `tempest.lightbox.previous`. */
-  previousLabel?: string;
-  /** Next-image button. Default: `tempest.lightbox.next`. */
-  nextLabel?: string;
-  /** Language of the built-in labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
-  locale?: TempestLocale;
-  style?: StyleProp<ViewStyle>;
-};
+export type { LightboxItem, LightboxProps } from './types';
 
 /**
  * Full-screen image viewer: counter, close, previous/next, thumbnails and
@@ -109,7 +77,7 @@ export function Lightbox({
   );
 
   return (
-    <Modal
+    <ActivityModal
       visible
       transparent
       animationType="fade"
@@ -145,6 +113,6 @@ export function Lightbox({
           <LightboxThumbnails items={items} current={safe} label={item.alt} onSelect={move} />
         ) : null}
       </View>
-    </Modal>
+    </ActivityModal>
   );
 }

@@ -9,6 +9,13 @@
  * OrtRuntimeUnavailableError` follows that `cause`, so it matches too.
  * `FusionError` is not ported because `DetectClassify` is not.
  *
+ * The YOLO decoders throw {@link InferenceError} for an output of the wrong
+ * shape and the preprocess helpers {@link ImageLoadError} for a buffer of the
+ * wrong size. `resolveNormalization` (the classifier's `normalization`,
+ * `mean` and `std`) keeps throwing a plain `RangeError`, as on the web: a
+ * contradictory option is a programming error, not a vision failure, and
+ * callers may already match it with `instanceof RangeError`.
+ *
  * Every class sets `name` to a **literal** string, like `/tabular` and
  * `/imaging`, instead of the web's `new.target.name`: a release build's
  * minifier renames the classes, so the derived form would ship as

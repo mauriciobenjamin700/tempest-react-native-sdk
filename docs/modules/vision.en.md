@@ -604,8 +604,9 @@ that `cause`, so both checks work. Only the low-level loaders (`loadOrtRuntime`,
 | --- | --- |
 | `OrtRuntimeUnavailableError` | `onnxruntime-react-native` not installed or missing from the binary (Expo Go). Thrown by `loadOrtRuntime`; from the tasks it arrives as the `cause` of a `ModelLoadError`. |
 | `ModelLoadError` | The model download failed, the runtime rejected the model or a provider, the `head` is not supported, or the runtime is missing. |
-| `InferenceError` | The runtime failed while running; the graph has no inputs or outputs; the output is missing from the result; the classifier produced no probabilities. |
-| `ImageLoadError` | Invalid pixels, wrong length, a URI instead of pixels, a `Mask` of the wrong length. |
+| `InferenceError` | The runtime failed while running; the graph has no inputs or outputs; the output is missing from the result; the classifier produced no probabilities; the output does not have the shape `decodeYolo`, `decodeYoloAnchors` or `decodeYoloSeg` expect. |
+| `ImageLoadError` | Invalid pixels, wrong length, a URI instead of pixels, a `Mask` of the wrong length; in the preprocess helpers, a non-positive `resize` target or a `toCHW`/`fromCv2` buffer of the wrong length. |
+| `RangeError` | Not an `OrtVisionError`: contradictory classifier options (`normalization` with `mean`/`std`) or an unknown normalization preset, as on the web. A programming error, not a vision failure. |
 | `LabelMapError` | Unknown preset, or a label count different from the model's. |
 | `NoDetectionsError` | Nothing found with `raiseOnEmpty: true`. |
 | `ProviderNotAvailableError` | Kept for parity with the web; on native an invalid provider becomes `ModelLoadError`. |

@@ -1,4 +1,5 @@
 import { watchConnectivity, type ConnectivityWatch } from './connectivity';
+import { WebSocketOpenError } from './errors';
 import { decodeFrame } from './jsonFrame';
 import { ownerFingerprint } from './ownerFingerprint';
 import {
@@ -225,7 +226,7 @@ export function createWebSocket<T = unknown>(
       const reject = failOpen;
       failOpen = null;
       settleOpen = null;
-      reject(new Error(`websocket_${reason}`));
+      reject(new WebSocketOpenError(`websocket_${reason}`));
     }
     onLost?.(reason);
   }
@@ -360,7 +361,7 @@ export function createWebSocket<T = unknown>(
       const reject = failOpen;
       failOpen = null;
       settleOpen = null;
-      reject(new Error('websocket_closed'));
+      reject(new WebSocketOpenError('websocket_closed'));
     }
     if (socket) {
       setStatus('closing');
