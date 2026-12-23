@@ -296,6 +296,8 @@ export {
   type MarkdownBlock,
   type MarkdownInline,
   type MarkdownProps,
+  parseInline,
+  parseMarkdown,
 } from '../shared/components/ui/Markdown';
 export {
   applyKanbanMove,

@@ -728,7 +728,21 @@ export function NovidadesScreen() {
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. |
 
 Os tipos `MarkdownBlock`, `MarkdownInline` e `MarkdownAlign` descrevem a árvore
-interpretada.
+interpretada. O mesmo parser sai de `/ui`: `parseMarkdown(source)` devolve os
+`MarkdownBlock[]` do documento e `parseInline(text)` os `MarkdownInline[]` de uma linha,
+para extrair um sumário dos títulos ou renderizar a árvore do seu jeito:
+
+```tsx
+import { parseMarkdown } from 'tempest-react-native-sdk/ui';
+
+export function headingsOf(source: string): string[] {
+  return parseMarkdown(source).flatMap((block) =>
+    block.type === 'heading'
+      ? [block.children.map((node) => (node.type === 'text' ? node.value : '')).join('')]
+      : []
+  );
+}
+```
 
 !!! warning "Links passam por uma allowlist de esquemas"
     Só `http`, `https`, `mailto`, `tel`, `sms` e URLs relativas viram link; imagens

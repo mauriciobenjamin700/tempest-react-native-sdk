@@ -490,6 +490,17 @@ describe('createRoadMatcher', () => {
     const matcher = createRoadMatcher(parallelStreets());
     const update = matcher.push(at(500, 5000));
     expect(update).toEqual({ index: 0, current: null, committed: [{ index: 0, match: null }] });
+    expect(matcher.unmatched).toBe(1);
+  });
+
+  it('counts the fixes with no road in reach, like matchToRoads', () => {
+    const matcher = createRoadMatcher(parallelStreets(), { lag: 2 });
+    expect(matcher.unmatched).toBe(0);
+    matcher.push(at(120, 3));
+    matcher.push(at(150, 5000));
+    matcher.push(at(180, 3));
+    matcher.push(at(200, 5000));
+    expect(matcher.unmatched).toBe(2);
   });
 
   it('holds an unmatched fix until the fix before it commits', () => {

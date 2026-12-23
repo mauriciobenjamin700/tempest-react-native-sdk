@@ -21,7 +21,7 @@ Cada seção é um ponto de entrada do pacote. Importe só do subpath que você 
 | [`tempest-react-native-sdk/charts`](#tempest-react-native-sdkcharts) | Gráficos SVG (linha, área, barra, pizza) que seguem o tema. | 25 |
 | [`tempest-react-native-sdk/data`](#tempest-react-native-sdkdata) | Data provider estilo CRUD em cima do query client (`useList`, `useOne`...). | 25 |
 | [`tempest-react-native-sdk/error-boundary`](#tempest-react-native-sdkerror-boundary) | `ErrorBoundary` e `useErrorHandler`. | 4 |
-| [`tempest-react-native-sdk/feature-flags`](#tempest-react-native-sdkfeature-flags) | Feature flags com adapters em memória, GrowthBook e LaunchDarkly. | 12 |
+| [`tempest-react-native-sdk/feature-flags`](#tempest-react-native-sdkfeature-flags) | Feature flags com adapters em memória, GrowthBook e LaunchDarkly. | 14 |
 | [`tempest-react-native-sdk/forms`](#tempest-react-native-sdkforms) | Formulários: `useForm`, `FormField`, validação, Zod e inputs com máscara. | 83 |
 | [`tempest-react-native-sdk/geo`](#tempest-react-native-sdkgeo) | Geolocalização, cálculo de rotas e mapa de trajetória. | 81 |
 | [`tempest-react-native-sdk/hooks`](#tempest-react-native-sdkhooks) | Hooks utilitários e de recursos nativos (câmera, rede, clipboard, notificações...). | 116 |
@@ -32,12 +32,12 @@ Cada seção é um ponto de entrada do pacote. Importe só do subpath que você 
 | [`tempest-react-native-sdk/ios`](#tempest-react-native-sdkios) | APIs só do iOS: controles SwiftUI, sheet nativo com detents, Liquid Glass, SF Symbols, haptics. | 30 |
 | [`tempest-react-native-sdk/layouts`](#tempest-react-native-sdklayouts) | Layouts de app: `AppTabs`, `ScreenLayout`, `BootScreen`. | 7 |
 | [`tempest-react-native-sdk/logger`](#tempest-react-native-sdklogger) | Logger estruturado com sinks. | 7 |
-| [`tempest-react-native-sdk/media`](#tempest-react-native-sdkmedia) | — | 27 |
+| [`tempest-react-native-sdk/media`](#tempest-react-native-sdkmedia) | — | 28 |
 | [`tempest-react-native-sdk/oauth`](#tempest-react-native-sdkoauth) | Callback de OAuth (leitura e troca de código). | 19 |
 | [`tempest-react-native-sdk/offline`](#tempest-react-native-sdkoffline) | Sincronização offline e monitoramento de rede. | 31 |
 | [`tempest-react-native-sdk/payments`](#tempest-react-native-sdkpayments) | Helpers de pagamento (status de cartão, contagem do Pix). | 14 |
 | [`tempest-react-native-sdk/perf`](#tempest-react-native-sdkperf) | Monitor de performance e perfil do aparelho. | 26 |
-| [`tempest-react-native-sdk/push`](#tempest-react-native-sdkpush) | Notificações push com Expo. | 23 |
+| [`tempest-react-native-sdk/push`](#tempest-react-native-sdkpush) | Notificações push com Expo. | 25 |
 | [`tempest-react-native-sdk/query`](#tempest-react-native-sdkquery) | Query client próprio: `useQuery`, `useMutation`, paginação, chaves. | 49 |
 | [`tempest-react-native-sdk/router`](#tempest-react-native-sdkrouter) | Helpers do Expo Router: `RouteGuard`, `useReturnTo`, `useUrlState`. | 11 |
 | [`tempest-react-native-sdk/screens`](#tempest-react-native-sdkscreens) | Telas prontas: onboarding, home, configurações, perfil. | 46 |
@@ -46,12 +46,12 @@ Cada seção é um ponto de entrada do pacote. Importe só do subpath que você 
 | [`tempest-react-native-sdk/sse`](#tempest-react-native-sdksse) | Server-Sent Events com reconexão. | 15 |
 | [`tempest-react-native-sdk/store`](#tempest-react-native-sdkstore) | Store reativo mínimo com seletores. | 10 |
 | [`tempest-react-native-sdk/tabular`](#tempest-react-native-sdktabular) | Inferência de modelos tabulares compactos. | 49 |
-| [`tempest-react-native-sdk/telemetry`](#tempest-react-native-sdktelemetry) | Telemetria e relatório de erros (PostHog, Sentry, console). | 28 |
+| [`tempest-react-native-sdk/telemetry`](#tempest-react-native-sdktelemetry) | Telemetria e relatório de erros (PostHog, Sentry, console). | 29 |
 | [`tempest-react-native-sdk/testing`](#tempest-react-native-sdktesting) | Helpers de teste: render com providers e handlers de mock. | 9 |
-| [`tempest-react-native-sdk/ui`](#tempest-react-native-sdkui) | O design system: todos os componentes visuais e o `useToast`. | 501 |
+| [`tempest-react-native-sdk/ui`](#tempest-react-native-sdkui) | O design system: todos os componentes visuais e o `useToast`. | 503 |
 | [`tempest-react-native-sdk/utils`](#tempest-react-native-sdkutils) | Utilitários gerais: strings, números, datas, máscaras, `HttpClient`. | 92 |
 | [`tempest-react-native-sdk/vision`](#tempest-react-native-sdkvision) | Pós-processamento de visão computacional (YOLO, NMS, labels). | 118 |
-| [`tempest-react-native-sdk/webrtc`](#tempest-react-native-sdkwebrtc) | Ajustes e métricas de WebRTC (bitrate, Opus, qualidade do link). | 70 |
+| [`tempest-react-native-sdk/webrtc`](#tempest-react-native-sdkwebrtc) | Ajustes e métricas de WebRTC (bitrate, Opus, qualidade do link). | 73 |
 | [`tempest-react-native-sdk/ws`](#tempest-react-native-sdkws) | WebSocket com heartbeat e reconexão. | 12 |
 
 ## `tempest-react-native-sdk`
@@ -250,6 +250,8 @@ Feature flags com adapters em memória, GrowthBook e LaunchDarkly.
 
 **Componentes e classes** (1): `FeatureFlagsProvider`
 
+**Hooks** (2): `useFeatureFlag`, `useFlagValue`
+
 **Funções** (3): `createGrowthBookFeatureFlagsAdapter`, `createInMemoryFlags`, `createLaunchDarklyFeatureFlagsAdapter`
 
 **Tipos** (8): `CreateGrowthBookFeatureFlagsAdapterOptions`, `CreateLaunchDarklyFeatureFlagsAdapterOptions`, `FeatureFlagsAdapter`, `FeatureFlagsProviderProps`, `FlagValue`, `GrowthBookLike`, `InMemoryFlagsOptions`, `LDClientLike`
@@ -432,7 +434,7 @@ Logger estruturado com sinks.
 
 **Constantes** (1): `DEFAULT_PLAYBACK_RATES`
 
-**Tipos** (18): `AudioPlayerLabels`, `AudioPlayerProps`, `AudioRecorderLabels`, `AudioRecorderProps`, `CropOffset`, `FileUploadFile`, `FileUploadProps`, `FileUploadRejection`, `ImageCropResult`, `ImageCropperHandle`, `ImageCropperProps`, `ShareAction`, `ShareActionsLabels`, `ShareActionsProps`, `ShareButtonLabels`, `ShareButtonProps`, `VideoPlayerLabels`, `VideoPlayerProps`
+**Tipos** (19): `AudioPlayerLabels`, `AudioPlayerProps`, `AudioRecorderLabels`, `AudioRecorderProps`, `CropOffset`, `FileUploadFile`, `FileUploadProps`, `FileUploadRejection`, `ImageCropResult`, `ImageCropperHandle`, `ImageCropperProps`, `ShareAction`, `ShareActionsLabels`, `ShareActionsProps`, `ShareButtonLabels`, `ShareButtonProps`, `UploadFileInput`, `VideoPlayerLabels`, `VideoPlayerProps`
 
 ## `tempest-react-native-sdk/oauth`
 
@@ -508,9 +510,9 @@ Notificações push com Expo.
 
 **Hooks** (2): `usePushNotificationListeners`, `usePushSubscription`
 
-**Funções** (6): `addPushNotificationListener`, `addPushResponseListener`, `configureForegroundNotifications`, `isPushSupported`, `mapPushPermission`, `urlBase64ToUint8Array`
+**Funções** (7): `addPushNotificationListener`, `addPushResponseListener`, `configureForegroundNotifications`, `getInitialPushResponse`, `isPushSupported`, `mapPushPermission`, `urlBase64ToUint8Array`
 
-**Tipos** (10): `ForegroundNotificationBehavior`, `PushAndroidChannel`, `PushClientConfig`, `PushErrorCode`, `PushNotification`, `PushNotificationResponse`, `PushPermission`, `PushToken`, `UsePushNotificationListenersOptions`, `UsePushSubscriptionResult`
+**Tipos** (11): `ForegroundNotificationBehavior`, `InitialPushResponseOptions`, `PushAndroidChannel`, `PushClientConfig`, `PushErrorCode`, `PushNotification`, `PushNotificationResponse`, `PushPermission`, `PushToken`, `UsePushNotificationListenersOptions`, `UsePushSubscriptionResult`
 
 ## `tempest-react-native-sdk/query`
 
@@ -642,7 +644,7 @@ Telemetria e relatório de erros (PostHog, Sentry, console).
 
 **Hooks** (1): `useTelemetry`
 
-**Funções** (7): `consoleTelemetryAdapter`, `createAppErrorReporter`, `createAppErrorTelemetryAdapter`, `createDeviceFacts`, `createPostHogTelemetryAdapter`, `createSentryTelemetryAdapter`, `describeAppError`
+**Funções** (8): `combineTelemetryAdapters`, `consoleTelemetryAdapter`, `createAppErrorReporter`, `createAppErrorTelemetryAdapter`, `createDeviceFacts`, `createPostHogTelemetryAdapter`, `createSentryTelemetryAdapter`, `describeAppError`
 
 **Tipos** (19): `AppErrorDescription`, `AppErrorDeviceSchema`, `AppErrorFlushResult`, `AppErrorPlatform`, `AppErrorQueueEntry`, `AppErrorQueueStorage`, `AppErrorReportSchema`, `AppErrorReporter`, `CreateAppErrorReporterOptions`, `CreateAppErrorTelemetryAdapterOptions`, `CreateDeviceFactsOptions`, `CreatePostHogTelemetryAdapterOptions`, `CreateSentryTelemetryAdapterOptions`, `PostHogLike`, `SentryLike`, `TelemetryAdapter`, `TelemetryEvent`, `TelemetryProviderProps`, `TelemetryUser`
 
@@ -672,7 +674,7 @@ O design system: todos os componentes visuais e o `useToast`.
 
 **Hooks** (3): `useModals`, `useOptionLabels`, `useToast`
 
-**Funções** (34): `activeNavKey`, `aiChatStrings`, `applyFilters`, `applyKanbanMove`, `authEmail`, `authPassword`, `buildBarListRows`, `createAuthFields`, `createAuthSchemas`, `describeFilter`, `encodeQR`, `estimatePasswordStrength`, `filtersFromSearchParams`, `filtersToQueryParams`, `filtersToSearchParams`, `forgotPasswordSchema`, `formatCell`, `isGenerating`, `lastAssistantId`, `loginSchema`, `matrixToPath`, `operatorsFor`, `receiptLabel`, `resetPasswordSchema`, `resolveDateRangePreset`, `resolveReceiptState`, `roleLabel`, `signUpSchema`, `tailSignature`, `toOptions`, `turnTime`, `visibleTurns`, `withAllOption`, `withEmptyOption`
+**Funções** (36): `activeNavKey`, `aiChatStrings`, `applyFilters`, `applyKanbanMove`, `authEmail`, `authPassword`, `buildBarListRows`, `createAuthFields`, `createAuthSchemas`, `describeFilter`, `encodeQR`, `estimatePasswordStrength`, `filtersFromSearchParams`, `filtersToQueryParams`, `filtersToSearchParams`, `forgotPasswordSchema`, `formatCell`, `isGenerating`, `lastAssistantId`, `loginSchema`, `matrixToPath`, `operatorsFor`, `parseInline`, `parseMarkdown`, `receiptLabel`, `resetPasswordSchema`, `resolveDateRangePreset`, `resolveReceiptState`, `roleLabel`, `signUpSchema`, `tailSignature`, `toOptions`, `turnTime`, `visibleTurns`, `withAllOption`, `withEmptyOption`
 
 **Constantes** (9): `ALL_OPTION_VALUE`, `DEFAULT_AUTH_FORM_LABELS`, `DEFAULT_GROUP_WINDOW_MS`, `FORGOT_PASSWORD_FIELDS`, `LOGIN_FIELDS`, `PRESET_LABEL_KEYS`, `RELATIVE_RANGE_PRESETS`, `RESET_PASSWORD_FIELDS`, `SIGN_UP_FIELDS`
 
@@ -724,9 +726,9 @@ Ajustes e métricas de WebRTC (bitrate, Opus, qualidade do link).
 
 **Funções** (16): `classifyMediaError`, `createLinkStatsSampler`, `createPeerMesh`, `enumerateMediaDevices`, `getUserMedia`, `isWebRtcAvailable`, `readAvailableOutgoingKbps`, `readQualityLimitation`, `readRelayed`, `readRoundTripMs`, `resolveDegradation`, `scaleForRoom`, `setSenderBitrate`, `setTunedLocalDescription`, `stopMediaStream`, `tuneOpus`
 
-**Constantes** (3): `BOOTSTRAP_DATA_CHANNEL_LABEL`, `WEBRTC_CONFIG_PLUGIN`, `WEBRTC_PACKAGE`
+**Constantes** (4): `BOOTSTRAP_DATA_CHANNEL_LABEL`, `MESH_DATA_QUEUE_LIMIT`, `WEBRTC_CONFIG_PLUGIN`, `WEBRTC_PACKAGE`
 
-**Tipos** (47): `LinkStats`, `LinkStatsKind`, `LinkStatsSampler`, `LinkStatsSamplerOptions`, `MediaAccessError`, `MediaAccessErrorKind`, `MediaDeviceKindLabel`, `MediaStreamViewProps`, `MeshMessage`, `MeshPeer`, `MeshQuality`, `MeshSlot`, `MeshSlotKind`, `MeshState`, `MeshStatsOptions`, `OpusProfile`, `OpusProfileMap`, `PeerMesh`, `PeerMeshOptions`, `TunedDescriptionResult`, `UseLinkStatsOptions`, `UseUserMediaApi`, `UseUserMediaOptions`, `UserMediaStatus`, `WebRtcConfiguration`, `WebRtcDataChannelEventLike`, `WebRtcDataChannelInit`, `WebRtcDataChannelLike`, `WebRtcDescriptionTarget`, `WebRtcEncodingLike`, `WebRtcEventHandler`, `WebRtcIceCandidateEventLike`, `WebRtcMediaConstraints`, `WebRtcMediaDeviceInfo`, `WebRtcMediaStreamLike`, `WebRtcMediaStreamTrackLike`, `WebRtcPeerConnectionLike`, `WebRtcRtpSenderLike`, `WebRtcSendParametersLike`, `WebRtcSenderLike`, `WebRtcSessionDescriptionInit`, `WebRtcSessionDescriptionLike`, `WebRtcStatsReportLike`, `WebRtcStatsSource`, `WebRtcTrackConstraints`, `WebRtcTrackEventLike`, `WebRtcTransceiverLike`
+**Tipos** (49): `LinkStats`, `LinkStatsKind`, `LinkStatsSampler`, `LinkStatsSamplerOptions`, `MediaAccessError`, `MediaAccessErrorKind`, `MediaDeviceKindLabel`, `MediaStreamViewProps`, `MeshData`, `MeshDataListener`, `MeshMessage`, `MeshPeer`, `MeshQuality`, `MeshSlot`, `MeshSlotKind`, `MeshState`, `MeshStatsOptions`, `OpusProfile`, `OpusProfileMap`, `PeerMesh`, `PeerMeshOptions`, `TunedDescriptionResult`, `UseLinkStatsOptions`, `UseUserMediaApi`, `UseUserMediaOptions`, `UserMediaStatus`, `WebRtcConfiguration`, `WebRtcDataChannelEventLike`, `WebRtcDataChannelInit`, `WebRtcDataChannelLike`, `WebRtcDescriptionTarget`, `WebRtcEncodingLike`, `WebRtcEventHandler`, `WebRtcIceCandidateEventLike`, `WebRtcMediaConstraints`, `WebRtcMediaDeviceInfo`, `WebRtcMediaStreamLike`, `WebRtcMediaStreamTrackLike`, `WebRtcPeerConnectionLike`, `WebRtcRtpSenderLike`, `WebRtcSendParametersLike`, `WebRtcSenderLike`, `WebRtcSessionDescriptionInit`, `WebRtcSessionDescriptionLike`, `WebRtcStatsReportLike`, `WebRtcStatsSource`, `WebRtcTrackConstraints`, `WebRtcTrackEventLike`, `WebRtcTransceiverLike`
 
 ## `tempest-react-native-sdk/ws`
 

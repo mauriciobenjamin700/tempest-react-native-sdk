@@ -192,6 +192,11 @@ export interface RoadMatcher<E extends RoadEdge = RoadEdge> {
   readonly breaks: number;
   /** Fixes skipped by `minSpacingM` so far. */
   readonly dropped: number;
+  /**
+   * Fixes with no road within `radiusM` so far (their match is `null`), the
+   * same count `matchToRoads` reports as `unmatched`.
+   */
+  readonly unmatched: number;
 }
 
 /**
@@ -696,6 +701,9 @@ export function createRoadMatcher<E extends RoadEdge>(
     },
     get dropped(): number {
       return state.dropped;
+    },
+    get unmatched(): number {
+      return state.unmatched;
     },
   };
 }

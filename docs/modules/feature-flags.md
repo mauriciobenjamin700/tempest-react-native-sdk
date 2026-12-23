@@ -10,17 +10,18 @@ e um em memória. A API é a mesma do `tempest-react-sdk`.
 import {
   FeatureFlagsProvider,
   createInMemoryFlags,
+  useFeatureFlag,
+  useFlagValue,
 } from 'tempest-react-native-sdk/feature-flags';
-import { useFeatureFlag, useFlagValue } from 'tempest-react-native-sdk/hooks';
 ```
 
 Nenhuma dependência opcional do SDK: o SDK do fornecedor (GrowthBook, LaunchDarkly) é
 instalado e inicializado **pelo app**, e o adapter recebe a instância pronta.
 
-!!! info "Diferença do web: os hooks moram em `/hooks`"
-    No nativo, `useFeatureFlag` e `useFlagValue` são exportados por
-    `tempest-react-native-sdk/hooks`, não por `/feature-flags`. O provider e os adapters
-    ficam em `/feature-flags`.
+!!! info "Os hooks também estão em `/hooks`"
+    `useFeatureFlag` e `useFlagValue` vêm de `/feature-flags`, como no web, junto com o
+    provider e os adapters. `tempest-react-native-sdk/hooks` continua exportando as mesmas
+    funções.
 
 ## A interface
 
@@ -54,8 +55,9 @@ import { useEffect } from 'react';
 import {
   FeatureFlagsProvider,
   createInMemoryFlags,
+  useFeatureFlag,
+  useFlagValue,
 } from 'tempest-react-native-sdk/feature-flags';
-import { useFeatureFlag, useFlagValue } from 'tempest-react-native-sdk/hooks';
 import { ThemedText } from 'tempest-react-native-sdk/ui';
 
 const flags = createInMemoryFlags({ initial: { 'new-feed': false, 'max-items': 20 } });
