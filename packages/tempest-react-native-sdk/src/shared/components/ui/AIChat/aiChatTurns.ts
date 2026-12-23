@@ -28,8 +28,9 @@ export interface AIChatMessage {
   /**
    * The text of the turn. Divergence: rendered as plain text with newlines
    * preserved on every platform (the web SDK renders assistant turns as
-   * Markdown; there is no native `Markdown` component yet — use
-   * `renderContent` to plug one in).
+   * Markdown). To render Markdown, pass
+   * `renderContent={(m) => <Markdown source={m.content} />}` with the
+   * `Markdown` of `/ui`.
    */
   content: string;
   /** Reasoning the model exposed, in a collapsible block above the answer. */

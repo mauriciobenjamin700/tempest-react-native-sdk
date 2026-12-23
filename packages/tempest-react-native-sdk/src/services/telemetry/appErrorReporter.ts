@@ -274,11 +274,8 @@ function stampNow(
  * reports still waiting for an async token.
  *
  * @example
- * import {
- *     createAppErrorReporter,
- *     createDeviceFacts,
- *     createExpoStorage,
- * } from "tempest-react-native-sdk";
+ * import { createExpoStorage } from "tempest-react-native-sdk";
+ * import { createAppErrorReporter, createDeviceFacts } from "tempest-react-native-sdk/telemetry";
  *
  * const reporter = createAppErrorReporter({
  *     endpoint: `${process.env.EXPO_PUBLIC_API_URL}/api/app-errors`,

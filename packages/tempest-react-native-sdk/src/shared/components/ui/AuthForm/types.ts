@@ -64,7 +64,8 @@ export interface AuthFormProps<TSchema extends AuthSchema<unknown>> {
   fields: readonly AuthField<AuthFieldName<TSchema>>[];
   /**
    * Called with the validated values. Throw to fail: an error whose `fields`
-   * map names fields of this form (an `HttpError` from `createHttpClient`)
+   * map names fields of this form (a `TempestApiError` from `createApiClient`,
+   * or an `HttpError` from `createHttpClient`)
    * marks those fields; any other error shows an alert above the form.
    */
   onSubmit: (values: AuthFormValues<TSchema>) => Promise<void> | void;

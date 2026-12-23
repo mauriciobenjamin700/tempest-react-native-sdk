@@ -17,6 +17,18 @@ import { createStyles } from './styles.module';
 /**
  * Home template: avatar and greeting of the stored profile, an optional app
  * badge (`appName`), an optional quick-actions grid and free content below.
+ * The name and photo come from `useUserPreferences().userProfile`, so mount it
+ * under `UserPreferencesProvider` (included in `AppProviders`). Renders inside
+ * a scrolling `ScreenLayout`.
+ *
+ * @param props - {@link HomeShellScreenProps}.
+ * @returns The screen.
+ *
+ * @example
+ * <HomeShellScreen
+ *   appName="Frota"
+ *   quickActions={[{ id: 'trip', title: 'Nova viagem', icon: <Icon name="plus" />, onPress: startTrip }]}
+ * />
  */
 export function HomeShellScreen({
   appName,

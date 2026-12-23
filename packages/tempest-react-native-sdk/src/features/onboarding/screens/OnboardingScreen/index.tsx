@@ -15,6 +15,21 @@ import { useOnboardingPagination } from './useOnboardingPagination';
 
 export type { OnboardingScreenProps };
 
+/**
+ * Full-screen onboarding pager: a horizontal, page-snapping list of
+ * {@link OnboardingStep}s with a "n / total" counter, an optional skip
+ * button, a {@link StepIndicator} (more than one page only) and back/next
+ * buttons. The next button reads "finish" on the last page and calls
+ * `onComplete` there. Labels come from the `tempest.onboarding.*` catalog keys
+ * unless overridden. Renders inside a non-scrolling, unpadded `ScreenLayout`.
+ *
+ * @param props - {@link OnboardingScreenProps}.
+ * @returns The screen, or `null` when `steps` is empty.
+ *
+ * @example
+ * const steps = [{ id: 'sync', title: 'Funciona offline', description: 'Sincroniza depois.' }];
+ * <OnboardingScreen steps={steps} onComplete={finish} onSkip={finish} />
+ */
 export function OnboardingScreen({
   steps,
   onComplete,

@@ -31,8 +31,8 @@ function superseded(scope: SessionScope, started: string): boolean {
  * lands in account B's screen. Same signature as the web SDK's `withSession`.
  *
  * Native divergence: the web SDK feeds it `createTempestAuth().sessionKey`;
- * that preset is not ported yet, so pass any {@link SessionScope} (e.g. one
- * reading the user id from `createAuthStore`). An operation started while
+ * the native `createTempestAuth` exposes no `sessionKey`, so pass any
+ * {@link SessionScope} (e.g. one reading the user id from its `useAuthStore`). An operation started while
  * signed out is not guarded.
  *
  * @param scope - Reads the current session key.

@@ -1,3 +1,7 @@
+/**
+ * Async key-value storage the SDK persists through (`createExpoStorage`,
+ * `createMemoryStorage`, `createSecureStorage` or your own). Values are strings.
+ */
 export interface StorageAdapter {
   getItem(key: string): Promise<string | null>;
   setItem(key: string, value: string): Promise<void>;
@@ -13,6 +17,7 @@ export interface StorageAdapter {
   readonly persistent?: boolean;
 }
 
+/** Typed JSON handle on one key, built by `createStorageKey`. */
 export interface StorageKey<T> {
   readonly key: string;
   get(): Promise<T>;

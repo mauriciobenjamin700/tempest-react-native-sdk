@@ -39,7 +39,7 @@ export interface AIChatTurnProps {
   vote?: AIChatVote;
   /** Reasoning blocks start expanded. Default `false`. */
   defaultReasoningOpen?: boolean;
-  /** Accepted for parity; ignored until a native Markdown renderer exists. */
+  /** Accepted for parity and ignored: the body is plain text unless `renderContent` replaces it. */
   showLineNumbers?: boolean;
 }
 

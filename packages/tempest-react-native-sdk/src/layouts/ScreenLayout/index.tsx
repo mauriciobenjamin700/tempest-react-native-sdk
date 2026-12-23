@@ -16,6 +16,25 @@ export type ScreenLayoutProps = PropsWithChildren<{
   contentContainerStyle?: StyleProp<ViewStyle>;
 }>;
 
+/**
+ * Base of a screen: a `SafeAreaView` on the theme background with the content
+ * centered in a column capped at the layout's max content width.
+ *
+ * Props: `scrollable` wraps the content in a `ScrollView` (taps go through
+ * while the keyboard is open, no scroll indicator; default `true`); `padded`
+ * adds the theme's `lg` padding and a `lg` gap between children (default
+ * `true`); `edges` are the safe-area edges to inset (default all four);
+ * `style` styles the safe-area root and `contentContainerStyle` the content
+ * column.
+ *
+ * @param props - {@link ScreenLayoutProps}.
+ * @returns The screen frame.
+ *
+ * @example
+ * <ScreenLayout edges={['top']}>
+ *   <ThemedText type="title">Perfil</ThemedText>
+ * </ScreenLayout>
+ */
 export function ScreenLayout({
   children,
   scrollable = true,

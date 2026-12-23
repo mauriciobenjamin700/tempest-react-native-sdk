@@ -5,7 +5,9 @@ import type { AccessControl, CanParams, CanResult } from './types';
 export interface UseCanResult {
   /**
    * Whether the action is permitted. `false` while the check is pending
-   * (`isLoading: true`) or when it failed; `true` when no provider is mounted.
+   * (`isLoading: true`, including the first render of a synchronous `can`,
+   * which resolves in an effect), when `can` denies, and when it throws or
+   * rejects; `true` when no provider is mounted.
    */
   allowed: boolean;
   /** `true` while an async `can` check is pending. */

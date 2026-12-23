@@ -249,8 +249,8 @@ What each field does in the bubble:
 !!! info "Difference from web"
     On web, audio and video play inside the bubble (`AudioPlayer`, `VideoPlayer`) and a
     picture opens in a `Lightbox`. On native, only images are inline; other attachments
-    open the URL in the system app. `ChatMessageAction` has the same shape as the web
-    `ContextMenuItem`.
+    open the URL in the system app. `ChatMessageAction` is an alias of the `/ui`
+    `ContextMenuItem`, the web shape.
 
 !!! tip "Accessibility"
     The thread has `role="log"` and politely announces new messages. Ticks carry the full
@@ -298,7 +298,7 @@ the quote shows (and announces to screen readers) the neutral "Replying to a mes
 "Em resposta a uma mensagem" in place of the author — `messageId` only lets
 `onQuoteClick` find the original and never appears on screen.
 
-`ChatMessageAction`: `{ label, onSelect?, disabled?, danger? }` or `{ separator: true }`.
+`ChatMessageAction` (alias of `ContextMenuItem`): `{ label, onSelect?, disabled?, danger? }` or `{ separator: true }`.
 
 `ChatLocale`: `'pt-BR' | 'en'` (deprecated: the `locale` props take any `TempestLocale`).
 

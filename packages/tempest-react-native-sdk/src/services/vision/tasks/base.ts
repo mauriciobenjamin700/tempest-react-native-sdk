@@ -45,9 +45,9 @@ function formatThreshold(value: number): string {
 /**
  * Turn an empty result into an error, when the caller asked for that.
  *
- * Shared by every task that can come back with nothing — {@link Detector},
- * {@link Segmenter} and {@link DetectClassify} — so the three agree on when
- * they throw and on what the message says. The message names the two settings
+ * Shared by every task that can come back with nothing — {@link Detector}
+ * and {@link Segmenter} (the web SDK's `DetectClassify` is not ported) — so
+ * they agree on when they throw and on what the message says. The message names the two settings
  * that decide the outcome, because "no detections" on its own leaves the reader
  * unable to tell a blank image from a threshold set too high.
  *

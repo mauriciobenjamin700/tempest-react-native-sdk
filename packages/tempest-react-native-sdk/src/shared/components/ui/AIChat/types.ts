@@ -27,7 +27,10 @@ export type AIChatProps = Omit<ViewProps, 'children'> & {
   emptyState?: ReactNode;
   showSystem?: boolean;
   defaultReasoningOpen?: boolean;
-  /** Accepted for parity; ignored until a native Markdown renderer exists. */
+  /**
+   * Accepted for parity and ignored: turns render as plain text. With
+   * `renderContent` and `Markdown`, pass `showLineNumbers` to `Markdown` instead.
+   */
   showLineNumbers?: boolean;
   /** Language of the labels (`tempest.aiChat.*`). Default: the `I18nProvider` locale, else `'pt-BR'`. */
   locale?: TempestLocale;
