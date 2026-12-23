@@ -604,8 +604,9 @@ funcionam. Só os carregadores de baixo nível (`loadOrtRuntime`, `toFloat32Tens
 | --- | --- |
 | `OrtRuntimeUnavailableError` | `onnxruntime-react-native` não instalado ou ausente do binário (Expo Go). Lançada por `loadOrtRuntime`; nas tarefas, vem como `cause` de um `ModelLoadError`. |
 | `ModelLoadError` | Download do modelo falhou, o runtime rejeitou o modelo ou um provider, o `head` não é suportado, ou o runtime falta. |
-| `InferenceError` | O runtime falhou ao executar; o grafo não tem entradas ou saídas; a saída não veio no resultado; o classificador não produziu probabilidades. |
-| `ImageLoadError` | Pixels inválidos, tamanho errado, URI no lugar de pixels, `Mask` com tamanho errado. |
+| `InferenceError` | O runtime falhou ao executar; o grafo não tem entradas ou saídas; a saída não veio no resultado; o classificador não produziu probabilidades; a saída não tem o formato que `decodeYolo`, `decodeYoloAnchors` ou `decodeYoloSeg` esperam. |
+| `ImageLoadError` | Pixels inválidos, tamanho errado, URI no lugar de pixels, `Mask` com tamanho errado; nos helpers de pré-processamento, alvo de `resize` não positivo ou buffer de `toCHW`/`fromCv2` com tamanho errado. |
+| `RangeError` | Não é um `OrtVisionError`: opções do classificador contraditórias (`normalization` com `mean`/`std`) ou preset de normalização desconhecido, como no web. É erro de programação, não de visão. |
 | `LabelMapError` | Preset desconhecido ou número de rótulos diferente do modelo. |
 | `NoDetectionsError` | Nada encontrado com `raiseOnEmpty: true`. |
 | `ProviderNotAvailableError` | Mantido por paridade com o web; no nativo, provider inválido vira `ModelLoadError`. |

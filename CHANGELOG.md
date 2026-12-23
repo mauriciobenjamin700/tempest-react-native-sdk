@@ -69,6 +69,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `POSITION_TIMEOUT` and the `GeolocationErrorCode` type (`1 | 2 | 3`) in `tempest-react-native-sdk/geo`, shared by `GeolocationError.code` and `PositionTrackerError.code`. (#98)
 - `permission-blocked` in `CameraCaptureErrorCode` (`tempest-react-native-sdk/camera`), for a permission only the system settings can grant. (#98)
 - `check:sdk-boundary` fails on a top-level value import of `onnxruntime-react-native`, `react-native-webrtc`, `expo-location` or `expo-network`. (#98)
+- `WebSocketOpenError` and `WebSocketOpenErrorCode` in `tempest-react-native-sdk/ws`: `WebSocketController.opened` rejects with it (`code` `websocket_closed`, `websocket_rejected` or `websocket_exhausted`, equal to the `message` it already had) instead of a plain `Error`. (#108)
 
 ### Changed
 
@@ -105,6 +106,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - Exported types that duplicated another are now aliases of it, with the same shape: `ChatMessageAction` (`/ui`) of `ContextMenuItem`, `SyncStatusBadgeTone` (`/ui`) of `SyncTone` (`/offline`), and the `ShareOutcome` of `/media` and `/ui` is the one of `/share`. (#99)
 - `/share` and `/media` export the same `shareText` function, `isNativeShareAvailable` (`/media`) is the same function as `isShareSupported` (`/share`), and `formatDuration` of `/audio` is the one of `/media`; the rules did not change. (#99)
 - `expo-network` is loaded on demand everywhere: `useOnline`, `OfflineIndicator` and `watchNetwork` (and so `createOfflineSync` / `useOfflineSync` in `tempest-react-native-sdk/offline`) no longer import it at module top level, sharing the loader of `/ws` and `/query`. Without the peer the device counts as online (`useOnline` still honors `pingUrl`, `OfflineIndicator` never shows, nothing flushes on reconnect) and a development build warns once per consumer, instead of the bundle failing to resolve the module. (#108)
+- `decodeYolo`, `decodeYoloAnchors` and `decodeYoloSeg` in `tempest-react-native-sdk/vision` throw `InferenceError` for an output of the wrong shape, and `resize`, `toCHW` and `fromCv2` throw `ImageLoadError` for a bad size, instead of a plain `Error`; messages are unchanged and both are still `Error`s, so `instanceof OrtVisionError` now matches them. `resolveNormalization` keeps its `RangeError`. (#108)
 
 ### Deprecated
 

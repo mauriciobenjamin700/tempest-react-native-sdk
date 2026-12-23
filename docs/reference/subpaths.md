@@ -52,7 +52,7 @@ Cada seção é um ponto de entrada do pacote. Importe só do subpath que você 
 | [`tempest-react-native-sdk/utils`](#tempest-react-native-sdkutils) | Utilitários gerais: strings, números, datas, máscaras, `HttpClient`. | 92 |
 | [`tempest-react-native-sdk/vision`](#tempest-react-native-sdkvision) | Pós-processamento de visão computacional (YOLO, NMS, labels). | 118 |
 | [`tempest-react-native-sdk/webrtc`](#tempest-react-native-sdkwebrtc) | Ajustes e métricas de WebRTC (bitrate, Opus, qualidade do link). | 73 |
-| [`tempest-react-native-sdk/ws`](#tempest-react-native-sdkws) | WebSocket com heartbeat e reconexão. | 12 |
+| [`tempest-react-native-sdk/ws`](#tempest-react-native-sdkws) | WebSocket com heartbeat e reconexão. | 14 |
 
 ## `tempest-react-native-sdk`
 
@@ -738,10 +738,12 @@ WebSocket com heartbeat e reconexão.
 
 **Peers opcionais necessários:** `expo-network`
 
+**Componentes e classes** (1): `WebSocketOpenError`
+
 **Hooks** (1): `useWebSocket`
 
 **Funções** (2): `createWebSocket`, `isRejectionCloseCode`
 
 **Constantes** (1): `HEARTBEAT_CLOSE_CODE`
 
-**Tipos** (8): `CreateWebSocketOptions`, `UseWebSocketOptions`, `UseWebSocketResult`, `WebSocketController`, `WebSocketLostReason`, `WebSocketMessage`, `WebSocketPayload`, `WebSocketStatus`
+**Tipos** (9): `CreateWebSocketOptions`, `UseWebSocketOptions`, `UseWebSocketResult`, `WebSocketController`, `WebSocketLostReason`, `WebSocketMessage`, `WebSocketOpenErrorCode`, `WebSocketPayload`, `WebSocketStatus`
