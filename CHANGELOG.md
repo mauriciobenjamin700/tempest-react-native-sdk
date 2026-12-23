@@ -6,6 +6,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 
 ### Added
 
+- `exchangeOAuthCallback` accepts any `OAuthExchangeClient` (new type, with `OAuthExchangeRequest`) in `tempest-react-native-sdk/oauth`: the `ApiClient` of `createApiClient` and `createTempestAuth().api`, besides the `HttpClient` of `createHttpClient`. (#100)
 - `createTempestAuth().setSession({ token, refreshToken?, user? })` in `tempest-react-native-sdk/auth`, with the `TempestSessionInput` type: installs tokens obtained outside `login()` (OAuth callback, magic link) exactly like `login()` — persists or clears the refresh token, updates and notifies the store, loads the user from `mePath` when none is given — and moves the session epoch so a refresh, restore or login still in flight from the previous session rejects with `SessionSupersededError` instead of overwriting it. (#100)
 - `createTempestAuth().sessionKey()` in `tempest-react-native-sdk/auth`: a key minted per session (login, `setSession`, the session restored at launch), stable across token rotations and `null` when signed out, so the preset itself is a `withSession` scope. (#100)
 - `CameraPreview` photo capture: a `ref` exposing `CameraPreviewHandle.takePicture(options?)` (`CameraTakePictureOptions` → `CameraPicture` with `uri`, `width`, `height`, `base64?`, `exif?`), a `flash` prop (`'off' | 'on' | 'auto'`) applied at capture, separate from `enableTorch`, and `CameraCaptureError` with `code` (`not-ready`, `unavailable`, `permission`, `capture-failed`) in `tempest-react-native-sdk/camera`. (#101)
