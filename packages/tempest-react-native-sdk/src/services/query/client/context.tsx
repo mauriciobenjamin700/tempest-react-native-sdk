@@ -1,4 +1,4 @@
-import { createContext, useContext, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, type ReactNode } from 'react';
 
 import type { QueryClient } from './QueryClient';
 
@@ -11,13 +11,19 @@ export interface QueryClientProviderProps {
 }
 
 /**
- * Publishes a `QueryClient` to `useQuery`, `useMutation` and the data hooks.
- * Prefer `QueryProvider`, which creates the client with the SDK defaults.
+ * Publishes a `QueryClient` to `useQuery`, `useMutation` and the data hooks,
+ * and mounts it (`client.mount()`) while rendered, so `refetchOnAppFocus` and
+ * `refetchOnReconnect` work. Prefer `QueryProvider`, which creates the client
+ * with the SDK defaults.
  *
  * @param props - The client and children.
  * @returns The provider.
  */
 export function QueryClientProvider({ client, children }: QueryClientProviderProps) {
+  useEffect(() => {
+    client.mount();
+    return () => client.unmount();
+  }, [client]);
   return <QueryClientContext.Provider value={client}>{children}</QueryClientContext.Provider>;
 }
 
