@@ -24,7 +24,7 @@ const custom = createTheme('light', { colors: { accent: '#4F6EF7' } });`,
     name: 'Button & Badge',
     category: 'UI Primitives',
     description:
-      'Ações interativas com variantes primary, secondary e ghost, três tamanhos e badges semânticos para status.',
+      'Ações interativas com oito variantes (primary, secondary, danger, success, ghost, soft, outline, link), cinco tamanhos, pílula, só ícone e badges semânticos para status.',
     importPath: 'tempest-react-native-sdk/ui',
     snippet: `import { Button, Badge } from 'tempest-react-native-sdk/ui';
 

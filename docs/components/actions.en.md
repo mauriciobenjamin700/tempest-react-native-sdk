@@ -42,23 +42,56 @@ export function ButtonVariants() {
 }
 ```
 
+The eight web variants and five sizes are here. `success`, `soft`, `outline` and `link`
+complete `primary`, `secondary`, `ghost` and `danger`; `xs` and `xl` extend `sm`, `md` and
+`lg` downwards and upwards:
+
+```tsx
+import { View } from 'react-native';
+import { useTheme } from 'tempest-react-native-sdk';
+import { Button, Icon } from 'tempest-react-native-sdk/ui';
+
+export function MoreButtons() {
+  const theme = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+      <Button label="Confirm" variant="success" size="xs" />
+      <Button label="Filter" variant="soft" pill />
+      <Button label="Edit" variant="outline" size="xl" />
+      <Button label="See profile" variant="link" href="/profile" />
+      <Button
+        label="Close"
+        variant="ghost"
+        iconOnly
+        leftIcon={<Icon name="x" size={16} color={theme.colors.accent} />}
+        onPress={() => console.log('close')}
+      />
+      <Button label="Open site" variant="secondary" href="https://expo.dev" />
+    </View>
+  );
+}
+```
+
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `label` | `string` | — | Button text and accessible name (required). |
-| `variant` | `'primary' \| 'secondary' \| 'ghost' \| 'danger'` | `'primary'` | Visual weight; `danger` for destructive actions. |
-| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Height and padding. |
+| `variant` | `'primary' \| 'secondary' \| 'danger' \| 'success' \| 'ghost' \| 'soft' \| 'outline' \| 'link'` | `'primary'` | Visual weight; `danger` for destructive actions, `link` is text only with no horizontal padding. |
+| `size` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Height and padding; `xs` uses the `caption` text, `xl` the default text. |
 | `loading` | `boolean` | `false` | Spinner over the content, blocks presses and announces `busy`; the width and accessible name stay. |
 | `disabled` | `boolean` | `false` | Blocks and dims; announced as unavailable. |
 | `fullWidth` | `boolean` | `false` | Stretches across the parent's cross axis (`alignSelf: 'stretch'`). |
-| `leftIcon` | `ReactNode` | — | Node before the text. |
+| `iconOnly` | `boolean` | `false` | Square showing only the icons. The `label` is not painted but becomes the accessible name (`aria-label`/`accessibilityLabel` win over it). At `xs` and `sm`, `hitSlop` brings the touch target to 44×44 without growing the drawing. |
+| `pill` | `boolean` | `false` | Fully rounded corners. |
+| `href` | `string` | — | Turns it into a link (`accessibilityRole="link"`): an app route (`/profile`) goes through Expo Router's `router.push`; `http:`, `https:`, `mailto:`, `tel:` and `sms:` go through `Linking.openURL`. `onPress` runs first and cancels with `event.preventDefault()`. Any other scheme (`javascript:`, a deep link) or a `//host` URL renders a disabled link. |
+| `leftIcon` | `ReactNode` | — | Node before the text. React Native icons do not inherit the text color: pass the variant's color. |
 | `rightIcon` | `ReactNode` | — | Node after the text. |
 | `style` | `StyleProp<ViewStyle>` | — | Button style. |
 | ... | `PressableProps` | — | `onPress`, `onLongPress`, `testID`, `aria-*`... |
 
 !!! info "Difference from the web"
-    The text goes in `label`, not in `children`. There is no `iconOnly`, `pill`, `href`,
-    `xs`/`xl` size nor the `success`/`soft`/`outline`/`link` variants yet. To navigate, call
-    `router.push` in `onPress`.
+    The text goes in `label`, not in `children`. With `href` there is no `<a>`: the press
+    calls Expo Router or `Linking`, so `target` and `rel` do not exist. Another app's deep
+    link (`whatsapp:`) goes in an `onPress` calling `Linking.openURL`.
 
 ### Async submit without double taps
 
@@ -363,7 +396,8 @@ reference for each one:
 
 Key points:
 
-- `Button` has no `loading`: disable it while submitting to avoid duplicate requests.
+- `loading` on `Button` blocks presses while submitting and avoids duplicate requests.
+- An icon-only `Button` (`iconOnly`) uses `label` as its accessible name.
 - Icon-only FABs and `Toggle`s need `aria-label`.
 - Destructive actions go through `ConfirmDialog` with `variant="danger"`.
 - Tooltips carry no critical information.

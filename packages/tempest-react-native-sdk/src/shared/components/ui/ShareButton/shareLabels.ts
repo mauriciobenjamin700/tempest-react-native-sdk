@@ -2,9 +2,7 @@ import { useMemo } from 'react';
 
 import { SHARE_MESSAGES } from '../../../../services/i18n/messages/share';
 import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
-import type { AppTheme } from '../../../../styles/theme';
 
-import type { ButtonVariant } from '../Button';
 
 /** Every share text, by the short name of its `tempest.share.*` key. */
 export type ShareTexts = {
@@ -37,18 +35,4 @@ export function useShareTexts(locale: TempestLocale | undefined, labels: Partial
     }),
     [text, labels]
   );
-}
-
-/**
- * Colour of an icon placed inside a `Button` of the given variant, matching
- * the label colour `Button` uses.
- *
- * @param theme - Active theme.
- * @param variant - Button variant.
- * @returns The icon colour.
- */
-export function shareIconColor(theme: AppTheme, variant: ButtonVariant): string {
-  if (variant === 'primary' || variant === 'danger') return theme.colors.accentText;
-  if (variant === 'ghost') return theme.colors.accent;
-  return theme.colors.text;
 }
