@@ -177,11 +177,25 @@ export function GoogleOnlyLogin() {
 }
 ```
 
-!!! warning "Password **and** Google in the same app"
-    The preset has a single `loginPath`, and there is no public API to install tokens
-    obtained outside `login()` (the refresh token lives in internal state). With two login
-    methods, expose a single backend route that accepts both credential shapes, or use
-    `createAuthStore` with your own refresh flow.
+!!! tip "Password **and** Google in the same app"
+    The preset's `loginPath` stays with the password; Google exchanges the `id_token` on
+    its own route and hands the tokens to
+    [`auth.setSession()`](auth.md#a-session-from-outside-login-setsession), which installs
+    the session like `login()` does (refresh, restore and logout work the same):
+
+    ```tsx
+    import type { TempestTokenResponse } from 'tempest-react-native-sdk/auth';
+
+    import { auth } from '@/lib/auth';
+
+    export async function signInWithGoogle(idToken: string): Promise<void> {
+      const tokens = await auth.api.post<TempestTokenResponse>('/api/auth/google', {
+        body: { id_token: idToken },
+        skipAuth: true,
+      });
+      await auth.setSession({ token: tokens.access_token, refreshToken: tokens.refresh_token });
+    }
+    ```
 
 ## Provider callback: `useOAuthCallback` + `exchangeOAuthCallback`
 
@@ -192,22 +206,15 @@ and runs the exchange:
 ```tsx title="src/app/oauth/github.tsx"
 import { router, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator } from 'react-native';
+import type { TempestTokenResponse } from 'tempest-react-native-sdk/auth';
 import {
   exchangeOAuthCallback,
   OAuthCallbackError,
   useOAuthCallback,
 } from 'tempest-react-native-sdk/oauth';
 import { ErrorState } from 'tempest-react-native-sdk/ui';
-import { createHttpClient } from 'tempest-react-native-sdk/utils';
 
-import { useAuthStore } from '@/lib/auth-store';
-
-interface LoginResponse {
-  user_id: string;
-  access_token: string;
-}
-
-const http = createHttpClient({ baseURL: 'https://api.example.com' });
+import { auth } from '@/lib/auth';
 
 export default function GitHubCallbackScreen() {
   const params = useLocalSearchParams<{ code?: string; state?: string; error?: string }>();
@@ -216,13 +223,10 @@ export default function GitHubCallbackScreen() {
     if (typeof value === 'string') search[key] = value;
   }
 
-  const { loading, error } = useOAuthCallback<LoginResponse>({
-    exchange: () => exchangeOAuthCallback<LoginResponse>(http, 'github', { search }),
-    onSuccess: ({ user_id, access_token }) => {
-      useAuthStore.getState().setSession({
-        user: { id: user_id, name: '' },
-        token: access_token,
-      });
+  const { loading, error } = useOAuthCallback<TempestTokenResponse>({
+    exchange: () => exchangeOAuthCallback<TempestTokenResponse>(auth.api, 'github', { search }),
+    onSuccess: async ({ access_token, refresh_token }) => {
+      await auth.setSession({ token: access_token, refreshToken: refresh_token });
       router.replace('/');
     },
   });
@@ -255,7 +259,7 @@ spend the single-use `code`. The newest `onSuccess` and `onError` are the ones c
 | `error` | `unknown` | Reason, when `status === "error"`. |
 | `status` | `"pending" \| "success" \| "error"` | Aggregated state. |
 
-### `exchangeOAuthCallback(http, provider, options)`
+### `exchangeOAuthCallback(api, provider, options)`
 
 Sends `code` **and** `state` to `GET {prefix}/oauth/{provider}/callback` and returns the
 backend's login response. The request goes out with `credentials: "include"` (the state
@@ -270,10 +274,10 @@ redeems once.
 | `signal` | `AbortSignal` | — | Aborts the exchange. |
 | `headers` | `Record<string, string>` | — | Extra headers, for example a `state` `Cookie` the app captured. |
 
-!!! warning "The first argument is an `HttpClient`, not the auth `api`"
-    `exchangeOAuthCallback` takes the `HttpClient` from `createHttpClient`
-    (`tempest-react-native-sdk/utils`). The `ApiClient` from `createApiClient`/`auth.api`
-    is not accepted by the type.
+The first argument is any `OAuthExchangeClient` — an object with `get(path, options)`:
+the `ApiClient` from `createApiClient` (`auth.api` included) or the `HttpClient` from
+`createHttpClient` (`/utils`). With `auth.api`, the response tokens go straight to
+`auth.setSession()`, as in the example above.
 
 !!! warning "State cookie on native"
     The state cookie only travels when it sits in React Native's own cookie jar, i.e. when
@@ -326,8 +330,8 @@ from the address bar with `history.replaceState`.
 - On Android, pass `redirectUri`; on iOS, register the reversed client id scheme.
 - Always validate the `idToken` on the backend.
 - `useOAuthCallback` exchanges the `code` once, even under StrictMode.
-- `exchangeOAuthCallback` carries `code` **and** `state` and takes an `HttpClient`; on
-  native, pass `search`.
+- `exchangeOAuthCallback` carries `code` **and** `state` and accepts `auth.api` (or an
+  `HttpClient`); on native, pass `search`. The tokens go to `auth.setSession()`.
 - `OAuthCallbackError` refuses an incomplete redirect before hitting the network.
 
 ### See also

@@ -3,7 +3,12 @@ import { Platform } from 'react-native';
 
 import { isDevBuild } from '../utils/devMode';
 
-let warnedMissingNetwork = false;
+const warnedMissingNetwork = new Set<string>();
+
+const WS_MISSING_NETWORK_WARNING =
+  '[ws] waitForOnline needs the optional peer expo-network (`npx expo install ' +
+  'expo-network`); without it the socket retries on its backoff schedule as if online. ' +
+  'Pass waitForOnline: false to silence this.';
 
 /**
  * Load `expo-network`, an optional peer, on first use.
@@ -32,6 +37,17 @@ export interface ConnectivityWatch {
   dispose: () => void;
 }
 
+/** Options of {@link watchConnectivity}. */
+export interface WatchConnectivityOptions {
+  /** Called on every online-to-offline transition. */
+  onOffline?: () => void;
+  /**
+   * Warning printed once, in a development build, when `expo-network` is not
+   * installed. Defaults to the `/ws` one.
+   */
+  missingPeerWarning?: string;
+}
+
 /**
  * Watch connectivity and call `onOnline` when the device comes back.
  *
@@ -50,19 +66,20 @@ export interface ConnectivityWatch {
  * `waitForOnline: false`, and a development build warns once.
  *
  * @param onOnline - Called on every offline-to-online transition.
+ * @param options - An offline callback and the missing-peer warning.
  * @returns The watch handle.
  */
-export function watchConnectivity(onOnline: () => void): ConnectivityWatch {
-  if (Platform.OS === 'web') return watchBrowser(onOnline);
+export function watchConnectivity(
+  onOnline: () => void,
+  options: WatchConnectivityOptions = {},
+): ConnectivityWatch {
+  const { onOffline, missingPeerWarning = WS_MISSING_NETWORK_WARNING } = options;
+  if (Platform.OS === 'web') return watchBrowser(onOnline, onOffline);
   const Network = loadNetwork();
   if (Network === null) {
-    if (isDevBuild() && !warnedMissingNetwork) {
-      warnedMissingNetwork = true;
-      console.warn(
-        '[ws] waitForOnline needs the optional peer expo-network (`npx expo install ' +
-          'expo-network`); without it the socket retries on its backoff schedule as if online. ' +
-          'Pass waitForOnline: false to silence this.',
-      );
+    if (isDevBuild() && !warnedMissingNetwork.has(missingPeerWarning)) {
+      warnedMissingNetwork.add(missingPeerWarning);
+      console.warn(missingPeerWarning);
     }
     return { isOffline: () => false, dispose: () => undefined };
   }
@@ -72,8 +89,10 @@ export function watchConnectivity(onOnline: () => void): ConnectivityWatch {
     if (disposed) return;
     const next = state.isConnected === false;
     const recovered = offline && !next;
+    const lost = !offline && next;
     offline = next;
     if (recovered) onOnline();
+    if (lost) onOffline?.();
   };
   const subscription = Network.addNetworkStateListener(apply);
   Network.getNetworkStateAsync().then(apply, () => undefined);
@@ -90,13 +109,19 @@ export function watchConnectivity(onOnline: () => void): ConnectivityWatch {
  * Browser flavour of {@link watchConnectivity}, used by react-native-web.
  *
  * @param onOnline - Called on the `online` event.
+ * @param onOffline - Called on the `offline` event.
  * @returns The watch handle.
  */
-function watchBrowser(onOnline: () => void): ConnectivityWatch {
+function watchBrowser(onOnline: () => void, onOffline?: () => void): ConnectivityWatch {
   const target = typeof window !== 'undefined' ? window : undefined;
+  const offline = (): void => onOffline?.();
   target?.addEventListener?.('online', onOnline);
+  target?.addEventListener?.('offline', offline);
   return {
     isOffline: () => typeof navigator !== 'undefined' && navigator.onLine === false,
-    dispose: () => target?.removeEventListener?.('online', onOnline),
+    dispose: () => {
+      target?.removeEventListener?.('online', onOnline);
+      target?.removeEventListener?.('offline', offline);
+    },
   };
 }

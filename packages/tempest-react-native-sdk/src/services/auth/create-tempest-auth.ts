@@ -95,11 +95,65 @@ export interface TempestAuth<TUser, TCredentials = { email: string; password: st
    * does not mean "no session": inspect `getToken() !== null`.
    */
   restore: () => Promise<TUser | null>;
+  /**
+   * Installs a session whose tokens came from somewhere other than `login()`:
+   * an OAuth callback (`exchangeOAuthCallback`), a magic link, a sign-up that
+   * answers with tokens.
+   *
+   * Commits exactly like `login()`: the refresh token is persisted (or the
+   * previous one removed when `refreshToken` is absent), the store is updated
+   * and its subscribers notified, and the session epoch moves, so a refresh,
+   * restore or login still in flight from the previous session can no longer
+   * install its tokens over this one (it rejects with
+   * `SessionSupersededError`). Without `user`, the user is loaded from
+   * `mePath` with the new token (through `parseUser` when set); without
+   * either, only the token is installed. A `mePath` failure installs nothing
+   * and rejects, and a `logout()` while the user loads makes it reject with
+   * `SessionSupersededError`.
+   *
+   * @param session - The access token, the optional refresh token and user.
+   * @returns The installed user, or `null` when only the token was installed.
+   * @throws {InvalidAuthResponseError} When `token` is not a non-empty string.
+   */
+  setSession: (session: TempestSessionInput<TUser>) => Promise<TUser | null>;
   getToken: () => string | null;
+  /**
+   * Key of the session installed now, or `null` when signed out. A new key is
+   * minted for every session (`login()`, `setSession()`, the session restored
+   * at launch) and kept across token rotations, so it identifies "this
+   * sign-in", not "this token". Pass the preset itself to `withSession`, or
+   * use the key to scope caches and uploads to one session.
+   *
+   * Native divergence: the web SDK persists the key (its session lineage) so
+   * every tab and reload agree on it; a native app has a single process, so
+   * the key lives in memory and a relaunch mints another.
+   */
+  sessionKey: () => string | null;
   isSessionKnown: () => boolean;
 }
 
+/** What {@link TempestAuth.setSession} installs. */
+export interface TempestSessionInput<TUser> {
+  /** The access token. */
+  token: string;
+  /** The refresh token, when the flow issued one. */
+  refreshToken?: string;
+  /** The user; omitted, it is loaded from `mePath` when one is configured. */
+  user?: TUser | null;
+}
+
 const REFRESH_KEY_SUFFIX = ':refresh-token';
+
+/**
+ * Mints a session key. It only has to tell two sign-ins of this process
+ * apart, never to resist guessing, so a timestamp plus `Math.random` is
+ * enough (same fallback as the web SDK's `newLineage`).
+ *
+ * @returns A fresh key.
+ */
+function newSessionKey(): string {
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+}
 
 /**
  * Validates and extracts tokens from an unknown backend response.
@@ -478,6 +532,43 @@ export function createTempestAuth<TUser, TCredentials = { email: string; passwor
     }
   };
 
+  const setSession = async (session: TempestSessionInput<TUser>): Promise<TUser | null> => {
+    const { token, refreshToken, user: givenUser } = session;
+    if (typeof token !== 'string' || token.trim().length === 0) {
+      throw new InvalidAuthResponseError('setSession needs a non-empty access token string.');
+    }
+    pendingSignIn = true;
+    const expectedEpoch = sessionEpoch;
+    try {
+      const user =
+        givenUser !== undefined ? givenUser : mePath ? await fetchUser(token, null) : null;
+      if (expectedEpoch !== sessionEpoch) {
+        throw new SessionSupersededError();
+      }
+      sessionEpoch += 1;
+      const commitEpoch = sessionEpoch;
+      if (refreshToken) {
+        await writeRefreshToken(refreshToken);
+      } else {
+        await clearRefreshToken();
+      }
+      if (commitEpoch !== sessionEpoch) {
+        throw new SessionSupersededError();
+      }
+      useAuthStore.setState({ user, token });
+      return user;
+    } finally {
+      pendingSignIn = false;
+    }
+  };
+
+  let mintedKey: { epoch: number; key: string } | null = null;
+  const sessionKey = (): string | null => {
+    if (getToken() === null) return null;
+    if (mintedKey?.epoch !== sessionEpoch) mintedKey = { epoch: sessionEpoch, key: newSessionKey() };
+    return mintedKey.key;
+  };
+
   const isSessionKnown = (): boolean =>
     !pendingSignIn && inFlightRefresh === null && inFlightRestore === null;
 
@@ -488,7 +579,9 @@ export function createTempestAuth<TUser, TCredentials = { email: string; passwor
     logout,
     refresh: performRefresh,
     restore,
+    setSession,
     getToken,
+    sessionKey,
     isSessionKnown,
   };
 }

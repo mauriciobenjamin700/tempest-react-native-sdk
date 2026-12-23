@@ -22,8 +22,7 @@ npx expo install expo-secure-store expo-crypto
     `tempest-react-sdk` keeps the session in `localStorage`/`sessionStorage` and supports
     cookie refresh (`withCredentials`). Android/iOS have no browser cookie jar and no tabs:
     the token goes to the system's secure storage, the refresh token travels in the
-    request **body**, and there is no cross-tab sync, no `sessionKey()` and no `"switch"`
-    reason. Passkeys (`createPasskeyClient`, `usePasskey*`) do not apply on native.
+    request **body**, and there is no cross-tab sync and no `"switch"` reason. Passkeys (`createPasskeyClient`, `usePasskey*`) do not apply on native.
 
 ## Store — `createAuthStore<TUser>`
 
@@ -368,7 +367,9 @@ The return value (`TempestAuth<TUser, TCredentials>`):
 | `logout()` | Ends the local session and, with `logoutPath`, revokes it on the server. |
 | `refresh()` | Refreshes the access token (single-flight); resolves with the new token. |
 | `restore()` | Tries to restore the session from the stored refresh token. |
+| `setSession({ token, refreshToken?, user? })` | Installs tokens obtained outside `login()` (OAuth, magic link). See [`setSession()`](#a-session-from-outside-login-setsession). |
 | `getToken()` | Current access token or `null`. |
+| `sessionKey()` | Key of the installed session (new on every sign-in), or `null`. |
 | `isSessionKnown()` | `false` while a login, refresh or restore is in flight. |
 
 `TCredentials` defaults to `{ email: string; password: string }` and is sent to
@@ -558,6 +559,54 @@ same promise.
 | `"refresh-failed"` | The refresh failed definitively (`4xx` other than `408`/`429`, malformed response) or there was no refresh token. |
 | `"unauthorized"` | The `api` got a `401` on the replay with the fresh token, with a session installed. |
 
+### A session from outside `login()` — `setSession()`
+
+Tokens that did not come from `loginPath` — an OAuth callback exchange, a magic link, a
+sign-up that already answers with tokens — go through `setSession`. It installs the
+session the same way `login()` does: persists the refresh token (or removes the previous
+one when none comes), updates the store and notifies its subscribers.
+
+```tsx title="src/lib/sign-in-with-link.ts"
+import type { TempestTokenResponse } from 'tempest-react-native-sdk/auth';
+
+import { auth, type User } from '@/lib/auth';
+
+export async function signInWithMagicLink(linkToken: string): Promise<User | null> {
+  const tokens = await auth.api.post<TempestTokenResponse>('/api/auth/magic-link/redeem', {
+    body: { token: linkToken },
+    skipAuth: true,
+  });
+  return auth.setSession({ token: tokens.access_token, refreshToken: tokens.refresh_token });
+}
+```
+
+| `TempestSessionInput<TUser>` field | Type | Description |
+| --- | --- | --- |
+| `token` | `string` | The access token. Empty throws `InvalidAuthResponseError`. |
+| `refreshToken` | `string` | The refresh token, when the flow issued one. Without it, the previous one is removed. |
+| `user` | `TUser \| null` | The user. Omitted, it comes from `mePath` (through `parseUser`, if any); without `mePath`, only the token is installed. |
+
+- Resolves with the installed user (or `null`). If `mePath` fails, nothing is installed and
+  the promise rejects.
+- The new session gets a new epoch: a refresh, restore or login of the previous session
+  still in flight does **not** overwrite its tokens — it rejects with
+  `SessionSupersededError`.
+- A `logout()` while the user loads makes `setSession` reject with
+  `SessionSupersededError`, installing nothing.
+
+### Session key — `sessionKey()`
+
+`sessionKey()` returns a key of the installed session, or `null` when signed out. Every
+session (`login()`, `setSession()`, the one restored at launch) gets a new key, kept across
+token rotations: it identifies "this sign-in", not "this token". Pass `auth` itself to
+[`withSession`](#binding-a-promise-to-the-session-withsession), or use the key to scope
+caches and uploads to one session.
+
+!!! info "Difference from web"
+    On web the key (the session *lineage*) is persisted so tabs and reloads agree on it.
+    Native has a single process: the key lives in memory, and relaunching the app mints
+    another.
+
 ### Known session — `isSessionKnown()`
 
 `isSessionKnown()` is `false` while a `login()`, `refresh()` or `restore()` is in flight,
@@ -606,7 +655,7 @@ settles, its result (or error) is discarded and the call rejects with
 `SessionSupersededError`.
 
 ```tsx
-import { SessionSupersededError, withSession, type SessionScope } from 'tempest-react-native-sdk/auth';
+import { SessionSupersededError, withSession } from 'tempest-react-native-sdk/auth';
 
 import { auth } from '@/lib/auth';
 
@@ -615,11 +664,7 @@ interface Invoice {
   total: number;
 }
 
-const sessionScope: SessionScope = {
-  sessionKey: () => auth.useAuthStore.getState().user?.id ?? null,
-};
-
-export const loadInvoices = withSession(sessionScope, () => auth.api.get<Invoice[]>('/api/invoices'));
+export const loadInvoices = withSession(auth, () => auth.api.get<Invoice[]>('/api/invoices'));
 
 export async function refreshInvoices(onData: (rows: Invoice[]) => void): Promise<void> {
   try {
@@ -631,16 +676,12 @@ export async function refreshInvoices(onData: (rows: Invoice[]) => void): Promis
 }
 ```
 
-- `SessionScope` is any object with `sessionKey(): string | null`. Here the key is the
-  store's user id.
+- The scope is `auth` itself: its `sessionKey()` changes on every sign-in. Without the
+  preset, pass any `SessionScope` (an object with `sessionKey(): string | null`), such as
+  the user id of a `createAuthStore` of your own.
 - An operation started **signed out** (`sessionKey()` returns `null`) is not guarded.
 - `SessionSupersededError` is an **abort**, not a failure: ignore it. `ErrorState` from
   `/ui` already renders nothing for it (matched by name).
-
-!!! info "Difference from web"
-    On web you pass `auth` itself as the scope (`auth.sessionKey()`). The native preset
-    does not expose `sessionKey` yet, so build the `SessionScope` from whatever identifies
-    the account — the user id or `getToken()`.
 
 ## Recap
 
@@ -656,8 +697,10 @@ export async function refreshInvoices(onData: (rows: Invoice[]) => void): Promis
 - A refresh that fails on the network, a timeout, `408`, `429` or `5xx` keeps the session (the
   request rejects with its original `401`); only a definitive refusal or a `401` with the
   fresh token signs out.
-- `withSession` + `SessionSupersededError` keep one account's response off another's
-  screen.
+- `setSession()` installs OAuth or magic-link tokens like `login()`, and a new session is
+  never overwritten by a refresh of the previous one.
+- `withSession(auth, fn)` + `SessionSupersededError` keep one account's response off
+  another's screen; `sessionKey()` changes on every sign-in.
 
 ### See also
 

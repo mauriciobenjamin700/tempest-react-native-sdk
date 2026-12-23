@@ -14,7 +14,7 @@ Each section is one entry point of the package. Import only from the subpath you
 | [`tempest-react-native-sdk/android`](#tempest-react-native-sdkandroid) | Android-only APIs: Jetpack Compose controls, Material You, back handler, native toast. | 31 |
 | [`tempest-react-native-sdk/animated`](#tempest-react-native-sdkanimated) | Reanimated-powered components (`BottomSheet`, `Reveal`). | 6 |
 | [`tempest-react-native-sdk/audio`](#tempest-react-native-sdkaudio) | Audio playback and recording on top of `expo-audio`. | 24 |
-| [`tempest-react-native-sdk/auth`](#tempest-react-native-sdkauth) | Session, JWT, refresh queue, secure storage and `AuthGuard`. | 29 |
+| [`tempest-react-native-sdk/auth`](#tempest-react-native-sdkauth) | Session, JWT, refresh queue, secure storage and `AuthGuard`. | 30 |
 | [`tempest-react-native-sdk/br`](#tempest-react-native-sdkbr) | Brazilian utilities: Pix, boleto, NF-e keys, holidays, states and cities. | 105 |
 | [`tempest-react-native-sdk/camera`](#tempest-react-native-sdkcamera) | Embedded camera, barcode scanner and capture adapters. | 33 |
 | [`tempest-react-native-sdk/capture`](#tempest-react-native-sdkcapture) | Barcode format normalization between the web and `expo-camera`. | 9 |
@@ -25,7 +25,7 @@ Each section is one entry point of the package. Import only from the subpath you
 | [`tempest-react-native-sdk/forms`](#tempest-react-native-sdkforms) | Forms: `useForm`, `FormField`, validation, Zod and masked inputs. | 83 |
 | [`tempest-react-native-sdk/geo`](#tempest-react-native-sdkgeo) | Geolocation, routing math and trajectory map. | 81 |
 | [`tempest-react-native-sdk/hooks`](#tempest-react-native-sdkhooks) | Utility and native capability hooks (camera, network, clipboard, notifications...). | 116 |
-| [`tempest-react-native-sdk/http`](#tempest-react-native-sdkhttp) | Typed HTTP client, errors, retry, uploads and resumable uploads. | 49 |
+| [`tempest-react-native-sdk/http`](#tempest-react-native-sdkhttp) | Typed HTTP client, errors, retry, uploads and resumable uploads. | 51 |
 | [`tempest-react-native-sdk/i18n`](#tempest-react-native-sdki18n) | Internationalization: `I18nProvider`, `useTranslate`, device locale. | 19 |
 | [`tempest-react-native-sdk/icons`](#tempest-react-native-sdkicons) | On-demand icon registry and Material Symbols mapping. | 29 |
 | [`tempest-react-native-sdk/imaging`](#tempest-react-native-sdkimaging) | Resize, crop, rotate and compress images. | 40 |
@@ -33,12 +33,12 @@ Each section is one entry point of the package. Import only from the subpath you
 | [`tempest-react-native-sdk/layouts`](#tempest-react-native-sdklayouts) | App layouts: `AppTabs`, `ScreenLayout`, `BootScreen`. | 7 |
 | [`tempest-react-native-sdk/logger`](#tempest-react-native-sdklogger) | Structured logger with sinks. | 7 |
 | [`tempest-react-native-sdk/media`](#tempest-react-native-sdkmedia) | — | 27 |
-| [`tempest-react-native-sdk/oauth`](#tempest-react-native-sdkoauth) | OAuth callback (read params and exchange the code). | 19 |
+| [`tempest-react-native-sdk/oauth`](#tempest-react-native-sdkoauth) | OAuth callback (read params and exchange the code). | 21 |
 | [`tempest-react-native-sdk/offline`](#tempest-react-native-sdkoffline) | Offline sync and network monitoring. | 31 |
 | [`tempest-react-native-sdk/payments`](#tempest-react-native-sdkpayments) | Payment helpers (card status, Pix countdown). | 14 |
 | [`tempest-react-native-sdk/perf`](#tempest-react-native-sdkperf) | Performance monitor and device profile. | 26 |
 | [`tempest-react-native-sdk/push`](#tempest-react-native-sdkpush) | Push notifications with Expo. | 23 |
-| [`tempest-react-native-sdk/query`](#tempest-react-native-sdkquery) | Built-in query client: `useQuery`, `useMutation`, pagination, keys. | 49 |
+| [`tempest-react-native-sdk/query`](#tempest-react-native-sdkquery) | Built-in query client: `useQuery`, `useMutation`, pagination, keys. | 55 |
 | [`tempest-react-native-sdk/router`](#tempest-react-native-sdkrouter) | Expo Router helpers: `RouteGuard`, `useReturnTo`, `useUrlState`. | 11 |
 | [`tempest-react-native-sdk/screens`](#tempest-react-native-sdkscreens) | Ready-made screens: onboarding, home, settings, profile. | 46 |
 | [`tempest-react-native-sdk/share`](#tempest-react-native-sdkshare) | Native sharing and clipboard. | 15 |
@@ -48,7 +48,7 @@ Each section is one entry point of the package. Import only from the subpath you
 | [`tempest-react-native-sdk/tabular`](#tempest-react-native-sdktabular) | Compact tabular model inference. | 49 |
 | [`tempest-react-native-sdk/telemetry`](#tempest-react-native-sdktelemetry) | Telemetry and error reporting (PostHog, Sentry, console). | 28 |
 | [`tempest-react-native-sdk/testing`](#tempest-react-native-sdktesting) | Test helpers: render with providers and mock handlers. | 9 |
-| [`tempest-react-native-sdk/ui`](#tempest-react-native-sdkui) | The design system: every visual component plus `useToast`. | 501 |
+| [`tempest-react-native-sdk/ui`](#tempest-react-native-sdkui) | The design system: every visual component plus `useToast`. | 502 |
 | [`tempest-react-native-sdk/utils`](#tempest-react-native-sdkutils) | General utilities: strings, numbers, dates, masks, `HttpClient`. | 92 |
 | [`tempest-react-native-sdk/vision`](#tempest-react-native-sdkvision) | Computer vision post-processing (YOLO, NMS, labels). | 118 |
 | [`tempest-react-native-sdk/webrtc`](#tempest-react-native-sdkwebrtc) | WebRTC tuning and metrics (bitrate, Opus, link quality). | 70 |
@@ -60,7 +60,7 @@ Core: theme, tokens, `TempestProvider`, `AppProviders`, user preferences and sto
 
 **Import:** `import { ... } from 'tempest-react-native-sdk';`
 
-**Optional peers needed:** `expo-navigation-bar`, `expo-system-ui`
+**Optional peers needed:** `expo-navigation-bar`, `expo-network`, `expo-system-ui`
 
 **Components and classes** (16): `AppProviders`, `Breakpoints`, `FocusRing`, `Fonts`, `Motion`, `Palette`, `Radius`, `Shadows`, `SpaceScale`, `Spacing`, `TempestProvider`, `ThemeModeContext`, `TypographyScale`, `UserPreferencesContext`, `UserPreferencesProvider`, `ZIndex`
 
@@ -142,7 +142,7 @@ Session, JWT, refresh queue, secure storage and `AuthGuard`.
 
 **Functions** (10): `createAuthStore`, `createRefreshQueue`, `createSecureStorage`, `createTempestAuth`, `decodeJWT`, `defaultParseTokens`, `isJWTExpired`, `lazyWithRetry`, `toSecureStoreKey`, `withSession`
 
-**Types** (16): `AuthGuardProps`, `AuthState`, `AuthStoreHook`, `AuthStorePersistApi`, `CreateAuthStoreOptions`, `CreateRefreshQueueOptions`, `CreateTempestAuthOptions`, `DecodedJWT`, `LazyWithRetryOptions`, `PreloadableLazy`, `RefreshQueueContext`, `SecureStorageOptions`, `SessionScope`, `TempestAuth`, `TempestSessionEnd`, `TempestTokenResponse`
+**Types** (17): `AuthGuardProps`, `AuthState`, `AuthStoreHook`, `AuthStorePersistApi`, `CreateAuthStoreOptions`, `CreateRefreshQueueOptions`, `CreateTempestAuthOptions`, `DecodedJWT`, `LazyWithRetryOptions`, `PreloadableLazy`, `RefreshQueueContext`, `SecureStorageOptions`, `SessionScope`, `TempestAuth`, `TempestSessionEnd`, `TempestSessionInput`, `TempestTokenResponse`
 
 ## `tempest-react-native-sdk/br`
 
@@ -216,7 +216,7 @@ CRUD-style data provider on top of the query client (`useList`, `useOne`...).
 
 **Import:** `import { ... } from 'tempest-react-native-sdk/data';`
 
-**Optional peers needed:** none besides the required ones.
+**Optional peers needed:** `expo-network`
 
 **Components and classes** (1): `TempestDataProvider`
 
@@ -322,7 +322,7 @@ Typed HTTP client, errors, retry, uploads and resumable uploads.
 
 **Constants** (7): `API_ERROR_MESSAGES`, `API_ERROR_OFFLINE_KEY`, `API_ERROR_VALIDATION_KEY`, `DEFAULT_API_ERROR_STRINGS`, `DEFAULT_CHUNK_SIZE`, `DEFAULT_CSRF_COOKIE_NAME`, `DEFAULT_CSRF_HEADER_NAME`
 
-**Types** (24): `ApiClient`, `ApiClientConfig`, `ApiClientLogger`, `ApiError`, `ApiErrorStrings`, `BuildApiUrlOptions`, `CsrfHeadersInput`, `CsrfOptions`, `DescribeApiErrorOptions`, `LocalUploadStorage`, `NativeUploadFile`, `PresignedPost`, `RequestAuthContext`, `ResumableUpload`, `ResumableUploadOptions`, `ResumableUploadProgress`, `ResumableUploadRecord`, `ResumableUploadResult`, `ResumableUploadState`, `ResumableUploadStorage`, `UploadKeyValueStore`, `UploadPresignedPostOptions`, `UploadProgressEvent`, `UploadWithProgressOptions`
+**Types** (26): `ApiClient`, `ApiClientConfig`, `ApiClientLogger`, `ApiError`, `ApiErrorStrings`, `BuildApiUrlOptions`, `CsrfHeadersInput`, `CsrfOptions`, `DescribeApiErrorOptions`, `LocalUploadStorage`, `NativeUploadFile`, `PresignedPost`, `RequestAuthContext`, `RequestOptions`, `ResumableUpload`, `ResumableUploadOptions`, `ResumableUploadProgress`, `ResumableUploadRecord`, `ResumableUploadResult`, `ResumableUploadState`, `ResumableUploadStorage`, `RetryOptions`, `UploadKeyValueStore`, `UploadPresignedPostOptions`, `UploadProgressEvent`, `UploadWithProgressOptions`
 
 ## `tempest-react-native-sdk/i18n`
 
@@ -448,7 +448,7 @@ OAuth callback (read params and exchange the code).
 
 **Functions** (2): `exchangeOAuthCallback`, `readOAuthCallbackParams`
 
-**Types** (14): `ExchangeOAuthCallbackOptions`, `GoogleClientId`, `GoogleSignInProps`, `GoogleSignInShape`, `GoogleSignInSize`, `GoogleSignInText`, `GoogleSignInTheme`, `OAuthCallbackErrorReason`, `OAuthCallbackParams`, `OAuthCredential`, `OAuthError`, `ReadOAuthCallbackOptions`, `UseOAuthCallbackOptions`, `UseOAuthCallbackResult`
+**Types** (16): `ExchangeOAuthCallbackOptions`, `GoogleClientId`, `GoogleSignInProps`, `GoogleSignInShape`, `GoogleSignInSize`, `GoogleSignInText`, `GoogleSignInTheme`, `OAuthCallbackErrorReason`, `OAuthCallbackParams`, `OAuthCredential`, `OAuthError`, `OAuthExchangeClient`, `OAuthExchangeRequest`, `ReadOAuthCallbackOptions`, `UseOAuthCallbackOptions`, `UseOAuthCallbackResult`
 
 ## `tempest-react-native-sdk/offline`
 
@@ -518,17 +518,17 @@ Built-in query client: `useQuery`, `useMutation`, pagination, keys.
 
 **Import:** `import { ... } from 'tempest-react-native-sdk/query';`
 
-**Optional peers needed:** none besides the required ones.
+**Optional peers needed:** `expo-network`
 
 **Components and classes** (3): `QueryClient`, `QueryClientProvider`, `QueryProvider`
 
 **Hooks** (5): `useCursorQuery`, `useMutation`, `usePaginatedQuery`, `useQuery`, `useQueryClient`
 
-**Functions** (11): `createQueryClient`, `createQueryKeys`, `emptyOffsetPage`, `hashKey`, `isCursorPage`, `isOffsetPage`, `keepPreviousData`, `matchesKey`, `removeById`, `shouldRetryQuery`, `upsertById`
+**Functions** (13): `createQueryClient`, `createQueryKeys`, `emptyOffsetPage`, `focusManager`, `hashKey`, `isCursorPage`, `isOffsetPage`, `keepPreviousData`, `matchesKey`, `onlineManager`, `removeById`, `shouldRetryQuery`, `upsertById`
 
 **Constants** (3): `CACHE_TIME`, `REFETCH_TIME`, `STALE_TIME`
 
-**Types** (27): `CursorPage`, `CursorParams`, `DefaultOptions`, `FetchQueryOptions`, `MutateOptions`, `MutationDefaults`, `OffsetPage`, `OffsetParams`, `PageFetchContext`, `QueryClientProviderProps`, `QueryDefaults`, `QueryFilters`, `QueryFunction`, `QueryFunctionContext`, `QueryKey`, `QueryKeys`, `QueryProviderProps`, `QueryState`, `RetryValue`, `UseCursorQueryOptions`, `UseCursorQueryResult`, `UseMutationOptions`, `UseMutationResult`, `UsePaginatedQueryOptions`, `UsePaginatedQueryResult`, `UseQueryOptions`, `UseQueryResult`
+**Types** (31): `CursorPage`, `CursorParams`, `DefaultOptions`, `FetchQueryOptions`, `FocusManager`, `ManagerEventSetup`, `MutateOptions`, `MutationDefaults`, `OffsetPage`, `OffsetParams`, `OnlineManager`, `PageFetchContext`, `QueryClientProviderProps`, `QueryDefaults`, `QueryFilters`, `QueryFunction`, `QueryFunctionContext`, `QueryKey`, `QueryKeys`, `QueryProviderProps`, `QueryState`, `RefetchTrigger`, `RetryValue`, `UseCursorQueryOptions`, `UseCursorQueryResult`, `UseMutationOptions`, `UseMutationResult`, `UsePaginatedQueryOptions`, `UsePaginatedQueryResult`, `UseQueryOptions`, `UseQueryResult`
 
 ## `tempest-react-native-sdk/router`
 
@@ -672,7 +672,7 @@ The design system: every visual component plus `useToast`.
 
 **Hooks** (3): `useModals`, `useOptionLabels`, `useToast`
 
-**Functions** (34): `activeNavKey`, `aiChatStrings`, `applyFilters`, `applyKanbanMove`, `authEmail`, `authPassword`, `buildBarListRows`, `createAuthFields`, `createAuthSchemas`, `describeFilter`, `encodeQR`, `estimatePasswordStrength`, `filtersFromSearchParams`, `filtersToQueryParams`, `filtersToSearchParams`, `forgotPasswordSchema`, `formatCell`, `isGenerating`, `lastAssistantId`, `loginSchema`, `matrixToPath`, `operatorsFor`, `receiptLabel`, `resetPasswordSchema`, `resolveDateRangePreset`, `resolveReceiptState`, `roleLabel`, `signUpSchema`, `tailSignature`, `toOptions`, `turnTime`, `visibleTurns`, `withAllOption`, `withEmptyOption`
+**Functions** (35): `activeNavKey`, `aiChatStrings`, `applyFilters`, `applyKanbanMove`, `authEmail`, `authObject`, `authPassword`, `buildBarListRows`, `createAuthFields`, `createAuthSchemas`, `describeFilter`, `encodeQR`, `estimatePasswordStrength`, `filtersFromSearchParams`, `filtersToQueryParams`, `filtersToSearchParams`, `forgotPasswordSchema`, `formatCell`, `isGenerating`, `lastAssistantId`, `loginSchema`, `matrixToPath`, `operatorsFor`, `receiptLabel`, `resetPasswordSchema`, `resolveDateRangePreset`, `resolveReceiptState`, `roleLabel`, `signUpSchema`, `tailSignature`, `toOptions`, `turnTime`, `visibleTurns`, `withAllOption`, `withEmptyOption`
 
 **Constants** (9): `ALL_OPTION_VALUE`, `DEFAULT_AUTH_FORM_LABELS`, `DEFAULT_GROUP_WINDOW_MS`, `FORGOT_PASSWORD_FIELDS`, `LOGIN_FIELDS`, `PRESET_LABEL_KEYS`, `RELATIVE_RANGE_PRESETS`, `RESET_PASSWORD_FIELDS`, `SIGN_UP_FIELDS`
 

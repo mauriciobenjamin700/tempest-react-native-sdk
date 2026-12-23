@@ -49,6 +49,7 @@ export {
   type CreateTempestAuthOptions,
   type TempestAuth,
   type TempestSessionEnd,
+  type TempestSessionInput,
   type TempestTokenResponse,
 } from './create-tempest-auth';
 export { SessionSupersededError, withSession, type SessionScope } from './with-session';

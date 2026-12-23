@@ -6,6 +6,8 @@ export {
   OAuthCallbackError,
   readOAuthCallbackParams,
   type ExchangeOAuthCallbackOptions,
+  type OAuthExchangeClient,
+  type OAuthExchangeRequest,
   type OAuthCallbackErrorReason,
   type OAuthCallbackParams,
   type ReadOAuthCallbackOptions,

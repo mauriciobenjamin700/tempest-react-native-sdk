@@ -22,8 +22,8 @@ npx expo install expo-secure-store expo-crypto
     O `tempest-react-sdk` guarda a sessão em `localStorage`/`sessionStorage` e aceita
     refresh por cookie (`withCredentials`). No Android/iOS não existe cookie jar de
     navegador nem aba: o token vai para o armazenamento seguro do sistema, o refresh token
-    viaja no **corpo** da requisição, e não há sincronização entre abas, `sessionKey()` nem
-    o motivo `"switch"`. Passkeys (`createPasskeyClient`, `usePasskey*`) não se aplicam no
+    viaja no **corpo** da requisição, e não há sincronização entre abas nem o motivo
+    `"switch"`. Passkeys (`createPasskeyClient`, `usePasskey*`) não se aplicam no
     nativo.
 
 ## Store — `createAuthStore<TUser>`
@@ -368,7 +368,9 @@ O retorno (`TempestAuth<TUser, TCredentials>`):
 | `logout()` | Encerra a sessão local e, com `logoutPath`, revoga no servidor. |
 | `refresh()` | Renova o access token (single-flight); resolve com o token novo. |
 | `restore()` | Tenta restaurar a sessão pelo refresh token gravado. |
+| `setSession({ token, refreshToken?, user? })` | Instala tokens obtidos fora do `login()` (OAuth, link mágico). Veja [`setSession()`](#sessao-vinda-de-fora-do-login-setsession). |
 | `getToken()` | Access token atual ou `null`. |
+| `sessionKey()` | Chave da sessão instalada (nova a cada login), ou `null`. |
 | `isSessionKnown()` | `false` enquanto um login, refresh ou restore está em voo. |
 
 `TCredentials` tem padrão `{ email: string; password: string }` e é o corpo enviado ao
@@ -558,6 +560,54 @@ mesma promise.
 | `"refresh-failed"` | O refresh falhou de forma definitiva (`4xx` fora `408`/`429`, resposta malformada) ou não havia refresh token. |
 | `"unauthorized"` | O `api` recebeu `401` na repetição com o token novo, com sessão instalada. |
 
+### Sessão vinda de fora do `login()` — `setSession()`
+
+Tokens que não saíram do `loginPath` — a troca de um callback OAuth, um link mágico, um
+cadastro que já devolve tokens — entram pelo `setSession`. Ele instala a sessão do mesmo
+jeito que o `login()`: grava o refresh token (ou apaga o anterior, quando não vem um),
+atualiza o store e avisa quem está inscrito nele.
+
+```tsx title="src/lib/sign-in-with-link.ts"
+import type { TempestTokenResponse } from 'tempest-react-native-sdk/auth';
+
+import { auth, type User } from '@/lib/auth';
+
+export async function signInWithMagicLink(linkToken: string): Promise<User | null> {
+  const tokens = await auth.api.post<TempestTokenResponse>('/api/auth/magic-link/redeem', {
+    body: { token: linkToken },
+    skipAuth: true,
+  });
+  return auth.setSession({ token: tokens.access_token, refreshToken: tokens.refresh_token });
+}
+```
+
+| Campo de `TempestSessionInput<TUser>` | Tipo | Descrição |
+| --- | --- | --- |
+| `token` | `string` | O access token. Vazio lança `InvalidAuthResponseError`. |
+| `refreshToken` | `string` | O refresh token, quando o fluxo emitiu um. Sem ele, o anterior é apagado. |
+| `user` | `TUser \| null` | O usuário. Omitido, vem do `mePath` (pelo `parseUser`, se houver); sem `mePath`, só o token é instalado. |
+
+- Resolve com o usuário instalado (ou `null`). Se o `mePath` falha, nada é instalado e a
+  promise rejeita.
+- A sessão nova ganha uma época nova: um refresh, restore ou login da sessão anterior que
+  ainda estava em voo **não** sobrescreve os tokens dela — rejeita com
+  `SessionSupersededError`.
+- Um `logout()` enquanto o usuário carrega faz o `setSession` rejeitar com
+  `SessionSupersededError`, sem instalar nada.
+
+### Chave da sessão — `sessionKey()`
+
+`sessionKey()` devolve uma chave da sessão instalada, ou `null` deslogado. Cada sessão
+(`login()`, `setSession()`, a restaurada na abertura do app) ganha uma chave nova, que se
+mantém nas rotações de token: ela identifica "este login", não "este token". Passe o
+próprio `auth` para o [`withSession`](#amarrar-uma-promise-a-sessao-withsession), ou use a
+chave para separar cache e uploads por sessão.
+
+!!! info "Diferença do web"
+    No web a chave (a *lineage* da sessão) é gravada, para que abas e recarregamentos
+    concordem. No nativo há um processo só: a chave vive em memória, e reabrir o app gera
+    outra.
+
 ### Sessão conhecida — `isSessionKnown()`
 
 `isSessionKnown()` é `false` enquanto um `login()`, `refresh()` ou `restore()` está em
@@ -606,7 +656,7 @@ termina, o resultado (ou erro) é descartado e a chamada rejeita com
 `SessionSupersededError`.
 
 ```tsx
-import { SessionSupersededError, withSession, type SessionScope } from 'tempest-react-native-sdk/auth';
+import { SessionSupersededError, withSession } from 'tempest-react-native-sdk/auth';
 
 import { auth } from '@/lib/auth';
 
@@ -615,11 +665,7 @@ interface Invoice {
   total: number;
 }
 
-const sessionScope: SessionScope = {
-  sessionKey: () => auth.useAuthStore.getState().user?.id ?? null,
-};
-
-export const loadInvoices = withSession(sessionScope, () => auth.api.get<Invoice[]>('/api/invoices'));
+export const loadInvoices = withSession(auth, () => auth.api.get<Invoice[]>('/api/invoices'));
 
 export async function refreshInvoices(onData: (rows: Invoice[]) => void): Promise<void> {
   try {
@@ -631,16 +677,12 @@ export async function refreshInvoices(onData: (rows: Invoice[]) => void): Promis
 }
 ```
 
-- `SessionScope` é qualquer objeto com `sessionKey(): string | null`. Aqui a chave é o id
-  do usuário do store.
+- O escopo é o próprio `auth`: o `sessionKey()` dele muda a cada login. Sem o preset,
+  passe qualquer `SessionScope` (um objeto com `sessionKey(): string | null`), como o id
+  do usuário de um `createAuthStore` seu.
 - Operação iniciada **deslogada** (`sessionKey()` devolve `null`) não é vigiada.
 - `SessionSupersededError` é um **abort**, não uma falha: ignore-o. O `ErrorState` de
   `/ui` já não renderiza nada para ele (compara pelo nome).
-
-!!! info "Diferença do web"
-    No web você passa o próprio `auth` como escopo (`auth.sessionKey()`). O preset nativo
-    ainda não expõe `sessionKey`, então monte o `SessionScope` com o que identifica a
-    conta — o id do usuário ou `getToken()`.
 
 ## Recapitulando
 
@@ -655,8 +697,10 @@ export async function refreshInvoices(onData: (rows: Invoice[]) => void): Promis
   que não desloga offline e `logout()` que espera o refresh em voo.
 - Refresh que falha por rede, timeout, `408`, `429` ou `5xx` mantém a sessão (a requisição
   rejeita com o `401` original); só uma recusa definitiva ou um `401` com o token novo desloga.
-- `withSession` + `SessionSupersededError` impedem resposta de uma conta cair na tela de
-  outra.
+- `setSession()` instala tokens de OAuth ou link mágico como o `login()`, e uma sessão
+  nova nunca é sobrescrita por um refresh da anterior.
+- `withSession(auth, fn)` + `SessionSupersededError` impedem resposta de uma conta cair na
+  tela de outra; `sessionKey()` muda a cada login.
 
 ### Veja também
 

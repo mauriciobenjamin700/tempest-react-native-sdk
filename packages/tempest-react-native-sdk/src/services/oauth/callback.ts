@@ -1,5 +1,3 @@
-import type { HttpClient } from '../../shared/utils/request';
-
 /** Why {@link readOAuthCallbackParams} refused a callback URL. */
 export type OAuthCallbackErrorReason = 'provider_error' | 'missing_state' | 'missing_code';
 
@@ -109,6 +107,35 @@ export function readOAuthCallbackParams(
   return { code, state };
 }
 
+/**
+ * The request {@link exchangeOAuthCallback} sends: the options both HTTP
+ * clients of the SDK understand.
+ */
+export interface OAuthExchangeRequest {
+  /** `code` and `state`, sent as query params. */
+  params: Record<string, string>;
+  /** Always `"include"`: the state cookie is half of the comparison. */
+  credentials: RequestCredentials;
+  /** Always `true`: the exchange is a public auth route. */
+  skipAuth: boolean;
+  /** Always `false`: a code redeems once. */
+  retry: false;
+  /** Aborts the exchange. */
+  signal?: AbortSignal;
+  /** Extra headers, such as a captured state cookie. */
+  headers?: Record<string, string>;
+}
+
+/**
+ * Any client with a `get(path, options)` that accepts
+ * {@link OAuthExchangeRequest}: the `ApiClient` of `createApiClient` (and so
+ * `createTempestAuth().api`) and the `HttpClient` of `createHttpClient` both
+ * satisfy it.
+ */
+export interface OAuthExchangeClient {
+  get<T>(path: string, options: OAuthExchangeRequest): Promise<T>;
+}
+
 /** Options for {@link exchangeOAuthCallback}. */
 export interface ExchangeOAuthCallbackOptions {
   /** Path the backend's auth router is mounted at. Default: `"/auth"`. */
@@ -134,8 +161,9 @@ export interface ExchangeOAuthCallbackOptions {
  *
  * Sent with `credentials: "include"` (the state cookie is the other half of the
  * comparison), `skipAuth` and `retry: false`, since a code redeems once.
- * Native divergence: takes the SDK's `HttpClient` (from `createHttpClient`)
- * instead of the web `ApiClient`.
+ * Takes any {@link OAuthExchangeClient}: the `ApiClient` (as on the web,
+ * including `createTempestAuth().api`) or the `HttpClient` of
+ * `createHttpClient`.
  *
  * Caveat on native: the state cookie only travels when it sits in React
  * Native's own cookie jar, i.e. when the login was started through the app's
@@ -145,14 +173,14 @@ export interface ExchangeOAuthCallbackOptions {
  * not sent, so the backend's state check fails. Start the flow from the app's
  * client, or pass the cookie yourself through `headers`.
  *
- * @param api - The HTTP client.
+ * @param api - The HTTP client (`ApiClient` or `HttpClient`).
  * @param provider - The provider key registered on the backend (e.g. `"google"`).
  * @param options - Router prefix, the redirect to read, abort signal.
  * @returns The backend's login response.
  * @throws {OAuthCallbackError} Before any request, on an invalid redirect.
  */
 export async function exchangeOAuthCallback<T>(
-  api: HttpClient,
+  api: OAuthExchangeClient,
   provider: string,
   options: ExchangeOAuthCallbackOptions = {}
 ): Promise<T> {
