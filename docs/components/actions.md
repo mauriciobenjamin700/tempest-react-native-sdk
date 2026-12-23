@@ -138,7 +138,9 @@ export function ExtendedFab() {
 
 !!! warning "FAB só com ícone precisa de nome"
     Sem `label`, o botão não tem texto para o leitor de tela. Passe sempre `aria-label`
-    (ou `accessibilityLabel`) descrevendo a ação.
+    (ou `accessibilityLabel`) descrevendo a ação. O nome é o `aria-label`, senão o
+    `accessibilityLabel`, senão o texto do `label`; sem nenhum deles, o FAB avisa com um
+    `console.warn` (uma vez por montagem, só em desenvolvimento).
 
 !!! tip "Variante Material no Android"
     `tempest-react-native-sdk/android` tem o `MaterialFloatingActionButton` (Material 3 via

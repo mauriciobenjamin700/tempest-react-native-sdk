@@ -108,6 +108,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - **Breaking:** `useModals`, `useI18n`, `useDataProvider`, `useUserPreferences`, `useFeatureFlag` / `useFlagValue`, `useQueryClient`, `useMaterialSnackbar` and a `ToggleGroupItem` outside a `ToggleGroup` throw `MissingProviderError` (with `hook` and `provider`) instead of a plain `Error`, keeping each message; it is still an `Error`. (#108)
 - `useMaterialYouColors` in `tempest-react-native-sdk/android` no longer throws off Android in development: it returns `{ colors: null, isDynamic: false }` on every platform but Android, like `useMaterialYouThemeOverrides` returns `undefined`. (#108)
 - `Label` (and the `required` asterisk of every field) and `ContextMenu` in `tempest-react-native-sdk/ui` follow the app language: the asterisk name, the `longpress` action label and the menu name come from the new `tempest.label.required`, `tempest.contextMenu.open` and `tempest.contextMenu.label` component tables, with the new `requiredLabel` / `locale` props on `Label` and `openLabel` / `menuLabel` / `locale` on `ContextMenu`. (#108)
+- `FloatingActionButton` in `tempest-react-native-sdk/ui` takes its accessible name from `aria-label`, else `accessibilityLabel`, else the text of `label`, and logs a `console.warn` once per mount in development when an icon-only FAB has none, like `MaterialFloatingActionButton`. (#108)
 
 ### Deprecated
 
