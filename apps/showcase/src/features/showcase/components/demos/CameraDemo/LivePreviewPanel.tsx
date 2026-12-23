@@ -70,7 +70,7 @@ export function LivePreviewPanel() {
       <View style={styles.statusRow}>
         <Button size="sm" label="Tirar foto do preview" onPress={() => void takePicture()} />
         {flash !== 'off' ? (
-          <Badge label="Medidor pausado (flash)" tone="neutral" />
+          <Badge label="Medidor pausado (flash)" variant="neutral" />
         ) : light ? (
           <Badge
             label={`${light.isLow ? 'Pouca luz' : 'Luz ok'} · ~${Math.round(light.lux)} lx (EV ${light.ev.toFixed(1)})`}
@@ -95,7 +95,7 @@ export function LivePreviewPanel() {
         </View>
       ) : null}
       {lastBarcode ? (
-        <Badge label={`QR (${lastBarcode.type}): ${lastBarcode.data}`} tone="success" />
+        <Badge label={`QR (${lastBarcode.type}): ${lastBarcode.data}`} variant="success" />
       ) : null}
     </>
   );

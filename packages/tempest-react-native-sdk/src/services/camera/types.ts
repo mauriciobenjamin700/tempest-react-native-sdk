@@ -26,7 +26,19 @@ export interface CameraAdapter {
   getPermissionStatus(): Promise<CameraPermissionStatus>;
   requestPermission(): Promise<CameraPermissionStatus>;
   openSettings(): Promise<void>;
+  /**
+   * Take a photo; `null` when the user cancels.
+   *
+   * @throws {CameraCaptureError} With `code` `unavailable`, `permission` or
+   *   `permission-blocked` in the built-in adapters.
+   */
   capturePhoto(options?: CameraCaptureOptions): Promise<CapturedMedia | null>;
+  /**
+   * Pick an image from the library; `null` when the user cancels.
+   *
+   * @throws {CameraCaptureError} With `code` `unavailable`, `permission` or
+   *   `permission-blocked` in the built-in adapters.
+   */
   pickFromLibrary?(
     options?: CameraCaptureOptions
   ): Promise<CapturedMedia | null>;

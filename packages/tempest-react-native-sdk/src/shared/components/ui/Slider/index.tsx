@@ -14,7 +14,8 @@ import { createStyles, SLIDER_THUMB_SIZE } from './styles.module';
  *
  * Platform divergences: `className` becomes `style` (plus `testID`); there is
  * no `<input>`, so the thumb is a `View` with `accessibilityRole="adjustable"`.
- * The web SDK has no `marks` prop, so none is offered here.
+ * The web SDK has no `marks` prop, so none is offered here. `required` and
+ * `error` are native additions shared with `Select` and the other fields.
  */
 export type SliderProps = {
   /** Current value (controlled, like the web SDK). */
@@ -31,6 +32,10 @@ export type SliderProps = {
   label?: string;
   /** Muted hint under the track. */
   helperText?: string;
+  /** Error under the track: replaces `helperText`, tints the label and is the thumb's accessibility hint. */
+  error?: string;
+  /** Appends the required asterisk to the label. */
+  required?: boolean;
   /** Disables touch, keys and accessibility actions, and dims the field. */
   disabled?: boolean;
   /** Formatter for the value badge and the announced value. Defaults to the raw number. */
@@ -65,6 +70,8 @@ export function Slider({
   step = 1,
   label,
   helperText,
+  error,
+  required,
   disabled = false,
   formatValue,
   'aria-label': ariaLabel,
@@ -95,6 +102,8 @@ export function Slider({
       label={label}
       valueText={valueText}
       helperText={helperText}
+      error={error}
+      required={required}
       style={style}
       testID={testID}>
       <GestureDetector gesture={track.gesture} touchAction="pan-y">
@@ -106,6 +115,7 @@ export function Slider({
             value,
             scale,
             valueText,
+            hint: error ?? helperText,
             disabled,
             onAdjust: commit,
           })}>

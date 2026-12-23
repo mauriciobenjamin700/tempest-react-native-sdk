@@ -63,7 +63,7 @@ export function FormControlsDemo() {
           required={required}
           error={errorMessage}
           helperText="Usado para notificações do workspace."
-          editable={!disabled}
+          disabled={disabled}
         />
 
         <Divider spacing="none" />

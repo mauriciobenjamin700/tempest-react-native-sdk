@@ -282,3 +282,41 @@ describe('BottomSheet i18n', () => {
     expect(button('Dispensar')).toBeTruthy();
   });
 });
+
+describe('BottomSheet open and dialog semantics', () => {
+  it('opens with open, like Modal and Drawer', async () => {
+    await render(
+      <BottomSheet open title="Filtros" onClose={jest.fn()}>
+        <Text>Corpo</Text>
+      </BottomSheet>
+    );
+    expect(screen.getByText('Corpo')).toBeTruthy();
+  });
+
+  it('lets open win over the deprecated visible', async () => {
+    await render(
+      <BottomSheet open={false} visible title="Filtros" onClose={jest.fn()}>
+        <Text>Corpo</Text>
+      </BottomSheet>
+    );
+    expect(screen.queryByText('Corpo')).toBeNull();
+  });
+
+  it('marks the sheet as a modal dialog named by the title or aria-label', async () => {
+    await render(
+      <BottomSheet open title="Filtros" onClose={jest.fn()} testID="sheet">
+        <Text>Corpo</Text>
+      </BottomSheet>
+    );
+    const sheet = screen.getByTestId('sheet');
+    expect(sheet.props.role).toBe('dialog');
+    expect(sheet.props['aria-modal']).toBe(true);
+    expect(sheet.props['aria-label']).toBe('Filtros');
+    await render(
+      <BottomSheet open aria-label="Opções" onClose={jest.fn()} testID="sheet">
+        <Text>Corpo</Text>
+      </BottomSheet>
+    );
+    expect(screen.getByTestId('sheet').props['aria-label']).toBe('Opções');
+  });
+});

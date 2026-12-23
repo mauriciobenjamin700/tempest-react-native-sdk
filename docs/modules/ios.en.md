@@ -46,8 +46,11 @@ Every API in this subpath follows the same rule, described in
 - on **iOS**, it works;
 - on **another platform, in development** (`__DEV__`), it throws an `Error` naming the
   component and hinting where to guard the call;
-- on **another platform, in production**, the component renders `null` and
-  `triggerHaptic` does nothing. The app does not crash.
+- on **another platform, in production**, the component renders `null`. The app does not
+  crash.
+
+The exception is `triggerHaptic`: off iOS it does nothing **in development too**, so a
+shared `onPress` can call it without `Platform.OS`.
 
 Guard the usage with `Platform.OS` or with `.ios.tsx` files:
 
@@ -76,6 +79,22 @@ export function DueDateField() {
 
 Every component follows the `AppProviders` theme: light/dark and the color (`ThemeColor`)
 and radius (`ThemeRadius`) tokens.
+
+### `assertIOSPlatform`
+
+The same check as `/android`'s `assertAndroidPlatform`, for your own iOS-only hooks and
+functions:
+
+```tsx title="src/hooks/useIOSOnlyThing.ts"
+import { assertIOSPlatform } from 'tempest-react-native-sdk/ios';
+
+export function useIOSOnlyThing(): boolean {
+  return assertIOSPlatform('useIOSOnlyThing');
+}
+```
+
+`assertIOSPlatform(symbol: string): boolean` returns `true` on iOS, throws an `Error` in
+`__DEV__` on other platforms and returns `false` in production.
 
 ## `GlassSurface`
 
@@ -276,10 +295,10 @@ export function HapticCatalog() {
     camera or dictation is active. `triggerHaptic` swallows any failure: a haptic never
     breaks the action that triggered it, and you need no `try/catch` around it.
 
-!!! warning "iOS only"
-    Outside iOS, `triggerHaptic` throws in `__DEV__` and does nothing in production. Android
-    haptics use other constants (`expo-haptics`' `performAndroidHapticsAsync`), which have no
-    counterpart here.
+!!! info "Off iOS"
+    Off iOS, `triggerHaptic` resolves without doing anything, in development and production
+    alike, so it can live in a shared handler. Android haptics use other constants
+    (`expo-haptics`' `performAndroidHapticsAsync`), which have no counterpart here.
 
 ## `Switch`
 
@@ -644,7 +663,7 @@ export function DetailsSheet() {
           {body}
         </NativeSheet>
       ) : (
-        <BottomSheet visible={visible} onClose={close} title="Order #42">
+        <BottomSheet open={visible} onClose={close} title="Order #42">
           {body}
         </BottomSheet>
       )}

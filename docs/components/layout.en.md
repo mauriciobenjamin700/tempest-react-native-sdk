@@ -137,7 +137,7 @@ export function TeamHeader() {
   return (
     <SectionHeader
       level={2}
-      eyebrow={<Badge label="Beta" tone="accent" />}
+      eyebrow={<Badge label="Beta" variant="primary" />}
       title="Team"
       description="Who has access to this project"
       actions={<Button label="Invite" size="sm" variant="secondary" />}
@@ -259,6 +259,10 @@ export function StatsGrid() {
 | `columns` | `ResponsiveValue<number \| string>` | `2` | Number of columns or a template (`'1fr 2fr'`, `'repeat(auto-fill, minmax(160px, 1fr))'`). |
 | `gap` | `ResponsiveValue<number \| string>` | `4` (16dp) | Same rule as `Stack`. |
 
+!!! note "Why `Stack` uses `2` and `Grid` uses `4`"
+    Those are the web defaults (`Stack` `gap = 2`, `Grid` `gap = 4`): a stack groups items
+    that belong together, a grid spaces cards apart. Pass `gap` to match them.
+
 !!! info "Difference from web"
     Each item takes one cell (no `span`). A template string is approximated with flex
     weights; `repeat(auto-fill | auto-fit, minmax(Npx, 1fr))` is resolved against the
@@ -271,9 +275,11 @@ export function StatsGrid() {
 
 ## `Divider`
 
-A horizontal separator line, with vertical spacing set by `spacing`.
+A separator line: horizontal between blocks (with vertical spacing set by `spacing`) or
+vertical between the items of a row. With `label`, the line splits around the text.
 
 ```tsx
+import { View } from 'react-native';
 import { Divider, ThemedText } from 'tempest-react-native-sdk/ui';
 
 export function Sections() {
@@ -282,6 +288,13 @@ export function Sections() {
       <ThemedText>Personal details</ThemedText>
       <Divider spacing="lg" />
       <ThemedText>Address</ThemedText>
+      <Divider label="or" />
+      <Divider variant="dashed" label="Optional" align="start" />
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <ThemedText>Edit</ThemedText>
+        <Divider orientation="vertical" spacing="sm" />
+        <ThemedText>Delete</ThemedText>
+      </View>
     </>
   );
 }
@@ -289,13 +302,20 @@ export function Sections() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `spacing` | `'none' \| 'sm' \| 'md' \| 'lg'` | `'md'` | Vertical margin. |
-| `style` | `StyleProp<ViewStyle>` | — | Line style. |
+| `orientation` | `'horizontal' \| 'vertical'` | `'horizontal'` | Direction. A vertical line stretches to the row height. |
+| `variant` | `'solid' \| 'dashed'` | `'solid'` | Line style; `dashed` uses `borderStrong`. |
+| `label` | `ReactNode` | — | Text or node between two lines (horizontal only). |
+| `align` | `'start' \| 'center' \| 'end'` | `'center'` | Where `label` sits. |
+| `spacing` | `'none' \| 'sm' \| 'md' \| 'lg'` | `'md'` | Margin on both sides of the line (vertical when horizontal, and vice versa). |
+| `style` | `StyleProp<ViewStyle>` | — | Line style (the container's, with `label`). |
+| `testID` | `string` | — | Test ID. |
+
+Accessibility: `role="separator"` with `aria-orientation`, which react-native-web renders as
+a real separator. On iOS and Android the line takes no focus, so screen readers skip it; a
+`label` is read as text.
 
 !!! info "Difference from web"
-    The native `Divider` is horizontal and solid only: the web `orientation`, `variant`
-    (`dashed`/`dotted`), `label` and `align` do not exist. For a vertical separator, use a
-    `View` with `width: StyleSheet.hairlineWidth`.
+    Same API as the web, plus `spacing`. There is no `dotted`.
 
 ## `Spacer`
 
@@ -431,8 +451,10 @@ export function ResponsiveNav() {
 | `below` | `Breakpoint` | Width `<` the breakpoint. |
 | `only` | `Breakpoint \| Breakpoint[]` | Only on these breakpoints; wins over `above`/`below`. |
 
-`Breakpoint` is `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'`. To read the width in code,
-use `useBreakpoint` from `tempest-react-native-sdk/hooks`.
+`Breakpoint` is `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'`, exported from `/ui` (and
+`/hooks`). To read the width in code, use `useBreakpoint` from
+`tempest-react-native-sdk/hooks`: it is the same implementation `Show`, `Hide`, `Stack` and
+`Grid` read, so everything switches at the same width.
 
 !!! tip "Hiding means unmounting"
     `Show`/`Hide` **unmount** their children; they do not hide them with a style. Inner
@@ -471,12 +493,13 @@ export default function TabsLayout() {
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
 | `tabs` | `AppTabItem[]` | — | `name` (route in the group), `href`, `label`, `renderIcon({ color, size, focused })`. |
-| `brandName` | `string` | `'Tempest SDK'` | **Web only**: brand in the header on wide windows. |
+| `brandName` | `string` | — | **Web only**: brand in the header on wide windows; without it the header shows no brand. |
 | `webHeaderRight` | `ReactNode` | — | **Web only**: actions at the end of the header. |
 
-!!! warning "Always pass `brandName`"
-    On web, without `brandName`, the header shows `'Tempest SDK'`. On Android and iOS both
-    web props are ignored, so the same `_layout.tsx` serves every platform.
+!!! info "Web-only props"
+    On web, without `brandName`, the header starts straight with the tabs (up to the
+    previous release it showed `'Tempest SDK'`). On Android and iOS both web props are
+    ignored, so the same `_layout.tsx` serves every platform.
 
 !!! info "The `BottomNavigation` equivalent"
     `AppTabs` is the native equivalent of the web `BottomNavigation`, but it is a
@@ -567,5 +590,5 @@ export default function RootLayout() {
 - `Container`, `Stack`, `Grid`, `Spacer`, `Center` and `AspectRatio` are the primitives; a
   numeric `gap` counts 4dp steps and `ResponsiveValue` changes a value per device.
 - `SafeArea`, `Show` and `Hide` handle insets and breakpoints.
-- `/layouts` brings `AppTabs` (route tabs, pass `brandName`), `ScreenLayout` and
+- `/layouts` brings `AppTabs` (route tabs, with an optional web `brandName`), `ScreenLayout` and
   `BootScreen`.

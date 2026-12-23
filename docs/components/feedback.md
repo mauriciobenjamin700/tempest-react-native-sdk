@@ -148,11 +148,12 @@ import { Badge, Stack } from 'tempest-react-native-sdk/ui';
 export function Selos() {
   return (
     <Stack direction="horizontal" gap={2} wrap>
-      <Badge label="Rascunho" />
-      <Badge label="Pago" tone="success" />
-      <Badge label="Novo" tone="accent" />
-      <Badge label="Pendente" tone="warning" />
-      <Badge label="Atrasado" tone="danger" />
+      <Badge>Rascunho</Badge>
+      <Badge variant="success" dot>Pago</Badge>
+      <Badge variant="primary">Novo</Badge>
+      <Badge variant="warning" appearance="outline">Pendente</Badge>
+      <Badge variant="danger" appearance="solid">Atrasado</Badge>
+      <Badge variant="info" shape="square" size="sm">Beta</Badge>
     </Stack>
   );
 }
@@ -160,14 +161,21 @@ export function Selos() {
 
 | Prop | Tipo | Default | Descrição |
 | --- | --- | --- | --- |
-| `label` | `string` | — | Texto do selo (obrigatório). |
-| `tone` | `'neutral' \| 'accent' \| 'success' \| 'warning' \| 'danger'` | `'neutral'` | Cor do selo. |
+| `children` | `ReactNode` | — | Conteúdo do selo; texto vira `Text`. |
+| `label` | `string` | — | Mesmo que `children` (nome nativo original); `children` vence. |
+| `variant` | `'neutral' \| 'primary' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `'neutral'` | Tom do selo. |
+| `appearance` | `'soft' \| 'solid' \| 'outline'` | `'soft'` | Fundo tingido, preenchido ou só borda. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Padding e corpo do texto. |
+| `shape` | `'pill' \| 'square'` | `'pill'` | Cantos totalmente ou levemente arredondados. |
+| `dot` | `boolean` | `false` | Ponto de status antes do texto, na cor do tom (escondido do leitor de tela). |
+| `tone` | `BadgeTone` | — | **Obsoleto**: use `variant`. Aceita os mesmos tons e `'accent'` (= `'primary'`). |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. |
+| `testID` | `string` | — | ID de teste. |
 
-!!! info "Diferença do web"
-    O `Badge` nativo é mais enxuto: o texto vai em `label` (não em `children`) e a cor em
-    `tone` (não em `variant`). Ainda não existem `appearance`, `shape`, `size` nem `dot`.
-    O tom de destaque se chama `accent`, não `primary`.
+!!! info "Nomes do web"
+    Mesma API do `Badge` do web (`children`, `variant`, `appearance`, `size`, `shape`,
+    `dot`). `label` e `tone` são os nomes nativos antigos e seguem funcionando; o tom
+    `accent` virou `primary`, como em `Tag` e `Progress`.
 
 ## `Stat`
 
@@ -382,7 +390,7 @@ A consulta **funcionou** e não há nada: sem pedidos ainda, busca sem resultado
 uma saída (criar o primeiro item, limpar filtros).
 
 ```tsx
-import { EmptyState, Icon } from 'tempest-react-native-sdk/ui';
+import { Button, EmptyState, Icon } from 'tempest-react-native-sdk/ui';
 
 export function SemPedidos({ onCreate }: { onCreate: () => void }) {
   return (
@@ -390,8 +398,7 @@ export function SemPedidos({ onCreate }: { onCreate: () => void }) {
       icon={<Icon name="inbox" size={32} />}
       title="Nenhum pedido"
       description="Quando seus clientes fizerem pedidos, eles aparecem aqui."
-      actionLabel="Novo pedido"
-      onAction={onCreate}
+      action={<Button label="Novo pedido" onPress={onCreate} />}
     />
   );
 }
@@ -399,17 +406,17 @@ export function SemPedidos({ onCreate }: { onCreate: () => void }) {
 
 | Prop | Tipo | Default | Descrição |
 | --- | --- | --- | --- |
-| `title` | `string` | — | Título (obrigatório). |
-| `description` | `string` | — | Texto de apoio. |
+| `title` | `ReactNode` | — | Título (obrigatório); texto vira título. |
+| `description` | `ReactNode` | — | Texto de apoio. |
 | `icon` | `ReactNode` | — | Ilustração ou ícone acima do título. |
-| `actionLabel` | `string` | — | Rótulo do botão de ação. |
-| `onAction` | `() => void` | — | Ação do botão. |
+| `action` | `ReactNode` | — | Chamada para ação, como no web (um `Button`, um link...). Vence o par abaixo. |
+| `actionLabel` | `string` | — | Atalho nativo: rótulo de um `Button` primário montado para você. |
+| `onAction` | `() => void` | — | Ação desse botão; ele só aparece com `actionLabel` **e** `onAction`. |
 | `style` | `StyleProp<ViewStyle>` | — | Estilo do contêiner. |
 
 !!! info "Diferença do web"
-    No web, `action` recebe qualquer nó. No nativo o botão é montado para você a partir de
-    `actionLabel` + `onAction` (um `Button` primário) e só aparece quando os **dois** são
-    passados.
+    `action` aceita qualquer nó, como no web. O par `actionLabel` + `onAction` é um atalho
+    nativo que monta o `Button` primário.
 
 !!! tip "Estado vazio não é estado de erro"
     `EmptyState` é para "funcionou e não há nada" — a ação cria o primeiro registro.

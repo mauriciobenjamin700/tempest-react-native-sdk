@@ -99,7 +99,7 @@ export function NotificationCenter({
             {heading}
             {heading !== null && unreadCount > 0 ? (
               <View accessible accessibilityLabel={text.t('tempest.notifications.unread', { count: unreadCount })}>
-                <Badge label={String(unreadCount)} tone="accent" />
+                <Badge label={String(unreadCount)} variant="primary" />
               </View>
             ) : null}
           </View>

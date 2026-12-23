@@ -79,7 +79,7 @@ Na tela de login, diz para onde voltar depois de entrar. Lê o parâmetro `from`
 qualquer outra coisa (ausente, URL absoluta, `//host`, `javascript:`) vira o `fallback`.
 
 ```tsx title="src/app/login.tsx"
-import { router, type Href } from 'expo-router';
+import { router } from 'expo-router';
 
 import { useReturnTo } from 'tempest-react-native-sdk/router';
 import { Button, Page } from 'tempest-react-native-sdk/ui';
@@ -97,7 +97,7 @@ export default function LoginScreen() {
         label="Entrar"
         onPress={async () => {
           await signIn();
-          router.replace(returnTo as Href);
+          router.replace(returnTo);
         }}
       />
     </Page>
@@ -110,7 +110,10 @@ export default function LoginScreen() {
 | `fallback` | `string` | `'/'` | Destino quando não há `from` válido. |
 
 Retorna uma `string` que começa com uma única `/` e não tem caractere de controle nem
-barra invertida, segura para passar ao `router.replace`.
+barra invertida, segura para passar ao `router.replace`. O tipo é `Href & string`: `string`
+sem *typed routes* e as rotas do app com elas ligadas, então vai direto ao `router.replace`
+sem `as Href`. É um *cast*, como o `redirectTo` do `RouteGuard`: o hook garante que o
+caminho é interno, não que ele é uma das suas rotas.
 
 !!! tip "Por que validar"
     Sem a checagem, `/login?from=https://site-malicioso.example` faria o app abrir uma URL

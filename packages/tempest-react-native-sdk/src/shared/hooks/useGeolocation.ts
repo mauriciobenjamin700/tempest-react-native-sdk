@@ -1,5 +1,13 @@
 import { useEffect, useState } from 'react';
-import * as Location from 'expo-location';
+import type * as Location from 'expo-location';
+
+import { locationModule } from '../../services/geo/location-runtime';
+import {
+  type GeolocationErrorCode,
+  POSITION_PERMISSION_DENIED,
+  POSITION_TIMEOUT,
+  POSITION_UNAVAILABLE,
+} from '../../services/geo/position-error';
 
 /** Position fields, mirroring the web `GeolocationCoordinates`. */
 export interface GeolocationCoords {
@@ -15,8 +23,12 @@ export interface GeolocationCoords {
 
 /** Error with the web `GeolocationPositionError` codes. */
 export interface GeolocationError {
-  /** `1` permission denied, `2` position unavailable, `3` timeout. */
-  code: 1 | 2 | 3;
+  /**
+   * {@link POSITION_PERMISSION_DENIED} (`1`), {@link POSITION_UNAVAILABLE}
+   * (`2`, also when `expo-location` is not installed) or
+   * {@link POSITION_TIMEOUT} (`3`). Same type as `PositionTrackerError.code`.
+   */
+  code: GeolocationErrorCode;
   message: string;
 }
 
@@ -34,7 +46,7 @@ export interface UseGeolocationOptions {
   enableHighAccuracy?: boolean;
   /** Accept a cached position up to this old (ms) for the one-shot read. */
   maximumAge?: number;
-  /** Give up the one-shot read after this many ms (error code `3`). */
+  /** Give up the one-shot read after this many ms ({@link POSITION_TIMEOUT}). */
   timeout?: number;
   /** Watch the position instead of reading it once. `false` by default. */
   watch?: boolean;
@@ -53,7 +65,10 @@ function toState(location: Location.LocationObject): GeolocationState {
   };
 }
 
-function toError(error: unknown, code: 1 | 2 | 3 = 2): GeolocationError {
+function toError(
+  error: unknown,
+  code: GeolocationErrorCode = POSITION_UNAVAILABLE
+): GeolocationError {
   return { code, message: error instanceof Error ? error.message : String(error) };
 }
 
@@ -77,6 +92,7 @@ function withTimeout<T>(promise: Promise<T>, timeout: number | undefined): Promi
 class GeolocationTimeout extends Error {
   constructor() {
     super('Timed out while reading the position.');
+    this.name = 'GeolocationTimeout';
   }
 }
 
@@ -88,10 +104,13 @@ class GeolocationTimeout extends Error {
  *
  * - The browser prompts implicitly; here the hook calls
  *   `requestForegroundPermissionsAsync` first, and a refusal is reported as
- *   error code `1`.
+ *   {@link POSITION_PERMISSION_DENIED}.
+ * - `expo-location` is loaded when the hook first reads, not when `/geo` is
+ *   imported; without it the hook reports {@link POSITION_UNAVAILABLE} with a
+ *   message naming the install command.
  * - `enableHighAccuracy` maps to `Accuracy.High` (else `Balanced`);
  *   `maximumAge` tries `getLastKnownPositionAsync({ maxAge })` before a fresh
- *   read; `timeout` bounds the one-shot read (code `3`).
+ *   read; `timeout` bounds the one-shot read ({@link POSITION_TIMEOUT}).
  * - Watching uses `watchPositionAsync`, which only delivers updates while the
  *   app is in the foreground.
  * - `coords.accuracy` may be `null` (native APIs can omit it).
@@ -111,7 +130,6 @@ export function useGeolocation(options: UseGeolocationOptions = {}): Geolocation
   useEffect(() => {
     let cancelled = false;
     let subscription: Location.LocationSubscription | null = null;
-    const accuracy = enableHighAccuracy ? Location.Accuracy.High : Location.Accuracy.Balanced;
     const fail = (error: GeolocationError) => {
       if (!cancelled) setState((prev) => ({ ...prev, loading: false, error }));
     };
@@ -125,14 +143,18 @@ export function useGeolocation(options: UseGeolocationOptions = {}): Geolocation
         return;
       }
       try {
-        const permission = await Location.requestForegroundPermissionsAsync();
+        const expoLocation = locationModule();
+        const accuracy = enableHighAccuracy
+          ? expoLocation.Accuracy.High
+          : expoLocation.Accuracy.Balanced;
+        const permission = await expoLocation.requestForegroundPermissionsAsync();
         if (!permission?.granted) {
-          fail({ code: 1, message: 'Location permission denied.' });
+          fail({ code: POSITION_PERMISSION_DENIED, message: 'Location permission denied.' });
           return;
         }
         if (watch) {
-          const watcher = await Location.watchPositionAsync({ accuracy }, succeed, (message) =>
-            fail({ code: 2, message })
+          const watcher = await expoLocation.watchPositionAsync({ accuracy }, succeed, (message) =>
+            fail({ code: POSITION_UNAVAILABLE, message })
           );
           if (cancelled) watcher?.remove();
           else subscription = watcher;
@@ -140,13 +162,16 @@ export function useGeolocation(options: UseGeolocationOptions = {}): Geolocation
         }
         const cached =
           maximumAge !== undefined && maximumAge > 0
-            ? await Location.getLastKnownPositionAsync({ maxAge: maximumAge })
+            ? await expoLocation.getLastKnownPositionAsync({ maxAge: maximumAge })
             : null;
         succeed(
-          cached ?? (await withTimeout(Location.getCurrentPositionAsync({ accuracy }), timeout))
+          cached ??
+            (await withTimeout(expoLocation.getCurrentPositionAsync({ accuracy }), timeout))
         );
       } catch (error) {
-        fail(toError(error, error instanceof GeolocationTimeout ? 3 : 2));
+        fail(
+          toError(error, error instanceof GeolocationTimeout ? POSITION_TIMEOUT : POSITION_UNAVAILABLE)
+        );
       }
     };
 

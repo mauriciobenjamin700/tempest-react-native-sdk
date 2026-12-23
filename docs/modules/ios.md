@@ -46,8 +46,10 @@ Toda API deste subpath segue a mesma regra, descrita em
 - no **iOS**, funciona;
 - em **outra plataforma, em desenvolvimento** (`__DEV__`), lança um `Error` com o nome do
   componente e a dica de onde guardar a chamada;
-- em **outra plataforma, em produção**, o componente renderiza `null` e `triggerHaptic`
-  não faz nada. O app não cai.
+- em **outra plataforma, em produção**, o componente renderiza `null`. O app não cai.
+
+A exceção é o `triggerHaptic`: fora do iOS ele não faz nada **também em desenvolvimento**,
+para que um `onPress` compartilhado possa chamá-lo sem `Platform.OS`.
 
 Guarde o uso com `Platform.OS` ou com arquivos `.ios.tsx`:
 
@@ -76,6 +78,22 @@ export function DueDateField() {
 
 Todos os componentes seguem o tema do `AppProviders`: claro/escuro e os tokens de cor
 (`ThemeColor`) e de raio (`ThemeRadius`).
+
+### `assertIOSPlatform`
+
+A mesma checagem do `assertAndroidPlatform` de `/android`, para os seus hooks e funções
+só-iOS:
+
+```tsx title="src/hooks/useIOSOnlyThing.ts"
+import { assertIOSPlatform } from 'tempest-react-native-sdk/ios';
+
+export function useIOSOnlyThing(): boolean {
+  return assertIOSPlatform('useIOSOnlyThing');
+}
+```
+
+`assertIOSPlatform(symbol: string): boolean` devolve `true` no iOS, lança um `Error` em
+`__DEV__` nas outras plataformas e devolve `false` em produção.
 
 ## `GlassSurface`
 
@@ -277,10 +295,10 @@ export function HapticCatalog() {
     ou com a câmera ou o ditado ativos. `triggerHaptic` engole qualquer falha: o haptic nunca
     quebra a ação que o disparou, e você não precisa de `try/catch` em volta dele.
 
-!!! warning "Só iOS"
-    Fora do iOS, `triggerHaptic` lança em `__DEV__` e não faz nada em produção. No Android
-    os haptics usam outras constantes (`performAndroidHapticsAsync` do `expo-haptics`), que
-    não têm equivalente aqui.
+!!! info "Fora do iOS"
+    Fora do iOS, `triggerHaptic` resolve sem fazer nada, em desenvolvimento e em produção,
+    então pode ficar num handler compartilhado. No Android os haptics usam outras
+    constantes (`performAndroidHapticsAsync` do `expo-haptics`), que não têm equivalente aqui.
 
 ## `Switch`
 
@@ -645,7 +663,7 @@ export function DetailsSheet() {
           {body}
         </NativeSheet>
       ) : (
-        <BottomSheet visible={visible} onClose={close} title="Pedido #42">
+        <BottomSheet open={visible} onClose={close} title="Pedido #42">
           {body}
         </BottomSheet>
       )}

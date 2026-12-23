@@ -24,6 +24,7 @@ jest.mock('../../onnx/runtime', () => ({
 }));
 
 jest.mock('../cache', () => ({
+  cacheOptionsFor: jest.requireActual('../cache').cacheOptionsFor,
   fetchModelBytes: (...args: unknown[]) => mockFetchBytes(...args),
 }));
 

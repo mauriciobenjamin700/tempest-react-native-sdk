@@ -6,6 +6,7 @@ import {
   Avatar,
   type AvatarSize,
   Badge,
+  Button,
   Divider,
   EmptyState,
   ExternalLink,
@@ -31,12 +32,15 @@ export function DisplayDemo() {
         Tamanho do Avatar
       </ThemedText>
       <SegmentedControl
+        aria-label="Tamanho do Avatar"
         value={avatarSize}
         onChange={setAvatarSize}
         options={[
+          { value: 'xs', label: 'XS' },
           { value: 'sm', label: 'SM' },
           { value: 'md', label: 'MD' },
           { value: 'lg', label: 'LG' },
+          { value: 'xl', label: 'XL' },
         ]}
       />
     </View>
@@ -47,13 +51,18 @@ export function DisplayDemo() {
       <View style={styles.stack}>
         <View style={styles.avatarRow}>
           <View style={styles.avatarItem}>
-            <Avatar name="Hermeson Silva" size={avatarSize} />
+            <Avatar name="Hermeson Silva" size={avatarSize} status="online" />
             <ThemedText type="caption" themeColor="textMuted">
               2 iniciais
             </ThemedText>
           </View>
           <View style={styles.avatarItem}>
-            <Avatar name="Tempest" size={avatarSize} />
+            <Avatar
+              name="Tempest"
+              size={avatarSize}
+              status="busy"
+              onPress={() => setEmptyActions((c) => c + 1)}
+            />
             <ThemedText type="caption" themeColor="textMuted">
               1 inicial
             </ThemedText>
@@ -89,14 +98,19 @@ export function DisplayDemo() {
           </ExternalLink>
         </View>
 
-        <Divider spacing="none" />
+        <Divider label="ou" />
+        <View style={styles.linkRow}>
+          <ThemedText type="small">Editar</ThemedText>
+          <Divider orientation="vertical" spacing="sm" variant="dashed" />
+          <ThemedText type="small">Excluir</ThemedText>
+        </View>
+        <Divider variant="dashed" label="EmptyState" align="start" spacing="none" />
 
         <EmptyState
-          icon={<Badge label={`Ações: ${emptyActions}`} tone="accent" />}
+          icon={<Badge label={`Ações: ${emptyActions}`} variant="primary" />}
           title="Nenhum registro encontrado"
           description="Use EmptyState para orientar o próximo passo em listas vazias."
-          actionLabel="Criar primeiro item"
-          onAction={() => setEmptyActions((c) => c + 1)}
+          action={<Button label="Criar primeiro item" onPress={() => setEmptyActions((c) => c + 1)} />}
         />
       </View>
     </PlaygroundFrame>

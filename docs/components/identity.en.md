@@ -15,8 +15,8 @@ which `Icon` uses, are already required dependencies of the package (see
 
 ## `Avatar`
 
-Round user picture with an initials fallback. When `uri` is missing or the image fails to
-load, the initials show instead; changing `uri` clears the failure and retries.
+Round user picture with an initials fallback. When `src` is missing or the image fails to
+load, the initials show instead; changing `src` clears the failure and retries.
 
 ```tsx
 import { Avatar, Stack } from 'tempest-react-native-sdk/ui';
@@ -26,10 +26,10 @@ const user = { name: 'Ana Souza', photo: 'https://example.com/ana.jpg' };
 export function Identities() {
   return (
     <Stack direction="horizontal" gap={3} align="center">
-      <Avatar uri={user.photo} name={user.name} size="lg" />
-      <Avatar name="João da Silva" />
-      <Avatar name="Bia" size="sm" />
-      <Avatar />
+      <Avatar src={user.photo} name={user.name} size="xl" status="online" />
+      <Avatar name="João da Silva" onPress={() => console.log('profile')} />
+      <Avatar name="Bia" size="sm" status="busy" />
+      <Avatar size="xs" />
     </Stack>
   );
 }
@@ -37,24 +37,27 @@ export function Identities() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `uri` | `string` | — | Picture URL. Empty or failing shows the initials. |
+| `src` | `string` | — | Picture URL. Empty or failing shows the initials. |
+| `uri` | `string` | — | **Deprecated**: old name of `src`, still accepted; `src` wins. |
 | `name` | `string` | — | Person's name: drives the initials and the accessible name. |
-| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Avatar size. |
+| `alt` | `string` | — | Accessible name; wins over `name`. |
+| `size` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Diameter: 24, 32, 44, 64 or 80dp. |
+| `status` | `'online' \| 'offline' \| 'busy'` | — | Corner presence dot (success, muted, danger). |
+| `onPress` | `() => void` | — | Makes the avatar a button. |
 | `style` | `StyleProp<ViewStyle>` | — | Container style. |
-| `testID` | `string` | — | Container ID; the image gets `<testID>-image`. |
+| `testID` | `string` | — | Container ID; the image gets `<testID>-image` and the dot `<testID>-status`. |
 
 The initials are the first letter of the first and last words of `name`
 (`"João da Silva"` → `JS`; `"Bia"` → `B`). Without `name`, the avatar shows `?`.
 
 !!! info "Web difference"
-    The picture goes in `uri`, not `src`, and there is no `alt`: the accessible name is
-    always `name` (or `"Avatar"` when blank). Sizes are only `sm`, `md` and `lg` (no `xs`
-    or `xl`), and there is no `status` (online/busy) or `onClick` yet. For a pressable
-    avatar, wrap it in a `Pressable` with `accessibilityRole="button"`.
+    Same API as the web (`src`, `alt`, `name`, `size`, `status`), with `onClick` →
+    `onPress`. `md` and `lg` keep the native 44/64dp (40/56 on the web). The `status` dot
+    is hidden from screen readers, as on the web: if presence matters, say it in `alt`.
 
 !!! tip "One element for the screen reader"
-    The container is a single `accessible` element with the image role, named after
-    `name`. The screen reader focuses the whole avatar instead of spelling the initials.
+    The container is a single `accessible` element with the image role (button, with
+    `onPress`), named after `alt` or `name`. The screen reader focuses the whole avatar instead of spelling the initials.
 
 ## `AvatarGroup`
 
@@ -90,16 +93,14 @@ export function Participants({ openList }: { openList: () => void }) {
 | --- | --- | --- | --- |
 | `items` | `AvatarGroupItem[]` | — | Participants (`{ name: string; src?: string }`). |
 | `max` | `number` | `4` | How many avatars show before `+N`. |
-| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Size of each avatar. |
+| `size` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` | `'md'` | Size of each avatar. |
 | `label` | `string` | — | Accessible name of the group. |
 | `onOverflowClick` | `() => void` | — | Turns `+N` into a button ("see all"). |
 | `overflowLabel` | `(count: number) => string` | `` count => `Mais ${count}` `` | Accessible name of the `+N` chip. |
 | `style` | `StyleProp<ViewStyle>` | — | Row style. |
 | `testID` | `string` | — | Test ID. |
 
-!!! warning "`src` here, `uri` on `Avatar`"
-    Each `AvatarGroup` item uses `src` (as on the web), while the standalone `Avatar` uses
-    `uri`. When mapping a user list, use the right name.
+Each item uses `src`, the same name as the standalone `Avatar` and the web.
 
 The row is a single `role="group"` named by `label`, and each avatar exposes its own
 name: the screen reader hears one related group, not loose images. The `+N` chip carries
@@ -127,14 +128,35 @@ export function OrderSummary() {
 | --- | --- | --- | --- |
 | `variant` | `'elevated' \| 'subtle' \| 'outlined'` | `'elevated'` | Shadowed, soft background or bordered. |
 | `padding` | `'none' \| 'sm' \| 'md' \| 'lg'` | `'md'` | Inner spacing from the theme tokens. |
+| `title` | `ReactNode` | — | Header title; text becomes a `Text` with the `header` role. |
+| `actions` | `ReactNode` | — | Actions on the title's row, at the end; they wrap under a long title. |
+| `footer` | `ReactNode` | — | Actions row at the bottom, aligned to the end. |
 | `children` | `ReactNode` | — | Content. |
 | `style` | `StyleProp<ViewStyle>` | — | Container style. Other `ViewProps` pass through. |
 
+With `title`, `actions` or `footer`, the card gets a header and/or footer separated by
+divider lines, and `padding` moves into each section (header, body, footer) so the lines
+run edge to edge, as on the web.
+
+```tsx
+import { Button, Card, ThemedText } from 'tempest-react-native-sdk/ui';
+
+export function RecentOrders() {
+  return (
+    <Card
+      title="Recent orders"
+      actions={<Button label="See all" variant="ghost" size="sm" />}
+      footer={<Button label="New order" size="sm" />}>
+      <ThemedText>3 orders waiting to ship.</ThemedText>
+    </Card>
+  );
+}
+```
+
 !!! info "Web difference"
-    The native `Card` is a styled `View`. There is no `title` or `actions` yet (build the
-    header with `ThemedText` and `Stack direction="horizontal"`), `elevation` becomes
-    `variant`, `flush` becomes `padding="none"`, and there is no `interactive`/`onClick`:
-    wrap the card in a `Pressable` to make it pressable.
+    `title`, `actions` and `footer` follow the web. `elevation` becomes `variant`, `flush`
+    becomes `padding="none"`, and there is no `interactive`/`onClick`: wrap the card in a
+    `Pressable` to make it pressable.
 
 ## `Tag`
 

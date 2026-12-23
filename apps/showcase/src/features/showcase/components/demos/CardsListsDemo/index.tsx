@@ -5,6 +5,7 @@ import { useStyles } from 'tempest-react-native-sdk';
 import { ListTile } from 'tempest-react-native-sdk/ui';
 import {
   Badge,
+  Button,
   Card,
   type CardVariant,
   Collapsible,
@@ -48,10 +49,20 @@ export function CardsListsDemo() {
         <Card variant={cardVariant} padding="md">
           <View style={styles.cardHeader}>
             <ThemedText type="smallBold">Superfície Card ({cardVariant})</ThemedText>
-            <Badge label="Design System" tone="accent" />
+            <Badge variant="primary">Design System</Badge>
           </View>
           <ThemedText type="small" themeColor="textSecondary">
             Agrupa conteúdos com bordas semânticas e elevação padronizada.
+          </ThemedText>
+        </Card>
+
+        <Card
+          variant={cardVariant}
+          title="Pedidos recentes"
+          actions={<Button label="Ver todos" variant="ghost" size="sm" />}
+          footer={<Button label="Novo pedido" size="sm" />}>
+          <ThemedText type="small" themeColor="textSecondary">
+            Com title, actions e footer o padding vai para cada seção.
           </ThemedText>
         </Card>
 

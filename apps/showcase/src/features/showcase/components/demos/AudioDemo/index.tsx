@@ -2,7 +2,7 @@ import { View } from 'react-native';
 
 import { useStyles } from 'tempest-react-native-sdk';
 import { formatDuration , useAudio, useAudioRecorder, useMicrophone } from 'tempest-react-native-sdk/audio';
-import { Badge, type BadgeTone, Button, Progress, ThemedText } from 'tempest-react-native-sdk/ui';
+import { Badge, type BadgeVariant, Button, Progress, ThemedText } from 'tempest-react-native-sdk/ui';
 
 import { findShowcaseItem } from '../../../data/registry';
 import { PlaygroundFrame } from '../../PlaygroundFrame';
@@ -10,7 +10,7 @@ import { createStyles } from './styles.module';
 
 const ITEM = findShowcaseItem('audio')!;
 
-const STATUS_TONE: Record<string, BadgeTone> = {
+const STATUS_TONE: Record<string, BadgeVariant> = {
   idle: 'neutral',
   recording: 'danger',
   paused: 'warning',
@@ -40,7 +40,7 @@ export function AudioDemo() {
     <PlaygroundFrame item={ITEM} controls={controls}>
       <View style={styles.stack}>
         <View style={styles.row}>
-          <Badge label={`Gravador: ${recorder.status}`} tone={STATUS_TONE[recorder.status] ?? 'neutral'} />
+          <Badge label={`Gravador: ${recorder.status}`} variant={STATUS_TONE[recorder.status] ?? 'neutral'} />
           <ThemedText type="smallBold">{formatDuration(recorder.durationMs)}</ThemedText>
         </View>
         <Progress value={recorder.level} max={1} aria-label="Nível do microfone" />

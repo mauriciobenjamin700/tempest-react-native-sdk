@@ -45,9 +45,13 @@ export {
   type RoutingBackend,
 } from './routing';
 export {
-  createPositionTracker,
   POSITION_PERMISSION_DENIED,
+  POSITION_TIMEOUT,
   POSITION_UNAVAILABLE,
+  type GeolocationErrorCode,
+} from './position-error';
+export {
+  createPositionTracker,
   type CreatePositionTrackerOptions,
   type PositionTracker,
   type PositionTrackerError,

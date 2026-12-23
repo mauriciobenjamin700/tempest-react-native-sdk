@@ -62,14 +62,14 @@ export function OverviewScreen() {
         <Card variant="outlined" padding="md">
           <View style={styles.cardHeader}>
             <ThemedText type="smallBold">Arquitetura em Camadas</ThemedText>
-            <Badge label="SDK v1" tone="accent" />
+            <Badge label="SDK v1" variant="primary" />
           </View>
           <ThemedText type="small" themeColor="textSecondary">
             Primitivas puras em shared/components/ui, composites isolados como
             BottomSheet e CameraPreview, e serviços via adapters testáveis.
           </ThemedText>
           <View style={styles.pillRow}>
-            <Badge label={`Tema: ${mode}`} tone="neutral" />
+            <Badge label={`Tema: ${mode}`} variant="neutral" />
             <Badge
               label={hasCompletedOnboarding ? 'Onboarding OK' : 'Primeiro acesso'}
               tone={hasCompletedOnboarding ? 'success' : 'warning'}

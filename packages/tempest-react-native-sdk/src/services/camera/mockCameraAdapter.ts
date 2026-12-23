@@ -1,3 +1,4 @@
+import { CameraCaptureError } from './errors';
 import type {
   CameraAdapter,
   CameraCaptureOptions,
@@ -58,7 +59,7 @@ export function createMockCameraAdapter(
       options?: CameraCaptureOptions
     ): Promise<CapturedMedia | null> {
       if (!available) {
-        throw new Error('Camera is not available on this device.');
+        throw new CameraCaptureError('unavailable', 'Camera is not available on this device.');
       }
 
       if (status === 'undetermined') {
@@ -66,11 +67,12 @@ export function createMockCameraAdapter(
       }
 
       if (status !== 'granted') {
-        throw new Error(
-          status === 'blocked'
-            ? 'Camera permission is blocked. Open settings to enable access.'
-            : 'Camera permission was denied.'
-        );
+        throw status === 'blocked'
+          ? new CameraCaptureError(
+              'permission-blocked',
+              'Camera permission is blocked. Open settings to enable access.'
+            )
+          : new CameraCaptureError('permission', 'Camera permission was denied.');
       }
 
       if (shouldCancelNext) {

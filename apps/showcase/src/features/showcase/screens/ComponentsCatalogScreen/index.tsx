@@ -65,7 +65,7 @@ export function ComponentsCatalogScreen() {
         <View style={styles.mobileHeader}>
           <View style={styles.mobileTitleRow}>
             <ThemedText type="subtitle">Components</ThemedText>
-            <Badge label={`${filtered.length}/${SHOWCASE_REGISTRY.length}`} tone="accent" />
+            <Badge label={`${filtered.length}/${SHOWCASE_REGISTRY.length}`} variant="primary" />
           </View>
           <ThemedText type="small" themeColor="textSecondary">
             Explore e teste cada primitiva, overlay e utilitário do Tempest SDK.

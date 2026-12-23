@@ -1,6 +1,5 @@
 import { View } from 'react-native';
 
-import { APP_NAME } from '../../../../core/constants/app';
 import { ScreenLayout } from '../../../../layouts/ScreenLayout';
 import { HOME_SHELL_MESSAGES } from '../../../../services/i18n/messages/homeShell';
 import { formatMessage } from '../../../../services/i18n/tempestLocale';
@@ -16,11 +15,11 @@ import type { HomeShellScreenProps } from '../../types';
 import { createStyles } from './styles.module';
 
 /**
- * Home template: avatar and greeting of the stored profile, an app badge,
- * an optional quick-actions grid and free content below.
+ * Home template: avatar and greeting of the stored profile, an optional app
+ * badge (`appName`), an optional quick-actions grid and free content below.
  */
 export function HomeShellScreen({
-  appName = APP_NAME,
+  appName,
   subtitle,
   greetingLabel,
   quickActionsLabel,
@@ -44,9 +43,11 @@ export function HomeShellScreen({
             size="lg"
           />
           <View style={styles.greetingText}>
-            <View style={styles.badgeRow}>
-              <Badge label={appName} tone="accent" />
-            </View>
+            {appName ? (
+              <View style={styles.badgeRow}>
+                <Badge label={appName} tone="accent" />
+              </View>
+            ) : null}
             <ThemedText type="subtitle" numberOfLines={1}>
               {greetingLabel !== undefined
                 ? formatMessage(greetingLabel, { name: userProfile.displayName })

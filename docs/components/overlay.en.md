@@ -140,6 +140,7 @@ export function FiltersDrawer() {
 | `closeOnEsc` | `boolean` | `true` | Closes on `Escape` (web) and Android back. |
 | `hideCloseButton` | `boolean` | `false` | Hides the X. |
 | `closeLabel` | `string` | `tempest.common.close` | Accessible name of the close button; wins over the catalog. |
+| `aria-label` | `string` | — | Accessible name of the panel when there is no text `title`. |
 | `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the built-in labels. |
 | `style` | `StyleProp<ViewStyle>` | — | Panel style. |
 | `testID` | `string` | — | Test ID. |
@@ -199,9 +200,9 @@ export function DeleteOrderButton() {
 | `confirmLabel` | `string` | `tempest.confirmDialog.confirm` ("Confirmar") | Confirm button label; wins over the catalog. |
 | `cancelLabel` | `string` | `tempest.confirmDialog.cancel` ("Cancelar") | Cancel button label; wins over the catalog. |
 | `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the built-in labels (passed to the `Modal`). |
-| `variant` | `'primary' \| 'danger'` | `'primary'` | `'danger'` paints confirm with the danger token. |
+| `variant` | `'primary' \| 'danger'` | `'primary'` | Variant of the confirm button (`'danger'` is the `Button` `variant="danger"`). |
 | `confirmIcon` | `ReactNode` | — | Icon before the confirm label. |
-| `loading` | `boolean` | `false` | Confirmation in flight: spinner, Cancel disabled and **no** way out calls `onCancel`. |
+| `loading` | `boolean` | `false` | Confirmation in flight: the confirm button goes `loading` (spinner over the text), Cancel disabled and **no** way out calls `onCancel`. |
 | `hideCancel` | `boolean` | `false` | One button only, for an "OK" notice. |
 | `onConfirm` | `() => void \| Promise<void>` | — | Called on confirm. |
 | `onCancel` | `() => void` | — | Called on cancel, backdrop, back or `Escape`. |
@@ -471,7 +472,7 @@ export function MessageBubble({ text }: { text: string }) {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `items` | `ContextMenuItem[]` | — | `{ label, onSelect?, disabled?, danger? }` or `{ separator: true }`. |
+| `items` | `ContextMenuEntry[]` | — | `{ label, onSelect?, disabled?, danger? }` or `{ separator: true }` (the web shape), or `DropdownMenu` entries (`{ type, id, … }`). |
 | `children` | `ReactNode` | — | The area that opens the menu. |
 | `trigger` | `'contextmenu' \| 'click' \| 'both'` | `'contextmenu'` | Pointer gesture. Touch always gets the long press. |
 | `longPressDelay` | `number` | `500` | Long-press hold (ms); `0` turns it off. |
@@ -490,9 +491,23 @@ export function MessageBubble({ text }: { text: string }) {
     `children` is a single element and `longPressDelay`/`viewportMargin` do not exist (iOS
     owns timing and placement). It is iOS-only: pick it with `Platform.OS`.
 
-!!! note "Two item shapes"
-    `DropdownMenu` uses entries with `type` and `id`; `ContextMenu` uses `{ label }` and
-    `{ separator: true }`, as on the web. The same list cannot be reused for both.
+!!! note "One list for both menus"
+    `ContextMenu` takes `DropdownMenu` entries (`{ type: 'item' | 'checkbox' | 'separator' |
+    'label', id, … }`) besides the web shape (`{ label }` / `{ separator: true }`), so the
+    same list feeds the `⋮` button and the long press:
+
+    ```tsx
+    const actions: DropdownMenuEntry[] = [
+      { type: 'item', id: 'copy', label: 'Copy', onSelect: copy },
+      { type: 'separator', id: 's' },
+      { type: 'item', id: 'del', label: 'Delete', danger: true, onSelect: remove },
+    ];
+
+    <DropdownMenu trigger={<Button label="⋮" />} items={actions} />
+    <ContextMenu items={actions}>{row}</ContextMenu>
+    ```
+
+    A native addition: the web `ContextMenu` takes `ContextMenuItem` only.
 
 ## `ToastProvider` and `useToast`
 
@@ -561,7 +576,7 @@ saved.".
 | `id` | `string` | generated | Reusing a visible `id` replaces the toast. |
 | `title` | `string` | — | Title. |
 | `description` | `string` | — | Text. |
-| `variant` | `'success' \| 'warning' \| 'error' \| 'info'` | `'info'` | Tone. Note it is `error` here, not `danger`. |
+| `variant` | `'success' \| 'warning' \| 'error' \| 'danger' \| 'info'` | `'info'` | Tone. `error` is the canonical name (the web one); `danger`, the name the other components use, is accepted as an alias. |
 | `duration` | `number` | `defaultDuration` | In ms. `0` keeps it until `dismiss`. |
 | `icon` | `ReactNode` | — | Decorative icon, clipped to 32 × 32. |
 | `iconLabel` | `string` | — | Makes the icon `role="img"` with this name. |
@@ -593,7 +608,9 @@ is still returned).
     If the app uses `AppProviders` from `tempest-react-native-sdk`, it already mounts a
     `ToastProvider` at `bottom-center` and `useToast` works on every screen. With only
     `TempestProvider`, mount your own. Outside a provider, `useToast()` throws
-    `Error('useToast must be used inside a <ToastProvider>')`.
+    `MissingProviderError` (from `tempest-react-native-sdk/ui`), with `hook: 'useToast'`,
+    `provider: 'ToastProvider'` and the message `useToast must be used inside a <ToastProvider>`.
+    On the web it is a plain `Error` with the same message.
 
     The mounted `ToastProvider` takes its props from the `toast` prop of `AppProviders`
     (`position` stays `bottom-center` unless you pass another). To drop the colored
@@ -683,14 +700,14 @@ import { BottomSheet } from 'tempest-react-native-sdk/animated';
 import { Button, ListTile } from 'tempest-react-native-sdk/ui';
 
 export function ShareSheet() {
-  const [visible, setVisible] = useState(false);
-  const close = () => setVisible(false);
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
 
   return (
     <>
-      <Button label="Share" onPress={() => setVisible(true)} />
+      <Button label="Share" onPress={() => setOpen(true)} />
       <BottomSheet
-        visible={visible}
+        open={open}
         onClose={close}
         title="Share"
         subtitle="Pick a destination"
@@ -706,7 +723,8 @@ export function ShareSheet() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `visible` | `boolean` | — | Visible or not. |
+| `open` | `boolean` | — | Visible or not (same name as `Modal` and `Drawer`). |
+| `visible` | `boolean` | — | **Deprecated**: old name of `open`, still accepted; `open` wins when both are set. |
 | `onClose` | `() => void` | — | Called on drag down, backdrop, X and Android back. |
 | `title` / `subtitle` | `string` | — | Header. |
 | `children` | `ReactNode` | — | Content. |
@@ -717,7 +735,13 @@ export function ShareSheet() {
 | `maxHeight` | `number \| \`${number}%\`` | — | Maximum sheet height. |
 | `closeLabel` | `string` | `tempest.common.close` | Accessible name of the X; wins over the catalog. |
 | `backdropLabel` | `string` | `tempest.bottomSheet.backdrop` ("Close sheet") | Accessible name of the backdrop that dismisses the sheet. |
+| `aria-label` | `string` | — | Accessible name of the sheet when there is no `title`. |
 | `locale` | `TempestLocale` | provider, else `'pt-BR'` | Language of the built-in labels. |
+| `testID` | `string` | — | Test ID of the sheet. |
+
+On iOS and Android the sheet is a `role="dialog"` with `aria-modal` (iOS
+`accessibilityViewIsModal`), named by `title` or `aria-label`; on web react-native-web's
+`Modal` host takes the dialog role and receives the name.
 
 !!! warning "`/animated` peers"
     Importing from `/animated` requires `react-native-reanimated` and
@@ -725,9 +749,10 @@ export function ShareSheet() {
     `babel-preset-expo` already enables). Without them, the import breaks the bundle.
     `/ui` does not depend on them.
 
-!!! info "Mind the prop name"
-    `BottomSheet` uses `visible`, not `open` like `Modal` and `Drawer`. Its close labels
-    come from the catalog or from `closeLabel` / `backdropLabel`; see
+!!! info "`open`, not `visible`"
+    `BottomSheet` opens with `open`, like `Modal` and `Drawer`. The old `visible` keeps
+    working, marked `@deprecated`. Its close labels come from the catalog or from
+    `closeLabel` / `backdropLabel`; see
     [i18n](../modules/i18n.md#how-sdk-components-pick-their-language).
 
 ## `NativeSheet` (iOS)

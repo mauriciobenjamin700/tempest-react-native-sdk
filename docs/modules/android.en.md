@@ -42,6 +42,9 @@ Every API in this subpath follows the rule of the
 - on **another platform, in production**, components render `null`, hooks return inert
   values and functions do nothing.
 
+The exception is `useMaterialYouThemeOverrides`: off Android it returns `undefined` ("no
+overrides") **in development too**, so it fits a `_layout.tsx` shared by every platform.
+
 Since **hooks cannot be called conditionally**, the right way to use the hooks here is a
 per-platform file: `_layout.android.tsx` next to `_layout.tsx`, `HomeScreen.android.tsx`
 next to `HomeScreen.tsx`. Components can sit behind `Platform.OS === 'android'`. The
@@ -95,7 +98,8 @@ export default function RootLayoutAndroid() {
 }
 ```
 
-Keep the shared `_layout.tsx` for iOS and web. The hook needs no theme context, so it can be
+You can also call it straight from the shared `_layout.tsx`: off Android it returns
+`undefined`, in development too, and the provider keeps the default theme. The hook needs no theme context, so it can be
 called **above** the provider, as in the example.
 
 | Option | Type | Default | Description |
@@ -104,7 +108,8 @@ called **above** the provider, as in the example.
 | `contrastLevel` | `number` | `0` | Contrast of the seeded palette, from `-1` to `1`. |
 
 Returns `MaterialYouThemeOverrides` (`{ light: ThemeOverrides; dark: ThemeOverrides }`) on
-Android, or `undefined` elsewhere in production (the provider treats it as "no overrides").
+Android, or `undefined` elsewhere, in development and production alike (the provider treats
+it as "no overrides").
 
 With a brand seed instead of the wallpaper:
 
@@ -374,14 +379,16 @@ export function ExtendedFab() {
 | `variant` | `'primary' \| 'surface'` | `'primary'` | `primary` is the `accent` fill with `accentText`; `surface`, the surface fill with `text`. |
 | `disabled` | `boolean` | `false` | Disables the button. |
 | `onPress` | `PressableProps['onPress']` | — | Tap action. |
-| `accessibilityLabel` | `string` | the `label` text | TalkBack name. |
+| `aria-label` / `accessibilityLabel` | `string` | the `label` text | TalkBack name (`aria-label` wins, as on the web). |
 | `style` | `StyleProp<ViewStyle>` | — | Button style. |
 
 It also accepts the other `PressableProps` (`onLongPress`, `testID`, ...). Ripple and
 elevation follow Material 3.
 
-!!! warning "An icon-only FAB needs `accessibilityLabel`"
-    Without `label`, TalkBack has nothing to read. The icon is hidden from accessibility.
+!!! warning "An icon-only FAB needs a name"
+    Without `label`, TalkBack has nothing to read: the icon is hidden from accessibility.
+    Pass `aria-label` (or `accessibilityLabel`); with neither, the FAB warns in the console
+    in development.
 
 !!! tip "Icon colors"
     Only text icons (`string`/`number`) get the right color (`accentText` in `primary`, `text`

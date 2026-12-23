@@ -13,6 +13,7 @@ export {
 export { GlassSurface, type GlassSurfaceProps } from './GlassSurface';
 export { canRenderLiquidGlass, useLiquidGlass } from './GlassSurface/useLiquidGlass';
 export { HAPTIC_PRESETS, type HapticPreset, triggerHaptic } from './haptics';
+export { assertIOSPlatform } from './internal/assertIOS';
 export {
   NativeSheet,
   type NativeSheetDragIndicator,

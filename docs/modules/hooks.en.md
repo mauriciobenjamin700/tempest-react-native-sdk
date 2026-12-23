@@ -871,6 +871,9 @@ export default function ResponsiveGrid({ children }: { children: React.ReactNode
 | `isTablet` | from `md` up to `lg` (exclusive) |
 | `isDesktop` | `lg` and up |
 
+On web with SSR, the server render and the first hydration pass see width `0` (`xs`), so
+the HTML matches; the real width lands right after. Android and iOS are unchanged.
+
 ### Media query — `useMediaQuery`
 
 On the web (react-native-web) the query goes to `window.matchMedia`, as in the web SDK.

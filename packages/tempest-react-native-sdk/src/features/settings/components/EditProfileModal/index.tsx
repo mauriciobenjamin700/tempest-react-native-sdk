@@ -78,7 +78,7 @@ export function EditProfileModal({ visible, onClose, labels, locale }: EditProfi
 
   return (
     <BottomSheet
-      visible={visible}
+      open={visible}
       onClose={onClose}
       title={label('title')}
       subtitle={label('subtitle')}

@@ -90,14 +90,14 @@ import { router, usePathname, type Href } from 'expo-router';
 
 import { Badge, Icon, Sidebar, type SidebarEntry } from 'tempest-react-native-sdk/ui';
 
-const ITEMS: SidebarEntry[] = [
+const ITEMS: SidebarEntry<Href & string>[] = [
   { type: 'section', key: 'monitor', label: 'Monitoramento' },
   { key: '/overview', label: 'Visão geral', icon: <Icon name="house" size={20} /> },
   {
     key: '/alerts',
     label: 'Alertas',
     icon: <Icon name="bell" size={20} />,
-    badge: <Badge label="3" tone="danger" />,
+    badge: <Badge label="3" variant="danger" />,
   },
   { type: 'separator', key: 'sep' },
   { key: '/settings', label: 'Ajustes', icon: <Icon name="settings" size={20} /> },
@@ -112,7 +112,7 @@ export function AppSidebar() {
       items={ITEMS}
       match="route"
       value={pathname}
-      onChange={(key) => router.push(key as Href)}
+      onChange={(key) => router.push(key)}
     />
   );
 }
@@ -120,10 +120,10 @@ export function AppSidebar() {
 
 | Prop | Tipo | Default | Descrição |
 | --- | --- | --- | --- |
-| `items` | `SidebarEntry[]` | — | Itens, seções (`type: 'section'`) e separadores (`type: 'separator'`). |
+| `items` | `SidebarEntry<K>[]` | — | Itens, seções (`type: 'section'`) e separadores (`type: 'separator'`). |
 | `value` | `string` | — | Chave ativa (`match="key"`) ou a rota atual (`match="route"`). |
 | `match` | `'key' \| 'route'` | `'key'` | Com `'route'`, acende o item cujo `href` (ou `key`) é o caminho mais longo que cobre `value`. |
-| `onChange` | `(key: string) => void` | — | Chamado com a `key` do item tocado. |
+| `onChange` | `(key: K) => void` | — | Chamado com a `key` do item tocado. |
 | `header` | `ReactNode` | — | Topo fixo. Texto vira `Text` do tema. |
 | `footer` | `ReactNode` | — | Rodapé fixo. |
 | `collapsed` | `boolean` | `false` | Só ícones; o rótulo das seções some. |
@@ -141,9 +141,11 @@ Cada `SidebarItem` tem `key`, `label`, e opcionalmente `icon`, `badge`, `disable
     `width` em string entende só `px` e porcentagem.
 
 !!! tip "Rotas tipadas"
-    Com `typedRoutes` ligado no `app.json`, `router.push` só aceita rotas conhecidas, e o
-    `onChange` entrega uma `string`. Converta com `key as Href`, como no exemplo, ou
-    mantenha um mapa `Record<string, Href>`.
+    `Sidebar` e `NavigationRail` são genéricos na chave (`K`). Com `typedRoutes` ligado no
+    `app.json`, chaves literais em `items` chegam ao `onChange` com o mesmo tipo, e
+    `router.push(key)` compila sem `as Href`. Numa lista guardada em constante (ou com
+    seções), anote o tipo: `SidebarEntry<Href & string>[]`, como no exemplo. Sem anotação,
+    `K` é `string`, como antes.
 
 ### Item ativo a partir da rota: `activeNavKey`
 
@@ -167,7 +169,7 @@ Coluna de navegação compacta, com ícone sobre o rótulo, para tablets. O item
 cor de destaque.
 
 ```tsx
-import { router, usePathname, type Href } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 
 import { Icon, NavigationRail, activeNavKey } from 'tempest-react-native-sdk/ui';
 
@@ -179,7 +181,7 @@ export function AppRail() {
   return (
     <NavigationRail
       value={activeNavKey(pathname, KEYS)}
-      onChange={(key) => router.push(key as Href)}
+      onChange={(key) => router.push(key)}
       labelVisibility="selected"
       items={[
         { key: '/inbox', label: 'Entrada', icon: <Icon name="inbox" />, badge: '4' },
@@ -193,9 +195,9 @@ export function AppRail() {
 
 | Prop | Tipo | Default | Descrição |
 | --- | --- | --- | --- |
-| `items` | `NavigationRailItem[]` | — | `key`, `label`, `icon?`, `badge?`, `disabled?`. |
+| `items` | `NavigationRailItem<K>[]` | — | `key`, `label`, `icon?`, `badge?`, `disabled?`. |
 | `value` | `string` | — | Chave do item ativo (obrigatória). |
-| `onChange` | `(key: string) => void` | — | Chamado ao tocar um item (obrigatória). |
+| `onChange` | `(key: K) => void` | — | Chamado ao tocar um item (obrigatória). |
 | `labelVisibility` | `'all' \| 'selected' \| 'none'` | `'all'` | Quais rótulos aparecem. Com `'none'` o rótulo continua sendo o nome acessível. |
 | `header` | `ReactNode` | — | Topo da coluna (um FAB, a marca). |
 | `footer` | `ReactNode` | — | Base da coluna. |

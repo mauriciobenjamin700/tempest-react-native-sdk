@@ -1,12 +1,5 @@
 import { useId, useState } from 'react';
-import {
-  Platform,
-  Pressable,
-  type StyleProp,
-  Text,
-  View,
-  type ViewStyle,
-} from 'react-native';
+import { Platform, Pressable, type StyleProp, Text, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
 import { DATE_PICKER_MESSAGES } from '../../../../services/i18n/messages/datePicker';
@@ -28,7 +21,8 @@ export type { DatePickerMode };
  * Platform divergences: there is no `<input type="date">` on native, so the
  * field opens a modal with the SDK's own `Calendar`, month grid and/or
  * `TimePicker` (pure JS; the OS pickers live under the `ios`/`android`
- * entries). `wrapperClassName` becomes `wrapperStyle`; `min`/`max` bound the
+ * entries). `wrapperClassName` becomes `containerStyle` (as in `Input` and
+ * `Select`; `wrapperStyle` is its deprecated alias); `min`/`max` bound the
  * date and month modes only. Extra props: `placeholder`, `disabled` (the
  * input attributes it mirrors) and `locale` (display format and labels,
  * default the `I18nProvider` locale, else `'pt-BR'`). Labels:
@@ -51,6 +45,9 @@ export type DatePickerProps = {
   placeholder?: string;
   disabled?: boolean;
   locale?: TempestLocale;
+  /** Style of the outermost element (web `wrapperClassName`). */
+  containerStyle?: StyleProp<ViewStyle>;
+  /** @deprecated Use `containerStyle`, the name the other form fields use. */
   wrapperStyle?: StyleProp<ViewStyle>;
 };
 
@@ -74,6 +71,7 @@ export function DatePicker({
   placeholder,
   disabled = false,
   locale: localeProp,
+  containerStyle,
   wrapperStyle,
 }: DatePickerProps) {
   const styles = useStyles(createStyles);
@@ -96,7 +94,7 @@ export function DatePicker({
   const close = (): void => setOpen(false);
 
   return (
-    <View style={[styles.wrapper, wrapperStyle]}>
+    <View style={[styles.wrapper, containerStyle ?? wrapperStyle]}>
       {label ? (
         <Label disabled={disabled} tone={error ? 'error' : 'muted'}>
           {label}

@@ -2,6 +2,7 @@ import { act, render } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { Dimensions, Platform } from 'react-native';
 
+import { useBreakpoint } from '../../../hooks/useBreakpoint';
 import { useViewportBreakpoint } from '../internal/breakpoints';
 
 const { renderToString } = jest.requireActual<{
@@ -40,5 +41,19 @@ describe('useViewportBreakpoint on web SSR', () => {
     const renders: [number, string][] = [];
     await render(<Probe onRender={(w, c) => renders.push([w, c])} />);
     expect(renders[0]).toEqual([1024, 'lg']);
+  });
+
+  test('the public useBreakpoint is the same implementation, SSR-safe too', async () => {
+    expect(useViewportBreakpoint).toBe(useBreakpoint);
+    Object.defineProperty(Platform, 'OS', { value: 'web', configurable: true });
+    await setWindowWidth(1024);
+
+    const ssr: string[] = [];
+    function PublicProbe() {
+      ssr.push(useBreakpoint().current);
+      return null;
+    }
+    renderToString(<PublicProbe />);
+    expect(ssr).toEqual(['xs']);
   });
 });

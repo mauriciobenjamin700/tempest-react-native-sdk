@@ -63,7 +63,7 @@ function OverlayDialogsStage() {
         <ThemedText type="small" themeColor="textSecondary">
           Última ação:
         </ThemedText>
-        <Badge label={last} tone="accent" />
+        <Badge label={last} variant="primary" />
       </View>
       <View style={styles.row}>
         <Button label="Modal" onPress={() => setOpen('modal')} />

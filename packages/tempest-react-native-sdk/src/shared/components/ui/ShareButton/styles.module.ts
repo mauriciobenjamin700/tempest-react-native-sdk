@@ -27,6 +27,9 @@ export function createStyles(theme: AppTheme) {
     variant_ghost: {
       backgroundColor: 'transparent',
     },
+    variant_danger: {
+      backgroundColor: theme.colors.danger,
+    },
     pressed: {
       opacity: 0.85,
     },

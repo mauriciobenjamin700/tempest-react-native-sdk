@@ -31,12 +31,14 @@ import type { ComboboxProps } from './types';
  * - **Android/iOS:** the field is a `combobox` trigger showing the chosen
  *   label; pressing it opens a bottom sheet with a search box and the list.
  *
- * Default texts: `tempest.picker.*` in the `I18nProvider` catalog. Divergences: see {@link ComboboxProps}.
+ * Option values may be strings or numbers; `onChange` gets the option's own
+ * value. Default texts: `tempest.picker.*` in the `I18nProvider` catalog.
+ * Divergences: see {@link ComboboxProps}.
  *
  * @example
  * <Combobox label="Cidade" options={cities} value={city} onChange={setCity} />
  */
-export function Combobox({
+export function Combobox<V extends string | number = string>({
   options,
   value,
   onChange,
@@ -44,6 +46,7 @@ export function Combobox({
   placeholder,
   helperText,
   error,
+  required = false,
   disabled = false,
   filter = defaultPickerFilter,
   emptyMessage,
@@ -51,7 +54,7 @@ export function Combobox({
   style,
   testID,
   locale,
-}: ComboboxProps) {
+}: ComboboxProps<V>) {
   const text = useTempestText(PICKER_MESSAGES, locale);
   const placeholderText = placeholder ?? text.t('tempest.picker.placeholder');
   const theme = useTheme();
@@ -81,7 +84,7 @@ export function Combobox({
     inputRef.current?.focus();
     picker.openList();
   }, disabled);
-  const frame = { label, disabled, helperText, error, messageID: messageId, style };
+  const frame = { label, required, disabled, helperText, error, messageID: messageId, style };
   const fieldStyle = [
     styles.field,
     picker.open && styles.fieldFocused,
@@ -106,10 +109,7 @@ export function Combobox({
     <FieldFrame {...frame} raised={picker.open}>
       <View ref={anchorRef} style={styles.anchor}>
         {web ? (
-          <View
-            testID={testID}
-            {...fieldPress}
-            style={fieldStyle}>
+          <View testID={testID} {...fieldPress} style={fieldStyle}>
             <PickerInput
               ref={inputRef}
               role="combobox"
@@ -119,7 +119,7 @@ export function Combobox({
               placeholder={placeholderText}
               disabled={disabled}
               value={picker.open ? picker.query : selectedLabel}
-              webAria={comboboxAria(listId, picker, Boolean(error), describedBy)}
+              webAria={comboboxAria(listId, picker, Boolean(error), describedBy, required)}
             />
             <CaretIcon color={theme.colors.textMuted} />
           </View>

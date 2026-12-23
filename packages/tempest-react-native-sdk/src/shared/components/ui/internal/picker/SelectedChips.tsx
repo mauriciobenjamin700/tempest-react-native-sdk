@@ -4,16 +4,16 @@ import { type TempestLocale, useTempestText } from '../../../../../services/i18n
 import { Tag } from '../../Tag';
 
 /** A chip: the value reported on removal and the text shown. */
-export type ChipItem = {
-  value: string;
+export type ChipItem<V extends string | number = string> = {
+  value: V;
   label: string;
 };
 
 /** Props of {@link SelectedChips}. */
-export type SelectedChipsProps = {
-  options: ChipItem[];
+export type SelectedChipsProps<V extends string | number = string> = {
+  options: ChipItem<V>[];
   disabled: boolean;
-  onRemove: (value: string) => void;
+  onRemove: (value: V) => void;
   /** Language of the remove buttons' names (`tempest.picker.remove`); pass the field's raw `locale` prop. */
   locale?: TempestLocale;
 };
@@ -26,7 +26,7 @@ export type SelectedChipsProps = {
  * @param props - {@link SelectedChipsProps}.
  * @returns One chip per selected option.
  */
-export function SelectedChips({ options, disabled, onRemove, locale }: SelectedChipsProps) {
+export function SelectedChips<V extends string | number>({ options, disabled, onRemove, locale }: SelectedChipsProps<V>) {
   const text = useTempestText(PICKER_MESSAGES, locale);
   return options.map((option) => (
     <Tag

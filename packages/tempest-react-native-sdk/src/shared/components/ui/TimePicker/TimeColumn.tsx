@@ -15,6 +15,8 @@ export type TimeCell<T extends string | number> = {
 /** Props of {@link TimeColumn}. */
 export type TimeColumnProps<T extends string | number> = {
   label: string;
+  /** Accessibility hint of the group (the field error, else its helper text). */
+  hint?: string;
   cells: TimeCell<T>[];
   selected: T | null;
   disabled: boolean;
@@ -34,6 +36,7 @@ const SCROLL_CONTEXT_PADDING = 40;
  */
 export function TimeColumn<T extends string | number>({
   label,
+  hint,
   cells,
   selected,
   disabled,
@@ -77,7 +80,7 @@ export function TimeColumn<T extends string | number>({
   };
 
   return (
-    <View role="radiogroup" accessibilityLabel={label} style={styles.column}>
+    <View role="radiogroup" accessibilityLabel={label} accessibilityHint={hint} style={styles.column}>
       <ScrollView
         ref={scrollRef}
         nestedScrollEnabled

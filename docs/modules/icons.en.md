@@ -146,11 +146,11 @@ export function LaunchButton() {
 - Any component that accepts `IconComponentProps` works: Solar, `lucide-react-native` or
   your own art.
 
-!!! warning "Register under the canonical slug"
-    `Icon` normalizes `name` (aliases included) before the lookup, but `registerIcons`
-    stores the key **as given**. `registerIcons({ 'alert-circle': X })` is never found,
-    because `<Icon name="alert-circle">` looks up `circle-exclamation-point`. Run the key
-    through `resolveIconAlias` (or `normalizeIconName`) when it comes from outside.
+!!! info "Keys are normalized"
+    `registerIcons` stores the key in canonical form (`normalizeIconName`: trim, lowercase,
+    `_` → `-` and alias resolution), the same form `Icon` looks up. `registerIcons({ 'alert-circle': X })`
+    draws for `<Icon name="alert-circle">` and `<Icon name="circle-exclamation-point">`. The
+    `IconProvider` `registry` follows the same rule.
 
 !!! tip "Works for your own art too"
     The key doesn't have to be a lucide slug:
@@ -315,14 +315,17 @@ The name helpers are the same ones `IconPicker` uses:
 | --- | --- |
 | `normalizeIconName(code)` | Trim, lowercase, `_` → `-` and alias resolution: `" Shopping_Cart"` → `shopping-cart`. |
 | `resolveIconAlias(slug)` | Alias only: `alert-circle` → `circle-exclamation-point`; any other slug is returned as is. |
-| `isIconName(value)` | `true` when the canonical slug draws right now (built in or added with `registerIcons`). |
-| `validateIconName(value, message?)` | `undefined` when valid or empty; otherwise the message (`DEFAULT_ICON_PICKER_MESSAGE` by default). |
+| `isIconName(value, registry?)` | `true` when the slug (or an alias of it) draws right now: built in, added with `registerIcons` or present in the given `registry`. |
+| `validateIconName(value, message?, registry?)` | `undefined` when valid or empty; otherwise the message (`DEFAULT_ICON_PICKER_MESSAGE` by default). |
 
-!!! warning "`isIconName` doesn't see `IconProvider`"
-    `isIconName` and `validateIconName` only check the global registry and the built-in
-    set. A slug that exists only in an `IconProvider` `registry` is reported invalid —
-    `IconPicker` handles that internally; your own picker has to check
-    `useIconContext()?.registry[slug]` too.
+!!! note "`isIconName` and `IconProvider`"
+    A plain function can't read context: to count the slugs of an `IconProvider`, pass its
+    `registry`, as `IconPicker` does:
+
+    ```tsx
+    const scoped = useIconContext()?.registry;
+    const error = validateIconName(value, undefined, scoped);
+    ```
 
 ## The full list, browsable in the app
 

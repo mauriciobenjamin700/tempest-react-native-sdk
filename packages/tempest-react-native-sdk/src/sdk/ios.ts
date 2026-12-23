@@ -3,6 +3,7 @@ export { ContextMenu, type ContextMenuProps, type ContextMenuTrigger } from '../
 export { DatePicker, type DatePickerPresentation, type DatePickerProps } from '../ios/DatePicker';
 export { GlassSurface, type GlassSurfaceProps } from '../ios/GlassSurface';
 export { HAPTIC_PRESETS, triggerHaptic, type HapticPreset } from '../ios/haptics';
+export { assertIOSPlatform } from '../ios/internal/assertIOS';
 export {
   NativeSheet,
   type NativeSheetDragIndicator,

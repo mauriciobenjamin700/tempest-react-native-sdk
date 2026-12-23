@@ -6,6 +6,7 @@ import type { OrtTensor } from '../../onnx/types';
 
 import { type ModelSource, type OrtSessionOptions, OrtSession } from '../session';
 import { SpeedTimer } from '../timing';
+import { InferenceError, ModelLoadError } from '../exceptions';
 
 import { type ImageInput, loadImageSource } from '../image';
 import { resolveInputSize, segmentationNumClasses } from '../graph';
@@ -145,11 +146,16 @@ export class Segmenter extends VisionTask {
     }
   }
 
-  /** Load the model and resolve labels. */
+  /**
+   * Load the model and resolve labels.
+   *
+   * @throws {ModelLoadError} When `head` is not supported, the model cannot
+   *   be loaded, or `onnxruntime-react-native` is missing.
+   */
   static async create(model: ModelSource, options: SegmenterOptions = {}): Promise<Segmenter> {
     const head: SegmenterHead = options.head ?? 'yolo-seg';
     if (head !== 'yolo-seg') {
-      throw new Error(`Unsupported segmenter head '${head}'. Supported: 'yolo-seg'.`);
+      throw new ModelLoadError(`Unsupported segmenter head '${head}'. Supported: 'yolo-seg'.`);
     }
     const session = await OrtSession.create(model, options);
     const numClasses =
@@ -219,7 +225,12 @@ export class Segmenter extends VisionTask {
     return this.predict(image, options);
   }
 
-  /** Run instance segmentation on a single image. */
+  /**
+   * Run instance segmentation on a single image.
+   *
+   * @throws {InferenceError} When the run fails or the graph lacks the
+   *   per-anchor and prototype outputs.
+   */
   async predict(
     image: ImageInput,
     options: SegmenterPredictOptions = {},
@@ -346,7 +357,7 @@ export class Segmenter extends VisionTask {
       const shapes = this._session.outputNames.map(
         (n) => `${n}: ${JSON.stringify(outputs[n]?.dims ?? [])}`,
       );
-      throw new Error(`Segmenter expected one 3-D and one 4-D output, got [${shapes.join(', ')}].`);
+      throw new InferenceError(`Segmenter expected one 3-D and one 4-D output, got [${shapes.join(', ')}].`);
     }
     return { perAnchor, prototypes };
   }

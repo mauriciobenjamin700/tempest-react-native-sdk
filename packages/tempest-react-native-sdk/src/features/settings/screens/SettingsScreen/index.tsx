@@ -11,6 +11,16 @@ import { SettingsShellScreen } from '../SettingsShellScreen';
 
 const ONBOARDING_ROUTE = '/onboarding' as Href;
 
+/**
+ * `SettingsShellScreen` preconfigured as in the SDK showcase: the app
+ * version, an "SDK" section with the demo package name and the active theme,
+ * and "Rever apresentação" going to `/onboarding`.
+ *
+ * @deprecated Demo screen with the showcase brand and routes; it will leave
+ * `tempest-react-native-sdk/screens` in the next major. Compose
+ * `SettingsShellScreen` with your own sections instead.
+ * @returns The settings screen.
+ */
 export function SettingsScreen() {
   const router = useRouter();
   const { mode } = useThemeMode();

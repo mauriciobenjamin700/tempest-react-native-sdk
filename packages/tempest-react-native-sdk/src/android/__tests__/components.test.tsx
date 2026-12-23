@@ -67,6 +67,24 @@ describe('MaterialChipGroup', () => {
 });
 
 describe('MaterialFloatingActionButton', () => {
+  test('an icon-only FAB is named by aria-label, the web name', async () => {
+    const { getByRole } = await render(
+      <MaterialFloatingActionButton icon={<Text>+</Text>} aria-label="Adicionar" />
+    );
+    expect(getByRole('button', { name: 'Adicionar' })).toBeTruthy();
+  });
+
+  test('warns in development when an icon-only FAB has no accessible name', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await render(<MaterialFloatingActionButton icon={<Text>+</Text>} />);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('MaterialFloatingActionButton'));
+    warn.mockClear();
+    await render(<MaterialFloatingActionButton icon={<Text>+</Text>} label="Novo" />);
+    await render(<MaterialFloatingActionButton icon={<Text>+</Text>} accessibilityLabel="Adicionar" />);
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
   test('extended FAB is a button named by its label and fires onPress', async () => {
     const onPress = jest.fn();
     const { getByRole, getByText } = await render(
