@@ -1,5 +1,6 @@
-import { Modal, Platform, ScrollView, View } from 'react-native';
+import { Platform, ScrollView, View } from 'react-native';
 
+import { ActivityModal } from '../internal/ActivityModal';
 import { useStyles } from '../../../hooks/useStyles';
 import { useTheme } from '../../../hooks/useTheme';
 import { DATE_PICKER_MESSAGES } from '../../../../services/i18n/messages/datePicker';
@@ -61,7 +62,7 @@ export function DatePickerDialog({
   };
 
   return (
-    <Modal
+    <ActivityModal
       visible={open}
       transparent
       statusBarTranslucent
@@ -101,6 +102,6 @@ export function DatePickerDialog({
           </View>
         </View>
       </View>
-    </Modal>
+    </ActivityModal>
   );
 }

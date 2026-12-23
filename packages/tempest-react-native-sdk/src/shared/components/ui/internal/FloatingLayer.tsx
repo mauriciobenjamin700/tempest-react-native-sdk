@@ -1,7 +1,6 @@
 import { type ReactNode, useState } from 'react';
 import {
   type LayoutChangeEvent,
-  Modal,
   StyleSheet,
   type StyleProp,
   useWindowDimensions,
@@ -17,6 +16,7 @@ import {
   type AnchorSize,
   computeAnchorPosition,
 } from './anchorPosition';
+import { ActivityModal } from './ActivityModal';
 import { OverlayBackdrop } from './OverlayBackdrop';
 import { useOverlayInsets } from './useOverlayInsets';
 import { useRestoreFocus } from './useRestoreFocus';
@@ -107,7 +107,7 @@ export function FloatingLayer({
     : null;
 
   return (
-    <Modal
+    <ActivityModal
       transparent
       visible={visible}
       animationType="none"
@@ -131,7 +131,7 @@ export function FloatingLayer({
         ]}>
         {children}
       </View>
-    </Modal>
+    </ActivityModal>
   );
 }
 

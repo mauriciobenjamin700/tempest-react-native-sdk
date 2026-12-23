@@ -1,6 +1,7 @@
 import { type ReactNode, useContext } from 'react';
-import { KeyboardAvoidingView, Modal as NativeModal, Platform, StyleSheet } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
 
+import { ActivityModal } from './ActivityModal';
 import { ignoreCloseRequest } from './overlay';
 import { OverlayLayerContext } from './overlayLayer';
 
@@ -40,7 +41,7 @@ export function OverlayWindow({
 }: OverlayWindowProps) {
   const layer = useContext(OverlayLayerContext);
   return (
-    <NativeModal
+    <ActivityModal
       transparent
       visible={open}
       animationType={animationType}
@@ -56,7 +57,7 @@ export function OverlayWindow({
         </KeyboardAvoidingView>
       </OverlayLayerContext.Provider>
       {open ? layer : null}
-    </NativeModal>
+    </ActivityModal>
   );
 }
 

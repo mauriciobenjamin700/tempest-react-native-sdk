@@ -2,13 +2,13 @@ import { type ComponentRef, type ReactNode, type RefObject, useRef } from 'react
 import {
   Animated,
   KeyboardAvoidingView,
-  Modal,
   Pressable,
   ScrollView,
   View,
 } from 'react-native';
 
 import { useStyles } from '../../../../hooks/useStyles';
+import { ActivityModal } from '../ActivityModal';
 import { COMMON_MESSAGES } from '../../../../../services/i18n/messages/common';
 import { PICKER_MESSAGES } from '../../../../../services/i18n/messages/picker';
 import { type TempestLocale, useTempestText } from '../../../../../services/i18n/useTempestText';
@@ -110,7 +110,7 @@ export function PickerOverlay({
   }
 
   return (
-    <Modal transparent visible animationType="fade" onRequestClose={onClose}>
+    <ActivityModal transparent visible animationType="fade" onRequestClose={onClose}>
       <KeyboardAvoidingView behavior="padding" style={styles.sheetRoot}>
         <Pressable
           role="button"
@@ -140,7 +140,7 @@ export function PickerOverlay({
           <ScrollView keyboardShouldPersistTaps="handled">{children}</ScrollView>
         </Animated.View>
       </KeyboardAvoidingView>
-    </Modal>
+    </ActivityModal>
   );
 }
 
