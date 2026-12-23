@@ -30,12 +30,12 @@ export class ModelLoadError extends TabularError {
 /**
  * The runtime has no kernels for this graph's operators.
  *
- * Measured, and the reason this class exists: importing
- * `onnxruntime-web/webgpu` loads a WebAssembly build without the
- * `ai.onnx.ml` domain, so creating a session over any scikit-learn export
- * fails with `No Op registered for TreeEnsembleClassifier`. The message
- * names the fix, because the raw error points at the model instead of at
- * the import.
+ * Raised when session creation fails with `No Op registered for ...`: a
+ * scikit-learn export uses the `ai.onnx.ml` domain, which a reduced-operator
+ * build of `onnxruntime-react-native` may lack. The message names the fix
+ * (the full package and the `"cpu"` provider), because the raw error points
+ * at the model instead of at the runtime build. On the web the same error
+ * comes from importing `onnxruntime-web/webgpu`.
  */
 export class UnsupportedGraphError extends TabularError {
   constructor(message: string, options?: ErrorOptions) {

@@ -522,8 +522,10 @@ function intake(
  * closer, the wrong side of an intersection — because a road the vehicle
  * cannot have reached in one second loses to the one it is driving on.
  *
- * Measured on 100 real drives (247 251 fixes, `node
- * scripts/bench-map-matching.mjs`): see the table in `docs/geo.md`.
+ * Measured on 100 real drives (247 251 fixes) with the web SDK's benchmark
+ * (`scripts/bench-map-matching.mjs` in tempest-react-sdk); the defaults it
+ * picked are {@link ROAD_MATCH_DEFAULTS}, described on the `/geo` page of the
+ * docs site.
  *
  * - **Breaks**: when no transition is possible (a gap, a missing road), the
  *   chain restarts at that fix instead of failing; `routes` gets one entry per

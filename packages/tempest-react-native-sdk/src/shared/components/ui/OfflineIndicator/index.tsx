@@ -41,7 +41,11 @@ export type OfflineIndicatorProps = Omit<ViewProps, 'style' | 'children'> & {
   onlineLabel?: ReactNode;
   /** How long (ms) the "back online" flash stays. `0` hides it. Default `3000`. */
   onlineFlashMs?: number;
-  /** Override the offline body entirely (icon + label ignored). */
+  /**
+   * Replaces the bar's body (icon and label) whenever the bar shows: offline
+   * and during the back-online flash. A string is wrapped in a `Text`; its
+   * text is what iOS announces.
+   */
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
   /** Language of the built-in labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */

@@ -6,30 +6,12 @@ import { useStyles } from '../../../hooks/useStyles';
 import { useTheme } from '../../../hooks/useTheme';
 import { renderTextChildren } from '../../../utils/renderTextChildren';
 import { ERROR_STATE_MESSAGES } from '../../../../services/i18n/messages/errorState';
+import { isAbortLikeError } from '../../../../services/http/errors';
 import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { Button } from '../Button';
 import { ThemedText } from '../ThemedText';
 import { createStyles } from './styles.module';
-
-const ABORT_LIKE_NAMES: ReadonlySet<string> = new Set([
-  'AbortError',
-  'SessionSupersededError',
-  'ResumableUploadSupersededError',
-]);
-
-/**
- * Tells an abort from a failure by the error `name`, not `instanceof`, so it
- * works on React Native runtimes without `DOMException`. Ported from the web
- * SDK's `isAbortLikeError`.
- */
-function isAbortLikeError(error: unknown): boolean {
-  if (typeof error !== 'object' || error === null) {
-    return false;
-  }
-  const name: unknown = (error as { name?: unknown }).name;
-  return typeof name === 'string' && ABORT_LIKE_NAMES.has(name);
-}
 
 /**
  * Props of {@link ErrorState}. Mirrors the web SDK `ErrorStateProps`.

@@ -63,7 +63,8 @@ export interface TabularPredictorOptions {
   readonly providers?: readonly string[];
   /**
    * Run one throwaway inference at creation, so the first real prediction
-   * does not pay for allocation and kernel selection.
+   * does not pay for allocation and kernel selection. Default `true`; pass
+   * `false` to skip it.
    */
   readonly warmup?: boolean;
   /** Session options forwarded verbatim to `InferenceSession.create`. */

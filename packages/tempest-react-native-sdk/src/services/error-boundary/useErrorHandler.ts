@@ -1,23 +1,22 @@
 import { useCallback, useState } from 'react';
 
+import { isAbortLikeError } from '../http/errors';
+
 /**
- * Whether an error is a cancellation rather than a failure: an `AbortError`
- * (fetch/AbortController), or an `HttpError` from `createHttpClient` flagged
- * `isCancelledError` (the caller aborted the request).
+ * Whether an error is a cancellation rather than a failure: what
+ * {@link isAbortLikeError} of `/http` recognises (`AbortError`,
+ * `SessionSupersededError`, `ResumableUploadSupersededError`), plus the
+ * `HttpError` of `createHttpClient` flagged `isCancelledError` (named
+ * `RequestCancelledError`, so the name check alone misses it). The web SDK has
+ * no `createHttpClient`, so it only needs the first rule.
  *
- * The web SDK also drops its `SessionSupersededError` and
- * `ResumableUploadSupersededError`; those classes are not ported yet, so any
- * error named like them is treated the same way.
+ * @param error - The value handed to the handler.
+ * @returns Whether to drop it instead of throwing it.
  */
-function isAbortLikeError(error: unknown): boolean {
+function isDroppedError(error: unknown): boolean {
+  if (isAbortLikeError(error)) return true;
   if (typeof error !== 'object' || error === null) return false;
-  const candidate = error as { name?: unknown; isCancelledError?: unknown };
-  if (candidate.isCancelledError === true) return true;
-  return (
-    candidate.name === 'AbortError' ||
-    candidate.name === 'SessionSupersededError' ||
-    candidate.name === 'ResumableUploadSupersededError'
-  );
+  return (error as { isCancelledError?: unknown }).isCancelledError === true;
 }
 
 /**
@@ -28,9 +27,12 @@ function isAbortLikeError(error: unknown): boolean {
  * render pass, which is what the returned function does. A non-`Error` value
  * is wrapped in an `Error`.
  *
- * An abort (an `AbortError`, or an `HttpError` with `isCancelledError`) is
- * dropped instead of thrown: a request the person called off is not a crash,
- * and escalating it would replace the screen with the boundary's fallback.
+ * An abort (an `AbortError`, a `SessionSupersededError`, a
+ * `ResumableUploadSupersededError`, or an `HttpError` with
+ * `isCancelledError`) is dropped instead of thrown: a request the person
+ * called off, or one that belonged to a session that already ended, is not a
+ * crash, and escalating it would replace the screen with the boundary's
+ * fallback.
  *
  * @returns A stable function that throws its argument in the next render.
  *
@@ -43,7 +45,7 @@ function isAbortLikeError(error: unknown): boolean {
 export function useErrorHandler(): (error: unknown) => void {
   const [, setState] = useState<Error | null>(null);
   return useCallback((error: unknown) => {
-    if (isAbortLikeError(error)) return;
+    if (isDroppedError(error)) return;
     setState(() => {
       throw error instanceof Error ? error : new Error(String(error));
     });

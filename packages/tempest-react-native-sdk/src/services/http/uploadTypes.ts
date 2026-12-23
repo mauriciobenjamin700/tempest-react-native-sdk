@@ -18,8 +18,8 @@ export interface UploadProgressEvent {
  * - `credentialOrigin`: defaults to the page origin on web; Android/iOS have
  *   no page, so it falls back to `url` itself (the token goes where `url`
  *   points). Set it to your API origin when `url` may come from a server.
- * - `sessionKey`: there is no `createTempestAuth` on native yet, so the
- *   upload is bound to a session only when `sessionKey` is passed.
+ * - `sessionKey`: not bound automatically; pass `auth.sessionKey` from the
+ *   native `createTempestAuth` to tie the upload to the session.
  * - `redirect: "error"`: on Android/iOS the native stack (OkHttp,
  *   NSURLSession) follows redirects even with `redirect: "manual"`, so the
  *   redirect is refused when the answer arrives (`REDIRECT_REFUSED`), not

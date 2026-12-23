@@ -19,8 +19,9 @@ export type UseTicketEventStreamOptions<T> = TicketEventStreamSource & UseEventS
  *
  * Changing `client`, `baseURL`, `prefix` or `ticketParam` does not drop an
  * open stream; the next connection uses them. Platform divergence: there is no
- * automatic binding to a `createTempestAuth` client, so pass `sessionKey`
- * (the signed-in user's id) for a stream that carries one user's data.
+ * automatic binding to the native `createTempestAuth`, so pass `sessionKey`
+ * (`auth.sessionKey`, or the signed-in user's id) for a stream that carries
+ * one user's data.
  *
  * @param options - Ticket source plus every `useEventStream` option.
  * @returns Status, last message and `reconnect`.

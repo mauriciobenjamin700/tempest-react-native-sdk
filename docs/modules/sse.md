@@ -286,8 +286,8 @@ e pede um ticket novo no próximo backoff, em vez de parar. O timeout do
 
 !!! info "Diferença do web"
     No web o stream segue sozinho a sessão de um cliente do `createTempestAuth`. No
-    native essa ligação automática não existe: passe `sessionKey` (o id do usuário
-    logado) em todo stream que carrega dados de um usuário, para que uma troca de
+    native essa ligação automática não existe: passe `sessionKey` (`auth.sessionKey` do
+    `createTempestAuth`, ou o id do usuário logado) em todo stream que carrega dados de um usuário, para que uma troca de
     conta descarte os frames da sessão anterior.
 
 !!! warning "Resposta sem `ticket` para o stream"

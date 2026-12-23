@@ -18,12 +18,13 @@ export type { SyncStatusBadgeSource, SyncStatusBadgeState, SyncStatusBadgeTone }
 /**
  * Props of {@link SyncStatusBadge}. Mirrors the web SDK `SyncStatusBadgeProps`.
  *
- * Platform divergences: `sync` accepts any {@link SyncStatusBadgeSource}
- * (the web SDK types it as its `OfflineSync` engine, not ported yet); the tone
- * and source types are named `SyncStatusBadgeTone`/`SyncStatusBadgeSource` so
- * they cannot clash with the offline module; HTML span attributes become
- * `ViewProps`, `className` becomes `style`, `title` is dropped (the label is
- * the accessible name); label defaults are fixed PT-BR.
+ * Platform divergences: `sync` accepts any {@link SyncStatusBadgeSource}, a
+ * structural superset of the web `SyncStatusSource`: an engine from
+ * `createOfflineSync` (`/offline`) fits, and so does an app store whose
+ * `phase` is any string; `SyncStatusBadgeTone` is an alias of `SyncTone`
+ * (`/offline`), kept under its own name for source compatibility; HTML span
+ * attributes become `ViewProps`, `className` becomes `style`, `title` is
+ * dropped (the label is the accessible name); label defaults are fixed PT-BR.
  */
 export type SyncStatusBadgeProps = Omit<ViewProps, 'style' | 'children'> & {
   /** The dominant tone. Ignored when `sync` is passed. Default `"idle"`. */

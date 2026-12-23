@@ -55,8 +55,10 @@ export class TempestApiError extends Error implements ApiError {
  * session — possibly a different account that just signed in — did nothing
  * wrong. It is an abort, not a failure: {@link isAbortLikeError} recognises
  * it, {@link describeApiError} returns `""` for it, and the SDK's error sinks
- * (`ErrorState` with `error`, `AuthForm`, `DataTable` cell edits, an empty
- * `useToast()` message, `useErrorHandler`) render nothing (#895).
+ * (`ErrorState` with `error`, an empty `useToast()` message,
+ * `useErrorHandler`) render nothing (#895). Native divergence: `AuthForm`
+ * drops only an `AbortError` or a cancelled `HttpError`, so it still shows
+ * its alert for this error, and there is no `DataTable`.
  *
  * @example
  * try {

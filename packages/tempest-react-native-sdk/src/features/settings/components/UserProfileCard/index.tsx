@@ -13,7 +13,9 @@ import { createStyles } from './styles.module';
 
 /** Props of {@link UserProfileCard}. */
 export type UserProfileCardProps = {
+  /** Profile to show: `displayName`, `avatarUri` and `email`. */
   profile: UserProfile;
+  /** Makes the card a button with the edit badge and a chevron. Without it the card is static. */
   onPress?: () => void;
   /** Badge of the edit action. Default: `tempest.userProfileCard.action` ("Editar"). */
   actionLabel?: string;
@@ -21,14 +23,24 @@ export type UserProfileCardProps = {
   hintLabel?: string;
   /** Language of the built-in texts. Default: the `I18nProvider` locale, else `'pt-BR'`. */
   locale?: TempestLocale;
+  /** Style of the card. */
   style?: StyleProp<ViewStyle>;
+  /** Test id of the pressable (or static) content. */
   testID?: string;
 };
 
 /**
  * Card with the stored profile's avatar, name and e-mail; pressable when
  * `onPress` is set, with an edit badge and an accessible name read from
- * `tempest.userProfileCard.editProfileOf`.
+ * `tempest.userProfileCard.editProfileOf`. Without an e-mail the second line
+ * shows `hintLabel`.
+ *
+ * @param props - {@link UserProfileCardProps}.
+ * @returns The card.
+ *
+ * @example
+ * const { userProfile } = useUserPreferences();
+ * <UserProfileCard profile={userProfile} onPress={openEditor} />
  */
 export function UserProfileCard({
   profile,

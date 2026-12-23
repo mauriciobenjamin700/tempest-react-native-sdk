@@ -23,13 +23,30 @@ export type CameraPreviewLabels = {
   paused: string;
 };
 
-/** Props of `CameraPreview`. */
+/**
+ * Props of `CameraPreview`. Native-only component (the web SDK has no camera
+ * preview); it needs the optional peer `expo-camera`, and without it renders
+ * the "camera unavailable" state (or `fallback`).
+ */
 export type CameraPreviewProps = {
+  /**
+   * Keep the camera running. `false` pauses it (the paused state is shown);
+   * it also pauses on its own while the app is in the background or inactive.
+   * Default `true`.
+   */
   active?: boolean;
+  /** Which camera to open. Default `'back'`. */
   facing?: 'back' | 'front';
+  /** Read barcodes and report them to `onBarcodeScanned`. Default `false`. */
   enableBarcodeScanner?: boolean;
+  /** `expo-camera` barcode types to read. Default `['qr']` (also when empty). */
   barcodeTypes?: string[];
+  /**
+   * Called with each barcode read while the preview is live, at most once
+   * every 800 ms. Needs `enableBarcodeScanner`.
+   */
   onBarcodeScanned?: (result: CameraBarcodeResult) => void;
+  /** Node drawn over the live preview (a scan frame, hints); touches pass through to the camera where it has no content. */
   overlay?: ReactNode;
   /** Turns the torch on while the preview is live. */
   enableTorch?: boolean;
@@ -48,6 +65,7 @@ export type CameraPreviewProps = {
   labels?: Partial<CameraPreviewLabels>;
   /** Language of the built-in texts. Default: the `I18nProvider` locale, else `'pt-BR'`. */
   locale?: TempestLocale;
+  /** Style of the container; give it a size, the preview fills it. */
   style?: StyleProp<ViewStyle>;
   /**
    * Turns the periodic light meter on: a silent metering capture every

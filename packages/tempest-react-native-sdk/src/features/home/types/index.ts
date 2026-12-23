@@ -2,12 +2,19 @@ import type { ReactNode } from 'react';
 
 import type { TempestLocale } from '../../../services/i18n/tempestLocale';
 
+/** One tile of the `HomeShellScreen` quick-actions grid, rendered by `QuickActionCard`. */
 export type HomeQuickAction = {
+  /** Stable key of the tile in the grid. */
   id: string;
+  /** Tile title (up to two lines), also the accessible name when pressable. */
   title: string;
+  /** Second text (up to two lines) under the title. Hidden when empty. */
   subtitle?: string;
+  /** Accent `Badge` in the tile's top-right corner. Hidden when empty. */
   badge?: string;
+  /** Node in the tile's top-left corner, e.g. an `<Icon>`. */
   icon?: ReactNode;
+  /** Makes the tile a button. Without it the tile is static. */
   onPress?: () => void;
 };
 
@@ -23,7 +30,10 @@ export type HomeShellScreenProps = {
   quickActionsLabel?: string;
   /** Language of the built-in texts. Default: the `I18nProvider` locale, else `'pt-BR'`. */
   locale?: TempestLocale;
+  /** Tiles of the quick-actions grid. Empty or omitted hides the section and its heading. */
   quickActions?: HomeQuickAction[];
+  /** Node at the right of the greeting row, e.g. a notifications button. */
   headerRight?: ReactNode;
+  /** Free content below the quick actions. */
   children?: ReactNode;
 };

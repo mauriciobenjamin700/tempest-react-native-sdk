@@ -6,9 +6,11 @@ import { peekIcon } from './registry';
 export { normalizeIconName, resolveIconAlias } from './normalize';
 
 /**
- * A slug `<Icon>` accepts: the built-in slugs autocomplete, any string is
- * still allowed (names coming from an API or a CMS). Narrower than the web
- * `IconName` (every lucide slug), because only the built-in set is bundled.
+ * A built-in icon slug: a closed union, so a plain `string` is not an
+ * `IconName`. `<Icon name>` is wider and also takes any string
+ * (`IconName | (string & {})`, names coming from an API or a CMS), so the
+ * built-in slugs still autocomplete there. Narrower than the web `IconName`
+ * (every lucide slug), because only the built-in set is bundled.
  */
 export type IconName = BuiltInIconName;
 

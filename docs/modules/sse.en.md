@@ -288,8 +288,8 @@ called on every failure, including the ones that reconnect.
 
 !!! info "Difference from web"
     On web the stream follows the session of a `createTempestAuth` client on its own.
-    On native that automatic binding does not exist: pass `sessionKey` (the signed-in
-    user id) to every stream that carries one user's data, so an account switch drops
+    On native that automatic binding does not exist: pass `sessionKey` (`auth.sessionKey`
+    from `createTempestAuth`, or the signed-in user id) to every stream that carries one user's data, so an account switch drops
     the frames of the previous session.
 
 !!! warning "A response without `ticket` stops the stream"

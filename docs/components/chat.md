@@ -247,7 +247,8 @@ O que cada campo faz na bolha:
 !!! info "Diferença do web"
     No web, áudio e vídeo tocam dentro da bolha (`AudioPlayer`, `VideoPlayer`) e a foto
     abre num `Lightbox`. No nativo, só a imagem é inline; os outros anexos abrem a URL no
-    app do sistema. O `ChatMessageAction` tem o mesmo formato do `ContextMenuItem` do web.
+    app do sistema. O `ChatMessageAction` é um alias do `ContextMenuItem` do `/ui`, o mesmo
+    formato do web.
 
 !!! tip "Acessibilidade"
     A thread tem `role="log"` e anuncia mensagens novas de forma educada. Os ticks têm a
@@ -295,7 +296,7 @@ citação mostra (e anuncia ao leitor de tela) o neutro "Em resposta a uma mensa
 "Replying to a message" no lugar do autor — o `messageId` é só para `onQuoteClick` achar a
 original e nunca aparece na tela.
 
-`ChatMessageAction`: `{ label, onSelect?, disabled?, danger? }` ou `{ separator: true }`.
+`ChatMessageAction` (alias de `ContextMenuItem`): `{ label, onSelect?, disabled?, danger? }` ou `{ separator: true }`.
 
 `ChatLocale`: `'pt-BR' | 'en'` (obsoleto: as props `locale` aceitam qualquer `TempestLocale`).
 

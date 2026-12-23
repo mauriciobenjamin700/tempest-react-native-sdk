@@ -98,6 +98,8 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - A `Classifier` loaded from a file path with `normalization: 'auto'` and no `metadata` warns once in development that it fell back to `'imagenet'`. (#98)
 - `resizeImage` with `fit: 'pad'` on Android/iOS (still `contain`: `expo-image-manipulator` has no native `extent`) warns once in development. (#98)
 - `compressToTarget` encodes a PNG once (`attempts: 1`) instead of running the quality search, which PNG ignores. (#98)
+- Exported types that duplicated another are now aliases of it, with the same shape: `ChatMessageAction` (`/ui`) of `ContextMenuItem`, `SyncStatusBadgeTone` (`/ui`) of `SyncTone` (`/offline`), and the `ShareOutcome` of `/media` and `/ui` is the one of `/share`. (#99)
+- `/share` and `/media` export the same `shareText` function, `isNativeShareAvailable` (`/media`) is the same function as `isShareSupported` (`/share`), and `formatDuration` of `/audio` is the one of `/media`; the rules did not change. (#99)
 
 ### Deprecated
 
@@ -147,6 +149,8 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 - `registerIcons` and the `IconProvider` `registry` store keys in canonical form (`normalizeIconName`), the form `<Icon>` looks up, so an icon registered under an alias (`alert-circle`) or a non-canonical spelling now renders. (#97)
 - Every `/vision` error class (`OrtVisionError` and subclasses) sets a literal `name` instead of `new.target.name`, which a release build's minifier renamed; a test now scans every error class in the SDK. (#98)
 - A network failure of `loadEdgePackage` with `cache: false` is a `ModelFetchError` instead of a raw `TypeError`. (#98)
+- JSDoc that contradicted the code: `createTempestAuth` and `OfflineSync` described as not ported, `HttpError` as the only error with `fields`, the `/vision` default labels (model names, then COCO only for 80 classes, then `class_<id>`), `isOffsetPage`, `I18n.plural`, `IconName`, `OfflineIndicator.children`, `useCan().allowed`, the `AuthForm` abort handling (a `SessionSupersededError` still shows its alert) and a link to a missing `docs/geo.md`; the examples of `createAppErrorReporter`, `createAppErrorTelemetryAdapter`, `AuthGuard` (Expo Router), `useForm` and `Controller` now compile. (#99)
+- JSDoc for `ListTile`, `ListSection`, `ScreenLayout`, `OnboardingScreen`, `OnboardingSlide`, `StepIndicator`, `HomeShellScreen`, `QuickActionCard`, `UserProfileCard`, `CameraPreview` props, the `/camera` adapter types and adapters, `useCamera`, `ThemeModeContext`, `useTheme`, `useThemeMode`, `STORAGE_KEYS`, `createStorageKey`, `createMemoryStorage`, `createNavigationTheme` and `useStyles`. (#99)
 
 ## [0.2.0] — 2026-12-20
 

@@ -22,8 +22,9 @@ function durationLabel(durationMs: number): string {
 /**
  * The media half of a bubble. Images render inline with `Image` (expo-image).
  * Audio, voice, video and files render as a row that opens the URL with
- * `Linking` — the web SDK's `AudioPlayer`, `VideoPlayer` and `Lightbox` are not
- * ported yet. Only `http(s)`, `file`, `content`, `blob` and relative URLs are
+ * `Linking`, unlike the web SDK, which plays them inline with its
+ * `AudioPlayer`, `VideoPlayer` and `Lightbox` (the native ports of those exist
+ * in `/ui` but the chat does not use them). Only `http(s)`, `file`, `content`, `blob` and relative URLs are
  * opened; anything else renders the row without an action.
  */
 export function ChatAttachments({

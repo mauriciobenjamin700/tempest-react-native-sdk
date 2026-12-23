@@ -43,9 +43,11 @@ export interface I18n {
    */
   t: (key: string, params?: InterpolationValues, options?: TranslateOptions) => string;
   /**
-   * Plural-aware translation. Tries `${key}_one` for `count === 1` and
-   * `${key}_other` otherwise, with `{count}` available for interpolation.
-   * Falls back to `options.default`, then to the key itself.
+   * Plural-aware translation. Looks up `${key}_one` when `count === 1` and
+   * `${key}_other` otherwise (`0` included: no `Intl.PluralRules`), then the
+   * bare `key`, each in the active locale and then the fallback locale; then
+   * `options.default`; then returns the key itself. `{count}` is available for
+   * interpolation, and a `count` in `params` takes precedence over it.
    */
   plural: (
     key: string,

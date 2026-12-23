@@ -36,7 +36,10 @@ export {
  * Live camera preview with the permission flow built in, optional barcode
  * scanning, an imperative `ref` ({@link CameraPreviewHandle}) to take a
  * picture with the configured `flash`, and an optional periodic light meter
- * (`onLightLevel`).
+ * (`onLightLevel`). Needs the `expo-camera` peer and a development build.
+ *
+ * @example
+ * <CameraPreview enableBarcodeScanner onBarcodeScanned={(r) => setCode(r.data)} style={{ height: 320 }} />
  */
 export function CameraPreview({
   active = true,

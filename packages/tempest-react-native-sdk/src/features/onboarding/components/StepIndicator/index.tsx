@@ -6,15 +6,31 @@ import { type TempestLocale, useTempestText } from '../../../../services/i18n/us
 
 import { createStyles } from './styles.module';
 
+/** Props of {@link StepIndicator}. */
 export type StepIndicatorProps = {
+  /** Number of dots. `0` or less renders nothing. */
   total: number;
+  /** Zero-based active dot, clamped to `0..total - 1`. */
   currentIndex: number;
+  /** Makes every dot a button (`accessibilityRole="button"`, 8 dp `hitSlop`) that reports its index. */
   onSelectStep?: (index: number) => void;
+  /** Style of the dot row. */
   style?: StyleProp<ViewStyle>;
   /** Language of the built-in labels (`tempest.stepIndicator.*`). Default: the `I18nProvider` locale, else `'pt-BR'`. */
   locale?: TempestLocale;
 };
 
+/**
+ * Row of page dots with the active one highlighted, exposed as a
+ * `progressbar` whose label and value say "step n of total"
+ * (`tempest.stepIndicator.*`). Dots are pressable only when `onSelectStep` is set.
+ *
+ * @param props - {@link StepIndicatorProps}.
+ * @returns The dots, or `null` when `total` is not positive.
+ *
+ * @example
+ * <StepIndicator total={3} currentIndex={page} onSelectStep={setPage} />
+ */
 export function StepIndicator({
   total,
   currentIndex,

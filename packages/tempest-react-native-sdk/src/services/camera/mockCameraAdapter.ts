@@ -15,6 +15,19 @@ const DEFAULT_MOCK_MEDIA: CapturedMedia = {
   fileSize: 245760,
 };
 
+/**
+ * An in-memory {@link CameraAdapter} for tests, Storybook-like screens and
+ * simulators without a camera. `requestPermission` grants unless the status
+ * is `blocked` (or the camera is unavailable, which answers `denied`); the
+ * first capture also grants an `undetermined` status; `openSettings` does
+ * nothing. `pickFromLibrary` ignores permission and availability.
+ *
+ * @param config - Availability, starting permission, returned media and a one-shot cancel.
+ * @returns The adapter.
+ *
+ * @example
+ * const camera = useCamera(createMockCameraAdapter({ initialStatus: 'granted' }));
+ */
 export function createMockCameraAdapter(
   config?: MockCameraAdapterConfig
 ): CameraAdapter {

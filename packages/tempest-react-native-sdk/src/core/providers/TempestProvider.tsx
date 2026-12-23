@@ -100,6 +100,19 @@ const DEFAULT_NAVIGATION_FONTS: NavigationTheme['fonts'] = Platform.select({
   },
 });
 
+/**
+ * Map an {@link AppTheme} to a React Navigation theme, for the
+ * `ThemeProvider` that `expo-router` re-exports from React Navigation:
+ * `primary` and `notification` take the accent, `background` and `card` the
+ * background, borders are transparent, and fonts are the platform system font.
+ *
+ * @param appTheme - Usually `useTheme()`.
+ * @returns The navigation theme.
+ *
+ * @example
+ * const theme = useTheme();
+ * <ThemeProvider value={createNavigationTheme(theme)}><Stack /></ThemeProvider>
+ */
 export function createNavigationTheme(appTheme: AppTheme): NavigationTheme {
   return {
     dark: appTheme.mode === 'dark',

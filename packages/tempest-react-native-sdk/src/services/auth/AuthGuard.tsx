@@ -5,22 +5,27 @@ export interface AuthGuardProps {
   isAuthenticated: boolean;
   /** Element to render when authenticated. */
   children: ReactNode;
-  /** Element to render when not authenticated. Use this to redirect (e.g. `<Navigate to="/login" />`). */
+  /** Element to render when not authenticated. Use this to redirect (e.g. Expo Router's `<Redirect href="/login" />`). */
   fallback: ReactNode;
 }
 
 /**
  * Router-agnostic auth gate. The caller decides what to render in either
- * branch — typically `<Outlet />` for protected layouts and `<Navigate />` for
- * the redirect. Pair with {@link createAuthStore} or any custom auth source.
+ * branch — with Expo Router, typically `<Slot />` (or a `<Stack />`) in a
+ * protected `_layout.tsx` and `<Redirect />` for the redirect. Pair with
+ * {@link createAuthStore} or any custom auth source.
  *
  * @example
- * <AuthGuard
- *     isAuthenticated={useAuthStore((s) => s.isAuthenticated)}
- *     fallback={<Navigate to="/login" replace />}
- * >
- *     <Outlet />
- * </AuthGuard>
+ * import { Redirect, Slot } from "expo-router";
+ *
+ * export default function ProtectedLayout() {
+ *     const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+ *     return (
+ *         <AuthGuard isAuthenticated={isAuthenticated} fallback={<Redirect href="/login" />}>
+ *             <Slot />
+ *         </AuthGuard>
+ *     );
+ * }
  */
 export function AuthGuard({ isAuthenticated, children, fallback }: AuthGuardProps) {
   return <>{isAuthenticated ? children : fallback}</>;

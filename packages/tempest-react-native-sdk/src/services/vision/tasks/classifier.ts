@@ -1,5 +1,5 @@
 /**
- * Image classification task using ONNX Runtime Web.
+ * Image classification task on `onnxruntime-react-native`.
  */
 
 import type { OrtTensor } from '../../onnx/types';
@@ -182,7 +182,7 @@ export class Classifier extends VisionTask {
    * while a loading indicator is still up moves that cost somewhere the user is
    * already waiting.
    *
-   * @param runs How many warm-up inferences to run.
+   * @param runs How many warm-up inferences to run. Default `1`.
    */
   async warmup(runs: number = 1): Promise<void> {
     const [tw, th] = this._inputSize;
@@ -195,7 +195,8 @@ export class Classifier extends VisionTask {
   /**
    * Load the model, resolve labels, and settle the preprocessing.
    *
-   * @param model The model source — a URL, or the bytes.
+   * @param model The model source — an `http(s)` URL (downloaded), a local
+   *   file path, or the bytes; see {@link ModelSource}.
    * @param options Labels, input size, normalization, and session options.
    * @throws {RangeError} If `normalization` names an unknown preset, or names
    *   one while `mean`/`std` are also given.

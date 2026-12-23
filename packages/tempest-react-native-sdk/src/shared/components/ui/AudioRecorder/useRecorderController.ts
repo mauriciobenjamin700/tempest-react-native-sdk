@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 
 import { requireExpoAudio } from '../../../../services/media/expoModules';
 
-import { type AudioRecording, meteringToLevel, recordingMimeType } from './recording';
+import { type AudioRecording, meteringToMeterLevel, recordingMimeType } from './recording';
 
 /** Where the recorder is in its flow. */
 export type RecorderPhase = 'idle' | 'requesting' | 'recording' | 'paused' | 'denied';
@@ -190,7 +190,7 @@ export function useRecorderController({ maxDurationMs, audioBitsPerSecond, onRec
     phase,
     result,
     durationMs: state.durationMillis,
-    level: meteringToLevel(state.metering),
+    level: meteringToMeterLevel(state.metering),
     begin,
     stop,
     pause,

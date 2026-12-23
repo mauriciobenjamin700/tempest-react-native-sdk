@@ -7,12 +7,27 @@ import { useStyles } from '../../../../shared/hooks/useStyles';
 import type { OnboardingStep } from '../../types';
 import { createStyles } from './styles.module';
 
+/** Props of {@link OnboardingSlide}. */
 export type OnboardingSlideProps = {
+  /** The page to render. */
   step: OnboardingStep;
+  /** Fixed width in dp, so the slide fills one page of a horizontal pager. Default: the layout width. */
   width?: number;
+  /** Marks the slide as the current page (`accessibilityState.selected`). Default `false`. */
   isActive?: boolean;
 };
 
+/**
+ * One onboarding page: the step's illustration in a frame, then its optional
+ * badge, title and description. Used by `OnboardingScreen`; render it
+ * directly to build a custom pager.
+ *
+ * @param props - {@link OnboardingSlideProps}.
+ * @returns The slide.
+ *
+ * @example
+ * <OnboardingSlide step={{ id: 'sync', title: 'Funciona offline', description: 'Sincroniza depois.' }} isActive />
+ */
 export function OnboardingSlide({
   step,
   width,
