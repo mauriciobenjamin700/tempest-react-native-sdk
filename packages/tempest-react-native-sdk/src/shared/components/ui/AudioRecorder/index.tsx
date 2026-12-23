@@ -3,6 +3,7 @@ import { Pressable, type StyleProp, Text, View, type ViewProps, type ViewStyle }
 
 import { AUDIO_RECORDER_MESSAGES } from '../../../../services/i18n/messages/audioRecorder';
 import type { TempestLocale } from '../../../../services/i18n/tempestLocale';
+import type { PermissionPromptSetting } from '../../../../services/permissions/promptTypes';
 import { formatDuration } from '../../../../services/media/formatDuration';
 import { useStyles } from '../../../hooks/useStyles';
 import { useTheme } from '../../../hooks/useTheme';
@@ -43,6 +44,8 @@ export type AudioRecorderProps = Omit<ViewProps, 'style' | 'children'> & {
   footer?: ReactNode;
   /** Recorder failure (prepare, record or stop threw). */
   onError?: (error: unknown) => void;
+  /** Native addition: styled pre-permission prompt on Record (`true` or options; needs a `ModalsProvider`). */
+  permissionPrompt?: PermissionPromptSetting;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 };
@@ -73,6 +76,7 @@ export function AudioRecorder({
   labels,
   footer,
   onError,
+  permissionPrompt,
   disabled = false,
   style,
   ...rest
@@ -80,7 +84,7 @@ export function AudioRecorder({
   const styles = useStyles(createStyles);
   const theme = useTheme();
   const strings = useMediaLabels<AudioRecorderLabels>(AUDIO_RECORDER_MESSAGES, 'tempest.audioRecorder.', locale, labels).labels;
-  const rec = useRecorderController({ maxDurationMs, audioBitsPerSecond, onRecorded, onError });
+  const rec = useRecorderController({ maxDurationMs, audioBitsPerSecond, onRecorded, onError, permissionPrompt });
   const busy = rec.phase === 'recording' || rec.phase === 'paused';
   const blocked = disabled || rec.phase === 'denied' || rec.phase === 'requesting';
   const startLabel = rec.result ? strings.retake : strings.record;

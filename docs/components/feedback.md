@@ -95,6 +95,12 @@ removê-lo, como no exemplo com `open`.
     anunciam ao aparecer. O iOS não tem regiões live: lá o aviso é lido quando recebe
     foco. Diferente do web, o `role` não muda com o `variant`.
 
+!!! info "Cores medidas"
+    Como no web, `soft` e `outline` escrevem com `<status>Fg` (o `info` usa a família
+    `info*`), e o `solid` pinta `<status>Solid` com `<status>OnSolid` (`neutral`:
+    `neutralSolid` / `neutralOnSolid`). Todo par passa 4,5:1; o `Banner` usa as mesmas
+    cores do `soft`.
+
 ## `Banner`
 
 Aviso persistente para o topo da tela: ambiente de homologação, janela de manutenção,
@@ -178,6 +184,14 @@ export function Selos() {
     Mesma API do `Badge` do web (`children`, `variant`, `appearance`, `size`, `shape`,
     `dot`). `label` e `tone` são os nomes nativos antigos e seguem funcionando; o tom
     `accent` virou `primary`, como em `Tag` e `Progress`.
+
+!!! info "Cores medidas"
+    Todo par texto/fundo do `Badge` passa 4,5:1 nos temas padrão e nos `themePresets`. No
+    `soft` e no `outline` o texto usa a tinta legível do tom (`primaryOnSoft`,
+    `<status>Fg`), não a cor base; a borda do `outline` segue na cor base. O `solid` usa os
+    pares `primarySolid` / `primaryOnSolid`, `<status>Solid` / `<status>OnSolid` e, no
+    `neutral`, `neutralSolid` / `neutralOnSolid`. Veja
+    [Tokens de tema](../modules/theme-tokens.md#texto-sobre-tint-e-contorno).
 
 ## `Stat`
 

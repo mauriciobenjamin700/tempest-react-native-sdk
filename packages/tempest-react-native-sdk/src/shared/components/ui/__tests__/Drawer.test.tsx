@@ -152,4 +152,29 @@ describe('getDrawerFrame', () => {
       offset: -350,
     });
   });
+
+  it('sizes top/bottom panels to their content, under the same cap, when fitContent is set', () => {
+    const { frame, offset } = getDrawerFrame('bottom', window, INSETS, { fitContent: true });
+    expect(frame.height).toBeUndefined();
+    expect(frame).toMatchObject({ bottom: 0, maxHeight: 480, paddingBottom: 20 });
+    expect(offset).toBe(480);
+    expect(getDrawerFrame('right', window, INSETS, { fitContent: true }).frame).toMatchObject({ width: 368 });
+  });
+});
+
+describe('Drawer fitContent', () => {
+  it('lets a bottom panel shrink to its content instead of a fixed height', async () => {
+    await renderDrawer({ placement: 'bottom', fitContent: true });
+    const panel = panelStyle();
+    expect(panel.height).toBeUndefined();
+    expect(typeof panel.maxHeight).toBe('number');
+    const body = StyleSheet.flatten(screen.getByTestId('drawer-scroll').props.style);
+    expect(body.flex).toBeUndefined();
+    expect(body.flexGrow).toBe(0);
+  });
+
+  it('keeps the fixed height by default', async () => {
+    await renderDrawer({ placement: 'bottom' });
+    expect(typeof panelStyle().height).toBe('number');
+  });
 });

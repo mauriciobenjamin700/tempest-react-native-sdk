@@ -51,8 +51,7 @@ export type TagProps = Omit<ViewProps, 'style' | 'children'> & {
  * pushing the remove button outside the parent.
  *
  * Divergences from the web SDK: `className` becomes `style`; `removeLabel`
- * and `locale` are native additions;
- * the `info` variant uses the accent tokens because the theme has no `info` color.
+ * and `locale` are native additions.
  *
  * @example
  * <Tag variant="primary" onRemove={() => removeFilter('sao-paulo')}>São Paulo</Tag>

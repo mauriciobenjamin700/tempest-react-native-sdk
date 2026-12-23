@@ -72,7 +72,7 @@ The root exports the core (theme, styles, providers, preferences store, storage)
 | `/payments` | `PixCheckout` | — |
 | `/telemetry` | Telemetry client | `expo-crypto`, `expo-device`, `expo-network` |
 | `/perf` | Performance marks | `expo-device` |
-| `/screens` | Onboarding, home, settings, `NotFoundPage`, `ErrorPage`, `PermissionPage`, `ForceUpdatePage`, `MaintenancePage`, `ProfilePage` | `expo-application`, `expo-audio`, `expo-camera`, `expo-constants`, `expo-location`, `expo-notifications`, `expo-updates`, `react-native-reanimated`, `react-native-worklets` |
+| `/screens` | Onboarding, home, settings, `NotFoundPage`, `ErrorPage`, `PermissionPage`, `PermissionPrompt` / `usePermissionPrompt`, `ForceUpdatePage`, `MaintenancePage`, `ProfilePage` | `expo-application`, `expo-audio`, `expo-camera`, `expo-constants`, `expo-location`, `expo-notifications`, `expo-updates`, `react-native-reanimated`, `react-native-worklets` |
 | `/ios` | iOS-only (SwiftUI controls, `NativeSheet` with detents, Liquid Glass, SF Symbols, haptics) | `@expo/ui`, `expo-glass-effect`, `expo-symbols`, `expo-haptics` |
 | `/android` | Android-only (Jetpack Compose) | `@expo/ui` |
 | `/vision` | `Classifier`, `Detector`, `Segmenter`, pre/post-processing (on-device ONNX) | `onnxruntime-react-native` (inference only) |

@@ -133,6 +133,7 @@ export function FiltersDrawer() {
 | `placement` | `'right' \| 'left' \| 'top' \| 'bottom'` | `'right'` | Borda de onde o painel sai. |
 | `mobilePlacement` | `DrawerPlacement` | — | Borda usada abaixo de 768dp (`'bottom'` no telefone). |
 | `showHandle` | `boolean` | `false` | Pílula de arraste em `top`/`bottom` (só visual). |
+| `fitContent` | `boolean` | `false` | Em `top`/`bottom`, o painel fica da altura do conteúdo (teto `min(70vh, 480px)`, rola acima disso) em vez da altura fixa. Adição do nativo. |
 | `title` | `ReactNode` | — | Cabeçalho. |
 | `footer` | `ReactNode` | — | Rodapé fixo. |
 | `closeOnBackdrop` | `boolean` | `true` | Fecha ao tocar no fundo. |
@@ -560,7 +561,7 @@ reinicia o timer) em vez de empilhar outro — é assim que o "Salvando…" acim
 | `children` | `ReactNode` | — | O app. |
 | `defaultDuration` | `number` | `4000` | Tempo padrão até sumir, em ms. |
 | `position` | `'top-right' \| 'top-left' \| 'top-center' \| 'bottom-right' \| 'bottom-left' \| 'bottom-center'` | `'top-right'` | Onde a pilha aparece, respeitando a área segura. |
-| `showAccentBorder` | `boolean` | `true` | Faixa colorida de 4 px à esquerda, na cor da variante. Com `false`, a borda esquerda fica igual às outras (1 px, `colors.border`). Só no nativo. |
+| `showAccentBorder` | `boolean` | `true` | Faixa colorida de 4 px à esquerda, na cor da variante (`<status>Solid`, como o web; 3:1 ou mais sobre `surface`). Com `false`, a borda esquerda fica igual às outras (1 px, `colors.border`). Só no nativo. |
 
 `useToast()` devolve um `ToastApi`:
 

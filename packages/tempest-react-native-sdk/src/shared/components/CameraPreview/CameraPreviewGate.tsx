@@ -19,7 +19,7 @@ type CameraPreviewGateProps = {
   unavailableDescription?: string;
   labels?: Partial<CameraPreviewLabels>;
   locale?: TempestLocale;
-  requestPermission: () => void;
+  requestPermission: () => void | Promise<void>;
   openSettings: () => void;
 };
 
@@ -69,7 +69,7 @@ export function CameraPreviewGate({
         title={label('permissionTitle')}
         description={label('permissionDescription')}
         actionLabel={label('allow')}
-        onAction={requestPermission}
+        onAction={() => void requestPermission()}
       />
     );
   }

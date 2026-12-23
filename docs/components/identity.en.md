@@ -204,7 +204,9 @@ export function AppliedFilters() {
     example.
 
 Long text wraps inside the chip instead of pushing the remove button out of the parent.
-The `info` variant uses the theme accent colors, because the theme has no `info` color.
+As on the web, each tone writes with its readable ink over its own tint
+(`primaryOnSoft` for `primary`, `<status>Fg` for the statuses, `info` included), which
+clears 4.5:1 in every theme.
 
 ## `Icon`
 

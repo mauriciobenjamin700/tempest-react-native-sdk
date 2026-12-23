@@ -43,6 +43,7 @@ import { OverlayPopoversDemo } from '../demos/OverlayPopoversDemo';
 import { OverlayStatusDemo } from '../demos/OverlayStatusDemo';
 import { PixCheckoutDemo } from '../demos/PixCheckoutDemo';
 import { PlanningDemo } from '../demos/PlanningDemo';
+import { PermissionPromptDemo } from '../demos/PermissionPromptDemo';
 import { ScreensPagesDemo } from '../demos/ScreensPagesDemo';
 import { SlidersDemo } from '../demos/SlidersDemo';
 import { TextInputsDemo } from '../demos/TextInputsDemo';
@@ -98,6 +99,7 @@ const DEMO_COMPONENTS: Record<ShowcaseSlug, ComponentType> = {
   'android-platform': AndroidPlatformDemo,
   'ios-native': IOSNativeDemo,
   'screens-pages': ScreensPagesDemo,
+  'permission-prompt': PermissionPromptDemo,
   'live-route-map': LiveRouteMapDemo,
 };
 

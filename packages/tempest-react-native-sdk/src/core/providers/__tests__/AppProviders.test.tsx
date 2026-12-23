@@ -49,7 +49,7 @@ describe('AppProviders', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'avisar' }));
     expect(StyleSheet.flatten(screen.getByTestId('toast-root').props.style)).toMatchObject({
       borderLeftWidth: 4,
-      borderLeftColor: lightTheme.colors.success,
+      borderLeftColor: lightTheme.colors.successSolid,
     });
   });
 

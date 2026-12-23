@@ -340,6 +340,15 @@ mensagens das quatro classes são em PT-BR; cada uma tem um `code` estável
 `'unsubscribeFailed'`) cuja frase, em pt-BR e inglês, está em `tempest.push.<code>` no
 catálogo. Para mostrar no idioma do app, use `` t(`tempest.push.${error.code}`) ``.
 
+## Pré-pedido antes do diálogo do sistema
+
+`subscribe({ prompt: true })` (no hook, com um `ModalsProvider`) ou
+`client.subscribe({ prompt: ask })` (na classe, com o `ask` do `usePermissionPrompt`)
+mostra o modal estilizado do SDK antes do diálogo do sistema. "Agora não" não chama o
+sistema: o hook expõe `PushPermissionDeniedError` em `error` e `permission` continua
+`'default'`. O canal do Android é criado antes do diálogo, como sempre. Sem `prompt`,
+nada muda. Detalhes em [Pedir permissão com contexto](../tutorial/permission-prompt.md).
+
 ## Recapitulando
 
 - Instale `expo-notifications`; push remoto pede development build e aparelho físico.

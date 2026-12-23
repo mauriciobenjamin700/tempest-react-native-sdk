@@ -1,25 +1,19 @@
 import { useEffect, useRef } from 'react';
-import { ActivityIndicator, Linking } from 'react-native';
+import { ActivityIndicator } from 'react-native';
 
 import { ScreenLayout } from '../../layouts/ScreenLayout';
 import { PERMISSION_PAGE_MESSAGES } from '../../services/i18n/messages/permissionPage';
 import { useTempestText } from '../../services/i18n/useTempestText';
-import { type IconName } from '../../services/icons/names';
+import { PERMISSION_ICONS } from '../../services/permissions/icons';
+import { openAppSettings } from '../../services/permissions/settings';
 import { EmptyState } from '../../shared/components/ui/EmptyState';
 import { Icon } from '../../shared/components/ui/Icon';
 import { useStyles } from '../../shared/hooks/useStyles';
 import { useTheme } from '../../shared/hooks/useTheme';
 
 import { createStyles } from './styles.module';
-import type { PermissionKind, PermissionPageProps } from './types';
+import type { PermissionPageProps } from './types';
 import { usePermissionStatus } from './usePermissionStatus';
-
-const DEFAULT_PERMISSION_ICONS: Record<PermissionKind, IconName> = {
-  camera: 'camera',
-  microphone: 'mic',
-  location: 'map-pin',
-  notifications: 'bell',
-};
 
 /**
  * Full-screen permission gate that explains why access is needed, requests the
@@ -83,7 +77,7 @@ export function PermissionPage({
 
   const resolvedIcon =
     icon === undefined ? (
-      <Icon name={DEFAULT_PERMISSION_ICONS[permission]} size={32} color={theme.colors.accent} />
+      <Icon name={PERMISSION_ICONS[permission]} size={32} color={theme.colors.accent} />
     ) : (
       icon
     );
@@ -102,10 +96,6 @@ export function PermissionPage({
     );
   }
 
-  const handleOpenSettings = () => {
-    Promise.resolve(Linking.openSettings()).catch(() => undefined);
-  };
-
   return (
     <ScreenLayout style={style} contentContainerStyle={styles.container}>
       <EmptyState
@@ -119,7 +109,7 @@ export function PermissionPage({
             ? (settingsLabel ?? text.t('tempest.permission.settings'))
             : (allowLabel ?? text.t('tempest.permission.allow'))
         }
-        onAction={needsSettings ? handleOpenSettings : () => void request()}
+        onAction={needsSettings ? openAppSettings : () => void request()}
       />
     </ScreenLayout>
   );

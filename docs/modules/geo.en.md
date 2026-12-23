@@ -764,6 +764,13 @@ export function TripScreen({ position, heading, updatedAt }: { position: Coordin
     VoiceOver announcement on iOS. With no route, markers or vehicle, the map shows the
     PT-BR text "Sem rota para mostrar ainda.".
 
+!!! info "Glyph colors"
+    Each fill has its own ink, as on the web: origin `successFg` with the glyph in
+    `surface`, stop `infoSolid` / `infoOnSolid`, destination `dangerSolid` /
+    `dangerOnSolid`, visited `textSecondary` with the glyph in `surface`, and the count
+    badge `neutralSolid` / `neutralOnSolid`. `glyphText` clears 4.5:1 over all of them in
+    both themes. The stale vehicle uses `textSecondary` too.
+
 !!! info "The vehicle glides"
     On each new position the vehicle glides there for `animationMs` (600 ms by default),
     turning its heading along the shortest arc. With "Reduce motion" on in the system
@@ -1015,6 +1022,15 @@ export function LiveOnRoads({ vehicle }: { vehicle: TrackPoint }) {
 !!! tip "Where the graph comes from"
     From your backend: an OpenStreetMap excerpt (or vector tiles) serialized as
     `{ nodes, edges }` for the trip's region. The SDK downloads nothing on its own.
+
+## Location soft ask
+
+`useGeolocation({ prompt: true })` and `usePositionTracker({ prompt: true })` (with a
+`ModalsProvider`), or `createPositionTracker({ prompt: ask })` with the `ask` of
+`usePermissionPrompt`, show the SDK's styled modal before the system dialog. "Not now"
+does not call the system and arrives as `POSITION_PERMISSION_DENIED`. An object instead
+of `true` takes the prompt options (`title`, `rationale`, `presentation`...). Without
+`prompt`, nothing changes. Details in [Asking permission with context](../tutorial/permission-prompt.md).
 
 ## Recap
 

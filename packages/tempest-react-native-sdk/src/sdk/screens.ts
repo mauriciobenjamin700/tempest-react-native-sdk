@@ -46,8 +46,25 @@ export { type NotFoundPageProps } from '../features/notFound/types';
 export { ErrorPage } from '../features/errorPage';
 export { type ErrorPageProps } from '../features/errorPage/types';
 export { PermissionPage } from '../features/permissionPage';
-export { PermissionModuleUnavailableError } from '../features/permissionPage/runtime';
+export { PermissionModuleUnavailableError } from '../services/permissions/runtime';
 export { usePermissionStatus } from '../features/permissionPage/usePermissionStatus';
+export {
+  PermissionPrompt,
+  type PermissionAsk,
+  type PermissionPromptContent,
+  type PermissionPromptGate,
+  type PermissionPromptLabels,
+  type PermissionPromptOptions,
+  type PermissionPromptOutcome,
+  type PermissionPromptProps,
+  type PermissionPromptSetting,
+} from '../shared/components/PermissionPrompt';
+export {
+  usePermissionPrompt,
+  type UsePermissionPromptResult,
+} from '../shared/components/PermissionPrompt/usePermissionPrompt';
+export { PERMISSION_PROMPT_DISMISSED_KEY } from '../services/permissions/cooldown';
+export { type PermissionDriver, type RawPermissionResponse } from '../services/permissions/types';
 export {
   type PermissionKind,
   type PermissionPageProps,

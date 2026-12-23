@@ -134,8 +134,10 @@ export function DataListsDemo() {
           connector={connector === 'on'}
           items={[
             { id: '1', title: 'Pedido criado', meta: '10:24' },
-            { id: '2', title: 'Pagamento aprovado', meta: '10:25', marker: 'success' },
-            { id: '3', title: 'Saiu para entrega', description: 'Previsão: 14h', meta: '11:00', marker: 'warning' },
+            { id: '2', title: 'Pagamento aprovado', meta: '10:25', marker: 'success', icon: '✓' },
+            { id: '3', title: 'Saiu para entrega', description: 'Previsão: 14h', meta: '11:00', marker: 'warning', icon: '!' },
+            { id: '4', title: 'Tentativa falhou', meta: '12:10', marker: 'danger', icon: '×' },
+            { id: '5', title: 'Arquivado', meta: '18:00', marker: 'neutral', icon: '·' },
           ]}
         />
       </View>

@@ -44,6 +44,8 @@ export type DrawerProps = {
   mobilePlacement?: DrawerPlacement;
   /** Drag-handle pill on top/bottom placements (bottom-sheet affordance). */
   showHandle?: boolean;
+  /** Top/bottom placements size to their content, capped at `min(70vh, 480px)`. Native addition. */
+  fitContent?: boolean;
   /** Accessible name when there is no text `title`. */
   'aria-label'?: string;
   /** Accessible name of the close button; wins over the catalog. Default: `tempest.common.close`. */
@@ -82,6 +84,7 @@ export function Drawer({
   style,
   mobilePlacement,
   showHandle = false,
+  fitContent = false,
   'aria-label': ariaLabel,
   closeLabel,
   locale,
@@ -94,12 +97,10 @@ export function Drawer({
   const { progress } = useEnterTransition(open);
   const effective =
     mobilePlacement && window.width < DRAWER_MOBILE_BREAKPOINT ? mobilePlacement : placement;
-  const { frame, offset, axis } = getDrawerFrame(effective, window, insets);
+  const { frame, offset, axis } = getDrawerFrame(effective, window, insets, { fitContent });
   const shift = progress.interpolate({ inputRange: [0, 1], outputRange: [offset, 0] });
-  const handle =
-    showHandle && (effective === 'top' || effective === 'bottom') ? (
-      <View aria-hidden style={styles.handle} />
-    ) : null;
+  const edge = effective === 'top' || effective === 'bottom';
+  const handle = showHandle && edge ? <View aria-hidden style={styles.handle} /> : null;
   const isWeb = Platform.OS === 'web';
 
   return (
@@ -134,7 +135,8 @@ export function Drawer({
             onClose={onClose}
           />
           <ScrollView
-            style={styles.body}
+            testID={testID ? `${testID}-scroll` : undefined}
+            style={fitContent ? styles.bodyFit : styles.body}
             contentContainerStyle={styles.bodyContent}
             keyboardShouldPersistTaps="handled">
             {renderTextChildren(children, styles.bodyText)}

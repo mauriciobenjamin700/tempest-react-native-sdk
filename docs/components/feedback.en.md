@@ -94,6 +94,12 @@ decide when to remove it, as with `open` in the example.
     announce it when it appears. iOS has no live regions: there it is read on focus.
     Unlike the web, the `role` does not change with `variant`.
 
+!!! info "Measured colors"
+    As on the web, `soft` and `outline` write with `<status>Fg` (`info` uses the `info*`
+    family), and `solid` fills with `<status>Solid` and `<status>OnSolid` (`neutral`:
+    `neutralSolid` / `neutralOnSolid`). Every pair clears 4.5:1; `Banner` uses the `soft`
+    colors.
+
 ## `Banner`
 
 Persistent notice for the top of the screen: staging environment, maintenance window,
@@ -177,6 +183,14 @@ export function Badges() {
     Same API as the web `Badge` (`children`, `variant`, `appearance`, `size`, `shape`,
     `dot`). `label` and `tone` are the old native names and keep working; the `accent`
     tone is now `primary`, as in `Tag` and `Progress`.
+
+!!! info "Measured colors"
+    Every `Badge` text/background pair clears 4.5:1 in the default themes and the
+    `themePresets`. In `soft` and `outline` the text uses the tone's readable ink
+    (`primaryOnSoft`, `<status>Fg`), not the base color; the `outline` border keeps the
+    base color. `solid` uses the `primarySolid` / `primaryOnSolid`, `<status>Solid` /
+    `<status>OnSolid` pairs and, for `neutral`, `neutralSolid` / `neutralOnSolid`. See
+    [Theme tokens](../modules/theme-tokens.md#text-on-tints-and-outlines).
 
 ## `Stat`
 

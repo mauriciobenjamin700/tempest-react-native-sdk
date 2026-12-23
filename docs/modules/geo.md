@@ -743,6 +743,13 @@ export function TripScreen({ position, heading, updatedAt }: { position: Coordin
     anúncio do VoiceOver no iOS. Sem rota, marcadores nem veículo, o mapa mostra "Sem rota
     para mostrar ainda.".
 
+!!! info "Cores dos glifos"
+    Cada preenchimento tem a sua tinta, como no web: origem `successFg` com glifo em
+    `surface`, parada `infoSolid` / `infoOnSolid`, destino `dangerSolid` / `dangerOnSolid`,
+    visitado `textSecondary` com glifo em `surface` e contador `neutralSolid` /
+    `neutralOnSolid`. O `glyphText` passa 4,5:1 sobre todos eles nos dois temas. O veículo
+    parado (`stale`) também usa `textSecondary`.
+
 !!! info "O veículo desliza"
     A cada nova posição, o veículo desliza por `animationMs` (600 ms por padrão) até ela,
     com a direção girando pelo menor arco. Com "Reduzir movimento" ligado no sistema
@@ -991,6 +998,15 @@ export function LiveOnRoads({ vehicle }: { vehicle: TrackPoint }) {
 !!! tip "De onde vem o grafo"
     Do seu backend: um recorte do OpenStreetMap (ou de tiles vetoriais) serializado como
     `{ nodes, edges }` da região da viagem. O SDK não baixa nada sozinho.
+
+## Pré-pedido de localização
+
+`useGeolocation({ prompt: true })` e `usePositionTracker({ prompt: true })` (com um
+`ModalsProvider`), ou `createPositionTracker({ prompt: ask })` com o `ask` do
+`usePermissionPrompt`, mostram o modal estilizado do SDK antes do diálogo do sistema.
+"Agora não" não chama o sistema e chega como `POSITION_PERMISSION_DENIED`. Um objeto no
+lugar de `true` aceita as opções do prompt (`title`, `rationale`, `presentation`...).
+Sem `prompt`, nada muda. Detalhes em [Pedir permissão com contexto](../tutorial/permission-prompt.md).
 
 ## Recapitulando
 

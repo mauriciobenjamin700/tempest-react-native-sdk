@@ -8,6 +8,9 @@ import {
   type TrackerStatus,
 } from '../../services/geo/create-position-tracker';
 import { type TrackPoint } from '../../services/geo/types';
+import { askThroughGate, gateFromSetting } from '../../services/permissions/gate';
+import type { PermissionAsk, PermissionPromptSetting } from '../../services/permissions/promptTypes';
+import { useOptionalPermissionAsk } from '../components/PermissionPrompt/useOptionalPermissionAsk';
 
 /**
  * Options of {@link usePositionTracker}: the tracker's, minus the two callbacks
@@ -15,7 +18,14 @@ import { type TrackPoint } from '../../services/geo/types';
  * render.
  */
 export interface UsePositionTrackerOptions
-  extends Omit<CreatePositionTrackerOptions, 'onUpdate' | 'onStatusChange'> {
+  extends Omit<CreatePositionTrackerOptions, 'onUpdate' | 'onStatusChange' | 'prompt'> {
+  /**
+   * Native addition: show the styled pre-permission prompt before the system
+   * dialog on `start()` (`true` or prompt options; needs a `ModalsProvider`).
+   * "Agora não" is a refused permission and the system is not asked. Turning
+   * it on after mount has no effect (the tracker is built once).
+   */
+  prompt?: PermissionPromptSetting;
   /** Start tracking automatically on mount. Default: `false`. */
   autoStart?: boolean;
 }
@@ -62,15 +72,24 @@ export function usePositionTracker(options: UsePositionTrackerOptions = {}): Use
   const [lastError, setLastError] = useState<PositionTrackerError | null>(null);
   const trackerRef = useRef<PositionTracker | null>(null);
   const optionsRef = useRef<UsePositionTrackerOptions>(options);
+  const ask = useOptionalPermissionAsk();
+  const askRef = useRef<PermissionAsk | null>(ask);
 
   useEffect(() => {
     optionsRef.current = options;
+    askRef.current = ask;
   });
 
   useEffect(() => {
-    const { autoStart = false, ...trackerOptions } = optionsRef.current;
+    const { autoStart = false, prompt, ...trackerOptions } = optionsRef.current;
     const tracker = createPositionTracker({
       ...trackerOptions,
+      prompt: prompt
+        ? (kind, promptOptions) => {
+            const gate = gateFromSetting(optionsRef.current.prompt ?? prompt, askRef.current, 'usePositionTracker');
+            return gate ? askThroughGate(gate, kind, promptOptions?.driver) : Promise.resolve('denied');
+          }
+        : undefined,
       onUpdate: (next) => {
         setPoints([...next]);
         setDistanceKm(tracker.distanceKm);

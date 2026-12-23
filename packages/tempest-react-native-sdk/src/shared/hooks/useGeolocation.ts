@@ -1,7 +1,13 @@
 import { useEffect, useState } from 'react';
+
+import { useLatestRef } from './useLatestRef';
 import type * as Location from 'expo-location';
 
+import { requestLocationPermission } from '../../services/geo/location-permission';
 import { locationModule } from '../../services/geo/location-runtime';
+import { gateFromSetting } from '../../services/permissions/gate';
+import type { PermissionPromptSetting } from '../../services/permissions/promptTypes';
+import { useOptionalPermissionAsk } from '../components/PermissionPrompt/useOptionalPermissionAsk';
 import {
   type GeolocationErrorCode,
   POSITION_PERMISSION_DENIED,
@@ -52,6 +58,13 @@ export interface UseGeolocationOptions {
   watch?: boolean;
   /** Disables the hook without unmounting. `false` by default. */
   disabled?: boolean;
+  /**
+   * Native addition: show the styled pre-permission prompt before the system
+   * dialog (`true` or prompt options; needs a `ModalsProvider`). "Agora não"
+   * reports {@link POSITION_PERMISSION_DENIED} without asking the system.
+   * Read when the hook starts reading; changing it does not restart the read.
+   */
+  prompt?: PermissionPromptSetting;
 }
 
 function toState(location: Location.LocationObject): GeolocationState {
@@ -104,7 +117,8 @@ class GeolocationTimeout extends Error {
  *
  * - The browser prompts implicitly; here the hook calls
  *   `requestForegroundPermissionsAsync` first, and a refusal is reported as
- *   {@link POSITION_PERMISSION_DENIED}.
+ *   {@link POSITION_PERMISSION_DENIED}. With `prompt`, the styled
+ *   pre-permission prompt shows before the system dialog.
  * - `expo-location` is loaded when the hook first reads, not when `/geo` is
  *   imported; without it the hook reports {@link POSITION_UNAVAILABLE} with a
  *   message naming the install command.
@@ -119,7 +133,9 @@ class GeolocationTimeout extends Error {
  * @returns The latest position, error and loading state.
  */
 export function useGeolocation(options: UseGeolocationOptions = {}): GeolocationState {
-  const { watch = false, disabled = false, enableHighAccuracy, maximumAge, timeout } = options;
+  const { watch = false, disabled = false, enableHighAccuracy, maximumAge, timeout, prompt } = options;
+  const ask = useOptionalPermissionAsk();
+  const promptRef = useLatestRef({ prompt, ask });
   const [state, setState] = useState<GeolocationState>({
     loading: !disabled,
     error: null,
@@ -147,8 +163,8 @@ export function useGeolocation(options: UseGeolocationOptions = {}): Geolocation
         const accuracy = enableHighAccuracy
           ? expoLocation.Accuracy.High
           : expoLocation.Accuracy.Balanced;
-        const permission = await expoLocation.requestForegroundPermissionsAsync();
-        if (!permission?.granted) {
+        const gate = gateFromSetting(promptRef.current.prompt, promptRef.current.ask, 'useGeolocation');
+        if (!(await requestLocationPermission(expoLocation, gate))) {
           fail({ code: POSITION_PERMISSION_DENIED, message: 'Location permission denied.' });
           return;
         }
@@ -180,7 +196,7 @@ export function useGeolocation(options: UseGeolocationOptions = {}): Geolocation
       cancelled = true;
       subscription?.remove();
     };
-  }, [disabled, watch, enableHighAccuracy, maximumAge, timeout]);
+  }, [disabled, watch, enableHighAccuracy, maximumAge, timeout, promptRef]);
 
   return state;
 }
