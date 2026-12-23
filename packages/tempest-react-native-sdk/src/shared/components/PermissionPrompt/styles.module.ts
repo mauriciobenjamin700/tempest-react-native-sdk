@@ -9,6 +9,7 @@ export function createStyles(theme: AppTheme) {
       alignItems: 'center',
       gap: theme.spacing.md,
       paddingTop: theme.spacing.sm,
+      paddingBottom: theme.spacing.md,
     },
     badge: {
       width: 72,

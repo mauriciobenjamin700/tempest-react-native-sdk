@@ -135,7 +135,7 @@ export function Drawer({
             onClose={onClose}
           />
           <ScrollView
-            testID={testID ? `${testID}-body` : undefined}
+            testID={testID ? `${testID}-scroll` : undefined}
             style={fitContent ? styles.bodyFit : styles.body}
             contentContainerStyle={styles.bodyContent}
             keyboardShouldPersistTaps="handled">

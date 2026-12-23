@@ -168,7 +168,7 @@ describe('Drawer fitContent', () => {
     const panel = panelStyle();
     expect(panel.height).toBeUndefined();
     expect(typeof panel.maxHeight).toBe('number');
-    const body = StyleSheet.flatten(screen.getByTestId('drawer-body').props.style);
+    const body = StyleSheet.flatten(screen.getByTestId('drawer-scroll').props.style);
     expect(body.flex).toBeUndefined();
     expect(body.flexGrow).toBe(0);
   });
