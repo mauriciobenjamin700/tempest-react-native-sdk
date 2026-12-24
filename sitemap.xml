@@ -1,0 +1,983 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/changelog/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/changelog/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/changelog/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/installation/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/installation/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/installation/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/parity/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/parity/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/parity/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/wsl-android-emulator/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/wsl-android-emulator/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/wsl-android-emulator/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/advanced/ios-from-windows/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/advanced/ios-from-windows/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/advanced/ios-from-windows/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/advanced/ios-virtualization/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/advanced/ios-virtualization/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/advanced/ios-virtualization/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/advanced/ios-without-mac/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/advanced/ios-without-mac/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/advanced/ios-without-mac/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/advanced/platform-contract/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/advanced/platform-contract/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/advanced/platform-contract/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/advanced/subpaths/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/advanced/subpaths/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/advanced/subpaths/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/advanced/testing/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/advanced/testing/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/advanced/testing/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/actions/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/actions/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/actions/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/app-screens/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/app-screens/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/app-screens/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/chat/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/chat/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/chat/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/data/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/data/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/data/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/feedback/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/feedback/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/feedback/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/identity/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/identity/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/identity/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/inputs/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/inputs/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/inputs/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/layout/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/layout/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/layout/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/navigation/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/navigation/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/navigation/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/overlay/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/overlay/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/overlay/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/utility/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/utility/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/utility/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/access-control/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/access-control/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/access-control/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/android/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/android/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/android/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/audio/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/audio/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/audio/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/auth/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/auth/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/auth/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/br/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/br/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/br/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/camera/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/camera/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/camera/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/charts/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/charts/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/charts/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/data-provider/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/data-provider/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/data-provider/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/error-boundary/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/error-boundary/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/error-boundary/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/feature-flags/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/feature-flags/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/feature-flags/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/forms/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/forms/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/forms/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/geo/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/geo/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/geo/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/hooks/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/hooks/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/hooks/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/http/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/http/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/http/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/i18n/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/i18n/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/i18n/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/icons/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/icons/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/icons/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/imaging/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/imaging/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/imaging/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/ios/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/ios/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/ios/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/logger/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/logger/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/logger/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/media/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/media/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/media/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/oauth/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/oauth/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/oauth/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/offline/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/offline/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/offline/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/payments/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/payments/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/payments/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/perf/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/perf/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/perf/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/push/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/push/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/push/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/query/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/query/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/query/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/router/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/router/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/router/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/share/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/share/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/share/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/sse/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/sse/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/sse/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/state/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/state/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/state/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/tabular/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/tabular/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/tabular/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/telemetry/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/telemetry/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/telemetry/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/theme-tokens/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/theme-tokens/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/theme-tokens/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/utils/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/utils/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/utils/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/vision/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/vision/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/vision/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/webrtc/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/webrtc/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/webrtc/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/websocket/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/websocket/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/websocket/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/reference/subpaths/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/reference/subpaths/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/reference/subpaths/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/tutorial/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/data/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/data/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/tutorial/data/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/first-screen/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/first-screen/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/tutorial/first-screen/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/forms/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/forms/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/tutorial/forms/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/layouts/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/layouts/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/tutorial/layouts/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/pages/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/pages/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/tutorial/pages/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/permission-prompt/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/permission-prompt/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/tutorial/permission-prompt/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/platform-apis/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/platform-apis/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/tutorial/platform-apis/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/preferences/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/preferences/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/tutorial/preferences/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/theme/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/theme/"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/tutorial/theme/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/changelog/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/changelog/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/changelog/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/installation/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/installation/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/installation/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/parity/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/parity/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/parity/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/wsl-android-emulator/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/wsl-android-emulator/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/wsl-android-emulator/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/advanced/ios-from-windows/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/advanced/ios-from-windows/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/advanced/ios-from-windows/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/advanced/ios-virtualization/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/advanced/ios-virtualization/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/advanced/ios-virtualization/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/advanced/ios-without-mac/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/advanced/ios-without-mac/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/advanced/ios-without-mac/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/advanced/platform-contract/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/advanced/platform-contract/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/advanced/platform-contract/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/advanced/subpaths/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/advanced/subpaths/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/advanced/subpaths/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/advanced/testing/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/advanced/testing/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/advanced/testing/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/actions/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/actions/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/actions/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/app-screens/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/app-screens/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/app-screens/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/chat/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/chat/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/chat/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/data/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/data/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/data/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/feedback/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/feedback/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/feedback/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/identity/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/identity/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/identity/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/inputs/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/inputs/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/inputs/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/layout/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/layout/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/layout/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/navigation/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/navigation/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/navigation/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/overlay/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/overlay/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/overlay/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/utility/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/components/utility/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/utility/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/access-control/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/access-control/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/access-control/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/android/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/android/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/android/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/audio/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/audio/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/audio/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/auth/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/auth/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/auth/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/br/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/br/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/br/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/camera/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/camera/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/camera/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/charts/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/charts/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/charts/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/data-provider/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/data-provider/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/data-provider/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/error-boundary/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/error-boundary/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/error-boundary/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/feature-flags/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/feature-flags/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/feature-flags/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/forms/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/forms/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/forms/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/geo/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/geo/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/geo/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/hooks/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/hooks/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/hooks/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/http/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/http/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/http/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/i18n/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/i18n/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/i18n/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/icons/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/icons/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/icons/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/imaging/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/imaging/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/imaging/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/ios/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/ios/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/ios/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/logger/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/logger/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/logger/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/media/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/media/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/media/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/oauth/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/oauth/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/oauth/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/offline/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/offline/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/offline/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/payments/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/payments/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/payments/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/perf/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/perf/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/perf/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/push/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/push/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/push/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/query/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/query/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/query/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/router/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/router/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/router/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/share/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/share/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/share/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/sse/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/sse/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/sse/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/state/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/state/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/state/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/tabular/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/tabular/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/tabular/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/telemetry/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/telemetry/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/telemetry/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/theme-tokens/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/theme-tokens/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/theme-tokens/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/utils/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/utils/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/utils/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/vision/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/vision/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/vision/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/webrtc/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/webrtc/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/webrtc/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/websocket/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/websocket/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/websocket/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/reference/subpaths/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/reference/subpaths/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/reference/subpaths/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/tutorial/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/tutorial/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/tutorial/data/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/tutorial/data/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/data/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/tutorial/first-screen/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/tutorial/first-screen/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/first-screen/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/tutorial/forms/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/tutorial/forms/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/forms/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/tutorial/layouts/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/tutorial/layouts/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/layouts/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/tutorial/pages/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/tutorial/pages/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/pages/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/tutorial/permission-prompt/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/tutorial/permission-prompt/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/permission-prompt/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/tutorial/platform-apis/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/tutorial/platform-apis/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/platform-apis/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/tutorial/preferences/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/tutorial/preferences/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/preferences/"/>
+    </url>
+    <url>
+        <loc>https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/tutorial/theme/</loc>
+        <lastmod>2026-12-24</lastmod>
+        <changefreq>daily</changefreq>
+        <xhtml:link rel="alternate" hreflang="en" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/tutorial/theme/"/>
+        <xhtml:link rel="alternate" hreflang="pt" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/theme/"/>
+    </url>
+</urlset>

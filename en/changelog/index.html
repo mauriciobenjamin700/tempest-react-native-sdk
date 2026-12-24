@@ -1,0 +1,4117 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="App shell, design system and native adapters for Expo / React Native — the Android, iOS and web mirror of tempest-react-sdk.">
+      
+      
+        <meta name="author" content="Mauricio Benjamin">
+      
+      
+        <link rel="canonical" href="https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/changelog/">
+      
+      
+        <link rel="prev" href="../parity/">
+      
+      
+      
+        
+          <link rel="alternate" href="../../changelog/" hreflang="pt">
+        
+          <link rel="alternate" href="./" hreflang="en">
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>Changelog - tempest-react-native-sdk</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#changelog" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../" title="tempest-react-native-sdk" class="md-header__button md-logo" aria-label="tempest-react-native-sdk" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            tempest-react-native-sdk
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Changelog
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Usar tema claro"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Usar tema claro" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Usar tema escuro"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Usar tema escuro" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Seguir preferência do sistema"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Seguir preferência do sistema" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+      <div class="md-header__option">
+  <div class="md-select">
+    
+    <button class="md-header__button md-icon" aria-label="Select language">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m12.87 15.07-2.54-2.51.03-.03A17.5 17.5 0 0 0 14.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2zm-2.62 7 1.62-4.33L19.12 17z"/></svg>
+    </button>
+    <div class="md-select__inner">
+      <ul class="md-select__list">
+        
+          <li class="md-select__item">
+            <a href="../../changelog/" hreflang="pt" class="md-select__link">
+              Português (BR)
+            </a>
+          </li>
+        
+          <li class="md-select__item">
+            <a href="./" hreflang="en" class="md-select__link">
+              English (US)
+            </a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+</div>
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+          <a href="javascript:void(0)" class="md-search__icon md-icon" title="Share" aria-label="Share" data-clipboard data-clipboard-text="" data-md-component="search-share" tabindex="-1">
+            
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"/></svg>
+          </a>
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/mauriciobenjamin700/tempest-react-native-sdk" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mauriciobenjamin700/tempest-react-native-sdk
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+    
+      
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../installation/" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Installation
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../tutorial/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Tutorial - User Guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../advanced/subpaths/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Advanced guide
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../components/inputs/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Components
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../modules/router/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Modules
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+        
+  
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../reference/subpaths/" class="md-tabs__link">
+          
+  
+  
+    
+  
+  Reference
+
+        </a>
+      </li>
+    
+  
+
+      
+        
+  
+  
+  
+    
+  
+  
+    <li class="md-tabs__item md-tabs__item--active">
+      <a href="./" class="md-tabs__link">
+        
+  
+  
+    
+  
+  Changelog
+
+      </a>
+    </li>
+  
+
+      
+    </ul>
+  </div>
+</nav>
+    
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+<nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../" title="tempest-react-native-sdk" class="md-nav__button md-logo" aria-label="tempest-react-native-sdk" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    tempest-react-native-sdk
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/mauriciobenjamin700/tempest-react-native-sdk" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+  </div>
+  <div class="md-source__repository">
+    mauriciobenjamin700/tempest-react-native-sdk
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../tutorial/" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tutorial - User Guide
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_3" id="__nav_3_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Tutorial - User Guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/theme/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theme
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/first-screen/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    First screen with /ui
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/layouts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tabs and layouts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data with /http and /query
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/forms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Forms
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/preferences/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Preferences and storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/pages/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Ready-made pages
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/permission-prompt/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Asking permission with context
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../tutorial/platform-apis/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Platform APIs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Advanced guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Advanced guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced/subpaths/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Subpaths and peer dependencies
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced/platform-contract/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Platform contract
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced/testing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing with Jest
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../wsl-android-emulator/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Android emulator from WSL2
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced/ios-without-mac/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    iOS without a Mac
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced/ios-from-windows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Test iOS from Windows
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../advanced/ios-virtualization/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research: virtual iPhone and macOS
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Components
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Components
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../components/inputs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data entry
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../components/actions/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Actions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../components/navigation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Navigation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../components/overlay/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Overlays
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../components/layout/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Layout
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../components/data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data display
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../components/feedback/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Status and feedback
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../components/identity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Identity
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../components/chat/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Chat and AI
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../components/app-screens/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    App screens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../components/utility/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    UI utilities
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6" id="__nav_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Modules
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Modules
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_1" id="__nav_6_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    App foundation
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    App foundation
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/router/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Routes (/router)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/state/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    State (/store)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/theme-tokens/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Theme and tokens
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/icons/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Icons (/icons)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/i18n/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    i18n (/i18n)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/error-boundary/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Error boundary
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/hooks/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Hooks (/hooks)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_2" id="__nav_6_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data and network
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Data and network
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/http/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    HTTP (/http)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/query/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Query (/query)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/data-provider/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Data provider (/data)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/sse/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SSE (/sse)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/websocket/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WebSocket (/ws)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/offline/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline (/offline)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_3" id="__nav_6_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Authentication and access
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Authentication and access
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/auth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Auth (/auth)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/oauth/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    OAuth (/oauth)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/access-control/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Access control (/access)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/feature-flags/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Feature flags
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_4" id="__nav_6_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Forms and Brazil
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Forms and Brazil
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/forms/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Forms (/forms)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/br/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Brazil (/br)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/payments/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Payments (/payments)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_5" id="__nav_6_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Device and media
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Device and media
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/camera/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Camera (/camera, /capture)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/media/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Media (/media)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/audio/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Audio and speech
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/share/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Share (/share)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/push/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Push (/push)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/geo/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Geolocation (/geo)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/webrtc/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    WebRTC (/webrtc)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_6" id="__nav_6_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    On-device ML
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_6">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    On-device ML
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/vision/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vision (/vision)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/tabular/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Tabular (/tabular)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/imaging/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Images (/imaging)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/perf/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Performance (/perf)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/charts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Charts (/charts)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/utils/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Utilities (/utils)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_9" id="__nav_6_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Observability
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_9_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_9">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Observability
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/telemetry/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Telemetry (/telemetry)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/logger/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Logger (/logger)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_6_10" >
+        
+          
+          <label class="md-nav__link" for="__nav_6_10" id="__nav_6_10_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Platform
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_6_10_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_6_10">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Platform
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/ios/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    iOS (/ios)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../modules/android/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Android (/android)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_7" id="__nav_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_7">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/subpaths/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Subpaths
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../parity/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Parity with tempest-react-sdk
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changelog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#unreleased" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [Unreleased]
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#030-2026-12-23" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.3.0 — 2026-12-23
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.3.0 — 2026-12-23">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deprecated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deprecated
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#020-2026-12-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.2.0 — 2026-12-20
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.2.0 — 2026-12-20">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#010-2026-12-17" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.1.0 — 2026-12-17
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.1.0 — 2026-12-17">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#unreleased" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        [Unreleased]
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#030-2026-12-23" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.3.0 — 2026-12-23
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.3.0 — 2026-12-23">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#deprecated" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Deprecated
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#020-2026-12-20" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.2.0 — 2026-12-20
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.2.0 — 2026-12-20">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixed_1" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#010-2026-12-17" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        0.1.0 — 2026-12-17
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="0.1.0 — 2026-12-17">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#added_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+                
+
+
+
+  
+
+
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+    <a href="https://github.com/mauriciobenjamin700/tempest-react-native-sdk/edit/main/docs/changelog.en.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20.71 7.04c.39-.39.39-1.04 0-1.41l-2.34-2.34c-.37-.39-1.02-.39-1.41 0l-1.84 1.83 3.75 3.75M3 17.25V21h3.75L17.81 9.93l-3.75-3.75z"/></svg>
+    </a>
+  
+  
+    
+      
+    
+    <a href="https://github.com/mauriciobenjamin700/tempest-react-native-sdk/raw/main/docs/changelog.en.md" title="View source of this page" class="md-content__button md-icon">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0 8a5 5 0 0 1-5-5 5 5 0 0 1 5-5 5 5 0 0 1 5 5 5 5 0 0 1-5 5m0-12.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5"/></svg>
+    </a>
+  
+
+
+<h1 id="changelog">Changelog<a class="headerlink" href="#changelog" title="Permanent link">&para;</a></h1>
+<p>All notable changes to <code>tempest-react-native-sdk</code> are documented here. The format follows <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a> and the project uses <a href="https://semver.org/">Semantic Versioning</a>.</p>
+<h2 id="unreleased">[Unreleased]<a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
+<h2 id="030-2026-12-23"><a href="https://github.com/mauriciobenjamin700/tempest-react-native-sdk/releases/tag/v0.3.0">0.3.0</a> — 2026-12-23<a class="headerlink" href="#030-2026-12-23" title="Permanent link">&para;</a></h2>
+<h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>Drawer</code> <code>fitContent</code>: top/bottom panels take the height of their content, capped at <code>min(70vh, 480px)</code>; the <code>PermissionPrompt</code> sheet uses it, so the actions sit right under the text. (#114)</li>
+<li><code>PermissionPrompt</code> and <code>usePermissionPrompt</code> in <code>tempest-react-native-sdk/screens</code>: a styled pre-permission prompt ("soft ask", <code>presentation: 'sheet' | 'dialog'</code>, <code>icon</code>, <code>title</code>, <code>rationale</code>, <code>labels</code> <code>{ allow, notNow, settings }</code>, <code>locale</code>, <code>driver</code>) shown before the system dialog. "Agora não" closes it without calling the system; an already granted permission resolves <code>granted</code> without showing; <code>canAskAgain: false</code> switches to a blocked variant with "Abrir ajustes" that re-reads the status when the app returns to the foreground. <code>ask(kind, options?)</code> renders through <code>ModalsProvider</code>, shares one prompt between concurrent asks of the same kind and takes <code>cooldownDays</code> (+ <code>storage</code>, default AsyncStorage) to skip the prompt for N days after "Agora não". New types <code>PermissionAsk</code>, <code>PermissionPromptOptions</code>, <code>PermissionPromptProps</code>, <code>PermissionPromptLabels</code>, <code>PermissionPromptOutcome</code>, <code>PermissionPromptGate</code>, <code>PermissionPromptSetting</code>, <code>PermissionPromptContent</code>, <code>PermissionDriver</code>, <code>RawPermissionResponse</code>, <code>UsePermissionPromptResult</code>, plus <code>PERMISSION_PROMPT_DISMISSED_KEY</code> and the <code>tempest.permission.notNow</code> text. (#114)</li>
+<li><code>mediaLibrary</code> permission kind (photo library, through <code>expo-image-picker</code>) for <code>PermissionPage</code>, <code>usePermissionStatus</code> and <code>PermissionPrompt</code>, with <code>tempest.permission.mediaLibrary.*</code> texts. (#114)</li>
+<li>Opt-in soft ask on the SDK entry points that request a permission; without the option nothing changes: <code>usePushSubscription().subscribe({ prompt })</code> (<code>PushSubscribeOptions</code>) and <code>ExpoPushClient.requestPermission</code> / <code>subscribe({ prompt: ask })</code> (<code>PushPermissionRequestOptions</code>) in <code>/push</code>; <code>prompt</code> on <code>useGeolocation</code>, <code>usePositionTracker</code> and <code>createPositionTracker</code> in <code>/geo</code>; <code>permissionPrompt</code> on <code>AudioRecorder</code> (<code>/media</code>) and <code>CameraPreview</code> (<code>/camera</code>); and <code>createExpoImagePickerAdapter(loadModule, { prompt })</code> for <code>requestPermission</code>, capture and library picks. (#114)</li>
+<li><code>createTempestAuth().setSession({ token, refreshToken?, user? })</code> in <code>tempest-react-native-sdk/auth</code>, with the <code>TempestSessionInput</code> type: installs tokens obtained outside <code>login()</code> (OAuth callback, magic link) exactly like <code>login()</code> — persists or clears the refresh token, updates and notifies the store, loads the user from <code>mePath</code> when none is given — and moves the session epoch so a refresh, restore or login still in flight from the previous session rejects with <code>SessionSupersededError</code> instead of overwriting it. (#100)</li>
+<li><code>createTempestAuth().sessionKey()</code> in <code>tempest-react-native-sdk/auth</code>: a key minted per session (login, <code>setSession</code>, the session restored at launch), stable across token rotations and <code>null</code> when signed out, so the preset itself is a <code>withSession</code> scope. (#100)</li>
+<li><code>exchangeOAuthCallback</code> accepts any <code>OAuthExchangeClient</code> (new type, with <code>OAuthExchangeRequest</code>) in <code>tempest-react-native-sdk/oauth</code>: the <code>ApiClient</code> of <code>createApiClient</code> and <code>createTempestAuth().api</code>, besides the <code>HttpClient</code> of <code>createHttpClient</code>. (#100)</li>
+<li><code>refetchOnAppFocus</code> and <code>refetchOnReconnect</code> (<code>RefetchTrigger</code>: <code>boolean | 'always'</code>, off by default) at client and query level in <code>tempest-react-native-sdk/query</code>, refetching active stale queries when <code>AppState</code> turns <code>active</code> or the network comes back (<code>expo-network</code>, loaded lazily only when some query asks for it); <code>refetchOnWindowFocus</code> is honored as an alias. Adds <code>focusManager</code>, <code>onlineManager</code> (<code>FocusManager</code>, <code>OnlineManager</code>, <code>ManagerEventSetup</code>) and <code>QueryClient.mount()</code> / <code>unmount()</code>, called by <code>QueryProvider</code> and <code>QueryClientProvider</code>. (#100)</li>
+<li><code>RequestOptions</code> and <code>RetryOptions</code> (the <code>ApiClient</code> per-request and retry options) exported from <code>tempest-react-native-sdk/http</code>. (#100)</li>
+<li><code>authObject(shape, refine?)</code> in <code>tempest-react-native-sdk/ui</code>: builds a form schema from one <code>AuthSchema</code> per field, moving each issue under its key, for a custom <code>AuthForm</code> without a hand-written <code>safeParse</code>. (#100)</li>
+<li><code>RoadMatcher.unmatched</code> in <code>tempest-react-native-sdk/geo</code> (live count of fixes with no road within <code>radiusM</code>, as <code>matchToRoads</code> reports), <code>useFeatureFlag</code> / <code>useFlagValue</code> re-exported from <code>tempest-react-native-sdk/feature-flags</code> (as on the web; <code>/hooks</code> keeps them), and <code>parseMarkdown</code> / <code>parseInline</code> exported from <code>tempest-react-native-sdk/ui</code> next to <code>Markdown</code>. (#100)</li>
+<li><code>createUploadFormData</code> in <code>tempest-react-native-sdk/media</code> takes any <code>UploadFileInput</code> (<code>{ uri, name?, mimeType?, file? }</code>), so recordings (<code>AudioRecording</code>), photos (<code>CameraPicture</code>) and image-picker assets go as is: a missing <code>name</code> comes from the <code>uri</code> (plus the type's extension, <code>upload-&lt;n&gt;.&lt;ext&gt;</code> for <code>blob:</code>/<code>data:</code>) and a missing <code>mimeType</code> from the extension. New <code>UploadFileInput</code> type. (#100)</li>
+<li><code>combineTelemetryAdapters(...adapters)</code> in <code>tempest-react-native-sdk/telemetry</code>: one <code>TelemetryAdapter</code> that fans every call out to several, where a throwing or rejecting adapter does not stop the others (logged with <code>console.warn</code> in development). (#100)</li>
+<li><code>getInitialPushResponse({ clear? })</code> (with <code>InitialPushResponseOptions</code>) in <code>tempest-react-native-sdk/push</code>, resolving the notification tap that opened the app, and <code>includeInitialResponse</code> on <code>usePushNotificationListeners</code>, which hands that tap to <code>onResponse</code> once on mount. (#100)</li>
+<li><code>PeerMesh.sendData(peerId, data)</code>, <code>PeerMesh.broadcast(data)</code> and <code>PeerMesh.onData(listener)</code> in <code>tempest-react-native-sdk/webrtc</code>, over one shared data channel per link (the bootstrap channel the offerer already opens, adopted by the answerer), queuing up to <code>MESH_DATA_QUEUE_LIMIT</code> messages until it opens; <code>removePeer</code> and <code>stop()</code> now close every data channel of the link. New <code>MeshData</code> and <code>MeshDataListener</code> types. (#100)</li>
+<li><code>useIdle</code> needs no <code>onTouchStart={notifyUserActivity}</code> on Android and iOS: <code>TempestProvider</code>'s root view reports every touch, and <code>IdleActivityBoundary</code> / <code>IdleActivityBoundaryProps</code> in <code>tempest-react-native-sdk/hooks</code> cover a <code>Modal</code>'s own window or an app without the provider; <code>notifyUserActivity()</code> keeps working. (#100)</li>
+<li><code>ThemeScope</code> and <code>ThemeScopeProps</code> in <code>tempest-react-native-sdk</code>: <code>&lt;ThemeScope mode="dark"&gt;</code> forces a scheme on a subtree built with the app's <code>TempestProvider</code> <code>themeOverrides</code>, replacing the hand-written <code>ThemeModeContext.Provider</code> + <code>createTheme</code> recipe. (#100)</li>
+<li><code>KeyboardAwareScreen</code> and <code>KeyboardAwareScreenProps</code> in <code>tempest-react-native-sdk/layouts</code>: a <code>flex: 1</code> <code>KeyboardAvoidingView</code> with <code>behavior="padding"</code> on iOS and Android (Expo apps are edge-to-edge) and a plain view on the web, to wrap a <code>ScreenLayout</code>, <code>AuthPage</code> or <code>Chat</code> instead of writing the platform check by hand. (#100)</li>
+<li><code>BottomNavigation</code>, <code>BottomNavigationItem</code> and <code>BottomNavigationProps</code> in <code>tempest-react-native-sdk/ui</code>: the web bottom tab bar (<code>items</code> with <code>icon</code>/<code>label</code>/<code>badge</code>/<code>disabled</code>/<code>href</code>, <code>value</code>, <code>match: 'key' | 'route'</code>, <code>onChange</code>, <code>showLabels</code>, <code>locale</code>) as a <code>tablist</code> of selected <code>tab</code>s, padding the bottom safe-area inset itself except inside the <code>AppShell</code> <code>bottomNav</code> slot, which already does; its label moves to the <code>tempest.bottomNavigation.label</code> component table. (#100)</li>
+<li><code>CameraPreview</code> photo capture: a <code>ref</code> exposing <code>CameraPreviewHandle.takePicture(options?)</code> (<code>CameraTakePictureOptions</code> → <code>CameraPicture</code> with <code>uri</code>, <code>width</code>, <code>height</code>, <code>base64?</code>, <code>exif?</code>), a <code>flash</code> prop (<code>'off' | 'on' | 'auto'</code>) applied at capture, separate from <code>enableTorch</code>, and <code>CameraCaptureError</code> with <code>code</code> (<code>not-ready</code>, <code>unavailable</code>, <code>permission</code>, <code>capture-failed</code>) in <code>tempest-react-native-sdk/camera</code>. (#101)</li>
+<li><code>CameraPreview</code> light meter: <code>onLightLevel</code> + <code>lightMeter</code> (<code>intervalMs</code>, <code>lowLightLux</code>, <code>discardCapture</code>, <code>onError</code>) and <code>CameraPreviewHandle.measureLight()</code>, estimating EV100 and approximate lux from the EXIF of silent metering captures (<code>expo-camera</code> has no frame access), plus the pure <code>estimateSceneLight</code>, <code>DEFAULT_LOW_LIGHT_LUX</code> and the <code>CameraLightReading</code> / <code>CameraLightSource</code> / <code>CameraLightMeterOptions</code> types in <code>tempest-react-native-sdk/camera</code>. (#102)</li>
+<li><code>formatDurationMs(value, { locale, maxUnit, decimals, fallback })</code> with <code>DurationMaxUnit</code> and <code>FormatDurationMsOptions</code> in <code>tempest-react-native-sdk/perf</code>, using cached <code>Intl.NumberFormat</code> and unit promotion on the printed value, plus <code>formatPercent(value, { locale })</code> in <code>tempest-react-native-sdk/utils</code>. (#88)</li>
+<li><code>StatusPage</code>, <code>StatusPageProps</code> and <code>StatusPageTone</code> in <code>tempest-react-native-sdk/screens</code> as the shared shell for <code>NotFoundPage</code>, <code>ErrorPage</code>, <code>ForceUpdatePage</code> and <code>MaintenancePage</code>. (#85)</li>
+<li><code>xAxisFormatter</code>, <code>tooltipLabelFormatter</code>, <code>referenceLines</code> (extending the Y domain) and <code>seriesStyle</code> on cartesian charts (<code>AreaChart</code>, <code>BarChart</code>, <code>LineChart</code>), plus <code>loading</code> and <code>emptyState</code> states across all five charts (<code>Area</code>, <code>Bar</code>, <code>Line</code>, <code>Pie</code>, <code>Radar</code>) in <code>tempest-react-native-sdk/charts</code>, with <code>tempest.charts.*</code> i18n keys. (#89)</li>
+<li><code>DateRangePicker</code> presets (<code>presets</code>, <code>preset</code>, <code>RELATIVE_RANGE_PRESETS</code>, <code>PRESET_LABEL_KEYS</code>, <code>resolveDateRangePreset</code>), <code>onChange(range, { preset })</code> detail argument, <code>withTime</code> hour/minute controls localized via <code>Intl</code>, and <code>tempest.dateRange.*</code> i18n keys in <code>tempest-react-native-sdk/ui</code>. (#86)</li>
+<li>Expandable rows (<code>renderExpanded</code>, controlled <code>expandedKeys</code> + <code>onExpandedChange</code> union <code>DataListExpandProps</code>) and declarative <code>formatCell(value, format, locale)</code> helper in <code>tempest-react-native-sdk/ui</code> (<code>DataList</code>), with <code>tempest.dataTable.details</code> / <code>tempest.dataTable.expandRow</code> i18n keys. (#87)</li>
+<li><code>PushTokenUnavailableError</code> in <code>tempest-react-native-sdk/push</code>, thrown by <code>ExpoPushClient.subscribe</code> when no push token can be obtained (Expo Go on Android, simulator, missing <code>projectId</code>), with the original failure on <code>cause</code>. (#93)</li>
+<li><code>LiveRouteMap</code> and <code>LiveRouteMapLegend</code> (with road snapping, pan gesture via <code>react-native-gesture-handler</code>, marker panels, stale/visited/badge/emphasis states, scale bar and ETA announcements) in <code>tempest-react-native-sdk/geo</code>. (#77)</li>
+<li><code>tempest-react-native-sdk/forms</code> also exports <code>formatCPF</code>, <code>formatPhone</code> and <code>FormatPhoneOptions</code> (the same functions as <code>/utils</code>), so every form mask is importable from one entry. (#94)</li>
+<li><code>RoutingError</code> in <code>tempest-react-native-sdk/geo</code>, with <code>status</code>, OSRM <code>code</code> and <code>cause</code>, rejected by <code>createOSRMBackend</code> on HTTP errors, missing routes and network failures. (#95)</li>
+<li><code>PageFetchContext</code> in <code>tempest-react-native-sdk/query</code>: the <code>{ signal }</code> passed as the second argument of the <code>useCursorQuery</code> / <code>usePaginatedQuery</code> <code>queryFn</code>. (#93)</li>
+<li><code>FieldError.types</code> and the <code>MultipleFieldErrors</code> type in <code>tempest-react-native-sdk/forms</code>, filled by <code>zodResolver</code> with <code>criteriaMode: 'all'</code>. (#94)</li>
+<li><code>UrlState&lt;T&gt;</code> in <code>tempest-react-native-sdk/router</code>, the state type of <code>useUrlState</code> with boolean defaults widened to <code>boolean</code>. (#94)</li>
+<li><code>FilterRouteParams</code>, <code>FiltersToSearchParamsOptions</code> and the <code>{ format: 'object' }</code> option of <code>filtersToSearchParams</code> in <code>tempest-react-native-sdk/ui</code>, for the Expo Router params object. (#94)</li>
+<li><code>TempestLocale</code> (<code>'pt-BR' | 'en'</code> or any BCP 47 tag) in <code>tempest-react-native-sdk/i18n</code> and <code>/ui</code>, plus <code>DEFAULT_TEMPEST_LOCALE</code> and <code>TempestTableLocale</code> in <code>/i18n</code>: one type for every component <code>locale</code> prop. (#96)</li>
+<li><code>Modal</code>, <code>ConfirmDialog</code>, <code>ErrorState</code> and <code>Banner</code> read the <code>I18nProvider</code> catalog (<code>tempest.common.close</code>, <code>tempest.confirmDialog.*</code>, <code>tempest.errorState.*</code>), falling back to their built-in English table for an <code>en</code>/<code>en-*</code> provider locale; all four take a <code>locale</code> prop and <code>Banner</code> a <code>closeLabel</code>. (#96)</li>
+<li><code>CopyButton</code> reads <code>tempest.copyButton.copy</code> / <code>tempest.copyButton.copied</code> from the catalog, and <code>TEMPEST_MESSAGES</code> carries both keys. (#96)</li>
+<li><code>Drawer</code>, <code>Alert</code>, <code>Lightbox</code>, <code>AppBar</code>, <code>Sidebar</code>, <code>NavigationRail</code>, <code>Spinner</code>, <code>Progress</code>, <code>OfflineIndicator</code>, <code>Tag</code>, <code>TruncateText</code>, <code>TreeView</code>, <code>Tour</code>, <code>Kanban</code>, <code>Pagination</code>, <code>Carousel</code>, <code>Wizard</code>, <code>BottomSheet</code> (<code>/animated</code>) and the onboarding <code>StepIndicator</code> (<code>/screens</code>) read the <code>I18nProvider</code> catalog through their <code>tempest.*</code> keys (new native keys <code>tempest.appBar.back</code>, <code>tempest.truncateText.*</code>, <code>tempest.treeView.*</code>, <code>tempest.tour.*</code>, <code>tempest.kanban.move*</code>, <code>tempest.pagination.goTo</code>, <code>tempest.carousel.label</code>, <code>tempest.bottomSheet.backdrop</code>, <code>tempest.stepIndicator.*</code>), and all take <code>locale?: TempestLocale</code>; <code>Tour</code> gains <code>labels</code> (with the exported <code>TourLabels</code> type), <code>BottomSheet</code> gains <code>closeLabel</code> and <code>backdropLabel</code>, and <code>TreeActionLabels</code> is exported from <code>/ui</code>. (#96)</li>
+<li>Form, date and data components read the <code>I18nProvider</code> catalog and take <code>locale?: TempestLocale</code>: <code>Combobox</code>, <code>MultiSelect</code> and the native picker sheet (<code>tempest.picker.*</code>), <code>SearchBar</code> (<code>tempest.searchBar.*</code>, new <code>clearLabel</code>), <code>PasswordInput</code> (<code>tempest.password.*</code>), <code>StepperInput</code> (<code>tempest.stepper.*</code>, <code>labels</code> may now set one name), <code>RangeSlider</code> (<code>tempest.rangeSlider.*</code>), <code>useOptionLabels(locale?)</code> (<code>tempest.select.*</code>), <code>SignaturePad</code>, <code>FileUpload</code> (<code>tempest.upload.title</code> / <code>.remove</code>), <code>ImageCropper</code>, <code>DatePicker</code> (<code>tempest.datePicker.*</code>), <code>TimePicker</code>, <code>Calendar</code>, <code>DateRangePicker</code> (now also <code>tempest.calendar.*</code>), <code>Scheduler</code> (<code>tempest.scheduler.grid</code> / <code>.allDay</code>), <code>FilterBar</code> (<code>tempest.filterBar.*</code>, operators under <code>tempest.filterBar.operators.*</code>), <code>FilterPanel</code>, <code>Transfer</code>, <code>NotificationCenter</code>, <code>Sparkline</code>, <code>CodeBlock</code> (<code>tempest.codeBlock.*</code>), <code>Markdown</code> (<code>tempest.markdown.table</code>) and the Android <code>MaterialDatePicker</code> (<code>tempest.materialDatePicker.*</code>); every new key is in <code>TEMPEST_MESSAGES</code>. (#96)</li>
+<li>The auth forms and <code>AuthPage</code>, <code>ShareButton</code>/<code>ShareActions</code>, <code>NotFoundPage</code>, <code>ErrorPage</code>, <code>PermissionPage</code>, <code>MaintenancePage</code>, <code>ProfilePage</code>, <code>BootScreen</code>, <code>HomeShellScreen</code>, <code>SettingsShellScreen</code>, <code>UserProfileCard</code>, <code>EditProfileModal</code>, <code>OnboardingScreen</code>/<code>StepIndicator</code>, <code>GoogleSignIn</code>, <code>TrajectoryMap</code>, <code>LiveRouteMap</code>/<code>LiveRouteMapLegend</code>, <code>CameraPreview</code>, <code>AudioPlayer</code>, <code>AudioRecorder</code>, <code>VideoPlayer</code>, <code>BarcodeScanner</code>, <code>Chat</code>, <code>AIChat</code>, <code>PixCheckout</code>, <code>useAndroidDoubleBackToExit</code> and <code>useSortable</code> read the <code>I18nProvider</code> catalog (new <code>tempest.auth.*</code>, <code>tempest.share.*</code>, <code>tempest.notFound.*</code>, <code>tempest.errorPage.*</code>, <code>tempest.permission.*</code>, <code>tempest.maintenance.*</code>, <code>tempest.profilePage.*</code>, <code>tempest.bootScreen.*</code>, <code>tempest.homeShell.*</code>, <code>tempest.settingsShell.*</code>, <code>tempest.userProfileCard.*</code>, <code>tempest.editProfile.*</code>, <code>tempest.onboarding.*</code>, <code>tempest.googleSignIn.*</code>, <code>tempest.trajectoryMap.*</code>, <code>tempest.liveRouteMap.*</code>, <code>tempest.cameraPreview.*</code>, <code>tempest.audioPlayer.*</code>, <code>tempest.audioRecorder.*</code>, <code>tempest.videoPlayer.*</code>, <code>tempest.barcodeScanner.*</code>, <code>tempest.chat.*</code>, <code>tempest.aiChat.*</code>, <code>tempest.pix.*</code>, <code>tempest.androidBack.*</code> and <code>tempest.sortable.*</code> keys in <code>TEMPEST_MESSAGES</code>) and take <code>locale?: TempestLocale</code>; new text props <code>greetingLabel</code>/<code>quickActionsLabel</code> (<code>HomeShellScreen</code>), <code>labels</code> (<code>SettingsShellScreen</code>, <code>EditProfileModal</code>, <code>CameraPreview</code>, <code>AudioPlayer</code>, <code>AudioRecorder</code>, <code>VideoPlayer</code>, <code>BarcodeScanner</code>), <code>hintLabel</code> (<code>UserProfileCard</code>), <code>emptyLabel</code> (<code>TrajectoryMap</code>, <code>LiveRouteMap</code>) and <code>label</code> (<code>GoogleSignIn</code>), with the <code>SettingsShellLabels</code>, <code>EditProfileLabels</code>, <code>CameraPreviewLabels</code>, <code>AudioPlayerLabels</code>, <code>AudioRecorderLabels</code>, <code>VideoPlayerLabels</code>, <code>BarcodeScannerLabels</code> and <code>AuthFieldLists</code> types and <code>createAuthFields(locale)</code>; <code>describeCardCharge(charge, messages, locale)</code> and <code>pushToTalkKeys(locale)</code> / <code>pushToTalkKeyLabel(code, locale)</code> take a language (default pt-BR, <code>tempest.cardCharge.*</code>, <code>tempest.pushToTalk.*</code>), and the push errors and <code>StorageFullError</code> keep their PT-BR message and gain a <code>code</code> (<code>PushErrorCode</code>, <code>'storageFull'</code>) whose sentence is in <code>tempest.push.*</code> / <code>tempest.storageFull.message</code>. (#96)</li>
+<li>
+<p><code>StorageAdapter.persistent</code> (optional): <code>false</code> on <code>createMemoryStorage()</code> and on the in-memory fallback of <code>createExpoStorage()</code>, <code>true</code> on AsyncStorage, omitted means persistent. (#93)</p>
+</li>
+<li>
+<p><code>showAccentBorder</code> on <code>ToastProvider</code> and <code>ToastOptions</code> in <code>tempest-react-native-sdk/ui</code> to hide the 4px colored left accent of toasts (default <code>true</code>), and a <code>toast</code> prop on <code>AppProviders</code> that forwards <code>ToastProvider</code> props (e.g. <code>toast={{ showAccentBorder: false }}</code>). (#103)</p>
+</li>
+<li><code>isIconName(value, registry?)</code> and <code>validateIconName(value, message?, registry?)</code> in <code>tempest-react-native-sdk/icons</code> take an optional <code>IconProvider</code> registry, and <code>isIconName</code> also accepts deprecated aliases of a known slug, as on the web. (#97)</li>
+<li><code>containerStyle</code> on <code>DatePicker</code> and <code>formatValue</code> on <code>StepperInput</code>, the names the other fields use, in <code>tempest-react-native-sdk/ui</code>. (#97)</li>
+<li><code>Combobox</code> and <code>MultiSelect</code> take numeric option values like <code>Select</code> (<code>ComboboxOption&lt;V&gt;</code> / <code>MultiSelectOption&lt;V&gt;</code>, <code>V</code> = <code>string | number</code>, default <code>string</code>; <code>onChange</code> hands back the option value with its type), and <code>required</code> (label asterisk, <code>aria-required</code> on web) like <code>Select</code>. (#97)</li>
+<li><code>required</code> and <code>error</code> on <code>Slider</code>, <code>RangeSlider</code> and <code>TimePicker</code>: label asterisk, the error replacing the helper text as an alert, and the error (else the helper) as the accessibility hint of the thumbs/columns. (#97)</li>
+<li><code>ContextMenu</code> (<code>/ui</code>) also takes <code>DropdownMenu</code> entries (<code>{ type, id }</code>, new <code>ContextMenuEntry</code> type), so one list feeds both menus. (#97)</li>
+<li><code>Sidebar</code> and <code>NavigationRail</code> are generic in the item key (<code>SidebarEntry&lt;K&gt;</code>, <code>SidebarItem&lt;K&gt;</code>, <code>NavigationRailItem&lt;K&gt;</code>, default <code>string</code>): literal keys reach <code>onChange</code> with their type, so with Expo Router typed routes <code>onChange={(key) =&gt; router.push(key)}</code> compiles without <code>as Href</code>. (#97)</li>
+<li><code>assertIOSPlatform(symbol)</code> in <code>tempest-react-native-sdk/ios</code>, the counterpart of <code>assertAndroidPlatform</code> for app iOS-only hooks and helpers. (#97)</li>
+<li>
+<p><code>Breakpoint</code> exported from <code>tempest-react-native-sdk/ui</code> (the type <code>Show</code>/<code>Hide</code> take). (#97)</p>
+</li>
+<li>
+<p><code>Button</code> takes <code>loading</code> (spinner over the content, blocks presses, <code>accessibilityState.busy</code>, keeps width and name), <code>variant="danger"</code>, <code>rightIcon</code> and <code>fullWidth</code>; <code>ShareButton</code> accepts the <code>danger</code> variant too. (#97)</p>
+</li>
+<li><code>Badge</code> reaches web parity: <code>children</code>, <code>variant</code> (<code>neutral</code>, <code>primary</code>, <code>success</code>, <code>warning</code>, <code>danger</code>, <code>info</code>), <code>appearance</code> (<code>soft</code>/<code>solid</code>/<code>outline</code>), <code>size</code>, <code>shape</code>, <code>dot</code> and <code>testID</code>, with the new <code>BadgeVariant</code>, <code>BadgeAppearance</code>, <code>BadgeSize</code> and <code>BadgeShape</code> types. (#97)</li>
+<li><code>ToastVariant</code> accepts <code>'danger'</code> as an alias of the canonical <code>'error'</code>, so the tone name of <code>Alert</code>, <code>Banner</code>, <code>Tag</code>, <code>Badge</code> and <code>Progress</code> works for toasts too. (#97)</li>
+<li><code>Avatar</code> takes <code>src</code>, <code>alt</code>, <code>status</code> (<code>online</code>/<code>offline</code>/<code>busy</code>, new <code>AvatarStatus</code> type), <code>onPress</code> and the <code>xs</code>/<code>xl</code> sizes, also available on <code>AvatarGroup</code>. (#97)</li>
+<li><code>Divider</code> takes <code>orientation</code>, <code>variant</code> (<code>solid</code>/<code>dashed</code>), <code>label</code>, <code>align</code> and <code>testID</code> (new <code>DividerOrientation</code>, <code>DividerVariant</code> and <code>DividerAlign</code> types) and carries <code>role="separator"</code> with <code>aria-orientation</code>. (#97)</li>
+<li><code>BottomSheet</code> takes <code>open</code> (the <code>Modal</code>/<code>Drawer</code> name), <code>aria-label</code> and <code>testID</code>, and is a <code>role="dialog"</code> with <code>aria-modal</code> on iOS/Android (the <code>Modal</code> host gets the name on web). (#97)</li>
+<li><code>Input</code> names its <code>TextInput</code> by <code>label</code>, hints it with <code>error</code> (else <code>helperText</code>) and accepts <code>disabled</code> as an alias of <code>editable={false}</code>, like <code>Textarea</code> and <code>PasswordInput</code>. (#97)</li>
+<li><code>Drawer</code> takes <code>aria-label</code> for a panel without a text title; <code>SegmentedControl</code> takes <code>aria-label</code> for the group and <code>disabled</code> per option; <code>MaterialFloatingActionButton</code> reads <code>aria-label</code> and warns in development when an icon-only FAB has no accessible name. (#97)</li>
+<li><code>EmptyState</code> takes an <code>action</code> node (web name; it wins over <code>actionLabel</code>/<code>onAction</code>) and node <code>title</code>/<code>description</code>; <code>Card</code> takes <code>title</code>, <code>actions</code> and <code>footer</code>, moving the padding into header, body and footer sections. (#97)</li>
+<li><code>requestInit</code> on <code>loadEdgePackage</code>, <code>TabularPredictor.create</code> and <code>useTabularPredictor</code> in <code>tempest-react-native-sdk/tabular</code>: <code>fetch</code> options (headers, credentials) sent with the manifest, the model bytes and the predictor download, so a model behind an authenticated endpoint loads; a <code>requestInit</code> inside <code>cache</code> wins for the model bytes. (#98)</li>
+<li><code>PredictorNotReadyError</code> (a <code>TabularError</code>) in <code>tempest-react-native-sdk/tabular</code> and <code>TabularPredictor.warmup()</code>. (#98)</li>
+<li><code>MissingProviderError</code> (with <code>hook</code> and <code>provider</code>) in <code>tempest-react-native-sdk/ui</code>, thrown by <code>useToast</code> outside a <code>ToastProvider</code>. (#98)</li>
+<li><code>POSITION_TIMEOUT</code> and the <code>GeolocationErrorCode</code> type (<code>1 | 2 | 3</code>) in <code>tempest-react-native-sdk/geo</code>, shared by <code>GeolocationError.code</code> and <code>PositionTrackerError.code</code>. (#98)</li>
+<li><code>permission-blocked</code> in <code>CameraCaptureErrorCode</code> (<code>tempest-react-native-sdk/camera</code>), for a permission only the system settings can grant. (#98)</li>
+<li><code>check:sdk-boundary</code> fails on a top-level value import of <code>onnxruntime-react-native</code>, <code>react-native-webrtc</code>, <code>expo-location</code> or <code>expo-network</code>. (#98)</li>
+<li><code>MissingProviderError</code> exported from <code>tempest-react-native-sdk</code>, <code>/android</code>, <code>/data</code>, <code>/feature-flags</code>, <code>/hooks</code>, <code>/i18n</code> and <code>/query</code> (besides <code>/ui</code>), and an optional third <code>message</code> argument on its constructor. (#108)</li>
+<li><strong>Breaking:</strong> <code>'error'</code> accepted as an alias of <code>'danger'</code> (the canonical name), with the same paint, by the <code>variant</code> of <code>Alert</code>, <code>Banner</code>, <code>Tag</code> and <code>Progress</code> in <code>tempest-react-native-sdk/ui</code> (<code>AlertVariant</code>, <code>BannerVariant</code>, <code>TagVariant</code> and <code>ProgressVariant</code> gain <code>'error'</code>), mirroring <code>ToastVariant</code>, which accepts <code>'danger'</code> for <code>'error'</code>. Type-level only: an exhaustive <code>Record&lt;BannerVariant, …&gt;</code> (or of the other three) in an app needs an <code>error</code> entry. (#108)</li>
+<li><code>WebSocketOpenError</code> and <code>WebSocketOpenErrorCode</code> in <code>tempest-react-native-sdk/ws</code>: <code>WebSocketController.opened</code> rejects with it (<code>code</code> <code>websocket_closed</code>, <code>websocket_rejected</code> or <code>websocket_exhausted</code>, equal to the <code>message</code> it already had) instead of a plain <code>Error</code>. (#108)</li>
+<li><code>Button</code> in <code>tempest-react-native-sdk/ui</code> reaches the web SDK's surface: variants <code>success</code>, <code>soft</code>, <code>outline</code> and <code>link</code> (<code>ButtonVariant</code> widens to the web's eight), sizes <code>xs</code> and <code>xl</code> (<code>ButtonSize</code> widens to five), <code>pill</code>, <code>iconOnly</code> (a square showing only the icons, named by <code>aria-label</code>, <code>accessibilityLabel</code> or <code>label</code>, with a <code>hitSlop</code> bringing <code>xs</code>/<code>sm</code> to a 44×44 touch target) and <code>href</code> (<code>accessibilityRole="link"</code>; an app route goes through Expo Router's <code>router.push</code>, an <code>http:</code>/<code>https:</code>/<code>mailto:</code>/<code>tel:</code>/<code>sms:</code> URL through <code>Linking.openURL</code>, <code>onPress</code> runs first and can cancel with <code>event.preventDefault()</code>, and any other scheme renders a disabled link). <code>primary</code>, <code>secondary</code>, <code>ghost</code>, <code>danger</code> and <code>sm</code>/<code>md</code>/<code>lg</code> look as before. (#108)</li>
+<li><code>primarySolid</code> and <code>primaryOnSolid</code> color tokens on <code>theme.colors</code>: the fill a filled control paints with text on top and the white or near-black (<code>#1f0606</code>) ink that clears 4.5:1 over it, derived from the brand ramp (step 600 in light, 500 in dark, walking the ramp until the ink passes) by the default themes, <code>themePresets</code> and <code>createTheme(mode, { primary })</code>. <code>materialColorsToThemeOverrides</code> maps them to Material 3 <code>primary</code> / <code>onPrimary</code>. <code>accent</code>, <code>accentText</code> and <code>danger</code> keep their values. (#110)</li>
+<li><code>neutralSolid</code> color token on <code>theme.colors</code>: the neutral fill that carries <code>neutralOnSolid</code>, ported from the web <code>--tempest-gray-700</code> (<code>#344054</code> in light and dark, white at 10.46:1); <code>createTheme(mode, { gray })</code> derives it from step 700 of the new ramp. (#113)</li>
+</ul>
+<h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Breaking:</strong> text on a filled primary or danger color now reads the solid/on-solid pairs, so every pair clears WCAG AA (4.5:1) in the default light and dark themes and in every <code>themePresets</code> entry. <code>Button</code> <code>primary</code> moves from <code>accent</code> + <code>accentText</code> (4.28:1 light, 3.14:1 dark) to <code>primarySolid</code> + <code>primaryOnSolid</code> (light <code>#3951d5</code> + white, 6.34:1; dark <code>#6e89ff</code> + <code>#1f0606</code>, 6.15:1) and <code>danger</code> from <code>danger</code> + white (4.83:1 light, 2.77:1 dark) to <code>dangerSolid</code> + <code>dangerOnSolid</code> (light <code>#b31418</code> + white, 6.93:1; dark <code>#f87171</code> + <code>#1f0606</code>, 6.98:1), so the light fills are darker and the dark labels are near-black, as on the web. The same move applies to <code>FloatingActionButton</code> and <code>MaterialFloatingActionButton</code> <code>primary</code>, <code>Badge</code> <code>primary</code> solid, <code>AppBar</code> <code>primary</code>, <code>Pagination</code> current page, the selected day/month/cell of <code>Calendar</code>, <code>DatePicker</code>, <code>DateRangePicker</code> presets and <code>TimePicker</code>, <code>Stepper</code> completed dot, <code>Scheduler</code> events, <code>Tour</code> primary button, <code>Checkbox</code> checkmark, <code>CopyButton</code> copied state, <code>Chat</code> own bubble, <code>AuthPage</code> aside, <code>GoogleSignIn</code> <code>filled_blue</code>, the <code>AudioPlayer</code>, <code>VideoPlayer</code> and <code>BarcodeScanner</code> torch controls, the <code>AudioRecorder</code> start/stop buttons and the <code>NavigationRail</code> badge (now <code>dangerSolid</code> / <code>dangerOnSolid</code>, like <code>BottomNavigation</code>). Screenshot tests of these components need new baselines. (#110)</li>
+<li><strong>Breaking:</strong> text and glyphs that sat under WCAG AA on tints, outlines and markers now read measured pairs, as on the web, in the default themes and every <code>themePresets</code> entry. <code>Badge</code> and <code>Tag</code> <code>soft</code>/<code>outline</code> text moves from the tone color to <code>primaryOnSoft</code> / <code>&lt;status&gt;Fg</code> (light <code>primary</code> soft 3.83:1 → 5.67:1, <code>danger</code> soft 4.41:1 → 11.90:1, <code>primary</code> outline 4.28:1 → 6.34:1); <code>Badge</code> and <code>Alert</code> <code>neutral</code> solid fill with <code>neutralSolid</code> (dark 2.51:1 → 10.46:1). <code>Alert</code> and <code>Banner</code> follow the same matrix: <code>soft</code>/<code>outline</code> text in <code>&lt;status&gt;Fg</code>, <code>solid</code> on <code>&lt;status&gt;Solid</code> / <code>&lt;status&gt;OnSolid</code>, and <code>info</code> uses the <code>info*</code> family instead of <code>accent</code> (also in <code>Tag</code>). <code>Timeline</code> markers paint <code>primarySolid</code> / <code>&lt;status&gt;Solid</code> with a per-tone icon color (<code>markerIcon_&lt;tone&gt;</code>), the <code>neutral</code> marker <code>textSecondary</code> with <code>surface</code> ink (dark <code>warning</code> 1.67:1 → 11.57:1). <code>LiveRouteMap</code> and its legend pair each fill with its own glyph ink: origin <code>successFg</code> + <code>surface</code>, stop <code>infoSolid</code> + <code>infoOnSolid</code>, destination <code>dangerSolid</code> + <code>dangerOnSolid</code>, visited and stale <code>textSecondary</code> + <code>surface</code>, count badge <code>neutralSolid</code> + <code>neutralOnSolid</code> (dark origin 1.74:1 → 12.25:1). <code>Toast</code> stripes use <code>&lt;status&gt;Solid</code>. Screenshot tests of these components need new baselines. (#113)</li>
+<li>On Android and iOS, <code>createAppErrorReporter</code> (queue) and <code>createDeviceFacts</code> (<code>device_id</code>) default to AsyncStorage when no <code>storage</code> is passed, instead of memory; <code>storage: null</code> still forces memory. When AsyncStorage's native module is missing, they and the resumable-upload default storage (<code>createLocalUploadStorage</code>) stay in memory and warn once with <code>console.warn</code> in development instead of falling back silently. (#100)</li>
+<li><code>Calendar</code>, <code>FilterBar</code>, <code>FilterPanel</code>, <code>Transfer</code>, <code>NotificationCenter</code>, <code>Sparkline</code>, <code>CodeBlock</code> and <code>Markdown</code> follow the <code>I18nProvider</code> locale when no <code>locale</code> prop is given (they used to default to pt-BR regardless), and their <code>locale</code> props widen to <code>TempestLocale</code> (<code>NotificationCenter</code> still takes <code>'pt'</code>); output with no provider is unchanged. <code>CodeBlock</code>, <code>Markdown</code>, <code>DatePicker</code> and <code>DateRangePicker</code> pass their raw <code>locale</code> to the nested <code>CopyButton</code>, <code>CodeBlock</code>, <code>Calendar</code> and <code>TimePicker</code>, so the app catalog reaches them. (#96)</li>
+<li><strong>Breaking:</strong> <code>usePushSubscription().subscribe</code> / <code>unsubscribe</code> no longer reject after setting <code>error</code>: they resolve once settled and expose the failure on <code>error</code> only, so <code>void push.subscribe()</code> no longer raises an unhandled rejection. (#95)</li>
+<li><strong>Breaking:</strong> <code>ExpoPushClient.subscribe</code> rejects with <code>PushTokenUnavailableError</code> (original failure on <code>cause</code>) when the OS cannot hand out a push token, instead of the raw error. (#93)</li>
+<li><strong>Breaking:</strong> <code>createTicketEventStream</code> now reconnects when the ticket request fails on the network: <code>isRetriableTicketError</code> treats the raw <code>fetch</code> <code>TypeError</code> rethrown by <code>createApiClient</code> as retriable, while a ticket response without a <code>ticket</code> still stops at <code>status: "error"</code>. (#93)</li>
+<li><strong>Breaking:</strong> <code>useCursorQuery</code> drops a <code>fetchNextPage</code> batch that lands after the cached pages were refetched or replaced instead of appending it (duplicates/holes), and aborts it on unmount; <code>useCursorQuery</code> and <code>usePaginatedQuery</code> now pass <code>{ signal }</code> (new <code>PageFetchContext</code> type) as the second argument of <code>queryFn</code>. (#93)</li>
+<li><strong>Breaking:</strong> <code>useFormContext()</code> is typed <code>UseFormReturn&lt;T&gt; | null</code>, matching what it returns outside a <code>FormProvider</code>; callers that relied on the non-null type now have to handle <code>null</code>. (#94)</li>
+<li><strong>Breaking:</strong> <code>formState.isValid</code> no longer starts <code>true</code>: like react-hook-form, the form is validated silently (no error shown) on mount and after every value change, so <code>disabled={!isValid}</code> keeps an empty required form from being sent. (#94)</li>
+<li><strong>Breaking:</strong> <code>CopyButton</code> without <code>locale</code> follows the <code>I18nProvider</code> and, with no provider, defaults to pt-BR ("Copiar") instead of English; pass <code>locale="en"</code> to keep "Copy". (#96)</li>
+<li><strong>Breaking:</strong> <code>GoogleSignIn</code> labels the button in the language of its <code>locale</code> (sent as <code>hl</code>) or of the <code>I18nProvider</code>, so <code>locale="pt-BR"</code> now shows "Fazer login com o Google" instead of the English label; with no provider and no <code>locale</code> it stays English, and the new <code>label</code> prop pins any text. (#96)</li>
+<li>The <code>locale</code> props of the auth forms, <code>AuthPage</code>, <code>AudioPlayer</code>, <code>AudioRecorder</code>, <code>VideoPlayer</code>, <code>BarcodeScanner</code>, <code>Chat</code> and <code>AIChat</code> widen from <code>'pt-BR' | 'en'</code> to <code>TempestLocale</code> and, without the prop, follow the <code>I18nProvider</code> before falling back to pt-BR. (#96)</li>
+<li><code>RelativeTime</code>, <code>Money</code>, <code>Pagination</code>, <code>Wizard</code>, <code>Carousel</code>, <code>Scheduler</code>, <code>DatePicker</code> and <code>TimePicker</code> take <code>locale?: TempestLocale</code> and, without the prop, follow the <code>I18nProvider</code> locale before falling back to pt-BR; old values keep working (<code>'pt'</code> in <code>RelativeTime</code>, any BCP 47 tag elsewhere). (#96)</li>
+<li><code>Tour</code> and <code>Kanban</code> without <code>locale</code> follow the <code>I18nProvider</code> locale (English under an <code>en</code>/<code>en-*</code> provider) instead of always pt-BR, and their <code>locale</code> accepts any <code>TempestLocale</code> (<code>KanbanLocale</code> stays as a deprecated alias); <code>Pagination</code>, <code>Carousel</code> and <code>Wizard</code> now let an app catalog <code>tempest.*</code> key override their text; <code>TEMPEST_MESSAGES</code> carries the native <code>tempest.kanban.card</code> hint (the one the board has always shown). With no provider every default stays the same pt-BR text. (#96)</li>
+<li><strong>Breaking:</strong> <code>CodeBlock</code> passes its <code>locale</code> (default <code>"pt-BR"</code>) to the copy button, so the region name and the button no longer mix Portuguese and English. (#95)</li>
+<li><code>useReturnTo()</code> returns <code>Href &amp; string</code> (plain <code>string</code> without typed routes, the app route strings with them), so it goes into <code>router.replace</code> without a cast. (#97)</li>
+<li><strong>Breaking:</strong> <code>HomeShellScreen</code> has no default <code>appName</code> and draws no badge without it, and the web <code>AppTabs</code> has no default <code>brandName</code> and shows no brand without it; both used to show the demo brand <code>'Tempest SDK'</code>. Pass the prop to keep a badge/brand. (#97)</li>
+<li><code>useMaterialYouThemeOverrides</code> (<code>/android</code>) returns <code>undefined</code> off Android in development too (it used to throw), so a root <code>_layout.tsx</code> shared by every platform can call it; <code>triggerHaptic</code> (<code>/ios</code>) resolves without doing anything off iOS in development too (it used to reject), so shared handlers can call it. (#97)</li>
+<li>
+<p><code>useBreakpoint</code> (<code>/hooks</code>) and the layout components (<code>Show</code>, <code>Hide</code>, <code>Stack</code>, <code>Grid</code>, <code>AppShell</code>, <code>Pagination</code>, <code>Stepper</code>) share one implementation; the public hook now reports width <code>0</code> (<code>xs</code>) during web SSR and the first hydration pass, as the components already did, so server and client markup match. (#97)</p>
+</li>
+<li>
+<p><code>ConfirmDialog</code> builds its confirm button from <code>Button</code> <code>variant</code> and <code>loading</code>: while loading the spinner now sits over the label (painted out, still the accessible name) instead of next to it, and the button is no longer dimmed. (#97)</p>
+</li>
+<li><strong>Breaking:</strong> loading a model without <code>onnxruntime-react-native</code> in <code>tempest-react-native-sdk/vision</code> (<code>Classifier</code>/<code>Detector</code>/<code>Segmenter.create</code>, <code>OrtSession.create</code>) rejects with the vision <code>ModelLoadError</code> (cause: <code>OrtRuntimeUnavailableError</code>), the contract of <code>/tabular</code> and of the web SDK; <code>name</code> changes to <code>'ModelLoadError'</code>, while <code>instanceof OrtRuntimeUnavailableError</code> keeps matching because it now follows the <code>cause</code> chain (also for <code>/tabular</code>'s <code>ModelLoadError</code>). (#98)</li>
+<li><strong>Breaking:</strong> the <code>/vision</code> tasks throw <code>ModelLoadError</code> for an unsupported <code>head</code> and <code>InferenceError</code> for a graph without outputs, a missing output in the run result or a classifier with no probabilities, instead of a plain <code>Error</code>. (#98)</li>
+<li><strong>Breaking:</strong> <code>useTabularPredictor().predict</code> before the model is ready rejects with <code>PredictorNotReadyError</code> instead of a plain <code>Error</code> (same message). (#98)</li>
+<li><strong>Breaking:</strong> <code>useToast</code> outside a <code>ToastProvider</code> throws <code>MissingProviderError</code> instead of a plain <code>Error</code> (same message). (#98)</li>
+<li><strong>Breaking:</strong> <code>capturePhoto</code>/<code>pickFromLibrary</code> of <code>createExpoImagePickerAdapter</code> and <code>createMockCameraAdapter</code> reject with <code>CameraCaptureError</code> (<code>code</code> <code>unavailable</code>, <code>permission</code> or <code>permission-blocked</code>) instead of a plain <code>Error</code> (same messages). (#98)</li>
+<li><strong>Breaking:</strong> <code>PositionTrackerError.code</code> narrows from <code>number</code> to <code>GeolocationErrorCode</code>. (#98)</li>
+<li><code>/geo</code> loads <code>expo-location</code> and <code>/ws</code> loads <code>expo-network</code> on first use instead of at import: the pure helpers (<code>haversineKm</code>, <code>estimateTravel</code>, road matching) and <code>useWebSocket</code>/<code>createWebSocket</code> work without the peer; a missing <code>expo-location</code> surfaces as <code>POSITION_UNAVAILABLE</code> naming the install command, and a missing <code>expo-network</code> makes <code>waitForOnline</code> treat the device as online with a one-time development warning. (#98)</li>
+<li>A <code>Classifier</code> loaded from a file path with <code>normalization: 'auto'</code> and no <code>metadata</code> warns once in development that it fell back to <code>'imagenet'</code>. (#98)</li>
+<li><code>resizeImage</code> with <code>fit: 'pad'</code> on Android/iOS (still <code>contain</code>: <code>expo-image-manipulator</code> has no native <code>extent</code>) warns once in development. (#98)</li>
+<li><code>compressToTarget</code> encodes a PNG once (<code>attempts: 1</code>) instead of running the quality search, which PNG ignores. (#98)</li>
+<li>Exported types that duplicated another are now aliases of it, with the same shape: <code>ChatMessageAction</code> (<code>/ui</code>) of <code>ContextMenuItem</code>, <code>SyncStatusBadgeTone</code> (<code>/ui</code>) of <code>SyncTone</code> (<code>/offline</code>), and the <code>ShareOutcome</code> of <code>/media</code> and <code>/ui</code> is the one of <code>/share</code>. (#99)</li>
+<li><code>/share</code> and <code>/media</code> export the same <code>shareText</code> function, <code>isNativeShareAvailable</code> (<code>/media</code>) is the same function as <code>isShareSupported</code> (<code>/share</code>), and <code>formatDuration</code> of <code>/audio</code> is the one of <code>/media</code>; the rules did not change. (#99)</li>
+<li><strong>Breaking:</strong> <code>useModals</code>, <code>useI18n</code>, <code>useDataProvider</code>, <code>useUserPreferences</code>, <code>useFeatureFlag</code> / <code>useFlagValue</code>, <code>useQueryClient</code>, <code>useMaterialSnackbar</code> and a <code>ToggleGroupItem</code> outside a <code>ToggleGroup</code> throw <code>MissingProviderError</code> (with <code>hook</code> and <code>provider</code>) instead of a plain <code>Error</code>, keeping each message; it is still an <code>Error</code>. (#108)</li>
+<li><code>useMaterialYouColors</code> in <code>tempest-react-native-sdk/android</code> no longer throws off Android in development: it returns <code>{ colors: null, isDynamic: false }</code> on every platform but Android, like <code>useMaterialYouThemeOverrides</code> returns <code>undefined</code>. (#108)</li>
+<li><code>Label</code> (and the <code>required</code> asterisk of every field) and <code>ContextMenu</code> in <code>tempest-react-native-sdk/ui</code> follow the app language: the asterisk name, the <code>longpress</code> action label and the menu name come from the new <code>tempest.label.required</code>, <code>tempest.contextMenu.open</code> and <code>tempest.contextMenu.label</code> component tables, with the new <code>requiredLabel</code> / <code>locale</code> props on <code>Label</code> and <code>openLabel</code> / <code>menuLabel</code> / <code>locale</code> on <code>ContextMenu</code>. (#108)</li>
+<li><code>FloatingActionButton</code> in <code>tempest-react-native-sdk/ui</code> takes its accessible name from <code>aria-label</code>, else <code>accessibilityLabel</code>, else the text of <code>label</code>, and logs a <code>console.warn</code> once per mount in development when an icon-only FAB has none, like <code>MaterialFloatingActionButton</code>. (#108)</li>
+<li><code>expo-network</code> is loaded on demand everywhere: <code>useOnline</code>, <code>OfflineIndicator</code> and <code>watchNetwork</code> (and so <code>createOfflineSync</code> / <code>useOfflineSync</code> in <code>tempest-react-native-sdk/offline</code>) no longer import it at module top level, sharing the loader of <code>/ws</code> and <code>/query</code>. Without the peer the device counts as online (<code>useOnline</code> still honors <code>pingUrl</code>, <code>OfflineIndicator</code> never shows, nothing flushes on reconnect) and a development build warns once per consumer, instead of the bundle failing to resolve the module. (#108)</li>
+<li><code>decodeYolo</code>, <code>decodeYoloAnchors</code> and <code>decodeYoloSeg</code> in <code>tempest-react-native-sdk/vision</code> throw <code>InferenceError</code> for an output of the wrong shape, and <code>resize</code>, <code>toCHW</code> and <code>fromCv2</code> throw <code>ImageLoadError</code> for a bad size, instead of a plain <code>Error</code>; messages are unchanged and both are still <code>Error</code>s, so <code>instanceof OrtVisionError</code> now matches them. <code>resolveNormalization</code> keeps its <code>RangeError</code>. (#108)</li>
+<li>Touches inside the SDK overlays that open their own native window (<code>Modal</code>, <code>ConfirmDialog</code>, <code>Drawer</code>, <code>BottomSheet</code>, <code>Popover</code>, <code>DropdownMenu</code>, <code>ContextMenu</code>, <code>Lightbox</code>, <code>Tour</code>, the pickers, <code>DatePicker</code> and the <code>Chat</code> actions menu) now reset <code>useIdle</code> on Android and iOS with no <code>IdleActivityBoundary</code> in the app; only an app's own React Native <code>Modal</code> still needs one. (#108)</li>
+<li><code>ShareButton</code> with <code>iconOnly</code> renders the <code>Button</code> <code>iconOnly</code> square, so it takes every <code>Button</code> variant and size and its side matches a text <code>Button</code> of the same size (38/46/54 points for <code>sm</code>/<code>md</code>/<code>lg</code>, was 32/40/48), with <code>sm</code> getting a 44×44 touch target. (#108)</li>
+</ul>
+<h3 id="deprecated">Deprecated<a class="headerlink" href="#deprecated" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>AuthLocale</code>, <code>MediaLocale</code> and <code>ChatLocale</code> (<code>'pt-BR' | 'en'</code>) in <code>tempest-react-native-sdk/ui</code>: the <code>locale</code> props take <code>TempestLocale</code>. (#96)</li>
+<li><code>formatCpf</code> in <code>tempest-react-native-sdk/utils</code> is now an alias of <code>formatCPF</code> (identical output); use <code>formatCPF</code>. (#94)</li>
+<li><code>LineChartProps.stack</code> is deprecated (kept optional for backwards compatibility within 0.x, matching the web SDK where <code>LineChart</code> ignores <code>stack</code>). (#89)</li>
+<li><code>DatePicker</code> <code>wrapperStyle</code>: use <code>containerStyle</code>. <code>StepperInput</code> <code>format</code>: use <code>formatValue</code> (it wins when both are set). (#97)</li>
+<li>
+<p><code>SettingsScreen</code> in <code>tempest-react-native-sdk/screens</code>: a demo screen with the showcase brand and routes, leaving in the next major; compose <code>SettingsShellScreen</code> instead. (#97)</p>
+</li>
+<li>
+<p><code>Badge</code> <code>tone</code> and the <code>BadgeTone</code> type (and its <code>'accent'</code> value): use <code>variant</code> / <code>BadgeVariant</code> (<code>'primary'</code>). (#97)</p>
+</li>
+<li><code>Avatar</code> <code>uri</code>: use <code>src</code>, the web and <code>AvatarGroupItem</code> name. (#97)</li>
+<li><code>BottomSheet</code> <code>visible</code>: use <code>open</code>, like <code>Modal</code> and <code>Drawer</code>. (#97)</li>
+<li><code>TabularPredictor.warmUp()</code> in <code>tempest-react-native-sdk/tabular</code>: use <code>warmup()</code>, the spelling of the <code>/vision</code> tasks and of the <code>warmup</code> option. (#98)</li>
+</ul>
+<h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The pre-permission prompt no longer shows when iOS already granted provisional notification authorization: <code>normalizePermissionResponse</code> (and so <code>usePermissionStatus</code>, <code>PermissionPrompt</code> and <code>ask</code>) counts <code>ios.status === PROVISIONAL</code> as granted, like the push client. (#114)</li>
+<li><code>PermissionPage</code>'s "Abrir ajustes" no longer throws <code>Linking.openSettings is not a function</code> on the web, where react-native-web's <code>Linking</code> has no <code>openSettings</code>; the press is ignored there. (#114)</li>
+<li><code>AuthForm</code> (and its presets) no longer shows the error alert when <code>onSubmit</code> rejects with <code>SessionSupersededError</code> or <code>ResumableUploadSupersededError</code>; it stays quiet as for an <code>AbortError</code>, like the web SDK. <code>onError</code> still receives the error. (#99)</li>
+<li>Close an open <code>LiveRouteMap</code> marker panel on Android hardware/gesture back (<code>BackHandler</code>) via <code>onMarkerOpenChange(null)</code> before letting back navigate away. (#91)</li>
+<li><code>createTempestAuth</code> no longer ends the session when a request gets <code>401</code> and the refresh fails transiently (network error, timeout/abort, <code>408</code>, <code>429</code> or 5xx); any other refresh failure (<code>400</code>, <code>401</code>, <code>403</code>, <code>404</code>, <code>422</code>, <code>InvalidAuthResponseError</code>, …) signs out, and the request surfaces its original <code>401</code>. A <code>401</code> on the replay with a fresh token still ends the session even when a concurrent refresh failed transiently. (#93)</li>
+<li><code>TempestApiError</code> now keeps <code>retryAfter</code> from the <code>Retry-After</code> header, so <code>respectRetryAfter</code> applies to 429/503 retries in <code>createApiClient</code>. (#93)</li>
+<li><code>QueryClient.invalidateQueries</code> aborts and restarts a fetch already in flight for an observed key instead of joining it, so a response sent before the change is no longer cached as fresh; callers of the aborted fetch get the refetch result, even when it settled before the aborted one. (#93)</li>
+<li><code>useMutation</code> returns stable <code>mutate</code>/<code>mutateAsync</code> that run the latest options, and an error thrown by <code>onSuccess</code>/<code>onSettled</code> no longer calls <code>onError</code> after a successful write nor runs <code>onSettled</code> twice; it rejects <code>mutateAsync</code> and becomes the mutation <code>error</code>. An error thrown by <code>onError</code> no longer skips <code>onSettled</code>, and the mutation <code>error</code> is the same error that rejects <code>mutateAsync</code>. (#93)</li>
+<li><code>useDelete</code> and <code>useDeleteMany</code> remove the <code>oneQueryKey</code> of each deleted record from the query cache (failed ids in <code>useDeleteMany</code> stay cached). (#93)</li>
+<li>A <code>useOne</code> still mounted (and enabled) on a record deleted by <code>useDelete</code>/<code>useDeleteMany</code> now refetches it and settles on the backend's answer (typically a <code>404</code> as <code>error</code>, with <code>data</code> <code>undefined</code>) instead of staying <code>pending</code> forever. (#93)</li>
+<li><code>createStore</code> persistence keeps a <code>setState</code> made before hydration finished (it no longer clobbers the stored state before it is read nor gets overwritten by it), and <code>persist.onFinishHydration</code> registered after hydration runs the listener right away; concurrent <code>persist.rehydrate()</code> calls share one hydration. (#93)</li>
+<li><code>ExpoPushClient.subscribe</code> rolls the device registration back (<code>unregisterForNotificationsAsync</code>) and clears the subscribed flag when <code>onSubscribe</code> fails on a device that was not subscribed before the call, so the device no longer receives push the backend never stored while the client reports not subscribed; an already-subscribed device (re-subscribe on launch) keeps its registration when the backend call fails transiently. (#93)</li>
+<li><code>createOfflineSync</code> no longer reports <code>persisted: true</code> when the outbox only lives in memory: <code>StorageAdapter</code> gains an optional <code>persistent</code> flag (<code>false</code> on <code>createMemoryStorage()</code> and on the <code>createExpoStorage()</code> in-memory fallback, <code>true</code> on AsyncStorage; omitted means persistent) that drives <code>SyncState.persisted</code>. (#93)</li>
+<li><code>useNotificationInbox</code> reads <code>onChange</code> through a ref, so an inline callback keeps <code>add</code> / <code>markRead</code> / <code>remove</code> / ... stable and an effect depending on <code>add</code> no longer loops ("Maximum update depth exceeded"). (#93)</li>
+<li><code>createPeerMesh</code> now emits the <code>reconnecting</code> and <code>failed</code> states <code>MeshState</code> already declared: <code>reconnecting</code> (<code>"ice_disconnected"</code>) while no link is up and one is <code>disconnected</code>, <code>failed</code> (detail: the peer id) when the last link's connection fails, and <code>onNotice("link_failed")</code> for every failed link instead of dropping it silently. (#93)</li>
+<li><code>validateCNPJ</code>, <code>formatCNPJ</code>, <code>unmask</code> and <code>CNPJInput</code> in <code>tempest-react-native-sdk/forms</code> accept the alphanumeric CNPJ (IN RFB 2.229/2024, e.g. <code>12.ABC.345/01DE-35</code>), case-insensitively, keeping letters upper-cased in the mask; <code>CNPJInput</code> now opens the text keyboard with <code>autoCapitalize="characters"</code>. Numeric CNPJs validate as before. (#94)</li>
+<li><code>pixKeyType</code> and <code>normalizePixKey</code> in <code>tempest-react-native-sdk/br</code> recognize an alphanumeric CNPJ key (<code>12.ABC.345/01DE-35</code>, normalized upper-case to <code>12ABC34501DE35</code>) with the same rules as <code>validateCNPJ</code>. (#94)</li>
+<li><code>zodResolver</code> with <code>criteriaMode: 'all'</code> keeps the first issue as <code>type</code>/<code>message</code> and lists every issue of the field in the new <code>FieldError.types</code> (<code>MultipleFieldErrors</code>, exported from <code>tempest-react-native-sdk/forms</code>), instead of overwriting the error with the last issue. (#94)</li>
+<li><code>zodResolver</code> files a schema-level issue (empty path) under <code>errors.root</code>, the key <code>setError('root', ...)</code> writes, instead of <code>errors._root</code>; <code>validateForm</code> keeps <code>_root</code> (web SDK parity). (#94)</li>
+<li><code>useViaCEP</code> clears <code>data</code> when <code>lookup</code> rejects an invalid CEP, instead of keeping the previous address next to the error. (#94)</li>
+<li><code>reverseGeocode(coord, { uf })</code> in <code>tempest-react-native-sdk/br</code> falls back to the nearest municipality of that <code>uf</code> when the point is inside none of its polygons, instead of a nationwide search that could answer with another state. (#94)</li>
+<li><code>PixCheckout</code> in <code>tempest-react-native-sdk/payments</code> draws the QR on the device from <code>br_code</code> with <code>QRCode</code> when the charge has no well-formed <code>qr_code_base64</code> (OpenPix), like the web SDK, instead of showing only the copia-e-cola line. (#94)</li>
+<li><code>filtersFromSearchParams</code> in <code>tempest-react-native-sdk/ui</code> also reads the Expo Router params object (<code>useLocalSearchParams()</code>, a repeated param as an array), and <code>filtersToSearchParams(filters, { format: 'object' })</code> returns one for <code>router.setParams</code>; new types <code>FilterRouteParams</code> and <code>FiltersToSearchParamsOptions</code>. (#94)</li>
+<li><code>useUrlState</code> in <code>tempest-react-native-sdk/router</code> types a boolean default as <code>boolean</code> instead of its literal (new <code>UrlState&lt;T&gt;</code> type), so <code>useUrlState({ archived: false })</code> accepts <code>set({ archived: true })</code> without a cast. (#94)</li>
+<li>Tapping an <code>AIChat</code> suggestion now goes through the composer send path, so a rejected <code>onSend</code> reaches <code>onSendError</code> instead of becoming an unhandled rejection. (#95)</li>
+<li><code>EditProfileModal</code> keeps the sheet open and shows an <code>ErrorText</code> ("Não foi possível salvar o perfil.") when <code>updateProfile</code> rejects, instead of an unhandled rejection with no feedback. (#95)</li>
+<li><code>GoogleSignIn</code> routes an <code>onSuccess</code> that throws (or a prompt that throws) to <code>onError</code> instead of leaving an unhandled rejection. (#95)</li>
+<li><code>ExternalLink</code> no longer drops the app <code>onPress</code>: it runs first, and <code>event.preventDefault()</code> there skips opening the in-app browser. (#95)</li>
+<li><code>useCan</code> denies (with the error message as <code>reason</code>) when <code>control.can</code> throws synchronously, instead of the exception escaping the effect; the <code>allowed</code> JSDoc now says it is <code>false</code> while loading. (#95)</li>
+<li><code>MediaStreamView</code> with <code>stream={null}</code> and no <code>fallback</code> renders nothing without loading <code>react-native-webrtc</code>, so it no longer throws in Expo Go before a call starts. (#95)</li>
+<li>A <code>Chat</code> quote without <code>senderName</code> shows (and announces) the neutral "Em resposta a uma mensagem" / "Replying to a message" instead of the internal message id. (#95)</li>
+<li><code>createOSRMBackend</code> checks <code>response.ok</code> and rejects with the new <code>RoutingError</code> (exported from <code>tempest-react-native-sdk/geo</code>, with <code>status</code>, OSRM <code>code</code> and <code>cause</code>) for HTTP errors, missing routes and network failures, instead of a generic <code>Error</code> or a JSON parse error on an HTML error page. (#95)</li>
+<li><code>LiveRouteMap</code> honors <code>animationMs</code> (default <code>600</code>): the vehicle glides between fixes with a cubic ease-out in geographic space and jumps with <code>animationMs={0}</code> or the OS reduce-motion setting, like the web SDK; the prop is no longer forwarded to the root <code>View</code>. (#95)</li>
+<li><code>registerIcons</code> and the <code>IconProvider</code> <code>registry</code> store keys in canonical form (<code>normalizeIconName</code>), the form <code>&lt;Icon&gt;</code> looks up, so an icon registered under an alias (<code>alert-circle</code>) or a non-canonical spelling now renders. (#97)</li>
+<li>Every <code>/vision</code> error class (<code>OrtVisionError</code> and subclasses) sets a literal <code>name</code> instead of <code>new.target.name</code>, which a release build's minifier renamed; a test now scans every error class in the SDK. (#98)</li>
+<li>A network failure of <code>loadEdgePackage</code> with <code>cache: false</code> is a <code>ModelFetchError</code> instead of a raw <code>TypeError</code>. (#98)</li>
+<li>JSDoc that contradicted the code: <code>createTempestAuth</code> and <code>OfflineSync</code> described as not ported, <code>HttpError</code> as the only error with <code>fields</code>, the <code>/vision</code> default labels (model names, then COCO only for 80 classes, then <code>class_&lt;id&gt;</code>), <code>isOffsetPage</code>, <code>I18n.plural</code>, <code>IconName</code>, <code>OfflineIndicator.children</code>, <code>useCan().allowed</code>, the <code>AuthForm</code> abort handling (a <code>SessionSupersededError</code> still shows its alert) and a link to a missing <code>docs/geo.md</code>; the examples of <code>createAppErrorReporter</code>, <code>createAppErrorTelemetryAdapter</code>, <code>AuthGuard</code> (Expo Router), <code>useForm</code> and <code>Controller</code> now compile. (#99)</li>
+<li>JSDoc for <code>ListTile</code>, <code>ListSection</code>, <code>ScreenLayout</code>, <code>OnboardingScreen</code>, <code>OnboardingSlide</code>, <code>StepIndicator</code>, <code>HomeShellScreen</code>, <code>QuickActionCard</code>, <code>UserProfileCard</code>, <code>CameraPreview</code> props, the <code>/camera</code> adapter types and adapters, <code>useCamera</code>, <code>ThemeModeContext</code>, <code>useTheme</code>, <code>useThemeMode</code>, <code>STORAGE_KEYS</code>, <code>createStorageKey</code>, <code>createMemoryStorage</code>, <code>createNavigationTheme</code> and <code>useStyles</code>. (#99)</li>
+</ul>
+<h2 id="020-2026-12-20"><a href="https://github.com/mauriciobenjamin700/tempest-react-native-sdk/releases/tag/v0.2.0">0.2.0</a> — 2026-12-20<a class="headerlink" href="#020-2026-12-20" title="Permanent link">&para;</a></h2>
+<h3 id="added_1">Added<a class="headerlink" href="#added_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>RadarChart</code> and theme-aware <code>sequentialScale</code> / <code>divergingScale</code> / <code>scaleSteps</code> helpers in <code>tempest-react-native-sdk/charts</code>, matching the web SDK signatures while returning resolved hex colors for light and dark themes. (#75)</li>
+<li><code>NotFoundPage</code> and <code>NotFoundPageProps</code> in <code>tempest-react-native-sdk/screens</code>, ready for Expo Router's <code>+not-found.tsx</code>, with configurable copy/icon, <code>showPath</code>, <code>homeHref</code> and history-aware back navigation. (#70)</li>
+<li><code>ErrorPage</code> and <code>ErrorPageProps</code> in <code>tempest-react-native-sdk/screens</code>, compatible with <code>&lt;ErrorBoundary fallback={ErrorPage} /&gt;</code>, supporting HTTP status variants (<code>HttpError</code>), hidden-by-default technical details with clipboard copy, and retry/home actions. (#71)</li>
+<li><code>PermissionPage</code>, <code>usePermissionStatus</code> and <code>PermissionModuleUnavailableError</code> in <code>tempest-react-native-sdk/screens</code> for camera, microphone, location and notifications, with lazy optional Expo module loading, permanent-denial Settings shortcut and <code>AppState</code> re-check. (#72)</li>
+<li><code>ForceUpdatePage</code>, <code>MaintenancePage</code> and <code>compareVersions</code> in <code>tempest-react-native-sdk/screens</code>, with store links by platform, optional OTA reload (<code>expo-updates</code>), version reading (<code>expo-application</code>), and Android back-button blocking when non-dismissible. (#73)</li>
+<li><code>ProfilePage</code> and supporting types in <code>tempest-react-native-sdk/screens</code>, with avatar initials fallback, grouped action sections, edit handler and optional <code>ConfirmDialog</code> sign-out confirmation. (#74)</li>
+<li><code>createTempestAuth</code>, <code>defaultParseTokens</code> and <code>InvalidAuthResponseError</code> in <code>tempest-react-native-sdk/auth</code>, persisting tokens in <code>createSecureStorage</code> (Keychain/Keystore) with fixes for <code>tempest-react-sdk#913</code> (logout awaits in-flight refresh before revoking) and <code>#914</code> (strict <code>access_token</code> validation and <code>parseUser</code> before committing session). (#76)</li>
+<li><code>EdgeManifest</code>, <code>SUPPORTED_MANIFEST_SCHEMA</code>, <code>validateEdgeManifest</code>, <code>fetchEdgeManifest</code> and <code>loadEdgePackage</code> in <code>tempest-react-native-sdk/tabular</code>, with in-memory caching and automatic fallback from ONNX to compact when <code>onnxruntime-react-native</code> is unavailable. (#78)</li>
+<li>Data channel helpers on <code>createPeerMesh</code> in <code>tempest-react-native-sdk/webrtc</code>: <code>openDataChannel(peerId, label, init)</code> plus <code>onDataChannel</code> / <code>onDataMessage</code> callbacks and <code>WebRtcDataChannelLike</code> / <code>WebRtcDataChannelInit</code> / <code>WebRtcDataChannelEventLike</code> types. (#79)</li>
+</ul>
+<h3 id="fixed_1">Fixed<a class="headerlink" href="#fixed_1" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Sync the Android navigation bar style (<code>expo-navigation-bar</code>, optional peer) and root window background (<code>expo-system-ui</code>, optional peer) with the resolved theme in <code>AppProviders</code>, and paint the resolved background on the <code>TempestProvider</code> root view to prevent edge-to-edge navigation bar glitches on Redmi/MIUI/HyperOS devices. (#81)</li>
+</ul>
+<h2 id="010-2026-12-17"><a href="https://github.com/mauriciobenjamin700/tempest-react-native-sdk/releases/tag/v0.1.0">0.1.0</a> — 2026-12-17<a class="headerlink" href="#010-2026-12-17" title="Permanent link">&para;</a></h2>
+<p>First public release.</p>
+<h3 id="added_2">Added<a class="headerlink" href="#added_2" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Core entry: semantic theme (<code>createTheme</code>, light/dark/system with persistence), cached styles (<code>useStyles</code>), <code>TempestProvider</code>, <code>AppProviders</code> for Expo Router, the user-preferences store and storage adapters.</li>
+<li>Domain subpaths (<code>tempest-react-native-sdk/&lt;name&gt;</code>) instead of a single namespace: <code>ui</code>, <code>hooks</code>, <code>animated</code>, <code>media</code>, <code>audio</code>, <code>camera</code>, <code>capture</code>, <code>geo</code>, <code>push</code>, <code>share</code>, <code>speech</code>, <code>imaging</code>, <code>offline</code>, <code>ws</code>, <code>http</code>, <code>auth</code>, <code>oauth</code>, <code>payments</code>, <code>telemetry</code>, <code>perf</code>, <code>screens</code>, <code>layouts</code>, <code>router</code>, <code>forms</code>, <code>charts</code>, <code>data</code>, <code>query</code>, <code>store</code>, <code>i18n</code>, <code>icons</code>, <code>logger</code>, <code>error-boundary</code>, <code>feature-flags</code>, <code>access</code>, <code>br</code>, <code>sse</code>, <code>utils</code>, <code>vision</code>, <code>tabular</code>, <code>webrtc</code>, <code>testing</code>, plus the platform entries <code>ios</code> and <code>android</code>.</li>
+<li>Components and hooks mirroring <code>tempest-react-sdk</code> on Android, iOS and web (see the parity table in the docs).</li>
+<li>Only the root and <code>/ui</code> peers are required; every other native module is an optional peer, needed only by the subpath that imports it.</li>
+<li>On-device ONNX inference: <code>Classifier</code>, <code>Detector</code> and <code>Segmenter</code> in <code>/vision</code>, <code>TabularPredictor</code> and <code>useTabularPredictor</code> in <code>/tabular</code>, over the optional peer <code>onnxruntime-react-native</code> (loaded lazily: without it the subpaths still bundle and throw <code>OrtRuntimeUnavailableError</code> on use).</li>
+<li>WebRTC calls in <code>/webrtc</code>: <code>createPeerMesh</code> (same API as the web SDK), <code>getUserMedia</code>, <code>enumerateMediaDevices</code>, <code>stopMediaStream</code>, <code>useUserMedia</code> and <code>MediaStreamView</code>, over the optional peer <code>react-native-webrtc</code> (loaded lazily: without it the subpath still bundles, its pure helpers keep working and capture/connection throw <code>WebRtcUnavailableError</code>; needs the <code>@config-plugins/react-native-webrtc</code> config plugin and a development build).</li>
+<li><code>NativeSheet</code> in <code>tempest-react-native-sdk/ios</code>: the SwiftUI sheet (<code>@expo/ui</code> <code>BottomSheet</code>) with presentation detents (<code>medium</code>, <code>large</code>, <code>{ fraction }</code>, <code>{ height }</code>), controlled <code>selectedDetent</code>/<code>onDetentChange</code>, drag indicator, <code>fitToContents</code> and <code>dismissible</code>, with the root <code>BottomSheet</code> props (<code>visible</code>, <code>onClose</code>, <code>title</code>, <code>subtitle</code>, <code>headerRight</code>, <code>footer</code>).</li>
+<li>Jest preset (<code>preset: 'tempest-react-native-sdk'</code>) and testing helpers (<code>renderWithTempestProviders</code>, <code>createTempestWrapper</code>, <code>createMockHandlers</code>).</li>
+<li>ESM, CommonJS and TypeScript declaration builds.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../parity/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Parity with tempest-react-sdk">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                Parity with tempest-react-sdk
+              </div>
+            </div>
+          </a>
+        
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+    <div class="md-copyright__highlight">
+      Copyright &copy; 2026 Mauricio Benjamin — MIT License
+    </div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+        
+<div class="md-social">
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://github.com/mauriciobenjamin700/tempest-react-native-sdk" target="_blank" rel="noopener" title="github.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M173.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6m-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3m44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9M252.8 8C114.1 8 8 113.3 8 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C436.2 457.8 504 362.9 504 252 504 113.3 391.5 8 252.8 8M105.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1m-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7m32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1m-11.4-14.7c-1.6 1-1.6 3.6 0 5.9s4.3 3.3 5.6 2.3c1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2"/></svg>
+    </a>
+  
+    
+    
+    
+    
+      
+      
+    
+    <a href="https://www.npmjs.com/package/tempest-react-native-sdk" target="_blank" rel="noopener" title="www.npmjs.com" class="md-social__link">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M288 288h-32v-64h32zm288-128v192H288v32H160v-32H0V160zm-416 32H32v128h64v-96h32v96h32zm160 0H192v160h64v-32h64zm224 0H352v128h64v-96h32v96h32v-96h32v96h32z"/></svg>
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["announce.dismiss", "content.action.edit", "content.action.view", "content.code.annotate", "content.code.copy", "content.tabs.link", "content.tooltips", "navigation.footer", "navigation.indexes", "navigation.path", "navigation.sections", "navigation.tabs", "navigation.tabs.sticky", "navigation.top", "navigation.tracking", "search.highlight", "search.share", "search.suggest", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
