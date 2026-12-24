@@ -4,6 +4,8 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 
 ## [Unreleased]
 
+## [0.3.0] — 2026-12-23
+
 ### Added
 
 - `Drawer` `fitContent`: top/bottom panels take the height of their content, capped at `min(70vh, 480px)`; the `PermissionPrompt` sheet uses it, so the actions sit right under the text. (#114)
@@ -213,5 +215,6 @@ First public release.
 - Jest preset (`preset: 'tempest-react-native-sdk'`) and testing helpers (`renderWithTempestProviders`, `createTempestWrapper`, `createMockHandlers`).
 - ESM, CommonJS and TypeScript declaration builds.
 
+[0.3.0]: https://github.com/mauriciobenjamin700/tempest-react-native-sdk/releases/tag/v0.3.0
 [0.2.0]: https://github.com/mauriciobenjamin700/tempest-react-native-sdk/releases/tag/v0.2.0
 [0.1.0]: https://github.com/mauriciobenjamin700/tempest-react-native-sdk/releases/tag/v0.1.0
