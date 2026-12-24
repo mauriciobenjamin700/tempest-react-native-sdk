@@ -150,9 +150,12 @@ of the wrong length, a non-positive size, or a **string** (a URI is not accepted
 
 !!! info "Difference from the web"
     The web decodes URLs, `Blob`s and DOM elements through a canvas. React Native has no
-    canvas, and `expo-image-manipulator` only returns a file or JPEG/PNG base64. There is
-    also no `useCameraStream`, `computeImageLuminance` or `useLiveLuminance` on native: for
-    the camera, use [`/camera`](../tutorial/platform-apis.md) or a frame processor.
+    canvas, and `expo-image-manipulator` only returns a file or JPEG/PNG base64.
+    `computeImageLuminance` (re-exported from `/capture`) accepts already-decoded pixels
+    and does not downscale; to measure a photo URI, use `measurePhotoLuminance` from
+    [`/imaging`](imaging.md). `useCameraStream` and `useLiveLuminance` are still not
+    available on native: for the camera, use [`/camera`](../tutorial/platform-apis.md) or a
+    frame processor.
 
 ## Where the model comes from
 
@@ -663,11 +666,12 @@ The building blocks the tasks use internally are public too, for your own pipeli
 | Normalization | `resolveNormalization`, `isUltralyticsClassifier`, `IMAGENET_MEAN`, `IMAGENET_STD`, `IDENTITY_MEAN`, `IDENTITY_STD`, `CUSTOM_NORMALIZATION` |
 | Labels | `resolveLabels`, `defaultLabels`, `COCO_CLASSES` |
 | Types and utilities | `RGBImage`, `Mask`, `BoundingBox`, `Boxes`, `Probs`, `Masks`, `SpeedTimer`, `TensorBufferPool`, `VisionTask`, `asFloat32Array`, `DEFAULT_TENSOR_TYPE` |
+| Luminance | `LUMINANCE_SAMPLE_MAX_EDGE`, `computeImageLuminance`, `isLuminanceAcceptable`, `LowLuminanceError`, `LuminanceSource` |
 | Runtime | `loadOrtRuntime`, `isOrtRuntimeAvailable`, `ORT_PACKAGE`, `OrtSession`, `DEFAULT_PROVIDERS`, `DEFAULT_MODEL_CACHE`, `GRAPH_OPTIMIZATION_KEY`, `QUANTIZATION_KEY` and the `Ort*` types |
 
 !!! info "Difference from the web: what was not ported"
     - `DetectClassify` (detect → classify in one model) and `FusionError`.
-    - `useCameraStream`, `computeImageLuminance` and `useLiveLuminance`.
+    - `useCameraStream` and `useLiveLuminance`.
     - Half-precision (`float16`) input and the WASM asset configuration.
 
 ## Recap

@@ -190,6 +190,7 @@ export async function inspect(photoUri: string) {
 | `supportsImageType(type)` | Se a plataforma codifica o formato (JPEG, PNG e WebP; AVIF não). |
 | `bestSupportedType(preferences?)` | O primeiro formato codificável da lista (padrão `['image/webp', 'image/jpeg']`), com JPEG como reserva. |
 | `base64ByteLength(base64)` | Quantos bytes um texto base64 carrega. |
+| `measurePhotoLuminance(source)` | Reduz a foto para um PNG com maior lado `256` px (`expo-image-manipulator`), decodifica em JS puro (não entrelaçado, cores `0`/`2`/`4`/`6`, 8 ou 16 bits) e devolve a luminância média BT.709 (`0`–`255`). O PNG reduzido fica no cache do app até o sistema limpar. |
 
 ## No React: `useImageProcessing`
 

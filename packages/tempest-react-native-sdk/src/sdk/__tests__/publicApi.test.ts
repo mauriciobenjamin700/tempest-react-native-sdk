@@ -649,6 +649,7 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.ImagingError).toBe('function');
     expect(typeof TempestSDK.ImagingUnavailableError).toBe('function');
     expect(typeof TempestSDK.layoutResize).toBe('function');
+    expect(typeof TempestSDK.measurePhotoLuminance).toBe('function');
     expect(typeof TempestSDK.readImageInfo).toBe('function');
     expect(typeof TempestSDK.resizeImage).toBe('function');
     expect(typeof TempestSDK.rotateImage).toBe('function');
@@ -674,6 +675,12 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
   it('exports the capture helpers and hooks', () => {
     expect(TempestSDK.ALL_BARCODE_FORMATS).toBeDefined();
     expect(TempestSDK.DEFAULT_BARCODE_FORMATS).toBeDefined();
+    expect(TempestSDK.LUMINANCE_SAMPLE_MAX_EDGE).toBe(256);
+    expect(typeof TempestSDK.computeImageLuminance).toBe('function');
+    expect(typeof TempestSDK.isLuminanceAcceptable).toBe('function');
+    expect(typeof TempestSDK.LowLuminanceError).toBe('function');
+    expect(typeof Entry_capture.computeImageLuminance).toBe('function');
+    expect(typeof Entry_vision.computeImageLuminance).toBe('function');
     expect(typeof TempestSDK.normalizeBarcode).toBe('function');
     expect(typeof TempestSDK.toExpoBarcodeTypes).toBe('function');
     expect(typeof TempestSDK.useTorch).toBe('function');
