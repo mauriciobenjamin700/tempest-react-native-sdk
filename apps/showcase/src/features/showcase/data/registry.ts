@@ -707,6 +707,24 @@ const status = await ask('camera', { title: 'Escanear o QR', cooldownDays: 7 });
     tags: ['permission', 'prompt', 'soft-ask', 'camera', 'location', 'notifications', 'modal', 'sheet'],
   },
   {
+    slug: 'runtime-check',
+    name: 'Runtime Check',
+    category: 'Utils',
+    description:
+      'Verifica no motor do aparelho se instanceof OrtRuntimeUnavailableError funciona direto e embrulhado em ModelLoadError, com botão separado para testar o carregamento real do ONNX.',
+    importPath: 'tempest-react-native-sdk/vision',
+    snippet: `import { OrtRuntimeUnavailableError, OrtSession } from 'tempest-react-native-sdk/vision';
+
+try {
+  await OrtSession.create(modelBytes);
+} catch (error) {
+  if (error instanceof OrtRuntimeUnavailableError) {
+    // ONNX runtime ausente neste build
+  }
+}`,
+    tags: ['onnx', 'ort', 'hermes', 'runtime', 'instanceof', 'error', 'vision'],
+  },
+  {
     slug: 'live-route-map',
     name: 'Live Route Map',
     category: 'Utils',
