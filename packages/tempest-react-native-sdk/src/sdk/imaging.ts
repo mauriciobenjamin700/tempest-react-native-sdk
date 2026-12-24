@@ -19,6 +19,7 @@ export {
   type Thumbnail,
   type ThumbnailSpec,
 } from '../services/imaging/compress';
+export { measurePhotoLuminance } from '../services/imaging/photoLuminance';
 export {
   cropImage,
   DEFAULT_BACKGROUND,

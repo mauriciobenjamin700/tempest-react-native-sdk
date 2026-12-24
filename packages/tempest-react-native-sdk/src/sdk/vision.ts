@@ -101,6 +101,13 @@ export {
   SegmentationResults,
 } from '../services/vision/results';
 export {
+  computeImageLuminance,
+  isLuminanceAcceptable,
+  LUMINANCE_SAMPLE_MAX_EDGE,
+  LowLuminanceError,
+  type LuminanceSource,
+} from '../services/capture/luminance';
+export {
   loadImage,
   type ImageInput,
   type PixelData,

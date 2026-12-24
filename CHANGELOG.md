@@ -4,6 +4,10 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 
 ## [Unreleased]
 
+### Added
+
+- Photo luminance validation matching the web SDK's BT.709 mean scale (0–255): `LUMINANCE_SAMPLE_MAX_EDGE`, `computeImageLuminance`, `isLuminanceAcceptable`, `LowLuminanceError` and `LuminanceSource` exported from `tempest-react-native-sdk/capture` and re-exported from `tempest-react-native-sdk/vision` (pure JS, no `expo-image-manipulator` dependency), plus `measurePhotoLuminance(source)` in `tempest-react-native-sdk/imaging` backed by `expo-image-manipulator` and an internal pure-JS PNG decoder. (#102)
+
 ## [0.3.0] — 2026-12-23
 
 ### Added
