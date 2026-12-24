@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
-import { BackHandler } from 'react-native';
+import { BackHandler, StyleSheet } from 'react-native';
 
-import { TempestProvider, createMemoryStorage } from 'tempest-react-native-sdk';
+import { TempestProvider, createMemoryStorage, darkTheme, lightTheme } from 'tempest-react-native-sdk';
 import { CameraScreen } from '../screens/CameraScreen';
 
 const mockPush = jest.fn();
@@ -319,5 +319,16 @@ describe('CameraScreen', () => {
     });
     expect(screen.queryByText('Tirar outra')).toBeNull();
     spy.mockRestore();
+  });
+});
+
+describe('CameraScreen theme', () => {
+  it('renders the camera gate texts with the dark theme over the black screen in a light app', async () => {
+    mockGetCameraPermissionsAsync.mockReturnValue(new Promise(() => undefined));
+    await renderCamera();
+    const checking = await screen.findByText('Verificando câmera...');
+    const color = StyleSheet.flatten(checking.props.style).color;
+    expect(Object.values(lightTheme.colors)).not.toContain(color);
+    expect(Object.values(darkTheme.colors)).toContain(color);
   });
 });
