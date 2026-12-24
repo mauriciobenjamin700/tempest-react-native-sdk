@@ -49,6 +49,7 @@ export type ShowcaseSlug =
   | 'ios-native'
   | 'screens-pages'
   | 'permission-prompt'
+  | 'runtime-check'
   | 'live-route-map';
 
 export type ShowcaseItem = {

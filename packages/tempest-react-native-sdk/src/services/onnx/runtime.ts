@@ -16,6 +16,8 @@
  * that did not install the runtime.
  */
 
+import { NativeModules } from 'react-native';
+
 import type { OrtRuntime } from './types';
 
 /** npm name of the runtime this module loads. */
@@ -72,6 +74,46 @@ export class OrtRuntimeUnavailableError extends Error {
 let runtime: OrtRuntime | undefined;
 
 /**
+ * Build the shared unavailable error with installation instructions and the
+ * original failure kept as `cause`.
+ *
+ * @param cause Underlying failure that prevented loading the runtime.
+ * @returns An {@link OrtRuntimeUnavailableError} with the standard message.
+ */
+function unavailableError(cause: unknown): OrtRuntimeUnavailableError {
+  return new OrtRuntimeUnavailableError(
+    `On-device ONNX inference needs the optional peer dependency ${ORT_PACKAGE}. ` +
+      `Install it with \`npx expo install ${ORT_PACKAGE}\`, add "${ORT_PACKAGE}" to the ` +
+      '"plugins" of app.json, and run a development build (`npx expo run:android|ios` or ' +
+      '`eas build --profile development`): Expo Go does not include its native module. ' +
+      `Original error: ${cause instanceof Error ? cause.message : String(cause)}`,
+    { cause },
+  );
+}
+
+/**
+ * Detect whether evaluating `onnxruntime-react-native` would fail fatally
+ * under Metro because the native binding is missing from the binary.
+ *
+ * Under Metro (`globalThis.__r`), evaluating a module that throws calls
+ * `ErrorUtils.reportFatalError` before `require` returns, bypassing our
+ * `try/catch` (red screen in dev, crash in production). Outside Metro (e.g.
+ * Jest), `try/catch` catches the error normally so mocked packages still work
+ * without mocking `NativeModules`.
+ *
+ * @returns `true` only under Metro when neither `globalThis.OrtApi` nor
+ *   `NativeModules.Onnxruntime` is present.
+ */
+function isNativeBindingMissing(): boolean {
+  const globals = globalThis as { __r?: unknown; OrtApi?: unknown };
+  return (
+    typeof globals.__r === 'function' &&
+    typeof globals.OrtApi === 'undefined' &&
+    NativeModules.Onnxruntime == null
+  );
+}
+
+/**
  * Load the runtime module, without caching a failure.
  *
  * @returns The module namespace.
@@ -79,20 +121,16 @@ let runtime: OrtRuntime | undefined;
  *   is missing.
  */
 function requireRuntime(): OrtRuntime {
+  if (isNativeBindingMissing()) {
+    throw unavailableError(new Error('Native module Onnxruntime is not in this binary.'));
+  }
   try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const mod = require('onnxruntime-react-native') as OrtRuntime | null | undefined;
     return assertRuntime(mod);
   } catch (error) {
     if (error instanceof OrtRuntimeUnavailableError) throw error;
-    throw new OrtRuntimeUnavailableError(
-      `On-device ONNX inference needs the optional peer dependency ${ORT_PACKAGE}. ` +
-        `Install it with \`npx expo install ${ORT_PACKAGE}\`, add "${ORT_PACKAGE}" to the ` +
-        '"plugins" of app.json, and run a development build (`npx expo run:android|ios` or ' +
-        '`eas build --profile development`): Expo Go does not include its native module. ' +
-        `Original error: ${error instanceof Error ? error.message : String(error)}`,
-      { cause: error },
-    );
+    throw unavailableError(error);
   }
 }
 

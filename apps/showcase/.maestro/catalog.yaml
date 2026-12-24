@@ -138,6 +138,9 @@ tags:
 - openLink: tempestnativesdk://components/permission-prompt
 - waitForAnimationToEnd
 - takeScreenshot: catalog-permission-prompt
+- openLink: tempestnativesdk://components/runtime-check
+- waitForAnimationToEnd
+- takeScreenshot: catalog-runtime-check
 - openLink: tempestnativesdk://components/live-route-map
 - waitForAnimationToEnd
 - takeScreenshot: catalog-live-route-map

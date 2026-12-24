@@ -44,6 +44,7 @@ import { OverlayStatusDemo } from '../demos/OverlayStatusDemo';
 import { PixCheckoutDemo } from '../demos/PixCheckoutDemo';
 import { PlanningDemo } from '../demos/PlanningDemo';
 import { PermissionPromptDemo } from '../demos/PermissionPromptDemo';
+import { RuntimeCheckDemo } from '../demos/RuntimeCheckDemo';
 import { ScreensPagesDemo } from '../demos/ScreensPagesDemo';
 import { SlidersDemo } from '../demos/SlidersDemo';
 import { TextInputsDemo } from '../demos/TextInputsDemo';
@@ -100,6 +101,7 @@ const DEMO_COMPONENTS: Record<ShowcaseSlug, ComponentType> = {
   'ios-native': IOSNativeDemo,
   'screens-pages': ScreensPagesDemo,
   'permission-prompt': PermissionPromptDemo,
+  'runtime-check': RuntimeCheckDemo,
   'live-route-map': LiveRouteMapDemo,
 };
 
