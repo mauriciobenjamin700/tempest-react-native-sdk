@@ -140,6 +140,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 
 ### Fixed
 
+- The pre-permission prompt no longer shows when iOS already granted provisional notification authorization: `normalizePermissionResponse` (and so `usePermissionStatus`, `PermissionPrompt` and `ask`) counts `ios.status === PROVISIONAL` as granted, like the push client. (#114)
 - `PermissionPage`'s "Abrir ajustes" no longer throws `Linking.openSettings is not a function` on the web, where react-native-web's `Linking` has no `openSettings`; the press is ignored there. (#114)
 - `AuthForm` (and its presets) no longer shows the error alert when `onSubmit` rejects with `SessionSupersededError` or `ResumableUploadSupersededError`; it stays quiet as for an `AbortError`, like the web SDK. `onError` still receives the error. (#99)
 - Close an open `LiveRouteMap` marker panel on Android hardware/gesture back (`BackHandler`) via `onMarkerOpenChange(null)` before letting back navigate away. (#91)

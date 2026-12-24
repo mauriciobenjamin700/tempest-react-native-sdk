@@ -194,6 +194,10 @@ const position = useGeolocation({ prompt: true });
     O `ExpoPushClient` cria o canal de notificação **antes** do diálogo do sistema, também
     quando o pré-pedido está ligado: no Android 13+ o diálogo não aparece sem um canal.
 
+!!! note "Push provisório no iOS"
+    Autorização provisória de notificação no iOS (entrega silenciosa na central, sem o
+    diálogo) conta como concedida, como no `ExpoPushClient`: o pré-pedido não aparece.
+
 ## Driver próprio
 
 O `driver` troca a leitura e o pedido do sistema. Serve para rodar um passo antes do
