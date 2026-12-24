@@ -4,6 +4,10 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 
 ## [Unreleased]
 
+### Fixed
+
+- Loading an ONNX model or calling `isOrtRuntimeAvailable()` when `onnxruntime-react-native` is installed without its native module (such as in Expo Go) no longer triggers React Native's fatal error before the SDK's `try/catch`: under Metro, the loader checks for `globalThis.OrtApi` and `NativeModules.Onnxruntime` before evaluating the package. (#108)
+
 ## [0.3.0] — 2026-12-23
 
 ### Added
