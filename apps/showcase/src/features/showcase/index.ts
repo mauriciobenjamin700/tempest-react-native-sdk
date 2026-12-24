@@ -16,6 +16,7 @@ export {
   groupShowcaseByCategory,
   SHOWCASE_REGISTRY,
 } from './data/registry';
+export { CameraScreen } from './screens/CameraScreen';
 export {
   ComponentDetailScreen,
   type ComponentDetailScreenProps,
