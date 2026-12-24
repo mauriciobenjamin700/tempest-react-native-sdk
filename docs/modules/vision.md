@@ -151,9 +151,12 @@ tamanho errado, dimensão não positiva ou para uma **string** (um URI não é a
 
 !!! info "Diferença do web"
     O web decodifica URL, `Blob` e elementos do DOM com um canvas. O React Native não tem
-    canvas, e o `expo-image-manipulator` só devolve um arquivo ou base64 JPEG/PNG. Também não
-    existem `useCameraStream`, `computeImageLuminance` nem `useLiveLuminance` no nativo: para
-    câmera, use o [`/camera`](../tutorial/platform-apis.md) ou um frame processor.
+    canvas, e o `expo-image-manipulator` só devolve um arquivo ou base64 JPEG/PNG.
+    `computeImageLuminance` (reexportada de `/capture`) aceita pixels já decodificados e não
+    reduz a imagem; para medir um URI de foto, use `measurePhotoLuminance` de
+    [`/imaging`](imaging.md). `useCameraStream` e `useLiveLuminance` continuam não
+    existindo no nativo: para câmera, use o [`/camera`](../tutorial/platform-apis.md) ou um
+    frame processor.
 
 ## De onde vem o modelo
 
@@ -663,11 +666,12 @@ Os blocos que as tarefas usam por dentro também são públicos, para pipelines 
 | Normalização | `resolveNormalization`, `isUltralyticsClassifier`, `IMAGENET_MEAN`, `IMAGENET_STD`, `IDENTITY_MEAN`, `IDENTITY_STD`, `CUSTOM_NORMALIZATION` |
 | Rótulos | `resolveLabels`, `defaultLabels`, `COCO_CLASSES` |
 | Tipos e utilitários | `RGBImage`, `Mask`, `BoundingBox`, `Boxes`, `Probs`, `Masks`, `SpeedTimer`, `TensorBufferPool`, `VisionTask`, `asFloat32Array`, `DEFAULT_TENSOR_TYPE` |
+| Luminância | `LUMINANCE_SAMPLE_MAX_EDGE`, `computeImageLuminance`, `isLuminanceAcceptable`, `LowLuminanceError`, `LuminanceSource` |
 | Runtime | `loadOrtRuntime`, `isOrtRuntimeAvailable`, `ORT_PACKAGE`, `OrtSession`, `DEFAULT_PROVIDERS`, `DEFAULT_MODEL_CACHE`, `GRAPH_OPTIMIZATION_KEY`, `QUANTIZATION_KEY` e os tipos `Ort*` |
 
 !!! info "Diferença do web: o que não foi portado"
     - `DetectClassify` (pipeline detectar → classificar num modelo só) e o `FusionError`.
-    - `useCameraStream`, `computeImageLuminance` e `useLiveLuminance`.
+    - `useCameraStream` e `useLiveLuminance`.
     - Entrada em meia precisão (`float16`) e a configuração de assets WASM.
 
 ## Recapitulando

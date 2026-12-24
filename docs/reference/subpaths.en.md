@@ -17,7 +17,7 @@ Each section is one entry point of the package. Import only from the subpath you
 | [`tempest-react-native-sdk/auth`](#tempest-react-native-sdkauth) | Session, JWT, refresh queue, secure storage and `AuthGuard`. | 30 |
 | [`tempest-react-native-sdk/br`](#tempest-react-native-sdkbr) | Brazilian utilities: Pix, boleto, NF-e keys, holidays, states and cities. | 105 |
 | [`tempest-react-native-sdk/camera`](#tempest-react-native-sdkcamera) | Embedded camera, barcode scanner and capture adapters. | 33 |
-| [`tempest-react-native-sdk/capture`](#tempest-react-native-sdkcapture) | Barcode format normalization between the web and `expo-camera`. | 9 |
+| [`tempest-react-native-sdk/capture`](#tempest-react-native-sdkcapture) | Barcode format normalization between the web and `expo-camera`. | 14 |
 | [`tempest-react-native-sdk/charts`](#tempest-react-native-sdkcharts) | Theme-aware SVG charts (line, area, bar, pie). | 25 |
 | [`tempest-react-native-sdk/data`](#tempest-react-native-sdkdata) | CRUD-style data provider on top of the query client (`useList`, `useOne`...). | 26 |
 | [`tempest-react-native-sdk/error-boundary`](#tempest-react-native-sdkerror-boundary) | `ErrorBoundary` and `useErrorHandler`. | 4 |
@@ -28,7 +28,7 @@ Each section is one entry point of the package. Import only from the subpath you
 | [`tempest-react-native-sdk/http`](#tempest-react-native-sdkhttp) | Typed HTTP client, errors, retry, uploads and resumable uploads. | 51 |
 | [`tempest-react-native-sdk/i18n`](#tempest-react-native-sdki18n) | Internationalization: `I18nProvider`, `useTranslate`, device locale. | 20 |
 | [`tempest-react-native-sdk/icons`](#tempest-react-native-sdkicons) | On-demand icon registry and Material Symbols mapping. | 29 |
-| [`tempest-react-native-sdk/imaging`](#tempest-react-native-sdkimaging) | Resize, crop, rotate and compress images. | 40 |
+| [`tempest-react-native-sdk/imaging`](#tempest-react-native-sdkimaging) | Resize, crop, rotate and compress images. | 41 |
 | [`tempest-react-native-sdk/ios`](#tempest-react-native-sdkios) | iOS-only APIs: SwiftUI controls, native sheet with detents, Liquid Glass, SF Symbols, haptics. | 30 |
 | [`tempest-react-native-sdk/layouts`](#tempest-react-native-sdklayouts) | App layouts: `AppTabs`, `ScreenLayout`, `KeyboardAwareScreen`, `BootScreen`. | 9 |
 | [`tempest-react-native-sdk/logger`](#tempest-react-native-sdklogger) | Structured logger with sinks. | 7 |
@@ -50,7 +50,7 @@ Each section is one entry point of the package. Import only from the subpath you
 | [`tempest-react-native-sdk/testing`](#tempest-react-native-sdktesting) | Test helpers: render with providers and mock handlers. | 9 |
 | [`tempest-react-native-sdk/ui`](#tempest-react-native-sdkui) | The design system: every visual component plus `useToast`. | 507 |
 | [`tempest-react-native-sdk/utils`](#tempest-react-native-sdkutils) | General utilities: strings, numbers, dates, masks, `HttpClient`. | 92 |
-| [`tempest-react-native-sdk/vision`](#tempest-react-native-sdkvision) | Computer vision post-processing (YOLO, NMS, labels). | 118 |
+| [`tempest-react-native-sdk/vision`](#tempest-react-native-sdkvision) | Computer vision post-processing (YOLO, NMS, labels). | 123 |
 | [`tempest-react-native-sdk/webrtc`](#tempest-react-native-sdkwebrtc) | WebRTC tuning and metrics (bitrate, Opus, link quality). | 73 |
 | [`tempest-react-native-sdk/ws`](#tempest-react-native-sdkws) | WebSocket with heartbeat and reconnection. | 14 |
 
@@ -186,11 +186,13 @@ Barcode format normalization between the web and `expo-camera`.
 
 **Optional peers needed:** none besides the required ones.
 
-**Functions** (2): `normalizeBarcode`, `toExpoBarcodeTypes`
+**Components and classes** (1): `LowLuminanceError`
 
-**Constants** (2): `ALL_BARCODE_FORMATS`, `DEFAULT_BARCODE_FORMATS`
+**Functions** (4): `computeImageLuminance`, `isLuminanceAcceptable`, `normalizeBarcode`, `toExpoBarcodeTypes`
 
-**Types** (5): `BarcodeBox`, `BarcodeFormat`, `BarcodePoint`, `BarcodeScanResult`, `DetectedBarcodeLike`
+**Constants** (3): `ALL_BARCODE_FORMATS`, `DEFAULT_BARCODE_FORMATS`, `LUMINANCE_SAMPLE_MAX_EDGE`
+
+**Types** (6): `BarcodeBox`, `BarcodeFormat`, `BarcodePoint`, `BarcodeScanResult`, `DetectedBarcodeLike`, `LuminanceSource`
 
 ## `tempest-react-native-sdk/charts`
 
@@ -374,7 +376,7 @@ Resize, crop, rotate and compress images.
 
 **Hooks** (2): `useImagePreview`, `useImageProcessing`
 
-**Functions** (12): `base64ByteLength`, `bestSupportedType`, `compressToTarget`, `createThumbnails`, `cropImage`, `encodeImage`, `flipImage`, `layoutResize`, `readImageInfo`, `resizeImage`, `rotateImage`, `supportsImageType`
+**Functions** (13): `base64ByteLength`, `bestSupportedType`, `compressToTarget`, `createThumbnails`, `cropImage`, `encodeImage`, `flipImage`, `layoutResize`, `measurePhotoLuminance`, `readImageInfo`, `resizeImage`, `rotateImage`, `supportsImageType`
 
 **Constants** (6): `DEFAULT_BACKGROUND`, `DEFAULT_COMPRESS_STEPS`, `DEFAULT_MAX_QUALITY`, `DEFAULT_MIN_QUALITY`, `DEFAULT_QUALITY`, `DEFAULT_TYPE`
 
@@ -706,13 +708,13 @@ Computer vision post-processing (YOLO, NMS, labels).
 
 **Optional peers needed:** `onnxruntime-react-native`
 
-**Components and classes** (24): `BoundingBox`, `Boxes`, `ClassificationResults`, `Classifier`, `DetectionResults`, `Detector`, `ImageLoadError`, `InferenceError`, `LabelMapError`, `Mask`, `Masks`, `ModelLoadError`, `NoDetectionsError`, `OrtRuntimeUnavailableError`, `OrtSession`, `OrtVisionError`, `Probs`, `ProviderNotAvailableError`, `RGBImage`, `SegmentationResults`, `Segmenter`, `SpeedTimer`, `TensorBufferPool`, `VisionTask`
+**Components and classes** (25): `BoundingBox`, `Boxes`, `ClassificationResults`, `Classifier`, `DetectionResults`, `Detector`, `ImageLoadError`, `InferenceError`, `LabelMapError`, `LowLuminanceError`, `Mask`, `Masks`, `ModelLoadError`, `NoDetectionsError`, `OrtRuntimeUnavailableError`, `OrtSession`, `OrtVisionError`, `Probs`, `ProviderNotAvailableError`, `RGBImage`, `SegmentationResults`, `Segmenter`, `SpeedTimer`, `TensorBufferPool`, `VisionTask`
 
-**Functions** (39): `asFloat32Array`, `batchedNms`, `classificationNumClasses`, `declaredShapesFrom`, `decodeUtf8`, `decodeYolo`, `decodeYoloAnchors`, `decodeYoloSeg`, `defaultLabels`, `detectionNumClasses`, `fromCv2`, `isOrtRuntimeAvailable`, `isUltralyticsClassifier`, `letterbox`, `letterboxToTensorData`, `loadImage`, `loadOrtRuntime`, `modelNames`, `nms`, `normalize`, `parseNames`, `readModelMetadata`, `requireDetections`, `resize`, `resizeToTensorData`, `resolveInputSize`, `resolveLabels`, `resolveNormalization`, `segmentationNumClasses`, `softmax`, `spatialInputSize`, `toCHW`, `toCv2`, `toFloat32`, `toFloat32Tensor`, `toTensor`, `topK`, `writePlanarFloat32`, `zeroTensorData`
+**Functions** (41): `asFloat32Array`, `batchedNms`, `classificationNumClasses`, `computeImageLuminance`, `declaredShapesFrom`, `decodeUtf8`, `decodeYolo`, `decodeYoloAnchors`, `decodeYoloSeg`, `defaultLabels`, `detectionNumClasses`, `fromCv2`, `isLuminanceAcceptable`, `isOrtRuntimeAvailable`, `isUltralyticsClassifier`, `letterbox`, `letterboxToTensorData`, `loadImage`, `loadOrtRuntime`, `modelNames`, `nms`, `normalize`, `parseNames`, `readModelMetadata`, `requireDetections`, `resize`, `resizeToTensorData`, `resolveInputSize`, `resolveLabels`, `resolveNormalization`, `segmentationNumClasses`, `softmax`, `spatialInputSize`, `toCHW`, `toCv2`, `toFloat32`, `toFloat32Tensor`, `toTensor`, `topK`, `writePlanarFloat32`, `zeroTensorData`
 
-**Constants** (12): `COCO_CLASSES`, `CUSTOM_NORMALIZATION`, `DEFAULT_MODEL_CACHE`, `DEFAULT_PROVIDERS`, `DEFAULT_TENSOR_TYPE`, `GRAPH_OPTIMIZATION_KEY`, `IDENTITY_MEAN`, `IDENTITY_STD`, `IMAGENET_MEAN`, `IMAGENET_STD`, `ORT_PACKAGE`, `QUANTIZATION_KEY`
+**Constants** (13): `COCO_CLASSES`, `CUSTOM_NORMALIZATION`, `DEFAULT_MODEL_CACHE`, `DEFAULT_PROVIDERS`, `DEFAULT_TENSOR_TYPE`, `GRAPH_OPTIMIZATION_KEY`, `IDENTITY_MEAN`, `IDENTITY_STD`, `IMAGENET_MEAN`, `IMAGENET_STD`, `LUMINANCE_SAMPLE_MAX_EDGE`, `ORT_PACKAGE`, `QUANTIZATION_KEY`
 
-**Types** (43): `ClassProbability`, `ClassificationResult`, `ClassifierOptions`, `ClassifierPredictOptions`, `DeclaredDim`, `DeclaredShape`, `DecodeYoloAnchorsOptions`, `DecodeYoloOptions`, `DecodeYoloSegOptions`, `DecodedAnchors`, `DecodedDetection`, `DecodedSegmentation`, `DetectionResult`, `DetectorHead`, `DetectorOptions`, `DetectorPredictOptions`, `FusedLetterboxResult`, `FusedResizeResult`, `ImageInput`, `LabelSpec`, `LetterboxResult`, `ModelSource`, `Normalization`, `OrtInferenceSession`, `OrtRuntime`, `OrtSessionOptions`, `OrtTensor`, `OrtTensorConstructor`, `OrtTensorData`, `OrtTensorType`, `OrtValueMetadata`, `PixelData`, `PixelFormat`, `ProviderSpec`, `ResolveInputSizeOptions`, `ResolveLabelsOptions`, `ResolvedNormalization`, `SegmentationResult`, `SegmenterHead`, `SegmenterOptions`, `SegmenterPredictOptions`, `Speed`, `TopKResult`
+**Types** (44): `ClassProbability`, `ClassificationResult`, `ClassifierOptions`, `ClassifierPredictOptions`, `DeclaredDim`, `DeclaredShape`, `DecodeYoloAnchorsOptions`, `DecodeYoloOptions`, `DecodeYoloSegOptions`, `DecodedAnchors`, `DecodedDetection`, `DecodedSegmentation`, `DetectionResult`, `DetectorHead`, `DetectorOptions`, `DetectorPredictOptions`, `FusedLetterboxResult`, `FusedResizeResult`, `ImageInput`, `LabelSpec`, `LetterboxResult`, `LuminanceSource`, `ModelSource`, `Normalization`, `OrtInferenceSession`, `OrtRuntime`, `OrtSessionOptions`, `OrtTensor`, `OrtTensorConstructor`, `OrtTensorData`, `OrtTensorType`, `OrtValueMetadata`, `PixelData`, `PixelFormat`, `ProviderSpec`, `ResolveInputSizeOptions`, `ResolveLabelsOptions`, `ResolvedNormalization`, `SegmentationResult`, `SegmenterHead`, `SegmenterOptions`, `SegmenterPredictOptions`, `Speed`, `TopKResult`
 
 ## `tempest-react-native-sdk/webrtc`
 
