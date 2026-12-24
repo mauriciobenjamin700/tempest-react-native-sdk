@@ -135,3 +135,9 @@ tags:
 - openLink: tempestnativesdk://components/screens-pages
 - waitForAnimationToEnd
 - takeScreenshot: catalog-screens-pages
+- openLink: tempestnativesdk://components/permission-prompt
+- waitForAnimationToEnd
+- takeScreenshot: catalog-permission-prompt
+- openLink: tempestnativesdk://components/live-route-map
+- waitForAnimationToEnd
+- takeScreenshot: catalog-live-route-map

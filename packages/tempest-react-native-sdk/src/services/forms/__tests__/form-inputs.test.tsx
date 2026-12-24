@@ -88,6 +88,21 @@ describe('useViaCEP', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
+  test('an invalid CEP clears the previous address', async () => {
+    const address = { cep: '01001-000', logradouro: 'Praça da Sé', complemento: '', bairro: 'Sé', localidade: 'São Paulo', uf: 'SP' };
+    jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce({ ok: true, json: async () => address } as Response);
+    const { result } = await renderHook(() => useViaCEP());
+    await act(async () => {
+      await result.current.lookup('01001-000');
+    });
+    expect(result.current.data).toEqual(address);
+    await act(async () => {
+      await result.current.lookup('0100');
+    });
+    expect(result.current.errorCode).toBe('invalid');
+    expect(result.current.data).toBeNull();
+  });
+
   test('returns the address, and maps erro to not-found', async () => {
     const address = { cep: '01001-000', logradouro: 'Praça da Sé', complemento: '', bairro: 'Sé', localidade: 'São Paulo', uf: 'SP' };
     jest

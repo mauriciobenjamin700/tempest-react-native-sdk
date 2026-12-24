@@ -4,73 +4,41 @@ import type { AppTheme } from '../../../../styles/theme';
 
 import type { AlertAppearance, AlertVariant } from './index';
 
-type ToneColors = { fg: string; tint: string };
+type ToneColors = { ink: string; border: string; tint: string; solid: string; onSolid: string };
 
 /**
- * Resolves the foreground and tinted background tokens for a tone.
+ * Resolves the tokens of a tone, following the web SDK `Alert` matrix.
  *
- * `info` maps to the theme accent because the palette has no dedicated info
- * token; `neutral` uses the secondary text over the subtle surface.
+ * `ink` is the text of `soft` and `outline`: the `<status>Fg` step, because
+ * the base color on its own tint (or on the page) can fall under 4.5:1
+ * (`danger` on `dangerTint` measures 4.41:1 in light). `border` is the
+ * `outline` border and keeps the base color. `solid` and `onSolid` are the
+ * `<status>Solid` / `<status>OnSolid` pair, measured when the theme is
+ * built. `info` uses the `info*` family, `neutral` reads in
+ * `textSecondary` over `surfaceSubtle` and fills with `neutralSolid` /
+ * `neutralOnSolid`; `error` is the alias of `danger`.
  */
 function toneColors(theme: AppTheme, variant: AlertVariant): ToneColors {
-  const { colors } = theme;
+  const c = theme.colors;
   switch (variant) {
     case 'neutral':
-      return { fg: colors.textSecondary, tint: colors.surfaceSubtle };
+      return {
+        ink: c.textSecondary,
+        border: c.textSecondary,
+        tint: c.surfaceSubtle,
+        solid: c.neutralSolid,
+        onSolid: c.neutralOnSolid,
+      };
     case 'info':
-      return { fg: colors.accent, tint: colors.accentTint };
+      return { ink: c.infoFg, border: c.info, tint: c.infoTint, solid: c.infoSolid, onSolid: c.infoOnSolid };
     case 'success':
-      return { fg: colors.success, tint: colors.successTint };
+      return { ink: c.successFg, border: c.success, tint: c.successTint, solid: c.successSolid, onSolid: c.successOnSolid };
     case 'warning':
-      return { fg: colors.warning, tint: colors.warningTint };
+      return { ink: c.warningFg, border: c.warning, tint: c.warningTint, solid: c.warningSolid, onSolid: c.warningOnSolid };
     case 'danger':
-      return { fg: colors.danger, tint: colors.dangerTint };
+    case 'error':
+      return { ink: c.dangerFg, border: c.danger, tint: c.dangerTint, solid: c.dangerSolid, onSolid: c.dangerOnSolid };
   }
-}
-
-/**
- * WCAG relative luminance of a `#RGB` / `#RRGGBB` / `#RRGGBBAA` color, or
- * `null` when the value is not a hex color (e.g. an `rgb()` override).
- */
-function relativeLuminance(color: string): number | null {
-  const match = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.exec(color);
-  if (!match) {
-    return null;
-  }
-  const hex =
-    match[1].length === 3
-      ? match[1].replace(/./g, (c) => c + c)
-      : match[1].slice(0, 6);
-  const [r, g, b] = [0, 2, 4]
-    .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
-    .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-/**
- * Picks the text color for a solid (filled) tone: `accentText` or the
- * theme's darkest ink (`text` or `background`), whichever contrasts more
- * with the fill.
- *
- * Plays the role of the web SDK's per-tone `--tempest-*-on-solid` tokens:
- * light-theme tones are dark enough for white text, while the dark theme
- * lightens them (e.g. warning `#FBBF24`), where white falls to ~1.7:1 and
- * the dark ink reaches 6:1 or more. Falls back to `accentText` when a color
- * is not hex and its luminance cannot be computed.
- */
-function onSolidColor(theme: AppTheme, fill: string): string {
-  const { accentText, text, background } = theme.colors;
-  const fillLum = relativeLuminance(fill);
-  const textLum = relativeLuminance(text);
-  const bgLum = relativeLuminance(background);
-  const lightLum = relativeLuminance(accentText);
-  if (fillLum === null || textLum === null || bgLum === null || lightLum === null) {
-    return accentText;
-  }
-  const [ink, inkLum] = textLum <= bgLum ? [text, textLum] : [background, bgLum];
-  const ratio = (a: number, b: number) =>
-    (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-  return ratio(fillLum, inkLum) > ratio(fillLum, lightLum) ? ink : accentText;
 }
 
 /**
@@ -78,32 +46,32 @@ function onSolidColor(theme: AppTheme, fill: string): string {
  *
  * Computed per render instead of listed in the sheet because the 15
  * combinations only differ by which token goes into which slot.
+ * `foreground` is the text color, also used for the icon and the close glyph.
  */
 export function getAlertToneStyles(
   theme: AppTheme,
   variant: AlertVariant,
   appearance: AlertAppearance
 ): { container: ViewStyle; text: TextStyle; foreground: string } {
-  const { fg, tint } = toneColors(theme, variant);
+  const tone = toneColors(theme, variant);
   if (appearance === 'solid') {
-    const onSolid = onSolidColor(theme, fg);
     return {
-      container: { backgroundColor: fg, borderColor: fg },
-      text: { color: onSolid },
-      foreground: onSolid,
+      container: { backgroundColor: tone.solid, borderColor: tone.solid },
+      text: { color: tone.onSolid },
+      foreground: tone.onSolid,
     };
   }
   if (appearance === 'outline') {
     return {
-      container: { backgroundColor: 'transparent', borderColor: fg },
-      text: { color: fg },
-      foreground: fg,
+      container: { backgroundColor: 'transparent', borderColor: tone.border },
+      text: { color: tone.ink },
+      foreground: tone.ink,
     };
   }
   return {
-    container: { backgroundColor: tint, borderColor: tint },
-    text: { color: fg },
-    foreground: fg,
+    container: { backgroundColor: tone.tint, borderColor: tone.tint },
+    text: { color: tone.ink },
+    foreground: tone.ink,
   };
 }
 

@@ -1,3 +1,4 @@
+import { defaultPersistentStorage } from '../../storage/persistentDefault';
 import type { StorageAdapter } from '../../storage/types';
 
 import { ownerFingerprint } from './ownerFingerprint';
@@ -70,14 +71,14 @@ export interface CreateAppErrorReporterOptions {
    */
   device?: () => AppErrorDeviceSchema;
   /**
-   * Where the queue persists. Defaults to `localStorage` on web; on Android
-   * and iOS there is no `localStorage`, so the default is memory only (the
-   * queue survives offline stretches, not an app restart). To persist it on
-   * native pass an async `StorageAdapter` such as `createExpoStorage()`
-   * (native extension): the queue hydrates in the background, sends what a
-   * previous launch left behind once it is read, and writes through
-   * asynchronously. Any synchronous `getItem`/`setItem`/`removeItem` store
-   * works too. `null` keeps it in memory.
+   * Where the queue persists. Defaults to `localStorage` on web and to
+   * AsyncStorage on Android and iOS (native extension): the queue hydrates in
+   * the background, sends what a previous launch left behind once it is read,
+   * and writes through asynchronously. When AsyncStorage's native module is
+   * missing the default is memory (the queue survives offline stretches, not
+   * an app restart), with a one-time `console.warn` in development. Any
+   * `StorageAdapter` or synchronous `getItem`/`setItem`/`removeItem` store
+   * replaces the default. `null` keeps it in memory, without the warning.
    */
   storage?: AppErrorQueueStorage | StorageAdapter | null;
   /** Storage key. Default `"tempest:app-errors"`. */
@@ -169,16 +170,19 @@ function warnOnDropWithoutPrincipal(options: CreateAppErrorReporterOptions): voi
 }
 
 /**
- * Pick the default store, guarding hosts where touching `localStorage` throws.
+ * Pick the default store: `localStorage` on web (guarding hosts where touching
+ * it throws), AsyncStorage on Android and iOS, else memory with a one-time
+ * development warning.
  *
- * @returns `localStorage`, or `null` when there is none.
+ * @returns The store, or `null` to keep the queue in memory.
  */
-function defaultStorage(): AppErrorQueueStorage | null {
+function defaultStorage(): AppErrorQueueStorage | StorageAdapter | null {
   try {
-    return typeof localStorage === 'undefined' ? null : localStorage;
+    if (typeof localStorage !== 'undefined') return localStorage;
   } catch {
     return null;
   }
+  return defaultPersistentStorage('createAppErrorReporter', 'the queue of unsent reports');
 }
 
 /**
@@ -254,7 +258,8 @@ function stampNow(
  *
  * The client half of `tempest-fastapi-sdk`'s `app_errors` module. An error is
  * described ({@link describeAppError}), stamped with the device facts of that
- * moment, fitted to the backend's column limits and queued (in `localStorage` on web)
+ * moment, fitted to the backend's column limits and queued (in `localStorage` on web,
+ * AsyncStorage on Android and iOS)
  * before anything goes over the network — so a report raised with no signal is
  * sent when connectivity comes back, not lost.
  *
@@ -277,14 +282,12 @@ function stampNow(
  * import {
  *     createAppErrorReporter,
  *     createDeviceFacts,
- *     createExpoStorage,
- * } from "tempest-react-native-sdk";
+ * } from "tempest-react-native-sdk/telemetry";
  *
  * const reporter = createAppErrorReporter({
  *     endpoint: `${process.env.EXPO_PUBLIC_API_URL}/api/app-errors`,
  *     getToken: () => session.accessToken,
  *     device: createDeviceFacts({ appVersion: "1.4.0" }),
- *     storage: createExpoStorage(),
  * });
  *
  * reporter.report(new Error("crop failed"), { step: "crop", size: 0 });

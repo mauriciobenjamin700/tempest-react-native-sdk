@@ -2,6 +2,7 @@ import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react';
 
 import { OverlayLayerContext } from '../internal/overlayLayer';
 import { type ModalsApi, ModalsContext } from './context';
+import { type ModalsPresenter, ModalsPresenterContext } from './presenter';
 import { StackedConfirmModal, StackedContentModal, type StackEntry } from './StackedModals';
 
 export {
@@ -77,6 +78,16 @@ export function ModalsProvider({ children }: ModalsProviderProps) {
     [nextId]
   );
 
+  const [shared] = useState(() => new Map<string, Promise<unknown>>());
+  const presenter = useMemo<ModalsPresenter>(
+    () => ({
+      present: (render) => push((id) => ({ kind: 'custom', id, render })),
+      close,
+      shared,
+    }),
+    [push, close, shared]
+  );
+
   const api = useMemo<ModalsApi>(
     () => ({
       open: (options) => push((id) => ({ kind: 'content', id, options })),
@@ -89,14 +100,16 @@ export function ModalsProvider({ children }: ModalsProviderProps) {
 
   return (
     <ModalsContext.Provider value={api}>
-      {children}
+      <ModalsPresenterContext.Provider value={presenter}>{children}</ModalsPresenterContext.Provider>
       {stack.reduceRight<ReactNode>(
         (above, entry) => (
           <OverlayLayerContext.Provider key={entry.id} value={above}>
             {entry.kind === 'content' ? (
               <StackedContentModal entry={entry} close={close} />
-            ) : (
+            ) : entry.kind === 'confirm' ? (
               <StackedConfirmModal entry={entry} close={close} setLoading={setLoading} />
+            ) : (
+              entry.render(() => close(entry.id))
             )}
           </OverlayLayerContext.Provider>
         ),

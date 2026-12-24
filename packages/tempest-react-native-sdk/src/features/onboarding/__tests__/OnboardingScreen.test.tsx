@@ -1,6 +1,8 @@
 import { fireEvent, render } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
+import { withLocale } from '../../../shared/components/ui/__testUtils__/i18n';
+
 import { OnboardingScreen } from '../screens/OnboardingScreen';
 import { type OnboardingStep } from '../types';
 
@@ -177,5 +179,31 @@ describe('OnboardingScreen', () => {
       max: 3,
       now: 1,
     });
+  });
+});
+
+describe('OnboardingScreen i18n', () => {
+  const screen = (props: Partial<React.ComponentProps<typeof OnboardingScreen>> = {}) => (
+    <OnboardingScreen steps={THREE_STEPS} onComplete={jest.fn()} onSkip={jest.fn()} {...props} />
+  );
+
+  test('speaks pt-BR with no provider and English under an en provider', async () => {
+    const pt = await render(screen());
+    expect(pt.getByText('Próximo')).toBeTruthy();
+    expect(pt.getByLabelText('Passo 1 de 3')).toBeTruthy();
+    const en = await render(withLocale('en', screen()));
+    expect(en.getByText('Next')).toBeTruthy();
+    expect(en.getByText('Skip')).toBeTruthy();
+    expect(en.getByLabelText('Step 1 of 3')).toBeTruthy();
+    expect(en.getByLabelText('Go to step 2')).toBeTruthy();
+  });
+
+  test('lets the catalog, the locale prop and the label props win in that order', async () => {
+    const es = await render(withLocale('es', screen(), { es: { 'tempest.onboarding.next': 'Siguiente' } }));
+    expect(es.getByText('Siguiente')).toBeTruthy();
+    const prop = await render(withLocale('pt-BR', screen({ locale: 'en' })));
+    expect(prop.getByLabelText('Step 1 of 3')).toBeTruthy();
+    const label = await render(withLocale('en', screen({ nextLabel: 'Seguir' })));
+    expect(label.getByText('Seguir')).toBeTruthy();
   });
 });

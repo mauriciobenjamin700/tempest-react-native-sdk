@@ -1,6 +1,7 @@
 import * as Network from 'expo-network';
 
 import { createWebSocket } from '../createWebSocket';
+import { WebSocketOpenError } from '../errors';
 import { HEARTBEAT_CLOSE_CODE, isRejectionCloseCode , backoffDelay, shouldRetryClose } from '../resilience';
 import { resetFrameWarnings } from '../jsonFrame';
 
@@ -140,6 +141,21 @@ describe('createWebSocket', () => {
     jest.advanceTimersByTime(60_000);
     expect(FakeSocket.instances).toHaveLength(1);
     expect(socket.status).toBe('error');
+  });
+
+  it('rejects `opened` with a typed WebSocketOpenError', async () => {
+    const closedEarly = createWebSocket('wss://x/ws', { waitForOnline: false });
+    closedEarly.close();
+    const closedError = await closedEarly.opened.catch((error: unknown) => error);
+    expect(closedError).toBeInstanceOf(WebSocketOpenError);
+    expect(closedError).toBeInstanceOf(Error);
+    expect(closedError).toMatchObject({ name: 'WebSocketOpenError', code: 'websocket_closed', message: 'websocket_closed' });
+
+    const rejected = createWebSocket('wss://x/ws', { waitForOnline: false });
+    last().drop(4401, true);
+    const rejectedError = await rejected.opened.catch((error: unknown) => error);
+    expect(rejectedError).toBeInstanceOf(WebSocketOpenError);
+    expect(rejectedError).toMatchObject({ code: 'websocket_rejected', message: 'websocket_rejected' });
   });
 
   it('reports exhaustion once the retry budget is spent', () => {

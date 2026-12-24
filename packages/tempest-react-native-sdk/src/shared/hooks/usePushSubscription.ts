@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   addPushNotificationListener,
   addPushResponseListener,
+  getInitialPushResponse,
   type PushNotification,
   type PushNotificationResponse,
 } from '../../services/push/listeners';
@@ -14,6 +15,19 @@ import {
   type PushToken,
 } from '../../services/push/push-client';
 import { isPushSupported } from '../../services/push/utils';
+import { gateFromSetting } from '../../services/permissions/gate';
+import type { PermissionPromptSetting } from '../../services/permissions/promptTypes';
+import { useOptionalPermissionAsk } from '../components/PermissionPrompt/useOptionalPermissionAsk';
+
+/** Options of {@link UsePushSubscriptionResult.subscribe}. */
+export interface PushSubscribeOptions {
+  /**
+   * Native addition: show the styled pre-permission prompt before the system
+   * dialog (`true` or prompt options). Needs a `ModalsProvider`; "Agora não"
+   * lands on `error` as a `PushPermissionDeniedError` without asking the system.
+   */
+  prompt?: PermissionPromptSetting;
+}
 
 /** What {@link usePushSubscription} returns. */
 export interface UsePushSubscriptionResult {
@@ -29,7 +43,18 @@ export interface UsePushSubscriptionResult {
   error: Error | null;
   /** Native addition: the registered token, or `null`. */
   token: PushToken | null;
-  subscribe: () => Promise<void>;
+  /**
+   * Ask permission, register the device and call `onSubscribe`. Never
+   * rejects: a failure lands on `error` (and `subscribed` stays `false`), so
+   * `onPress={() => void push.subscribe()}` is safe. Pass `{ prompt: true }`
+   * to show the pre-permission prompt first.
+   */
+  subscribe: (options?: PushSubscribeOptions) => Promise<void>;
+  /**
+   * Call `onUnsubscribe` and release the device. Never rejects: a failure
+   * lands on `error`; `subscribed` turns `false` whenever the device was
+   * released, even when the backend delete failed (`PushUnsubscribeError`).
+   */
   unsubscribe: () => Promise<void>;
   /** Re-read the permission and subscription state. */
   refresh: () => Promise<void>;
@@ -49,10 +74,16 @@ function toError(error: unknown): Error {
  * still granted; it never registers a device that did not subscribe (or
  * unsubscribed). `unsubscribe` releases the device even without the flag.
  *
+ * Error contract: `subscribe` and `unsubscribe` resolve once settled and never
+ * reject — the failure is exposed on `error`, the state the UI renders, like
+ * `useMutation().mutate`. Use {@link ExpoPushClient} directly when the caller
+ * needs the rejection.
+ *
  * @param config - Backend callbacks and token options.
  * @returns Push state and actions.
  */
 export function usePushSubscription(config: PushClientConfig): UsePushSubscriptionResult {
+  const ask = useOptionalPermissionAsk();
   const configRef = useRef<PushClientConfig>(config);
   useEffect(() => {
     configRef.current = config;
@@ -114,21 +145,21 @@ export function usePushSubscription(config: PushClientConfig): UsePushSubscripti
     };
   }, [getClient, supported]);
 
-  const subscribe = useCallback(async () => {
+  const subscribe = useCallback(async (options: PushSubscribeOptions = {}) => {
     if (!supported) return;
     const client = getClient();
     setLoading(true);
     setError(null);
     try {
-      setToken(await client.subscribe());
+      const prompt = gateFromSetting(options.prompt, ask, 'usePushSubscription') ?? undefined;
+      setToken(await client.subscribe({ prompt }));
     } catch (err) {
       setError(toError(err));
-      throw err;
     } finally {
       setPermission(await client.getPermission().catch(() => 'denied' as const));
       setLoading(false);
     }
-  }, [getClient, supported]);
+  }, [ask, getClient, supported]);
 
   const unsubscribe = useCallback(async () => {
     if (!supported) return;
@@ -141,7 +172,6 @@ export function usePushSubscription(config: PushClientConfig): UsePushSubscripti
     } catch (err) {
       if (err instanceof PushUnsubscribeError && err.deviceUnsubscribed) setToken(null);
       setError(toError(err));
-      throw err;
     } finally {
       setLoading(false);
     }
@@ -166,6 +196,24 @@ export interface UsePushNotificationListenersOptions {
   onNotification?: (notification: PushNotification) => void;
   /** Called when the user taps a notification. */
   onResponse?: (response: PushNotificationResponse) => void;
+  /**
+   * Also hand `onResponse` the tap that opened the app (read with
+   * `getInitialPushResponse({ clear: true })` on mount), so a cold start
+   * routes like a tap with the app open. Read once at mount; the stored
+   * response is cleared so a remount does not deliver it again, and a
+   * listener event for the same tap is not delivered twice. Default `false`.
+   */
+  includeInitialResponse?: boolean;
+}
+
+/**
+ * Identity of a tap: the notification plus the action chosen on it.
+ *
+ * @param response - The response.
+ * @returns A key two deliveries of the same tap share.
+ */
+function responseKey(response: PushNotificationResponse): string {
+  return `${response.notification.request.identifier}|${response.actionIdentifier}`;
 }
 
 /**
@@ -181,11 +229,32 @@ export function usePushNotificationListeners(options: UsePushNotificationListene
     ref.current = options;
   });
   useEffect(() => {
+    let active = true;
+    let initialPending = ref.current.includeInitialResponse === true;
+    let initialKey: string | null = null;
+    const heardWhilePending = new Set<string>();
     const removeReceived = addPushNotificationListener((notification) =>
       ref.current.onNotification?.(notification)
     );
-    const removeResponse = addPushResponseListener((response) => ref.current.onResponse?.(response));
+    const removeResponse = addPushResponseListener((response) => {
+      if (initialPending || initialKey !== null) {
+        const key = responseKey(response);
+        if (key === initialKey) return;
+        if (initialPending) heardWhilePending.add(key);
+      }
+      ref.current.onResponse?.(response);
+    });
+    if (initialPending) {
+      void getInitialPushResponse({ clear: true }).then((response) => {
+        initialPending = false;
+        if (!active || response === null) return;
+        initialKey = responseKey(response);
+        if (heardWhilePending.has(initialKey)) return;
+        ref.current.onResponse?.(response);
+      });
+    }
     return () => {
+      active = false;
       removeReceived();
       removeResponse();
     };

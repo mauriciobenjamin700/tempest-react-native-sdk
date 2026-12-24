@@ -3,11 +3,19 @@ import { useAccessControl } from './access-control-context';
 import type { AccessControl, CanParams, CanResult } from './types';
 
 export interface UseCanResult {
-  /** Whether the action is permitted. Defaults to `true` while loading is not the concern of the caller. */
+  /**
+   * Whether the action is permitted. `false` while the check is pending
+   * (`isLoading: true`, including the first render of a synchronous `can`,
+   * which resolves in an effect), when `can` denies, and when it throws or
+   * rejects; `true` when no provider is mounted.
+   */
   allowed: boolean;
   /** `true` while an async `can` check is pending. */
   isLoading: boolean;
-  /** Optional explanation, typically present when `allowed` is `false`. */
+  /**
+   * Optional explanation, typically present when `allowed` is `false`. When
+   * the check throws or rejects, it carries the error message.
+   */
   reason?: string;
 }
 
@@ -31,7 +39,10 @@ function normalize(result: boolean | CanResult): CanResult {
 /**
  * Resolve an access check against the {@link AccessControl} in context.
  *
- * Handles sync booleans, sync {@link CanResult}, and promises of either. When
+ * Handles sync booleans, sync {@link CanResult}, and promises of either. A
+ * `can` that throws synchronously is treated like one that rejects: the answer
+ * is a denial with the error message as `reason`, never an exception escaping
+ * the effect. When
  * no provider is present, access is allowed (see `useAccessControl`). The check
  * re-runs whenever the params change; they are compared by their
  * `JSON.stringify` form, so an inline object literal does not re-run it on
@@ -59,7 +70,7 @@ export function useCan(params: CanParams): UseCanResult {
       if (!cancelled) setResolved({ control, key: paramsKey, result });
     };
 
-    Promise.resolve(control.can(params))
+    new Promise<boolean | CanResult>((resolve) => resolve(control.can(params)))
       .then((raw) => {
         const result = normalize(raw);
         settle({ allowed: result.can, isLoading: false, reason: result.reason });

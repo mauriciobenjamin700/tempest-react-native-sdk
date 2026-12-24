@@ -168,7 +168,7 @@ export default function TasksScreen() {
               rightSlot={
                 <Badge
                   label={todo.completed ? 'Done' : 'Pending'}
-                  tone={todo.completed ? 'success' : 'neutral'}
+                  variant={todo.completed ? 'success' : 'neutral'}
                 />
               }
             />
@@ -226,6 +226,42 @@ closes. ✨
     `CPFInput`, `CNPJInput`, `CEPInput`, `PhoneInput` and `MoneyInput` mask as the user
     types; `validateCPF`/`validateCNPJ` validate; `useViaCEP` looks up the address by CEP.
     All of them work as `FormField` children.
+
+## Relative ranges in `DateRangePicker`
+
+For monitoring and log filters, pass `presets={RELATIVE_RANGE_PRESETS}` (`1h`, `24h`,
+`7d`, `30d`) and `withTime`. `onChange` passes `(range, { preset })` so you can persist
+the id and recompute dates on reopen via `resolveDateRangePreset`:
+
+```tsx
+import { useState } from 'react';
+import {
+  type DateRange,
+  DateRangePicker,
+  RELATIVE_RANGE_PRESETS,
+  resolveDateRangePreset,
+} from 'tempest-react-native-sdk/ui';
+
+const [preset, setPreset] = useState<string | null>('24h');
+const [range, setRange] = useState<DateRange>(
+  () => resolveDateRangePreset(RELATIVE_RANGE_PRESETS, '24h') ?? { start: null, end: null },
+);
+
+<DateRangePicker
+  value={range}
+  presets={RELATIVE_RANGE_PRESETS}
+  preset={preset}
+  withTime
+  onChange={(next, detail) => {
+    setRange(next);
+    setPreset(detail.preset);
+  }}
+/>
+```
+
+!!! warning "Daylight saving time"
+    `1h` and `24h` subtract a real **duration** in milliseconds. `7d` and `30d` subtract
+    **calendar days** in the local time zone (at 10:00, "7 days" starts at 10:00).
 
 !!! check "Did it work?"
     Tap **New task**: the modal opens. Try saving it empty and see the error message under

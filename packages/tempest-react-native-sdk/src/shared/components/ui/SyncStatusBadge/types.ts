@@ -1,5 +1,12 @@
-/** Dominant tone of a {@link SyncStatusBadge}. Same values as the web SDK `SyncTone`. */
-export type SyncStatusBadgeTone = 'idle' | 'syncing' | 'pending' | 'offline' | 'error';
+import type { SyncTone } from '../../../../services/offline/syncTone';
+
+export { syncToneFromState } from '../../../../services/offline/syncTone';
+
+/**
+ * Dominant tone of a `SyncStatusBadge`: an alias of `SyncTone` (`/offline`),
+ * kept under the badge's name for source compatibility.
+ */
+export type SyncStatusBadgeTone = SyncTone;
 
 /**
  * Snapshot a sync engine exposes: the slice of the web SDK `SyncState` the
@@ -11,27 +18,17 @@ export type SyncStatusBadgeState = {
 };
 
 /**
- * Structural stand-in for the web SDK `SyncStatusSource`
- * (`Pick<OfflineSync, 'getState' | 'subscribe'>`): any engine exposing a
- * snapshot and a change subscription, so the badge works with the future
- * native offline engine or an app's own store.
+ * What the badge observes: any engine exposing a snapshot and a change
+ * subscription. A structural superset of `SyncStatusSource` (`/offline`, the
+ * web `Pick<OfflineSync, 'getState' | 'subscribe'>`): an engine from
+ * `createOfflineSync` fits, and so does an app store whose `phase` is any
+ * string. Kept wider on purpose, so narrowing it to `SyncStatusSource` would
+ * break those stores.
  */
 export type SyncStatusBadgeSource = {
   getState: () => SyncStatusBadgeState;
   subscribe: (listener: () => void) => () => void;
 };
-
-/**
- * Derives the tone from a snapshot. Precedence, ported from tempest-react-sdk's
- * `toneFromState`: syncing → offline → error → pending → idle.
- */
-export function syncToneFromState(state: SyncStatusBadgeState): SyncStatusBadgeTone {
-  if (state.phase === 'syncing') return 'syncing';
-  if (state.phase === 'offline') return 'offline';
-  if (state.phase === 'error') return 'error';
-  if (state.pending > 0) return 'pending';
-  return 'idle';
-}
 
 /** Default labels, ported from tempest-react-sdk's `SYNC_STATUS_MESSAGES` (pt-BR). */
 export const SYNC_STATUS_LABELS: Readonly<Record<SyncStatusBadgeTone, string>> = {

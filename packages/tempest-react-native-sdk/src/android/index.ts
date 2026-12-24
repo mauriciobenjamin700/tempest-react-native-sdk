@@ -28,3 +28,4 @@ export {
 } from './components/MaterialSnackbar';
 export * from './hooks';
 export { assertAndroidPlatform } from './platform';
+export { MissingProviderError } from '../shared/utils/missingProviderError';

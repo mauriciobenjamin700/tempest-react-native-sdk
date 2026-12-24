@@ -37,6 +37,18 @@ export function createStyles(theme: AppTheme) {
       height: 10,
       borderRadius: 2,
     },
+    swatchDashed: {
+      width: 14,
+      height: 0,
+      borderTopWidth: 2,
+      borderStyle: 'dashed',
+      backgroundColor: 'transparent',
+    },
+    stateContainer: {
+      width: '100%',
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
     rowText: {
       flexShrink: 1,
       color: theme.colors.text,

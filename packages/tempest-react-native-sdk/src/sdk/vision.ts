@@ -3,8 +3,8 @@
  *
  * On-device inference runs on `onnxruntime-react-native`, an optional peer
  * dependency loaded on first use: without it this entry still bundles and the
- * pure-JS helpers work, while creating a task throws
- * `OrtRuntimeUnavailableError`.
+ * pure-JS helpers work, while creating a task rejects with `ModelLoadError`
+ * (which also matches `instanceof OrtRuntimeUnavailableError`).
  */
 export {
   batchedNms,

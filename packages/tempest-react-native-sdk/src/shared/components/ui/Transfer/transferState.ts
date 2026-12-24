@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+import type { TRANSFER_MESSAGES } from '../../../../services/i18n/messages/transfer';
+
 /** One movable entry. Mirrors the web SDK `TransferItem`. */
 export type TransferItem = {
   /** Stable identity. What `value`/`onChange` carry. */
@@ -133,45 +135,31 @@ export type TransferStrings = {
   moved_other: string;
 };
 
-const PT_BR: TransferStrings = {
-  sourceTitle: 'Disponíveis',
-  targetTitle: 'Selecionados',
-  search: 'Buscar',
-  toTarget: 'Mover marcados para baixo',
-  toSource: 'Mover marcados para cima',
-  allToTarget: 'Mover todos para baixo',
-  allToSource: 'Mover todos para cima',
-  empty: 'Nada aqui',
-  noMatches: 'Nenhum resultado',
-  selected: '{count} de {total} marcados',
-  moved_one: '{count} item movido para {side}',
-  moved_other: '{count} itens movidos para {side}',
-};
-
-const EN: TransferStrings = {
-  sourceTitle: 'Available',
-  targetTitle: 'Selected',
-  search: 'Search',
-  toTarget: 'Move checked down',
-  toSource: 'Move checked up',
-  allToTarget: 'Move all down',
-  allToSource: 'Move all up',
-  empty: 'Nothing here',
-  noMatches: 'No matches',
-  selected: '{count} of {total} checked',
-  moved_one: '{count} item moved to {side}',
-  moved_other: '{count} items moved to {side}',
-};
-
 /**
- * Locale strings for the dual list. The move labels say "down"/"up" instead
- * of the web "right"/"left" because the native layout stacks the panes.
+ * The dual list's labels through a lookup of the `tempest.transfer.*` keys;
+ * the component feeds it `useTempestText`, so the app catalog wins over the
+ * SDK table.
  *
- * @param locale - `"pt-BR"` or `"en"`.
- * @returns The strings of that locale.
+ * @param t - Resolves one `tempest.transfer.*` key.
+ * @returns The labels.
  */
-export function transferStrings(locale: 'pt-BR' | 'en'): TransferStrings {
-  return locale === 'en' ? EN : PT_BR;
+export function transferStringsFrom(
+  t: (key: keyof (typeof TRANSFER_MESSAGES)['pt-BR']) => string
+): TransferStrings {
+  return {
+    sourceTitle: t('tempest.transfer.sourceTitle'),
+    targetTitle: t('tempest.transfer.targetTitle'),
+    search: t('tempest.transfer.search'),
+    toTarget: t('tempest.transfer.toTarget'),
+    toSource: t('tempest.transfer.toSource'),
+    allToTarget: t('tempest.transfer.allToTarget'),
+    allToSource: t('tempest.transfer.allToSource'),
+    empty: t('tempest.transfer.empty'),
+    noMatches: t('tempest.transfer.noMatches'),
+    selected: t('tempest.transfer.selected'),
+    moved_one: t('tempest.transfer.moved_one'),
+    moved_other: t('tempest.transfer.moved_other'),
+  };
 }
 
 /**

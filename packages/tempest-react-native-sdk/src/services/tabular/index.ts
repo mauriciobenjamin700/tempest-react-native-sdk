@@ -10,6 +10,7 @@ export {
   InferenceError,
   ModelFetchError,
   ModelLoadError,
+  PredictorNotReadyError,
   TabularError,
   UnsupportedGraphError,
 } from './exceptions';

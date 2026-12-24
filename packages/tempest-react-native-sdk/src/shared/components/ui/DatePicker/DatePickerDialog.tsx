@@ -1,7 +1,10 @@
-import { Modal, Platform, ScrollView, View } from 'react-native';
+import { Platform, ScrollView, View } from 'react-native';
 
+import { ActivityModal } from '../internal/ActivityModal';
 import { useStyles } from '../../../hooks/useStyles';
 import { useTheme } from '../../../hooks/useTheme';
+import { DATE_PICKER_MESSAGES } from '../../../../services/i18n/messages/datePicker';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { Button } from '../Button';
 import { OverlayBackdrop } from '../internal/OverlayBackdrop';
@@ -17,14 +20,9 @@ export type DatePickerDialogProps = {
   mode: DatePickerMode;
   min?: string;
   max?: string;
-  locale: string;
+  /** The `DatePicker`'s raw `locale` prop, so the nested pickers still read the catalog. */
+  locale?: TempestLocale;
   label?: string;
-  labels: {
-    clear: string;
-    done: string;
-    previousYear: string;
-    nextYear: string;
-  };
   onChange: (value: string) => void;
   onClose: () => void;
 };
@@ -46,13 +44,13 @@ export function DatePickerDialog({
   max,
   locale,
   label,
-  labels,
   onChange,
   onClose,
 }: DatePickerDialogProps) {
   const styles = useStyles(createStyles);
   const theme = useTheme();
   const insets = useOverlayInsets();
+  const text = useTempestText(DATE_PICKER_MESSAGES, locale);
   const isWeb = Platform.OS === 'web';
   const webModalAria: Record<string, string> =
     isWeb && label ? { 'aria-label': label } : {};
@@ -64,7 +62,7 @@ export function DatePickerDialog({
   };
 
   return (
-    <Modal
+    <ActivityModal
       visible={open}
       transparent
       statusBarTranslucent
@@ -89,7 +87,6 @@ export function DatePickerDialog({
               min={min}
               max={max}
               locale={locale}
-              labels={labels}
               onChange={onChange}
               onCommit={onClose}
             />
@@ -98,13 +95,13 @@ export function DatePickerDialog({
             <Button
               size="sm"
               variant="ghost"
-              label={labels.clear}
+              label={text.t('tempest.datePicker.clear')}
               onPress={() => onChange('')}
             />
-            <Button size="sm" label={labels.done} onPress={onClose} />
+            <Button size="sm" label={text.t('tempest.datePicker.done')} onPress={onClose} />
           </View>
         </View>
       </View>
-    </Modal>
+    </ActivityModal>
   );
 }

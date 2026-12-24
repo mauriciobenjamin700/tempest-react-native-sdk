@@ -30,12 +30,12 @@ export class ModelLoadError extends TabularError {
 /**
  * The runtime has no kernels for this graph's operators.
  *
- * Measured, and the reason this class exists: importing
- * `onnxruntime-web/webgpu` loads a WebAssembly build without the
- * `ai.onnx.ml` domain, so creating a session over any scikit-learn export
- * fails with `No Op registered for TreeEnsembleClassifier`. The message
- * names the fix, because the raw error points at the model instead of at
- * the import.
+ * Raised when session creation fails with `No Op registered for ...`: a
+ * scikit-learn export uses the `ai.onnx.ml` domain, which a reduced-operator
+ * build of `onnxruntime-react-native` may lack. The message names the fix
+ * (the full package and the `"cpu"` provider), because the raw error points
+ * at the model instead of at the runtime build. On the web the same error
+ * comes from importing `onnxruntime-web/webgpu`.
  */
 export class UnsupportedGraphError extends TabularError {
   constructor(message: string, options?: ErrorOptions) {
@@ -71,6 +71,20 @@ export class InferenceError extends TabularError {
   constructor(message: string, options?: ErrorOptions) {
     super(message, options);
     this.name = 'InferenceError';
+  }
+}
+
+/**
+ * `predict` was called through `useTabularPredictor` before its model loaded.
+ *
+ * React Native only: the web hook throws a plain `Error` here. A distinct
+ * class lets a screen that races the load tell "not yet" apart from a real
+ * inference failure. Gate on `isReady`, or wait for `status === "ready"`.
+ */
+export class PredictorNotReadyError extends TabularError {
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, options);
+    this.name = 'PredictorNotReadyError';
   }
 }
 

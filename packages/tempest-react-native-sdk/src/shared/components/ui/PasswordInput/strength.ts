@@ -1,21 +1,6 @@
 /** Password strength score from `0` (very weak) to `4` (excellent). */
 export type PasswordStrength = 0 | 1 | 2 | 3 | 4;
 
-/** Default PT-BR strength labels, ported from the web SDK pt-BR messages. */
-export const DEFAULT_STRENGTH_LABELS = [
-  'Muito fraca',
-  'Fraca',
-  'Razoável',
-  'Forte',
-  'Excelente',
-] as const;
-
-/** Default PT-BR toggle labels, ported from the web SDK pt-BR messages. */
-export const DEFAULT_TOGGLE_LABELS = {
-  show: 'Mostrar senha',
-  hide: 'Esconder senha',
-} as const;
-
 /**
  * Heuristic password strength, identical to the web SDK
  * `estimatePasswordStrength`: one point each for length >= 8, length >= 12,

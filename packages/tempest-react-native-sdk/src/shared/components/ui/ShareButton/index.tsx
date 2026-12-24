@@ -1,4 +1,4 @@
-import { Pressable, type StyleProp, type ViewStyle } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
 
 import {
   isNativeShareAvailable,
@@ -6,21 +6,21 @@ import {
   shareNatively,
   type ShareOutcome,
 } from '../../../../services/media/nativeShare';
-import { useStyles } from '../../../hooks/useStyles';
 import { useTheme } from '../../../hooks/useTheme';
 
 import { Button, type ButtonSize, type ButtonVariant } from '../Button';
 import { MediaIcon } from '../internal/MediaIcon';
-import { SHARE_LABELS, shareIconColor } from './shareLabels';
-import { createStyles } from './styles.module';
+import type { TempestLocale } from '../../../../services/i18n/tempestLocale';
+import { useShareTexts } from './shareLabels';
+import { buttonForegroundColor } from '../Button/styles.module';
 
 export type { ShareOutcome };
 
 /** Texts of {@link ShareButton}. */
 export type ShareButtonLabels = {
-  /** Label where the system share sheet opens. Default `"Compartilhar"`. */
+  /** Label where the system share sheet opens. Default: `tempest.share.native` ("Compartilhar"). */
   native: string;
-  /** Label where it falls back to `wa.me`. Default `"Compartilhar no WhatsApp"`. */
+  /** Label where it falls back to `wa.me`. Default: `tempest.share.whatsapp` ("Compartilhar no WhatsApp"). */
   whatsapp: string;
 };
 
@@ -30,9 +30,9 @@ export type ShareButtonLabels = {
  * Platform divergences: `imageUrl` / `imageFileName` are dropped — React
  * Native's `Share` only carries text, and attaching a remote image would need
  * a file download module that is not a dependency; WhatsApp still builds the
- * preview card from the link's Open Graph tags. `variant` uses the native
- * `ButtonVariant` (`"secondary"` stands in for the web `"outline"`).
- * `className` becomes `style`.
+ * preview card from the link's Open Graph tags. The default `variant` is
+ * `"secondary"`, where the web defaults to `"outline"`.
+ * `className` becomes `style`; `locale` is a native addition.
  */
 export type ShareButtonProps = {
   /** The link being shared. */
@@ -41,8 +41,10 @@ export type ShareButtonProps = {
   title?: string;
   /** Message text. `url` is appended unless the text already contains it. */
   text?: string;
-  /** Overrides for the default texts. */
+  /** Overrides for the default texts; they win over the catalog. */
   labels?: Partial<ShareButtonLabels>;
+  /** Language of the built-in texts. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   /** Button variant. Default `"secondary"`. */
   variant?: ButtonVariant;
   /** Button size. Default `"md"`. */
@@ -69,6 +71,7 @@ export function ShareButton({
   title,
   text,
   labels,
+  locale,
   variant = 'secondary',
   size = 'md',
   iconOnly = false,
@@ -76,11 +79,11 @@ export function ShareButton({
   onShare,
   style,
 }: ShareButtonProps) {
-  const styles = useStyles(createStyles);
   const theme = useTheme();
   const canShare = isNativeShareAvailable();
-  const label = canShare ? (labels?.native ?? SHARE_LABELS.native) : (labels?.whatsapp ?? SHARE_LABELS.whatsapp);
-  const icon = <MediaIcon name={canShare ? 'share' : 'message'} color={shareIconColor(theme, variant)} size={16} />;
+  const texts = useShareTexts(locale, labels);
+  const label = canShare ? texts.native : texts.whatsapp;
+  const icon = <MediaIcon name={canShare ? 'share' : 'message'} color={buttonForegroundColor(theme, variant)} size={16} />;
 
   const handlePress = async (): Promise<void> => {
     if (!canShare) {
@@ -90,32 +93,16 @@ export function ShareButton({
     onShare?.(await shareNatively({ title, text, url }));
   };
 
-  if (iconOnly) {
-    return (
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        onPress={() => void handlePress()}
-        style={({ pressed }) => [
-          styles.iconOnly,
-          styles[`size_${size}`],
-          styles[`variant_${variant}`],
-          pressed && styles.pressed,
-          style,
-        ]}>
-        {icon}
-      </Pressable>
-    );
-  }
-
   return (
     <Button
       label={label}
       variant={variant}
       size={size}
+      iconOnly={iconOnly}
+      fullWidth={fullWidth}
       leftIcon={icon}
       onPress={() => void handlePress()}
-      style={[fullWidth && styles.fullWidth, style]}
+      style={style}
     />
   );
 }

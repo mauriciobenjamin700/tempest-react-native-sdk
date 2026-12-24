@@ -49,7 +49,9 @@ export interface CreateWebSocketOptions<T> {
   silenceTimeout?: number;
   /**
    * Suspend the retry schedule while the device is offline and resume when it
-   * comes back. Default: true.
+   * comes back. Default: true. On Android/iOS it reads the optional peer
+   * `expo-network`, loaded only when this is on; without it the device counts
+   * as always online and a development build warns once.
    */
   waitForOnline?: boolean;
   /** Ping interval (ms). Default: 0 (disabled). Leave off against `tempest-fastapi-sdk`. */
@@ -105,7 +107,11 @@ export interface WebSocketController {
   reconnect: () => void;
   /** Change the silence watchdog at runtime, in ms. `0` disables it. */
   setSilenceTimeout: (ms: number) => void;
-  /** Resolves on the first successful open, rejects when lost before ever opening. */
+  /**
+   * Resolves on the first successful open; rejects with a `WebSocketOpenError`
+   * (`code` `websocket_closed`, `websocket_rejected` or `websocket_exhausted`)
+   * when closed or lost before ever opening.
+   */
   opened: Promise<void>;
   /** Current connection status. */
   readonly status: WebSocketStatus;

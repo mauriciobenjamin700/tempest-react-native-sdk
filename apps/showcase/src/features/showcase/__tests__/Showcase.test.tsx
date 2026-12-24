@@ -169,7 +169,7 @@ describe('Showcase feature', () => {
         fontScale: 1,
       });
 
-      const { getByTestId, getByText } = await renderWithProviders(
+      const { getByRole, getByTestId, getByText } = await renderWithProviders(
         <ComponentsCatalogScreen />
       );
 
@@ -180,7 +180,7 @@ describe('Showcase feature', () => {
       await fireEvent.press(getByText('Button & Badge'));
       expect(getByTestId('playground-button-badge')).toBeTruthy();
 
-      await fireEvent.press(getByText('Executar ação'));
+      await fireEvent.press(getByRole('button', { name: 'success' }));
       expect(getByText('Cliques: 1')).toBeTruthy();
     });
 
@@ -296,6 +296,11 @@ describe('Showcase feature', () => {
 
       await fireEvent.press(getByText('Ativar CameraPreview'));
       expect(getByText('Pausar CameraPreview')).toBeTruthy();
+
+      await fireEvent.press(getByText('Tirar foto do preview'));
+      await waitFor(() => {
+        expect(getByText(/^(not-ready|unavailable|permission): /)).toBeTruthy();
+      });
     });
 
     test('renders EmptyState when slug is unknown', async () => {

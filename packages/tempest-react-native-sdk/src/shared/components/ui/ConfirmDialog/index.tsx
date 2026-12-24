@@ -1,19 +1,16 @@
 import type { ReactNode } from 'react';
-import { ActivityIndicator } from 'react-native';
 
-import { useStyles } from '../../../hooks/useStyles';
-import { useTheme } from '../../../hooks/useTheme';
+import { CONFIRM_DIALOG_MESSAGES } from '../../../../services/i18n/messages/confirmDialog';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { Button } from '../Button';
 import { Modal } from '../Modal';
-import { createStyles } from './styles.module';
 
 /**
  * Props of {@link ConfirmDialog}. Same API as the web SDK `ConfirmDialogProps`.
  *
- * Platform divergences: `confirmLabel` / `cancelLabel` default to the fixed
- * PT-BR "Confirmar" / "Cancelar" (the native SDK has no i18n catalog), and
- * `hideCancel` cannot move focus to the confirm button on native, where
+ * Platform divergences: the extra `locale` prop (also handed to the inner
+ * `Modal`), and `hideCancel` cannot move focus to the confirm button on native, where
  * there is no programmatic initial focus; the screen reader starts at the
  * dialog heading instead.
  */
@@ -23,14 +20,18 @@ export type ConfirmDialogProps = {
   title: ReactNode;
   /** Detail under the title, rendered as the Modal body (text is wrapped in a `Text`). */
   description?: ReactNode;
+  /** Wins over the catalog. Default: `tempest.confirmDialog.confirm` ("Confirmar" / "Confirm"). */
   confirmLabel?: string;
+  /** Wins over the catalog. Default: `tempest.confirmDialog.cancel` ("Cancelar" / "Cancel"). */
   cancelLabel?: string;
-  /** `"danger"` paints the confirm button with the danger token. Default `"primary"`. */
+  /** Language of the built-in labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
+  /** Confirm button variant: `"danger"` is the {@link Button} `danger` variant. Default `"primary"`. */
   variant?: 'primary' | 'danger';
   /** Decorative icon before the confirm label (the button's `leftIcon`). */
   confirmIcon?: ReactNode;
   /**
-   * The confirmation is in flight: spinner on the confirm button, Cancel
+   * The confirmation is in flight: the confirm button's `loading` state, Cancel
    * disabled, close button hidden, and neither the backdrop, `Escape` nor
    * the Android back button calls `onCancel`.
    */
@@ -63,17 +64,18 @@ export function ConfirmDialog({
   confirmIcon,
   loading = false,
   hideCancel = false,
+  locale,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
-  const theme = useTheme();
-  const styles = useStyles(createStyles);
+  const text = useTempestText(CONFIRM_DIALOG_MESSAGES, locale);
   return (
     <Modal
       open={open}
       onClose={onCancel}
       title={title}
       size="sm"
+      locale={locale}
       closeOnEsc={!loading}
       closeOnBackdrop={!loading}
       hideCloseButton={loading}
@@ -81,24 +83,17 @@ export function ConfirmDialog({
         <>
           {hideCancel ? null : (
             <Button
-              label={cancelLabel ?? 'Cancelar'}
+              label={cancelLabel ?? text.t('tempest.confirmDialog.cancel')}
               variant="secondary"
               disabled={loading}
               onPress={onCancel}
             />
           )}
           <Button
-            label={confirmLabel ?? 'Confirmar'}
-            disabled={loading}
-            aria-busy={loading || undefined}
-            leftIcon={
-              loading ? (
-                <ActivityIndicator size="small" color={theme.colors.accentText} />
-              ) : (
-                confirmIcon
-              )
-            }
-            style={variant === 'danger' ? styles.danger : undefined}
+            label={confirmLabel ?? text.t('tempest.confirmDialog.confirm')}
+            variant={variant}
+            loading={loading}
+            leftIcon={confirmIcon}
             onPress={() => void onConfirm()}
           />
         </>

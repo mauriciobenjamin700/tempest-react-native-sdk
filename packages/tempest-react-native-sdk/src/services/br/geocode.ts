@@ -253,7 +253,9 @@ function pointInGeometry(lon: number, lat: number, geom: BrUfGeometry): boolean 
  * The municipality whose simplified (~2 km) boundary contains the coordinate,
  * by point-in-polygon over one state's geometry; pass `uf` to skip the
  * centroid lookup that picks the state. A point inside no polygon falls back
- * to the nearest centroid. Same contract as the web SDK.
+ * to the nearest centroid, of that `uf` when one is given, so a forced state
+ * is never answered with a municipality of another one. Same contract as the
+ * web SDK.
  *
  * @example
  * await reverseGeocode({ latitude: -23.5505, longitude: -46.6333 }); // { id: '3550308', name: 'São Paulo', uf: 'SP' }
@@ -269,6 +271,30 @@ export async function reverseGeocode(coord: LatLon, options: { uf?: UF } = {}): 
   const state = await loadStateMunicipalities(uf);
   const hit = state?.features.find((f) => pointInGeometry(coord.longitude, coord.latitude, f.geometry));
   if (hit) return { id: hit.properties.id, name: hit.properties.name, uf };
-  const fallback = nearest ?? (await nearestMunicipality(coord, CENTROID));
+  const fallback = nearest ?? (await nearestCentroidIn(coord, uf));
   return fallback ? { id: fallback.id, name: fallback.name, uf: fallback.uf } : null;
+}
+
+/**
+ * Municipality of one UF whose centroid is nearest to a coordinate: the
+ * fallback of {@link reverseGeocode} when `uf` is forced, so the answer stays
+ * in that state.
+ *
+ * @param coord - Query coordinate.
+ * @param uf - The state to search.
+ * @returns The nearest municipality of `uf`, or `null`.
+ */
+async function nearestCentroidIn(coord: LatLon, uf: UF): Promise<MunicipalityPoint | null> {
+  const { municipalities } = await loadIndex('centroid');
+  let best: MunicipalityPoint | null = null;
+  let bestDistance = Infinity;
+  for (const m of municipalities) {
+    if (m.uf !== uf) continue;
+    const d = haversineKm(coord, m);
+    if (d < bestDistance) {
+      bestDistance = d;
+      best = m;
+    }
+  }
+  return best;
 }

@@ -1,6 +1,7 @@
 export { cachedResponseBytes } from './cacheSize';
 export { readDeviceProfile } from './device';
 export { formatDurationMs } from './format';
+export type { DurationMaxUnit, FormatDurationMsOptions } from './format';
 export { createPerfMonitor } from './monitor';
 export { createInferenceProfiler } from './profiler';
 export { perfReportToEvent } from './toEvent';

@@ -1,5 +1,12 @@
 import type { ReactNode } from 'react';
 
+/**
+ * The two languages the board shipped with before it read the catalog.
+ *
+ * @deprecated `Kanban`'s `locale` takes any `TempestLocale` now; use that type.
+ */
+export type KanbanLocale = 'pt-BR' | 'en';
+
 /** One card on the board. */
 export type KanbanCard = {
   /** Stable identifier, unique across the whole board. */

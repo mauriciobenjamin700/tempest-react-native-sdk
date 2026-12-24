@@ -1,7 +1,7 @@
 import { View, type TextInputProps } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
-import { formatCpf } from '../../../utils/masks/cpf';
+import { formatCPF } from '../../../../services/utils/format';
 import { formatPhoneBR } from '../../../utils/masks/phone';
 import { renderTextChildren, textOf } from '../../../utils/renderTextChildren';
 
@@ -29,7 +29,7 @@ function formatCnpj(value: string): string {
 
 const MASKS: Partial<Record<NonNullable<AuthField['type']>, (value: string) => string>> = {
   phone: formatPhoneBR,
-  cpf: formatCpf,
+  cpf: formatCPF,
   cnpj: formatCnpj,
 };
 

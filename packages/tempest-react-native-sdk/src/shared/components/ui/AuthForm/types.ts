@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
-import type { AuthLocale } from './authMessages';
+import type { TempestLocale } from '../../../../services/i18n/tempestLocale';
+
 import type { AuthSchema } from './authSchemas';
 
 /** Which SDK control renders a field. Same closed list as the web SDK. */
@@ -56,14 +57,15 @@ export interface AuthFormLabels {
 /**
  * Props for `AuthForm`. Same API as the web SDK, except: `schema` is any
  * zod-compatible {@link AuthSchema}; `errorOptions` (`describeApiError`) is not
- * ported; `className` → `style`; `locale` is added (no `I18nProvider` yet).
+ * ported; `className` → `style`; `locale` is a native addition.
  */
 export interface AuthFormProps<TSchema extends AuthSchema<unknown>> {
   schema: TSchema;
   fields: readonly AuthField<AuthFieldName<TSchema>>[];
   /**
    * Called with the validated values. Throw to fail: an error whose `fields`
-   * map names fields of this form (an `HttpError` from `createHttpClient`)
+   * map names fields of this form (a `TempestApiError` from `createApiClient`,
+   * or an `HttpError` from `createHttpClient`)
    * marks those fields; any other error shows an alert above the form.
    */
   onSubmit: (values: AuthFormValues<TSchema>) => Promise<void> | void;
@@ -79,7 +81,8 @@ export interface AuthFormProps<TSchema extends AuthSchema<unknown>> {
   labels?: Partial<AuthFormLabels>;
   /** Called with every error `onSubmit` threw, after it is shown. */
   onError?: (error: unknown) => void;
-  locale?: AuthLocale;
+  /** Language of the built-in sentences (`tempest.auth.*`). Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   style?: StyleProp<ViewStyle>;
 }
 

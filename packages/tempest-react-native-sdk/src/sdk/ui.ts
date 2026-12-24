@@ -13,13 +13,21 @@ export {
   type AlertVariant,
 } from '../shared/components/ui/Alert';
 export { AspectRatio, type AspectRatioProps } from '../shared/components/ui/AspectRatio';
-export { Avatar, type AvatarProps, type AvatarSize } from '../shared/components/ui/Avatar';
+export { Avatar, type AvatarProps, type AvatarSize, type AvatarStatus } from '../shared/components/ui/Avatar';
 export {
   AvatarGroup,
   type AvatarGroupItem,
   type AvatarGroupProps,
 } from '../shared/components/ui/AvatarGroup';
-export { Badge, type BadgeProps, type BadgeTone } from '../shared/components/ui/Badge';
+export {
+  Badge,
+  type BadgeAppearance,
+  type BadgeProps,
+  type BadgeShape,
+  type BadgeSize,
+  type BadgeTone,
+  type BadgeVariant,
+} from '../shared/components/ui/Badge';
 export { Banner, type BannerProps, type BannerVariant } from '../shared/components/ui/Banner';
 export {
   Button,
@@ -36,7 +44,14 @@ export {
 export { Center, type CenterAxis, type CenterProps } from '../shared/components/ui/Center';
 export { Checkbox, type CheckboxProps } from '../shared/components/ui/Checkbox';
 export { Collapsible, type CollapsibleProps } from '../shared/components/ui/Collapsible';
-export { Divider, type DividerProps, type DividerSpacing } from '../shared/components/ui/Divider';
+export {
+  Divider,
+  type DividerAlign,
+  type DividerOrientation,
+  type DividerProps,
+  type DividerSpacing,
+  type DividerVariant,
+} from '../shared/components/ui/Divider';
 export { EmptyState, type EmptyStateProps } from '../shared/components/ui/EmptyState';
 export { ErrorState, type ErrorStateProps } from '../shared/components/ui/ErrorState';
 export { ErrorText, type ErrorTextProps } from '../shared/components/ui/ErrorText';
@@ -183,6 +198,7 @@ export { type AIChatProps } from '../shared/components/ui/AIChat/types';
 export { AuthForm } from '../shared/components/ui/AuthForm/AuthForm';
 export {
   authEmail,
+  authObject,
   authPassword,
   createAuthSchemas,
   forgotPasswordSchema,
@@ -196,11 +212,13 @@ export {
   type AuthSchemas,
 } from '../shared/components/ui/AuthForm/authSchemas';
 export {
+  createAuthFields,
   DEFAULT_AUTH_FORM_LABELS,
   FORGOT_PASSWORD_FIELDS,
   LOGIN_FIELDS,
   RESET_PASSWORD_FIELDS,
   SIGN_UP_FIELDS,
+  type AuthFieldLists,
 } from '../shared/components/ui/AuthForm/authDefaults';
 export {
   ForgotPasswordForm,
@@ -279,6 +297,8 @@ export {
   type MarkdownBlock,
   type MarkdownInline,
   type MarkdownProps,
+  parseInline,
+  parseMarkdown,
 } from '../shared/components/ui/Markdown';
 export {
   applyKanbanMove,
@@ -297,7 +317,15 @@ export {
   type SchedulerProps,
 } from '../shared/components/ui/Scheduler';
 export { applyFilters } from '../shared/components/ui/FilterBar/filterApply';
-export { DataList, type DataListProps } from '../shared/components/ui/DataList';
+export {
+  DataList,
+  formatCell,
+  type DataListCellFormat,
+  type DataListExpandProps,
+  type DataListKey,
+  type DataListNumericFormat,
+  type DataListProps,
+} from '../shared/components/ui/DataList';
 export {
   describeFilter,
   filtersFromSearchParams,
@@ -307,6 +335,8 @@ export {
   type FilterField,
   type FilterFieldType,
   type FilterOperator,
+  type FilterRouteParams,
+  type FiltersToSearchParamsOptions,
   type FilterWords,
 } from '../shared/components/ui/FilterBar/filterModel';
 export {
@@ -332,7 +362,7 @@ export {
   type TimelineProps,
 } from '../shared/components/ui/Timeline';
 export { Transfer, type TransferProps } from '../shared/components/ui/Transfer';
-export { TreeView, type TreeViewProps } from '../shared/components/ui/TreeView';
+export { type TreeActionLabels, TreeView, type TreeViewProps } from '../shared/components/ui/TreeView';
 export { VirtualList, type VirtualListProps } from '../shared/components/ui/VirtualList';
 export {
   type TransferItem,
@@ -348,8 +378,15 @@ export {
 } from '../shared/components/ui/DatePicker';
 export {
   DateRangePicker,
+  PRESET_LABEL_KEYS,
+  RELATIVE_RANGE_PRESETS,
+  resolveDateRangePreset,
   type DateRange,
+  type DateRangeChangeDetail,
   type DateRangePickerProps,
+  type DateRangePreset,
+  type RelativeRangePresetId,
+  type ResolvedDateRange,
 } from '../shared/components/ui/DateRangePicker';
 export { Pagination, type PaginationProps } from '../shared/components/ui/Pagination';
 export { Stepper, type StepItem, type StepperProps } from '../shared/components/ui/Stepper';
@@ -363,6 +400,11 @@ export {
 export { activeNavKey } from '../shared/components/ui/Sidebar/activeNavKey';
 export { AppBar, type AppBarProps, type AppBarTone } from '../shared/components/ui/AppBar';
 export { AppShell, type AppShellProps } from '../shared/components/ui/AppShell';
+export {
+  BottomNavigation,
+  type BottomNavigationItem,
+  type BottomNavigationProps,
+} from '../shared/components/ui/BottomNavigation';
 export {
   ConditionalWrapper,
   type ConditionalWrapperProps,
@@ -380,6 +422,7 @@ export {
 export { For, type ForProps } from '../shared/components/ui/For';
 export { Grid, type GridProps } from '../shared/components/ui/Layout/Grid';
 export { Hide, Show, type HideProps, type ShowProps } from '../shared/components/ui/Responsive';
+export { type Breakpoint } from '../shared/hooks/useBreakpoint';
 export {
   NavigationRail,
   type NavigationRailItem,
@@ -439,6 +482,7 @@ export {
 export { type MediaLocale } from '../shared/components/ui/internal/mediaLocale';
 export {
   ContextMenu,
+  type ContextMenuEntry,
   type ContextMenuItem,
   type ContextMenuProps,
   type ContextMenuTrigger,
@@ -476,6 +520,7 @@ export {
   type SyncStatusBadgeTone,
 } from '../shared/components/ui/SyncStatusBadge/types';
 export { type TourPlacement } from '../shared/components/ui/Tour/tourPosition';
+export { type TourLabels } from '../shared/components/ui/Tour/tourStrings';
 export { type TourProps, type TourStep } from '../shared/components/ui/Tour/types';
 export { ConfirmDialog, type ConfirmDialogProps } from '../shared/components/ui/ConfirmDialog';
 export { Drawer, type DrawerPlacement, type DrawerProps } from '../shared/components/ui/Drawer';
@@ -486,6 +531,7 @@ export {
   type NotificationCenterProps,
 } from '../shared/components/ui/NotificationCenter';
 export { ToastProvider, type ToastProviderProps } from '../shared/components/ui/Toast';
+export { MissingProviderError } from '../shared/utils/missingProviderError';
 export {
   useModals,
   type ConfirmModalOptions,
@@ -501,3 +547,4 @@ export {
   type ToastVariant,
 } from '../shared/components/ui/Toast/context';
 
+export type { TempestLocale } from '../services/i18n/tempestLocale';

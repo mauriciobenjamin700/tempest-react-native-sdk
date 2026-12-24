@@ -23,16 +23,40 @@ export function validateCPF(value: string): boolean {
 const CNPJ_WEIGHTS = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
 
 /**
- * Validates a Brazilian CNPJ with the standard check-digit algorithm. Accepts
- * masked or raw input and rejects all-equal digits.
+ * Shape of a bare CNPJ: 12 alphanumeric characters (root and branch) followed
+ * by 2 numeric check digits, as defined by IN RFB 2.229/2024.
+ */
+const CNPJ_SHAPE = /^[0-9A-Z]{12}[0-9]{2}$/;
+
+/**
+ * Keeps only the characters a CNPJ can hold, upper-cased.
+ *
+ * @param value - The CNPJ, masked or not, in any case.
+ * @returns The bare upper-case alphanumeric characters.
+ */
+function bareCNPJ(value: string): string {
+  return value.toUpperCase().replace(/[^0-9A-Z]/g, '');
+}
+
+/**
+ * Validates a Brazilian CNPJ, numeric or alphanumeric (IN RFB 2.229/2024, in
+ * effect since July 2026). The first 12 characters may be `0-9`/`A-Z`; the
+ * last 2 are numeric check digits computed with the usual weights and mod 11,
+ * each character being worth its ASCII code minus 48 (so digits keep their
+ * value and a numeric CNPJ validates exactly as before). Accepts masked or raw
+ * input, case-insensitively, and rejects all-equal characters.
+ *
+ * @example
+ * validateCNPJ('11.222.333/0001-81'); // true
+ * validateCNPJ('12.ABC.345/01DE-35'); // true
  *
  * @param value - The CNPJ, masked or not.
  * @returns Whether the check digits match.
  */
 export function validateCNPJ(value: string): boolean {
-  const digits = onlyDigits(value);
-  if (digits.length !== 14 || /^(\d)\1+$/.test(digits)) return false;
-  const numbers = digits.split('').map(Number);
+  const chars = bareCNPJ(value);
+  if (!CNPJ_SHAPE.test(chars) || /^(.)\1+$/.test(chars)) return false;
+  const numbers = chars.split('').map((char) => char.charCodeAt(0) - 48);
   const checkAt = (length: number): number => {
     const weights = CNPJ_WEIGHTS.slice(CNPJ_WEIGHTS.length - length);
     let sum = 0;
@@ -56,25 +80,29 @@ export function formatCEP(value: string): string {
 
 /**
  * Formats a CNPJ as `00.000.000/0000-00`, progressively for partial input.
+ * Letters of an alphanumeric CNPJ are kept and upper-cased
+ * (`12.ABC.345/01DE-35`).
  *
  * @param value - The CNPJ, masked or not.
  * @returns The masked CNPJ.
  */
 export function formatCNPJ(value: string): string {
-  return onlyDigits(value)
+  return bareCNPJ(value)
     .slice(0, 14)
-    .replace(/(\d{2})(\d)/, '$1.$2')
-    .replace(/(\d{3})(\d)/, '$1.$2')
-    .replace(/(\d{3})(\d)/, '$1/$2')
-    .replace(/(\d{4})(\d)/, '$1-$2');
+    .replace(/(\w{2})(\w)/, '$1.$2')
+    .replace(/(\w{3})(\w)/, '$1.$2')
+    .replace(/(\w{3})(\w)/, '$1/$2')
+    .replace(/(\w{4})(\w)/, '$1-$2');
 }
 
 /**
- * Strips any mask and returns only the digits. Same as the web SDK `unmask`.
+ * Strips any mask and returns the bare characters: digits, plus the letters
+ * of an alphanumeric CNPJ, upper-cased. For CPF, CEP and phone masks this is
+ * the digits, as in the web SDK `unmask`.
  *
  * @param value - Any masked string.
- * @returns The digits.
+ * @returns The digits and upper-case letters.
  */
 export function unmask(value: string): string {
-  return onlyDigits(value);
+  return bareCNPJ(value);
 }

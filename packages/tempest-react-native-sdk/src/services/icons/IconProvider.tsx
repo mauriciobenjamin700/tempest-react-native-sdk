@@ -1,5 +1,6 @@
 import { createContext, type ReactNode, useContext, useMemo } from 'react';
 
+import { normalizeIconKeys } from './normalize';
 import type { IconComponent } from './types';
 
 /** Slug → component map scoped to a subtree. */
@@ -16,7 +17,10 @@ const IconContext = createContext<IconContextValue | null>(null);
 
 /** Props of {@link IconProvider}. */
 export interface IconProviderProps {
-  /** Extra slugs for this subtree; looked up before the global registry. */
+  /**
+   * Extra slugs for this subtree; looked up before the global registry. Keys
+   * are normalized like `registerIcons` (aliases and `Snake_Case` resolve).
+   */
   registry?: IconRegistry;
   /**
    * Default size in px. Numeric only on native (the web SDK also accepts CSS
@@ -52,7 +56,7 @@ export function IconProvider({
   children,
 }: IconProviderProps) {
   const value = useMemo<IconContextValue>(
-    () => ({ registry, size, strokeWidth }),
+    () => ({ registry: normalizeIconKeys(registry), size, strokeWidth }),
     [registry, size, strokeWidth]
   );
   return <IconContext.Provider value={value}>{children}</IconContext.Provider>;

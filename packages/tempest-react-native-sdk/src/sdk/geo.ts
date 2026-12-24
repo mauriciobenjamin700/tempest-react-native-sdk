@@ -24,13 +24,18 @@ export {
 } from '../services/geo/types';
 export {
   createOSRMBackend,
+  RoutingError,
   type OSRMBackendOptions,
   type RoutingBackend,
 } from '../services/geo/routing';
 export {
-  createPositionTracker,
   POSITION_PERMISSION_DENIED,
+  POSITION_TIMEOUT,
   POSITION_UNAVAILABLE,
+  type GeolocationErrorCode,
+} from '../services/geo/position-error';
+export {
+  createPositionTracker,
   type CreatePositionTrackerOptions,
   type PositionTracker,
   type PositionTrackerError,
@@ -75,6 +80,17 @@ export {
   type PixelPoint,
 } from '../services/geo/projection';
 export { TrajectoryMap, type TrajectoryMapProps } from '../services/geo/TrajectoryMap';
+export {
+  LiveRouteMap,
+  LiveRouteMapLegend,
+  type LiveRouteLegendItem,
+  type LiveRouteLegendSymbol,
+  type LiveRouteMapLegendProps,
+  type LiveRouteMapProps,
+  type LiveRouteMarker,
+  type LiveRouteMarkerKind,
+  type LiveVehicle,
+} from '../services/geo/LiveRouteMap';
 
 export {
   usePositionTracker,

@@ -256,3 +256,56 @@ describe('createPeerMesh', () => {
     expect(b.mesh.getConnection('a')).toBeNull();
   });
 });
+
+describe('createPeerMesh aggregate state', () => {
+  it('reports reconnecting while a link is disconnected and connected once it recovers', async () => {
+    const a = side();
+    await a.mesh.addPeer('b', { offerer: true });
+    const pc = connectionOf(a.mesh, 'b');
+    pc.setState('connected');
+    pc.setState('disconnected');
+    expect(a.states.at(-1)).toEqual(['reconnecting', 'ice_disconnected']);
+    pc.setState('connected');
+    expect(a.states.at(-1)).toEqual(['connected', undefined]);
+  });
+
+  it('stays connected while another link is up', async () => {
+    const a = side();
+    await a.mesh.addPeer('b', { offerer: true });
+    await a.mesh.addPeer('c', { offerer: true });
+    connectionOf(a.mesh, 'b').setState('connected');
+    connectionOf(a.mesh, 'c').setState('connected');
+    connectionOf(a.mesh, 'c').setState('disconnected');
+    expect(a.states.at(-1)).toEqual(['connected', undefined]);
+  });
+
+  it('reports failed with the peer id when the last link fails, and notices it', async () => {
+    const a = side();
+    await a.mesh.addPeer('b', { offerer: true });
+    connectionOf(a.mesh, 'b').setState('connected');
+    connectionOf(a.mesh, 'b').setState('failed');
+    expect(a.mesh.peers).toEqual([]);
+    expect(a.states.at(-1)).toEqual(['failed', 'b']);
+    expect(a.notices).toContain('link_failed');
+  });
+
+  it('notices a failed link but stays connected when others are up', async () => {
+    const a = side();
+    await a.mesh.addPeer('b', { offerer: true });
+    await a.mesh.addPeer('c', { offerer: true });
+    connectionOf(a.mesh, 'b').setState('connected');
+    connectionOf(a.mesh, 'c').setState('connected');
+    connectionOf(a.mesh, 'c').setState('failed');
+    expect(a.states.at(-1)).toEqual(['connected', undefined]);
+    expect(a.notices).toContain('link_failed');
+  });
+
+  it('does not report failed when a link closes or is removed on purpose', async () => {
+    const a = side();
+    await a.mesh.addPeer('b', { offerer: true });
+    connectionOf(a.mesh, 'b').setState('connected');
+    connectionOf(a.mesh, 'b').setState('closed');
+    expect(a.states.at(-1)).toEqual(['connected', 'alone']);
+    expect(a.notices).not.toContain('link_failed');
+  });
+});

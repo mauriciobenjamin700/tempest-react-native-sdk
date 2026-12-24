@@ -8,7 +8,7 @@ import { Alert } from '../Alert';
 import { Button } from '../Button';
 import { AuthDivider } from './AuthLinks';
 import { AuthFieldControl } from './AuthFieldControl';
-import { authDefaults } from './authDefaults';
+import { useAuthDefaults } from './authDefaults';
 import type { AuthSchema } from './authSchemas';
 import { createStyles } from './styles.module';
 import type { AuthField, AuthFormProps } from './types';
@@ -20,13 +20,17 @@ import { useAuthFormState } from './useAuthFormState';
  * `onSubmit` runs, and server field errors mapped back onto the fields.
  *
  * Errors thrown by `onSubmit` are shown, never re-thrown: an error with a
- * `fields` map (an `HttpError` from `createHttpClient`) marks the declared
- * fields it names; anything else shows an `Alert` above the fields. Aborts
- * show nothing. `onError` receives every error.
+ * `fields` map (a `TempestApiError` from `createApiClient` or an `HttpError`
+ * from `createHttpClient`) marks the declared
+ * fields it names; anything else shows an `Alert` above the fields. An
+ * `AbortError`, `SessionSupersededError`, `ResumableUploadSupersededError` or
+ * cancelled `HttpError` (`isCancelledError`) shows nothing, as on the web SDK.
+ * `onError` receives every error.
  *
  * Divergences from the web SDK: no react-hook-form/zod dependency (validation
  * runs on submit, then on every change), no `describeApiError` wording, and a
- * `locale` prop instead of the `I18nProvider`.
+ * native `locale` prop. Sentences come from the `tempest.auth.*` catalog keys
+ * of the `I18nProvider`, else the built-in table (pt-BR by default).
  *
  * @example
  * <AuthForm
@@ -47,11 +51,11 @@ export function AuthForm<TSchema extends AuthSchema<unknown>>({
   social,
   labels,
   onError,
-  locale = 'pt-BR',
+  locale,
   style,
 }: AuthFormProps<TSchema>): ReactNode {
   const styles = useStyles(createStyles);
-  const { t } = authDefaults(locale);
+  const { t } = useAuthDefaults(locale);
   const text = { divider: t.divider, error: t.error, ...labels };
   const form = useAuthFormState({
     schema,

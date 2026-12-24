@@ -41,13 +41,13 @@ export interface UseOAuthCallbackResult<T> {
  *
  * @example
  * function OAuthCallback() {
- *     const { loading, error } = useOAuthCallback<LoginResponse>({
- *         exchange: () => exchangeOAuthCallback<LoginResponse>(api, "google"),
- *         onSuccess: ({ user_id, access_token }) => {
- *             useAuthStore.getState().setSession({ user: { id: user_id }, token: access_token });
- *             navigate("/dashboard", { replace: true });
+ *     const { loading, error } = useOAuthCallback<TempestTokenResponse>({
+ *         exchange: () => exchangeOAuthCallback<TempestTokenResponse>(auth.api, "github", { search }),
+ *         onSuccess: async ({ access_token, refresh_token }) => {
+ *             await auth.setSession({ token: access_token, refreshToken: refresh_token });
+ *             router.replace("/");
  *         },
- *         onError: () => navigate("/login?error=oauth", { replace: true }),
+ *         onError: () => router.replace("/login"),
  *     });
  *
  *     if (loading) return <Spinner />;

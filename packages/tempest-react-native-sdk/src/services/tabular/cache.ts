@@ -39,6 +39,24 @@ export interface ModelCacheOptions {
 }
 
 /**
+ * Cache options for a load that also has a load-wide `requestInit`.
+ *
+ * The cache object's own `requestInit` wins, so a caller can send other
+ * headers for the model bytes than for the manifest.
+ *
+ * @param cache The `cache` option of the load.
+ * @param requestInit The load-wide `fetch` options.
+ * @returns Options for {@link fetchModelBytes}.
+ */
+export function cacheOptionsFor(
+  cache: boolean | ModelCacheOptions | undefined,
+  requestInit: RequestInit | undefined,
+): ModelCacheOptions {
+  const own = typeof cache === 'object' ? cache : {};
+  return own.requestInit === undefined && requestInit !== undefined ? { ...own, requestInit } : own;
+}
+
+/**
  * Get a model's bytes, from the cache when present, from the network otherwise.
  *
  * @param url The model URL.

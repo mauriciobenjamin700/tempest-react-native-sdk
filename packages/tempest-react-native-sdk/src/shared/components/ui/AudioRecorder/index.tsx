@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
 import { Pressable, type StyleProp, Text, View, type ViewProps, type ViewStyle } from 'react-native';
 
+import { AUDIO_RECORDER_MESSAGES } from '../../../../services/i18n/messages/audioRecorder';
+import type { TempestLocale } from '../../../../services/i18n/tempestLocale';
+import type { PermissionPromptSetting } from '../../../../services/permissions/promptTypes';
 import { formatDuration } from '../../../../services/media/formatDuration';
 import { useStyles } from '../../../hooks/useStyles';
 import { useTheme } from '../../../hooks/useTheme';
@@ -8,13 +11,13 @@ import { renderTextChildren } from '../../../utils/renderTextChildren';
 
 import { AudioPlayer } from '../AudioPlayer';
 import { MediaIcon } from '../internal/MediaIcon';
-import type { MediaLocale } from '../internal/mediaLocale';
+import type { AudioRecorderLabels } from '../internal/mediaLabels';
+import { useMediaLabels } from '../internal/mediaLocale';
 import type { AudioRecording } from './recording';
-import { AUDIO_RECORDER_STRINGS } from './strings';
 import { createStyles } from './styles.module';
 import { type RecorderPhase, useRecorderController } from './useRecorderController';
 
-export type { AudioRecording };
+export type { AudioRecorderLabels, AudioRecording };
 
 /**
  * Props of {@link AudioRecorder}. Mirrors the web SDK `AudioRecorderProps`.
@@ -33,17 +36,21 @@ export type AudioRecorderProps = Omit<ViewProps, 'style' | 'children'> & {
   audioBitsPerSecond?: number;
   /** Offer playback before handing the recording over. Default `true`. */
   review?: boolean;
-  /** Locale of the labels. Default `"pt-BR"`. */
-  locale?: MediaLocale;
+  /** Language of the labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
+  /** Overrides for the labels; they win over the catalog. */
+  labels?: Partial<AudioRecorderLabels>;
   /** Rendered under the controls. Text is wrapped in `Text`. */
   footer?: ReactNode;
   /** Recorder failure (prepare, record or stop threw). */
   onError?: (error: unknown) => void;
+  /** Native addition: styled pre-permission prompt on Record (`true` or options; needs a `ModalsProvider`). */
+  permissionPrompt?: PermissionPromptSetting;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
-function statusText(phase: RecorderPhase, hasResult: boolean, strings: (typeof AUDIO_RECORDER_STRINGS)[MediaLocale]): string {
+function statusText(phase: RecorderPhase, hasResult: boolean, strings: AudioRecorderLabels): string {
   if (phase === 'requesting') return strings.asking;
   if (phase === 'denied') return strings.denied;
   if (phase === 'recording') return strings.recording;
@@ -65,17 +72,19 @@ export function AudioRecorder({
   maxDurationMs,
   audioBitsPerSecond,
   review = true,
-  locale = 'pt-BR',
+  locale,
+  labels,
   footer,
   onError,
+  permissionPrompt,
   disabled = false,
   style,
   ...rest
 }: AudioRecorderProps) {
   const styles = useStyles(createStyles);
   const theme = useTheme();
-  const strings = AUDIO_RECORDER_STRINGS[locale];
-  const rec = useRecorderController({ maxDurationMs, audioBitsPerSecond, onRecorded, onError });
+  const strings = useMediaLabels<AudioRecorderLabels>(AUDIO_RECORDER_MESSAGES, 'tempest.audioRecorder.', locale, labels).labels;
+  const rec = useRecorderController({ maxDurationMs, audioBitsPerSecond, onRecorded, onError, permissionPrompt });
   const busy = rec.phase === 'recording' || rec.phase === 'paused';
   const blocked = disabled || rec.phase === 'denied' || rec.phase === 'requesting';
   const startLabel = rec.result ? strings.retake : strings.record;
@@ -93,7 +102,7 @@ export function AudioRecorder({
             disabled={blocked}
             onPress={() => void rec.begin()}
             style={pressableStyle(null, blocked)}>
-            <MediaIcon name={rec.result ? 'retake' : 'mic'} color={theme.colors.accentText} size={16} />
+            <MediaIcon name={rec.result ? 'retake' : 'mic'} color={theme.colors.primaryOnSolid} size={16} />
             <Text style={styles.buttonText}>{startLabel}</Text>
           </Pressable>
         ) : (
@@ -103,8 +112,8 @@ export function AudioRecorder({
               accessibilityLabel={strings.stop}
               onPress={() => void rec.stop()}
               style={pressableStyle(styles.stop)}>
-              <MediaIcon name="stop" color={theme.colors.accentText} size={14} />
-              <Text style={styles.buttonText}>{strings.stop}</Text>
+              <MediaIcon name="stop" color={theme.colors.dangerOnSolid} size={14} />
+              <Text style={[styles.buttonText, styles.stopText]}>{strings.stop}</Text>
             </Pressable>
             <Pressable
               accessibilityRole="button"

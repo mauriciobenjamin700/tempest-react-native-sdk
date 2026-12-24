@@ -1,11 +1,14 @@
 /**
- * Image classification task using ONNX Runtime Web.
+ * Image classification task on `onnxruntime-react-native`.
  */
 
 import type { OrtTensor } from '../../onnx/types';
 
 import { type ModelSource, type OrtSessionOptions, OrtSession } from '../session';
 import { SpeedTimer } from '../timing';
+import { isRemoteModel } from '../../onnx/modelStore';
+import { isDevBuild } from '../../utils/devMode';
+import { InferenceError } from '../exceptions';
 import { type ImageInput, loadImageSource } from '../image';
 import { classificationNumClasses, resolveInputSize } from '../graph';
 import { modelNames } from '../metadata';
@@ -21,6 +24,29 @@ import { resizeToTensorData, zeroTensorData } from '../preprocess';
 import { ClassificationResults, Probs } from '../results';
 import { TensorBufferPool, VisionTask } from './base';
 import { type ClassProbability, type ClassificationResult, type RGBImage } from '../types';
+
+/** Paths already warned about by {@link warnUnreadMetadata}. */
+const warnedPaths = new Set<string>();
+
+/**
+ * Say, once per path and only in development, that `"auto"` guessed.
+ *
+ * The runtime loads a file path natively, so its metadata map never passes
+ * through the SDK and `"auto"` cannot tell an Ultralytics export from a
+ * torchvision one: it settles on `"imagenet"`. That is silent and wrong for an
+ * Ultralytics classifier, which then predicts worse without failing.
+ *
+ * @param path The model path.
+ */
+function warnUnreadMetadata(path: string): void {
+  if (!isDevBuild() || warnedPaths.has(path)) return;
+  warnedPaths.add(path);
+  console.warn(
+    `[vision] Classifier loaded from a path (${path}) whose metadata cannot be read on React ` +
+      'Native, so normalization "auto" fell back to "imagenet". Pass `normalization`, ' +
+      '`metadata` (for example `author` and `task` from the export), or load the model as bytes.',
+  );
+}
 
 export interface ClassifierOptions extends OrtSessionOptions {
   /**
@@ -156,7 +182,7 @@ export class Classifier extends VisionTask {
    * while a loading indicator is still up moves that cost somewhere the user is
    * already waiting.
    *
-   * @param runs How many warm-up inferences to run.
+   * @param runs How many warm-up inferences to run. Default `1`.
    */
   async warmup(runs: number = 1): Promise<void> {
     const [tw, th] = this._inputSize;
@@ -169,10 +195,13 @@ export class Classifier extends VisionTask {
   /**
    * Load the model, resolve labels, and settle the preprocessing.
    *
-   * @param model The model source — a URL, or the bytes.
+   * @param model The model source — an `http(s)` URL (downloaded), a local
+   *   file path, or the bytes; see {@link ModelSource}.
    * @param options Labels, input size, normalization, and session options.
    * @throws {RangeError} If `normalization` names an unknown preset, or names
    *   one while `mean`/`std` are also given.
+   * @throws {ModelLoadError} When the model cannot be loaded, or
+   *   `onnxruntime-react-native` is missing.
    */
   static async create(model: ModelSource, options: ClassifierOptions = {}): Promise<Classifier> {
     const session = await OrtSession.create(model, options);
@@ -181,6 +210,16 @@ export class Classifier extends VisionTask {
       mean: options.mean,
       std: options.std,
     });
+    if (
+      (options.normalization ?? 'auto') === 'auto' &&
+      options.mean === undefined &&
+      options.std === undefined &&
+      Object.keys(session.metadata).length === 0 &&
+      typeof model === 'string' &&
+      !isRemoteModel(model)
+    ) {
+      warnUnreadMetadata(model);
+    }
     const numClasses =
       options.numClasses ?? classificationNumClasses(session.outputShape) ?? undefined;
     const labels = resolveLabels(options.labels ?? modelNames(session.metadata), {
@@ -240,7 +279,12 @@ export class Classifier extends VisionTask {
     return this.predict(image, options);
   }
 
-  /** Run classification on a single image. */
+  /**
+   * Run classification on a single image.
+   *
+   * @throws {InferenceError} When the run fails, the graph has no readable
+   *   output, or the output holds no probabilities.
+   */
   async predict(
     image: ImageInput,
     options: ClassifierPredictOptions = {},
@@ -260,11 +304,11 @@ export class Classifier extends VisionTask {
     timer.stage('inference');
     const firstOutputName = this._session.outputNames[0];
     if (firstOutputName === undefined) {
-      throw new Error('Classifier model has no outputs.');
+      throw new InferenceError('Classifier model has no outputs.');
     }
     const raw = outputs[firstOutputName];
     if (raw === undefined) {
-      throw new Error(`Classifier model output ${firstOutputName} missing from run() result.`);
+      throw new InferenceError(`Classifier model output ${firstOutputName} missing from run() result.`);
     }
     const fullProbs = this._postprocess(asFloat32Array(raw.data));
 
@@ -283,7 +327,7 @@ export class Classifier extends VisionTask {
       });
     }
     if (probabilities.length === 0) {
-      throw new Error('Classifier produced no probabilities (empty output).');
+      throw new InferenceError('Classifier produced no probabilities (empty output).');
     }
 
     const top = probabilities[0] as ClassProbability;

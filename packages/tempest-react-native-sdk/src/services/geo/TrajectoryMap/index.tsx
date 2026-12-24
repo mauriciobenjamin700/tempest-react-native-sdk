@@ -10,6 +10,8 @@ import {
 } from 'react-native';
 import Svg from 'react-native-svg';
 
+import { TRAJECTORY_MAP_MESSAGES } from '../../i18n/messages/geo';
+import { type TempestLocale, useTempestText } from '../../i18n/useTempestText';
 import { useStyles } from '../../../shared/hooks/useStyles';
 import { useTheme } from '../../../shared/hooks/useTheme';
 
@@ -23,7 +25,7 @@ import { createStyles } from './styles.module';
  *
  * Platform divergences: `className`/HTML attributes become `style` and
  * `ViewProps`; the width comes from `onLayout` (600 until the first layout)
- * instead of a `ResizeObserver`.
+ * instead of a `ResizeObserver`; `emptyLabel` and `locale` are native additions.
  */
 export type TrajectoryMapProps = Omit<ViewProps, 'style' | 'children'> & {
   /** Ordered coordinates forming the trajectory. */
@@ -46,8 +48,12 @@ export type TrajectoryMapProps = Omit<ViewProps, 'style' | 'children'> & {
   tileAttribution?: string;
   /** Highest zoom level your tile server serves. Default: `19`. */
   tileMaxZoom?: number;
-  /** Accessible label for the map region. Default: `"Trajetória"`. */
+  /** Accessible label for the map region. Default: `tempest.trajectoryMap.label` ("Trajetória"). */
   label?: string;
+  /** Text shown while there are no points. Default: `tempest.trajectoryMap.empty`. */
+  emptyLabel?: string;
+  /** Language of the built-in texts. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   /** Point markers to overlay (e.g. stops, POIs). Included in the auto-fit. */
   markers?: readonly GeoMarker[];
   /** Fired when a marker is pressed. Each marker then gets a 44 px button target. */
@@ -78,7 +84,9 @@ export function TrajectoryMap({
   tileUrl,
   tileAttribution,
   tileMaxZoom = 19,
-  label = 'Trajetória',
+  label,
+  emptyLabel,
+  locale,
   markers,
   onMarkerClick,
   style,
@@ -86,6 +94,7 @@ export function TrajectoryMap({
 }: TrajectoryMapProps) {
   const theme = useTheme();
   const styles = useStyles(createStyles);
+  const text = useTempestText(TRAJECTORY_MAP_MESSAGES, locale);
   const [width, setWidth] = useState(600);
   const model = useMemo(
     () =>
@@ -112,13 +121,13 @@ export function TrajectoryMap({
       accessible={!onMarkerClick}
       accessibilityRole={onMarkerClick ? undefined : 'image'}
       role={onMarkerClick ? 'region' : undefined}
-      accessibilityLabel={label}
+      accessibilityLabel={label ?? text.t('tempest.trajectoryMap.label')}
       onLayout={onLayout}
       style={[styles.map, { height }, style]}
       {...rest}>
       {!model ? (
         <View style={styles.empty}>
-          <Text style={styles.emptyText}>Sem pontos de trajetória ainda.</Text>
+          <Text style={styles.emptyText}>{emptyLabel ?? text.t('tempest.trajectoryMap.empty')}</Text>
         </View>
       ) : (
         <Svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>

@@ -35,6 +35,20 @@ describe('Chat', () => {
     expect(getByLabelText('Falhou ao enviar')).toBeTruthy();
   });
 
+  test('labels a quote without senderName neutrally instead of with the message id', async () => {
+    const quoted: ChatMessage[] = [
+      { id: 'q1', authorId: 'me', body: 'Certo', sentAt: now, quote: { messageId: 'm-42', excerpt: 'Oi!' } },
+    ];
+    const { getByText, queryByText, getByLabelText, rerender } = await render(
+      <Chat messages={quoted} currentUserId="me" now={now} />
+    );
+    expect(getByText('Em resposta a uma mensagem')).toBeTruthy();
+    expect(getByLabelText('Em resposta a uma mensagem: Oi!')).toBeTruthy();
+    expect(queryByText(/m-42/)).toBeNull();
+    await rerender(<Chat messages={quoted} currentUserId="me" now={now} locale="en" />);
+    expect(getByText('Replying to a message')).toBeTruthy();
+  });
+
   test('shows the empty state when there are no messages', async () => {
     const { getByText } = await render(<Chat messages={[]} locale="en" />);
     expect(getByText('No messages yet')).toBeTruthy();

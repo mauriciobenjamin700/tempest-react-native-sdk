@@ -10,10 +10,15 @@ import {
 
 import { useStyles } from '../../../hooks/useStyles';
 import { renderTextChildren } from '../../../utils/renderTextChildren';
+import { TAG_MESSAGES } from '../../../../services/i18n/messages/tag';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { createStyles } from './styles.module';
 
-export type TagVariant = 'neutral' | 'primary' | 'success' | 'warning' | 'danger' | 'info';
+/**
+ * Tone of a {@link Tag}. `'error'` is an alias of `'danger'`, the canonical name, and paints the same.
+ */
+export type TagVariant = 'neutral' | 'primary' | 'success' | 'warning' | 'danger' | 'error' | 'info';
 export type TagSize = 'sm' | 'md' | 'lg';
 
 /**
@@ -21,13 +26,13 @@ export type TagSize = 'sm' | 'md' | 'lg';
  * HTML span attributes are replaced by `style` plus the React Native `View` props.
  */
 export type TagProps = Omit<ViewProps, 'style' | 'children'> & {
-  /** Visual variant. Default `'neutral'`. */
+  /** Visual variant. Default `'neutral'`; `'error'` is an alias of `'danger'`. */
   variant?: TagVariant;
   /** Visual size. Default `'md'`. */
   size?: TagSize;
   /** When set, renders a close button that fires this callback. */
   onRemove?: () => void;
-  /** Accessible label of the remove button. Default `'Remover'`. */
+  /** Accessible label of the remove button; wins over the catalog. Default: `tempest.tag.remove`. */
   removeLabel?: string;
   /**
    * Tag content. Strings and numbers, including mixed runs such as
@@ -35,6 +40,8 @@ export type TagProps = Omit<ViewProps, 'style' | 'children'> & {
    */
   children?: ReactNode;
   style?: StyleProp<ViewStyle>;
+  /** Language of the built-in labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
 };
 
 /**
@@ -43,9 +50,8 @@ export type TagProps = Omit<ViewProps, 'style' | 'children'> & {
  * wraps inside the tag (`maxWidth: '100%'` and `flexShrink: 1`) instead of
  * pushing the remove button outside the parent.
  *
- * Divergences from the web SDK: `className` becomes `style`; the remove label
- * defaults to the PT-BR `'Remover'` because this SDK has no i18n catalog yet;
- * the `info` variant uses the accent tokens because the theme has no `info` color.
+ * Divergences from the web SDK: `className` becomes `style`; `removeLabel`
+ * and `locale` are native additions.
  *
  * @example
  * <Tag variant="primary" onRemove={() => removeFilter('sao-paulo')}>São Paulo</Tag>
@@ -54,28 +60,31 @@ export function Tag({
   variant = 'neutral',
   size = 'md',
   onRemove,
-  removeLabel = 'Remover',
+  removeLabel,
+  locale,
   children,
   style,
   ...rest
 }: TagProps) {
   const styles = useStyles(createStyles);
-  const textStyle = [styles.label, styles[`label_${size}`], styles[`text_${variant}`]];
+  const text = useTempestText(TAG_MESSAGES, locale);
+  const tone = variant === 'error' ? 'danger' : variant;
+  const textStyle = [styles.label, styles[`label_${size}`], styles[`text_${tone}`]];
   const content = renderTextChildren(children, textStyle);
 
   return (
     <View
-      style={[styles.base, styles[`size_${size}`], styles[`variant_${variant}`], style]}
+      style={[styles.base, styles[`size_${size}`], styles[`variant_${tone}`], style]}
       {...rest}>
       {content}
       {onRemove ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={removeLabel}
+          accessibilityLabel={removeLabel ?? text.t('tempest.tag.remove')}
           hitSlop={8}
           onPress={onRemove}
           style={({ pressed }) => [styles.remove, pressed && styles.removePressed]}>
-          <Text style={[styles.removeIcon, styles[`text_${variant}`]]}>×</Text>
+          <Text style={[styles.removeIcon, styles[`text_${tone}`]]}>×</Text>
         </Pressable>
       ) : null}
     </View>

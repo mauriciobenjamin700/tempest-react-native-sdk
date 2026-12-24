@@ -1,6 +1,9 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { BackHandler, ToastAndroid } from 'react-native';
 
+import { ANDROID_BACK_MESSAGES } from '../../services/i18n/messages/androidBack';
+import { type TempestLocale, useTempestText } from '../../services/i18n/useTempestText';
+
 import { assertAndroidPlatform } from '../platform';
 
 /** Options of {@link useAndroidBackHandler}. */
@@ -51,8 +54,10 @@ export function useAndroidBackHandler(
 
 /** Options of {@link useAndroidDoubleBackToExit}. */
 export type UseAndroidDoubleBackToExitOptions = {
-  /** Toast shown on the first press. Default `'Toque em voltar de novo para sair'`. */
+  /** Toast shown on the first press; wins over the catalog. Default: `tempest.androidBack.exitHint` ("Toque em voltar de novo para sair"). */
   message?: string;
+  /** Language of the default toast. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   /** Window, in ms, for the second press to exit. Default `2000`. */
   timeoutMs?: number;
   /** Whether the preset is active (e.g. only on the root screen). Default `true`. */
@@ -72,7 +77,8 @@ export type UseAndroidDoubleBackToExitOptions = {
  */
 export function useAndroidDoubleBackToExit(options: UseAndroidDoubleBackToExitOptions = {}): void {
   assertAndroidPlatform('useAndroidDoubleBackToExit');
-  const { message = 'Toque em voltar de novo para sair', timeoutMs = 2000, enabled = true } = options;
+  const { message, locale, timeoutMs = 2000, enabled = true } = options;
+  const text = useTempestText(ANDROID_BACK_MESSAGES, locale);
   const lastPressRef = useRef(0);
 
   useAndroidBackHandler(
@@ -83,7 +89,7 @@ export function useAndroidDoubleBackToExit(options: UseAndroidDoubleBackToExitOp
         return true;
       }
       lastPressRef.current = now;
-      ToastAndroid.show(message, ToastAndroid.SHORT);
+      ToastAndroid.show(message ?? text.t('tempest.androidBack.exitHint'), ToastAndroid.SHORT);
       return true;
     },
     { enabled }

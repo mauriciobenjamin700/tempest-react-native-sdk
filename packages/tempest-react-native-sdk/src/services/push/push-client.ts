@@ -2,7 +2,10 @@ import * as Notifications from 'expo-notifications';
 import { AndroidImportance, IosAuthorizationStatus } from 'expo-notifications';
 import { Platform } from 'react-native';
 
+import { askThroughGate } from '../permissions/gate';
+import type { PermissionPromptGate } from '../permissions/promptTypes';
 import { createExpoStorage } from '../../storage/expoStorage';
+import { PUSH_ERROR_MESSAGES } from '../i18n/messages/pushErrors';
 import { type StorageAdapter } from '../../storage/types';
 
 import { isPushSupported } from './utils';
@@ -33,6 +36,17 @@ export interface PushAndroidChannel {
   importance?: AndroidImportance;
 }
 
+/** Options of {@link ExpoPushClient.requestPermission} and {@link ExpoPushClient.subscribe}. */
+export interface PushPermissionRequestOptions {
+  /**
+   * Native addition: show the styled pre-permission prompt first (the `ask`
+   * of `usePermissionPrompt`, alone or with prompt options). The system
+   * dialog runs only after "Permitir"; "Agora não" resolves `"default"`
+   * without asking the system. Omitted: the system dialog directly.
+   */
+  prompt?: PermissionPromptGate;
+}
+
 /** Configuration of {@link ExpoPushClient} and {@link usePushSubscription}. */
 export interface PushClientConfig {
   /**
@@ -61,19 +75,57 @@ export interface PushClientConfig {
   storageKey?: string;
 }
 
+/**
+ * Stable `code` of the push client errors, to localize them: the message is
+ * the pt-BR text; `tempest.push.<code>` holds it in pt-BR and English in
+ * `TEMPEST_MESSAGES`. Native addition.
+ */
+export type PushErrorCode = 'unsupported' | 'permissionDenied' | 'tokenUnavailable' | 'unsubscribeFailed';
+
+const PUSH_ERROR_TEXT = PUSH_ERROR_MESSAGES['pt-BR'];
+
 /** Thrown when push is not available on this platform. */
 export class PushUnsupportedError extends Error {
+  /** Stable code: `tempest.push.unsupported` in the catalog. */
+  readonly code: PushErrorCode = 'unsupported';
+
   constructor() {
-    super('Push não suportado nesta plataforma.');
+    super(PUSH_ERROR_TEXT['tempest.push.unsupported']);
     this.name = 'PushUnsupportedError';
   }
 }
 
 /** Thrown when the user refuses the notification permission. */
 export class PushPermissionDeniedError extends Error {
+  /** Stable code: `tempest.push.permissionDenied` in the catalog. */
+  readonly code: PushErrorCode = 'permissionDenied';
+
   constructor() {
-    super('Permissão de notificação negada pelo usuário.');
+    super(PUSH_ERROR_TEXT['tempest.push.permissionDenied']);
     this.name = 'PushPermissionDeniedError';
+  }
+}
+
+/**
+ * Thrown by {@link ExpoPushClient.subscribe} when the OS or Expo's push
+ * service cannot hand out a token: Expo Go on Android (SDK 53+), an iOS
+ * simulator, a build without an EAS `projectId`, missing FCM/APNs
+ * credentials, or no network. The original failure is on `cause`.
+ */
+export class PushTokenUnavailableError extends Error {
+  /** Which token was requested: `"expo"` or `"device"`. */
+  readonly tokenType: 'expo' | 'device';
+  /** Stable code: `tempest.push.tokenUnavailable` in the catalog. */
+  readonly code: PushErrorCode = 'tokenUnavailable';
+
+  /**
+   * @param tokenType - Which token was requested.
+   * @param cause - What `getExpoPushTokenAsync` / `getDevicePushTokenAsync` threw.
+   */
+  constructor(tokenType: 'expo' | 'device', cause: unknown) {
+    super(PUSH_ERROR_TEXT['tempest.push.tokenUnavailable'], { cause });
+    this.name = 'PushTokenUnavailableError';
+    this.tokenType = tokenType;
   }
 }
 
@@ -86,6 +138,8 @@ export class PushUnsubscribeError extends Error {
   readonly token: PushToken;
   /** Whether unregistering the device succeeded. */
   readonly deviceUnsubscribed: boolean;
+  /** Stable code: `tempest.push.unsubscribeFailed` in the catalog. */
+  readonly code: PushErrorCode = 'unsubscribeFailed';
 
   /**
    * @param token - The token whose backend delete failed.
@@ -93,7 +147,7 @@ export class PushUnsubscribeError extends Error {
    * @param cause - What `onUnsubscribe` threw.
    */
   constructor(token: PushToken, deviceUnsubscribed: boolean, cause: unknown) {
-    super('Falha ao remover a inscrição de push no backend.', { cause });
+    super(PUSH_ERROR_TEXT['tempest.push.unsubscribeFailed'], { cause });
     this.name = 'PushUnsubscribeError';
     this.token = token;
     this.deviceUnsubscribed = deviceUnsubscribed;
@@ -191,11 +245,23 @@ export class ExpoPushClient {
    * Ask for the notification permission, creating the Android channel first
    * (Android 13+ shows no prompt without one).
    *
+   * @param options `prompt` shows the pre-permission prompt before the system dialog.
    * @returns The resulting permission.
    * @throws {PushUnsupportedError} Off Android/iOS.
    */
-  async requestPermission(): Promise<PushPermission> {
+  async requestPermission(options: PushPermissionRequestOptions = {}): Promise<PushPermission> {
     if (!isPushSupported()) throw new PushUnsupportedError();
+    if (options.prompt) {
+      await askThroughGate(options.prompt, 'notifications', {
+        get: () => Notifications.getPermissionsAsync(),
+        request: () => this.requestSystemPermission(),
+      });
+      return this.getPermission();
+    }
+    return mapPushPermission(await this.requestSystemPermission());
+  }
+
+  private async requestSystemPermission(): Promise<Notifications.NotificationPermissionsStatus> {
     if (Platform.OS === 'android') {
       const channel = this.config.androidChannel ?? {};
       await Notifications.setNotificationChannelAsync(channel.id ?? 'default', {
@@ -203,7 +269,7 @@ export class ExpoPushClient {
         importance: channel.importance ?? AndroidImportance.DEFAULT,
       });
     }
-    return mapPushPermission(await Notifications.requestPermissionsAsync());
+    return Notifications.requestPermissionsAsync();
   }
 
   private async fetchToken(): Promise<PushToken> {
@@ -242,18 +308,58 @@ export class ExpoPushClient {
   /**
    * Request permission, obtain the token and hand it to `onSubscribe`.
    *
+   * Asking for the token registers the device for remote push, so when
+   * `onSubscribe` fails on a device that was not subscribed before this call,
+   * the registration is rolled back (`unregisterForNotificationsAsync`, best
+   * effort) and the durable flag is cleared: the device does not keep
+   * receiving push the backend does not know about, and the client reports not
+   * subscribed. A device that was already subscribed (token in memory or the
+   * durable flag set — the re-subscribe on launch that refreshes the token)
+   * keeps its registration and flag when `onSubscribe` fails, so a transient
+   * backend error does not silently unsubscribe it.
+   *
+   * @param options `prompt` shows the pre-permission prompt before the system dialog;
+   *   "Agora não" rejects with {@link PushPermissionDeniedError} like a refusal.
    * @returns The token.
    * @throws {PushUnsupportedError} Off Android/iOS.
    * @throws {PushPermissionDeniedError} When the user refuses.
+   * @throws {PushTokenUnavailableError} When no token can be obtained.
+   * @throws The error of `onSubscribe`, unchanged, after the rollback (if any).
    */
-  async subscribe(): Promise<PushToken> {
-    const permission = await this.requestPermission();
+  async subscribe(options: PushPermissionRequestOptions = {}): Promise<PushToken> {
+    const permission = await this.requestPermission(options);
     if (permission !== 'granted') throw new PushPermissionDeniedError();
-    const token = await this.fetchToken();
-    await this.config.onSubscribe(token);
+    let token: PushToken;
+    try {
+      token = await this.fetchToken();
+    } catch (cause) {
+      throw new PushTokenUnavailableError(this.config.tokenType ?? 'expo', cause);
+    }
+    const wasSubscribed = this.token !== null || (await this.wasSubscribed());
+    try {
+      await this.config.onSubscribe(token);
+    } catch (error) {
+      if (!wasSubscribed) await this.rollbackRegistration();
+      throw error;
+    }
     this.token = token;
     await this.markSubscribed(true);
     return token;
+  }
+
+  /**
+   * Undo the device registration a failed `subscribe` left behind. A failure
+   * to unregister is only logged, so the caller still sees the original
+   * `onSubscribe` error.
+   */
+  private async rollbackRegistration(): Promise<void> {
+    this.token = null;
+    try {
+      await Notifications.unregisterForNotificationsAsync();
+    } catch (error) {
+      console.warn('[tempest/push] could not roll back the device registration', error);
+    }
+    await this.markSubscribed(false);
   }
 
   /**

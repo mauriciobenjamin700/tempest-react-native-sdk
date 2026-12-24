@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 
 import { AudioPlayer } from '../AudioPlayer';
 import { AudioRecorder } from '../AudioRecorder';
+import { withLocale } from '../__testUtils__/i18n';
 
 const mockPlayer = {
   play: jest.fn(),
@@ -243,5 +244,34 @@ describe('AudioRecorder', () => {
     await render(<AudioRecorder locale="en" />);
     expect(await screen.findByText('Microphone access blocked. Allow it in the device settings.')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Record' })).toBeDisabled();
+  });
+});
+
+describe('AudioPlayer and AudioRecorder i18n', () => {
+  test('speak pt-BR with no provider', async () => {
+    await render(<AudioPlayer src="file:///a.m4a" />);
+    expect(screen.getByRole('button', { name: 'Tocar' })).toBeTruthy();
+    await render(<AudioRecorder />);
+    expect(screen.getByRole('button', { name: 'Gravar' })).toBeTruthy();
+  });
+
+  test('read the English table under an en provider without tempest keys', async () => {
+    await render(withLocale('en', <AudioPlayer src="file:///a.m4a" />));
+    expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy();
+    await render(withLocale('en', <AudioRecorder />));
+    expect(screen.getByRole('button', { name: 'Record' })).toBeTruthy();
+    expect(screen.getByText('Press Record to start.')).toBeTruthy();
+  });
+
+  test('let the app catalog override the tempest keys', async () => {
+    await render(withLocale('es', <AudioPlayer src="file:///a.m4a" />, { es: { 'tempest.audioPlayer.play': 'Reproducir' } }));
+    expect(screen.getByRole('button', { name: 'Reproducir' })).toBeTruthy();
+  });
+
+  test('give the locale prop and the labels precedence', async () => {
+    await render(withLocale('pt-BR', <AudioRecorder locale="en" />));
+    expect(screen.getByRole('button', { name: 'Record' })).toBeTruthy();
+    await render(withLocale('en', <AudioPlayer src="file:///a.m4a" labels={{ play: 'Ouvir' }} />));
+    expect(screen.getByRole('button', { name: 'Ouvir' })).toBeTruthy();
   });
 });

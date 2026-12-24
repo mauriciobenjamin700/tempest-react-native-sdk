@@ -64,7 +64,7 @@ describe('query hooks', () => {
     }
     const screen = await render(<Pages />, { wrapper: wrap(newClient()) });
     await waitFor(() => expect(screen.getByText('row-1|1/2|true')).toBeTruthy());
-    expect(queryFn).toHaveBeenCalledWith({ page: 1, size: 1 });
+    expect(queryFn).toHaveBeenCalledWith({ page: 1, size: 1 }, { signal: expect.any(AbortSignal) });
     await act(async () => fireEvent.press(screen.getByText('row-1|1/2|true')));
     await waitFor(() => expect(screen.getByText('row-2|2/2|false')).toBeTruthy());
   });
@@ -85,6 +85,9 @@ describe('query hooks', () => {
     await waitFor(() => expect(screen.getByText('a,b|true')).toBeTruthy());
     await act(async () => fireEvent.press(screen.getByText('a,b|true')));
     await waitFor(() => expect(screen.getByText('a,b,c|false')).toBeTruthy());
-    expect(queryFn).toHaveBeenLastCalledWith({ cursor: 'n1', limit: 2, order_by: undefined, ascending: false });
+    expect(queryFn).toHaveBeenLastCalledWith(
+      { cursor: 'n1', limit: 2, order_by: undefined, ascending: false },
+      { signal: expect.any(AbortSignal) },
+    );
   });
 });

@@ -56,6 +56,20 @@ describe('useCan', () => {
     expect(result.current.reason).toBe('boom');
   });
 
+  it('denies with a message when a sync control throws', async () => {
+    const control: AccessControl = {
+      can: () => {
+        throw new Error('policy table missing');
+      },
+    };
+    const { result } = await renderHook(() => useCan({ action: 'read' }), {
+      wrapper: wrapper(control),
+    });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.allowed).toBe(false);
+    expect(result.current.reason).toBe('policy table missing');
+  });
+
   it('allows everything when no provider is present', async () => {
     const { result } = await renderHook(() => useCan({ action: 'read', resource: 'posts' }));
     expect(result.current.allowed).toBe(true);

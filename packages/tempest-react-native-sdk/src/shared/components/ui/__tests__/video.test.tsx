@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { VideoPlayer } from '../VideoPlayer';
+import { withLocale } from '../__testUtils__/i18n';
 
 type Listener = (payload: Record<string, unknown>) => void;
 
@@ -128,5 +129,31 @@ describe('VideoPlayer', () => {
   test('disables the transport without a source', async () => {
     await render(<VideoPlayer src={null} />);
     expect(screen.getByRole('button', { name: 'Tocar' })).toBeDisabled();
+  });
+});
+
+describe('VideoPlayer i18n', () => {
+  test('speaks pt-BR with no provider', async () => {
+    await render(<VideoPlayer src="https://x/v.mp4" />);
+    expect(screen.getByRole('button', { name: 'Tocar' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Velocidade: 1×' })).toBeTruthy();
+  });
+
+  test('reads the English table under an en provider without tempest keys', async () => {
+    await render(withLocale('en-GB', <VideoPlayer src="https://x/v.mp4" rate={1.5} />));
+    expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Speed: 1.5×' })).toBeTruthy();
+  });
+
+  test('lets the app catalog override the tempest keys', async () => {
+    await render(withLocale('es', <VideoPlayer src="https://x/v.mp4" />, { es: { 'tempest.videoPlayer.mute': 'Silenciar audio' } }));
+    expect(screen.getByRole('button', { name: 'Silenciar audio' })).toBeTruthy();
+  });
+
+  test('gives the locale prop and the labels precedence', async () => {
+    await render(withLocale('pt-BR', <VideoPlayer src="https://x/v.mp4" locale="en" />));
+    expect(screen.getByRole('button', { name: 'Play' })).toBeTruthy();
+    await render(withLocale('en', <VideoPlayer src="https://x/v.mp4" labels={{ enterFullscreen: 'Ampliar' }} />));
+    expect(screen.getByRole('button', { name: 'Ampliar' })).toBeTruthy();
   });
 });

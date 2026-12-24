@@ -59,11 +59,18 @@ export type CursorParams = {
   ascending?: boolean;
 };
 
+/** Second argument of the `queryFn` of `useCursorQuery` and `usePaginatedQuery`. */
+export interface PageFetchContext {
+  /** Aborts when the fetch is no longer wanted. Pass it to `api.get(path, { params, signal })`. */
+  signal: AbortSignal;
+}
+
 /**
  * Type guard for an {@link OffsetPage} envelope.
  *
  * @param value - The unknown value to test.
- * @returns Whether it carries `items` + `total` + `page` + `pages`.
+ * @returns Whether it carries an `items` array and numeric `total` and
+ *   `pages`. `page` is not checked.
  */
 export function isOffsetPage<T = unknown>(value: unknown): value is OffsetPage<T> {
   if (typeof value !== 'object' || value === null) return false;

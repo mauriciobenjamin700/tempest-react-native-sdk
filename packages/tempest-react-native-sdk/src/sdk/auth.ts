@@ -32,6 +32,7 @@ export {
   type CreateTempestAuthOptions,
   type TempestAuth,
   type TempestSessionEnd,
+  type TempestSessionInput,
   type TempestTokenResponse,
 } from '../services/auth/create-tempest-auth';
 export {

@@ -1,7 +1,10 @@
 import { fireEvent, render, screen, within } from '@testing-library/react-native';
 import { Text } from 'react-native';
 
-import { BottomSheet } from '../index';
+import { withLocale } from '../../ui/__testUtils__/i18n';
+import { BottomSheet, type BottomSheetProps } from '../index';
+
+jest.mock('expo-localization', () => ({ getLocales: () => [{ languageTag: 'pt-BR' }] }));
 
 jest.mock('react-native-worklets', () => ({
   scheduleOnRN: (fn: (...args: unknown[]) => void, ...args: unknown[]) =>
@@ -241,5 +244,79 @@ describe('BottomSheet', () => {
     mockPanHandlers.onEnd?.({ translationY: 0, velocityY: 900 });
     expect(firstOnClose).not.toHaveBeenCalled();
     expect(latestOnClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('BottomSheet i18n', () => {
+  const sheet = (props: Partial<BottomSheetProps> = {}) => (
+    <BottomSheet visible title="T" onClose={jest.fn()} {...props}>
+      <Text>Corpo</Text>
+    </BottomSheet>
+  );
+  const button = (name: string) => screen.getByRole('button', { name });
+
+  it('speaks pt-BR with no provider', async () => {
+    await render(sheet());
+    expect(button('Fechar')).toBeTruthy();
+    expect(button('Fechar modal')).toBeTruthy();
+  });
+
+  it('reads the English table under an en provider without tempest keys', async () => {
+    await render(withLocale('en', sheet()));
+    expect(button('Close')).toBeTruthy();
+    expect(button('Close sheet')).toBeTruthy();
+  });
+
+  it('lets the app catalog override the tempest keys', async () => {
+    const es = { 'tempest.common.close': 'Cerrar', 'tempest.bottomSheet.backdrop': 'Cerrar hoja' };
+    await render(withLocale('es', sheet(), { es }));
+    expect(button('Cerrar')).toBeTruthy();
+    expect(button('Cerrar hoja')).toBeTruthy();
+  });
+
+  it('gives the locale prop and the label props precedence', async () => {
+    await render(withLocale('pt-BR', sheet({ locale: 'en' })));
+    expect(button('Close')).toBeTruthy();
+    await render(withLocale('en', sheet({ closeLabel: 'Sair', backdropLabel: 'Dispensar' })));
+    expect(button('Sair')).toBeTruthy();
+    expect(button('Dispensar')).toBeTruthy();
+  });
+});
+
+describe('BottomSheet open and dialog semantics', () => {
+  it('opens with open, like Modal and Drawer', async () => {
+    await render(
+      <BottomSheet open title="Filtros" onClose={jest.fn()}>
+        <Text>Corpo</Text>
+      </BottomSheet>
+    );
+    expect(screen.getByText('Corpo')).toBeTruthy();
+  });
+
+  it('lets open win over the deprecated visible', async () => {
+    await render(
+      <BottomSheet open={false} visible title="Filtros" onClose={jest.fn()}>
+        <Text>Corpo</Text>
+      </BottomSheet>
+    );
+    expect(screen.queryByText('Corpo')).toBeNull();
+  });
+
+  it('marks the sheet as a modal dialog named by the title or aria-label', async () => {
+    await render(
+      <BottomSheet open title="Filtros" onClose={jest.fn()} testID="sheet">
+        <Text>Corpo</Text>
+      </BottomSheet>
+    );
+    const sheet = screen.getByTestId('sheet');
+    expect(sheet.props.role).toBe('dialog');
+    expect(sheet.props['aria-modal']).toBe(true);
+    expect(sheet.props['aria-label']).toBe('Filtros');
+    await render(
+      <BottomSheet open aria-label="Opções" onClose={jest.fn()} testID="sheet">
+        <Text>Corpo</Text>
+      </BottomSheet>
+    );
+    expect(screen.getByTestId('sheet').props['aria-label']).toBe('Opções');
   });
 });

@@ -37,6 +37,11 @@ export {
   validateCPF,
 } from '../services/forms/brValidators';
 export {
+  formatCPF,
+  formatPhone,
+  type FormatPhoneOptions,
+} from '../services/utils/format';
+export {
   FormField,
   type FormFieldChildProps,
   type FormFieldProps,
@@ -97,6 +102,7 @@ export {
   type FieldState,
   type FieldValues,
   type FormState,
+  type MultipleFieldErrors,
   type Path,
   type Resolver,
   type ResolverOptions,

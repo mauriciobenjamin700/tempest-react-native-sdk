@@ -19,6 +19,8 @@ const getServerSnapshot = () => false;
 export type ToastStackProps = {
   toasts: ToastEntry[];
   position: ToastPosition;
+  /** Provider default for the left accent, overridable per toast. */
+  showAccentBorder: boolean;
   onDismiss: (id: string) => void;
 };
 
@@ -31,7 +33,12 @@ export type ToastStackProps = {
  * server. The `aria-live` container stays mounted even when empty so the
  * first toast is announced.
  */
-export function ToastStack({ toasts, position, onDismiss }: ToastStackProps) {
+export function ToastStack({
+  toasts,
+  position,
+  showAccentBorder,
+  onDismiss,
+}: ToastStackProps) {
   const theme = useTheme();
   const styles = useStyles(createStyles);
   const insets = useSafeAreaInsets();
@@ -54,6 +61,7 @@ export function ToastStack({ toasts, position, onDismiss }: ToastStackProps) {
           <ToastItem
             key={toast.id}
             toast={toast}
+            showAccentBorder={toast.showAccentBorder ?? showAccentBorder}
             onDismiss={onDismiss}
             fromTop={position.startsWith('top')}
           />

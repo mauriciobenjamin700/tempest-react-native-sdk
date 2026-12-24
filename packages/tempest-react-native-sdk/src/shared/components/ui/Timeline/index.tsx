@@ -61,7 +61,7 @@ export function Timeline({ items, connector = true, style, ...rest }: TimelinePr
               <View
                 testID={`timeline-marker-${item.id}`}
                 style={[styles.marker, styles[`marker_${marker}`]]}>
-                {renderTextChildren(item.icon, styles.markerIcon)}
+                {renderTextChildren(item.icon, [styles.markerIcon, styles[`markerIcon_${marker}`]])}
               </View>
               {connector && !isLast ? (
                 <View testID={`timeline-line-${item.id}`} style={styles.line} />

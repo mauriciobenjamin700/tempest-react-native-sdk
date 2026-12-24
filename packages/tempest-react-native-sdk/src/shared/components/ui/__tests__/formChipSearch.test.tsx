@@ -4,7 +4,6 @@ import { Platform, TextInput } from 'react-native';
 
 import { ChipInput } from '../ChipInput';
 import { appendChips, splitDraft } from '../ChipInput/chipDraft';
-import { PICKER_MESSAGES } from '../internal/picker/messages';
 import { SearchBar } from '../SearchBar';
 
 function keyEvent(key: string, extra?: Record<string, unknown>) {
@@ -128,8 +127,7 @@ describe('ChipInput', () => {
 describe('SearchBar', () => {
   test('without placeholder or label the search box is named from the messages', async () => {
     const { getByRole } = await render(<SearchBar value="" onChange={jest.fn()} />);
-    expect(PICKER_MESSAGES.searchBarLabel).toBe('Buscar');
-    expect(getByRole('searchbox').props.accessibilityLabel).toBe(PICKER_MESSAGES.searchBarLabel);
+    expect(getByRole('searchbox').props.accessibilityLabel).toBe('Buscar');
   });
 
   test('reports typing and clears with the clear button', async () => {

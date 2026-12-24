@@ -41,7 +41,7 @@ export function BottomSheetDemo() {
           <ThemedText type="small" themeColor="textSecondary">
             Densidade selecionada:
           </ThemedText>
-          <Badge label={selected} tone="accent" />
+          <Badge label={selected} variant="primary" />
         </View>
 
         <View style={styles.row}>
@@ -50,7 +50,7 @@ export function BottomSheetDemo() {
       </View>
 
       <BottomSheet
-        visible={visible}
+        open={visible}
         title="Selecionar densidade"
         subtitle="Exemplo real com conteúdo rolável e rodapé fixo"
         scrollable

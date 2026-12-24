@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { type StyleProp, Text, View, type ViewProps, type ViewStyle } from 'react-native';
 
+import type { TempestLocale } from '../../../../services/i18n/tempestLocale';
 import { formatPixRemaining } from '../../../../services/payments/format';
 import { type PixCharge } from '../../../../services/payments/types';
 import { useStyles } from '../../../hooks/useStyles';
@@ -9,8 +10,9 @@ import { renderTextChildren } from '../../../utils/renderTextChildren';
 import { Alert } from '../Alert';
 import { Image } from '../Image';
 import { Money } from '../Money';
+import { QRCode } from '../QRCode';
 import { PixCopyCode } from './CopyCode';
-import { DEFAULT_PIX_LABELS, knownPixStatus, PIX_STATE_VARIANT, type PixCheckoutLabels } from './labels';
+import { knownPixStatus, PIX_STATE_VARIANT, type PixCheckoutLabels, usePixLabels } from './labels';
 import { qrImageSource } from './qrSource';
 import { createStyles } from './styles.module';
 import { useRemaining } from './useRemaining';
@@ -28,7 +30,7 @@ export type PixCheckoutProps = Omit<ViewProps, 'children' | 'style'> & {
   charge: PixCharge;
   /** Rendered side of the QR in dp. Default `220`. */
   qrSize?: number;
-  /** Copy overrides, merged over the PT-BR defaults. */
+  /** Copy overrides, merged over the `tempest.pix.*` catalog keys. */
   labels?: Partial<Omit<PixCheckoutLabels, 'states'>> & {
     states?: Partial<PixCheckoutLabels['states']>;
   };
@@ -41,6 +43,8 @@ export type PixCheckoutProps = Omit<ViewProps, 'children' | 'style'> & {
    * state. Plain text is wrapped in a `Text`, so a string is safe on native.
    */
   footer?: ReactNode;
+  /** Language of the copy and of the amount. Default: the `I18nProvider` locale, else `'pt-BR'`. Native addition. */
+  locale?: TempestLocale;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -50,11 +54,10 @@ export type PixCheckoutProps = Omit<ViewProps, 'children' | 'style'> & {
  * never decides it was paid. When the countdown reaches zero while the
  * backend still says `pending`, it hides the QR and says it is confirming.
  *
- * Platform divergence: the QR is shown from `qr_code_base64` (Mercado Pago).
- * The web SDK draws it locally from `br_code` when no image came (OpenPix);
- * that needs the `QRCode` component, which this branch does not have yet, so
- * in that case only the copia-e-cola line is shown, which is also what a
- * payer paying from the same phone needs.
+ * The QR is shown from `qr_code_base64` when it is a well-formed Base64 PNG
+ * (Mercado Pago) and is otherwise drawn on the device from `br_code` with
+ * `QRCode` (OpenPix sends a URL instead, which is never loaded), like the web
+ * SDK.
  *
  * @example
  * const { charge } = usePixCharge(created, { refresh: (signal) => readCharge(created.provider_charge_id, signal) });
@@ -67,15 +70,12 @@ export function PixCheckout({
   formatRemaining = formatPixRemaining,
   onCopied,
   footer,
+  locale,
   style,
   ...rest
 }: PixCheckoutProps) {
   const styles = useStyles(createStyles);
-  const text: PixCheckoutLabels = {
-    ...DEFAULT_PIX_LABELS,
-    ...labels,
-    states: { ...DEFAULT_PIX_LABELS.states, ...labels?.states },
-  };
+  const text = usePixLabels(locale, labels);
   const expiresAt = charge.expires_at === null ? Number.NaN : Date.parse(charge.expires_at);
   const hasDeadline = Number.isFinite(expiresAt);
   const remaining = useRemaining(expiresAt);
@@ -87,7 +87,7 @@ export function PixCheckout({
 
   return (
     <View style={[styles.checkout, style]} {...rest}>
-      <Money style={styles.amount} cents={charge.amount_cents} currency={charge.currency} />
+      <Money style={styles.amount} cents={charge.amount_cents} currency={charge.currency} locale={locale} />
       {status === 'pending' ? (
         <View role="status" accessibilityLiveRegion="polite" style={styles.state}>
           <Text style={styles.title}>{state.title}</Text>
@@ -110,11 +110,13 @@ export function PixCheckout({
       ) : null}
       {payable && charge.br_code !== null ? (
         <>
-          {image !== null ? (
-            <View style={styles.symbol}>
+          <View style={styles.symbol}>
+            {image !== null ? (
               <Image src={image} alt={text.qr} style={{ width: qrSize, height: qrSize }} />
-            </View>
-          ) : null}
+            ) : (
+              <QRCode value={charge.br_code} size={qrSize} label={text.qr} margin={2} />
+            )}
+          </View>
           <Text style={styles.hint}>{text.copyHint}</Text>
           <PixCopyCode
             code={charge.br_code}

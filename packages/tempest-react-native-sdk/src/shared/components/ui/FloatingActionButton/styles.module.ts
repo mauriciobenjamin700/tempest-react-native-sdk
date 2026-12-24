@@ -19,7 +19,7 @@ export function createStyles(theme: AppTheme) {
     extended_sm: { paddingHorizontal: theme.spacing.md },
     extended_md: { paddingHorizontal: theme.spacing.lg },
     extended_lg: { paddingHorizontal: theme.spacing.xl },
-    variant_primary: { backgroundColor: theme.colors.accent },
+    variant_primary: { backgroundColor: theme.colors.primarySolid },
     variant_surface: {
       backgroundColor: theme.colors.surface,
       borderWidth: 1,
@@ -39,7 +39,7 @@ export function createStyles(theme: AppTheme) {
       fontSize: theme.typography.small.fontSize,
       lineHeight: theme.typography.small.lineHeight,
     },
-    label_primary: { color: theme.colors.accentText },
+    label_primary: { color: theme.colors.primaryOnSolid },
     label_surface: { color: theme.colors.text },
   });
 }

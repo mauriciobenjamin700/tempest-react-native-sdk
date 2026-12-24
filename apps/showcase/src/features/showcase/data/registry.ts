@@ -11,7 +11,7 @@ export const SHOWCASE_REGISTRY: readonly ShowcaseItem[] = [
     name: 'Tokens & Theme',
     category: 'Foundations',
     description:
-      'Paleta semântica Light/Dark, escala de espaçamento, raios de borda e tipografia consumidos via useTheme e useStyles.',
+      'Paleta semântica Light/Dark, escala de espaçamento, raios de borda e tipografia consumidos via useTheme e useStyles, e ThemeScope para forçar um esquema numa seção.',
     importPath: 'tempest-react-native-sdk',
     snippet: `import { createTheme, useStyles, useTheme } from 'tempest-react-native-sdk';
 
@@ -24,12 +24,12 @@ const custom = createTheme('light', { colors: { accent: '#4F6EF7' } });`,
     name: 'Button & Badge',
     category: 'UI Primitives',
     description:
-      'Ações interativas com variantes primary, secondary e ghost, três tamanhos e badges semânticos para status.',
+      'Ações interativas com oito variantes (primary, secondary, danger, success, ghost, soft, outline, link), cinco tamanhos, pílula, só ícone e badges semânticos para status.',
     importPath: 'tempest-react-native-sdk/ui',
     snippet: `import { Button, Badge } from 'tempest-react-native-sdk/ui';
 
 <Button label="Continuar" variant="primary" size="md" onPress={handleSave} />
-<Badge label="Ativo" tone="success" />`,
+<Badge label="Ativo" variant="success" />`,
     tags: ['button', 'badge', 'actions', 'status', 'cta'],
   },
   {
@@ -199,9 +199,9 @@ const camera = useCamera();
     description:
       'Formatadores determinísticos para documentos e telefones brasileiros com extração limpa de dígitos.',
     importPath: 'tempest-react-native-sdk/utils',
-    snippet: `import { formatCpf, formatPhoneBR, onlyDigits } from 'tempest-react-native-sdk/utils';
+    snippet: `import { formatCPF, formatPhoneBR, onlyDigits } from 'tempest-react-native-sdk/utils';
 
-const cpf = formatCpf('12345678901');       // "123.456.789-01"
+const cpf = formatCPF('12345678901');       // "123.456.789-01"
 const phone = formatPhoneBR('11987654321'); // "(11) 98765-4321"`,
     tags: ['masks', 'cpf', 'phone', 'format', 'utils'],
   },
@@ -499,18 +499,19 @@ const visible = applyFilters(orders, filters);
     name: 'Navigation Shell',
     category: 'UI Primitives',
     description:
-      'AppShell responsivo com AppBar, Sidebar com seções, Page, Tabs de conteúdo roláveis e NavigationRail, sem acoplar ao Expo Router.',
+      'AppShell responsivo com AppBar, Sidebar com seções, BottomNavigation, Page, Tabs de conteúdo roláveis e NavigationRail, sem acoplar ao Expo Router.',
     importPath: 'tempest-react-native-sdk/ui',
-    snippet: `import { AppBar, AppShell, Page, Sidebar, Tabs } from 'tempest-react-native-sdk/ui';
+    snippet: `import { AppBar, AppShell, BottomNavigation, Page, Sidebar, Tabs } from 'tempest-react-native-sdk/ui';
 
 <AppShell
   navbar={<AppBar title="Painel" showBack onBack={router.back} />}
-  sidebar={<Sidebar items={items} value={tab} onChange={setTab} />}>
+  sidebar={<Sidebar items={items} value={tab} onChange={setTab} />}
+  bottomNav={<BottomNavigation items={items} value={tab} onChange={setTab} />}>
   <Page title="Pedidos">
     <Tabs items={[{ id: 'a', label: 'Resumo', content: <Summary /> }]} />
   </Page>
 </AppShell>`,
-    tags: ['app-shell', 'app-bar', 'page', 'sidebar', 'navigation-rail', 'tabs', 'safe-area', 'navigation'],
+    tags: ['app-shell', 'app-bar', 'page', 'sidebar', 'bottom-navigation', 'navigation-rail', 'tabs', 'safe-area', 'navigation'],
   },
   {
     slug: 'layout-helpers',
@@ -689,6 +690,34 @@ triggerHaptic('success');`,
 <MaintenancePage until={new Date()} onRetry={retry} />
 <ProfilePage user={{ name: 'Maria Silva', email: 'maria@exemplo.com' }} onSignOut={signOut} />`,
     tags: ['screens', 'pages', 'not-found', 'error', 'permission', 'force-update', 'maintenance', 'profile'],
+  },
+  {
+    slug: 'permission-prompt',
+    name: 'Permission prompt',
+    category: 'Foundations',
+    description:
+      'Pré-pedido estilizado antes do diálogo do sistema: "Agora não" não chama o sistema, concedida resolve sem modal e bloqueada leva aos ajustes. A demo usa um driver simulado.',
+    importPath: 'tempest-react-native-sdk/screens',
+    snippet: `import { PermissionPrompt, usePermissionPrompt } from 'tempest-react-native-sdk/screens';
+
+const { ask } = usePermissionPrompt();
+const status = await ask('camera', { title: 'Escanear o QR', cooldownDays: 7 });
+
+<PermissionPrompt permission="location" presentation="dialog" open={open} onClose={close} onResult={onResult} />`,
+    tags: ['permission', 'prompt', 'soft-ask', 'camera', 'location', 'notifications', 'modal', 'sheet'],
+  },
+  {
+    slug: 'live-route-map',
+    name: 'Live Route Map',
+    category: 'Utils',
+    description:
+      'LiveRouteMap e LiveRouteMapLegend em react-native-svg com arraste, modo seguir, marcadores com painel e snap em grafo viário.',
+    importPath: 'tempest-react-native-sdk/geo',
+    snippet: `import { LiveRouteMap, LiveRouteMapLegend } from 'tempest-react-native-sdk/geo';
+
+<LiveRouteMap route={route} trail={trail} vehicle={{ position, heading }} markers={markers} follow />
+<LiveRouteMapLegend />`,
+    tags: ['geo', 'map', 'live', 'route', 'vehicle', 'gps', 'legend'],
   },
 ] as const;
 

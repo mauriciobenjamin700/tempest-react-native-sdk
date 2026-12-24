@@ -22,7 +22,7 @@ describe('CopyButton', () => {
     const onCopied = jest.fn();
     const onPress = jest.fn();
     const { getByRole, getByText } = await render(
-      <CopyButton value="npm i x" timeout={1000} onCopied={onCopied} onPress={onPress} />
+      <CopyButton value="npm i x" locale="en" timeout={1000} onCopied={onCopied} onPress={onPress} />
     );
 
     await fireEvent.press(getByRole('button', { name: 'Copy' }));
@@ -46,7 +46,7 @@ describe('CopyButton', () => {
   test('stays in the idle state when the write fails or is refused', async () => {
     const onCopied = jest.fn();
     setString.mockRejectedValueOnce(new Error('denied'));
-    const { getByRole, getByText } = await render(<CopyButton value="x" onCopied={onCopied} />);
+    const { getByRole, getByText } = await render(<CopyButton value="x" locale="en" onCopied={onCopied} />);
     await fireEvent.press(getByRole('button'));
     setString.mockResolvedValueOnce(false);
     await fireEvent.press(getByRole('button'));

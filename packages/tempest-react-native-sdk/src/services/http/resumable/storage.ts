@@ -1,4 +1,4 @@
-import type AsyncStorageStatic from '@react-native-async-storage/async-storage';
+import { loadAsyncStorage, warnMemoryFallback } from '../../../storage/persistentDefault';
 
 import type { LocalUploadStorage, ResumableUploadRecord, ResumableUploadStorage } from './types';
 
@@ -48,17 +48,15 @@ function isUploadRecord(raw: string | null): boolean {
 }
 
 /**
- * AsyncStorage, or an in-memory map when its native module is missing.
+ * AsyncStorage, or an in-memory map when its native module is missing (with
+ * a one-time development warning: resume points then die with the app).
  *
  * @returns The backend.
  */
 function defaultBackend(): UploadKeyValueStore {
-  try {
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const mod = require('@react-native-async-storage/async-storage') as { default?: typeof AsyncStorageStatic };
-    const store = (mod.default ?? mod) as typeof AsyncStorageStatic;
-    if (typeof store.getAllKeys === 'function') return store as unknown as UploadKeyValueStore;
-  } catch {}
+  const store = loadAsyncStorage();
+  if (store && typeof store.getAllKeys === 'function') return store as unknown as UploadKeyValueStore;
+  warnMemoryFallback('createLocalUploadStorage', 'the resume point of each upload');
   const memory = new Map<string, string>();
   return {
     getItem: async (key) => memory.get(key) ?? null,

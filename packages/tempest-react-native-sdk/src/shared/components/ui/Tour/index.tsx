@@ -1,18 +1,22 @@
 import { isValidElement, type ReactNode, useState } from 'react';
-import { type KeyDownEvent, Modal, View } from 'react-native';
+import { type KeyDownEvent, View } from 'react-native';
 
+import { ActivityModal } from '../internal/ActivityModal';
 import { useStyles } from '../../../hooks/useStyles';
+import { TOUR_MESSAGES } from '../../../../services/i18n/messages/tour';
+import { useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { OverlayBackdrop } from '../internal/OverlayBackdrop';
 import { createStyles } from './styles.module';
 import { TourCard } from './TourCard';
 import { backdropRects } from './tourPosition';
-import { fillTourText, TOUR_STRINGS } from './tourStrings';
+import { resolveTourLabels } from './tourStrings';
 import type { TourProps } from './types';
 import { useTourLayout } from './useTourLayout';
 
 export type { TourPlacement } from './tourPosition';
 export { TourTarget, type TourTargetProps } from './TourTarget';
+export type { TourLabels } from './tourStrings';
 export type { TourProps, TourStep } from './types';
 
 function plainTextOf(node: ReactNode): string | undefined {
@@ -48,11 +52,13 @@ export function Tour({
   onFinish,
   index,
   onIndexChange,
-  locale = 'pt-BR',
+  locale,
+  labels,
   spotlightPadding = 4,
   style,
 }: TourProps) {
   const styles = useStyles(createStyles);
+  const text = useTempestText(TOUR_MESSAGES, locale);
   const [internal, setInternal] = useState(0);
   const [wasOpen, setWasOpen] = useState(open);
   if (wasOpen !== open) {
@@ -65,7 +71,7 @@ export function Tour({
 
   if (!open || !step) return null;
 
-  const strings = TOUR_STRINGS[locale];
+  const strings = resolveTourLabels(text, labels, { current: current + 1, total: steps.length });
   const last = current === steps.length - 1;
   const goTo = (next: number): void => {
     if (index === undefined) setInternal(next);
@@ -85,11 +91,10 @@ export function Tour({
     if (key === 'ArrowLeft' && current > 0) goTo(current - 1);
   };
   const { target } = layout;
-  const stepLabel =
-    plainTextOf(step.title) ?? fillTourText(strings.progress, { current: current + 1, total: steps.length });
+  const stepLabel = plainTextOf(step.title) ?? strings.progress;
 
   return (
-    <Modal
+    <ActivityModal
       visible
       transparent
       animationType="fade"
@@ -135,6 +140,6 @@ export function Tour({
         onNext={next}
         onKeyDown={onKeyDown}
       />
-    </Modal>
+    </ActivityModal>
   );
 }

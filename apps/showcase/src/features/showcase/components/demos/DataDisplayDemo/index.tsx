@@ -74,7 +74,7 @@ export function DataDisplayDemo() {
           eyebrow="Dashboard"
           title="Resumo do mês"
           description="SectionHeader com eyebrow, descrição e ações."
-          actions={<Badge label="Ao vivo" tone="success" />}
+          actions={<Badge label="Ao vivo" variant="success" />}
         />
 
         <View style={styles.statRow}>

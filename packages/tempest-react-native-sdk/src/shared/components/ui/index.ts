@@ -10,13 +10,21 @@ export {
   type AlertVariant,
 } from './Alert';
 export { AspectRatio, type AspectRatioProps } from './AspectRatio';
-export { Avatar, type AvatarProps, type AvatarSize } from './Avatar';
+export { Avatar, type AvatarProps, type AvatarSize, type AvatarStatus } from './Avatar';
 export {
   AvatarGroup,
   type AvatarGroupItem,
   type AvatarGroupProps,
 } from './AvatarGroup';
-export { Badge, type BadgeProps, type BadgeTone } from './Badge';
+export {
+  Badge,
+  type BadgeAppearance,
+  type BadgeProps,
+  type BadgeShape,
+  type BadgeSize,
+  type BadgeTone,
+  type BadgeVariant,
+} from './Badge';
 export { Banner, type BannerProps, type BannerVariant } from './Banner';
 export {
   Button,
@@ -33,7 +41,14 @@ export {
 export { Center, type CenterAxis, type CenterProps } from './Center';
 export { Checkbox, type CheckboxProps } from './Checkbox';
 export { Collapsible, type CollapsibleProps } from './Collapsible';
-export { Divider, type DividerProps, type DividerSpacing } from './Divider';
+export {
+  Divider,
+  type DividerAlign,
+  type DividerOrientation,
+  type DividerProps,
+  type DividerSpacing,
+  type DividerVariant,
+} from './Divider';
 export { EmptyState, type EmptyStateProps } from './EmptyState';
 export { ErrorState, type ErrorStateProps } from './ErrorState';
 export { ErrorText, type ErrorTextProps } from './ErrorText';
@@ -204,7 +219,9 @@ export {
 export {
   AuthForm,
   authEmail,
+  authObject,
   authPassword,
+  createAuthFields,
   createAuthSchemas,
   DEFAULT_AUTH_FORM_LABELS,
   FORGOT_PASSWORD_FIELDS,
@@ -220,6 +237,7 @@ export {
   SignUpForm,
   signUpSchema,
   type AuthField,
+  type AuthFieldLists,
   type AuthFieldName,
   type AuthFieldRenderProps,
   type AuthFieldType,
@@ -354,11 +372,13 @@ export {
 
 export {
   AudioPlayer,
+  type AudioPlayerLabels,
   type AudioPlayerProps,
 } from './AudioPlayer';
 
 export {
   AudioRecorder,
+  type AudioRecorderLabels,
   type AudioRecorderProps,
   type AudioRecording,
 } from './AudioRecorder';
@@ -370,6 +390,7 @@ export type {
 export {
   DEFAULT_PLAYBACK_RATES,
   VideoPlayer,
+  type VideoPlayerLabels,
   type VideoPlayerProps,
 } from './VideoPlayer';
 
@@ -379,6 +400,7 @@ export {
   type FileUploadFile,
   type FileUploadProps,
   type FileUploadRejection,
+  type UploadFileInput,
 } from './FileUpload';
 
 export {
@@ -479,6 +501,11 @@ export {
 
 export {
   DataList,
+  formatCell,
+  type DataListCellFormat,
+  type DataListExpandProps,
+  type DataListKey,
+  type DataListNumericFormat,
   type DataListProps,
 } from './DataList';
 
@@ -507,6 +534,7 @@ export {
 
 export {
   TreeView,
+  type TreeActionLabels,
   type TreeNode,
   type TreeViewProps,
 } from './TreeView';
@@ -531,7 +559,9 @@ export {
   type FilterField,
   type FilterFieldType,
   type FilterOperator,
+  type FilterRouteParams,
   type FiltersToQueryParamsOptions,
+  type FiltersToSearchParamsOptions,
   type FilterWords,
 } from './FilterBar';
 
@@ -572,8 +602,15 @@ export {
 
 export {
   DateRangePicker,
+  PRESET_LABEL_KEYS,
+  RELATIVE_RANGE_PRESETS,
+  resolveDateRangePreset,
   type DateRange,
+  type DateRangeChangeDetail,
   type DateRangePickerProps,
+  type DateRangePreset,
+  type RelativeRangePresetId,
+  type ResolvedDateRange,
 } from './DateRangePicker';
 
 export {
@@ -603,6 +640,7 @@ export {
   type HideProps,
   type ShowProps,
 } from './Responsive';
+export { type Breakpoint } from '../../hooks/useBreakpoint';
 
 export {
   Container,
@@ -641,6 +679,12 @@ export {
 } from './SafeArea';
 
 export {
+  BottomNavigation,
+  type BottomNavigationItem,
+  type BottomNavigationProps,
+} from './BottomNavigation';
+
+export {
   NavigationRail,
   type NavigationRailItem,
   type NavigationRailLabelVisibility,
@@ -665,6 +709,7 @@ export {
 
 export {
   ContextMenu,
+  type ContextMenuEntry,
   type ContextMenuItem,
   type ContextMenuProps,
   type ContextMenuTrigger,
@@ -725,6 +770,7 @@ export {
 export {
   Tour,
   TourTarget,
+  type TourLabels,
   type TourPlacement,
   type TourProps,
   type TourStep,

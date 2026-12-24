@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
 import { Image, Text, View } from 'react-native';
 
+import { MARKDOWN_MESSAGES } from '../../../../services/i18n/messages/markdown';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
+
 import { CodeBlock } from '../CodeBlock';
 import { type InlineOptions, renderInline, splitImages } from './inline';
 import type { MarkdownBlock, MarkdownInline } from './parse';
@@ -11,10 +14,9 @@ export type BlockOptions = InlineOptions & {
   headingOffset: number;
   highlightCode: boolean;
   showLineNumbers: boolean;
-  locale?: 'pt-BR' | 'en';
+  /** The `Markdown`'s raw `locale` prop, handed to `CodeBlock` as is so it still reads the catalog. */
+  locale?: TempestLocale;
 };
-
-const TABLE_LABEL = { 'pt-BR': 'Tabela rolável', en: 'Scrollable table' } as const;
 
 /**
  * One Markdown block and its children, rendered with React Native views.
@@ -24,6 +26,7 @@ const TABLE_LABEL = { 'pt-BR': 'Tabela rolável', en: 'Scrollable table' } as co
  */
 export function Block({ block, options }: { block: MarkdownBlock; options: BlockOptions }) {
   const { styles } = options;
+  const text = useTempestText(MARKDOWN_MESSAGES, options.locale);
   const inline = (nodes: readonly MarkdownInline[]): ReactNode => renderInline(nodes, options);
   const children = (nodes: readonly MarkdownBlock[]): ReactNode =>
     nodes.map((child, index) => <Block key={index} block={child} options={options} />);
@@ -78,7 +81,7 @@ export function Block({ block, options }: { block: MarkdownBlock; options: Block
         </View>
       );
     case 'table':
-      return <MarkdownTable block={block} inline={inline} styles={styles} label={TABLE_LABEL[options.locale ?? 'pt-BR']} />;
+      return <MarkdownTable block={block} inline={inline} styles={styles} label={text.t('tempest.markdown.table')} />;
     default:
       return null;
   }

@@ -19,3 +19,9 @@ export {
 export { resolveDeviceLocale } from '../services/i18n/deviceLocale';
 export { useOptionalI18n, type I18nContextValue } from '../services/i18n/i18nContext';
 export { TEMPEST_MESSAGES, type TempestMessageKey } from '../services/i18n/tempestMessages';
+export {
+  DEFAULT_TEMPEST_LOCALE,
+  type TempestLocale,
+  type TempestTableLocale,
+} from '../services/i18n/tempestLocale';
+export { MissingProviderError } from '../shared/utils/missingProviderError';

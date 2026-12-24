@@ -3,17 +3,21 @@ import { Pressable, type StyleProp, Text, View, type ViewProps, type ViewStyle }
 
 import { formatDuration } from '../../../../services/media/formatDuration';
 import { requireExpoAudio } from '../../../../services/media/expoModules';
+import { AUDIO_PLAYER_MESSAGES } from '../../../../services/i18n/messages/audioPlayer';
+import type { TempestLocale } from '../../../../services/i18n/tempestLocale';
 import { useStyles } from '../../../hooks/useStyles';
 import { useTheme } from '../../../hooks/useTheme';
 import { renderTextChildren } from '../../../utils/renderTextChildren';
 
 import { MediaIcon } from '../internal/MediaIcon';
-import type { MediaLocale } from '../internal/mediaLocale';
+import type { AudioPlayerLabels } from '../internal/mediaLabels';
+import { useMediaLabels } from '../internal/mediaLocale';
 import { MediaSeekBar } from '../internal/MediaSeekBar';
 import { resolveTotalMs } from './playerControl';
-import { AUDIO_PLAYER_STRINGS } from './strings';
 import { createStyles } from './styles.module';
 import { useAudioPlayerEffects } from './useAudioPlayerEffects';
+
+export type { AudioPlayerLabels };
 
 /**
  * Props of {@link AudioPlayer}. Mirrors the web SDK `AudioPlayerProps`.
@@ -34,8 +38,10 @@ export type AudioPlayerProps = Omit<ViewProps, 'style' | 'children'> & {
   autoPlay?: boolean;
   /** Loop. Default `false`. */
   loop?: boolean;
-  /** Locale of the labels. Default `"pt-BR"`. */
-  locale?: MediaLocale;
+  /** Language of the labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
+  /** Overrides for the labels; they win over the catalog. */
+  labels?: Partial<AudioPlayerLabels>;
   /** Rendered after the times — a download or delete button. Text is wrapped in `Text`. */
   actions?: ReactNode;
   /** Fired when playback reaches the end (not while looping). */
@@ -64,7 +70,8 @@ export function AudioPlayer({
   durationMs,
   autoPlay = false,
   loop = false,
-  locale = 'pt-BR',
+  locale,
+  labels,
   actions,
   onEnded,
   onError,
@@ -74,7 +81,7 @@ export function AudioPlayer({
 }: AudioPlayerProps) {
   const styles = useStyles(createStyles);
   const theme = useTheme();
-  const strings = AUDIO_PLAYER_STRINGS[locale];
+  const strings = useMediaLabels<AudioPlayerLabels>(AUDIO_PLAYER_MESSAGES, 'tempest.audioPlayer.', locale, labels).labels;
   const audio = requireExpoAudio();
   const player = audio.useAudioPlayer(src);
   const status = audio.useAudioPlayerStatus(player);
@@ -112,7 +119,7 @@ export function AudioPlayer({
         disabled={blocked}
         onPress={toggle}
         style={({ pressed }) => [styles.transport, pressed && styles.pressed, blocked && styles.disabled]}>
-        <MediaIcon name={status.playing ? 'pause' : 'play'} color={theme.colors.accentText} size={16} />
+        <MediaIcon name={status.playing ? 'pause' : 'play'} color={theme.colors.primaryOnSolid} size={16} />
       </Pressable>
       <MediaSeekBar
         value={Math.min(currentMs, seekable ? totalMs : 0)}

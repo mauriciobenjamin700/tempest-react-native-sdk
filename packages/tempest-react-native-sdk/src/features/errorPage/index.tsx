@@ -1,24 +1,14 @@
-import { View } from 'react-native';
-
-import { ScreenLayout } from '../../layouts/ScreenLayout';
 import { TempestApiError } from '../../services/http/errors';
 import { Button } from '../../shared/components/ui/Button';
-import { EmptyState } from '../../shared/components/ui/EmptyState';
 import { Icon } from '../../shared/components/ui/Icon';
 import { ThemedText } from '../../shared/components/ui/ThemedText';
-import { useStyles } from '../../shared/hooks/useStyles';
 import { useTheme } from '../../shared/hooks/useTheme';
+import { ERROR_PAGE_MESSAGES } from '../../services/i18n/messages/errorPage';
+import { useTempestText } from '../../services/i18n/useTempestText';
+import { StatusPage } from '../statusPage';
 
 import { ErrorDetails } from './ErrorDetails';
-import { createStyles } from './styles.module';
 import type { ErrorPageProps } from './types';
-
-const DEFAULT_TITLE = 'Algo deu errado';
-const DEFAULT_DESCRIPTION = 'Ocorreu um erro inesperado. Tente novamente em instantes.';
-const DEFAULT_RETRY_LABEL = 'Tentar de novo';
-const DEFAULT_HOME_LABEL = 'Voltar ao início';
-const DEFAULT_COPY_LABEL = 'Copiar detalhes';
-const DEFAULT_COPIED_LABEL = 'Copiado!';
 
 function resolveStatus(error: Error | null | undefined, status?: number): number | undefined {
   if (typeof status === 'number') return status;
@@ -26,20 +16,16 @@ function resolveStatus(error: Error | null | undefined, status?: number): number
   return undefined;
 }
 
-function defaultCopyForStatus(status?: number): { title: string; description: string } {
+type ErrorPageKey = keyof (typeof ERROR_PAGE_MESSAGES)['en'];
+
+function defaultCopyKeys(status?: number): { title: ErrorPageKey; description: ErrorPageKey } {
   if (status === 503) {
-    return {
-      title: 'Serviço indisponível',
-      description: 'O serviço está temporariamente fora do ar. Tente novamente em instantes.',
-    };
+    return { title: 'tempest.errorPage.unavailableTitle', description: 'tempest.errorPage.unavailableDescription' };
   }
   if (status !== undefined && status >= 500) {
-    return {
-      title: 'Erro no servidor',
-      description: 'Não foi possível concluir a solicitação agora. Tente novamente.',
-    };
+    return { title: 'tempest.errorPage.serverTitle', description: 'tempest.errorPage.serverDescription' };
   }
-  return { title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION };
+  return { title: 'tempest.errorPage.title', description: 'tempest.errorPage.description' };
 }
 
 /**
@@ -58,21 +44,22 @@ export function ErrorPage({
   reset,
   onRetry,
   onGoHome,
-  retryLabel = DEFAULT_RETRY_LABEL,
-  homeLabel = DEFAULT_HOME_LABEL,
+  retryLabel,
+  homeLabel,
   title,
   description,
   icon,
   status,
   showDetails = false,
-  copyLabel = DEFAULT_COPY_LABEL,
-  copiedLabel = DEFAULT_COPIED_LABEL,
+  copyLabel,
+  copiedLabel,
+  locale,
   style,
 }: ErrorPageProps) {
-  const styles = useStyles(createStyles);
+  const text = useTempestText(ERROR_PAGE_MESSAGES, locale);
   const theme = useTheme();
   const resolvedStatus = resolveStatus(error, status);
-  const defaults = defaultCopyForStatus(resolvedStatus);
+  const defaults = defaultCopyKeys(resolvedStatus);
   const retryHandler = onRetry ?? reset;
   const resolvedIcon =
     icon === undefined ? (
@@ -82,34 +69,41 @@ export function ErrorPage({
     );
 
   return (
-    <ScreenLayout style={style} contentContainerStyle={styles.container}>
-      <View style={styles.alert} testID="error-page-alert" accessibilityRole="alert" role="alert">
-        {resolvedStatus !== undefined ? (
-          <View style={styles.statusBadge}>
-            <ThemedText type="caption" themeColor="textMuted">
-              {`HTTP ${resolvedStatus}`}
-            </ThemedText>
-          </View>
-        ) : null}
-        <EmptyState
-          icon={resolvedIcon}
-          title={title ?? defaults.title}
-          description={description ?? defaults.description}
-        />
-        {retryHandler || onGoHome ? (
-          <View style={styles.actions}>
+    <StatusPage
+      style={style}
+      testID="error-page-alert"
+      alert
+      tone="danger"
+      icon={resolvedIcon}
+      title={title ?? text.t(defaults.title)}
+      description={description ?? text.t(defaults.description)}
+      meta={
+        resolvedStatus !== undefined ? (
+          <ThemedText type="caption" themeColor="textMuted">
+            {`HTTP ${resolvedStatus}`}
+          </ThemedText>
+        ) : undefined
+      }
+      actions={
+        retryHandler || onGoHome ? (
+          <>
             {retryHandler ? (
-              <Button label={retryLabel} onPress={retryHandler} variant="primary" size="md" />
+              <Button label={retryLabel ?? text.t('tempest.errorPage.retry')} onPress={retryHandler} variant="primary" size="md" />
             ) : null}
             {onGoHome ? (
-              <Button label={homeLabel} onPress={onGoHome} variant="secondary" size="md" />
+              <Button label={homeLabel ?? text.t('tempest.errorPage.home')} onPress={onGoHome} variant="secondary" size="md" />
             ) : null}
-          </View>
-        ) : null}
-        {showDetails && error ? (
-          <ErrorDetails error={error} copyLabel={copyLabel} copiedLabel={copiedLabel} />
-        ) : null}
-      </View>
-    </ScreenLayout>
+          </>
+        ) : undefined
+      }
+    >
+      {showDetails && error ? (
+        <ErrorDetails
+          error={error}
+          copyLabel={copyLabel ?? text.t('tempest.errorPage.copy')}
+          copiedLabel={copiedLabel ?? text.t('tempest.errorPage.copied')}
+        />
+      ) : null}
+    </StatusPage>
   );
 }

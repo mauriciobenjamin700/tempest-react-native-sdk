@@ -89,6 +89,14 @@ describe('AppTabs', () => {
       expect(screen.getAllByRole('tab')).toHaveLength(2);
     });
 
+    it('shows no demo brand without brandName', async () => {
+      mockWindowWidth(1280);
+      await renderTabs(() => <WebAppTabs tabs={TABS} />);
+
+      expect(screen.getAllByRole('tab')).toHaveLength(2);
+      expect(screen.queryByText('Tempest SDK')).toBeNull();
+    });
+
     it('hides the brand and lets the tabs scroll horizontally on narrow viewports', async () => {
       mockWindowWidth(390);
       await renderTabs(() => (

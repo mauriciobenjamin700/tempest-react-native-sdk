@@ -27,5 +27,57 @@ export function createStyles(theme: AppTheme) {
       color: theme.colors.text,
       textAlign: 'center',
     },
+    presets: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: theme.spacing.xs,
+    },
+    presetChip: {
+      paddingHorizontal: theme.spacing.sm,
+      paddingVertical: theme.spacing.xs,
+      borderRadius: theme.radius.full,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      backgroundColor: theme.colors.background,
+    },
+    presetChipActive: {
+      borderColor: theme.colors.primarySolid,
+      backgroundColor: theme.colors.primarySolid,
+    },
+    presetLabel: {
+      ...theme.typography.caption,
+      color: theme.colors.text,
+    },
+    presetLabelActive: {
+      color: theme.colors.primaryOnSolid,
+      fontWeight: '600',
+    },
+    times: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: theme.spacing.md,
+      paddingTop: theme.spacing.xs,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: theme.colors.border,
+    },
+    timeField: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing.xs,
+    },
+    timeControls: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: theme.spacing.xs,
+    },
+    timeLabel: {
+      ...theme.typography.caption,
+      color: theme.colors.textMuted,
+      fontWeight: '600',
+    },
+    timeSeparator: {
+      ...theme.typography.small,
+      color: theme.colors.textMuted,
+    },
   });
 }

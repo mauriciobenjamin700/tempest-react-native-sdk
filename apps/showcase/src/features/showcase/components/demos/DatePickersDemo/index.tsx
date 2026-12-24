@@ -7,8 +7,10 @@ import {
   Calendar,
   DatePicker,
   type DateRange,
+  type DateRangeChangeDetail,
   DateRangePicker,
   Divider,
+  RELATIVE_RANGE_PRESETS,
   ThemedText,
   TimePicker,
 } from 'tempest-react-native-sdk/ui';
@@ -31,6 +33,11 @@ export function DatePickersDemo() {
   const [english, setEnglish] = useState(false);
   const [day, setDay] = useState<Date | undefined>(undefined);
   const [range, setRange] = useState<DateRange>({ start: null, end: null });
+  const [preset, setPreset] = useState<string | null>(null);
+  const handleRangeChange = (next: DateRange, detail: DateRangeChangeDetail) => {
+    setRange(next);
+    setPreset(detail.preset);
+  };
   const [date, setDate] = useState('');
   const [dateTime, setDateTime] = useState('');
   const [month, setMonth] = useState('');
@@ -59,10 +66,15 @@ export function DatePickersDemo() {
         </View>
         <Divider spacing="none" />
         <View style={styles.sectionBlock}>
-          <ThemedText type="smallBold">DateRangePicker</ThemedText>
+          <ThemedText type="smallBold">
+            {`DateRangePicker${preset ? ` (preset: ${preset})` : ''}`}
+          </ThemedText>
           <DateRangePicker
             value={range}
-            onChange={setRange}
+            onChange={handleRangeChange}
+            presets={RELATIVE_RANGE_PRESETS}
+            preset={preset}
+            withTime
             numberOfMonths={1}
             locale={locale}
           />
@@ -93,6 +105,7 @@ export function DatePickersDemo() {
           value={time}
           onChange={setTime}
           minuteStep={15}
+          required
           use12Hours={english}
           locale={locale}
         />

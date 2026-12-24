@@ -10,10 +10,6 @@ export function createStyles(theme: AppTheme) {
     disabled: {
       opacity: 0.5,
     },
-    label: {
-      ...theme.typography.smallBold,
-      color: theme.colors.text,
-    },
     columns: {
       flexDirection: 'row',
       gap: theme.spacing.sm,
@@ -39,7 +35,7 @@ export function createStyles(theme: AppTheme) {
       backgroundColor: theme.colors.surfaceSubtle,
     },
     cellActive: {
-      backgroundColor: theme.colors.accent,
+      backgroundColor: theme.colors.primarySolid,
     },
     cellText: {
       ...theme.typography.default,
@@ -47,7 +43,7 @@ export function createStyles(theme: AppTheme) {
       fontVariant: ['tabular-nums'],
     },
     cellTextActive: {
-      color: theme.colors.accentText,
+      color: theme.colors.primaryOnSolid,
       fontWeight: '600',
     },
     helper: {

@@ -217,7 +217,7 @@ export default function TasksScreen() {
                 rightSlot={
                   <Badge
                     label={todo.completed ? 'Done' : 'Pending'}
-                    tone={todo.completed ? 'success' : 'neutral'}
+                    variant={todo.completed ? 'success' : 'neutral'}
                   />
                 }
               />
@@ -295,6 +295,49 @@ const mesh = createPeerMesh({
   onDataMessage: (peerId, label, data) => console.log(peerId, label, data),
 });
 ```
+
+## Charts and live trip maps (`/charts` and `/geo`)
+
+Cartesian charts (`AreaChart`, `BarChart`, `LineChart`) support `xAxisFormatter`,
+`tooltipLabelFormatter`, `referenceLines` (extending the Y domain) and `seriesStyle`
+(`dashed`, `strokeWidth`). All five charts (`Area`, `Bar`, `Line`, `Pie`, `Radar`) accept
+`loading` and `emptyState` without mounting `<Svg>`:
+
+```tsx
+import { LineChart } from 'tempest-react-native-sdk/charts';
+
+<LineChart
+  data={metrics}
+  index="ts"
+  categories={['p50', 'p95']}
+  xAxisFormatter={(raw) => new Date(Number(raw)).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+  referenceLines={[{ y: 250, label: 'SLA 250 ms' }]}
+  seriesStyle={{ p95: { dashed: true, strokeWidth: 2 } }}
+  loading={isLoading}
+/>
+```
+
+For live tracking, use `LiveRouteMap` and `LiveRouteMapLegend` from `/geo`:
+
+```tsx
+import { LiveRouteMap, LiveRouteMapLegend } from 'tempest-react-native-sdk/geo';
+
+<LiveRouteMap
+  route={route}
+  trail={trail}
+  markers={markers}
+  vehicle={{ position, heading, label: 'Bus 42' }}
+  follow
+  etaLabel="Estimated arrival in 6 minutes"
+/>
+<LiveRouteMapLegend />
+```
+
+!!! tip "Dragging and follow mode"
+    Dragging the map while `follow` is active pauses auto-panning and shows the
+    **Recenter** button. Inside a vertical `ScrollView`, pass `panEnabled={false}` so
+    dragging does not fight scrolling. When `roads` is provided, both vehicle and trail
+    snap to the road graph offline via HMM matching.
 
 ## Recap
 

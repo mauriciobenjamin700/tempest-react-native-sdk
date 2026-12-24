@@ -2,15 +2,15 @@ import { useState } from 'react';
 import { Image, View } from 'react-native';
 
 import { useStyles } from 'tempest-react-native-sdk';
-import { CameraPreview, type CameraBarcodeResult } from 'tempest-react-native-sdk/camera';
 import { useCamera } from 'tempest-react-native-sdk/hooks';
-import { Badge, type BadgeTone, Button, Divider, ThemedText } from 'tempest-react-native-sdk/ui';
+import { Badge, type BadgeVariant, Button, Divider, ThemedText } from 'tempest-react-native-sdk/ui';
 
 import { findShowcaseItem } from '../../../data/registry';
 import { PlaygroundFrame } from '../../PlaygroundFrame';
+import { LivePreviewPanel } from './LivePreviewPanel';
 import { createStyles } from './styles.module';
 
-const STATUS_TONE: Record<string, BadgeTone> = {
+const STATUS_TONE: Record<string, BadgeVariant> = {
   granted: 'success',
   denied: 'warning',
   blocked: 'danger',
@@ -22,7 +22,6 @@ const ITEM = findShowcaseItem('camera')!;
 export function CameraDemo() {
   const camera = useCamera();
   const [previewOpen, setPreviewOpen] = useState(false);
-  const [lastBarcode, setLastBarcode] = useState<CameraBarcodeResult | null>(null);
   const styles = useStyles(createStyles);
 
   const controls = (
@@ -54,11 +53,11 @@ export function CameraDemo() {
         <View style={styles.statusRow}>
           <Badge
             label={`Permissão: ${camera.status}`}
-            tone={STATUS_TONE[camera.status] ?? 'neutral'}
+            variant={STATUS_TONE[camera.status] ?? 'neutral'}
           />
           <Badge
             label={camera.isAvailable ? 'Adapter disponível' : 'Adapter indisponível'}
-            tone={camera.isAvailable ? 'accent' : 'neutral'}
+            variant={camera.isAvailable ? 'primary' : 'neutral'}
           />
         </View>
 
@@ -109,26 +108,7 @@ export function CameraDemo() {
         {previewOpen ? (
           <>
             <Divider spacing="none" />
-            <CameraPreview
-              active={previewOpen}
-              enableBarcodeScanner
-              onBarcodeScanned={setLastBarcode}
-              style={styles.previewFrame}
-              overlay={
-                <View style={styles.qrOverlay}>
-                  <View style={styles.qrReticle} />
-                  <View style={styles.qrHintPill}>
-                    <ThemedText type="caption">Aponte para um QR Code</ThemedText>
-                  </View>
-                </View>
-              }
-            />
-            {lastBarcode ? (
-              <Badge
-                label={`QR (${lastBarcode.type}): ${lastBarcode.data}`}
-                tone="success"
-              />
-            ) : null}
+            <LivePreviewPanel />
           </>
         ) : null}
       </View>

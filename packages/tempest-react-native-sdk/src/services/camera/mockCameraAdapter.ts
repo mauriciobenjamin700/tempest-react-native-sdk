@@ -1,3 +1,4 @@
+import { CameraCaptureError } from './errors';
 import type {
   CameraAdapter,
   CameraCaptureOptions,
@@ -14,6 +15,19 @@ const DEFAULT_MOCK_MEDIA: CapturedMedia = {
   fileSize: 245760,
 };
 
+/**
+ * An in-memory {@link CameraAdapter} for tests, Storybook-like screens and
+ * simulators without a camera. `requestPermission` grants unless the status
+ * is `blocked` (or the camera is unavailable, which answers `denied`); the
+ * first capture also grants an `undetermined` status; `openSettings` does
+ * nothing. `pickFromLibrary` ignores permission and availability.
+ *
+ * @param config - Availability, starting permission, returned media and a one-shot cancel.
+ * @returns The adapter.
+ *
+ * @example
+ * const camera = useCamera(createMockCameraAdapter({ initialStatus: 'granted' }));
+ */
 export function createMockCameraAdapter(
   config?: MockCameraAdapterConfig
 ): CameraAdapter {
@@ -58,7 +72,7 @@ export function createMockCameraAdapter(
       options?: CameraCaptureOptions
     ): Promise<CapturedMedia | null> {
       if (!available) {
-        throw new Error('Camera is not available on this device.');
+        throw new CameraCaptureError('unavailable', 'Camera is not available on this device.');
       }
 
       if (status === 'undetermined') {
@@ -66,11 +80,12 @@ export function createMockCameraAdapter(
       }
 
       if (status !== 'granted') {
-        throw new Error(
-          status === 'blocked'
-            ? 'Camera permission is blocked. Open settings to enable access.'
-            : 'Camera permission was denied.'
-        );
+        throw status === 'blocked'
+          ? new CameraCaptureError(
+              'permission-blocked',
+              'Camera permission is blocked. Open settings to enable access.'
+            )
+          : new CameraCaptureError('permission', 'Camera permission was denied.');
       }
 
       if (shouldCancelNext) {

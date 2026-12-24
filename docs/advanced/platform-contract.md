@@ -16,7 +16,10 @@ promessa. 🤝
 
 Um componente ou função de plataforma usado na plataforma errada **lança um `Error` claro
 em desenvolvimento** (`__DEV__`) e **renderiza `null` (ou não faz nada) em produção**. Em
-dev você descobre o erro na hora; em produção o app não cai.
+dev você descobre o erro na hora; em produção o app não cai. Três exceções, feitas para
+código compartilhado, não fazem nada fora da plataforma também em dev: `triggerHaptic`
+(`/ios`), `useMaterialYouThemeOverrides` (`/android`, devolve `undefined`) e
+`useMaterialYouColors` (`/android`, devolve `{ colors: null, isDynamic: false }`).
 
 Guarde a chamada com `Platform.OS`:
 

@@ -26,7 +26,11 @@ export interface TicketEventStreamClient {
  * `baseURL` is accepted to build the stream URL when the client lacks one.
  */
 export interface TicketEventStreamSource {
-  /** Authenticated client the ticket is requested through (e.g. `createHttpClient(...)`). */
+  /**
+   * Authenticated client the ticket is requested through: the `api` of
+   * `createApiClient` (`/http`) or of `createTempestAuth` (`/auth`), or a
+   * `createHttpClient` (`/utils`).
+   */
   client: TicketEventStreamClient;
   /** Base URL used to build the stream URL when `client.url` is absent. */
   baseURL?: string;
@@ -43,17 +47,34 @@ export type CreateTicketEventStreamOptions<T> = TicketEventStreamSource &
 const RETRIABLE_STATUSES: ReadonlySet<number> = new Set([0, 408, 425, 429]);
 
 /**
+ * Raised when `POST <prefix>/ticket` answers without a usable `ticket`. Kept a
+ * `TypeError` for compatibility, but told apart from the raw `TypeError`
+ * `fetch` throws on a network failure: a malformed answer is a backend
+ * contract problem no backoff fixes.
+ */
+class TicketResponseError extends TypeError {
+  override name = 'TicketResponseError';
+}
+
+/**
  * Whether a failure to obtain a ticket is worth another attempt: a network
  * failure, a timeout, `408`, `425`, `429` or a `5xx`. A `401` or `403` is a
  * session decision no backoff fixes.
  *
- * Reads the native `HttpError` shape (`status`, `isNetworkError`,
- * `isTimeoutError`) instead of the web SDK `ApiError`.
+ * Reads `status` (set by `TempestApiError` from `createApiClient` and by the
+ * `HttpError` of `createHttpClient`) plus the `HttpError` flags
+ * `isNetworkError`/`isTimeoutError`. A raw `TypeError` also counts as a
+ * network failure: `createApiClient` rethrows the original `fetch` error
+ * (`TypeError: Network request failed`), the same classification the
+ * `createHttpClient` transport applies. A ticket response without
+ * a `ticket` string is the exception and stops the stream.
  *
  * @param error - What the ticket request threw.
  * @returns Whether to schedule a reconnect.
  */
 export function isRetriableTicketError(error: unknown): boolean {
+  if (error instanceof TicketResponseError) return false;
+  if (error instanceof TypeError) return true;
   if (typeof error !== 'object' || error === null) return false;
   const { status, isNetworkError, isTimeoutError } = error as {
     status?: unknown;
@@ -78,7 +99,7 @@ export function ticketStreamUrl(source: TicketEventStreamSource): () => Promise<
   return async () => {
     const response = await client.post<SseTicketResponse>(`${prefix}/ticket`);
     if (typeof response?.ticket !== 'string' || response.ticket === '') {
-      throw new TypeError(
+      throw new TicketResponseError(
         `createTicketEventStream: POST ${prefix}/ticket returned no "ticket" string.`
       );
     }
@@ -96,7 +117,8 @@ export function ticketStreamUrl(source: TicketEventStreamSource): () => Promise<
  *
  * Platform divergence: the web SDK follows the session of a
  * `createTempestAuth` client automatically; the native port binds only
- * through `sessionKey`, because that auth preset is not ported here.
+ * through `sessionKey` — pass `auth.sessionKey` from the native
+ * `createTempestAuth`, or any function returning the signed-in user's id.
  *
  * @param options - Ticket source plus every `createEventStream` option.
  * @returns The stream controller.

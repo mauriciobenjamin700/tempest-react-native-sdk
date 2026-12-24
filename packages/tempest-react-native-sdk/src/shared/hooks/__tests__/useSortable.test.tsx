@@ -4,6 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 
 import { moveItem } from '../sortableGeometry';
 import { useSortable } from '../useSortable';
+import { withLocale } from '../../components/ui/__testUtils__/i18n';
 
 const ROW = 40;
 const EMPTY_TOP = 500;
@@ -373,5 +374,29 @@ describe('useSortable — groups', () => {
     onReorder.mockClear();
     await drag('A-0', 0, 100, 2 * ROW);
     expect(onReorder).not.toHaveBeenCalled();
+  });
+});
+
+describe('useSortable i18n', () => {
+  function Hint({ locale, roleDescription }: { locale?: string; roleDescription?: string }) {
+    const sortable = useSortable({ itemCount: 1, onReorder: () => undefined, locale, roleDescription });
+    return <View testID="item" {...sortable.getItemProps(0)} />;
+  }
+  const hint = () => screen.getByTestId('item').props.accessibilityHint;
+
+  it('stays English with no provider and no locale, as in the web SDK', async () => {
+    await render(<Hint />);
+    expect(hint()).toBe('Sortable item');
+  });
+
+  it('follows the provider, the catalog, the locale option and the explicit hint', async () => {
+    await render(withLocale('pt-BR', <Hint />));
+    expect(hint()).toBe('Item reordenável');
+    await render(withLocale('es', <Hint />, { es: { 'tempest.sortable.roleDescription': 'Elemento ordenable' } }));
+    expect(hint()).toBe('Elemento ordenable');
+    await render(withLocale('pt-BR', <Hint locale="en" />));
+    expect(hint()).toBe('Sortable item');
+    await render(withLocale('en', <Hint roleDescription="Arraste" />));
+    expect(hint()).toBe('Arraste');
   });
 });

@@ -54,10 +54,10 @@ describe('App shell components', () => {
       expect(getByText('custom')).toBeTruthy();
       expect(queryByRole('button')).toBeNull();
       expect(StyleSheet.flatten(getByTestId('bar').props.style).backgroundColor).toBe(
-        lightTheme.colors.accent
+        lightTheme.colors.primarySolid
       );
       expect(StyleSheet.flatten(getByText('Início').props.style).color).toBe(
-        lightTheme.colors.accentText
+        lightTheme.colors.primaryOnSolid
       );
     });
 

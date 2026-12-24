@@ -22,7 +22,7 @@ export type AvatarGroupProps = {
   items: AvatarGroupItem[];
   /** How many avatars to show before collapsing into `+N`. Default `4`. */
   max?: number;
-  /** Avatar size. Default `'md'`. Limited to the native `Avatar` sizes (`sm`, `md`, `lg`). */
+  /** Avatar size (`xs` … `xl`). Default `'md'`. */
   size?: AvatarSize;
   /** Accessible name of the group, e.g. `'Participantes'`. */
   label?: string;
@@ -48,8 +48,8 @@ const defaultOverflowLabel = (count: number) => `Mais ${count}`;
  * instead of unrelated images; the `+N` chip carries the remaining count so
  * the total is never hidden.
  *
- * Divergences from the web SDK: `className` becomes `style`; sizes are the
- * native `Avatar` sizes (`sm | md | lg`, no `xs | xl`); the overflow label is
+ * Divergences from the web SDK: `className` becomes `style`; the `md`
+ * and `lg` diameters are the native `Avatar` ones (44/64); the overflow label is
  * a prop (`overflowLabel`) instead of an i18n catalog key.
  *
  * @example
@@ -77,7 +77,7 @@ export function AvatarGroup({
         <View
           key={`${item.name}-${index}`}
           style={[styles.slot, index > 0 && styles[`overlap_${size}`]]}>
-          <Avatar uri={item.src} name={item.name} size={size} />
+          <Avatar src={item.src} name={item.name} size={size} />
         </View>
       ))}
       {overflow > 0 ? (

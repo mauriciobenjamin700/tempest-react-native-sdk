@@ -3,15 +3,17 @@ import { Pressable, ScrollView, Text, View, type ViewProps } from 'react-native'
 
 import { useStyles } from '../../../hooks/useStyles';
 import { renderTextChildren } from '../../../utils/renderTextChildren';
+import { NAVIGATION_RAIL_MESSAGES } from '../../../../services/i18n/messages/navigationRail';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { navItemLabel } from '../internal/navItemLabel';
 import { themedTextWrap } from '../internal/themedTextWrap';
 import { createStyles } from './styles.module';
 
-/** One destination of a {@link NavigationRail}. Same shape as the web SDK. */
-export type NavigationRailItem = {
+/** One destination of a {@link NavigationRail}. Same shape as the web SDK; `K` narrows `key`. */
+export type NavigationRailItem<K extends string = string> = {
   /** Unique identifier, used as key and for value matching. */
-  key: string;
+  key: K;
   /** Visible label. */
   label: ReactNode;
   /** Icon rendered above the label. */
@@ -28,26 +30,31 @@ export type NavigationRailLabelVisibility = 'all' | 'selected' | 'none';
  * Props of {@link NavigationRail}. Same as the web SDK.
  *
  * Platform divergences: `className` becomes `style`; the landmark name is
- * `accessibilityLabel` (default the PT-BR "Navegação lateral", no i18n
- * catalog on native); the active item sets `aria-current="page"` for web
+ * `accessibilityLabel` (default `tempest.navigationRail.label`), and `locale`
+ * is a native addition; the active item sets `aria-current="page"` for web
  * alongside `accessibilityState.selected` for native. Icons do not inherit a
  * color as in CSS: tint them yourself for the active state. Plain-string
  * `header`, `footer` and `icon` (an emoji) are wrapped in the theme's body text.
  */
-export type NavigationRailProps = Omit<ViewProps, 'children'> & {
-  items: NavigationRailItem[];
+export type NavigationRailProps<K extends string = string> = Omit<ViewProps, 'children'> & {
+  items: NavigationRailItem<K>[];
+  /** Key of the active item; a plain string, so `activeNavKey(pathname, keys)` fits. */
   value: string;
-  onChange: (key: string) => void;
+  /** Receives the pressed item's `key`, typed `K` (inferred from `items`). */
+  onChange: (key: K) => void;
   header?: ReactNode;
   footer?: ReactNode;
   labelVisibility?: NavigationRailLabelVisibility;
+  /** Language of the built-in labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
 };
 
 /**
  * Vertical, compact navigation column for tablet and desktop windows: each
  * item stacks an icon over its label, the active one is tinted with the
  * accent. `labelVisibility="selected"` shows only the active label, `"none"`
- * gives an icon-only rail (the label is still the accessible name).
+ * gives an icon-only rail (the label is still the accessible name). Keys are
+ * generic (`K`): literal keys (or Expo Router typed routes) flow to `onChange`.
  *
  * @example
  * <NavigationRail
@@ -56,25 +63,27 @@ export type NavigationRailProps = Omit<ViewProps, 'children'> & {
  *   onChange={setTab}
  * />
  */
-export function NavigationRail({
+export function NavigationRail<K extends string = string>({
   items,
   value,
   onChange,
   header,
   footer,
   labelVisibility = 'all',
-  accessibilityLabel = 'Navegação lateral',
+  accessibilityLabel,
+  locale,
   style,
   ...props
-}: NavigationRailProps) {
+}: NavigationRailProps<K>) {
   const styles = useStyles(createStyles);
+  const text = useTempestText(NAVIGATION_RAIL_MESSAGES, locale);
   const headerNode = renderTextChildren(header, themedTextWrap);
   const footerNode = renderTextChildren(footer, themedTextWrap);
 
   return (
     <View
       role="navigation"
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={accessibilityLabel ?? text.t('tempest.navigationRail.label')}
       style={[styles.rail, style]}
       {...props}>
       {headerNode != null ? <View style={styles.header}>{headerNode}</View> : null}

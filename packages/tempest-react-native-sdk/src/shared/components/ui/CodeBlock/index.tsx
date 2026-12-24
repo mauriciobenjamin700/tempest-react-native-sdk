@@ -3,6 +3,8 @@ import { ScrollView, type StyleProp, Text, View, type ViewStyle } from 'react-na
 
 import { useStyles } from '../../../hooks/useStyles';
 import { renderTextChildren } from '../../../utils/renderTextChildren';
+import { CODE_BLOCK_MESSAGES } from '../../../../services/i18n/messages/codeBlock';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { CopyButton } from '../CopyButton';
 import { CodeLines } from './CodeLines';
@@ -11,12 +13,6 @@ import { type CodeLanguage, resolveLanguage, type Token, type TokenKind, tokeniz
 
 export type { CodeLanguage, Token, TokenKind };
 
-/** Accessible names of the code region, per locale (web SDK table). */
-const STRINGS = {
-  'pt-BR': { file: 'Código: {filename}', block: 'Bloco de código', blockIn: 'Bloco de código em {language}' },
-  en: { file: 'Code: {filename}', block: 'Code block', blockIn: '{language} code block' },
-} as const;
-
 /**
  * Props of {@link CodeBlock}. Same as the web SDK (`code`, `language`,
  * `filename`, `showLineNumbers`, `highlightLines`, `copyable`, `maxHeight`,
@@ -24,8 +20,11 @@ const STRINGS = {
  *
  * Platform divergences: `className`/HTML attributes become `style`;
  * `maxHeight` takes a number or a percentage (React Native has no other CSS
- * length); with no `I18nProvider`, `locale` defaults to the web no-provider
- * behaviour (Portuguese region name, "Copy" button) unless pinned.
+ * length). The region name reads `tempest.codeBlock.*` and the copy button
+ * `tempest.copyButton.*`, both in the `locale` (default: the `I18nProvider`
+ * locale, else `"pt-BR"`). The web SDK without an `I18nProvider` mixes a
+ * Portuguese region name with an English "Copy" button; here one locale
+ * drives both.
  */
 export type CodeBlockProps = {
   /** The source to display. Leading and trailing blank lines are trimmed. */
@@ -46,8 +45,8 @@ export type CodeBlockProps = {
   wrap?: boolean;
   /** Accessible name for the code region. Defaults to naming the language or the filename. */
   label?: string;
-  /** Language of the copy button and the region name. */
-  locale?: 'pt-BR' | 'en';
+  /** Language of the copy button and the region name. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -80,14 +79,14 @@ export function CodeBlock({
   const lines = tokenizeLines(trimmed, language);
   const resolved = resolveLanguage(language);
   const marked = new Set(highlightLines ?? []);
-  const strings = STRINGS[locale ?? 'pt-BR'];
+  const text = useTempestText(CODE_BLOCK_MESSAGES, locale);
   const name =
     label ??
     (filename && typeof filename === 'string'
-      ? strings.file.replace('{filename}', filename)
+      ? text.t('tempest.codeBlock.file', { filename })
       : resolved === 'plain'
-        ? strings.block
-        : strings.blockIn.replace('{language}', resolved));
+        ? text.t('tempest.codeBlock.block')
+        : text.t('tempest.codeBlock.blockIn', { language: resolved }));
   const hasHeader = Boolean(filename) || copyable;
   const body = <CodeLines lines={lines} showLineNumbers={showLineNumbers} marked={marked} wrap={wrap} />;
 

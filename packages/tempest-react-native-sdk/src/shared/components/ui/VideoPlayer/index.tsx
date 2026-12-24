@@ -1,10 +1,11 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Image, type StyleProp, View, type ViewProps, type ViewStyle } from 'react-native';
 
+import type { TempestLocale } from '../../../../services/i18n/tempestLocale';
 import { requireExpoVideo } from '../../../../services/media/expoModules';
 import { useStyles } from '../../../hooks/useStyles';
 
-import type { MediaLocale } from '../internal/mediaLocale';
+import type { VideoPlayerLabels } from '../internal/mediaLabels';
 import { useControllableState } from '../internal/useControllableState';
 import { DEFAULT_PLAYBACK_RATES, nextRate } from './strings';
 import { createStyles } from './styles.module';
@@ -12,6 +13,7 @@ import { applyVideoSettings, seekVideo, useVideoState } from './useVideoState';
 import { VideoControls } from './VideoControls';
 
 export { DEFAULT_PLAYBACK_RATES };
+export type { VideoPlayerLabels };
 
 /**
  * Props of {@link VideoPlayer}. Mirrors the web SDK `VideoPlayerProps`.
@@ -51,8 +53,10 @@ export type VideoPlayerProps = Omit<ViewProps, 'style' | 'children'> & {
   loop?: boolean;
   /** Start muted. Initial value only; later changes are ignored. Default `false`. */
   muted?: boolean;
-  /** Locale of the labels. Default `"pt-BR"`. */
-  locale?: MediaLocale;
+  /** Language of the labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
+  /** Overrides for the labels; they win over the catalog. */
+  labels?: Partial<VideoPlayerLabels>;
   /** Rendered at the end of the control row. Text is wrapped in `Text`. */
   actions?: ReactNode;
   /** Fired when playback reaches the end. */
@@ -84,7 +88,8 @@ export function VideoPlayer({
   autoPlay = false,
   loop = false,
   muted: mutedProp = false,
-  locale = 'pt-BR',
+  locale,
+  labels,
   actions,
   onEnded,
   onError,
@@ -122,6 +127,7 @@ export function VideoPlayer({
       </View>
       <VideoControls
         locale={locale}
+        labels={labels}
         playing={state.playing}
         muted={muted}
         currentMs={state.currentMs}

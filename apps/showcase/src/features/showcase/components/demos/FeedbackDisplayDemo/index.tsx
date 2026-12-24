@@ -25,7 +25,8 @@ const PROGRESS_BY_TONE = {
   success: 'success',
   warning: 'warning',
   danger: 'danger',
-} as const;
+  error: 'error',
+} as const satisfies Record<BannerVariant, string>;
 
 export function FeedbackDisplayDemo() {
   const styles = useStyles(createStyles);

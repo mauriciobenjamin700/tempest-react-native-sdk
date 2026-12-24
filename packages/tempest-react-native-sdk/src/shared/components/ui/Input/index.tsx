@@ -1,11 +1,5 @@
-import { type ComponentRef, type ReactNode, type Ref, useState } from 'react';
-import {
-  type StyleProp,
-  TextInput,
-  type TextInputProps,
-  View,
-  type ViewStyle,
-} from 'react-native';
+import { useState } from 'react';
+import { TextInput, View } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
 import { useTheme } from '../../../hooks/useTheme';
@@ -13,55 +7,18 @@ import { useTheme } from '../../../hooks/useTheme';
 import { Label } from '../Label';
 import { ThemedText } from '../ThemedText';
 import { createStyles } from './styles.module';
+import type { InputProps } from './types';
 
-/** Visual size of {@link Input} — drives height, padding and font size. */
-export type InputSize = 'sm' | 'md' | 'lg';
-
-/**
- * Props for {@link Input}.
- *
- * Same names as the web SDK `InputProps` (`label`, `helperText`, `error`,
- * `required`, `leftIcon`, `rightIcon`, `size`, `ref`), with these platform
- * divergences:
- * - `wrapperClassName` → `containerStyle`; `className` → `style`.
- * - `onChange(event)` → `onChangeText(value)` (the `TextInput` contract).
- * - `ref` (a React 19 prop) targets the inner `TextInput`, like the web
- *   `forwardRef` to `<input>`, so `ref.current.focus()` works.
- *
- * `hint`, `leftSlot` and `rightSlot` are the original native names and keep
- * working as deprecated aliases; when both names are set the web name wins.
- */
-export type InputProps = TextInputProps & {
-  /** Label rendered above the field. */
-  label?: string;
-  /** Helper text below the field — replaced by `error` when set. */
-  helperText?: string;
-  /** @deprecated Use `helperText` (web SDK name). */
-  hint?: string;
-  /** Error message. Turns the border red and replaces the helper text. */
-  error?: string;
-  /** Appends a required asterisk to the label. */
-  required?: boolean;
-  /** Adornment rendered before the text, inside the field border. */
-  leftIcon?: ReactNode;
-  /** Adornment rendered after the text, inside the field border. */
-  rightIcon?: ReactNode;
-  /** @deprecated Use `leftIcon` (web SDK name). */
-  leftSlot?: ReactNode;
-  /** @deprecated Use `rightIcon` (web SDK name). */
-  rightSlot?: ReactNode;
-  /** Visual size. Default `'md'`. */
-  size?: InputSize;
-  /** Style of the outer wrapper (web `wrapperClassName`). */
-  containerStyle?: StyleProp<ViewStyle>;
-  /** Ref to the inner `TextInput`. */
-  ref?: Ref<ComponentRef<typeof TextInput>>;
-};
+export type { InputProps, InputSize } from './types';
 
 /**
  * Labelled single-line text input with helper/error text and optional
  * adornment icons. Works controlled (`value` + `onChangeText`) or
  * uncontrolled (`defaultValue`), exactly like the underlying `TextInput`.
+ *
+ * Accessibility: the field is named by `label` and hinted by `error` (else
+ * the helper text), as `Textarea` and `PasswordInput` do; explicit
+ * `accessibilityLabel` / `accessibilityHint` win.
  *
  * @example
  * <Input label="E-mail" helperText="Use seu e-mail corporativo" size="lg" />
@@ -79,7 +36,10 @@ export function Input({
   size = 'md',
   containerStyle,
   style,
+  disabled = false,
   editable = true,
+  accessibilityLabel,
+  accessibilityHint,
   onFocus,
   onBlur,
   ref,
@@ -88,7 +48,7 @@ export function Input({
   const [isFocused, setIsFocused] = useState(false);
   const theme = useTheme();
   const styles = useStyles(createStyles);
-  const isDisabled = editable === false;
+  const isDisabled = disabled || editable === false;
   const helper = helperText ?? hint;
 
   return (
@@ -114,7 +74,10 @@ export function Input({
         {leftIcon ?? leftSlot}
         <TextInput
           ref={ref}
-          editable={editable}
+          editable={!isDisabled}
+          accessibilityLabel={accessibilityLabel ?? label}
+          accessibilityHint={accessibilityHint ?? (error || helper)}
+          accessibilityState={{ disabled: isDisabled }}
           placeholderTextColor={theme.colors.textMuted}
           style={[styles.input, styles[`input_${size}`], style]}
           onFocus={(event) => {

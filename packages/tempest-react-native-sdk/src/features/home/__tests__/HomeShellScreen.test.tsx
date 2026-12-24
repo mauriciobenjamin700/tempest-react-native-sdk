@@ -4,6 +4,8 @@ import { Text } from 'react-native';
 import { TempestProvider } from '../../../core/providers/TempestProvider';
 import { createMemoryStorage } from '../../../storage/memoryStorage';
 
+import { withLocale } from '../../../shared/components/ui/__testUtils__/i18n';
+
 import { HomeShellScreen } from '../screens/HomeShellScreen';
 import { type HomeQuickAction } from '../types';
 
@@ -79,5 +81,46 @@ describe('HomeShellScreen', () => {
 
     await fireEvent.press(getByText('Fluxos'));
     expect(onOpenFlows).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('HomeShellScreen brand', () => {
+  test('shows no demo brand badge without appName', async () => {
+    const { getByText, queryByText } = await render(
+      <TempestProvider storage={createMemoryStorage()} defaultProfile={{ displayName: 'Ana' }}>
+        <HomeShellScreen />
+      </TempestProvider>
+    );
+    await waitFor(() => expect(getByText('Olá, Ana')).toBeTruthy());
+    expect(queryByText('Tempest SDK')).toBeNull();
+  });
+});
+
+describe('HomeShellScreen i18n', () => {
+  const home = (ui: React.ReactElement, locale?: string, messages = {}) => {
+    const tree = (
+      <TempestProvider storage={createMemoryStorage()} defaultProfile={{ displayName: 'Ana' }}>
+        {ui}
+      </TempestProvider>
+    );
+    return render(locale === undefined ? tree : withLocale(locale, tree, messages));
+  };
+
+  test('speaks pt-BR with no provider and English under an en provider', async () => {
+    const pt = await home(<HomeShellScreen quickActions={[{ id: 'a', title: 'A' }]} />);
+    await waitFor(() => expect(pt.getByText('Olá, Ana')).toBeTruthy());
+    expect(pt.getByText('Ações rápidas')).toBeTruthy();
+    const en = await home(<HomeShellScreen quickActions={[{ id: 'a', title: 'A' }]} />, 'en');
+    await waitFor(() => expect(en.getByText('Hi, Ana')).toBeTruthy());
+    expect(en.getByText('Quick actions')).toBeTruthy();
+  });
+
+  test('lets the catalog, the locale prop and the label props win in that order', async () => {
+    const es = await home(<HomeShellScreen />, 'es', { es: { 'tempest.homeShell.greeting': 'Hola, {name}' } });
+    await waitFor(() => expect(es.getByText('Hola, Ana')).toBeTruthy());
+    const prop = await home(<HomeShellScreen locale="en" />, 'pt-BR');
+    await waitFor(() => expect(prop.getByText('Hi, Ana')).toBeTruthy());
+    const label = await home(<HomeShellScreen greetingLabel="Hey {name}!" />, 'en');
+    await waitFor(() => expect(label.getByText('Hey Ana!')).toBeTruthy());
   });
 });

@@ -1,7 +1,7 @@
 import { G, Path, Rect } from 'react-native-svg';
 
 import { areaPath, cellValue, type ChartPoint, monotonePath } from '../geometry';
-import type { ChartData } from '../types';
+import type { ChartData, ChartSeriesStyle } from '../types';
 
 /** Everything a mark renderer needs to place its shapes. */
 export type MarkContext = {
@@ -12,6 +12,7 @@ export type MarkContext = {
   band: number;
   y: (value: number) => number;
   stack: boolean;
+  seriesStyle?: Record<string, ChartSeriesStyle>;
 };
 
 /**
@@ -90,11 +91,21 @@ export function Lines({ filled, ...ctx }: MarkContext & { filled: boolean }) {
   return (
     <G>
       {bounds.map((series, s) => {
+        const category = ctx.categories[s];
+        const style = ctx.seriesStyle?.[category];
         const color = ctx.palette[s % ctx.palette.length];
+        const strokeWidth = style?.strokeWidth ?? 2;
+        const dashArray = style?.dashed ? '4 4' : undefined;
         return runs(series, ctx).map((run, r) => (
           <G key={`${s}-${r}`}>
             {filled ? <Path d={areaPath(run.top, run.bottom)} fill={color} fillOpacity={0.3} /> : null}
-            <Path d={monotonePath(run.top)} stroke={color} strokeWidth={2} fill="none" />
+            <Path
+              d={monotonePath(run.top)}
+              stroke={color}
+              strokeWidth={strokeWidth}
+              strokeDasharray={dashArray}
+              fill="none"
+            />
           </G>
         ));
       })}

@@ -1,6 +1,13 @@
 export { QueryClientProvider, useQueryClient, type QueryClientProviderProps } from './client/context';
 export { hashKey, matchesKey, type QueryKey } from './client/hashKey';
 export { QueryClient } from './client/QueryClient';
+export {
+  focusManager,
+  onlineManager,
+  type FocusManager,
+  type ManagerEventSetup,
+  type OnlineManager,
+} from './client/managers';
 export type {
   DefaultOptions,
   FetchQueryOptions,
@@ -10,6 +17,7 @@ export type {
   QueryFunction,
   QueryFunctionContext,
   QueryState,
+  RefetchTrigger,
   RetryValue,
 } from './client/types';
 export {
@@ -31,6 +39,7 @@ export {
   type CursorParams,
   type OffsetPage,
   type OffsetParams,
+  type PageFetchContext,
 } from './pagination';
 export { QueryProvider, type QueryProviderProps } from './QueryProvider';
 export { shouldRetryQuery } from './retryPolicy';

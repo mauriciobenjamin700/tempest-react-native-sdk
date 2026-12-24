@@ -6,18 +6,20 @@ import {
   DEFAULT_BARCODE_FORMATS,
   toExpoBarcodeTypes,
 } from '../../../services/media/barcodeFormat';
+import { BARCODE_SCANNER_MESSAGES } from '../../../services/i18n/messages/barcodeScanner';
+import { formatMessage, type TempestLocale } from '../../../services/i18n/tempestLocale';
 import { type CameraBarcodeResult, CameraPreview } from '../CameraPreview';
 import { useStyles } from '../../hooks/useStyles';
 import { useTheme } from '../../hooks/useTheme';
 import { renderTextChildren } from '../../utils/renderTextChildren';
 
 import { MediaIcon } from '../ui/internal/MediaIcon';
-import type { MediaLocale } from '../ui/internal/mediaLocale';
+import type { BarcodeScannerLabels } from '../ui/internal/mediaLabels';
+import { useMediaLabels } from '../ui/internal/mediaLocale';
 import { type BarcodePoint, type BarcodeScanResult, toBarcodeScanResult } from './scanResult';
-import { BARCODE_SCANNER_STRINGS } from './strings';
 import { createStyles } from './styles.module';
 
-export type { BarcodeFormat, BarcodePoint, BarcodeScanResult };
+export type { BarcodeFormat, BarcodePoint, BarcodeScannerLabels, BarcodeScanResult };
 
 /**
  * Props of {@link BarcodeScanner}. Mirrors the web SDK `BarcodeScannerProps`.
@@ -43,8 +45,10 @@ export type BarcodeScannerProps = Omit<ViewProps, 'style' | 'children'> & {
   torch?: boolean;
   /** Viewport aspect ratio, `width / height`. Default `4 / 3`. */
   aspectRatio?: number;
-  /** Locale of the labels. Default `"pt-BR"`. */
-  locale?: MediaLocale;
+  /** Language of the labels, also handed to the inner `CameraPreview`. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
+  /** Overrides for the labels; they win over the catalog. */
+  labels?: Partial<BarcodeScannerLabels>;
   /** Under the viewport. Text is wrapped in `Text`. */
   footer?: ReactNode;
   /** Rendered instead of the camera when there is none (web without camera, simulator). */
@@ -72,7 +76,8 @@ export function BarcodeScanner({
   repeatDelayMs = 2500,
   torch = true,
   aspectRatio = 4 / 3,
-  locale = 'pt-BR',
+  locale,
+  labels,
   footer,
   unsupported,
   style,
@@ -80,7 +85,7 @@ export function BarcodeScanner({
 }: BarcodeScannerProps) {
   const styles = useStyles(createStyles);
   const theme = useTheme();
-  const strings = BARCODE_SCANNER_STRINGS[locale];
+  const strings = useMediaLabels<BarcodeScannerLabels>(BARCODE_SCANNER_MESSAGES, 'tempest.barcodeScanner.', locale, labels).labels;
   const [torchOn, setTorchOn] = useState(false);
   const [lastValue, setLastValue] = useState<string | null>(null);
   const lastRead = useRef<{ value: string; at: number } | null>(null);
@@ -110,7 +115,7 @@ export function BarcodeScanner({
         accessibilityState={{ checked: torchOn }}
         onPress={() => setTorchOn((value) => !value)}
         style={({ pressed }) => [styles.torch, torchOn && styles.torchOn, pressed && styles.pressed]}>
-        <MediaIcon name="torch" color={torchOn ? theme.colors.accentText : theme.colors.text} />
+        <MediaIcon name="torch" color={torchOn ? theme.colors.primaryOnSolid : theme.colors.text} />
       </Pressable>
     </View>
   ) : null;
@@ -118,7 +123,7 @@ export function BarcodeScanner({
   const status = paused
     ? strings.paused
     : lastValue !== null
-      ? strings.found.replace('{value}', lastValue)
+      ? formatMessage(strings.found, { value: lastValue })
       : strings.hint;
 
   return (
@@ -130,6 +135,7 @@ export function BarcodeScanner({
         enableTorch={torch && torchOn}
         overlay={overlay}
         fallback={unsupported}
+        locale={locale}
         style={[styles.viewport, { aspectRatio }]}
       />
       <Text role="status" accessibilityLiveRegion="polite" style={styles.status}>

@@ -27,6 +27,14 @@ export type ToastProviderProps = {
   defaultDuration?: number;
   /** Stack position on screen. Default `"top-right"`. */
   position?: ToastPosition;
+  /**
+   * Whether toasts draw the 4px colored left accent of their variant.
+   * Default `true`. Pass `false` for a plain card whose left border matches
+   * the other sides (1px, `colors.border`); a toast's own
+   * `showAccentBorder` option still wins. Native-only: the web SDK always
+   * draws the accent.
+   */
+  showAccentBorder?: boolean;
 };
 
 /**
@@ -64,6 +72,7 @@ export function ToastProvider({
   children,
   defaultDuration = 4000,
   position = 'top-right',
+  showAccentBorder = true,
 }: ToastProviderProps) {
   const [toasts, setToasts] = useState<ToastEntry[]>([]);
   const counter = useRef(0);
@@ -82,7 +91,7 @@ export function ToastProvider({
       const entry: ToastEntry = {
         ...options,
         id,
-        variant: options.variant ?? 'info',
+        variant: options.variant === 'danger' ? 'error' : (options.variant ?? 'info'),
         duration: options.duration ?? defaultDuration,
         align: options.align ?? 'start',
         revision: ++revision.current,
@@ -112,7 +121,12 @@ export function ToastProvider({
   return (
     <ToastContext.Provider value={api}>
       {children}
-      <ToastStack toasts={toasts} position={position} onDismiss={dismiss} />
+      <ToastStack
+        toasts={toasts}
+        position={position}
+        showAccentBorder={showAccentBorder}
+        onDismiss={dismiss}
+      />
     </ToastContext.Provider>
   );
 }

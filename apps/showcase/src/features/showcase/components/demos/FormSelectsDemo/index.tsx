@@ -80,6 +80,7 @@ export function FormSelectsDemo() {
         </View>
         <Combobox
           label="Cidade"
+          required
           options={CITIES}
           value={city}
           onChange={setCity}
@@ -89,6 +90,7 @@ export function FormSelectsDemo() {
         />
         <MultiSelect
           label="Cidades atendidas"
+          required
           options={CITIES}
           value={cities}
           onChange={setCities}

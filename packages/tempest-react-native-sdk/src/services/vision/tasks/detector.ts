@@ -6,6 +6,7 @@ import type { OrtTensor } from '../../onnx/types';
 
 import { type ModelSource, type OrtSessionOptions, OrtSession } from '../session';
 import { SpeedTimer } from '../timing';
+import { InferenceError, ModelLoadError } from '../exceptions';
 
 import { type ImageInput, loadImageSource } from '../image';
 import { detectionNumClasses, resolveInputSize } from '../graph';
@@ -37,7 +38,12 @@ export interface DetectorOptions extends OrtSessionOptions {
    * YOLOv8/v9/v10/v11/v12/v26.
    */
   readonly head?: DetectorHead;
-  /** Class label spec — see {@link resolveLabels}. Defaults to the COCO 80-class preset. */
+  /**
+   * Class label spec — see {@link resolveLabels}. Default: the names the
+   * export baked into the model metadata; without them, the COCO preset when
+   * the model has 80 classes (or the output shape does not say), else
+   * generated `class_<id>` names.
+   */
   readonly labels?: LabelSpec;
   /** Number of classes — used to validate the supplied labels. */
   readonly numClasses?: number;
@@ -128,7 +134,7 @@ export class Detector extends VisionTask {
    * while a loading indicator is still up moves that cost somewhere the user is
    * already waiting.
    *
-   * @param runs How many warm-up inferences to run.
+   * @param runs How many warm-up inferences to run. Default `1`.
    */
   async warmup(runs: number = 1): Promise<void> {
     const [tw, th] = this._inputSize;
@@ -138,11 +144,19 @@ export class Detector extends VisionTask {
     }
   }
 
-  /** Load the model and resolve labels. */
+  /**
+   * Load the model and resolve labels.
+   *
+   * @param model The model source — an `http(s)` URL (downloaded), a local
+   *   file path, or the bytes; see {@link ModelSource}.
+   * @param options Labels, thresholds, input size and session options.
+   * @throws {ModelLoadError} When `head` is not supported, the model cannot
+   *   be loaded, or `onnxruntime-react-native` is missing.
+   */
   static async create(model: ModelSource, options: DetectorOptions = {}): Promise<Detector> {
     const head: DetectorHead = options.head ?? 'yolo';
     if (head !== 'yolo') {
-      throw new Error(`Unsupported detector head '${head}'. Supported: 'yolo'.`);
+      throw new ModelLoadError(`Unsupported detector head '${head}'. Supported: 'yolo'.`);
     }
     const session = await OrtSession.create(model, options);
     const numClasses = options.numClasses ?? detectionNumClasses(session.outputShape) ?? undefined;
@@ -218,6 +232,8 @@ export class Detector extends VisionTask {
    *
    * The returned envelope carries a {@link Speed} breakdown in `speed`,
    * mirroring Ultralytics' `results[0].speed`.
+   *
+   * @throws {InferenceError} When the run fails or the graph has no readable output.
    */
   async predict(
     image: ImageInput,
@@ -239,11 +255,11 @@ export class Detector extends VisionTask {
 
     const firstOutputName = this._session.outputNames[0];
     if (firstOutputName === undefined) {
-      throw new Error('Detector model has no outputs.');
+      throw new InferenceError('Detector model has no outputs.');
     }
     const raw = outputs[firstOutputName];
     if (raw === undefined) {
-      throw new Error(`Detector model output ${firstOutputName} missing from run() result.`);
+      throw new InferenceError(`Detector model output ${firstOutputName} missing from run() result.`);
     }
 
     const threshold = options.confThreshold ?? this._confThreshold;

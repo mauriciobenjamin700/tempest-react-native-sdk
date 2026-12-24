@@ -1,5 +1,12 @@
-import * as Network from 'expo-network';
+import type * as ExpoNetwork from 'expo-network';
 import { Platform } from 'react-native';
+
+import { loadExpoNetwork } from '../utils/expoNetworkPeer';
+
+const WS_MISSING_NETWORK_WARNING =
+  '[ws] waitForOnline needs the optional peer expo-network (`npx expo install ' +
+  'expo-network`); without it the socket retries on its backoff schedule as if online. ' +
+  'Pass waitForOnline: false to silence this.';
 
 /** Live view of whether the device has a network, for the reconnect schedule. */
 export interface ConnectivityWatch {
@@ -7,6 +14,17 @@ export interface ConnectivityWatch {
   isOffline: () => boolean;
   /** Stop listening. */
   dispose: () => void;
+}
+
+/** Options of {@link watchConnectivity}. */
+export interface WatchConnectivityOptions {
+  /** Called on every online-to-offline transition. */
+  onOffline?: () => void;
+  /**
+   * Warning printed once, in a development build, when `expo-network` is not
+   * installed. Defaults to the `/ws` one.
+   */
+  missingPeerWarning?: string;
 }
 
 /**
@@ -22,19 +40,32 @@ export interface ConnectivityWatch {
  * finishes. On web the browser APIs are used, because expo-network reports
  * `type: UNKNOWN` (and so `isConnected: false`) for a connected browser.
  *
+ * Without `expo-network` installed the device is treated as always online:
+ * reconnects follow the backoff schedule alone, as with
+ * `waitForOnline: false`, and a development build warns once.
+ *
  * @param onOnline - Called on every offline-to-online transition.
+ * @param options - An offline callback and the missing-peer warning.
  * @returns The watch handle.
  */
-export function watchConnectivity(onOnline: () => void): ConnectivityWatch {
-  if (Platform.OS === 'web') return watchBrowser(onOnline);
+export function watchConnectivity(
+  onOnline: () => void,
+  options: WatchConnectivityOptions = {},
+): ConnectivityWatch {
+  const { onOffline, missingPeerWarning = WS_MISSING_NETWORK_WARNING } = options;
+  if (Platform.OS === 'web') return watchBrowser(onOnline, onOffline);
+  const Network = loadExpoNetwork(missingPeerWarning);
+  if (Network === null) return { isOffline: () => false, dispose: () => undefined };
   let offline = false;
   let disposed = false;
-  const apply = (state: Network.NetworkState): void => {
+  const apply = (state: ExpoNetwork.NetworkState): void => {
     if (disposed) return;
     const next = state.isConnected === false;
     const recovered = offline && !next;
+    const lost = !offline && next;
     offline = next;
     if (recovered) onOnline();
+    if (lost) onOffline?.();
   };
   const subscription = Network.addNetworkStateListener(apply);
   Network.getNetworkStateAsync().then(apply, () => undefined);
@@ -51,13 +82,19 @@ export function watchConnectivity(onOnline: () => void): ConnectivityWatch {
  * Browser flavour of {@link watchConnectivity}, used by react-native-web.
  *
  * @param onOnline - Called on the `online` event.
+ * @param onOffline - Called on the `offline` event.
  * @returns The watch handle.
  */
-function watchBrowser(onOnline: () => void): ConnectivityWatch {
+function watchBrowser(onOnline: () => void, onOffline?: () => void): ConnectivityWatch {
   const target = typeof window !== 'undefined' ? window : undefined;
+  const offline = (): void => onOffline?.();
   target?.addEventListener?.('online', onOnline);
+  target?.addEventListener?.('offline', offline);
   return {
     isOffline: () => typeof navigator !== 'undefined' && navigator.onLine === false,
-    dispose: () => target?.removeEventListener?.('online', onOnline),
+    dispose: () => {
+      target?.removeEventListener?.('online', onOnline);
+      target?.removeEventListener?.('offline', offline);
+    },
   };
 }

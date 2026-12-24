@@ -3,7 +3,7 @@ import { View } from 'react-native';
 
 import { useStyles } from 'tempest-react-native-sdk';
 import { Badge, Button, Input } from 'tempest-react-native-sdk/ui';
-import { formatCpf, formatPhoneBR, onlyDigits } from 'tempest-react-native-sdk/utils';
+import { formatCPF, formatPhoneBR, onlyDigits } from 'tempest-react-native-sdk/utils';
 
 import { findShowcaseItem } from '../../../data/registry';
 import { PlaygroundFrame } from '../../PlaygroundFrame';
@@ -12,7 +12,7 @@ import { createStyles } from './styles.module';
 const ITEM = findShowcaseItem('masks')!;
 
 export function MasksDemo() {
-  const [cpf, setCpf] = useState(formatCpf('12345678901'));
+  const [cpf, setCpf] = useState(formatCPF('12345678901'));
   const [phone, setPhone] = useState(formatPhoneBR('11987654321'));
   const styles = useStyles(createStyles);
 
@@ -23,7 +23,7 @@ export function MasksDemo() {
         variant="secondary"
         label="Preencher exemplos"
         onPress={() => {
-          setCpf(formatCpf('98765432100'));
+          setCpf(formatCPF('98765432100'));
           setPhone(formatPhoneBR('21999887766'));
         }}
       />
@@ -47,7 +47,7 @@ export function MasksDemo() {
           placeholder="000.000.000-00"
           keyboardType="numeric"
           value={cpf}
-          onChangeText={(text) => setCpf(formatCpf(text))}
+          onChangeText={(text) => setCpf(formatCPF(text))}
           helperText={`onlyDigits: ${onlyDigits(cpf) || '—'}`}
         />
 
@@ -61,8 +61,8 @@ export function MasksDemo() {
         />
 
         <View style={styles.metaRow}>
-          <Badge label={`CPF: ${onlyDigits(cpf).length}/11`} tone="accent" />
-          <Badge label={`Tel: ${onlyDigits(phone).length}/11`} tone="neutral" />
+          <Badge label={`CPF: ${onlyDigits(cpf).length}/11`} variant="primary" />
+          <Badge label={`Tel: ${onlyDigits(phone).length}/11`} variant="neutral" />
         </View>
       </View>
     </PlaygroundFrame>

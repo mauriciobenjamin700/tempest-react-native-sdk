@@ -1,3 +1,5 @@
+import { STORAGE_FULL_MESSAGES } from '../i18n/messages/storageFull';
+
 /** Error names a browser (react-native-web) gives a write refused for lack of space. */
 const QUOTA_ERROR_NAMES: readonly string[] = ['QuotaExceededError', 'NS_ERROR_DOM_QUOTA_REACHED'];
 
@@ -11,14 +13,19 @@ const QUOTA_MESSAGE_PATTERN = /SQLITE_FULL|disk is full|no space left|out ?of ?s
 /**
  * Thrown by `createOfflineSync(...).enqueue` when the device refuses to grow the
  * outbox for lack of space, so the app can say "storage is full, sync before
- * going on". The original error is kept in `cause`.
+ * going on". The original error is kept in `cause`. The message is pt-BR; to
+ * localize, show `t('tempest.storageFull.message')` (pt-BR and English in
+ * `TEMPEST_MESSAGES`) when `code === 'storageFull'`.
  */
 export class StorageFullError extends Error {
+  /** Stable code, a native addition: `tempest.storageFull.message` in the catalog. */
+  readonly code = 'storageFull' as const;
+
   /**
    * @param cause - The storage error.
    */
   constructor(cause: unknown) {
-    super('O armazenamento do dispositivo está cheio.', { cause });
+    super(STORAGE_FULL_MESSAGES['pt-BR']['tempest.storageFull.message'], { cause });
     this.name = 'StorageFullError';
   }
 }

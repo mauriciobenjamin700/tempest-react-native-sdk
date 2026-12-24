@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect } from 'react';
 import { Pressable, type PressableProps, type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '../../../shared/hooks/useStyles';
@@ -16,7 +16,8 @@ export type MaterialFloatingActionButtonVariant = 'primary' | 'surface';
  * Props of {@link MaterialFloatingActionButton}. Same fields as the web SDK
  * `FloatingActionButtonProps` (`icon`, `label`, `position`, `size`,
  * `variant`); `<button>` attributes become `PressableProps` (`onClick` →
- * `onPress`, `aria-label` → `accessibilityLabel`) and `className` → `style`.
+ * `onPress`; `aria-label` works as on the web, `accessibilityLabel` too) and
+ * `className` → `style`.
  */
 export type MaterialFloatingActionButtonProps = Omit<PressableProps, 'style' | 'children'> & {
   /** Icon rendered inside the FAB. Required. */
@@ -31,8 +32,8 @@ export type MaterialFloatingActionButtonProps = Omit<PressableProps, 'style' | '
    */
   size?: MaterialFloatingActionButtonSize;
   /**
-   * `primary` is the accent fill with `accentText` (Material 3 `primary` /
-   * `onPrimary`, the web `--tempest-primary` pair); `surface` is the surface
+   * `primary` is the `primarySolid` fill with `primaryOnSolid` (Material 3
+   * `primary` / `onPrimary`, the web `--tempest-primary` pair); `surface` is the surface
    * fill with `text`. Default `'primary'`.
    */
   variant?: MaterialFloatingActionButtonVariant;
@@ -48,6 +49,7 @@ function FabImpl({
   disabled = false,
   onPress,
   accessibilityLabel,
+  'aria-label': ariaLabel,
   style,
   ...rest
 }: MaterialFloatingActionButtonProps) {
@@ -55,13 +57,22 @@ function FabImpl({
   const theme = useTheme();
   const extended = label !== undefined;
   const primary = variant === 'primary';
+  const name = ariaLabel ?? accessibilityLabel ?? textOf(label);
+  useEffect(() => {
+    if (__DEV__ && !name) {
+      console.warn(
+        '[tempest-react-native-sdk] <MaterialFloatingActionButton> has no accessible name: ' +
+          'pass `aria-label` (or `accessibilityLabel`) to an icon-only FAB, or a text `label`.'
+      );
+    }
+  }, [name]);
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? textOf(label)}
+      accessibilityLabel={name}
       accessibilityState={{ disabled: Boolean(disabled) }}
-      android_ripple={{ color: primary ? theme.colors.accentText : theme.colors.accent, foreground: true }}
+      android_ripple={{ color: primary ? theme.colors.primaryOnSolid : theme.colors.accent, foreground: true }}
       disabled={disabled}
       onPress={disabled ? undefined : onPress}
       style={({ pressed }) => [
@@ -94,12 +105,16 @@ function FabImpl({
  *
  * Extended whenever `label` is not `undefined` (`label={null}` included), as
  * on the web. Only text `icon` values (string/number) are wrapped in `Text`
- * and receive `accentText` (`primary`) or `text` (`surface`); element icons are
+ * and receive `primaryOnSolid` (`primary`) or `text` (`surface`); element icons are
  * not recolored, so give them a contrasting color.
  *
  * Divergences: `position` places the FAB `absolute` inside its parent (React
  * Native has no `position: fixed`), so render it as a direct child of the
- * screen container. Give an icon-only FAB an `accessibilityLabel`.
+ * screen container.
+ *
+ * Accessible name: `aria-label`, else `accessibilityLabel`, else the text of
+ * `label`. An icon-only FAB with none of them warns in development, since a
+ * screen reader would announce only "button".
  *
  * Android-only: throws in development on other platforms and renders `null`
  * in production.

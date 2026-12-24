@@ -167,7 +167,7 @@ export default function TasksScreen() {
               rightSlot={
                 <Badge
                   label={todo.completed ? 'Feita' : 'Pendente'}
-                  tone={todo.completed ? 'success' : 'neutral'}
+                  variant={todo.completed ? 'success' : 'neutral'}
                 />
               }
             />
@@ -224,6 +224,42 @@ Como a mutação grava no cache, a tarefa nova já aparece na lista quando o mod
     `CPFInput`, `CNPJInput`, `CEPInput`, `PhoneInput` e `MoneyInput` aplicam máscara
     enquanto o usuário digita; `validateCPF`/`validateCNPJ` validam; `useViaCEP` busca o
     endereço pelo CEP. Todos funcionam como filhos do `FormField`.
+
+## Períodos relativos no `DateRangePicker`
+
+Para filtros de logs e métricas, passe `presets={RELATIVE_RANGE_PRESETS}` (`1h`, `24h`,
+`7d`, `30d`) e `withTime`. O `onChange` devolve `(range, { preset })` para você salvar o
+id na URL e recalcular as datas ao reabrir com `resolveDateRangePreset`:
+
+```tsx
+import { useState } from 'react';
+import {
+  type DateRange,
+  DateRangePicker,
+  RELATIVE_RANGE_PRESETS,
+  resolveDateRangePreset,
+} from 'tempest-react-native-sdk/ui';
+
+const [preset, setPreset] = useState<string | null>('24h');
+const [range, setRange] = useState<DateRange>(
+  () => resolveDateRangePreset(RELATIVE_RANGE_PRESETS, '24h') ?? { start: null, end: null },
+);
+
+<DateRangePicker
+  value={range}
+  presets={RELATIVE_RANGE_PRESETS}
+  preset={preset}
+  withTime
+  onChange={(next, detail) => {
+    setRange(next);
+    setPreset(detail.preset);
+  }}
+/>
+```
+
+!!! warning "Horário de verão"
+    `1h` e `24h` subtraem **duração** em milissegundos (sempre 24 h reais). `7d` e `30d`
+    subtraem **dias de calendário** no fuso local (às 10:00, "7 dias" começa às 10:00).
 
 !!! check "Funcionou?"
     Toque em **Nova tarefa**: o modal abre. Tente salvar vazio e veja a mensagem de erro

@@ -3,7 +3,9 @@ import { Pressable, type StyleProp, Text, type TextStyle } from 'react-native';
 import { useStyles } from '../../../hooks/useStyles';
 
 import { navigateAuthHref, vetAuthHref } from '../AuthForm/AuthLinks';
-import { AUTH_MESSAGES, type AuthLocale } from '../AuthForm/authMessages';
+import { AUTH_MESSAGES } from '../../../../services/i18n/messages/auth';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
+
 import { createStyles } from './styles.module';
 import type { AuthPageBackAction } from './types';
 
@@ -17,14 +19,15 @@ export function BackAction({
   textStyle,
 }: {
   back: string | AuthPageBackAction;
-  locale: AuthLocale;
+  locale: TempestLocale | undefined;
   textStyle: StyleProp<TextStyle>;
 }) {
   const styles = useStyles(createStyles);
+  const text = useTempestText(AUTH_MESSAGES, locale);
   const given: AuthPageBackAction = typeof back === 'string' ? { to: back } : back;
   const to = vetAuthHref(given.to);
   if (to === undefined && given.onClick === undefined) return null;
-  const label = given.label ?? AUTH_MESSAGES[locale].back;
+  const label = given.label ?? text.t('tempest.auth.back');
   return (
     <Pressable
       accessibilityRole={to !== undefined ? 'link' : 'button'}

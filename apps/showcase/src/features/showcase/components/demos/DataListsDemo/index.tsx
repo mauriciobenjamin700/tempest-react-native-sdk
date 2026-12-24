@@ -4,7 +4,9 @@ import { View } from 'react-native';
 import { useStyles } from 'tempest-react-native-sdk';
 import {
   DataList,
+  type DataListKey,
   DescriptionList,
+  formatCell,
   Masonry,
   SegmentedControl,
   ThemedText,
@@ -19,9 +21,9 @@ import { createStyles } from './styles.module';
 const ITEM = findShowcaseItem('data-lists')!;
 
 const ORDERS = [
-  { id: 'p1', label: 'Pedido #1042 · R$ 120,00' },
-  { id: 'p2', label: 'Pedido #1043 · R$ 89,90' },
-  { id: 'p3', label: 'Pedido #1044 · R$ 310,50' },
+  { id: 'p1', label: 'Pedido #1042 · R$ 120,00', latencyMs: 143, ratio: 0.992 },
+  { id: 'p2', label: 'Pedido #1043 · R$ 89,90', latencyMs: 4321, ratio: 0.875 },
+  { id: 'p3', label: 'Pedido #1044 · R$ 310,50', latencyMs: 180000, ratio: 0.941 },
 ];
 
 const LOGS = Array.from({ length: 5000 }, (_, index) => ({
@@ -43,6 +45,7 @@ export function DataListsDemo() {
   const styles = useStyles(createStyles);
   const [columns, setColumns] = useState('2');
   const [connector, setConnector] = useState('on');
+  const [expandedKeys, setExpandedKeys] = useState<DataListKey[]>(['p1']);
   const renderLog = useCallback(
     (log: { text: string }) => (
       <View style={styles.virtualRow}>
@@ -83,11 +86,25 @@ export function DataListsDemo() {
   return (
     <PlaygroundFrame item={ITEM} controls={controls}>
       <View style={styles.stack}>
+        <ThemedText type="caption" themeColor="textMuted">
+          DataList não controlada com formatCell
+        </ThemedText>
         <DataList
           items={ORDERS}
           keyExtractor={(order) => order.id}
           itemStyle={styles.row}
+          renderItem={(order) => `${order.label} · ${String(formatCell(order.latencyMs, 'duration-ms', 'pt-BR'))}`}
+          renderExpanded={(order) => <ThemedText type="small">{`Confiabilidade: ${String(formatCell(order.ratio, 'percent', 'pt-BR'))}`}</ThemedText>}
+        />
+        <ThemedText type="caption" themeColor="textMuted">DataList controlada</ThemedText>
+        <DataList
+          items={ORDERS}
+          keyExtractor={(order) => order.id}
+          expandedKeys={expandedKeys}
+          onExpandedChange={setExpandedKeys}
+          itemStyle={styles.row}
           renderItem={(order) => order.label}
+          renderExpanded={(order) => <ThemedText type="small">{`Latência: ${String(formatCell(order.latencyMs, 'duration-ms', 'pt-BR'))}`}</ThemedText>}
         />
         <View style={styles.virtualFrame}>
           <VirtualList
@@ -117,8 +134,10 @@ export function DataListsDemo() {
           connector={connector === 'on'}
           items={[
             { id: '1', title: 'Pedido criado', meta: '10:24' },
-            { id: '2', title: 'Pagamento aprovado', meta: '10:25', marker: 'success' },
-            { id: '3', title: 'Saiu para entrega', description: 'Previsão: 14h', meta: '11:00', marker: 'warning' },
+            { id: '2', title: 'Pagamento aprovado', meta: '10:25', marker: 'success', icon: '✓' },
+            { id: '3', title: 'Saiu para entrega', description: 'Previsão: 14h', meta: '11:00', marker: 'warning', icon: '!' },
+            { id: '4', title: 'Tentativa falhou', meta: '12:10', marker: 'danger', icon: '×' },
+            { id: '5', title: 'Arquivado', meta: '18:00', marker: 'neutral', icon: '·' },
           ]}
         />
       </View>

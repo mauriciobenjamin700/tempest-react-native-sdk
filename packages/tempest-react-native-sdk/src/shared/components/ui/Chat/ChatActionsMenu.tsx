@@ -1,19 +1,19 @@
-import type { ReactNode } from 'react';
-import { Modal, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
+import { ActivityModal } from '../internal/ActivityModal';
 import { useStyles } from '../../../hooks/useStyles';
 import { renderTextChildren, textOf } from '../../../utils/renderTextChildren';
 
+import type { ContextMenuItem } from '../ContextMenu/types';
 import { createStyles } from './styles.module';
 
 /**
- * One entry of a message's actions menu. Same shape as the web SDK
- * `ContextMenuItem`, which is not ported yet; named for the chat so it does not
- * clash with a future `ContextMenu` port.
+ * One entry of a message's actions menu: an alias of the `ContextMenuItem` of
+ * `/ui` (the web SDK shape), kept under the chat's name for source
+ * compatibility. The chat shows the list in its own bottom sheet, not in a
+ * `ContextMenu`.
  */
-export type ChatMessageAction =
-  | { label: ReactNode; onSelect?: () => void; disabled?: boolean; danger?: boolean }
-  | { separator: true };
+export type ChatMessageAction = ContextMenuItem;
 
 /**
  * Bottom action list for one message, shown in a transparent `Modal`. On
@@ -33,7 +33,7 @@ export function ChatActionsMenu({
 }) {
   const styles = useStyles(createStyles);
   return (
-    <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
+    <ActivityModal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
       <Pressable style={styles.menuBackdrop} onPress={onClose} accessibilityLabel={title}>
         <View style={styles.menu} role="menu" accessibilityLabel={title} onStartShouldSetResponder={() => true}>
           {items.map((item, index) => {
@@ -62,6 +62,6 @@ export function ChatActionsMenu({
           })}
         </View>
       </Pressable>
-    </Modal>
+    </ActivityModal>
   );
 }

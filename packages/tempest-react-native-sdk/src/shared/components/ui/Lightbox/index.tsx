@@ -1,49 +1,21 @@
-import { Modal, Platform, Pressable, type StyleProp, Text, View, type ViewStyle } from 'react-native';
+import { Platform, Pressable, Text, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
 import { useTheme } from '../../../hooks/useTheme';
+import { COMMON_MESSAGES } from '../../../../services/i18n/messages/common';
+import { LIGHTBOX_MESSAGES } from '../../../../services/i18n/messages/lightbox';
+import { useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { Image } from '../Image';
+import { ActivityModal } from '../internal/ActivityModal';
 import { LINE_ICONS, LineIcon } from '../internal/LineIcon';
 import { useOverlayInsets } from '../internal/useOverlayInsets';
 import { LightboxThumbnails } from './LightboxThumbnails';
 import { createStyles } from './styles.module';
-import type { LightboxItem } from './types';
+import type { LightboxProps } from './types';
 import { useLightboxNavigation } from './useLightboxNavigation';
 
-export type { LightboxItem } from './types';
-
-/**
- * Props of {@link Lightbox}. Mirrors the web SDK `LightboxProps`.
- *
- * Platform divergences: `className` becomes `style`; the label defaults are
- * the fixed PT-BR "Fechar" / "Imagem anterior" / "Próxima imagem" because the
- * native SDK has no i18n catalog; focus trap and scroll lock come from the
- * full-screen `Modal`, and Escape (web) / back (Android) call `onClose`.
- */
-export type LightboxProps = {
-  items: LightboxItem[];
-  /** Whether the overlay is open. */
-  open: boolean;
-  /** Index shown while open. Default `0`. */
-  index?: number;
-  /** Makes the index controlled when passed. */
-  onIndexChange?: (index: number) => void;
-  onClose: () => void;
-  /** Renders the thumbnail strip. Default `true` when there is more than one item. */
-  showThumbnails?: boolean;
-  /** Renders the `3 / 12` counter. Default `true`. */
-  showCounter?: boolean;
-  /** Wrap around at the ends. Default `true`. */
-  loop?: boolean;
-  /** Close button. Default `"Fechar"`. */
-  closeLabel?: string;
-  /** Previous-image button. Default `"Imagem anterior"`. */
-  previousLabel?: string;
-  /** Next-image button. Default `"Próxima imagem"`. */
-  nextLabel?: string;
-  style?: StyleProp<ViewStyle>;
-};
+export type { LightboxItem, LightboxProps } from './types';
 
 /**
  * Full-screen image viewer: counter, close, previous/next, thumbnails and
@@ -65,13 +37,16 @@ export function Lightbox({
   showThumbnails,
   showCounter = true,
   loop = true,
-  closeLabel = 'Fechar',
-  previousLabel = 'Imagem anterior',
-  nextLabel = 'Próxima imagem',
+  closeLabel,
+  previousLabel,
+  nextLabel,
+  locale,
   style,
 }: LightboxProps) {
   const styles = useStyles(createStyles);
   const theme = useTheme();
+  const common = useTempestText(COMMON_MESSAGES, locale);
+  const text = useTempestText(LIGHTBOX_MESSAGES, locale);
   const insets = useOverlayInsets();
   const { current, move, panHandlers } = useLightboxNavigation({ items, open, index, loop, onIndexChange });
 
@@ -102,7 +77,7 @@ export function Lightbox({
   );
 
   return (
-    <Modal
+    <ActivityModal
       visible
       transparent
       animationType="fade"
@@ -120,24 +95,24 @@ export function Lightbox({
           ) : (
             <View />
           )}
-          <Pressable role="button" aria-label={closeLabel} onPress={onClose} style={styles.iconButton}>
+          <Pressable role="button" aria-label={closeLabel ?? common.t('tempest.common.close')} onPress={onClose} style={styles.iconButton}>
             <LineIcon paths={LINE_ICONS.close} size={20} color={iconColor} />
           </Pressable>
         </View>
         <View style={styles.stage} {...panHandlers}>
-          {multiple ? navButton(previousLabel, -1, LINE_ICONS.chevronLeft, !loop && safe === 0) : null}
+          {multiple ? navButton(previousLabel ?? text.t('tempest.lightbox.previous'), -1, LINE_ICONS.chevronLeft, !loop && safe === 0) : null}
           <View style={styles.figure}>
             <Image src={item.src} alt={item.alt} contentFit="contain" style={styles.image} />
             {item.caption ? <Text style={styles.caption}>{item.caption}</Text> : null}
           </View>
           {multiple
-            ? navButton(nextLabel, 1, LINE_ICONS.chevronRight, !loop && safe === items.length - 1)
+            ? navButton(nextLabel ?? text.t('tempest.lightbox.next'), 1, LINE_ICONS.chevronRight, !loop && safe === items.length - 1)
             : null}
         </View>
         {(showThumbnails ?? multiple) && multiple ? (
           <LightboxThumbnails items={items} current={safe} label={item.alt} onSelect={move} />
         ) : null}
       </View>
-    </Modal>
+    </ActivityModal>
   );
 }

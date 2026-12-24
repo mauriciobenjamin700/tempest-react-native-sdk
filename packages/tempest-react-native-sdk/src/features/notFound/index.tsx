@@ -1,21 +1,16 @@
 import { type Href, useCanGoBack, usePathname, useRouter } from 'expo-router';
-import { View } from 'react-native';
 
-import { ScreenLayout } from '../../layouts/ScreenLayout';
 import { Button } from '../../shared/components/ui/Button';
-import { EmptyState } from '../../shared/components/ui/EmptyState';
 import { Icon } from '../../shared/components/ui/Icon';
 import { ThemedText } from '../../shared/components/ui/ThemedText';
 import { useStyles } from '../../shared/hooks/useStyles';
 import { useTheme } from '../../shared/hooks/useTheme';
+import { NOT_FOUND_PAGE_MESSAGES } from '../../services/i18n/messages/notFoundPage';
+import { useTempestText } from '../../services/i18n/useTempestText';
+import { StatusPage } from '../statusPage';
 
 import { createStyles } from './styles.module';
 import type { NotFoundPageProps } from './types';
-
-const DEFAULT_TITLE = 'Página não encontrada';
-const DEFAULT_DESCRIPTION = 'O endereço solicitado não existe ou foi movido.';
-const DEFAULT_HOME_LABEL = 'Voltar ao início';
-const DEFAULT_BACK_LABEL = 'Voltar';
 
 /**
  * Ready-made screen for unmatched routes (`src/app/+not-found.tsx`).
@@ -24,19 +19,21 @@ const DEFAULT_BACK_LABEL = 'Voltar';
  * requested pathname badge, matching `ErrorPage`.
  */
 export function NotFoundPage({
-  title = DEFAULT_TITLE,
-  description = DEFAULT_DESCRIPTION,
+  title,
+  description,
   icon,
   homeHref = '/',
-  homeLabel = DEFAULT_HOME_LABEL,
-  backLabel = DEFAULT_BACK_LABEL,
+  homeLabel,
+  backLabel,
   showPath = false,
   path,
   onGoHome,
   onGoBack,
   showBack = true,
+  locale,
   style,
 }: NotFoundPageProps) {
+  const text = useTempestText(NOT_FOUND_PAGE_MESSAGES, locale);
   const styles = useStyles(createStyles);
   const theme = useTheme();
   const router = useRouter();
@@ -64,21 +61,31 @@ export function NotFoundPage({
   };
 
   return (
-    <ScreenLayout style={style} contentContainerStyle={styles.container}>
-      <EmptyState icon={resolvedIcon} title={title} description={description} />
-      {showPath && resolvedPath ? (
-        <View style={styles.pathBadge} accessibilityLabel={`Caminho: ${resolvedPath}`}>
-          <ThemedText type="caption" themeColor="textMuted" style={styles.pathText}>
+    <StatusPage
+      style={style}
+      icon={resolvedIcon}
+      title={title ?? text.t('tempest.notFound.title')}
+      description={description ?? text.t('tempest.notFound.description')}
+      meta={
+        showPath && resolvedPath ? (
+          <ThemedText
+            type="caption"
+            themeColor="textMuted"
+            style={styles.pathText}
+            accessibilityLabel={text.t('tempest.notFound.pathLabel', { path: resolvedPath })}
+          >
             {resolvedPath}
           </ThemedText>
-        </View>
-      ) : null}
-      <View style={styles.actions}>
-        <Button label={homeLabel} onPress={handleGoHome} variant="primary" size="md" />
-        {canGoBack ? (
-          <Button label={backLabel} onPress={handleGoBack} variant="secondary" size="md" />
-        ) : null}
-      </View>
-    </ScreenLayout>
+        ) : undefined
+      }
+      actions={
+        <>
+          <Button label={homeLabel ?? text.t('tempest.notFound.home')} onPress={handleGoHome} variant="primary" size="md" />
+          {canGoBack ? (
+            <Button label={backLabel ?? text.t('tempest.notFound.back')} onPress={handleGoBack} variant="secondary" size="md" />
+          ) : null}
+        </>
+      }
+    />
   );
 }

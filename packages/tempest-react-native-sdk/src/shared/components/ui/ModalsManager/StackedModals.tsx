@@ -1,11 +1,13 @@
 import { ConfirmDialog } from '../ConfirmDialog';
 import { Modal } from '../Modal';
 import type { ConfirmModalOptions, OpenModalOptions } from './context';
+import type { ModalRenderer } from './presenter';
 
 /** One entry of the provider's stack. */
 export type StackEntry =
   | { kind: 'content'; id: string; options: OpenModalOptions }
-  | { kind: 'confirm'; id: string; options: ConfirmModalOptions; loading: boolean };
+  | { kind: 'confirm'; id: string; options: ConfirmModalOptions; loading: boolean }
+  | { kind: 'custom'; id: string; render: ModalRenderer };
 
 type StackedProps<K extends StackEntry['kind']> = {
   entry: Extract<StackEntry, { kind: K }>;

@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
 import type { ViewProps } from 'react-native';
 
+import type { TempestLocale } from '../../../../services/i18n/tempestLocale';
+
 import type { ChatMessageAction } from './ChatActionsMenu';
-import type { ChatLocale, ChatMessage } from './chatGroups';
+import type { ChatMessage } from './chatGroups';
 
 /**
  * Props for {@link Chat}. Same API as the web SDK; `messageActions` returns
@@ -23,8 +25,8 @@ export type ChatProps = Omit<ViewProps, 'children'> & {
   emptyState?: ReactNode;
   /** Gap that still keeps consecutive messages in one run. Default 5 min. */
   groupWindowMs?: number;
-  /** Locale for labels. Default `"pt-BR"`. */
-  locale?: ChatLocale;
+  /** Language of the labels (`tempest.chat.*`). Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   /** Reference instant for "Hoje"/"Ontem". Default: now. */
   now?: number;
   placeholder?: string;

@@ -5,7 +5,9 @@ import { shouldRetryQuery } from './retryPolicy';
 
 /**
  * Creates a `QueryClient` with the SDK defaults: 5 min `staleTime`, 30 min
- * `gcTime`, `shouldRetryQuery` for queries and no retry for mutations.
+ * `gcTime`, `shouldRetryQuery` for queries and no retry for mutations. No
+ * refetch on app focus or on reconnect unless `refetchOnAppFocus` /
+ * `refetchOnReconnect` is passed here or per query.
  *
  * @param defaultOptions - Overrides merged over the defaults.
  * @returns The client.

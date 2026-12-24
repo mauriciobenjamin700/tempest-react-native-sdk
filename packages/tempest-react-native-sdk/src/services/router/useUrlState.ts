@@ -7,6 +7,18 @@ export type UrlStateValue = string | number | boolean;
 /** The parameters a screen keeps in the URL, each with its default value. */
 export type UrlStateDefaults = Record<string, UrlStateValue>;
 
+/**
+ * The state type `useUrlState` infers from its defaults: a boolean default is
+ * widened to `boolean`. TypeScript keeps `false` as the literal type `false`
+ * when inferring against a constraint that includes `boolean`, which would
+ * make `set({ archived: true })` a type error. String and number literals are
+ * already widened by inference, and an explicit union (`'asc' | 'desc'`) is
+ * kept.
+ */
+export type UrlState<T extends UrlStateDefaults> = {
+  [K in keyof T]: T[K] extends boolean ? boolean : T[K];
+};
+
 /** An edit to the URL state. `null`, or the key's default, removes the parameter. */
 export type UrlStatePatch<T extends UrlStateDefaults> = {
   [K in keyof T]?: T[K] | null;
@@ -71,14 +83,19 @@ function parseValue(raw: string | undefined, fallback: UrlStateValue): UrlStateV
  * const { state, set } = useUrlState({ busca: '', pagina: 1 });
  * <Input value={state.busca} onChangeText={(busca) => set({ busca, pagina: null })} />
  *
+ * The state is typed by the defaults with boolean literals widened (see
+ * {@link UrlState}), so `useUrlState({ archived: false })` accepts
+ * `set({ archived: true })` without a cast.
+ *
  * @param defaults Every parameter the screen reads, with its default.
  * @param _options Kept for API parity (`replace` has no effect on native).
  * @returns The parsed state, `set` and `reset`.
  */
-export function useUrlState<T extends UrlStateDefaults>(
-  defaults: T,
+export function useUrlState<D extends UrlStateDefaults>(
+  defaults: D,
   _options: UrlStateWriteOptions = {}
-): UseUrlStateResult<T> {
+): UseUrlStateResult<UrlState<D>> {
+  type T = UrlState<D>;
   const params = useLocalSearchParams<Record<string, string | string[]>>();
   const navigation = useNavigation<ParamsNavigation>();
   const defaultsKey = JSON.stringify(defaults);

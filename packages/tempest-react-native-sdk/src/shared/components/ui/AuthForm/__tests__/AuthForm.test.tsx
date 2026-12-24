@@ -53,6 +53,20 @@ describe('LoginForm', () => {
     expect(queryByText('Não foi possível concluir agora. Tente de novo.')).toBeNull();
   });
 
+  test.each(['SessionSupersededError', 'ResumableUploadSupersededError'])(
+    'shows nothing for a %s, like the web SDK',
+    async (name) => {
+      const onError = jest.fn();
+      const onSubmit = jest.fn().mockRejectedValueOnce(Object.assign(new Error('superseded'), { name }));
+      const { getByText, queryByText } = await render(
+        <LoginForm onSubmit={onSubmit} onError={onError} defaultValues={{ email: 'a@b.co', password: '12345678' }} />
+      );
+      await press(getByText('Entrar'));
+      expect(queryByText('Não foi possível concluir agora. Tente de novo.')).toBeNull();
+      expect(onError).toHaveBeenCalledTimes(1);
+    }
+  );
+
   test('renders links only for safe routes and navigates with Expo Router', async () => {
     const { getByText, queryByText } = await render(
       <LoginForm onSubmit={jest.fn()} links={{ forgotPassword: '/recuperar', signUp: 'javascript:alert(1)' }} locale="en" />

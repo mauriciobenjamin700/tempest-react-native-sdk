@@ -12,6 +12,7 @@ export {
   type CursorParams,
   type OffsetPage,
   type OffsetParams,
+  type PageFetchContext,
 } from '../services/query/pagination';
 export { hashKey, matchesKey, type QueryKey } from '../services/query/client/hashKey';
 export {
@@ -21,6 +22,13 @@ export {
   type UseQueryResult,
 } from '../services/query/client/useQuery';
 export { QueryClient } from '../services/query/client/QueryClient';
+export {
+  focusManager,
+  onlineManager,
+  type FocusManager,
+  type ManagerEventSetup,
+  type OnlineManager,
+} from '../services/query/client/managers';
 export {
   QueryClientProvider,
   useQueryClient,
@@ -54,5 +62,7 @@ export {
   type QueryFunction,
   type QueryFunctionContext,
   type QueryState,
+  type RefetchTrigger,
   type RetryValue,
 } from '../services/query/client/types';
+export { MissingProviderError } from '../shared/utils/missingProviderError';

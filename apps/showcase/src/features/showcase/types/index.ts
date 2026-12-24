@@ -47,7 +47,9 @@ export type ShowcaseSlug =
   | 'sliders'
   | 'android-platform'
   | 'ios-native'
-  | 'screens-pages';
+  | 'screens-pages'
+  | 'permission-prompt'
+  | 'live-route-map';
 
 export type ShowcaseItem = {
   slug: ShowcaseSlug;

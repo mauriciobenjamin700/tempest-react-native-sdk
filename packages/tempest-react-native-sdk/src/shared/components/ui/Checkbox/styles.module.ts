@@ -24,8 +24,8 @@ export function createStyles(theme: AppTheme) {
       backgroundColor: theme.colors.surface,
     },
     boxActive: {
-      backgroundColor: theme.colors.accent,
-      borderColor: theme.colors.accent,
+      backgroundColor: theme.colors.primarySolid,
+      borderColor: theme.colors.primarySolid,
     },
     check: {
       width: 6,
@@ -33,14 +33,14 @@ export function createStyles(theme: AppTheme) {
       marginTop: -2,
       borderRightWidth: 2,
       borderBottomWidth: 2,
-      borderColor: theme.colors.accentText,
+      borderColor: theme.colors.primaryOnSolid,
       transform: [{ rotate: '45deg' }],
     },
     dash: {
       width: 10,
       height: 2,
       borderRadius: 1,
-      backgroundColor: theme.colors.accentText,
+      backgroundColor: theme.colors.primaryOnSolid,
     },
   });
 }

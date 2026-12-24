@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react-nativ
 import { Platform } from 'react-native';
 
 import { GoogleSignIn } from '..';
+import { withLocale } from '../../__testUtils__/i18n';
 
 const mockPrompt = jest.fn();
 const mockExchange = jest.fn();
@@ -36,7 +37,7 @@ describe('GoogleSignIn', () => {
     const onSuccess = jest.fn();
     await render(<GoogleSignIn clientId={IOS_ID} nonce="n1" locale="pt-BR" onSuccess={onSuccess} />);
 
-    fireEvent.press(screen.getByRole('button', { name: 'Sign in with Google' }));
+    fireEvent.press(screen.getByRole('button', { name: 'Fazer login com o Google' }));
 
     await waitFor(() =>
       expect(onSuccess).toHaveBeenCalledWith(
@@ -52,6 +53,25 @@ describe('GoogleSignIn', () => {
       redirectUri: 'com.googleusercontent.apps.123-abc:/oauthredirect',
       extraParams: { hl: 'pt-BR', nonce: 'n1' },
     });
+  });
+
+  it('routes a throwing onSuccess to onError', async () => {
+    mockPrompt.mockResolvedValue({ type: 'success', params: { id_token: 'id-token' } });
+    const failure = new Error('session store offline');
+    const onSuccess = jest.fn(() => Promise.reject(failure));
+    const onError = jest.fn();
+    await render(<GoogleSignIn clientId={IOS_ID} onSuccess={onSuccess} onError={onError} />);
+
+    fireEvent.press(screen.getByRole('button', { name: 'Sign in with Google' }));
+
+    await waitFor(() =>
+      expect(onError).toHaveBeenCalledWith(
+        expect.objectContaining({ provider: 'google', message: 'session store offline', raw: failure })
+      )
+    );
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Sign in with Google' })).not.toBeDisabled()
+    );
   });
 
   it('normalizes a provider error and ignores a cancel', async () => {
@@ -108,5 +128,27 @@ describe('GoogleSignIn', () => {
       redirectUri: 'tempest://redirect',
       extraParams: { nonce: 'generated-nonce' },
     });
+  });
+});
+
+describe('GoogleSignIn i18n', () => {
+  const button = (props: Partial<React.ComponentProps<typeof GoogleSignIn>> = {}) => (
+    <GoogleSignIn clientId={IOS_ID} onSuccess={jest.fn()} {...props} />
+  );
+
+  it('stays English with no provider and no locale', async () => {
+    await render(button({ text: 'continue_with' }));
+    expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeTruthy();
+  });
+
+  it('follows the provider language, the catalog, the locale prop and the label', async () => {
+    await render(withLocale('pt-BR', button()));
+    expect(screen.getByRole('button', { name: 'Fazer login com o Google' })).toBeTruthy();
+    await render(withLocale('es', button(), { es: { 'tempest.googleSignIn.signinWith': 'Acceder con Google' } }));
+    expect(screen.getByRole('button', { name: 'Acceder con Google' })).toBeTruthy();
+    await render(withLocale('pt-BR', button({ locale: 'en' })));
+    expect(screen.getByRole('button', { name: 'Sign in with Google' })).toBeTruthy();
+    await render(withLocale('en', button({ label: 'Entrar com Google' })));
+    expect(screen.getByRole('button', { name: 'Entrar com Google' })).toBeTruthy();
   });
 });

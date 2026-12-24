@@ -203,3 +203,29 @@ describe('Segmenter', () => {
     expect(result?.masks.length).toBe(1);
   });
 });
+
+describe('Classifier loaded from a path', () => {
+  beforeEach(() => {
+    fakeOrt.setSession({ inputNames: ['x'], outputNames: ['y'], run: () => ({}) });
+  });
+
+  it('warns in development when it falls back to imagenet without metadata', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const classifier = await Classifier.create('file:///data/unread.onnx', { labels: ['a'] });
+    expect(classifier.normalization).toBe('imagenet');
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0]?.[0]).toMatch(/metadata/);
+    warn.mockRestore();
+  });
+
+  it('stays quiet when the caller settles the normalization or passes the metadata', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await Classifier.create('file:///data/explicit.onnx', { labels: ['a'], normalization: 'imagenet' });
+    await Classifier.create('file:///data/described.onnx', {
+      labels: ['a'],
+      metadata: { author: 'Ultralytics', task: 'classify' },
+    });
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+});

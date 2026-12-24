@@ -25,6 +25,19 @@ beforeEach(() => {
 });
 
 describe('createOfflineSync', () => {
+  it('reports persisted from the storage adapter', () => {
+    const deliver = jest.fn();
+    const memory = createOfflineSync({ databaseName: 'm', storage: createMemoryStorage(), deliver, isOnline: () => false });
+    expect(memory.getState().persisted).toBe(false);
+    const custom: StorageAdapter = {
+      getItem: async () => null,
+      setItem: async () => undefined,
+      removeItem: async () => undefined,
+    };
+    const durable = createOfflineSync({ databaseName: 'd', storage: custom, deliver, isOnline: () => false });
+    expect(durable.getState().persisted).toBe(true);
+  });
+
   it('persists the outbox and delivers it in FIFO order', async () => {
     const storage = createMemoryStorage();
     const first = createOfflineSync<Note>({ databaseName: 'notes', storage, deliver: jest.fn(), isOnline: () => false });

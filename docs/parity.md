@@ -9,8 +9,8 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 
 | Categoria | Total | ✅ | 🔁 | 🍎 | 🤖 | ⛔ | ⏳ |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Componentes | 140 | 111 | 8 | 0 | 0 | 21 | 0 |
-| Hooks | 56 | 38 | 0 | 0 | 0 | 18 | 0 |
+| Componentes | 147 | 119 | 7 | 0 | 0 | 21 | 0 |
+| Hooks | 57 | 39 | 0 | 0 | 0 | 18 | 0 |
 | Módulos | 42 | 34 | 3 | 0 | 0 | 5 | 0 |
 
 ## Componentes
@@ -33,7 +33,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Banner | ✅ portado | exportado por `src/sdk` |
 | BarcodeScanner | ✅ portado | exportado por `src/sdk` |
 | BarList | ✅ portado | exportado por `src/sdk` |
-| BottomNavigation | 🔁 equivalente nativo | `AppTabs` — AppTabs é o navegador de abas do Expo Router (rotas + layout), não um componente de itens/valor; por isso não leva o nome BottomNavigation. |
+| BottomNavigation | ✅ portado | exportado por `src/sdk` |
 | BottomSheet | ✅ portado | exportado por `src/sdk` |
 | Breadcrumbs | ⛔ não se aplica | Padrão web; no mobile a navegação é por stack com botão voltar. |
 | Button | ✅ portado | exportado por `src/sdk` |
@@ -54,7 +54,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | ContextMenu | ✅ portado | exportado por `src/sdk` |
 | CopyButton | ✅ portado | exportado por `src/sdk` |
 | DataList | ✅ portado | exportado por `src/sdk` |
-| DataTable | 🔁 equivalente nativo | `DataList` — Tabela com colunas não cabe no celular; cada linha vira um item da DataList (use applyFilters/FilterBar para filtrar). |
+| DataTable | 🔁 equivalente nativo | `DataList` — Tabela com colunas não cabe no celular; cada linha vira um item da DataList (use applyFilters/FilterBar para filtrar). Suporta renderExpanded (controlado/não controlado) e helper formatCell(value, format, locale) (assinatura mais simples que o web formatCell(format, value, row, locale), pois não há conceito de coluna/linha tabular). |
 | DatePicker | ✅ portado | exportado por `src/sdk` |
 | DateRangePicker | ✅ portado | exportado por `src/sdk` |
 | DescriptionList | ✅ portado | exportado por `src/sdk` |
@@ -63,6 +63,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | DropdownMenu | ✅ portado | exportado por `src/sdk` |
 | Dropzone | ⛔ não se aplica | Arrastar e soltar arquivos; no mobile use FileUpload/seletor de arquivos. |
 | EmptyState | ✅ portado | exportado por `src/sdk` |
+| ErrorPage | ✅ portado | exportado por `src/sdk` |
 | ErrorState | ✅ portado | exportado por `src/sdk` |
 | ErrorText | ✅ portado | exportado por `src/sdk` |
 | FileUpload | ✅ portado | exportado por `src/sdk` |
@@ -71,6 +72,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | FloatingActionButton | ✅ portado | exportado por `src/sdk` |
 | Footer | ⛔ não se aplica | Rodapé de site; no app use AppTabs ou ações na tela. |
 | For | ✅ portado | exportado por `src/sdk` |
+| ForceUpdatePage | ✅ portado | exportado por `src/sdk` |
 | Form | ✅ portado | exportado por `src/sdk` |
 | HoverCard | ⛔ não se aplica | Não há hover em telas de toque. |
 | Image | ✅ portado | exportado por `src/sdk` |
@@ -84,6 +86,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Layout | 🔁 equivalente nativo | `Container / Stack / Grid` — Mesmos nomes do web: a pasta Layout exporta Container, Stack e Grid. Grid usa linhas flex com peso por coluna (sem CSS grid no nativo). |
 | Lightbox | ✅ portado | exportado por `src/sdk` |
 | ListTile | ✅ portado | exportado por `src/sdk` |
+| MaintenancePage | ✅ portado | exportado por `src/sdk` |
 | Markdown | ✅ portado | exportado por `src/sdk` |
 | Masonry | ✅ portado | exportado por `src/sdk` |
 | Menubar | ⛔ não se aplica | Barra de menus de desktop; sem equivalente mobile. |
@@ -94,6 +97,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Navbar | ⛔ não se aplica | Use AppBar. |
 | NavigationMenu | ⛔ não se aplica | Navegação de site; no app use Expo Router (AppTabs/stack). |
 | NavigationRail | ✅ portado | exportado por `src/sdk` |
+| NotFoundPage | ✅ portado | exportado por `src/sdk` |
 | NotificationCenter | ✅ portado | exportado por `src/sdk` |
 | NProgress | ⛔ não se aplica | Barra de progresso de navegação de página web. |
 | OfflineIndicator | ✅ portado | exportado por `src/sdk` |
@@ -101,10 +105,12 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Pagination | ✅ portado | exportado por `src/sdk` |
 | PasswordInput | ✅ portado | exportado por `src/sdk` |
 | PerfHud | ⛔ não se aplica | Métricas de navegador; use as ferramentas de dev do React Native. |
+| PermissionPage | ✅ portado | exportado por `src/sdk` |
 | PinInput | ✅ portado | exportado por `src/sdk` |
 | Popover | ✅ portado | exportado por `src/sdk` |
 | Portal | ⛔ não se aplica | Sem DOM; overlays usam Modal ou o host do navegador. |
 | PostInstallPrompt | ⛔ não se aplica | Instalação de PWA; o app nativo vem da loja. |
+| ProfilePage | ✅ portado | exportado por `src/sdk` |
 | Progress | ✅ portado | exportado por `src/sdk` |
 | QRCode | ✅ portado | exportado por `src/sdk` |
 | Radio | ✅ portado | exportado por `src/sdk` |
@@ -132,6 +138,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Sparkline | ✅ portado | exportado por `src/sdk` |
 | Spinner | ✅ portado | exportado por `src/sdk` |
 | Stat | ✅ portado | exportado por `src/sdk` |
+| StatusPage | ✅ portado | exportado por `src/sdk` |
 | Stepper | ✅ portado | exportado por `src/sdk` |
 | StepperInput | ✅ portado | exportado por `src/sdk` |
 | StorageUsage | ⛔ não se aplica | Depende da Storage API do navegador. |
@@ -143,7 +150,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Textarea | ✅ portado | exportado por `src/sdk` |
 | Timeline | ✅ portado | exportado por `src/sdk` |
 | TimePicker | ✅ portado | exportado por `src/sdk` |
-| Toast | 🔁 equivalente nativo | `ToastProvider / useToast` — A pasta web exporta ToastProvider e useToast; mesmos nomes e mesma API aqui, pilha sem portal. |
+| Toast | 🔁 equivalente nativo | `ToastProvider / useToast` — A pasta web exporta ToastProvider e useToast; mesmos nomes e mesma API aqui, pilha sem portal. A mais: showAccentBorder (provider e por toast) esconde a faixa colorida da esquerda. |
 | Toggle | ✅ portado | exportado por `src/sdk` |
 | ToggleGroup | ✅ portado | exportado por `src/sdk` |
 | Tooltip | ✅ portado | exportado por `src/sdk` |
@@ -202,6 +209,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | useObjectUrl | ⛔ não se aplica | Blob URLs do navegador; no nativo use URIs de arquivo. |
 | useOnline | ✅ portado | exportado por `src/sdk` |
 | usePagination | ✅ portado | exportado por `src/sdk` |
+| usePermissionStatus | ✅ portado | exportado por `src/sdk` |
 | usePrevious | ✅ portado | exportado por `src/sdk` |
 | usePushToTalk | ✅ portado | exportado por `src/sdk` |
 | useQueue | ✅ portado | exportado por `src/sdk` |
@@ -224,7 +232,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | Item | Status | Observação |
 | --- | --- | --- |
 | access | ✅ portado |  |
-| app | ✅ portado | AppProviders compõe errorBoundary → query → theme → i18n como no web, com as mesmas props. A camada theme é o TempestProvider (theme aceita defaultTheme e themeOverrides; storage, camera e defaultProfile ficam na raiz); storageKey, target, attribute e themeColor do web são de DOM e não existem: a preferência persiste pelo adapter storage. O tema de navegação do Expo Router, a status bar e o ToastProvider ficam sempre montados. |
+| app | ✅ portado | AppProviders compõe errorBoundary → query → theme → i18n como no web, com as mesmas props. A camada theme é o TempestProvider (theme aceita defaultTheme e themeOverrides; storage, camera e defaultProfile ficam na raiz); storageKey, target, attribute e themeColor do web são de DOM e não existem: a preferência persiste pelo adapter storage. O tema de navegação do Expo Router, a status bar e o ToastProvider ficam sempre montados; a prop toast (só no nativo) repassa as props do ToastProvider, como showAccentBorder. |
 | audio | ✅ portado |  |
 | auth | ✅ portado | Portado em src/services/auth, incluindo createTempestAuth sobre createSecureStorage (Keychain/Keystore via expo-secure-store). Passkeys (createPasskeyClient, usePasskey* e helpers WebAuthn) não se aplicam: são o encanamento de navigator.credentials, e no Android/iOS passkey passa por Credential Manager/ASAuthorization (módulo nativo não instalado). Detalhes no JSDoc de src/services/auth/index.ts. |
 | br | ✅ portado |  |
@@ -235,7 +243,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | error-boundary | ✅ portado |  |
 | feature-flags | ✅ portado |  |
 | forms | ✅ portado |  |
-| geo | ✅ portado | Portado em src/services/geo, incluindo o TrajectoryMap (react-native-svg). LiveRouteMap e LiveRouteMapLegend ainda não portados (reescrita própria: arraste/follow por gesture responder, painéis dos marcadores, animação do veículo); detalhes no JSDoc de src/services/geo/index.ts. |
+| geo | ✅ portado | Portado em src/services/geo, incluindo TrajectoryMap, LiveRouteMap e LiveRouteMapLegend (react-native-svg + react-native-gesture-handler). |
 | http | ✅ portado |  |
 | i18n | ✅ portado |  |
 | icons | ✅ portado | Mesmos nomes e props (Icon, IconPicker, registerIcons, fromMaterialSymbol...). Os slugs de iconNames (inclui todo alvo de materialToLucide) são desenhados com glifos Solar; outro slug do lucide só renderiza após registerIcons/IconProvider. loadIcon/preloadIcons são no-op (ícones vêm no bundle) e size é só numérico. |
@@ -248,7 +256,7 @@ Legenda: ✅ portado · 🔁 equivalente nativo · 🍎 só iOS · 🤖 só Andr
 | payments | ✅ portado |  |
 | perf | ✅ portado | Mesma API. No Android/iOS os long frames vêm de um amostrador de gaps de requestAnimationFrame (thread JS, gaps que atravessam background são descartados) e deviceMemoryGb vem do expo-device; hardwareConcurrency e jsHeapUsedMb ficam null fora do web. |
 | push | ✅ portado |  |
-| query | ✅ portado |  |
+| query | ✅ portado | Subconjunto: o QueryClient é do próprio SDK (sem @tanstack/react-query), com useQuery, useMutation, QueryClient, QueryClientProvider e as opções documentadas no /query. Não existem useInfiniteQuery (use useCursorQuery), useQueries, useSuspenseQuery, devtools, networkMode, useOfflineMutation e persistQueryClientOffline; fila de escrita offline fica no /offline. |
 | router | 🔁 equivalente nativo | `expo-router + RouteGuard / useReturnTo / useUrlState` — Roteamento por arquivos do Expo Router substitui AppRouter/defineRoutes e as reexportações do react-router; RouteGuard, useReturnTo e useUrlState mantêm a API (from viaja como search param, escrita sempre in-place). |
 | share | ✅ portado | exportado por `src/sdk` |
 | speech | ✅ portado |  |

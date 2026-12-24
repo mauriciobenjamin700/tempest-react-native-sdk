@@ -10,8 +10,8 @@ import { createStyles } from './styles.module';
 export type StrengthMeterProps = {
   /** Current strength score. */
   strength: PasswordStrength;
-  /** Five labels, one per strength level. */
-  labels: readonly string[];
+  /** Text of the current level. */
+  label: string;
 };
 
 /**
@@ -21,9 +21,8 @@ export type StrengthMeterProps = {
  * @param props - {@link StrengthMeterProps}.
  * @returns The meter.
  */
-export function StrengthMeter({ strength, labels }: StrengthMeterProps) {
+export function StrengthMeter({ strength, label }: StrengthMeterProps) {
   const styles = useStyles(createStyles);
-  const label = labels[strength];
 
   return (
     <View

@@ -61,6 +61,7 @@ export {
 export {
   usePushNotificationListeners,
   usePushSubscription,
+  type PushSubscribeOptions,
   type UsePushNotificationListenersOptions,
   type UsePushSubscriptionResult,
 } from './usePushSubscription';
@@ -273,6 +274,11 @@ export {
 } from './useIdle';
 
 export {
+  IdleActivityBoundary,
+  type IdleActivityBoundaryProps,
+} from './IdleActivityBoundary';
+
+export {
   useLocalStorage,
   type LocalStorageOptions,
   type LocalStorageResult,
@@ -323,6 +329,7 @@ export {
   DEFAULT_PUSH_TO_TALK_KEY,
   PUSH_TO_TALK_KEYS,
   pushToTalkKeyLabel,
+  pushToTalkKeys,
   usePushToTalk,
   type PushToTalkKey,
   type PushToTalkPressHandlers,

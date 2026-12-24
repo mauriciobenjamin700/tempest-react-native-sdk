@@ -5,7 +5,7 @@
  * because each one is the other's test — a payload this file builds is a payload it
  * must parse back.
  */
-import { validateCNPJ, validateCPF } from '../forms/brValidators';
+import { unmask, validateCNPJ, validateCPF } from '../forms/brValidators';
 
 /**
  * A Pix payload could not be built or read.
@@ -289,7 +289,25 @@ function tlv(id: string, value: string): string {
 }
 
 /**
+ * The bare CNPJ a key holds, or `null`. Tries the digits first (a numeric
+ * CNPJ, whatever else surrounds it), then the upper-cased alphanumeric
+ * characters, so an alphanumeric CNPJ (IN RFB 2.229/2024, e.g.
+ * `12.ABC.345/01DE-35`) is recognized with the same rules as
+ * `validateCNPJ`.
+ *
+ * @param key - Trimmed key.
+ * @returns The bare CNPJ, or `null` when neither form validates.
+ */
+function cnpjKey(key: string): string | null {
+  const numbers = digits(key);
+  if (numbers.length === 14 && validateCNPJ(numbers)) return numbers;
+  const bare = unmask(key);
+  return bare.length === 14 && validateCNPJ(bare) ? bare : null;
+}
+
+/**
  * Classify a Pix key, or `null` when it matches no accepted format.
+ * A CNPJ may be numeric or alphanumeric.
  *
  * !!! warning "CPF and a national phone number are both eleven digits"
  *     `"11987654321"` is a valid mobile number and could be a CPF. The check
@@ -313,8 +331,9 @@ export function pixKeyType(key: string): PixKeyType | null {
     return 'evp';
   }
 
+  if (cnpjKey(trimmed) !== null) return 'cnpj';
   const numbers = digits(trimmed);
-  if (numbers.length === 14) return validateCNPJ(numbers) ? 'cnpj' : null;
+  if (numbers.length === 14) return null;
   if (numbers.length === 11 && validateCPF(numbers)) return 'cpf';
   if (trimmed.startsWith('+')) {
     return /^\+55\d{10,11}$/.test(`+${numbers}`) ? 'phone' : null;
@@ -329,7 +348,8 @@ export function pixKeyType(key: string): PixKeyType | null {
 /**
  * Validate a Pix key and return the exact string to write into the payload.
  *
- * Normalisation per type: CPF and CNPJ lose their mask, a phone becomes E.164
+ * Normalisation per type: CPF and CNPJ lose their mask (an alphanumeric CNPJ
+ * is also upper-cased), a phone becomes E.164
  * with the `+55` country code, an EVP is lower-cased, and an e-mail is
  * lower-cased because DICT stores it that way — a key that differs only in case
  * would otherwise fail to resolve.
@@ -363,6 +383,7 @@ export function normalizePixKey(key: string): NormalizedPixKey {
     const numbers = digits(trimmed);
     return { type, value: `+55${numbers.length > 11 ? numbers.slice(2) : numbers}` };
   }
+  if (type === 'cnpj') return { type, value: cnpjKey(trimmed) ?? digits(trimmed) };
   return { type, value: digits(trimmed) };
 }
 

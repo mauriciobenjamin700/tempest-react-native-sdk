@@ -178,7 +178,7 @@ export default function TasksScreen() {
               rightSlot={
                 <Badge
                   label={todo.completed ? 'Done' : 'Pending'}
-                  tone={todo.completed ? 'success' : 'neutral'}
+                  variant={todo.completed ? 'success' : 'neutral'}
                 />
               }
             />
@@ -223,6 +223,39 @@ What changed:
 !!! check "Did it work?"
     The list shows the API's first ten tasks. Add one: it shows up on top and a toast
     confirms it. Turn the internet off and reopen the app to see the `ErrorState`.
+
+## Expandable lists and formatters
+
+On mobile, `DataList` replaces columnar tables. Use `renderExpanded` for an expandable
+detail panel beneath each item (uncontrolled by default; pass both `expandedKeys` and
+`onExpandedChange` to control it) and `formatCell` for declarative numeric formatting:
+
+```tsx
+import { useState } from 'react';
+import { formatDurationMs } from 'tempest-react-native-sdk/perf';
+import { DataList, type DataListKey, formatCell, ThemedText } from 'tempest-react-native-sdk/ui';
+import { formatPercent } from 'tempest-react-native-sdk/utils';
+
+const [expandedKeys, setExpandedKeys] = useState<DataListKey[]>(['p1']);
+
+<DataList
+  items={orders}
+  keyExtractor={(o) => o.id}
+  expandedKeys={expandedKeys}
+  onExpandedChange={setExpandedKeys}
+  renderItem={(o) => `${o.name} · ${String(formatCell(o.latencyMs, 'duration-ms', 'en'))}`}
+  renderExpanded={(o) => (
+    <ThemedText type="small">
+      {`${formatDurationMs(o.latencyMs, { locale: 'en', maxUnit: 'min' })} · ${formatPercent(o.ratio, { locale: 'en' })}`}
+    </ThemedText>
+  )}
+/>
+```
+
+!!! tip "Locale-aware `formatDurationMs` and `formatPercent`"
+    `formatDurationMs(4321, { locale: 'pt-BR' })` returns `"4,32 s"`; with
+    `maxUnit: 'min'`, `180000` becomes `"3 min"`. With no options, output matches the
+    legacy format. `formatPercent(value, { locale })` defaults to `"pt-BR"`.
 
 ## Recap
 

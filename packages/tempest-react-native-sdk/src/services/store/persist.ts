@@ -35,10 +35,34 @@ function resolveStorage(storage: CreateStorePersistOptions<unknown>['storage']):
 }
 
 /**
+ * Keys whose value differs between two states, for object states.
+ *
+ * @param state - The new state.
+ * @param previous - The previous state.
+ * @returns The changed keys; empty when either state is not an object.
+ */
+function changedKeys(state: unknown, previous: unknown): string[] {
+  if (!state || typeof state !== 'object' || !previous || typeof previous !== 'object') return [];
+  const next = state as Record<string, unknown>;
+  const prev = previous as Record<string, unknown>;
+  const keys = new Set([...Object.keys(next), ...Object.keys(prev)]);
+  return [...keys].filter((key) => !Object.is(next[key], prev[key]));
+}
+
+/**
  * Wires a store to a storage adapter: every change writes
  * `{ state, version }` (Zustand's persisted shape) under `name`, and the
  * stored value is shallow-merged back on hydration, running `migrate` when the
  * stored version differs.
+ *
+ * A change made while hydration is still reading the storage wins over the
+ * stored value for the keys it touched: those keys are left out of the merge,
+ * and nothing is written until the merge ran (a write before it would clobber
+ * the stored state with the initial one before it is read). The merged state
+ * is written once hydration finishes when the app changed anything meanwhile.
+ * `onFinishHydration` called after hydration already finished runs the
+ * listener right away, and `rehydrate` called while a hydration is running
+ * joins it (#93).
  *
  * @param api - The vanilla store to persist.
  * @param options - Persistence options.
@@ -51,18 +75,27 @@ export function attachPersistence<T>(
   const { name, partialize = (state: T) => state, version = 0, migrate } = options;
   const storage = resolveStorage(options.storage as CreateStorePersistOptions<unknown>['storage']);
   const finishListeners = new Set<() => void>();
+  const touchedDuringHydration = new Set<string>();
   let hydrated = false;
   let hydrating = false;
 
   const write = (state: T): void => {
-    if (hydrating) return;
     storage
       .setItem(name, JSON.stringify({ state: partialize(state), version }))
       .catch((error: unknown) => console.warn(`[tempest/store] could not persist "${name}"`, error));
   };
 
-  const rehydrate = async (): Promise<void> => {
+  const withoutTouched = (restored: object): Partial<T> =>
+    Object.fromEntries(
+      Object.entries(restored).filter(([key]) => !touchedDuringHydration.has(key))
+    ) as Partial<T>;
+
+  let inFlight: Promise<void> | null = null;
+
+  const hydrate = async (): Promise<void> => {
     hydrated = false;
+    touchedDuringHydration.clear();
+    let changedMeanwhile = false;
     try {
       const raw = await storage.getItem(name);
       if (raw) {
@@ -74,7 +107,7 @@ export function attachPersistence<T>(
             : stored.state;
         if (restored && typeof restored === 'object') {
           hydrating = true;
-          api.setState(restored as Partial<T>);
+          api.setState(withoutTouched(restored));
           hydrating = false;
         }
       }
@@ -83,11 +116,35 @@ export function attachPersistence<T>(
     } finally {
       hydrating = false;
       hydrated = true;
+      changedMeanwhile = touchedDuringHydration.size > 0;
+      touchedDuringHydration.clear();
       finishListeners.forEach((listener) => listener());
     }
+    if (changedMeanwhile) write(api.getState());
   };
 
-  api.subscribe((state) => write(state));
+  /**
+   * Single-flight hydration: a call while one is running shares its promise
+   * instead of starting a second read, which would reset the keys touched
+   * during the first and let its merge overwrite them.
+   *
+   * @returns Resolves once the shared hydration finished.
+   */
+  const rehydrate = (): Promise<void> => {
+    inFlight ??= hydrate().finally(() => {
+      inFlight = null;
+    });
+    return inFlight;
+  };
+
+  api.subscribe((state, previous) => {
+    if (hydrating) return;
+    if (!hydrated) {
+      changedKeys(state, previous).forEach((key) => touchedDuringHydration.add(key));
+      return;
+    }
+    write(state);
+  });
   void rehydrate();
 
   return {
@@ -95,6 +152,7 @@ export function attachPersistence<T>(
     rehydrate,
     onFinishHydration: (listener) => {
       finishListeners.add(listener);
+      if (hydrated) listener();
       return () => {
         finishListeners.delete(listener);
       };

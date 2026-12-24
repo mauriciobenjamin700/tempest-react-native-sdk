@@ -3,6 +3,8 @@ import { ScrollView, Text, View, type ViewProps } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
 import { renderTextChildren, textOf } from '../../../utils/renderTextChildren';
+import { SIDEBAR_MESSAGES } from '../../../../services/i18n/messages/sidebar';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { themedTextWrap } from '../internal/themedTextWrap';
 import { SidebarEntry as SidebarRow } from './SidebarEntry';
@@ -19,21 +21,24 @@ export type { SidebarEntry, SidebarItem, SidebarSection, SidebarSeparator } from
  * Platform divergences: `className` becomes `style`; `width` strings accept
  * `"240px"` or a percentage (other CSS lengths are not understood by React
  * Native); `href` only feeds `match="route"` (see `SidebarItem`); the
- * landmark name is `accessibilityLabel`, default the PT-BR "Navegação
- * lateral". The item list is a vertical `ScrollView` (the web `.nav` has
+ * landmark name is `accessibilityLabel` (default `tempest.sidebar.label`),
+ * and `locale` is a native addition. The item list is a vertical `ScrollView` (the web `.nav` has
  * `overflow-y: auto`) while `header` and `footer` stay pinned; plain-string
  * `header`/`footer` are wrapped in the theme's body text.
  */
-export type SidebarProps = Omit<ViewProps, 'children'> & {
+export type SidebarProps<K extends string = string> = Omit<ViewProps, 'children'> & {
   header?: ReactNode;
-  items: SidebarEntry[];
+  items: SidebarEntry<K>[];
   value?: string;
   match?: 'key' | 'route';
-  onChange?: (key: string) => void;
+  /** Receives the pressed item's `key`, typed `K` (inferred from `items`, e.g. Expo Router routes). */
+  onChange?: (key: K) => void;
   footer?: ReactNode;
   collapsed?: boolean;
   width?: number | string;
   collapsedWidth?: number | string;
+  /** Language of the built-in labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
 };
 
 /**
@@ -41,7 +46,9 @@ export type SidebarProps = Omit<ViewProps, 'children'> & {
  * or put it in `AppShell`'s `sidebar` slot). `items` takes section headings
  * (announced as labelled groups) and separators; `match="route"` lights the
  * item whose `href`/`key` is the longest path covering `value`, so the app
- * can pass `usePathname()` straight in.
+ * can pass `usePathname()` straight in. Item keys are generic (`K`), so with
+ * Expo Router typed routes `onChange={(key) => router.push(key)}` type-checks
+ * when the keys are route literals; plain `string` keys keep working.
  *
  * @example
  * <Sidebar
@@ -54,7 +61,7 @@ export type SidebarProps = Omit<ViewProps, 'children'> & {
  *   ]}
  * />
  */
-export function Sidebar({
+export function Sidebar<K extends string = string>({
   header,
   items,
   value,
@@ -64,21 +71,24 @@ export function Sidebar({
   collapsed = false,
   width = 240,
   collapsedWidth = 64,
-  accessibilityLabel = 'Navegação lateral',
+  accessibilityLabel,
+  locale,
   style,
   ...props
-}: SidebarProps) {
+}: SidebarProps<K>) {
   const styles = useStyles(createStyles);
+  const text = useTempestText(SIDEBAR_MESSAGES, locale);
   const activeKey = resolveActiveKey(items, value, match);
   const headerNode = renderTextChildren(header, themedTextWrap);
   const footerNode = renderTextChildren(footer, themedTextWrap);
+  const select = onChange as ((key: string) => void) | undefined;
   const row = (item: SidebarItem) => (
     <SidebarRow
       key={item.key}
       item={item}
       active={item.key === activeKey}
       collapsed={collapsed}
-      onSelect={onChange}
+      onSelect={select}
     />
   );
 
@@ -89,7 +99,7 @@ export function Sidebar({
       {headerNode != null ? <View style={styles.header}>{headerNode}</View> : null}
       <ScrollView
         role="navigation"
-        accessibilityLabel={accessibilityLabel}
+        accessibilityLabel={accessibilityLabel ?? text.t('tempest.sidebar.label')}
         style={styles.nav}
         contentContainerStyle={styles.navContent}>
         {toBlocks(items).map((block) => {

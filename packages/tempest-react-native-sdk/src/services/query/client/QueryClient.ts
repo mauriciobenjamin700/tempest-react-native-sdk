@@ -1,10 +1,13 @@
 import { hashKey, matchesKey, type QueryKey } from './hashKey';
+import { focusManager, onlineManager } from './managers';
 import type {
   DefaultOptions,
   FetchQueryOptions,
+  QueryDefaults,
   QueryFilters,
   QueryFunction,
   QueryState,
+  RefetchTrigger,
   RetryValue,
 } from './types';
 
@@ -93,6 +96,23 @@ export async function runWithRetry<T>(
   }
 }
 
+/** The automatic refetches a `QueryClient` reacts to. */
+type RefetchEvent = 'focus' | 'reconnect';
+
+/**
+ * The trigger one level of options (a query's, or the client defaults) sets
+ * for an event, `undefined` when that level is silent about it.
+ *
+ * @param options - One level of options.
+ * @param event - The event.
+ * @returns The trigger at that level.
+ */
+function triggerAt(options: QueryDefaults | undefined, event: RefetchEvent): RefetchTrigger | undefined {
+  if (!options) return undefined;
+  if (event === 'reconnect') return options.refetchOnReconnect;
+  return options.refetchOnAppFocus ?? options.refetchOnWindowFocus;
+}
+
 /**
  * In-memory query cache with the TanStack Query `QueryClient` surface the SDK
  * uses (`getQueryData`, `setQueryData`, `fetchQuery`, `invalidateQueries`,
@@ -101,13 +121,83 @@ export async function runWithRetry<T>(
  */
 export class QueryClient {
   private readonly cache = new Map<string, QueryEntry>();
+  /**
+   * The fetch that replaced an aborted one, keyed by the aborted fetch's
+   * controller. Recorded when the abort happens, so the aborted fetch's
+   * callers still get the replacement after it has settled and left
+   * `entry.promise`.
+   */
+  private readonly replacements = new WeakMap<AbortController, Promise<unknown>>();
   readonly defaultOptions: DefaultOptions;
+  private mountCount = 0;
+  private unsubscribeFocus: (() => void) | undefined;
+  private unsubscribeOnline: (() => void) | undefined;
 
   /**
    * @param config - `{ defaultOptions }`, as in TanStack Query.
    */
   constructor(config: { defaultOptions?: DefaultOptions } = {}) {
     this.defaultOptions = config.defaultOptions ?? {};
+  }
+
+  /**
+   * Starts listening to `focusManager` (and, once some query asks for
+   * `refetchOnReconnect`, `onlineManager`). `QueryProvider` and
+   * `QueryClientProvider` call it on mount; call it yourself only for a
+   * client used outside them. Counted, like TanStack Query's: each `mount()`
+   * needs its `unmount()`.
+   */
+  mount(): void {
+    this.mountCount += 1;
+    if (this.mountCount !== 1) return;
+    this.unsubscribeFocus = focusManager.subscribe((focused) => {
+      if (focused) this.refetchOn('focus');
+    });
+    if (triggerAt(this.defaultOptions.queries, 'reconnect')) this.listenOnline();
+  }
+
+  /** Stops the listeners of {@link QueryClient.mount} after the last `unmount()`. */
+  unmount(): void {
+    if (this.mountCount === 0) return;
+    this.mountCount -= 1;
+    if (this.mountCount !== 0) return;
+    this.unsubscribeFocus?.();
+    this.unsubscribeOnline?.();
+    this.unsubscribeFocus = undefined;
+    this.unsubscribeOnline = undefined;
+  }
+
+  /**
+   * Subscribes to `onlineManager` while mounted. Deferred until a query
+   * asks for it, because the default source loads `expo-network`, an
+   * optional peer, and warns when it is missing.
+   */
+  private listenOnline(): void {
+    if (this.mountCount === 0 || this.unsubscribeOnline) return;
+    this.unsubscribeOnline = onlineManager.subscribe((online) => {
+      if (online) this.refetchOn('reconnect');
+    });
+  }
+
+  /**
+   * Refetches the active queries whose trigger for `event` fires: stale ones
+   * for `true`, all of them for `'always'`. A focus while offline refetches
+   * nothing. A fetch already in flight is joined, not restarted.
+   *
+   * @param event - What happened.
+   */
+  private refetchOn(event: RefetchEvent): void {
+    if (event === 'focus' && !onlineManager.isOnline()) return;
+    const defaults = this.defaultOptions.queries;
+    for (const entry of this.cache.values()) {
+      if (!entry.queryFn || !this.hasEnabledObserver(entry)) continue;
+      const trigger = triggerAt(entry.options, event) ?? triggerAt(defaults, event) ?? false;
+      if (trigger === false) continue;
+      const staleTime = entry.options?.staleTime ?? defaults?.staleTime ?? 0;
+      if (trigger === 'always' || this.isStale(entry.key, staleTime)) {
+        this.run(entry).catch(() => undefined);
+      }
+    }
   }
 
   private entry(key: QueryKey): QueryEntry {
@@ -223,30 +313,52 @@ export class QueryClient {
     const entry = this.entry(options.queryKey);
     entry.queryFn = options.queryFn as QueryFunction<unknown>;
     entry.options = options as FetchQueryOptions<unknown>;
+    if (triggerAt(options, 'reconnect')) this.listenOnline();
     if (!this.isStale(options.queryKey, options.staleTime ?? this.defaultOptions.queries?.staleTime ?? 0)) {
       return entry.state.data as TData;
     }
     return this.run(entry) as Promise<TData>;
   }
 
-  private run(entry: QueryEntry): Promise<unknown> {
-    if (entry.promise) return entry.promise;
+  /**
+   * Runs the stored `queryFn` of an entry, joining the fetch already in flight.
+   *
+   * With `cancelRefetch`, an in-flight fetch is aborted and a new one starts
+   * instead of being joined: it may have been sent before the change that made
+   * the key stale, and joining it would install that old answer as fresh. The
+   * aborted fetch never writes to the cache, and its callers (`fetchQuery`,
+   * `useQuery`) are handed the result of the fetch that replaced it rather
+   * than an `AbortError` — even when the replacement settled first, since it
+   * is recorded at abort time.
+   *
+   * @param entry - The cache entry.
+   * @param cancelRefetch - Abort and restart an in-flight fetch.
+   * @returns The data.
+   */
+  private run(entry: QueryEntry, cancelRefetch = false): Promise<unknown> {
+    if (entry.promise && !cancelRefetch) return entry.promise;
     const queryFn = entry.queryFn;
-    if (!queryFn) return Promise.resolve(entry.state.data);
+    if (!queryFn) return entry.promise ?? Promise.resolve(entry.state.data);
+    const previous = entry.controller;
+    previous?.abort();
     const controller = new AbortController();
     entry.controller = controller;
     const defaults = this.defaultOptions.queries ?? {};
     const retry = entry.options?.retry ?? defaults.retry ?? 3;
     const retryDelay = entry.options?.retryDelay ?? defaults.retryDelay;
     this.write(entry, { fetchStatus: 'fetching' });
-    const promise = runWithRetry(() => queryFn({ queryKey: entry.key, signal: controller.signal }), retry, retryDelay, controller.signal)
+    const replacement = (): Promise<unknown> | undefined =>
+      controller.signal.aborted ? this.replacements.get(controller) : undefined;
+    const promise: Promise<unknown> = runWithRetry(() => queryFn({ queryKey: entry.key, signal: controller.signal }), retry, retryDelay, controller.signal)
       .then((data) => {
         if (!controller.signal.aborted) {
           this.write(entry, { data, error: null, status: 'success', fetchStatus: 'idle', dataUpdatedAt: Date.now(), isInvalidated: false });
         }
-        return data;
+        return replacement() ?? data;
       })
       .catch((error: unknown) => {
+        const next = replacement();
+        if (next) return next;
         if (!controller.signal.aborted) {
           this.write(entry, { error: error instanceof Error ? error : new Error(String(error)), status: 'error', fetchStatus: 'idle' });
         }
@@ -256,6 +368,7 @@ export class QueryClient {
         if (entry.promise === promise) entry.promise = undefined;
         this.scheduleGc(entry);
       });
+    if (previous) this.replacements.set(previous, promise);
     entry.promise = promise;
     return promise;
   }
@@ -285,13 +398,23 @@ export class QueryClient {
 
   /**
    * Marks matching keys stale and refetches the ones with an enabled observer.
+   * A fetch already in flight for such a key is aborted and restarted, since
+   * it may predate the change being invalidated (#93).
+   *
+   * Only keys with an enabled observer (a mounted `useQuery` with `enabled`
+   * not `false`) are refetched — the behavior of TanStack Query's default
+   * `refetchType: 'active'`. A key with no observer, or only disabled ones,
+   * is just marked invalidated, so the next `fetchQuery` or mount refetches
+   * it. An in-flight fetch for such a key is neither aborted nor restarted:
+   * callers joining it get its answer, which clears the invalidated flag when
+   * it lands.
    *
    * @param filters - Key prefix (or exact key).
    */
   async invalidateQueries(filters: QueryFilters = {}): Promise<void> {
     const pending = this.matching(filters).map((entry) => {
       this.write(entry, { isInvalidated: true });
-      return this.hasEnabledObserver(entry) ? this.run(entry).catch(() => undefined) : undefined;
+      return this.hasEnabledObserver(entry) ? this.run(entry, true).catch(() => undefined) : undefined;
     });
     await Promise.all(pending);
   }

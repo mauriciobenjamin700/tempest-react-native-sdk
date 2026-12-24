@@ -114,8 +114,9 @@ export function readFieldState(control: Control<FieldValues>, name: string): Fie
  *
  * @example
  * const form = useForm({ defaultValues: { email: '' } });
- * <Input {...form.register('email', { required: 'Obrigatório' })} />
- * <Button onPress={form.handleSubmit(save)}>Salvar</Button>
+ * const email = form.register('email', { required: 'Obrigatório' });
+ * <Input value={String(email.value ?? '')} onChangeText={email.onChangeText} onBlur={email.onBlur} />
+ * <Button label="Salvar" onPress={form.handleSubmit(save)} />
  *
  * @param options - Defaults, resolver, validation mode.
  * @returns The form API.

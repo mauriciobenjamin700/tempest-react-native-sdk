@@ -1,5 +1,6 @@
 import { createContext, type ReactNode, useContext } from 'react';
 
+import { MissingProviderError } from '../../../utils/missingProviderError';
 import type { ModalSize } from '../Modal';
 
 /** Options accepted by {@link ModalsApi.open}. */
@@ -62,12 +63,12 @@ export const ModalsContext = createContext<ModalsApi | null>(null);
  * const modals = useModals();
  * modals.confirm({ message: 'Excluir item?', danger: true, onConfirm: del });
  *
- * @throws Error when called outside a `ModalsProvider`.
+ * @throws {MissingProviderError} When called outside a `ModalsProvider`.
  */
 export function useModals(): ModalsApi {
   const api = useContext(ModalsContext);
   if (api === null) {
-    throw new Error('useModals must be used within a <ModalsProvider>');
+    throw new MissingProviderError('useModals', 'ModalsProvider', 'useModals must be used within a <ModalsProvider>');
   }
   return api;
 }

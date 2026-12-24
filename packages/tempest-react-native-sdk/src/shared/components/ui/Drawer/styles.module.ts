@@ -42,6 +42,10 @@ export function createStyles(theme: AppTheme) {
     body: {
       flex: 1,
     },
+    bodyFit: {
+      flexGrow: 0,
+      flexShrink: 1,
+    },
     bodyContent: {
       paddingHorizontal: theme.spacing.lg,
       paddingVertical: theme.spacing.sm,

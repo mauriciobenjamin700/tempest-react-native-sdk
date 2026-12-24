@@ -80,7 +80,7 @@ export interface ControllerProps<TValues extends FieldValues = FieldValues> exte
  *
  * @example
  * <Controller name="agree" control={form.control} render={({ field }) => (
- *   <Switch value={Boolean(field.value)} onValueChange={field.onChange} />
+ *   <Switch label="Aceito os termos" checked={Boolean(field.value)} onChange={field.onChange} />
  * )} />
  *
  * @param props - `useController` options and `render`.

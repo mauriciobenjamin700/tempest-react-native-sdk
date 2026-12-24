@@ -4,10 +4,11 @@ import { useStyles } from '../../../hooks/useStyles';
 import { renderTextChildren } from '../../../utils/renderTextChildren';
 
 import { EmptyState } from '../EmptyState';
+import { sendDraft } from '../Chat/useComposerDraft';
 import { AIChatComposer } from './AIChatComposer';
 import { AIChatJumpButton, AIChatSuggestions, AIChatThinking } from './AIChatThreadExtras';
 import { AIChatTurn } from './AIChatTurn';
-import { aiChatStrings, isGenerating, lastAssistantId, visibleTurns } from './aiChatTurns';
+import { isGenerating, lastAssistantId, useAIChatStrings, visibleTurns } from './aiChatTurns';
 import type { AIChatProps } from './types';
 import { useGenerationAnnouncements, useThreadFollow } from './useThreadFollow';
 import { createStyles } from './styles.module';
@@ -40,7 +41,10 @@ export {
  * "jump to latest" button otherwise. The start and end of a generation are
  * announced with `AccessibilityInfo.announceForAccessibility` (the native
  * counterpart of the web `useAnnounce` live region). Divergences: assistant
- * text is plain (no Markdown yet), and `showLineNumbers` is ignored.
+ * text is plain (render Markdown through `renderContent` with the `/ui`
+ * `Markdown`), and `showLineNumbers` is ignored. A tapped
+ * suggestion goes through the composer's send path, so its failure reaches
+ * `onSendError` too.
  */
 export function AIChat({
   messages,
@@ -52,7 +56,7 @@ export function AIChat({
   header,
   emptyState,
   showSystem = false,
-  locale = 'pt-BR',
+  locale,
   placeholder,
   composerActions,
   composerRef,
@@ -65,7 +69,7 @@ export function AIChat({
 }: AIChatProps) {
   const { onRegenerate, onEditSubmit, onFeedback, onRetry, renderAvatar, renderContent, defaultReasoningOpen, showLineNumbers, ...viewProps } = rest;
   const styles = useStyles(createStyles);
-  const strings = aiChatStrings(locale);
+  const strings = useAIChatStrings(locale);
   const turns = visibleTurns({ messages, showSystem });
   const streaming = isGenerating(messages);
   const generating = pending || streaming;
@@ -110,7 +114,7 @@ export function AIChat({
                 />
               ))}
           {showSuggestions ? (
-            <AIChatSuggestions suggestions={suggestions} strings={strings} onPick={(text) => void onSend?.(text)} />
+            <AIChatSuggestions suggestions={suggestions} strings={strings} onPick={(text) => void (onSend && sendDraft(onSend, text, onSendError))} />
           ) : null}
           {pending && !streaming ? <AIChatThinking strings={strings} /> : null}
         </ScrollView>

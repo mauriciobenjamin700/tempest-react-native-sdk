@@ -75,6 +75,8 @@ que você importa. O porquê está em [Subpaths e peer dependencies](advanced/su
 
 ## Links
 
+- [Componentes](components/inputs.md): um guia por categoria, de entrada de dados a telas de app
+- [Módulos](modules/http.md): um guia por subpath, de `/http` a `/vision`
 - [Referência de todos os subpaths](reference/subpaths.md)
 - [Matriz de paridade com o `tempest-react-sdk`](parity.md)
 - [Código no GitHub](https://github.com/mauriciobenjamin700/tempest-react-native-sdk)

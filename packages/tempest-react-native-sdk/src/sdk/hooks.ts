@@ -50,6 +50,10 @@ export {
 } from '../shared/hooks/useBreakpoint';
 export { notifyUserActivity, useIdle } from '../shared/hooks/useIdle';
 export {
+  IdleActivityBoundary,
+  type IdleActivityBoundaryProps,
+} from '../shared/hooks/IdleActivityBoundary';
+export {
   useDocumentVisibility,
   type DocumentVisibility,
 } from '../shared/hooks/useDocumentVisibility';
@@ -64,6 +68,7 @@ export {
   DEFAULT_PUSH_TO_TALK_KEY,
   PUSH_TO_TALK_KEYS,
   pushToTalkKeyLabel,
+  pushToTalkKeys,
   usePushToTalk,
   type PushToTalkKey,
   type PushToTalkPressHandlers,
@@ -132,3 +137,4 @@ export {
 } from '../shared/hooks/useNotificationInbox';
 
 export { usePrefersReducedMotion } from '../shared/hooks/usePrefersReducedMotion';
+export { MissingProviderError } from '../shared/utils/missingProviderError';

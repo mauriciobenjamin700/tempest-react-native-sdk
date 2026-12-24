@@ -1,3 +1,5 @@
+import { createTempestAuth } from '../../auth/create-tempest-auth';
+import { createApiClient } from '../../http/apiClient';
 import { createHttpClient } from '../../../shared/utils/request';
 
 import { exchangeOAuthCallback, OAuthCallbackError, readOAuthCallbackParams } from '../callback';
@@ -83,5 +85,30 @@ describe('exchangeOAuthCallback', () => {
       exchangeOAuthCallback(createHttpClient(), 'google', { search: '?code=c1' })
     ).rejects.toThrow(OAuthCallbackError);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('accepts the ApiClient of createApiClient and of createTempestAuth', async () => {
+    const fetcher = jest.fn(
+      async (_url: RequestInfo | URL, _init?: RequestInit) =>
+        new Response(JSON.stringify({ access_token: 'jwt' }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        })
+    );
+    const api = createApiClient({ baseURL: 'https://api.example.test', getToken: () => 'STALE', fetcher });
+    const auth = createTempestAuth<{ id: string }>({ baseURL: 'https://api.example.test', storage: null, fetcher });
+
+    await expect(
+      exchangeOAuthCallback<{ access_token: string }>(api, 'github', { search: '?code=c1&state=s1' })
+    ).resolves.toEqual({ access_token: 'jwt' });
+    await exchangeOAuthCallback(auth.api, 'github', { search: '?code=c2&state=s2', prefix: '/api/auth/' });
+
+    const [url, init] = fetcher.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('https://api.example.test/auth/oauth/github/callback?code=c1&state=s1');
+    expect(init.credentials).toBe('include');
+    expect(new Headers(init.headers).get('Authorization')).toBeNull();
+    expect(String(fetcher.mock.calls[1]?.[0])).toBe(
+      'https://api.example.test/api/auth/oauth/github/callback?code=c2&state=s2'
+    );
   });
 });

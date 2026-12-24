@@ -1,31 +1,19 @@
 import { useEffect, useRef } from 'react';
-import { ActivityIndicator, Linking } from 'react-native';
+import { ActivityIndicator } from 'react-native';
 
 import { ScreenLayout } from '../../layouts/ScreenLayout';
-import { type IconName } from '../../services/icons/names';
+import { PERMISSION_PAGE_MESSAGES } from '../../services/i18n/messages/permissionPage';
+import { useTempestText } from '../../services/i18n/useTempestText';
+import { PERMISSION_ICONS } from '../../services/permissions/icons';
+import { openAppSettings } from '../../services/permissions/settings';
 import { EmptyState } from '../../shared/components/ui/EmptyState';
 import { Icon } from '../../shared/components/ui/Icon';
 import { useStyles } from '../../shared/hooks/useStyles';
 import { useTheme } from '../../shared/hooks/useTheme';
 
-import { DEFAULT_PERMISSION_COPY } from './defaults';
 import { createStyles } from './styles.module';
-import type { PermissionKind, PermissionPageProps } from './types';
+import type { PermissionPageProps } from './types';
 import { usePermissionStatus } from './usePermissionStatus';
-
-const DEFAULT_ALLOW_LABEL = 'Permitir';
-const DEFAULT_SETTINGS_LABEL = 'Abrir ajustes';
-const DEFAULT_RETRY_LABEL = 'Tentar de novo';
-const DEFAULT_ERROR_TITLE = 'Não foi possível verificar a permissão';
-const DEFAULT_ERROR_DESCRIPTION =
-  'Ocorreu um erro ao consultar o acesso deste recurso. Tente novamente.';
-
-const DEFAULT_PERMISSION_ICONS: Record<PermissionKind, IconName> = {
-  camera: 'camera',
-  microphone: 'mic',
-  location: 'map-pin',
-  notifications: 'bell',
-};
 
 /**
  * Full-screen permission gate that explains why access is needed, requests the
@@ -42,18 +30,19 @@ export function PermissionPage({
   title,
   rationale,
   icon,
-  allowLabel = DEFAULT_ALLOW_LABEL,
-  settingsLabel = DEFAULT_SETTINGS_LABEL,
-  errorTitle = DEFAULT_ERROR_TITLE,
-  errorDescription = DEFAULT_ERROR_DESCRIPTION,
-  retryLabel = DEFAULT_RETRY_LABEL,
+  allowLabel,
+  settingsLabel,
+  errorTitle,
+  errorDescription,
+  retryLabel,
+  locale,
   style,
 }: PermissionPageProps) {
+  const text = useTempestText(PERMISSION_PAGE_MESSAGES, locale);
   const styles = useStyles(createStyles);
   const theme = useTheme();
   const { status, canAskAgain, granted, isLoading, error, request, refresh } =
     usePermissionStatus(permission);
-  const defaults = DEFAULT_PERMISSION_COPY[permission];
   const needsSettings = status === 'denied' && !canAskAgain;
   const wasGrantedRef = useRef(false);
 
@@ -88,7 +77,7 @@ export function PermissionPage({
 
   const resolvedIcon =
     icon === undefined ? (
-      <Icon name={DEFAULT_PERMISSION_ICONS[permission]} size={32} color={theme.colors.accent} />
+      <Icon name={PERMISSION_ICONS[permission]} size={32} color={theme.colors.accent} />
     ) : (
       icon
     );
@@ -98,29 +87,29 @@ export function PermissionPage({
       <ScreenLayout style={style} contentContainerStyle={styles.container}>
         <EmptyState
           icon={resolvedIcon}
-          title={errorTitle}
-          description={errorDescription}
-          actionLabel={retryLabel}
+          title={errorTitle ?? text.t('tempest.permission.errorTitle')}
+          description={errorDescription ?? text.t('tempest.permission.errorDescription')}
+          actionLabel={retryLabel ?? text.t('tempest.permission.retry')}
           onAction={() => void refresh()}
         />
       </ScreenLayout>
     );
   }
 
-  const handleOpenSettings = () => {
-    Promise.resolve(Linking.openSettings()).catch(() => undefined);
-  };
-
   return (
     <ScreenLayout style={style} contentContainerStyle={styles.container}>
       <EmptyState
         icon={resolvedIcon}
-        title={title ?? defaults.title}
+        title={title ?? text.t(`tempest.permission.${permission}.title`)}
         description={
-          rationale ?? (needsSettings ? defaults.deniedRationale : defaults.rationale)
+          rationale ?? text.t(`tempest.permission.${permission}.${needsSettings ? 'denied' : 'rationale'}`)
         }
-        actionLabel={needsSettings ? settingsLabel : allowLabel}
-        onAction={needsSettings ? handleOpenSettings : () => void request()}
+        actionLabel={
+          needsSettings
+            ? (settingsLabel ?? text.t('tempest.permission.settings'))
+            : (allowLabel ?? text.t('tempest.permission.allow'))
+        }
+        onAction={needsSettings ? openAppSettings : () => void request()}
       />
     </ScreenLayout>
   );

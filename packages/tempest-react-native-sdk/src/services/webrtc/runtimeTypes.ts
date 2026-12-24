@@ -163,8 +163,9 @@ export interface WebRtcDataChannelEventLike {
  *
  * Structural, like the rest of `/webrtc`: the SDK never imports the
  * library's classes, so it bundles without it. Cast to the library's
- * `RTCPeerConnection` for anything this view leaves out (data channels,
- * `restartIce`, `getSenders`, ...).
+ * `RTCPeerConnection` for anything this view leaves out (`restartIce`,
+ * `getSenders`, ...). Data channels are covered, as the optional
+ * `createDataChannel`/`ondatachannel`.
  */
 export interface WebRtcPeerConnectionLike extends WebRtcStatsSource {
   /** The connection state. */

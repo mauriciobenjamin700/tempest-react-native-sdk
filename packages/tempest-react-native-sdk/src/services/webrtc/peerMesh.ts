@@ -1,3 +1,9 @@
+import {
+  createMeshDataLanes,
+  onChannelEvent,
+  type MeshData,
+  type MeshDataListener,
+} from './meshData';
 import { createLinkStatsSampler, type LinkStats, type LinkStatsSampler } from './linkStats';
 import { applyQualityToLink, resolveDegradation, scaleForRoom } from './meshQuality';
 import type { MeshMessage, MeshPeer, MeshStatsOptions, PeerMeshOptions } from './meshTypes';
@@ -47,7 +53,10 @@ export interface PeerMesh {
    * @throws {WebRtcUnavailableError} When `react-native-webrtc` is not in the binary.
    */
   addPeer: (peerId: string, options: { offerer: boolean }) => Promise<void>;
-  /** Close one link and give its share of the uplink back to the others. */
+  /**
+   * Close one link, and every data channel on it, and give its share of the
+   * uplink back to the others.
+   */
   removePeer: (peerId: string) => void;
   /** Feed the mesh an `offer`, `answer` or `ice` message from `from`. */
   accept: (message: MeshMessage & { from: string }) => Promise<void>;
@@ -99,6 +108,35 @@ export interface PeerMesh {
     label: string,
     init?: WebRtcDataChannelInit,
   ) => WebRtcDataChannelLike | null;
+  /**
+   * Send one message to a peer over the link's shared data channel.
+   *
+   * The channel is the one the offerer opens in `addPeer`
+   * ({@link BOOTSTRAP_DATA_CHANNEL_LABEL}), reused for every message, so no
+   * channel is created per send. Before it opens (or, on the answering side,
+   * before it arrives) messages wait in a queue of up to
+   * `MESH_DATA_QUEUE_LIMIT` and go out in order once it opens.
+   *
+   * @param peerId - The id the peer was added under.
+   * @param data - Text or binary payload.
+   * @returns `true` when sent or queued; `false` when there is no link for
+   *   `peerId`, the mesh stopped, the channel closed or the queue is full.
+   */
+  sendData: (peerId: string, data: MeshData) => boolean;
+  /**
+   * Send one message to every peer, as {@link PeerMesh.sendData} does.
+   *
+   * @param data - Text or binary payload.
+   * @returns How many peers it was sent or queued to.
+   */
+  broadcast: (data: MeshData) => number;
+  /**
+   * Listen to what peers send with `sendData` / `broadcast`.
+   *
+   * @param listener - Called with the sender's id and the payload.
+   * @returns Unsubscribe.
+   */
+  onData: (listener: MeshDataListener) => () => void;
 }
 
 /**
@@ -142,6 +180,7 @@ export function createPeerMesh(options: PeerMeshOptions): PeerMesh {
   let stopped = false;
   const samplers = new Map<string, LinkStatsSampler>();
   let statsTimer: ReturnType<typeof setInterval> | null = null;
+  const lanes = createMeshDataLanes();
 
   const emptyStreams = (): Record<string, WebRtcMediaStreamLike | null> =>
     Object.fromEntries(slots.map((slot) => [slot.name, null]));
@@ -227,12 +266,25 @@ export function createPeerMesh(options: PeerMeshOptions): PeerMesh {
     }
   };
 
-  /** Collapse the per-link states into the one badge a call shows; no links is `connected`. */
-  const refreshState = (): void => {
+  /**
+   * Collapse the per-link states into the one badge a call shows.
+   *
+   * Any `connected` link wins (`connected`); otherwise a `disconnected` link —
+   * ICE lost its path and may still recover — reports `reconnecting` with
+   * `"ice_disconnected"`; otherwise a live link is still `connecting`. With no
+   * links the mesh is `connected` (`"alone"`), unless the last link just
+   * failed: then `failed`, with the peer id as the detail.
+   *
+   * @param failedPeerId - The peer whose link failed and was just dropped.
+   */
+  const refreshState = (failedPeerId?: string): void => {
     if (stopped) return;
     const states = [...links.values()].map((link) => link.pc.connectionState);
     if (states.some((state) => state === 'connected')) options.onState?.('connected');
-    else if (states.length > 0) options.onState?.('connecting', 'negotiating');
+    else if (states.some((state) => state === 'disconnected')) {
+      options.onState?.('reconnecting', 'ice_disconnected');
+    } else if (states.length > 0) options.onState?.('connecting', 'negotiating');
+    else if (failedPeerId !== undefined) options.onState?.('failed', failedPeerId);
     else options.onState?.('connected', 'alone');
   };
 
@@ -344,19 +396,45 @@ export function createPeerMesh(options: PeerMeshOptions): PeerMesh {
       slots.map((slot, index) => enqueueWrite(slot.name, () => writeSlot(link, slot.name, index)))
     );
 
-  const removePeer = (peerId: string): void => {
+  /**
+   * Close and forget one link.
+   *
+   * @param peerId - The peer to drop.
+   * @param failed - Whether the link is dropped because its connection
+   *   `failed`, so the aggregate state can report it.
+   */
+  const dropPeer = (peerId: string, failed: boolean): void => {
     if (stopped) return;
     const link = links.get(peerId);
     if (link) {
       link.pc.close();
       links.delete(peerId);
     }
+    lanes.drop(peerId);
     peers.delete(peerId);
     samplers.delete(peerId);
     void applyQuality(quality);
     syncStatsTimer();
     emitPeers();
-    refreshState();
+    refreshState(failed ? peerId : undefined);
+  };
+
+  const removePeer = (peerId: string): void => dropPeer(peerId, false);
+
+  /**
+   * Remember an app channel so `removePeer` closes it, and forward its
+   * messages to `onDataMessage` while the link is live.
+   *
+   * @param link - The link the channel belongs to.
+   * @param channel - A channel opened by `openDataChannel` or accepted from the peer.
+   */
+  const trackAppChannel = (link: PeerLink, channel: WebRtcDataChannelLike): void => {
+    lanes.track(link.peerId, channel);
+    if (!options.onDataMessage) return;
+    onChannelEvent(channel, 'message', (event) => {
+      if (!isLive(link)) return;
+      options.onDataMessage?.(link.peerId, channel.label, event.data);
+    });
   };
 
   const wireHandlers = (link: PeerLink): void => {
@@ -371,31 +449,26 @@ export function createPeerMesh(options: PeerMeshOptions): PeerMesh {
       });
     };
     pc.ontrack = (event: WebRtcTrackEventLike): void => attachRemoteTrack(link, event);
-    const attachDataMessageListener = (link: PeerLink, channel: WebRtcDataChannelLike): void => {
-      if (!options.onDataMessage) return;
-      const listener = (msgEvent: { data: string | ArrayBuffer | ArrayBufferView }) => {
-        if (!isLive(link)) return;
-        options.onDataMessage?.(link.peerId, channel.label, msgEvent.data);
-      };
-      if (typeof channel.addEventListener === 'function') {
-        channel.addEventListener('message', listener);
-        return;
-      }
-      channel.onmessage = listener;
-    };
-
     pc.ondatachannel = (event: WebRtcDataChannelEventLike): void => {
       if (!isLive(link)) return;
       const channel = event.channel;
-      if (channel.label === BOOTSTRAP_DATA_CHANNEL_LABEL) return;
-      attachDataMessageListener(link, channel);
+      if (channel.label === BOOTSTRAP_DATA_CHANNEL_LABEL) {
+        lanes.adopt(peerId, channel, () => isLive(link));
+        return;
+      }
+      trackAppChannel(link, channel);
       options.onDataChannel?.(link.peerId, channel);
     };
     pc.onconnectionstatechange = (): void => {
       if (!isLive(link)) return;
       const peer = peers.get(peerId);
       if (peer) peer.connection = pc.connectionState;
-      if (pc.connectionState === 'failed' || pc.connectionState === 'closed') {
+      if (pc.connectionState === 'failed') {
+        options.onNotice?.('link_failed');
+        dropPeer(peerId, true);
+        return;
+      }
+      if (pc.connectionState === 'closed') {
         removePeer(peerId);
         return;
       }
@@ -441,13 +514,17 @@ export function createPeerMesh(options: PeerMeshOptions): PeerMesh {
       if (!isLive(link)) return;
     }
 
+    if (!offerer) lanes.open(peerId);
     wireHandlers(link);
     syncStatsTimer();
     emitPeers();
     refreshState();
     if (offerer) {
       if (typeof link.pc.createDataChannel === 'function') {
-        link.pc.createDataChannel(BOOTSTRAP_DATA_CHANNEL_LABEL);
+        lanes.open(peerId);
+        lanes.adopt(peerId, link.pc.createDataChannel(BOOTSTRAP_DATA_CHANNEL_LABEL), () =>
+          isLive(link)
+        );
       }
       await makeOffer(link);
     }
@@ -532,6 +609,7 @@ export function createPeerMesh(options: PeerMeshOptions): PeerMesh {
   const stop = (): void => {
     if (stopped) return;
     stopped = true;
+    lanes.clear();
     for (const link of links.values()) link.pc.close();
     links.clear();
     peers.clear();
@@ -565,19 +643,18 @@ export function createPeerMesh(options: PeerMeshOptions): PeerMesh {
       const link = links.get(peerId);
       if (!link || typeof link.pc.createDataChannel !== 'function') return null;
       const channel = link.pc.createDataChannel(label, init);
-      if (options.onDataMessage) {
-        const listener = (msgEvent: { data: string | ArrayBuffer | ArrayBufferView }) => {
-          if (!isLive(link)) return;
-          options.onDataMessage?.(peerId, channel.label, msgEvent.data);
-        };
-        if (typeof channel.addEventListener === 'function') {
-          channel.addEventListener('message', listener);
-        } else {
-          channel.onmessage = listener;
-        }
-      }
+      trackAppChannel(link, channel);
       return channel;
     },
+    sendData: (peerId: string, data: MeshData): boolean =>
+      !stopped && links.has(peerId) && lanes.send(peerId, data),
+    broadcast: (data: MeshData): number => {
+      if (stopped) return 0;
+      let delivered = 0;
+      for (const peerId of links.keys()) if (lanes.send(peerId, data)) delivered += 1;
+      return delivered;
+    },
+    onData: lanes.subscribe,
     get peers(): MeshPeer[] {
       return [...peers.values()].map((peer) => ({ ...peer }));
     },

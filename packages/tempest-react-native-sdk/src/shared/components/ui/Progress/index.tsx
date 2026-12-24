@@ -1,26 +1,31 @@
 import { Animated, type StyleProp, Text, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
+import { PROGRESS_MESSAGES } from '../../../../services/i18n/messages/progress';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { accessibleRange } from './accessibleRange';
 import { createStyles } from './styles.module';
 import { useIndeterminateLoop } from './useIndeterminateLoop';
 
-export type ProgressVariant = 'primary' | 'success' | 'warning' | 'danger';
+/**
+ * Fill color of a {@link Progress}. `'error'` is an alias of `'danger'`, the canonical name, and paints the same.
+ */
+export type ProgressVariant = 'primary' | 'success' | 'warning' | 'danger' | 'error';
 
 /**
  * Props of {@link Progress}. Mirrors the web SDK `ProgressProps`.
  *
  * Platform divergences: `className` becomes `style`; `aria-labelledby` takes
- * a `nativeID` and is honored on Android and web only; the fallback name is
- * the fixed PT-BR "Progresso" because the native SDK has no i18n catalog.
+ * a `nativeID` and is honored on Android and web only; `locale` is a native
+ * addition.
  */
 export type ProgressProps = {
   /** Value between 0 and `max` (0-100 by default). Ignored when `indeterminate`. */
   value?: number;
   /** Upper bound of `value`. Default `100`. A non-positive `max` renders an empty bar. */
   max?: number;
-  /** Fill color. Default `"primary"`. */
+  /** Fill color. Default `"primary"`; `'error'` is an alias of `'danger'`. */
   variant?: ProgressVariant;
   /** Show an animated indeterminate bar. Default `false`. */
   indeterminate?: boolean;
@@ -28,12 +33,14 @@ export type ProgressProps = {
   showLabel?: boolean;
   /** Optional left-aligned descriptor (e.g. "Enviando arquivo…"). */
   label?: string;
-  /** Accessible name. Defaults to `label`, then `"Progresso"`. */
+  /** Accessible name. Defaults to `label`, then `tempest.progress.label`. */
   'aria-label'?: string;
   /** `nativeID` of an element that names the bar (alternative to `aria-label`). */
   'aria-labelledby'?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
+  /** Language of the built-in labels. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
 };
 
 /**
@@ -61,8 +68,10 @@ export function Progress({
   'aria-labelledby': ariaLabelledBy,
   style,
   testID,
+  locale,
 }: ProgressProps) {
   const styles = useStyles(createStyles);
+  const text = useTempestText(PROGRESS_MESSAGES, locale);
   const loop = useIndeterminateLoop(indeterminate);
   const ratio = max > 0 ? (value / max) * 100 : 0;
   const pct =
@@ -92,7 +101,7 @@ export function Progress({
         accessible
         role="progressbar"
         accessibilityLabel={
-          ariaLabelledBy ? undefined : (ariaLabel ?? label ?? 'Progresso')
+          ariaLabelledBy ? undefined : (ariaLabel ?? label ?? text.t('tempest.progress.label'))
         }
         aria-labelledby={ariaLabelledBy}
         aria-busy={indeterminate}
@@ -102,7 +111,7 @@ export function Progress({
         onLayout={loop.onTrackLayout}
         style={styles.bar}>
         <Animated.View
-          style={[styles.fill, styles[`fill_${variant}`], fillStyle]}
+          style={[styles.fill, styles[`fill_${variant === 'error' ? 'danger' : variant}`], fillStyle]}
         />
       </View>
     </View>

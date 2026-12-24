@@ -5,9 +5,11 @@ theme and safe area. You only wire your domain actions and data. 🧩
 
 | Page | When to use | Optional peers |
 | --- | --- | --- |
+| `StatusPage` | Shared shell for custom status screens (offline, suspended account) | — |
 | `NotFoundPage` | Unmatched route (`src/app/+not-found.tsx`) | — |
 | `ErrorPage` | `ErrorBoundary` fallback or HTTP error (`500`/`503`) | `expo-clipboard` (required at root) |
-| `PermissionPage` / `usePermissionStatus` | Camera, microphone, location and notifications | `expo-camera`, `expo-audio`, `expo-location`, `expo-notifications` (only the one you use) |
+| `PermissionPage` / `usePermissionStatus` | Camera, microphone, location, notifications and photos (`mediaLibrary`) | `expo-camera`, `expo-audio`, `expo-location`, `expo-notifications`, `expo-image-picker` (only the one you use) |
+| `PermissionPrompt` / `usePermissionPrompt` | Styled soft ask before the system dialog; see [Asking permission with context](permission-prompt.md) | the same as `PermissionPage` |
 | `ForceUpdatePage` | Outdated binary or OTA update | `expo-application`, `expo-updates` |
 | `MaintenancePage` | Maintenance window with ETA | — |
 | `ProfilePage` | User profile with avatar, sections and sign-out | — |
@@ -63,6 +65,10 @@ When a permission is permanently denied (`canAskAgain: false`), the button switc
 "Open settings" (`Linking.openSettings()`). Returning to the app (`AppState` `active`)
 automatically refreshes `usePermissionStatus`.
 
+!!! tip "Ask in a modal, without replacing the screen"
+    To ask in the middle of a flow (a "Scan" button, turning on alerts), use the soft ask:
+    [Asking permission with context](permission-prompt.md).
+
 ## 4. Force update and maintenance
 
 ```tsx
@@ -110,8 +116,52 @@ import { ProfilePage } from 'tempest-react-native-sdk/screens';
 Without `avatarUrl`, `Avatar` renders the user initials. Sign-out opens a `ConfirmDialog`
 by default (`confirmSignOut={false}` skips confirmation).
 
+## 6. Custom status screens (`StatusPage`)
+
+`NotFoundPage`, `ErrorPage`, `ForceUpdatePage` and `MaintenancePage` all share the
+`StatusPage` shell. Use it directly for domain screens (e.g. "Offline", "Account
+suspended") with the same layout rhythm:
+
+```tsx
+import { StatusPage } from 'tempest-react-native-sdk/screens';
+import { Button, Icon, ThemedText } from 'tempest-react-native-sdk/ui';
+
+<StatusPage
+  tone="warning"
+  alert
+  icon={<Icon name="triangle-exclamation-point" size={32} />}
+  title="No connection"
+  description="Check your internet and try again."
+  meta={<ThemedText type="caption">offline</ThemedText>}
+  actions={<Button label="Try again" onPress={retry} />}
+/>
+```
+
+!!! note "Accessibility"
+    The title renders with `accessibilityRole="header"`. When `alert={true}`, the content
+    column gets `accessibilityRole="alert"` and `accessibilityLiveRegion="assertive"`.
+
+## 7. In another language
+
+`NotFoundPage`, `ErrorPage`, `PermissionPage`, `MaintenancePage` and `ProfilePage` read
+the `I18nProvider` catalog (see [i18n](../modules/i18n.md)): the default texts follow
+its language, and the `tempest.notFound.*`, `tempest.errorPage.*`,
+`tempest.permission.*`, `tempest.maintenance.*` and `tempest.profilePage.*` keys
+replace each sentence. Every page also takes `locale` (any tag; English for
+`en`/`en-*`, pt-BR otherwise), which pins the language without looking at the catalog.
+The text props (`title`, `description`, `retryLabel`...) win over everything.
+
+```tsx
+<NotFoundPage locale="en" showPath homeHref="/" />
+```
+
+- `MaintenancePage` formats `until` in the resolved language.
+- `ProfilePage` passes `locale` on to the "Sign out" `ConfirmDialog`.
+- `ForceUpdatePage` still has fixed pt-BR text.
+
 ## Recap
 
 - All ready-made pages live in `tempest-react-native-sdk/screens`.
+- The texts follow the `I18nProvider`; `locale` pins one page's language.
 - Permission, version and OTA native modules are optional peers loaded lazily.
 - Use `compareVersions(current, minimum)` to decide when to show `ForceUpdatePage`.

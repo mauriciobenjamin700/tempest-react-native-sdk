@@ -1,69 +1,55 @@
-/** Locales the auth components ship sentences for. */
-export type AuthLocale = 'pt-BR' | 'en';
+import { AUTH_MESSAGES } from '../../../../services/i18n/messages/auth';
+import {
+  DEFAULT_TEMPEST_LOCALE,
+  type TempestLocale,
+  tableLocaleOf,
+} from '../../../../services/i18n/tempestLocale';
 
 /**
- * Sentences of `AuthForm`, its presets and `AuthPage`, copied from the web SDK
- * `tempest.auth.*` catalog. There is no `I18nProvider` on native yet, so the
- * components take a `locale` prop (default `"pt-BR"`) instead.
+ * Locales the auth components ship sentences for.
+ *
+ * @deprecated The `locale` props of the auth components take any
+ * `TempestLocale` now; this alias stays for code that named the type.
  */
-export const AUTH_MESSAGES = {
-  'pt-BR': {
-    submit: 'Enviar',
-    divider: 'ou',
-    error: 'Não foi possível concluir agora. Tente de novo.',
-    email: 'E-mail',
-    emailPlaceholder: 'voce@exemplo.com',
-    password: 'Senha',
-    name: 'Nome',
-    forgotHelper: 'Enviaremos um link para você criar uma nova senha.',
-    newPassword: 'Nova senha',
-    confirmPassword: 'Confirme a nova senha',
-    signIn: 'Entrar',
-    signUp: 'Cadastre-se',
-    createAccount: 'Criar conta',
-    resetPassword: 'Redefinir senha',
-    sendLink: 'Enviar link',
-    forgotPassword: 'Esqueceu a senha?',
-    signUpPrompt: 'Não tem uma conta?',
-    signInPrompt: 'Já tem uma conta?',
-    rememberedPrompt: 'Lembrou a senha?',
-    hints: 'Requisitos da senha',
-    back: 'Voltar',
-    emailRequired: 'Informe seu e-mail',
-    emailInvalid: 'Informe um e-mail válido',
-    passwordMin: 'A senha deve ter no mínimo 8 caracteres',
-    nameRequired: 'Informe seu nome completo',
-    passwordMismatch: 'As senhas não coincidem',
-  },
-  en: {
-    submit: 'Submit',
-    divider: 'or',
-    error: "We couldn't finish that now. Try again.",
-    email: 'Email',
-    emailPlaceholder: 'you@example.com',
-    password: 'Password',
-    name: 'Name',
-    forgotHelper: "We'll send you a link to create a new password.",
-    newPassword: 'New password',
-    confirmPassword: 'Confirm the new password',
-    signIn: 'Sign in',
-    signUp: 'Sign up',
-    createAccount: 'Create account',
-    resetPassword: 'Reset password',
-    sendLink: 'Send link',
-    forgotPassword: 'Forgot your password?',
-    signUpPrompt: "Don't have an account?",
-    signInPrompt: 'Already have an account?',
-    rememberedPrompt: 'Remembered your password?',
-    hints: 'Password requirements',
-    back: 'Back',
-    emailRequired: 'Enter your email',
-    emailInvalid: 'Enter a valid email',
-    passwordMin: 'The password must have at least 8 characters',
-    nameRequired: 'Enter your full name',
-    passwordMismatch: "The passwords don't match",
-  },
-} as const;
+export type AuthLocale = 'pt-BR' | 'en';
 
-/** One auth sentence key. */
-export type AuthMessageKey = keyof (typeof AUTH_MESSAGES)['en'];
+/** Full catalog key of one auth sentence. */
+export type AuthCatalogKey = keyof (typeof AUTH_MESSAGES)['en'];
+
+/** One auth sentence key, without the `tempest.auth.` prefix. */
+export type AuthMessageKey = AuthCatalogKey extends `tempest.auth.${infer K}` ? K : never;
+
+/** Every auth sentence by short key, in one language. */
+export type AuthText = Readonly<Record<AuthMessageKey, string>>;
+
+const SHORT_KEYS = Object.keys(AUTH_MESSAGES.en).map((key) =>
+  key.slice('tempest.auth.'.length)
+) as AuthMessageKey[];
+
+/**
+ * Builds the short-key sentence record from a key resolver.
+ *
+ * @param resolve - Returns the sentence of a full `tempest.auth.*` key.
+ * @returns Every auth sentence by short key.
+ */
+export function authTextFrom(resolve: (key: AuthCatalogKey) => string): AuthText {
+  const text = {} as Record<AuthMessageKey, string>;
+  for (const key of SHORT_KEYS) text[key] = resolve(`tempest.auth.${key}` as AuthCatalogKey);
+  return text;
+}
+
+const BUILT_IN: Readonly<Record<'pt-BR' | 'en', AuthText>> = {
+  'pt-BR': authTextFrom((key) => AUTH_MESSAGES['pt-BR'][key]),
+  en: authTextFrom((key) => AUTH_MESSAGES.en[key]),
+};
+
+/**
+ * The SDK's own auth sentences in one language, without the app catalog:
+ * English for `en`/`en-*`, pt-BR for any other tag.
+ *
+ * @param locale - Any BCP 47 tag. Default `'pt-BR'`.
+ * @returns Every auth sentence by short key.
+ */
+export function builtInAuthText(locale: TempestLocale = DEFAULT_TEMPEST_LOCALE): AuthText {
+  return BUILT_IN[tableLocaleOf(locale)];
+}

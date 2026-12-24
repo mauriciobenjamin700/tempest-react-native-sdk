@@ -7,6 +7,15 @@ export const createStyles = (theme: AppTheme) =>
     section: {
       gap: theme.spacing.sm,
     },
+    scopeCard: {
+      gap: theme.spacing.xs,
+      padding: theme.spacing.md,
+      borderRadius: theme.radius.md,
+      borderWidth: 1,
+      borderColor: theme.colors.border,
+      backgroundColor: theme.colors.surface,
+      alignItems: 'flex-start',
+    },
     sectionHeading: {
       textTransform: 'uppercase',
       letterSpacing: 0.7,

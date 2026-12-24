@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 
-/** System permissions supported by {@link PermissionPage} and {@link usePermissionStatus}. */
-export type PermissionKind = 'camera' | 'microphone' | 'location' | 'notifications';
+import type { TempestLocale } from '../../services/i18n/tempestLocale';
 
-/** Normalized permission status across Expo modules. */
-export type PermissionStatus = 'undetermined' | 'granted' | 'denied';
+import type { PermissionKind, PermissionStatus } from '../../services/permissions/types';
+
+export type { PermissionKind, PermissionStatus } from '../../services/permissions/types';
 
 /** Full state returned by {@link usePermissionStatus}. */
 export interface PermissionState {
@@ -19,7 +19,8 @@ export interface PermissionState {
 }
 
 /**
- * Props for {@link PermissionPage}, mirroring `tempest-react-sdk#925`.
+ * Props for {@link PermissionPage}, mirroring `tempest-react-sdk#925`;
+ * `locale` is a native addition.
  */
 export interface PermissionPageProps {
   /** Which system permission to check and request. */
@@ -28,22 +29,24 @@ export interface PermissionPageProps {
   children?: ReactNode;
   /** Callback fired when permission is granted. */
   onGranted?: () => void;
-  /** Custom heading override. Defaults to a PT-BR title for the permission. */
+  /** Custom heading override. Default: `tempest.permission.<permission>.title`. */
   title?: string;
-  /** Custom rationale override explaining why the app needs access. */
+  /** Custom rationale override. Default: `tempest.permission.<permission>.rationale` (`.denied` once the system stops asking). */
   rationale?: string;
   /** Optional icon or illustration rendered above the heading. */
   icon?: ReactNode;
-  /** Label for the request button. Defaults to `"Permitir"`. */
+  /** Label for the request button. Default: `tempest.permission.allow` ("Permitir"). */
   allowLabel?: string;
-  /** Label for the settings shortcut when permanently denied. Defaults to `"Abrir ajustes"`. */
+  /** Label for the settings shortcut when permanently denied. Default: `tempest.permission.settings` ("Abrir ajustes"). */
   settingsLabel?: string;
-  /** Heading shown when checking or requesting the permission fails. */
+  /** Heading shown when checking or requesting the permission fails. Default: `tempest.permission.errorTitle`. */
   errorTitle?: string;
-  /** User-friendly description shown when checking or requesting the permission fails. */
+  /** Description shown when checking or requesting the permission fails. Default: `tempest.permission.errorDescription`. */
   errorDescription?: string;
-  /** Label for the retry action in the error state. Defaults to `"Tentar de novo"`. */
+  /** Label for the retry action in the error state. Default: `tempest.permission.retry` ("Tentar de novo"). */
   retryLabel?: string;
+  /** Language of the built-in texts. Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   /** Style applied to the outer `ScreenLayout`. */
   style?: StyleProp<ViewStyle>;
 }

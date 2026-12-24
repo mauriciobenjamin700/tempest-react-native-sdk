@@ -1,7 +1,7 @@
 import type { ReactNode, Ref } from 'react';
 import type { ViewProps } from 'react-native';
 
-import type { ChatLocale } from '../Chat/chatGroups';
+import type { TempestLocale } from '../../../../services/i18n/tempestLocale';
 import type { AIChatComposerHandle } from './AIChatComposer';
 import type { AIChatMessage, AIChatVote } from './aiChatTurns';
 
@@ -27,9 +27,13 @@ export type AIChatProps = Omit<ViewProps, 'children'> & {
   emptyState?: ReactNode;
   showSystem?: boolean;
   defaultReasoningOpen?: boolean;
-  /** Accepted for parity; ignored until a native Markdown renderer exists. */
+  /**
+   * Accepted for parity and ignored: turns render as plain text. With
+   * `renderContent` and `Markdown`, pass `showLineNumbers` to `Markdown` instead.
+   */
   showLineNumbers?: boolean;
-  locale?: ChatLocale;
+  /** Language of the labels (`tempest.aiChat.*`). Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   placeholder?: string;
   composerActions?: ReactNode;
   composerRef?: Ref<AIChatComposerHandle>;

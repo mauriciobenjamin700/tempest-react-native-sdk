@@ -24,7 +24,7 @@ export function PlaygroundFrame({
     <View style={styles.container} testID={`playground-${item.slug}`}>
       <View style={styles.header}>
         <View style={styles.metaRow}>
-          <Badge label={item.category} tone="accent" />
+          <Badge label={item.category} variant="primary" />
           <View style={styles.importPill}>
             <ThemedText type="code" style={styles.importText}>
               {item.importPath}

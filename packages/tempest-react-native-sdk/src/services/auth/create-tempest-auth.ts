@@ -1,5 +1,10 @@
 import type { StorageAdapter } from '../../storage/types';
-import { createApiClient, type ApiClient, type ApiClientConfig } from '../http';
+import {
+  createApiClient,
+  type ApiClient,
+  type ApiClientConfig,
+  type RequestAuthContext,
+} from '../http';
 import { TempestApiError } from '../http/errors';
 import { SessionSupersededError } from './with-session';
 import {
@@ -90,11 +95,65 @@ export interface TempestAuth<TUser, TCredentials = { email: string; password: st
    * does not mean "no session": inspect `getToken() !== null`.
    */
   restore: () => Promise<TUser | null>;
+  /**
+   * Installs a session whose tokens came from somewhere other than `login()`:
+   * an OAuth callback (`exchangeOAuthCallback`), a magic link, a sign-up that
+   * answers with tokens.
+   *
+   * Commits exactly like `login()`: the refresh token is persisted (or the
+   * previous one removed when `refreshToken` is absent), the store is updated
+   * and its subscribers notified, and the session epoch moves, so a refresh,
+   * restore or login still in flight from the previous session can no longer
+   * install its tokens over this one (it rejects with
+   * `SessionSupersededError`). Without `user`, the user is loaded from
+   * `mePath` with the new token (through `parseUser` when set); without
+   * either, only the token is installed. A `mePath` failure installs nothing
+   * and rejects, and a `logout()` while the user loads makes it reject with
+   * `SessionSupersededError`.
+   *
+   * @param session - The access token, the optional refresh token and user.
+   * @returns The installed user, or `null` when only the token was installed.
+   * @throws {InvalidAuthResponseError} When `token` is not a non-empty string.
+   */
+  setSession: (session: TempestSessionInput<TUser>) => Promise<TUser | null>;
   getToken: () => string | null;
+  /**
+   * Key of the session installed now, or `null` when signed out. A new key is
+   * minted for every session (`login()`, `setSession()`, the session restored
+   * at launch) and kept across token rotations, so it identifies "this
+   * sign-in", not "this token". Pass the preset itself to `withSession`, or
+   * use the key to scope caches and uploads to one session.
+   *
+   * Native divergence: the web SDK persists the key (its session lineage) so
+   * every tab and reload agree on it; a native app has a single process, so
+   * the key lives in memory and a relaunch mints another.
+   */
+  sessionKey: () => string | null;
   isSessionKnown: () => boolean;
 }
 
+/** What {@link TempestAuth.setSession} installs. */
+export interface TempestSessionInput<TUser> {
+  /** The access token. */
+  token: string;
+  /** The refresh token, when the flow issued one. */
+  refreshToken?: string;
+  /** The user; omitted, it is loaded from `mePath` when one is configured. */
+  user?: TUser | null;
+}
+
 const REFRESH_KEY_SUFFIX = ':refresh-token';
+
+/**
+ * Mints a session key. It only has to tell two sign-ins of this process
+ * apart, never to resist guessing, so a timestamp plus `Math.random` is
+ * enough (same fallback as the web SDK's `newLineage`).
+ *
+ * @returns A fresh key.
+ */
+function newSessionKey(): string {
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+}
 
 /**
  * Validates and extracts tokens from an unknown backend response.
@@ -211,6 +270,31 @@ export function createTempestAuth<TUser, TCredentials = { email: string; passwor
     return false;
   };
 
+  /**
+   * Whether a refresh failure means the auth server never gave a usable
+   * answer, so the session may still be valid: a network error (`TypeError`
+   * or an error flagged `isNetworkError`), a timeout or abort
+   * (`TimeoutError`/`AbortError`, or the status-`0` {@link TempestApiError}
+   * the client raises on timeout), `408`, `429` or any `5xx`. Anything else —
+   * a `4xx` such as `400`/`404`/`422`, an {@link InvalidAuthResponseError}, an
+   * unexpected error — is a definitive rejection.
+   *
+   * @param error - What the refresh rejected with.
+   * @returns `true` when the session should survive the failure.
+   */
+  const isTransientRefreshError = (error: unknown): boolean => {
+    if (error instanceof InvalidAuthResponseError) return false;
+    if (error instanceof TempestApiError) {
+      const { status } = error;
+      return status === 0 || status === 408 || status === 429 || status >= 500;
+    }
+    if (error instanceof TypeError) return true;
+    if (error instanceof Error && (error.name === 'AbortError' || error.name === 'TimeoutError')) {
+      return true;
+    }
+    return (error as { isNetworkError?: boolean } | null)?.isNetworkError === true;
+  };
+
   const redeemRefresh = async (commitToken: boolean): Promise<{ token: string; refreshToken?: string }> => {
     const expectedEpoch = sessionEpoch;
     const currentRefresh = await readRefreshToken();
@@ -258,7 +342,7 @@ export function createTempestAuth<TUser, TCredentials = { email: string; passwor
       if (
         expectedEpoch === sessionEpoch &&
         !(error instanceof SessionSupersededError) &&
-        shouldClearOnRefreshError(error)
+        !isTransientRefreshError(error)
       ) {
         await clearLocalSession('refresh-failed');
       }
@@ -270,16 +354,63 @@ export function createTempestAuth<TUser, TCredentials = { email: string; passwor
     }
   };
 
+  /**
+   * The session epoch and request token whose last refresh attempt failed
+   * transiently (see {@link isTransientRefreshError}), or `null`.
+   * `createApiClient` calls `onUnauthorized` whenever the refresh after a
+   * `401` rejects, whatever the cause; reading this marker there keeps the
+   * session when the refresh never got a usable answer from the auth server,
+   * so only a definitive refresh rejection ends it, and the request surfaces
+   * its original `401`. A later successful refresh clears the marker (#93).
+   *
+   * The token tells the two `onUnauthorized` paths apart: after a failed
+   * refresh the context carries the token the failed refresh started from,
+   * while a replay that got `401` carries the fresh token an earlier refresh
+   * installed. So a legit `401` on a replay still ends the session even when
+   * a concurrent refresh (started from an older token) failed transiently in
+   * the same epoch.
+   */
+  let transientRefresh: { epoch: number; token: string | null } | null = null;
+
+  /**
+   * The client's `refresh` hook: runs {@link performRefresh} and records a
+   * transient failure in {@link transientRefresh} before rethrowing it.
+   *
+   * @param context - Credentials of the request whose `401` triggered the
+   *   refresh.
+   */
+  const refreshForClient = async (context: RequestAuthContext): Promise<void> => {
+    const expectedEpoch = sessionEpoch;
+    try {
+      await performRefresh();
+      transientRefresh = null;
+    } catch (error) {
+      if (
+        expectedEpoch === sessionEpoch &&
+        !(error instanceof SessionSupersededError) &&
+        isTransientRefreshError(error)
+      ) {
+        transientRefresh = { epoch: sessionEpoch, token: context.token };
+      }
+      throw error;
+    }
+  };
+
   const api = createApiClient({
     baseURL,
     prefix,
     fetcher,
     getToken,
     getSessionEpoch: () => sessionEpoch,
-    refresh: async () => {
-      await performRefresh();
-    },
-    onUnauthorized: () => {
+    refresh: refreshForClient,
+    onUnauthorized: (_response, context) => {
+      if (
+        transientRefresh !== null &&
+        context.epoch === transientRefresh.epoch &&
+        context.token === transientRefresh.token
+      ) {
+        return;
+      }
       if (getToken() !== null) {
         void clearLocalSession('unauthorized');
       }
@@ -401,6 +532,43 @@ export function createTempestAuth<TUser, TCredentials = { email: string; passwor
     }
   };
 
+  const setSession = async (session: TempestSessionInput<TUser>): Promise<TUser | null> => {
+    const { token, refreshToken, user: givenUser } = session;
+    if (typeof token !== 'string' || token.trim().length === 0) {
+      throw new InvalidAuthResponseError('setSession needs a non-empty access token string.');
+    }
+    pendingSignIn = true;
+    const expectedEpoch = sessionEpoch;
+    try {
+      const user =
+        givenUser !== undefined ? givenUser : mePath ? await fetchUser(token, null) : null;
+      if (expectedEpoch !== sessionEpoch) {
+        throw new SessionSupersededError();
+      }
+      sessionEpoch += 1;
+      const commitEpoch = sessionEpoch;
+      if (refreshToken) {
+        await writeRefreshToken(refreshToken);
+      } else {
+        await clearRefreshToken();
+      }
+      if (commitEpoch !== sessionEpoch) {
+        throw new SessionSupersededError();
+      }
+      useAuthStore.setState({ user, token });
+      return user;
+    } finally {
+      pendingSignIn = false;
+    }
+  };
+
+  let mintedKey: { epoch: number; key: string } | null = null;
+  const sessionKey = (): string | null => {
+    if (getToken() === null) return null;
+    if (mintedKey?.epoch !== sessionEpoch) mintedKey = { epoch: sessionEpoch, key: newSessionKey() };
+    return mintedKey.key;
+  };
+
   const isSessionKnown = (): boolean =>
     !pendingSignIn && inFlightRefresh === null && inFlightRestore === null;
 
@@ -411,7 +579,9 @@ export function createTempestAuth<TUser, TCredentials = { email: string; passwor
     logout,
     refresh: performRefresh,
     restore,
+    setSession,
     getToken,
+    sessionKey,
     isSessionKnown,
   };
 }

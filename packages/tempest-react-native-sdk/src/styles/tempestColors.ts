@@ -49,8 +49,11 @@ export type TempestColorTokens = {
   primarySoftHover: string;
   primaryOnSoft: string;
   primaryForeground: string;
+  primarySolid: string;
+  primaryOnSolid: string;
   focusRingColor: string;
   selectedIndicator: string;
+  neutralSolid: string;
   neutralOnSolid: string;
   dangerHover: string;
   info: string;
@@ -98,6 +101,19 @@ export const AA_TEXT_CONTRAST = 4.5;
  * Ported from tempest-react-sdk's `INDICATOR_CONTRAST`.
  */
 export const INDICATOR_CONTRAST = 3;
+
+/**
+ * Ramp steps tried for `primarySolid`, in order, per scheme. They start where
+ * the status solids sit (600 light, 500 dark) and move toward more contrast
+ * with the ink the fill ends up carrying: darker under white in light, lighter
+ * under the dark ink in dark (the dark ramp is inverted).
+ *
+ * Native-only: the web SDK paints its primary button on `--tempest-primary`.
+ */
+export const PRIMARY_SOLID_CANDIDATES: Readonly<Record<'light' | 'dark', readonly ScaleStep[]>> = {
+  light: [600, 700, 800, 900],
+  dark: [500, 600, 700, 800],
+};
 
 /**
  * Ramp steps tried for the focus ring, in order. Walking up the ramp moves away
@@ -164,6 +180,17 @@ export const DEFAULT_NEUTRAL_EXTRAS: Readonly<
 };
 
 /**
+ * Default neutral fill that carries `neutralOnSolid` (white): the solid
+ * `neutral` `Badge` and `Alert`, the `LiveRouteMap` count badge. The web SDK
+ * paints them from `--tempest-gray-700`, whose ramp does not flip between
+ * schemes, so the value is the same in light and dark (white measures 10.4:1
+ * over it). The native palette has no gray ramp, so the step is a token here.
+ *
+ * Ported from tempest-react-sdk's `--tempest-gray-700` (`src/styles/colors.css`).
+ */
+export const DEFAULT_NEUTRAL_SOLID = '#344054';
+
+/**
  * Web token keys that are pure aliases of a native key, as `[alias, native]`.
  * Re-synced after a native `colors` override so both names stay equal.
  */
@@ -195,6 +222,26 @@ export function pickOnSoftStep(
 ): ScaleStep {
   for (const step of candidates) {
     if (contrastRatio(soft, scale[step]) >= AA_TEXT_CONTRAST) {
+      return step;
+    }
+  }
+  return candidates[candidates.length - 1];
+}
+
+/**
+ * Picks the first ramp step whose readable ink (white or {@link ON_SOLID_INK},
+ * whichever measures higher) clears {@link AA_TEXT_CONTRAST}, else the last
+ * candidate. White and the ink both fall short only on a narrow mid-luminance
+ * band, so the walk ends at the first or second step for real brands.
+ *
+ * @param scale - The brand ramp.
+ * @param candidates - Steps to try, in order.
+ * @returns The chosen step.
+ */
+export function pickSolidStep(scale: ColorScale, candidates: readonly ScaleStep[]): ScaleStep {
+  for (const step of candidates) {
+    const ink = readableForeground(scale[step], '#ffffff', ON_SOLID_INK);
+    if (contrastRatio(scale[step], ink) >= AA_TEXT_CONTRAST) {
       return step;
     }
   }
@@ -254,6 +301,12 @@ export function writeStatusTokens(
  * Writes the primary family (`primary*`, `accent*`, focus ring, selected
  * indicator) from a brand ramp, following the web SDK's `writePrimaryAliases`.
  *
+ * `primarySolid` / `primaryOnSolid` are always derived (see
+ * {@link pickSolidStep}): the fill a filled control paints with text on top,
+ * and the white or near-black ink that clears AA over it. `accent` and
+ * `accentText` keep their role as the brand color and are not measured, so
+ * the native default `#4F6EF7` (4.28:1 with white) stays as it was.
+ *
  * With `withBase` the brand itself (`accent`/`primary`, the soft tint and the
  * readable foreground) is rewritten too; without it the existing values stay
  * and only the derived states are computed. `focusRingAlpha` below `1` makes
@@ -282,6 +335,9 @@ export function writePrimaryTokens(
   target.primaryHover = light ? scale[600] : scale[400];
   target.primaryActive = light ? scale[700] : scale[300];
   target.primarySoftHover = light ? scale[100] : scale[200];
+  const solid = scale[pickSolidStep(scale, PRIMARY_SOLID_CANDIDATES[mode])];
+  target.primarySolid = solid;
+  target.primaryOnSolid = readableForeground(solid, '#ffffff', ON_SOLID_INK);
   const onSoftCandidates: ScaleStep[] = light ? [600, 700, 800, 900] : [700, 800, 900];
   target.primaryOnSoft = scale[pickOnSoftStep(scale, target.primarySoft, onSoftCandidates)];
   const ring = scale[pickFocusRingStep(scale, surfaces)];
@@ -322,6 +378,7 @@ export function deriveTempestColors(
     target[alias] = base[native];
   }
   target.infoBg = target.infoTint;
+  target.neutralSolid = DEFAULT_NEUTRAL_SOLID;
   target.neutralOnSolid = '#ffffff';
   writeChartTokens(target, DEFAULT_CHART_COLORS[mode]);
   const surfaces = [base.background, base.surface, base.surfaceSubtle, target.surface3];

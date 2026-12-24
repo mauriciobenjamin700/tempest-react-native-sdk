@@ -1,11 +1,12 @@
+import { RoutingError } from '../../../sdk/geo';
 import { createOSRMBackend } from '../routing';
 import type { Coordinate } from '../types';
 
 const A: Coordinate = { latitude: -23.5505, longitude: -46.6333 };
 const B: Coordinate = { latitude: -22.9068, longitude: -43.1729 };
 
-function mockFetch(payload: unknown): typeof globalThis.fetch {
-  return jest.fn(async () => ({ json: async () => payload }) as Response);
+function mockFetch(payload: unknown, status = 200): typeof globalThis.fetch {
+  return jest.fn(async () => ({ ok: status >= 200 && status < 300, status, json: async () => payload }) as Response);
 }
 
 describe('createOSRMBackend', () => {
@@ -54,5 +55,44 @@ describe('createOSRMBackend', () => {
       }) as unknown as typeof globalThis.fetch,
     });
     await expect(backend.route(A, B)).rejects.toThrow(/OSRM request failed/i);
+    await expect(backend.route(A, B)).rejects.toBeInstanceOf(RoutingError);
+  });
+
+  it('throws a RoutingError with the status when the server answers non-2xx', async () => {
+    const backend = createOSRMBackend({
+      baseUrl: 'https://osrm.internal',
+      fetch: mockFetch({ code: 'InvalidQuery', message: 'Query string malformed' }, 400),
+    });
+    const error = await backend.route(A, B).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(RoutingError);
+    expect(error).toMatchObject({ name: 'RoutingError', status: 400, code: 'InvalidQuery' });
+  });
+
+  it('keeps the status when a non-2xx body is not JSON', async () => {
+    const backend = createOSRMBackend({
+      baseUrl: 'https://osrm.internal',
+      fetch: jest.fn(async () =>
+        ({
+          ok: false,
+          status: 502,
+          json: async () => {
+            throw new SyntaxError('Unexpected token <');
+          },
+        }) as unknown as Response,
+      ),
+    });
+    const error = await backend.route(A, B).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(RoutingError);
+    expect(error).toMatchObject({ status: 502, code: undefined });
+  });
+
+  it('reports a non-Ok OSRM code as a RoutingError', async () => {
+    const backend = createOSRMBackend({
+      baseUrl: 'https://osrm.internal',
+      fetch: mockFetch({ code: 'NoRoute', routes: [] }),
+    });
+    const error = await backend.route(A, B).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(RoutingError);
+    expect(error).toMatchObject({ status: 200, code: 'NoRoute' });
   });
 });

@@ -8,6 +8,7 @@ import { materialColorsToThemeOverrides } from '../hooks/materialYouTheme';
 import { useAndroidBackHandler, useAndroidDoubleBackToExit } from '../hooks/useAndroidBackHandler';
 import { useMaterialYouColors, useMaterialYouThemeOverrides } from '../hooks/useMaterialYouColors';
 import { palette } from '../__mocks__/jetpackCompose';
+import { withLocale } from '../../shared/components/ui/__testUtils__/i18n';
 
 jest.mock('@expo/ui/jetpack-compose', () => jest.requireActual('../__mocks__/jetpackCompose'));
 jest.setTimeout(20_000);
@@ -99,12 +100,16 @@ describe('Material You', () => {
     expect(overrides.result.current).toBeUndefined();
   });
 
-  test('throws on iOS in development', async () => {
+  test('useMaterialYouThemeOverrides returns no overrides off Android, even in development', async () => {
     setOS('ios');
-    jest.spyOn(console, 'error').mockImplementation(() => undefined);
-    await expect(renderHook(() => useMaterialYouColors())).rejects.toThrow(
-      'useMaterialYouColors is Android-only'
-    );
+    const overrides = await renderHook(() => useMaterialYouThemeOverrides());
+    expect(overrides.result.current).toBeUndefined();
+  });
+
+  test('useMaterialYouColors returns the fallback off Android, even in development', async () => {
+    setOS('ios');
+    const colors = await renderHook(() => useMaterialYouColors({ colorScheme: 'dark' }));
+    expect(colors.result.current).toEqual({ colors: null, isDynamic: false });
   });
 });
 
@@ -193,5 +198,22 @@ describe('useAndroidDoubleBackToExit', () => {
     await renderHook(() => useAndroidDoubleBackToExit());
     backListeners[0]();
     expect(toast).toHaveBeenCalledWith('Toque em voltar de novo para sair', ToastAndroid.SHORT);
+  });
+
+  test('the exit hint follows the provider, the catalog and the locale option', async () => {
+    const toast = jest.spyOn(ToastAndroid, 'show').mockImplementation(() => undefined);
+    await renderHook(() => useAndroidDoubleBackToExit(), { wrapper: ({ children }) => withLocale('en', children) });
+    backListeners[0]();
+    expect(toast).toHaveBeenLastCalledWith('Press back again to exit', ToastAndroid.SHORT);
+    backListeners.length = 0;
+    await renderHook(() => useAndroidDoubleBackToExit(), {
+      wrapper: ({ children }) => withLocale('es', children, { es: { 'tempest.androidBack.exitHint': 'Pulsa atrás otra vez' } }),
+    });
+    backListeners[0]();
+    expect(toast).toHaveBeenLastCalledWith('Pulsa atrás otra vez', ToastAndroid.SHORT);
+    backListeners.length = 0;
+    await renderHook(() => useAndroidDoubleBackToExit({ locale: 'en' }), { wrapper: ({ children }) => withLocale('pt-BR', children) });
+    backListeners[0]();
+    expect(toast).toHaveBeenLastCalledWith('Press back again to exit', ToastAndroid.SHORT);
   });
 });

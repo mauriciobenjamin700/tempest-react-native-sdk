@@ -1,11 +1,16 @@
-import { iconAliases } from './aliases';
 import { BUILT_IN_ICONS, type BuiltInIconName } from './builtInIcons';
+import type { IconRegistry } from './IconProvider';
+import { normalizeIconName, resolveIconAlias } from './normalize';
 import { peekIcon } from './registry';
 
+export { normalizeIconName, resolveIconAlias } from './normalize';
+
 /**
- * A slug `<Icon>` accepts: the built-in slugs autocomplete, any string is
- * still allowed (names coming from an API or a CMS). Narrower than the web
- * `IconName` (every lucide slug), because only the built-in set is bundled.
+ * A built-in icon slug: a closed union, so a plain `string` is not an
+ * `IconName`. `<Icon name>` is wider and also takes any string
+ * (`IconName | (string & {})`, names coming from an API or a CMS), so the
+ * built-in slugs still autocomplete there. Narrower than the web `IconName`
+ * (every lucide slug), because only the built-in set is bundled.
  */
 export type IconName = BuiltInIconName;
 
@@ -13,35 +18,23 @@ export type IconName = BuiltInIconName;
 export const iconNames: readonly IconName[] = (Object.keys(BUILT_IN_ICONS) as IconName[]).sort();
 
 /**
- * Resolve a deprecated lucide slug to its canonical one.
+ * Whether `value` renders right now: a built-in slug, a registered one, or a
+ * deprecated alias of either (the web check also accepts aliases). On web the
+ * check is against every lucide slug.
  *
- * @param slug A slug, possibly deprecated (`alert-circle`).
- * @returns The canonical slug (`circle-exclamation-point`), or `slug` unchanged.
- */
-export function resolveIconAlias(slug: string): string {
-  return iconAliases[slug] ?? slug;
-}
-
-/**
- * Clean a stored icon code into a canonical slug: trims, lowercases, turns
- * `_` into `-` and resolves deprecated aliases.
+ * A plain function cannot read the `<IconProvider>` context: pass its
+ * `registry` (from `useIconContext()?.registry`) to count the scoped slugs
+ * too.
  *
- * @param code The raw code (`" Shopping_Cart"`).
- * @returns The canonical slug (`shopping-cart`).
- */
-export function normalizeIconName(code: string): string {
-  return resolveIconAlias(code.trim().toLowerCase().replace(/_/g, '-'));
-}
-
-/**
- * Whether `value` renders right now: a built-in slug or a registered one.
- * On web the check is against every lucide slug.
- *
- * @param value A canonical slug.
+ * @param value A canonical slug or a deprecated alias.
+ * @param registry Scoped registry of an `<IconProvider>`, keys in any spelling.
  * @returns `true` when `<Icon name={value}>` draws something.
  */
-export function isIconName(value: string): value is IconName {
-  return peekIcon(value) !== undefined;
+export function isIconName(value: string, registry?: IconRegistry): value is IconName {
+  const canonical = resolveIconAlias(value);
+  if (peekIcon(value) !== undefined || peekIcon(canonical) !== undefined) return true;
+  if (!registry) return false;
+  return Object.keys(registry).some((key) => normalizeIconName(key) === canonical);
 }
 
 /** Message {@link validateIconName} returns by default. */
@@ -53,11 +46,16 @@ export const DEFAULT_ICON_PICKER_MESSAGE =
  *
  * @param value The typed value.
  * @param message Overrides the error message.
+ * @param registry Scoped registry of an `<IconProvider>` whose slugs also count.
  * @returns `undefined` when valid, otherwise the message.
  */
-export function validateIconName(value: string, message?: string): string | undefined {
+export function validateIconName(
+  value: string,
+  message?: string,
+  registry?: IconRegistry
+): string | undefined {
   if (value.trim() === '') return undefined;
-  return isIconName(normalizeIconName(value))
+  return isIconName(normalizeIconName(value), registry)
     ? undefined
     : (message ?? DEFAULT_ICON_PICKER_MESSAGE);
 }

@@ -2,14 +2,17 @@ import { useMemo, useRef, useState } from 'react';
 import { type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
+import { TREE_VIEW_MESSAGES } from '../../../../services/i18n/messages/treeView';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
 import { useControllableState } from '../internal/useControllableState';
 import { type FlatTreeNode, flattenTree, type TreeNode } from './flatten';
 import { createStyles } from './styles.module';
 import { handleTreeKey } from './treeKeys';
-import { TREE_ACTION_LABELS, type TreeActionLabels, TreeRow, type TreeRowElement } from './TreeRow';
+import { type TreeActionLabels, TreeRow, type TreeRowElement } from './TreeRow';
 
 export type { TreeNode } from './flatten';
+export type { TreeActionLabels } from './TreeRow';
 
 /**
  * Props of {@link TreeView}. Mirrors the web SDK `TreeViewProps`.
@@ -33,9 +36,11 @@ export type TreeViewProps = {
   toggleOnSelect?: boolean;
   /** Accessible name for the tree. */
   label?: string;
-  /** Expand/collapse action labels read by VoiceOver/TalkBack. Default PT-BR ("Expandir"/"Recolher"); native only. */
+  /** Expand/collapse action labels read by VoiceOver/TalkBack; win over `tempest.treeView.expand`/`collapse`. Native only. */
   strings?: Partial<TreeActionLabels>;
   style?: StyleProp<ViewStyle>;
+  /** Language of the built-in labels (native only). Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
 };
 
 /**
@@ -45,10 +50,10 @@ export type TreeViewProps = {
  * `expanded`. Rows rove focus like the web SDK (one tabbable row, arrow keys
  * move) on web and hardware keyboards; screen-reader users on Android and
  * iOS get expand/collapse as accessibility actions labelled by `strings`
- * (PT-BR "Expandir" / "Recolher" by default), and the chevron is a separate touch target that toggles
- * without selecting.
+ * (default: the catalog), and the chevron is a separate touch target that
+ * toggles without selecting.
  *
- * Platform divergence: `strings` has no web counterpart (the web tree uses
+ * Platform divergence: `strings` and `locale` have no web counterpart (the web tree uses
  * `aria-expanded` alone). Rows also carry `aria-level`, but only
  * react-native-web passes it to assistive technology — React Native on
  * Android and iOS ignores it, so there the nesting depth is visual only.
@@ -68,14 +73,15 @@ export function TreeView({
   label,
   strings,
   style,
+  locale,
 }: TreeViewProps) {
   const styles = useStyles(createStyles);
-  const actionLabels = { ...TREE_ACTION_LABELS, ...strings };
-  const [expanded, setExpanded] = useControllableState(
-    expandedIds,
-    defaultExpandedIds,
-    onExpandedChange
-  );
+  const text = useTempestText(TREE_VIEW_MESSAGES, locale);
+  const actionLabels: TreeActionLabels = {
+    expand: strings?.expand ?? text.t('tempest.treeView.expand'),
+    collapse: strings?.collapse ?? text.t('tempest.treeView.collapse'),
+  };
+  const [expanded, setExpanded] = useControllableState(expandedIds, defaultExpandedIds, onExpandedChange);
   const [internalSelected, setInternalSelected] = useState<string | null>(defaultSelectedId);
   const selected = selectedId !== undefined ? selectedId : internalSelected;
   const [focusedId, setFocusedId] = useState<string | null>(null);
@@ -90,9 +96,7 @@ export function TreeView({
   };
 
   const select = (row: FlatTreeNode): void => {
-    if (row.node.disabled) {
-      return;
-    }
+    if (row.node.disabled) return;
     if (selectedId === undefined) {
       setInternalSelected(row.node.id);
     }

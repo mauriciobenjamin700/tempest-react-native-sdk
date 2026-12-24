@@ -5,10 +5,11 @@ import type { ReactNode } from 'react';
  *
  * Platform divergence: `href` is not rendered as a link (React Native has no
  * anchor and the SDK is not coupled to Expo Router). It only feeds
- * `match="route"`; navigate from `onChange`.
+ * `match="route"`; navigate from `onChange`. `K` narrows `key` (e.g. to an
+ * Expo Router typed route) so `onChange` hands back that type.
  */
-export type SidebarItem = {
-  key: string;
+export type SidebarItem<K extends string = string> = {
+  key: K;
   label: ReactNode;
   icon?: ReactNode;
   badge?: ReactNode;
@@ -23,7 +24,10 @@ export type SidebarSection = { type: 'section'; key: string; label: ReactNode };
 export type SidebarSeparator = { type: 'separator'; key: string };
 
 /** One entry of the list. An entry with no `type` is an item. */
-export type SidebarEntry = ({ type?: 'item' } & SidebarItem) | SidebarSection | SidebarSeparator;
+export type SidebarEntry<K extends string = string> =
+  | ({ type?: 'item' } & SidebarItem<K>)
+  | SidebarSection
+  | SidebarSeparator;
 
 type ItemBlock = { kind: 'items'; key: string; section?: SidebarSection; items: SidebarItem[] };
 type SeparatorBlock = { kind: 'separator'; key: string };

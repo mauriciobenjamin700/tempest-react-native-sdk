@@ -3,6 +3,7 @@ export type { RouteGuardResult } from './types';
 export { useReturnTo } from './useReturnTo';
 export {
   useUrlState,
+  type UrlState,
   type UrlStateDefaults,
   type UrlStatePatch,
   type UrlStateValue,

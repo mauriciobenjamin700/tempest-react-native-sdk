@@ -170,6 +170,7 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
 
   it('exports Providers, Preferences State, and Storage helpers', () => {
     expect(typeof TempestSDK.TempestProvider).toBe('function');
+    expect(typeof Core.ThemeScope).toBe('function');
     expect(typeof TempestSDK.createNavigationTheme).toBe('function');
     expect(typeof TempestSDK.UserPreferencesProvider).toBe('function');
     expect(typeof TempestSDK.useUserPreferences).toBe('function');
@@ -189,6 +190,9 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.useCamera).toBe('function');
     expect(TempestSDK.CameraContext).toBeDefined();
     expect(typeof TempestSDK.CameraPreview).toBe('function');
+    expect(new TempestSDK.CameraCaptureError('not-ready', 'x').code).toBe('not-ready');
+    expect(typeof TempestSDK.estimateSceneLight).toBe('function');
+    expect(TempestSDK.DEFAULT_LOW_LIGHT_LUX).toBe(50);
   });
 
   it('exports Layouts, UI Primitives, and Composite Overlays', () => {
@@ -524,6 +528,7 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.boundsCenter).toBe('function');
     expect(typeof TempestSDK.clampLatitude).toBe('function');
     expect(typeof TempestSDK.createOSRMBackend).toBe('function');
+    expect(typeof TempestSDK.RoutingError).toBe('function');
     expect(typeof TempestSDK.createPositionTracker).toBe('function');
     expect(typeof TempestSDK.createRoadGraph).toBe('function');
     expect(typeof TempestSDK.createRoadMatcher).toBe('function');
@@ -590,6 +595,7 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.isPushSupported).toBe('function');
     expect(typeof TempestSDK.mapPushPermission).toBe('function');
     expect(typeof TempestSDK.PushPermissionDeniedError).toBe('function');
+    expect(typeof TempestSDK.PushTokenUnavailableError).toBe('function');
     expect(typeof TempestSDK.PushUnsubscribeError).toBe('function');
     expect(typeof TempestSDK.PushUnsupportedError).toBe('function');
     expect(typeof TempestSDK.urlBase64ToUint8Array).toBe('function');
@@ -927,6 +933,7 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.useDocumentVisibility).toBe('function');
     expect(typeof TempestSDK.useGeolocation).toBe('function');
     expect(typeof TempestSDK.useIdle).toBe('function');
+    expect(typeof Entry_hooks.IdleActivityBoundary).toBe('function');
     expect(typeof TempestSDK.useLocalStorage).toBe('function');
     expect(typeof TempestSDK.useMediaQuery).toBe('function');
     expect(typeof TempestSDK.useOnline).toBe('function');

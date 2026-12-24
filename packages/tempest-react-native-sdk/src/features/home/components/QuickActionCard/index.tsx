@@ -8,11 +8,26 @@ import { useStyles } from '../../../../shared/hooks/useStyles';
 import type { HomeQuickAction } from '../../types';
 import { createStyles } from './styles.module';
 
+/** Props of {@link QuickActionCard}: a {@link HomeQuickAction} without its `id`. */
 export type QuickActionCardProps = Omit<HomeQuickAction, 'id'> & {
+  /** Style of the outer wrapper (sizes the tile inside a grid). */
   style?: StyleProp<ViewStyle>;
+  /** Test id of the outer `View`/`Pressable`. */
   testID?: string;
 };
 
+/**
+ * An elevated `Card` tile with an optional icon and badge row, a title and a
+ * subtitle (two lines each). With `onPress` it is a `Pressable` button named
+ * by its title that dims while pressed; without it, a static tile. The grid
+ * of `HomeShellScreen` is made of these.
+ *
+ * @param props - {@link QuickActionCardProps}.
+ * @returns The tile.
+ *
+ * @example
+ * <QuickActionCard title="Nova viagem" subtitle="Começar agora" icon={<Icon name="plus" />} onPress={startTrip} />
+ */
 export function QuickActionCard({
   title,
   subtitle,

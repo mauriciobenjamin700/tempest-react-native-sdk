@@ -9,12 +9,12 @@ import {
 } from 'react-native';
 
 import { useStyles } from '../../../hooks/useStyles';
+import { CAROUSEL_MESSAGES } from '../../../../services/i18n/messages/carousel';
+import { type TempestLocale, useTempestText } from '../../../../services/i18n/useTempestText';
 
-import { formatMessage, pickMessages } from '../internal/messages';
 import { useControllableState } from '../internal/useControllableState';
 import { CarouselArrows, CarouselDots } from './CarouselControls';
 import { type CarouselNode, CarouselSlide } from './CarouselSlide';
-import { CAROUSEL_MESSAGES } from './messages';
 import { createStyles } from './styles.module';
 import { useCarouselKeyboard } from './useCarouselKeyboard';
 import { useCarouselScroll } from './useCarouselScroll';
@@ -28,8 +28,7 @@ import { useCarouselScroll } from './useCarouselScroll';
  * touch scrolling on mobile browsers still scrolls the page). HTML attributes
  * become `style`; Arrow Left/Right on the focused region work on web, the only
  * platform where the region is focusable (so it never groups the arrows and
- * dots into one element for TalkBack/VoiceOver). The extra `locale` prop picks
- * the labels (PT-BR default, English for `en`).
+ * dots into one element for TalkBack/VoiceOver); extra `locale` prop.
  */
 export type CarouselProps = {
   /** Slides — one visible at a time. */
@@ -46,8 +45,8 @@ export type CarouselProps = {
   defaultIndex?: number;
   /** Called whenever the active index changes. */
   onIndexChange?: (index: number) => void;
-  /** Language of the labels. Default `'pt-BR'`. Native-only addition. */
-  locale?: string;
+  /** Language of the built-in labels (`tempest.carousel.*`). Default: the `I18nProvider` locale, else `'pt-BR'`. */
+  locale?: TempestLocale;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -73,7 +72,7 @@ export function Carousel({
   style,
 }: CarouselProps) {
   const styles = useStyles(createStyles);
-  const text = pickMessages(CAROUSEL_MESSAGES, locale);
+  const text = useTempestText(CAROUSEL_MESSAGES, locale);
   const count = children.length;
   const [current, setCurrent] = useControllableState(index, defaultIndex, onIndexChange);
   const safeCurrent = count > 0 ? Math.max(0, Math.min(current, count - 1)) : 0;
@@ -100,7 +99,7 @@ export function Carousel({
         regionRef.current = node as CarouselNode | null;
       }}
       role="region"
-      accessibilityLabel={text.carousel}
+      accessibilityLabel={text.t('tempest.carousel.label')}
       focusable={isWeb}
       onKeyDown={isWeb ? onKeyDown : undefined}
       style={[styles.root, style]}>
@@ -118,7 +117,7 @@ export function Carousel({
             <CarouselSlide
               key={slideIndex}
               slide={slide}
-              label={formatMessage(text.position, { index: slideIndex + 1, count })}
+              label={text.t('tempest.carousel.position', { index: slideIndex + 1, count })}
               hidden={slideIndex !== safeCurrent}
               width={scroll.width}
               regionRef={regionRef}
@@ -127,8 +126,8 @@ export function Carousel({
         </ScrollView>
         {showArrows && count > 1 ? (
           <CarouselArrows
-            previousLabel={text.previous}
-            nextLabel={text.next}
+            previousLabel={text.t('tempest.carousel.previous')}
+            nextLabel={text.t('tempest.carousel.next')}
             prevDisabled={!loop && safeCurrent <= 0}
             nextDisabled={!loop && safeCurrent >= count - 1}
             onPrev={() => goTo(safeCurrent - 1)}
@@ -140,8 +139,8 @@ export function Carousel({
         <CarouselDots
           count={count}
           current={safeCurrent}
-          label={text.slides}
-          goToLabel={text.goTo}
+          label={text.t('tempest.carousel.slides')}
+          goToLabel={text.t('tempest.carousel.goTo')}
           onSelect={goTo}
         />
       ) : null}

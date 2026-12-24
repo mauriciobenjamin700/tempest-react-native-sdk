@@ -1,7 +1,9 @@
 import { View } from 'react-native';
 
-import { APP_NAME } from '../../../../core/constants/app';
 import { ScreenLayout } from '../../../../layouts/ScreenLayout';
+import { HOME_SHELL_MESSAGES } from '../../../../services/i18n/messages/homeShell';
+import { formatMessage } from '../../../../services/i18n/tempestLocale';
+import { useTempestText } from '../../../../services/i18n/useTempestText';
 import { Avatar } from '../../../../shared/components/ui/Avatar';
 import { Badge } from '../../../../shared/components/ui/Badge';
 import { ThemedText } from '../../../../shared/components/ui/ThemedText';
@@ -12,15 +14,34 @@ import { QuickActionCard } from '../../components/QuickActionCard';
 import type { HomeShellScreenProps } from '../../types';
 import { createStyles } from './styles.module';
 
-const DEFAULT_SUBTITLE = 'Explore recursos, componentes e preferências do aplicativo.';
-
+/**
+ * Home template: avatar and greeting of the stored profile, an optional app
+ * badge (`appName`), an optional quick-actions grid and free content below.
+ * The name and photo come from `useUserPreferences().userProfile`, so mount it
+ * under `UserPreferencesProvider` (included in `AppProviders`). Renders inside
+ * a scrolling `ScreenLayout`.
+ *
+ * @param props - {@link HomeShellScreenProps}.
+ * @returns The screen.
+ *
+ * @example
+ * <HomeShellScreen
+ *   appName="Frota"
+ *   quickActions={[{ id: 'trip', title: 'Nova viagem', icon: <Icon name="plus" />, onPress: startTrip }]}
+ * />
+ */
 export function HomeShellScreen({
-  appName = APP_NAME,
-  subtitle = DEFAULT_SUBTITLE,
+  appName,
+  subtitle,
+  greetingLabel,
+  quickActionsLabel,
+  locale,
   quickActions,
   headerRight,
   children,
 }: HomeShellScreenProps) {
+  const text = useTempestText(HOME_SHELL_MESSAGES, locale);
+  const resolvedSubtitle = subtitle ?? text.t('tempest.homeShell.subtitle');
   const { userProfile } = useUserPreferences();
   const styles = useStyles(createStyles);
 
@@ -34,15 +55,19 @@ export function HomeShellScreen({
             size="lg"
           />
           <View style={styles.greetingText}>
-            <View style={styles.badgeRow}>
-              <Badge label={appName} tone="accent" />
-            </View>
+            {appName ? (
+              <View style={styles.badgeRow}>
+                <Badge label={appName} tone="accent" />
+              </View>
+            ) : null}
             <ThemedText type="subtitle" numberOfLines={1}>
-              {`Olá, ${userProfile.displayName}`}
+              {greetingLabel !== undefined
+                ? formatMessage(greetingLabel, { name: userProfile.displayName })
+                : text.t('tempest.homeShell.greeting', { name: userProfile.displayName })}
             </ThemedText>
-            {subtitle ? (
+            {resolvedSubtitle ? (
               <ThemedText type="small" themeColor="textSecondary">
-                {subtitle}
+                {resolvedSubtitle}
               </ThemedText>
             ) : null}
           </View>
@@ -54,7 +79,7 @@ export function HomeShellScreen({
       {quickActions && quickActions.length > 0 ? (
         <View style={styles.actionsSection}>
           <ThemedText type="caption" themeColor="textMuted" style={styles.sectionLabel}>
-            Ações rápidas
+            {quickActionsLabel ?? text.t('tempest.homeShell.quickActions')}
           </ThemedText>
           <View style={styles.actionsGrid}>
             {quickActions.map((action) => (

@@ -48,11 +48,11 @@ export function HooksDemo() {
 
         <View style={styles.row}>
           <Button size="sm" variant="secondary" label="−" onPress={counter.decrement} />
-          <Badge label={`useCounter: ${count}/5`} tone="accent" />
+          <Badge label={`useCounter: ${count}/5`} variant="primary" />
           <Button size="sm" variant="secondary" label="+" onPress={counter.increment} />
         </View>
 
-        <Badge label={`useBreakpoint: ${current} · ${Math.round(width)}dp`} tone="neutral" />
+        <Badge label={`useBreakpoint: ${current} · ${Math.round(width)}dp`} variant="neutral" />
 
         <View {...sortable.getListProps()} accessibilityLabel="Prioridade" style={styles.stack}>
           {items.map((item, index) => (
