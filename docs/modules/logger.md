@@ -134,11 +134,109 @@ export const api = createApiClient({
 });
 ```
 
+## Logs em tempo real (buffer + overlay in-app)
+
+Em desenvolvimento no Expo, ficar alternando entre o aparelho e o terminal do Metro atrasa
+o diagnóstico. `createLogBuffer` guarda as últimas entradas num *ring buffer* em memória,
+e `LogOverlay` / `LogViewer` exibem tudo ao vivo dentro do próprio app com filtro por
+nível, busca por texto, limpeza, contexto JSON expansível e botão opcional de cópia.
+
+```tsx title="src/lib/log.ts"
+import {
+  consoleSink,
+  createBufferSink,
+  createLogBuffer,
+  createLogger,
+} from 'tempest-react-native-sdk/logger';
+
+export const logBuffer = createLogBuffer({ maxEntries: 500 });
+
+export const log = createLogger({
+  level: __DEV__ ? 'debug' : 'warn',
+  sinks: [consoleSink, createBufferSink(logBuffer)],
+});
+```
+
+Monte o `LogOverlay` na raiz do app em desenvolvimento. O botão flutuante mostra o total
+de registros (e fica vermelho se houver algum `error`):
+
+```tsx title="src/app/_layout.tsx"
+import * as Clipboard from 'expo-clipboard';
+import { LogOverlay } from 'tempest-react-native-sdk/logger';
+import { logBuffer } from '../lib/log';
+
+export default function RootLayout() {
+  return (
+    <>
+      <Slot />
+      <LogOverlay
+        buffer={logBuffer}
+        enabled={__DEV__}
+        onCopy={(text) => void Clipboard.setStringAsync(text)}
+      />
+    </>
+  );
+}
+```
+
+Para uma tela customizada de diagnóstico, use `useLogEntries(buffer, filter)` diretamente
+— o hook usa `useSyncExternalStore` e atualiza a UI sem efeito manual:
+
+```tsx
+import { useLogEntries } from 'tempest-react-native-sdk/logger';
+
+const errors = useLogEntries(logBuffer, { level: 'error', namespace: 'sync' });
+```
+
+## Streaming em tempo real (WebSocket e HTTP)
+
+Para enviar logs ao vivo para um servidor local ou coletor remoto sem travar o app:
+
+```tsx
+import {
+  consoleSink,
+  createBufferSink,
+  createHttpLogSink,
+  createLogBuffer,
+  createLogger,
+  createWebSocketLogSink,
+} from 'tempest-react-native-sdk/logger';
+
+const logBuffer = createLogBuffer();
+
+const wsSink = createWebSocketLogSink({
+  url: 'ws://10.0.2.2:9090/logs',
+  enabled: __DEV__,
+});
+
+const httpSink = createHttpLogSink({
+  url: 'https://api.example.com/logs',
+  batchSize: 20,
+  flushIntervalMs: 2000,
+  enabled: !__DEV__,
+});
+
+export const log = createLogger({
+  level: __DEV__ ? 'debug' : 'warn',
+  sinks: [consoleSink, createBufferSink(logBuffer), wsSink.sink, httpSink.sink],
+});
+```
+
+- `createWebSocketLogSink` enfileira mensagens enquanto está desconectado (limite
+  `maxQueue`, padrão `200`), envia tudo ao abrir e reconecta automaticamente com *backoff*.
+  Chame `wsSink.close()` ao desmontar ou encerrar.
+- `createHttpLogSink` envia lotes `{ entries: LogEntry[] }` em `POST` quando atinge
+  `batchSize` ou a cada `flushIntervalMs`. Chame `httpSink.flush()` / `httpSink.dispose()`
+  quando necessário.
+- Ambos aceitam `enabled: false` (vira *no-op* sem abrir socket nem timer) e `onError`
+  para observar falhas sem nunca derrubar o app.
+
 ## Recapitulando
 
 - `createLogger({ level, sinks, namespace })`; o padrão é `level: 'info'` com `consoleSink`.
 - O que fica abaixo do `level` nunca chega aos sinks.
 - `child(ns)` herda nível e sinks e prefixa `[pai:ns]`.
 - Sink é `(entry: LogEntry) => void`; um sink que lança é isolado dos outros.
-- No nativo o `consoleSink` aparece no terminal do Metro.
+- `createLogBuffer` + `createBufferSink` + `LogOverlay`/`LogViewer` trazem console em tempo real dentro do app.
+- `createWebSocketLogSink` e `createHttpLogSink` fazem streaming em tempo real com fila limitada e isolamento de erro.
 - Para eventos de produto e exceções em painel, use a [telemetria](telemetry.md).

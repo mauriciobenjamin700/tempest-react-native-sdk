@@ -134,11 +134,108 @@ export const api = createApiClient({
 });
 ```
 
+## Real-time logs (buffer + in-app overlay)
+
+During Expo development, bouncing between the device and the Metro terminal slows down
+debugging. `createLogBuffer` keeps the latest entries in a bounded in-memory ring buffer,
+and `LogOverlay` / `LogViewer` display them live inside the app with level filtering,
+text search, clear, expandable JSON context and an optional copy callback.
+
+```tsx title="src/lib/log.ts"
+import {
+  consoleSink,
+  createBufferSink,
+  createLogBuffer,
+  createLogger,
+} from 'tempest-react-native-sdk/logger';
+
+export const logBuffer = createLogBuffer({ maxEntries: 500 });
+
+export const log = createLogger({
+  level: __DEV__ ? 'debug' : 'warn',
+  sinks: [consoleSink, createBufferSink(logBuffer)],
+});
+```
+
+Mount `LogOverlay` at the root of the app during development. The floating button shows
+the live entry count (and turns red when any `error` is recorded):
+
+```tsx title="src/app/_layout.tsx"
+import * as Clipboard from 'expo-clipboard';
+import { LogOverlay } from 'tempest-react-native-sdk/logger';
+import { logBuffer } from '../lib/log';
+
+export default function RootLayout() {
+  return (
+    <>
+      <Slot />
+      <LogOverlay
+        buffer={logBuffer}
+        enabled={__DEV__}
+        onCopy={(text) => void Clipboard.setStringAsync(text)}
+      />
+    </>
+  );
+}
+```
+
+For a custom diagnostics screen, call `useLogEntries(buffer, filter)` directly — it uses
+`useSyncExternalStore` so updates stay tear-free:
+
+```tsx
+import { useLogEntries } from 'tempest-react-native-sdk/logger';
+
+const errors = useLogEntries(logBuffer, { level: 'error', namespace: 'sync' });
+```
+
+## Real-time streaming (WebSocket and HTTP)
+
+To stream logs live to a local dev server or remote collector without crashing the app:
+
+```tsx
+import {
+  consoleSink,
+  createBufferSink,
+  createHttpLogSink,
+  createLogBuffer,
+  createLogger,
+  createWebSocketLogSink,
+} from 'tempest-react-native-sdk/logger';
+
+const logBuffer = createLogBuffer();
+
+const wsSink = createWebSocketLogSink({
+  url: 'ws://10.0.2.2:9090/logs',
+  enabled: __DEV__,
+});
+
+const httpSink = createHttpLogSink({
+  url: 'https://api.example.com/logs',
+  batchSize: 20,
+  flushIntervalMs: 2000,
+  enabled: !__DEV__,
+});
+
+export const log = createLogger({
+  level: __DEV__ ? 'debug' : 'warn',
+  sinks: [consoleSink, createBufferSink(logBuffer), wsSink.sink, httpSink.sink],
+});
+```
+
+- `createWebSocketLogSink` queues entries while disconnected (bounded by `maxQueue`,
+  default `200`), flushes on open and reconnects automatically with backoff. Call
+  `wsSink.close()` on teardown.
+- `createHttpLogSink` posts `{ entries: LogEntry[] }` batches when `batchSize` is reached
+  or every `flushIntervalMs`. Call `httpSink.flush()` / `httpSink.dispose()` as needed.
+- Both accept `enabled: false` (no-op with no socket or timer) and `onError` to observe
+  transport failures without crashing the app.
+
 ## Recap
 
 - `createLogger({ level, sinks, namespace })`; the default is `level: 'info'` with `consoleSink`.
 - Anything below `level` never reaches the sinks.
 - `child(ns)` inherits level and sinks and prefixes `[parent:ns]`.
 - A sink is `(entry: LogEntry) => void`; a throwing sink is isolated from the others.
-- On native, `consoleSink` shows up in the Metro terminal.
+- `createLogBuffer` + `createBufferSink` + `LogOverlay`/`LogViewer` give you an in-app real-time console.
+- `createWebSocketLogSink` and `createHttpLogSink` stream logs in real time with bounded queues and isolated errors.
 - For product events and exceptions on a dashboard, use [telemetry](telemetry.md).
