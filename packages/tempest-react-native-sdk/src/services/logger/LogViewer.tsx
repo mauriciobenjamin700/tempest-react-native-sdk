@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
-  Modal,
   Platform,
   Pressable,
   StyleSheet,
@@ -11,6 +10,7 @@ import {
   View,
 } from 'react-native';
 
+import { ActivityModal } from '../../shared/components/ui/internal/ActivityModal';
 import { useTheme } from '../../shared/hooks/useTheme';
 import { useOptionalI18n } from '../i18n/i18nContext';
 import { LOG_VIEWER_MESSAGES } from '../i18n/messages/logViewer';
@@ -310,7 +310,7 @@ export function LogViewer({
   };
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+    <ActivityModal visible={visible} animationType="slide" onRequestClose={onClose}>
       <View style={[styles.container, { backgroundColor: theme.colors.background }]} testID={testID}>
         <View style={[styles.header, { borderBottomColor: theme.colors.border }]}>
           <Text style={[styles.title, { color: theme.colors.text }]}>
@@ -429,7 +429,7 @@ export function LogViewer({
           }
         />
       </View>
-    </Modal>
+    </ActivityModal>
   );
 }
 
