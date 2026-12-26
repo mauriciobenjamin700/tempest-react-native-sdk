@@ -1,6 +1,6 @@
 # tempest-react-native-sdk
 
-> App shell, design system and native adapters for Expo / React Native (Android, iOS and web), mirroring `tempest-react-sdk`. Current version: `0.4.0`. Built for Expo SDK 58, React Native 0.88, React 19 and Expo Router in strict TypeScript.
+> App shell, design system and native adapters for Expo / React Native (Android, iOS and web), mirroring `tempest-react-sdk`. Current version: `0.5.0`. Built for Expo SDK 58, React Native 0.88, React 19 and Expo Router in strict TypeScript.
 
 Import only the subpath you need (`tempest-react-native-sdk/<subpath>`): Metro bundles only what is imported. Only the root entry and `/ui` have required peers; every other native module is an optional peer loaded lazily where possible.
 
@@ -9,6 +9,11 @@ Documentation:
 - English: https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/
 - Repository: https://github.com/mauriciobenjamin700/tempest-react-native-sdk
 - npm: https://www.npmjs.com/package/tempest-react-native-sdk
+
+## What's new in 0.5.0
+
+- **Translatable log viewer (`tempest-react-native-sdk/logger`)**: `LogViewer` and `LogOverlay` take `locale` and `labels` (`Partial<LogViewerLabels>`), backed by the `tempest.logViewer.*` catalog keys. Without `locale`, `labels` or an `I18nProvider` the texts stay in English.
+- **Log viewer fixes**: theme-aware floating button contrast, copied confirmation inside the modal (skipped when `onCopy` throws, rejects or returns `false`), long messages expandable without `context`, and touches inside the viewer counting as activity for `useIdle`.
 
 ## What's new in 0.4.0
 
