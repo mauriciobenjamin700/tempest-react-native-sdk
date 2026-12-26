@@ -32,6 +32,7 @@ import { IMAGE_CROPPER_MESSAGES } from './messages/imageCropper';
 import { KANBAN_MESSAGES } from './messages/kanban';
 import { LABEL_MESSAGES } from './messages/label';
 import { LIGHTBOX_MESSAGES } from './messages/lightbox';
+import { LOG_VIEWER_MESSAGES } from './messages/logViewer';
 import { MAINTENANCE_PAGE_MESSAGES } from './messages/maintenancePage';
 import { MARKDOWN_MESSAGES } from './messages/markdown';
 import { MATERIAL_DATE_PICKER_MESSAGES } from './messages/materialDatePicker';
@@ -116,6 +117,7 @@ export const COMPONENT_TABLES = [
   LABEL_MESSAGES,
   LIGHTBOX_MESSAGES,
   LIVE_ROUTE_MAP_MESSAGES,
+  LOG_VIEWER_MESSAGES,
   MAINTENANCE_PAGE_MESSAGES,
   MARKDOWN_MESSAGES,
   MATERIAL_DATE_PICKER_MESSAGES,

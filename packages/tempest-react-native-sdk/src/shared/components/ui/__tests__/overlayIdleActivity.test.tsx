@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'fs';
 import { join, relative } from 'path';
 import { Text } from 'react-native';
 
+import { createLogBuffer, LogViewer } from '../../../../services/logger';
 import { notifyUserActivity } from '../../../hooks/useIdle';
 import { Button } from '../Button';
 import { Drawer } from '../Drawer';
@@ -67,6 +68,14 @@ describe('SDK overlays report touches to useIdle from their own native window', 
       </Popover>
     );
     await fireEvent(screen.getByText('painel', { includeHiddenElements: true }), 'touchStart', { nativeEvent: {} });
+    expect(notify).toHaveBeenCalledTimes(1);
+  });
+
+  test('LogViewer', async () => {
+    const buffer = createLogBuffer();
+    buffer.push({ level: 'info', message: '[http] GET /items', timestamp: 1000 });
+    await render(<LogViewer buffer={buffer} visible onClose={jest.fn()} />);
+    await fireEvent(screen.getByText('[http] GET /items'), 'touchStart', { nativeEvent: {} });
     expect(notify).toHaveBeenCalledTimes(1);
   });
 

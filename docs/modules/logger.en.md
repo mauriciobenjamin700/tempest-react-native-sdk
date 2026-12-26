@@ -157,8 +157,10 @@ export const log = createLogger({
 });
 ```
 
-Mount `LogOverlay` at the root of the app during development. The floating button shows
-the live entry count (and turns red when any `error` is recorded):
+Mount `LogOverlay` at the root of the app during development. The floating button uses
+the theme tokens (`neutralSolid`/`neutralOnSolid` with a contrasting border, or
+`dangerSolid`/`dangerOnSolid` when any `error` is recorded) and displays the live entry
+count:
 
 ```tsx title="src/app/_layout.tsx"
 import * as Clipboard from 'expo-clipboard';
@@ -172,12 +174,26 @@ export default function RootLayout() {
       <LogOverlay
         buffer={logBuffer}
         enabled={__DEV__}
-        onCopy={(text) => void Clipboard.setStringAsync(text)}
+        onCopy={(text) => Clipboard.setStringAsync(text)}
       />
     </>
   );
 }
 ```
+
+### Labels, copy feedback and long messages
+
+The built-in labels of `LogViewer` and `LogOverlay` read the `tempest.logViewer.*`
+catalog keys from `I18nProvider` and accept `locale` and
+`labels?: Partial<LogViewerLabels>` (`copy`, `copied`, `clear`, `close`,
+`filterPlaceholder`, `empty`). With no `locale`, `labels` or `I18nProvider`, the labels
+stay in English for compatibility with `0.4.0`.
+
+- Pressing copy briefly switches the button label to `copied` (~2 s) and clears the timer
+  on close or unmount. When `onCopy` throws, returns `false`, or returns a rejected/`false`
+  `Promise`, the confirmation state is not shown.
+- Messages with `>= 40` characters or any newline expand on press even without
+  `context`, wrapping long unbroken strings without horizontal overflow.
 
 For a custom diagnostics screen, call `useLogEntries(buffer, filter)` directly — it uses
 `useSyncExternalStore` so updates stay tear-free:
