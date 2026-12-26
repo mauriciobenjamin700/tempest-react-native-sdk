@@ -4,8 +4,11 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 
 ## [Unreleased]
 
+## [0.4.0] — 2026-12-26
+
 ### Added
 
+- Real-time logging in `tempest-react-native-sdk/logger`: bounded in-memory ring buffer (`createLogBuffer`, `createBufferSink`), filtering and formatting helpers (`filterLogEntries`, `formatLogEntry`, `formatLogTimestamp`, `serializeLogContext`), reactive hook (`useLogEntries` via `useSyncExternalStore`), in-app modal console and floating trigger (`LogViewer`, `LogOverlay`), and isolated streaming sinks (`createWebSocketLogSink`, `createHttpLogSink`), plus the interactive `log-overlay` showcase demo. (#122)
 - Photo luminance validation matching the web SDK's BT.709 mean scale (0–255): `LUMINANCE_SAMPLE_MAX_EDGE`, `computeImageLuminance`, `isLuminanceAcceptable`, `LowLuminanceError` and `LuminanceSource` exported from `tempest-react-native-sdk/capture` and re-exported from `tempest-react-native-sdk/vision` (pure JS, no `expo-image-manipulator` dependency), plus `measurePhotoLuminance(source)` in `tempest-react-native-sdk/imaging` backed by `expo-image-manipulator` and an internal pure-JS PNG decoder. (#102)
 
 ### Fixed
@@ -223,6 +226,7 @@ First public release.
 - Jest preset (`preset: 'tempest-react-native-sdk'`) and testing helpers (`renderWithTempestProviders`, `createTempestWrapper`, `createMockHandlers`).
 - ESM, CommonJS and TypeScript declaration builds.
 
+[0.4.0]: https://github.com/mauriciobenjamin700/tempest-react-native-sdk/releases/tag/v0.4.0
 [0.3.0]: https://github.com/mauriciobenjamin700/tempest-react-native-sdk/releases/tag/v0.3.0
 [0.2.0]: https://github.com/mauriciobenjamin700/tempest-react-native-sdk/releases/tag/v0.2.0
 [0.1.0]: https://github.com/mauriciobenjamin700/tempest-react-native-sdk/releases/tag/v0.1.0
