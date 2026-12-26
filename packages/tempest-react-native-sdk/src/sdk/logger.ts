@@ -26,6 +26,7 @@ export {
   type LoggerSink,
   type LogLevel,
   type LogOverlayProps,
+  type LogViewerLabels,
   type LogViewerProps,
   type StoredLogEntry,
   type WebSocketLike,

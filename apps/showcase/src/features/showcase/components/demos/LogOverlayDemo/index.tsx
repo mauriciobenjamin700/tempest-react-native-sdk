@@ -3,36 +3,15 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { useStyles } from 'tempest-react-native-sdk';
-import {
-  createBufferSink,
-  createLogBuffer,
-  createLogger,
-  LogOverlay,
-  LogViewer,
-  useLogEntries,
-} from 'tempest-react-native-sdk/logger';
+import { LogOverlay, LogViewer, useLogEntries } from 'tempest-react-native-sdk/logger';
 import { Badge, Button, ThemedText } from 'tempest-react-native-sdk/ui';
 
 import { findShowcaseItem } from '../../../data/registry';
 import { PlaygroundFrame } from '../../PlaygroundFrame';
+import { createDemoLogger, LONG_SPACED_LOG, LONG_UNBROKEN_LOG } from './sampleLogs';
 import { createStyles } from './styles.module';
 
 const ITEM = findShowcaseItem('log-overlay')!;
-
-function createDemoLogger() {
-  const buffer = createLogBuffer({ maxEntries: 200 });
-  const root = createLogger({
-    level: 'debug',
-    sinks: [createBufferSink(buffer)],
-    namespace: 'showcase',
-  });
-  return {
-    buffer,
-    http: root.child('http'),
-    auth: root.child('auth'),
-    sync: root.child('sync'),
-  };
-}
 
 /**
  * Interactive playground demonstrating `createLogBuffer`, `createBufferSink`,
@@ -46,10 +25,12 @@ export function LogOverlayDemo() {
   const entries = useLogEntries(demo.buffer);
   const errorCount = entries.filter((entry) => entry.level === 'error').length;
 
-  function handleCopy(text: string): void {
+  async function handleCopy(text: string): Promise<boolean> {
     const lineCount = text ? text.split('\n').length : 0;
-    void Clipboard.setStringAsync(text).catch(() => undefined);
+    const saved = await Clipboard.setStringAsync(text);
+    if (saved === false) return false;
     setCopyFeedback(`Copiadas ${lineCount} linha(s).`);
+    return true;
   }
 
   return (
@@ -93,6 +74,15 @@ export function LogOverlayDemo() {
               size="sm"
               onPress={() => demo.sync.error('Falha no upload', { code: 'E_TIMEOUT', attempt: 3 })}
             />
+            <Button
+              label="Emitir longo"
+              variant="outline"
+              size="sm"
+              onPress={() => {
+                demo.http.info(LONG_SPACED_LOG);
+                demo.sync.warn(LONG_UNBROKEN_LOG);
+              }}
+            />
           </View>
 
           <View style={styles.row}>
@@ -125,9 +115,16 @@ export function LogOverlayDemo() {
           visible={viewerOpen}
           onClose={() => setViewerOpen(false)}
           onCopy={handleCopy}
+          locale="pt-BR"
           title="Logs (Showcase)"
         />
-        <LogOverlay buffer={demo.buffer} onCopy={handleCopy} title="Logs (Showcase)" />
+        <LogOverlay
+          buffer={demo.buffer}
+          onCopy={handleCopy}
+          locale="pt-BR"
+          buttonLabel="Abrir logs"
+          title="Logs (Showcase)"
+        />
       </View>
     </PlaygroundFrame>
   );

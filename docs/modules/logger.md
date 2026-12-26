@@ -157,8 +157,9 @@ export const log = createLogger({
 });
 ```
 
-Monte o `LogOverlay` na raiz do app em desenvolvimento. O botão flutuante mostra o total
-de registros (e fica vermelho se houver algum `error`):
+Monte o `LogOverlay` na raiz do app em desenvolvimento. O botão flutuante usa os tokens
+de tema (`neutralSolid`/`neutralOnSolid` com borda contrastante, ou
+`dangerSolid`/`dangerOnSolid` quando houver `error`) e mostra o total de registros:
 
 ```tsx title="src/app/_layout.tsx"
 import * as Clipboard from 'expo-clipboard';
@@ -172,12 +173,28 @@ export default function RootLayout() {
       <LogOverlay
         buffer={logBuffer}
         enabled={__DEV__}
-        onCopy={(text) => void Clipboard.setStringAsync(text)}
+        locale="pt-BR"
+        buttonLabel="Abrir logs"
+        onCopy={(text) => Clipboard.setStringAsync(text)}
       />
     </>
   );
 }
 ```
+
+### Textos, cópia e linhas longas
+
+Os textos internos do `LogViewer` e do `LogOverlay` leem as chaves `tempest.logViewer.*`
+do `I18nProvider` e também aceitam `locale` e `labels?: Partial<LogViewerLabels>`
+(`copy`, `copied`, `clear`, `close`, `filterPlaceholder`, `empty`). Sem `locale`,
+`labels` nem `I18nProvider`, os textos permanecem em inglês para compatibilidade com a
+`0.4.0`.
+
+- Ao tocar em copiar, o botão muda temporariamente para `copied` (~2 s) e limpa o timer ao
+  fechar ou desmontar. Se `onCopy` lançar exceção, retornar `false` ou devolver uma
+  `Promise` rejeitada/`false`, o estado de confirmação não é exibido.
+- Mensagens com `>= 40` caracteres ou qualquer quebra de linha também podem ser expandidas ao tocar na
+  linha, mesmo sem `context`, com quebra de palavras sem overflow horizontal.
 
 Para uma tela customizada de diagnóstico, use `useLogEntries(buffer, filter)` diretamente
 — o hook usa `useSyncExternalStore` e atualiza a UI sem efeito manual:
