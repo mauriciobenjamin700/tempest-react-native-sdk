@@ -1,0 +1,95 @@
+# tempest-react-native-sdk
+
+> App shell, design system and native adapters for Expo / React Native (Android, iOS and web), mirroring `tempest-react-sdk`. Current version: `0.5.0`. Built for Expo SDK 58, React Native 0.88, React 19 and Expo Router in strict TypeScript.
+
+Import only the subpath you need (`tempest-react-native-sdk/<subpath>`): Metro bundles only what is imported. Only the root entry and `/ui` have required peers; every other native module is an optional peer loaded lazily where possible.
+
+Documentation:
+- Portuguese (default): https://mauriciobenjamin700.github.io/tempest-react-native-sdk/
+- English: https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/
+- Repository: https://github.com/mauriciobenjamin700/tempest-react-native-sdk
+- npm: https://www.npmjs.com/package/tempest-react-native-sdk
+
+## What's new in 0.5.0
+
+- **Translatable log viewer (`tempest-react-native-sdk/logger`)**: `LogViewer` and `LogOverlay` take `locale` and `labels` (`Partial<LogViewerLabels>`), backed by the `tempest.logViewer.*` catalog keys. Without `locale`, `labels` or an `I18nProvider` the texts stay in English.
+- **Log viewer fixes**: theme-aware floating button contrast, copied confirmation inside the modal (skipped when `onCopy` throws, rejects or returns `false`), long messages expandable without `context`, and touches inside the viewer counting as activity for `useIdle`.
+
+## What's new in 0.4.0
+
+- **Real-time logging (`tempest-react-native-sdk/logger`)**: zero new dependencies. Adds `createLogBuffer`, `createBufferSink`, `filterLogEntries`, `formatLogEntry`, `formatLogTimestamp`, `serializeLogContext`, `useLogEntries` (`useSyncExternalStore`), `LogViewer` (modal with level filter, search, clear, optional `onCopy` and expandable JSON context), `LogOverlay` (floating `LOG N` trigger with error indicator and `enabled` flag), `createWebSocketLogSink` (bounded queue, flush on open, backoff reconnect, `onError`), and `createHttpLogSink` (batched JSON POST with `batchSize`, `flushIntervalMs`, `flush()`, `dispose()`, `onError`). Showcase demo slug: `log-overlay`.
+- **Photo luminance validation (`tempest-react-native-sdk/capture`, `/vision`, `/imaging`)**: BT.709 mean scale (0–255). Pure JS helpers `LUMINANCE_SAMPLE_MAX_EDGE`, `computeImageLuminance`, `isLuminanceAcceptable`, `LowLuminanceError`, `LuminanceSource` in `/capture` (re-exported from `/vision`), plus `measurePhotoLuminance(source)` in `/imaging`.
+- **ONNX runtime availability guard**: avoids React Native fatal errors in Expo Go when `onnxruntime-react-native` is installed without its native module by checking `globalThis.OrtApi` and `NativeModules.Onnxruntime` before evaluating the package.
+
+## Getting Started
+
+- [Installation (PT)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/installation/) | [Installation (EN)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/installation/)
+- [Tutorial (PT)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/) | [Tutorial (EN)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/tutorial/)
+- [Subpaths reference (PT)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/reference/subpaths/) | [Subpaths reference (EN)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/reference/subpaths/)
+- [Platform contract (PT)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/advanced/platform-contract/) | [Platform contract (EN)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/advanced/platform-contract/)
+- [Testing with Jest (PT)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/advanced/testing/) | [Testing with Jest (EN)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/advanced/testing/)
+- [Parity matrix](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/parity/)
+- [Changelog](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/changelog/)
+
+## Core & Observability
+
+- [Root (`tempest-react-native-sdk`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/theme-tokens/): theme, tokens, `TempestProvider`, `AppProviders`, `ThemeScope`, user preferences store, storage adapters.
+- [Logger (`/logger`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/logger/) | [EN](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/en/modules/logger/): `createLogger`, `consoleSink`, `createLogBuffer`, `createBufferSink`, `useLogEntries`, `LogViewer`, `LogOverlay`, `createWebSocketLogSink`, `createHttpLogSink`, filtering & formatting helpers.
+- [Telemetry (`/telemetry`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/telemetry/): adapters (PostHog, Sentry, console), `combineTelemetryAdapters`, app error reporter, `TelemetryProvider`.
+- [Error Boundary (`/error-boundary`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/error-boundary/): `ErrorBoundary`, `useErrorHandler`.
+- [Performance (`/perf`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/perf/): perf monitor, inference profiler, `formatDurationMs`, device profile.
+
+## UI, Layouts & Screens
+
+- [UI Components (`/ui`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/inputs/): design system components, forms, dialogs, tables, charts, chat, AI chat, markdown, `useToast`, `BottomNavigation`.
+- [Layouts (`/layouts`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/tutorial/layouts/): `AppTabs`, `ScreenLayout`, `KeyboardAwareScreen`, `BootScreen`.
+- [Animated (`/animated`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/overlay/): `BottomSheet`, `Reveal` (`react-native-reanimated`, `react-native-worklets`).
+- [Screens (`/screens`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/components/app-screens/): onboarding, home, settings, profile, status pages, `PermissionPrompt`, `usePermissionPrompt`.
+- [Icons (`/icons`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/icons/): on-demand icon registry, lucide slugs over Solar, Material Symbols mapping.
+- [Charts (`/charts`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/charts/): SVG `AreaChart`, `BarChart`, `LineChart`, `PieChart`, `RadarChart`.
+
+## Data, Network, Auth & Forms
+
+- [HTTP (`/http`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/http/): `createApiClient`, retries, idempotency, uploads and resumable uploads.
+- [Query (`/query`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/query/): `QueryClient`, `useQuery`, `useMutation`, cursor/offset pagination, `focusManager`, `onlineManager`.
+- [Data Provider (`/data`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/data-provider/): CRUD hooks (`useList`, `useOne`, `useCreate`, `useUpdate`, `useDelete`).
+- [SSE (`/sse`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/sse/): Server-Sent Events and ticket streams.
+- [WebSocket (`/ws`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/websocket/): reconnecting WebSocket with heartbeat.
+- [Offline (`/offline`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/offline/): offline sync, outbox, network watcher, `OfflineIndicator`.
+- [Auth (`/auth`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/auth/): `createTempestAuth`, `setSession`, `sessionKey`, JWT helpers, refresh queue, `AuthGuard`, secure storage.
+- [OAuth (`/oauth`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/oauth/): OAuth callback exchange and `GoogleSignIn`.
+- [Access Control (`/access`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/access-control/): `Can`, `useCan`, role-based permissions.
+- [Feature Flags (`/feature-flags`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/feature-flags/): in-memory, GrowthBook and LaunchDarkly adapters.
+- [Forms (`/forms`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/forms/): `useForm`, `FormField`, Zod resolver, masked inputs, ViaCEP.
+- [Brazil (`/br`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/br/): Pix, boleto, NF-e key, holidays, states and municipalities.
+- [Payments (`/payments`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/payments/): `PixCheckout`, `usePixCharge`, card status helpers.
+
+## Device, Media & On-device ML
+
+- [Camera & Capture (`/camera`, `/capture`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/camera/): `CameraPreview` (capture, light meter), `BarcodeScanner`, barcode normalization and pure-JS luminance validation.
+- [Media (`/media`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/media/): `AudioPlayer`, `AudioRecorder`, `VideoPlayer`, `FileUpload`, `ImageCropper`, `ShareActions`, `ShareButton`, `createUploadFormData`.
+- [Audio & Speech (`/audio`, `/speech`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/audio/): `useAudio`, `useMicrophone`, `useAudioRecorder`, `useTextToSpeech`.
+- [Imaging (`/imaging`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/imaging/): resize, crop, rotate, compress, `measurePhotoLuminance`.
+- [Share (`/share`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/share/): native share and clipboard hooks.
+- [Push (`/push`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/push/): Expo push notifications, `getInitialPushResponse`, soft-ask `prompt`.
+- [Geolocation (`/geo`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/geo/): `useGeolocation`, `usePositionTracker`, `createOSRMBackend`, `TrajectoryMap`, `LiveRouteMap`, road snapping.
+- [WebRTC (`/webrtc`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/webrtc/): `createPeerMesh` (with data channels), `getUserMedia`, `useUserMedia`, `MediaStreamView`, link stats.
+- [Vision (`/vision`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/vision/): YOLO/NMS/labels post-processing, luminance re-exports, on-device ONNX `Classifier`, `Detector`, `Segmenter`.
+- [Tabular (`/tabular`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/tabular/): `CompactPredictor`, `TabularPredictor`, `loadEdgePackage` with `requestInit`.
+
+## Utilities, State, Routing & Platform
+
+- [Router (`/router`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/router/): `RouteGuard`, `useReturnTo`, `useUrlState`.
+- [State (`/store`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/state/): `createStore`, `createSelectors`.
+- [i18n (`/i18n`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/i18n/): `I18nProvider`, `useTranslate`, `TEMPEST_MESSAGES`, `TempestLocale`.
+- [Hooks (`/hooks`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/hooks/): utility hooks (`useDebounce`, `useIdle`, `IdleActivityBoundary`, `useMediaQuery`, etc.).
+- [Utils (`/utils`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/utils/): formatting, collections, URL safety, `HttpClient`.
+- [Testing (`/testing`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/advanced/testing/): `renderWithTempestProviders`, `createTempestWrapper`, `createMockHandlers`, `preset: 'tempest-react-native-sdk'`.
+- [iOS (`/ios`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/ios/): SwiftUI controls, `NativeSheet`, Liquid Glass, SF Symbols, haptics, `assertIOSPlatform`.
+- [Android (`/android`)](https://mauriciobenjamin700.github.io/tempest-react-native-sdk/modules/android/): Jetpack Compose controls, Material You, back handler, native toast, `assertAndroidPlatform`.
+
+## Platform Rules
+
+- Never import `tempest-react-native-sdk/ios` or `/android` from shared code without guarding `Platform.OS`.
+- Optional peers are loaded lazily; without `onnxruntime-react-native` or `react-native-webrtc`, subpaths still bundle and throw typed unavailable errors on use.
+- In Expo Go, native modules outside Expo Go (e.g. `@expo/ui`, `onnxruntime-react-native`, `react-native-webrtc`) require a development build.
