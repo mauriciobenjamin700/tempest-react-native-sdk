@@ -144,6 +144,9 @@ tags:
 - openLink: tempestnativesdk://components/live-route-map
 - waitForAnimationToEnd
 - takeScreenshot: catalog-live-route-map
+- openLink: tempestnativesdk://components/log-overlay
+- waitForAnimationToEnd
+- takeScreenshot: catalog-log-overlay
 - openLink: tempestnativesdk://camera
 - waitForAnimationToEnd
 - takeScreenshot: catalog-camera-screen
