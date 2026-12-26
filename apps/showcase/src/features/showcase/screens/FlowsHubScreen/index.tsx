@@ -128,6 +128,12 @@ export function FlowsHubScreen() {
             <View style={styles.actionsRow}>
               <Button
                 size="sm"
+                label="Abrir câmera"
+                onPress={() => router.push('/camera' as Href)}
+              />
+              <Button
+                size="sm"
+                variant="secondary"
                 label="Abrir Playground de Câmera"
                 onPress={() => router.push('/components/camera' as Href)}
               />

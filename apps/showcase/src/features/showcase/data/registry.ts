@@ -707,6 +707,24 @@ const status = await ask('camera', { title: 'Escanear o QR', cooldownDays: 7 });
     tags: ['permission', 'prompt', 'soft-ask', 'camera', 'location', 'notifications', 'modal', 'sheet'],
   },
   {
+    slug: 'runtime-check',
+    name: 'Runtime Check',
+    category: 'Utils',
+    description:
+      'Verifica no motor do aparelho se instanceof OrtRuntimeUnavailableError funciona direto e embrulhado em ModelLoadError, com botão separado para testar o carregamento real do ONNX.',
+    importPath: 'tempest-react-native-sdk/vision',
+    snippet: `import { OrtRuntimeUnavailableError, OrtSession } from 'tempest-react-native-sdk/vision';
+
+try {
+  await OrtSession.create(modelBytes);
+} catch (error) {
+  if (error instanceof OrtRuntimeUnavailableError) {
+    // ONNX runtime ausente neste build
+  }
+}`,
+    tags: ['onnx', 'ort', 'hermes', 'runtime', 'instanceof', 'error', 'vision'],
+  },
+  {
     slug: 'live-route-map',
     name: 'Live Route Map',
     category: 'Utils',
@@ -718,6 +736,22 @@ const status = await ask('camera', { title: 'Escanear o QR', cooldownDays: 7 });
 <LiveRouteMap route={route} trail={trail} vehicle={{ position, heading }} markers={markers} follow />
 <LiveRouteMapLegend />`,
     tags: ['geo', 'map', 'live', 'route', 'vehicle', 'gps', 'legend'],
+  },
+  {
+    slug: 'log-overlay',
+    name: 'Log Overlay',
+    category: 'Utils',
+    description:
+      'Logs em tempo real no app com createLogBuffer, createBufferSink, useLogEntries, LogViewer e botão flutuante LogOverlay (filtro por nível, busca, limpeza, cópia e contexto JSON expansível).',
+    importPath: 'tempest-react-native-sdk/logger',
+    snippet: `import { LogOverlay, createBufferSink, createLogBuffer, createLogger } from 'tempest-react-native-sdk/logger';
+
+const buffer = createLogBuffer({ maxEntries: 500 });
+const log = createLogger({ level: 'debug', sinks: [createBufferSink(buffer)] });
+log.info('Tela aberta', { route: 'home' });
+
+<LogOverlay buffer={buffer} enabled={__DEV__} />`,
+    tags: ['logger', 'logs', 'realtime', 'overlay', 'viewer', 'debug', 'websocket'],
   },
 ] as const;
 

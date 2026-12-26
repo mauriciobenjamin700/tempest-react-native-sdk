@@ -11,3 +11,10 @@ export type {
   BarcodeScanResult,
   DetectedBarcodeLike,
 } from './barcode';
+export {
+  computeImageLuminance,
+  isLuminanceAcceptable,
+  LUMINANCE_SAMPLE_MAX_EDGE,
+  LowLuminanceError,
+} from './luminance';
+export type { LuminanceSource } from './luminance';

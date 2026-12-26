@@ -276,7 +276,7 @@ describe('Showcase feature', () => {
       expect(getByText('compact')).toBeTruthy();
     });
 
-    test('captures photo via useCamera() and toggles CameraPreview in CameraDemo', async () => {
+    test('captures photo via useCamera() and navigates to /camera in CameraDemo', async () => {
       const { getByText, getByTestId, queryByTestId } =
         await renderWithProviders(<ComponentDetailScreen slug="camera" />);
 
@@ -294,13 +294,8 @@ describe('Showcase feature', () => {
       await fireEvent.press(getByText('Limpar'));
       expect(queryByTestId('camera-capture-preview')).toBeNull();
 
-      await fireEvent.press(getByText('Ativar CameraPreview'));
-      expect(getByText('Pausar CameraPreview')).toBeTruthy();
-
-      await fireEvent.press(getByText('Tirar foto do preview'));
-      await waitFor(() => {
-        expect(getByText(/^(not-ready|unavailable|permission): /)).toBeTruthy();
-      });
+      await fireEvent.press(getByText('Abrir câmera'));
+      expect(mockPush).toHaveBeenCalledWith('/camera');
     });
 
     test('renders EmptyState when slug is unknown', async () => {

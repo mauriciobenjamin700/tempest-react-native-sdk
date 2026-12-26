@@ -1,13 +1,12 @@
-import { useState } from 'react';
+import { type Href, useRouter } from 'expo-router';
 import { Image, View } from 'react-native';
 
 import { useStyles } from 'tempest-react-native-sdk';
 import { useCamera } from 'tempest-react-native-sdk/hooks';
-import { Badge, type BadgeVariant, Button, Divider, ThemedText } from 'tempest-react-native-sdk/ui';
+import { Badge, type BadgeVariant, Button, ThemedText } from 'tempest-react-native-sdk/ui';
 
 import { findShowcaseItem } from '../../../data/registry';
 import { PlaygroundFrame } from '../../PlaygroundFrame';
-import { LivePreviewPanel } from './LivePreviewPanel';
 import { createStyles } from './styles.module';
 
 const STATUS_TONE: Record<string, BadgeVariant> = {
@@ -20,8 +19,8 @@ const STATUS_TONE: Record<string, BadgeVariant> = {
 const ITEM = findShowcaseItem('camera')!;
 
 export function CameraDemo() {
+  const router = useRouter();
   const camera = useCamera();
-  const [previewOpen, setPreviewOpen] = useState(false);
   const styles = useStyles(createStyles);
 
   const controls = (
@@ -40,9 +39,9 @@ export function CameraDemo() {
       />
       <Button
         size="sm"
-        variant={previewOpen ? 'primary' : 'secondary'}
-        label={previewOpen ? 'Pausar CameraPreview' : 'Ativar CameraPreview'}
-        onPress={() => setPreviewOpen((prev) => !prev)}
+        variant="primary"
+        label="Abrir câmera"
+        onPress={() => router.push('/camera' as Href)}
       />
     </View>
   );
@@ -103,13 +102,6 @@ export function CameraDemo() {
               onPress={camera.clearCapture}
             />
           </View>
-        ) : null}
-
-        {previewOpen ? (
-          <>
-            <Divider spacing="none" />
-            <LivePreviewPanel />
-          </>
         ) : null}
       </View>
     </PlaygroundFrame>

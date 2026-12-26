@@ -52,6 +52,13 @@ function RootNavigator() {
             headerBackButtonDisplayMode: 'minimal',
           }}
         />
+        <Stack.Screen
+          name="camera"
+          options={{
+            headerShown: false,
+            presentation: 'fullScreenModal',
+          }}
+        />
       </Stack.Protected>
       <Stack.Screen name="onboarding" options={{ headerShown: false }} />
     </Stack>

@@ -319,6 +319,38 @@ Para conferir uma foto **depois** de tirada, chame `takePicture({ exif: true })`
 `photo.exif` para `estimateSceneLight(exif, { lowLightLux })`, a função pura que o medidor
 usa (também exportada).
 
+### Validar a luz da foto
+
+Para validar uma foto já tirada com a **mesma escala do SDK web** (média BT.709 de `0` a
+`255`), combine `measurePhotoLuminance` (de `/imaging`) com `isLuminanceAcceptable` e
+`LowLuminanceError` (de `/capture` ou `/vision`):
+
+```tsx
+import { isLuminanceAcceptable, LowLuminanceError } from 'tempest-react-native-sdk/capture';
+import { measurePhotoLuminance } from 'tempest-react-native-sdk/imaging';
+import type { CameraPreviewHandle } from 'tempest-react-native-sdk/camera';
+
+export async function captureValidatedPhoto(camera: CameraPreviewHandle) {
+  const photo = await camera.takePicture({ quality: 0.8 });
+  const luminance = await measurePhotoLuminance(photo.uri);
+  const threshold = 70; // apenas exemplo; defina o limite do seu produto
+
+  if (!isLuminanceAcceptable(luminance, threshold)) {
+    throw new LowLuminanceError(luminance, threshold);
+  }
+  return photo;
+}
+```
+
+- `70` é **apenas um exemplo** — o SDK não define um limite padrão; escolha o valor para o
+  seu caso de uso.
+- Esta escala (`0`–`255`, luminância média dos pixels) é a mesma do SDK web
+  (`computeImageLuminance`), enquanto `onLightLevel` estima **lux** a partir do EXIF e
+  serve como aviso ao vivo antes do obturador.
+- `measurePhotoLuminance` reduz a foto para PNG com maior lado `256` px usando
+  `expo-image-manipulator` (o arquivo reduzido fica no cache do app até o sistema limpar),
+  decodifica o PNG em JS puro e chama `computeImageLuminance`.
+
 ## `BarcodeScanner`
 
 Leitor pronto em cima do `CameraPreview`: moldura com proporção fixa, botão de lanterna,

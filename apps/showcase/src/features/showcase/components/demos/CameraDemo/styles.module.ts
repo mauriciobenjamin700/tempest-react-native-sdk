@@ -38,33 +38,6 @@ export const createStyles = (theme: AppTheme) =>
       flex: 1,
       gap: 2,
     },
-    previewFrame: {
-      height: 240,
-      borderRadius: theme.radius.md,
-      overflow: 'hidden',
-      borderWidth: 1,
-      borderColor: theme.colors.border,
-    },
-    qrOverlay: {
-      flex: 1,
-      alignItems: 'center',
-      justifyContent: 'center',
-      gap: theme.spacing.sm,
-      padding: theme.spacing.md,
-    },
-    qrReticle: {
-      width: 140,
-      height: 140,
-      borderWidth: 2,
-      borderColor: theme.colors.accent,
-      borderRadius: theme.radius.md,
-    },
-    qrHintPill: {
-      paddingHorizontal: theme.spacing.md,
-      paddingVertical: theme.spacing.xs,
-      borderRadius: theme.radius.full,
-      backgroundColor: theme.colors.surface,
-    },
     errorText: {
       color: theme.colors.danger,
     },
