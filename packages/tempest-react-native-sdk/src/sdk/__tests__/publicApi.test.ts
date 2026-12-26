@@ -689,6 +689,17 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
   it('exports the Services Core modules', () => {
     expect(typeof TempestSDK.createLogger).toBe('function');
     expect(typeof TempestSDK.consoleSink).toBe('function');
+    expect(typeof TempestSDK.createLogBuffer).toBe('function');
+    expect(typeof TempestSDK.createBufferSink).toBe('function');
+    expect(typeof TempestSDK.filterLogEntries).toBe('function');
+    expect(typeof TempestSDK.formatLogEntry).toBe('function');
+    expect(typeof TempestSDK.formatLogTimestamp).toBe('function');
+    expect(typeof TempestSDK.serializeLogContext).toBe('function');
+    expect(typeof TempestSDK.createWebSocketLogSink).toBe('function');
+    expect(typeof TempestSDK.createHttpLogSink).toBe('function');
+    expect(typeof TempestSDK.useLogEntries).toBe('function');
+    expect(typeof TempestSDK.LogViewer).toBe('function');
+    expect(typeof TempestSDK.LogOverlay).toBe('function');
     expect(typeof TempestSDK.createStore).toBe('function');
     expect(typeof TempestSDK.createSelectors).toBe('function');
     expect(typeof TempestSDK.assertNever).toBe('function');

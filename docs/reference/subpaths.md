@@ -31,7 +31,7 @@ Cada seção é um ponto de entrada do pacote. Importe só do subpath que você 
 | [`tempest-react-native-sdk/imaging`](#tempest-react-native-sdkimaging) | Redimensionar, recortar, girar e comprimir imagens. | 41 |
 | [`tempest-react-native-sdk/ios`](#tempest-react-native-sdkios) | APIs só do iOS: controles SwiftUI, sheet nativo com detents, Liquid Glass, SF Symbols, haptics. | 30 |
 | [`tempest-react-native-sdk/layouts`](#tempest-react-native-sdklayouts) | Layouts de app: `AppTabs`, `ScreenLayout`, `KeyboardAwareScreen`, `BootScreen`. | 9 |
-| [`tempest-react-native-sdk/logger`](#tempest-react-native-sdklogger) | Logger estruturado com sinks. | 7 |
+| [`tempest-react-native-sdk/logger`](#tempest-react-native-sdklogger) | Logger estruturado com sinks. | 29 |
 | [`tempest-react-native-sdk/media`](#tempest-react-native-sdkmedia) | — | 28 |
 | [`tempest-react-native-sdk/oauth`](#tempest-react-native-sdkoauth) | Callback de OAuth (leitura e troca de código). | 21 |
 | [`tempest-react-native-sdk/offline`](#tempest-react-native-sdkoffline) | Sincronização offline e monitoramento de rede. | 31 |
@@ -420,9 +420,13 @@ Logger estruturado com sinks.
 
 **Peers opcionais necessários:** nenhum além dos obrigatórios.
 
-**Funções** (2): `consoleSink`, `createLogger`
+**Componentes e classes** (2): `LogOverlay`, `LogViewer`
 
-**Tipos** (5): `CreateLoggerOptions`, `LogEntry`, `LogLevel`, `Logger`, `LoggerSink`
+**Hooks** (1): `useLogEntries`
+
+**Funções** (10): `consoleSink`, `createBufferSink`, `createHttpLogSink`, `createLogBuffer`, `createLogger`, `createWebSocketLogSink`, `filterLogEntries`, `formatLogEntry`, `formatLogTimestamp`, `serializeLogContext`
+
+**Tipos** (16): `CreateLoggerOptions`, `HttpLogSink`, `HttpLogSinkOptions`, `LogBuffer`, `LogBufferOptions`, `LogEntry`, `LogFilter`, `LogLevel`, `LogOverlayProps`, `LogViewerProps`, `Logger`, `LoggerSink`, `StoredLogEntry`, `WebSocketLike`, `WebSocketLogSink`, `WebSocketLogSinkOptions`
 
 ## `tempest-react-native-sdk/media`
 

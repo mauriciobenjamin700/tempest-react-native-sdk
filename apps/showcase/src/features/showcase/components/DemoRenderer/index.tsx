@@ -34,6 +34,7 @@ import { IOSNativeDemo } from '../demos/IOSNativeDemo';
 import { LayoutDisplayDemo } from '../demos/LayoutDisplayDemo';
 import { LayoutHelpersDemo } from '../demos/LayoutHelpersDemo';
 import { LiveRouteMapDemo } from '../demos/LiveRouteMapDemo';
+import { LogOverlayDemo } from '../demos/LogOverlayDemo';
 import { MasksDemo } from '../demos/MasksDemo';
 import { MediaCaptureDemo } from '../demos/MediaCaptureDemo';
 import { NavigationShellDemo } from '../demos/NavigationShellDemo';
@@ -103,6 +104,7 @@ const DEMO_COMPONENTS: Record<ShowcaseSlug, ComponentType> = {
   'permission-prompt': PermissionPromptDemo,
   'runtime-check': RuntimeCheckDemo,
   'live-route-map': LiveRouteMapDemo,
+  'log-overlay': LogOverlayDemo,
 };
 
 /** Renders the interactive playground component registered for a showcase slug. */

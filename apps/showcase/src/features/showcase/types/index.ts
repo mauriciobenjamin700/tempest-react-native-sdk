@@ -50,7 +50,8 @@ export type ShowcaseSlug =
   | 'screens-pages'
   | 'permission-prompt'
   | 'runtime-check'
-  | 'live-route-map';
+  | 'live-route-map'
+  | 'log-overlay';
 
 export type ShowcaseItem = {
   slug: ShowcaseSlug;
