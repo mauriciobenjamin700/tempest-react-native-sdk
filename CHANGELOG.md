@@ -4,6 +4,16 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 
 ## [Unreleased]
 
+### Added
+
+- `locale`, `labels` (`Partial<LogViewerLabels>`) and the `LogViewerLabels` type on `LogViewer` / `LogOverlay` in `tempest-react-native-sdk/logger`, backed by the `tempest.logViewer.*` catalog keys (`LOG_VIEWER_MESSAGES` in `TEMPEST_MESSAGES`). Without `locale`, `labels` or an `I18nProvider`, defaults remain in English for compatibility with `0.4.0`.
+
+### Fixed
+
+- `LogOverlay` floating button contrast in dark theme: uses `useTheme()` tokens (`neutralSolid` / `neutralOnSolid` with a `textSecondary` border, or `dangerSolid` / `dangerOnSolid` when any error is recorded) instead of a fixed `#0F172A` fill.
+- `LogViewer` copy feedback: briefly switches the copy label to `copied` (~2 s) after copying, clears the timer on close/unmount, ignores stale async settlements, and skips confirmation when `onCopy` throws, returns `false`, or returns a rejected/`false` Promise.
+- `LogViewer` long messages: rows with messages of at least 40 characters or containing a newline expand to show the full text even without `context`, with wrapping styles (`minWidth: 0`, `flexShrink: 1`, web `overflowWrap: 'anywhere'`) to prevent horizontal overflow on unbroken strings.
+
 ## [0.4.0] — 2026-12-26
 
 ### Added

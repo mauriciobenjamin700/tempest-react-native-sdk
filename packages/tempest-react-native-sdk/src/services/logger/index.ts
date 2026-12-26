@@ -33,5 +33,6 @@ export {
   LogOverlay,
   LogViewer,
   type LogOverlayProps,
+  type LogViewerLabels,
   type LogViewerProps,
 } from './LogViewer';

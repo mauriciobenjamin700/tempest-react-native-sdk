@@ -700,6 +700,15 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.useLogEntries).toBe('function');
     expect(typeof TempestSDK.LogViewer).toBe('function');
     expect(typeof TempestSDK.LogOverlay).toBe('function');
+    const logViewerLabels: Entry_logger.LogViewerLabels = {
+      copy: 'Copy',
+      copied: 'Copied',
+      clear: 'Clear',
+      close: 'Close',
+      filterPlaceholder: 'Filter logs...',
+      empty: 'No logs match the current filter.',
+    };
+    expect(Object.keys(logViewerLabels)).toHaveLength(6);
     expect(typeof TempestSDK.createStore).toBe('function');
     expect(typeof TempestSDK.createSelectors).toBe('function');
     expect(typeof TempestSDK.assertNever).toBe('function');
