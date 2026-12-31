@@ -6,6 +6,7 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 
 ### Added
 
+- Experimental ExecuTorch lazy loader spike in `tempest-react-native-sdk/vision` (`EXECUTORCH_PACKAGE`, `EXECUTORCH_BLOB_UTIL_PACKAGE`, `ExecuTorchRuntimeUnavailableError`, `isExecuTorchRuntimeAvailable`, `loadExecuTorchRuntime`, and structural types `ExecuTorchRuntime`, `ExecuTorchTaskFactoryLike`, `ExecuTorchCvModuleLike`). `react-native-executorch` is not added as a dependency yet; this prepares the contract for testing `.pte` models in a development build. TFLite is explicitly rejected. (#125)
 - Screen capture in `tempest-react-native-sdk/webrtc`: `getDisplayMedia`, `isScreenCaptureSupported`, `ScreenCaptureUnavailableError`, `WebRtcDisplayMediaConstraints`, `useScreenCapture` (`ScreenCaptureStatus`, `UseScreenCaptureOptions`, `UseScreenCaptureResult`), and `'screen'` support in `classifyMediaError`. (#79)
 
 ### Fixed

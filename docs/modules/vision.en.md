@@ -105,6 +105,26 @@ export async function prepareInference(): Promise<boolean> {
     If loading fails, the next call tries again. Installing the binding and reloading the JS
     bundle is enough to recover.
 
+### Experimental spike: ExecuTorch (`.pte`)
+
+The default `/vision` runtime remains **ONNX Runtime** (`onnxruntime-react-native`).
+`react-native-fast-tflite` (TFLite) is **rejected** for this project.
+
+For the issue #125 spike, `/vision` also exposes an **experimental** lazy loader for
+`react-native-executorch` (`>=1.0.0`, without declaring it as a peer dependency yet):
+
+| Symbol | Return / Value |
+| --- | --- |
+| `EXECUTORCH_PACKAGE` | `'react-native-executorch'` |
+| `EXECUTORCH_BLOB_UTIL_PACKAGE` | `'react-native-blob-util'` |
+| `isExecuTorchRuntimeAvailable()` | `boolean` |
+| `loadExecuTorchRuntime()` | `Promise<ExecuTorchRuntime>` (rejects with `ExecuTorchRuntimeUnavailableError`) |
+
+Requires the **New Architecture**, `react-native-blob-util` (`>=0.24.11`), and a
+**development build** (Expo Go is not supported). Full integration with `Classifier`,
+`Detector`, and `Segmenter` plus Metro native-binding pre-checks wait for real `.pte`
+validation on Android and iOS.
+
 ## The input image
 
 Every task takes an `ImageInput`:
