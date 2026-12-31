@@ -2,6 +2,8 @@ import { StyleSheet } from 'react-native';
 
 import type { AppTheme } from '../../../../../styles/theme';
 
+import { overlayBackdropColor } from '../overlay';
+
 import { PICKER_DROPDOWN_GAP, PICKER_DROPDOWN_MAX_HEIGHT } from './webDropdownPlacement';
 
 export function createPickerStyles(theme: AppTheme) {
@@ -23,6 +25,9 @@ export function createPickerStyles(theme: AppTheme) {
       flexDirection: 'row',
       alignItems: 'center',
       flexWrap: 'wrap',
+      // With `flexWrap`, `alignItems` only centers within the line; this centers
+      // the line itself inside `minHeight`.
+      alignContent: 'center',
       gap: theme.spacing.xs,
       minHeight: 46,
       paddingHorizontal: theme.spacing.md,
@@ -117,8 +122,7 @@ export function createPickerStyles(theme: AppTheme) {
     },
     backdrop: {
       ...StyleSheet.absoluteFill,
-      backgroundColor: theme.colors.text,
-      opacity: theme.mode === 'dark' ? 0.56 : 0.36,
+      backgroundColor: overlayBackdropColor(theme),
     },
     sheet: {
       maxHeight: '75%',
