@@ -60,6 +60,7 @@ export {
   type WebRtcDataChannelEventLike,
   type WebRtcDataChannelInit,
   type WebRtcDataChannelLike,
+  type WebRtcDisplayMediaConstraints,
   type WebRtcEventHandler,
   type WebRtcIceCandidateEventLike,
   type WebRtcMediaConstraints,
@@ -74,6 +75,11 @@ export {
   type WebRtcTrackEventLike,
   type WebRtcTransceiverLike,
 } from '../services/webrtc/runtimeTypes';
+export {
+  getDisplayMedia,
+  isScreenCaptureSupported,
+  ScreenCaptureUnavailableError,
+} from '../services/webrtc/screenCapture';
 export { setSenderBitrate } from '../services/webrtc/senderBitrate';
 export {
   setTunedLocalDescription,
@@ -96,6 +102,12 @@ export {
   type MediaStreamViewProps,
 } from '../shared/components/MediaStreamView';
 export { useLinkStats, type UseLinkStatsOptions } from '../shared/hooks/useLinkStats';
+export {
+  useScreenCapture,
+  type ScreenCaptureStatus,
+  type UseScreenCaptureOptions,
+  type UseScreenCaptureResult,
+} from '../shared/hooks/useScreenCapture';
 export {
   useUserMedia,
   type UseUserMediaApi,

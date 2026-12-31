@@ -512,6 +512,10 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.createPeerMesh).toBe('function');
     expect(typeof TempestSDK.getUserMedia).toBe('function');
     expect(typeof TempestSDK.enumerateMediaDevices).toBe('function');
+    expect(typeof TempestSDK.getDisplayMedia).toBe('function');
+    expect(typeof TempestSDK.isScreenCaptureSupported).toBe('function');
+    expect(typeof TempestSDK.ScreenCaptureUnavailableError).toBe('function');
+    expect(typeof TempestSDK.useScreenCapture).toBe('function');
     expect(typeof TempestSDK.stopMediaStream).toBe('function');
     expect(typeof TempestSDK.classifyMediaError).toBe('function');
     expect(typeof TempestSDK.isWebRtcAvailable).toBe('function');

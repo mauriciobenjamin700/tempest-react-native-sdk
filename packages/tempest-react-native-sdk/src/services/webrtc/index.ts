@@ -43,6 +43,11 @@ export {
   WebRtcUnavailableError,
 } from './runtime';
 export type * from './runtimeTypes';
+export {
+  getDisplayMedia,
+  isScreenCaptureSupported,
+  ScreenCaptureUnavailableError,
+} from './screenCapture';
 export { setSenderBitrate } from './senderBitrate';
 export type {
   MeshQuality,

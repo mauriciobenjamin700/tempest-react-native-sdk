@@ -240,10 +240,21 @@ export interface WebRtcMediaDeviceInfo {
   facing?: string;
 }
 
+/** Constraints accepted by `react-native-webrtc`'s `mediaDevices.getDisplayMedia`. */
+export interface WebRtcDisplayMediaConstraints {
+  /** Android projection options forwarded to `WebRTCModule.getDisplayMedia`. */
+  android?: {
+    createConfigForDefaultDisplay?: boolean;
+    resolutionScale?: number;
+  };
+}
+
 /** The library's `mediaDevices` singleton, structurally. */
 export interface WebRtcMediaDevicesLike {
   /** Opens the camera and/or microphone; asks for the OS permissions first. */
   getUserMedia(constraints: WebRtcMediaConstraints): Promise<WebRtcMediaStreamLike>;
+  /** Captures the device screen when the binary and platform support it. */
+  getDisplayMedia?(constraints?: WebRtcDisplayMediaConstraints): Promise<WebRtcMediaStreamLike>;
   /** Lists the capture devices. */
   enumerateDevices(): Promise<unknown>;
 }

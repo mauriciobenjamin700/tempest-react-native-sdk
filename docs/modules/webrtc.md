@@ -211,6 +211,62 @@ tem essa regra.
 (`"user"`/`"environment"`), `deviceId` e `groupId` (número/string ou
 `{ exact, ideal, min, max }`).
 
+## Captura de tela (`getDisplayMedia` / `useScreenCapture`)
+
+Espelha o `useScreenCapture` do `tempest-react-sdk` sobre o `mediaDevices.getDisplayMedia`
+do `react-native-webrtc`:
+
+```tsx
+import { Button, Text, View } from 'react-native';
+
+import {
+  MediaStreamView,
+  useScreenCapture,
+} from 'tempest-react-native-sdk/webrtc';
+
+export function ShareScreenButton() {
+  const screen = useScreenCapture({
+    constraints: { android: { createConfigForDefaultDisplay: true } },
+    onEnded: () => console.log('compartilhamento encerrado pelo sistema'),
+    onCancelled: () => console.log('usuário cancelou o seletor'),
+  });
+
+  if (!screen.supported) {
+    return <Text>Captura de tela indisponível neste build.</Text>;
+  }
+
+  return (
+    <View style={{ flex: 1 }}>
+      <Button
+        title={screen.status === 'sharing' ? 'Parar' : 'Compartilhar tela'}
+        onPress={screen.status === 'sharing' ? screen.stop : screen.start}
+      />
+      {screen.error ? <Text>{screen.error.message}</Text> : null}
+      <MediaStreamView stream={screen.stream} objectFit="contain" style={{ flex: 1 }} />
+    </View>
+  );
+}
+```
+
+| Símbolo | O que faz |
+| --- | --- |
+| `getDisplayMedia(constraints?)` | Chama `mediaDevices.getDisplayMedia`. Lança `WebRtcUnavailableError` sem o pacote ou `ScreenCaptureUnavailableError` se o runtime não expuser `getDisplayMedia`. |
+| `isScreenCaptureSupported()` | Devolve `true` apenas quando `react-native-webrtc` está presente e expõe `mediaDevices.getDisplayMedia`. |
+| `useScreenCapture(options?)` | Gerencia `status` (`'idle' \| 'requesting' \| 'sharing' \| 'error'`), `stream`, `error`, `hasAudio`, `supported`, `start` e `stop`. Para o stream em `stop()` e ao desmontar; `NotAllowedError` aciona `onCancelled` em vez de `error`. |
+| `classifyMediaError(error, 'screen')` | Classifica também `ScreenCaptureUnavailableError` como `kind: 'unsupported'`. |
+
+!!! warning "Configuração nativa obrigatória"
+    - **Android:** o binário precisa de um foreground service com
+      `foregroundServiceType="mediaProjection"` (configurado via config plugin ou
+      `AndroidManifest.xml`). Sem isso, o Android recusa a projeção em execução.
+    - **iOS:** exige uma **Broadcast Upload Extension** num build assinado. O
+      `isScreenCaptureSupported()` retorna `true` quando o método JS existe no pacote,
+      mas a captura só conclui se a extensão nativa estiver configurada.
+    - **PiP do iOS:** o `RTCPIPView` do `react-native-webrtc@155.0.2` depende de APIs
+      legadas (`findNodeHandle` / `UIManager.dispatchViewManagerCommand`). Por isso ele
+      não é reexportado em `/ios` por enquanto — fica pendente de validação num build
+      iOS real com React Native 0.88.
+
 ## `MediaStreamView`
 
 Desenha um stream local ou remoto com o `RTCView` do `react-native-webrtc`. É o

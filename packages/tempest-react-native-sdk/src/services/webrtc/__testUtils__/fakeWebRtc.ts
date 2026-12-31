@@ -3,6 +3,7 @@ import { View } from 'react-native';
 
 import type {
   WebRtcConfiguration,
+  WebRtcDisplayMediaConstraints,
   WebRtcMediaConstraints,
   WebRtcMediaStreamLike,
   WebRtcMediaStreamTrackLike,
@@ -241,11 +242,17 @@ export const fakeWebRtc = {
   connections: [] as FakePeerConnection[],
   userMediaError: null as unknown,
   userMediaCalls: [] as WebRtcMediaConstraints[],
+  displayMediaError: null as unknown,
+  displayMediaCalls: [] as (WebRtcDisplayMediaConstraints | undefined)[],
+  displayMediaImpl: null as ((constraints?: WebRtcDisplayMediaConstraints) => Promise<FakeStream>) | null,
   streams: [] as FakeStream[],
   reset(): void {
     this.connections = [];
     this.userMediaError = null;
     this.userMediaCalls = [];
+    this.displayMediaError = null;
+    this.displayMediaCalls = [];
+    this.displayMediaImpl = null;
     this.streams = [];
   },
   RTCPeerConnection: FakePeerConnection,
@@ -259,6 +266,14 @@ export const fakeWebRtc = {
       if (constraints.audio) tracks.push(new FakeTrack('audio'));
       if (constraints.video) tracks.push(new FakeTrack('video'));
       const stream = new FakeStream(tracks);
+      fakeWebRtc.streams.push(stream);
+      return stream;
+    },
+    async getDisplayMedia(constraints?: WebRtcDisplayMediaConstraints): Promise<FakeStream> {
+      fakeWebRtc.displayMediaCalls.push(constraints);
+      if (fakeWebRtc.displayMediaImpl !== null) return fakeWebRtc.displayMediaImpl(constraints);
+      if (fakeWebRtc.displayMediaError !== null) throw fakeWebRtc.displayMediaError;
+      const stream = new FakeStream([new FakeTrack('video')]);
       fakeWebRtc.streams.push(stream);
       return stream;
     },
