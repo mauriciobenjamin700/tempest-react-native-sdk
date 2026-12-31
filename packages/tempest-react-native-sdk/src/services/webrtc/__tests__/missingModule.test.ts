@@ -1,4 +1,5 @@
 import { enumerateMediaDevices, getUserMedia, stopMediaStream } from '../capture';
+import { getDisplayMedia, isScreenCaptureSupported } from '../screenCapture';
 import { resolveDegradation, scaleForRoom } from '../meshQuality';
 import { tuneOpus } from '../opusSdp';
 import { createPeerMesh } from '../peerMesh';
@@ -28,7 +29,9 @@ describe('/webrtc without react-native-webrtc', () => {
   });
 
   it('rejects capture with the typed error', async () => {
+    expect(isScreenCaptureSupported()).toBe(false);
     await expect(getUserMedia({ audio: true })).rejects.toBeInstanceOf(WebRtcUnavailableError);
+    await expect(getDisplayMedia()).rejects.toBeInstanceOf(WebRtcUnavailableError);
     await expect(enumerateMediaDevices()).rejects.toBeInstanceOf(WebRtcUnavailableError);
   });
 });

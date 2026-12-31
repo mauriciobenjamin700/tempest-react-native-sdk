@@ -4,6 +4,10 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 
 ## [Unreleased]
 
+### Added
+
+- Screen capture in `tempest-react-native-sdk/webrtc`: `getDisplayMedia`, `isScreenCaptureSupported`, `ScreenCaptureUnavailableError`, `WebRtcDisplayMediaConstraints`, `useScreenCapture` (`ScreenCaptureStatus`, `UseScreenCaptureOptions`, `UseScreenCaptureResult`), and `'screen'` support in `classifyMediaError`. (#79)
+
 ### Fixed
 
 - `Select`, `Combobox` and `MultiSelect` text sat at the top of the field instead of its middle: the wrapping row now sets `alignContent: 'center'`.

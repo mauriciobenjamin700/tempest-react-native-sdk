@@ -8,12 +8,13 @@ import type {
 } from './runtimeTypes';
 
 /** Which device a capture error is about. */
-export type MediaDeviceKindLabel = 'microphone' | 'camera';
+export type MediaDeviceKindLabel = 'microphone' | 'camera' | 'screen';
 
 /** Sentence fragment naming the device. */
 const NOUN: Record<MediaDeviceKindLabel, string> = {
   microphone: 'Microphone',
   camera: 'Camera',
+  screen: 'Screen',
 };
 
 /**
@@ -38,7 +39,10 @@ export function classifyMediaError(
   device: MediaDeviceKindLabel = 'camera'
 ): MediaAccessError {
   const noun = NOUN[device];
-  if (error instanceof WebRtcUnavailableError) {
+  if (
+    error instanceof WebRtcUnavailableError ||
+    (error instanceof Error && error.name === 'ScreenCaptureUnavailableError')
+  ) {
     return { kind: 'unsupported', message: `${noun} capture is unavailable in this build.` };
   }
   const name =
