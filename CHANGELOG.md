@@ -4,6 +4,11 @@ All notable changes to `tempest-react-native-sdk` are documented here. The forma
 
 ## [Unreleased]
 
+### Fixed
+
+- `Select`, `Combobox` and `MultiSelect` text sat at the top of the field instead of its middle: the wrapping row now sets `alignContent: 'center'`.
+- The option sheet of `Select`, `Combobox` and `MultiSelect` on Android/iOS dimmed the screen with the text color, which is nearly white in the dark theme. It now uses the same dark scrim as `Modal` and `Drawer`.
+
 ## [0.5.0] — 2026-12-26
 
 ### Added
