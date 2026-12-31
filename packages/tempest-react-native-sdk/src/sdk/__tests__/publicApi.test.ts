@@ -435,6 +435,11 @@ describe('Tempest SDK public API contract (@/sdk)', () => {
     expect(typeof TempestSDK.isUltralyticsClassifier).toBe('function');
     expect(typeof TempestSDK.resolveNormalization).toBe('function');
     expect(typeof TempestSDK.OrtVisionError).toBe('function');
+    expect(TempestSDK.EXECUTORCH_PACKAGE).toBe('react-native-executorch');
+    expect(TempestSDK.EXECUTORCH_BLOB_UTIL_PACKAGE).toBe('react-native-blob-util');
+    expect(typeof TempestSDK.isExecuTorchRuntimeAvailable).toBe('function');
+    expect(typeof TempestSDK.loadExecuTorchRuntime).toBe('function');
+    expect(typeof TempestSDK.ExecuTorchRuntimeUnavailableError).toBe('function');
     expect(typeof TempestSDK.LabelMapError).toBe('function');
     expect(TempestSDK.COCO_CLASSES).toHaveLength(80);
     expect(TempestSDK.IMAGENET_MEAN).toEqual([0.485, 0.456, 0.406]);

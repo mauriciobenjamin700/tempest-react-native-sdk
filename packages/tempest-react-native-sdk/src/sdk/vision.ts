@@ -46,6 +46,18 @@ export {
 } from '../services/vision/exceptions';
 export { softmax, topK, type TopKResult } from '../services/vision/classification';
 export {
+  EXECUTORCH_BLOB_UTIL_PACKAGE,
+  EXECUTORCH_PACKAGE,
+  ExecuTorchRuntimeUnavailableError,
+  isExecuTorchRuntimeAvailable,
+  loadExecuTorchRuntime,
+} from '../services/executorch/runtime';
+export {
+  type ExecuTorchCvModuleLike,
+  type ExecuTorchRuntime,
+  type ExecuTorchTaskFactoryLike,
+} from '../services/executorch/types';
+export {
   isOrtRuntimeAvailable,
   loadOrtRuntime,
   ORT_PACKAGE,
